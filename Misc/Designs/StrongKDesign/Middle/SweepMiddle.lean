@@ -39,14 +39,6 @@ variable {n q k g : ℕ} {Δ θ : ℝ} {Pw : List (Edge n) → Prop}
 
 /-! ## Tilings -/
 
-theorem hasWindowsL_append_right {l : List (Edge n)} {R : ℕ} (y : List (Edge n)) (h : HasWindowsL l R Pw) :
-    HasWindowsL (l ++ y) R Pw := by
-  induction R generalizing l with
-  | zero => exact hasWindowsL_zero _ _
-  | succ R ih =>
-    obtain ⟨x, B, z, hB, hz, rfl⟩ := hasWindowsL_succ.1 h
-    exact hasWindowsL_succ.2 ⟨x, B, z ++ y, hB, ih hz, by simp only [List.append_assoc]⟩
-
 /-- A middle bound for windows with arbitrary gaps gives one for a tiled block. -/
 theorem MiddleWinAt.tiled {N : ℕ} {η : ℝ} (h : MiddleWinAt n q k Pw θ N η) :
     MiddleWinAt n q k (Tiled N Pw) θ 1 η := by
@@ -54,7 +46,7 @@ theorem MiddleWinAt.tiled {N : ℕ} {η : ℝ} (h : MiddleWinAt n q k Pw θ N η
   obtain ⟨x, B, y, hB, hl⟩ := hasWindowsL_one_tiled.1 ((hasWindows_iff T 1 _).1 hT)
   refine h a b W T hW ((hasWindows_iff T N Pw).2 ?_)
   rw [hl]
-  exact hasWindowsL_prepend x (hasWindowsL_append_right y (hasWindowsL_of_tiled hB))
+  exact hasWindowsL_prepend x (hasWindowsL_append (hasWindowsL_of_tiled hB) y)
 
 /-- A block of `⌈j/2⌉ s_L + ⌊j/2⌋ s_M` tiles is `B 0 ++ ⋯ ++ B (j − 1)` with `s_L` tiles in `B i` for even `i` and
 `s_M` tiles for odd `i`. -/

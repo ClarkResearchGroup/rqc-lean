@@ -99,9 +99,9 @@ theorem hsN_le_of_re_trace_eq {ι : Type*} [Fintype ι] {κ : ℝ} (hκ : 0 ≤ 
     linarith only [h2, h3]
 
 /-- **One gate between two blocks.** Let `c` bound the norm of the two gate layers on a path of `|A| + |B|` sites, minus
-the twirl of the path. If the gate `e` joins the disjoint blocks `A` and `B`, then the twirl of `e` contracts the squared
-Hilbert-Schmidt norm by the factor `c ^ 2` on matrices that are fixed by the twirls of `A` and `B` and killed by the
-twirl of `A ∪ B`. -/
+the twirl of the path. If the gate `e` joins the disjoint blocks `A` and `B`, then the twirl of `e` contracts the
+squared Hilbert-Schmidt norm by the factor `c ^ 2` on matrices that are fixed by the twirls of `A` and `B` and killed by
+the twirl of `A ∪ B`. -/
 theorem hsN_gateCE_le_of_brickworkBound {n q t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] {A B : Finset (Fin n)}
     {e : Edge n} {c : ℝ} (hAB : Disjoint A B) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B)
     (h : PathGap.BrickworkBound q (t + 0) (A.card + B.card) c)

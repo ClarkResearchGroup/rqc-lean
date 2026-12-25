@@ -95,8 +95,8 @@ theorem threeCE_improve (hc1 : c < 1) (hs1 : s < 1) {Λ : ℝ} (hΛ0 : 0 ≤ Λ)
   rw [h5]
   linarith only [h1, h2, h6]
 
-/-- **The bound from two smaller problems.** Let `c + s < 1`. If some bound `‖P V‖² ≤ Λ₀ ‖V‖²` with `Λ₀ < 1` holds for all
-`V` with `E V = V` and `G V = 0`, then `‖P V‖² ≤ c / (1 - s) ‖V‖²` holds for these `V`. -/
+/-- **The bound from two smaller problems.** Let `c + s < 1`. If some bound `‖P V‖² ≤ Λ₀ ‖V‖²` with `Λ₀ < 1` holds for
+all `V` with `E V = V` and `G V = 0`, then `‖P V‖² ≤ c / (1 - s) ‖V‖²` holds for these `V`. -/
 theorem threeCE_le (hc0 : 0 < c) (hs0 : 0 ≤ s) (hcs : c + s < 1) {Λ₀ : ℝ} (hΛ₀ : Λ₀ < 1)
     (h0 : ∀ V, E V = V → G V = 0 → hsN (P V) ≤ Λ₀ * hsN V) {V : Matrix ι ι ℂ} (hEV : E V = V) (hGV : G V = 0) :
     hsN (P V) ≤ c / (1 - s) * hsN V := by
@@ -151,8 +151,9 @@ section Site
 
 variable {n t : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- `τ` is a contraction factor for the gates between a block of `a` qubits and a single site: if `|A| = a`, `x ∈ A` and
-`y ∉ A`, then `‖E_{x,y} V‖² ≤ τ ‖V‖²` for all `V` that the twirl of `A` fixes and the twirl of `A ∪ {y}` maps to zero. -/
+/-- `τ` is a contraction factor for the gates between a block of `a` qubits and a single site: if `|A| = a`, `x ∈ A`
+and `y ∉ A`, then `‖E_{x,y} V‖² ≤ τ ‖V‖²` for all `V` that the twirl of `A` fixes and the twirl of `A ∪ {y}` maps to
+zero. -/
 def SiteGap (n t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (a : ℕ) (τ : ℝ) : Prop :=
   ∀ (A : Finset (Fin n)) (x y : Fin n), A.card = a → x ∈ A → y ∉ A →
     ∀ V : Matrix (PReg n 2 t 0 × α) (PReg n 2 t 0 × α) ℂ, regionCE t 0 α A V = V →
@@ -169,8 +170,8 @@ theorem siteGap_of_brickworkBound {a : ℕ} {c : ℝ} (h : PathGap.BrickworkBoun
   rw [LinearMap.comp_apply, LinearMap.comp_apply, hAV] at hcomm
   have hyx : ({y} : Finset (Fin n)) ⊆ {x, y} := by simp
   have hyA : ({y} : Finset (Fin n)) ⊆ insert y A := by simp
-  have key := hsN_gateCE_le_of_brickworkBound (q := 2) (t := t) α (A := A) (B := {y}) (e := ⟨(x, y), hxy⟩) (c := c) hd hx
-    (Finset.mem_singleton_self y) (by rw [hA, Finset.card_singleton]; exact h)
+  have key := hsN_gateCE_le_of_brickworkBound (q := 2) (t := t) α (A := A) (B := {y}) (e := ⟨(x, y), hxy⟩) (c := c) hd
+    hx (Finset.mem_singleton_self y) (by rw [hA, Finset.card_singleton]; exact h)
     (V := regionCE t 0 α {y} V) hcomm ((isCondExp_regionCE t 0 α {y}).idem V)
     (by rw [hU, regionCE_regionCE_of_subset' α t 0 hyA, h0])
   rw [gateCE_eq_regionCE_pair] at key
@@ -335,7 +336,8 @@ theorem pairGapAt_mergeP {n q t : ℕ} (α : Type*) [Fintype α] [DecidableEq α
         exact h0
     · linarith only [key]
   · have h9 : (2 * PathGap.overlap q) ^ 2 ≤ 9 / 25 := by
-      refine (pow_le_pow_left₀ (mul_nonneg zero_le_two (PathGap.overlap_nonneg q)) (two_mul_overlap_le h3) 2).trans_eq ?_
+      refine (pow_le_pow_left₀ (mul_nonneg zero_le_two (PathGap.overlap_nonneg q)) (two_mul_overlap_le h3) 2).trans_eq
+        ?_
       norm_num
     refine key.trans (mul_le_mul_of_nonneg_right (h9.trans ?_) hV)
     unfold mergeP

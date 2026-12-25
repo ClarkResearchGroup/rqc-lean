@@ -1,5 +1,5 @@
 import Designs.Graphs.ReverseSweeps
-import Designs.KCopies.Step2GatesToRegion.PathGapValue
+import Designs.Graphs.Staircase
 import Designs.Model.ChoiAdaptive
 import Designs.Model.RandomEdgeErrors
 import Designs.Model.TwoQueries.WindowLists
@@ -8,11 +8,9 @@ import Designs.Operational.RelativeForms
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 import Designs.Weak.Relative.HigherMoments.Merging.Choi
-import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
+import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
-import Designs.Weak.Relative.HigherMoments.Merging.LargePair
 import Designs.Weak.Relative.HigherMoments.Merging.Merge
-import Designs.Weak.Relative.HigherMoments.Merging.PathPair
 import Results.Weak.Relative.HigherMoments
 import RqcLean.Channel.HSToRelativeError
 
@@ -24,20 +22,21 @@ This file assembles the proofs of `RelKDesign` (`Results/Weak/Relative/HigherMom
 
 ## Main results
 
-* `relKDesign`: every schedule with `K ≥ C log (n/ε)` disjoint windows is a weak `k`-design with relative error `ε`.
-  There is no condition on the geometry, the degree or the order of the gates.
+* `relKDesign`: every schedule with `K ≥ C relCount k n ε` disjoint windows is a weak `k`-design with relative error
+  `ε`, where `relCount k n ε = k L log (1 + n / L) + log (1 / ε)`, `L = log (2 k)`, and `C` depends on `q` only. There
+  is no condition on the geometry, the degree or the order of the gates.
 * `relKDesignAdaptive`: the same number of windows gives error at most `ε` against adaptive experiments with at most `k`
   queries of one direction.
-* `hsN_chanList_le`: `C log (n/ε)` windows bring the squared norm of every PSD matrix within the factor `1 + ε` of its
-  value after the global Haar twirl.
+* `hsN_chanList_le`: `C relCount k n ε` windows bring the squared norm of every PSD matrix within the factor `1 + ε` of
+  its value after the global Haar twirl.
 * `relDesignLe_of_hsN`: this norm bound for a first part of the circuit and for the reversed second part gives relative
   error `ε` for the circuit.
 
 Proof idea. The squared norm after the word `l` and the block twirls of a partition satisfies the merge recursion
-(`mergeRec_procK`), with weight `59/100` if one of the two blocks is large (`pairGapAt_of_large`) and `18/100`
-otherwise (`pairGapAt_of_pathGapGe`; the path gap is at least `1/5`). It is at most `κ ^ (blocks - 1)` times the Haar
-value for every word (`hsN_partCE_le`). The iteration `exists_window_count` turns both facts into the factor `1 + ε` for the partition into
-single sites, whose twirl does nothing after a gate has touched every site. The relative sandwich `relSandwich_of_hsN`
+(`mergeRec_procK`), with the weight `103/200` if one of the two blocks is a single site and `9/25` otherwise. For every
+word it is at most `κ ^ (blocks - 1)` and at most `κ ^ (2 N₁)` times the Haar value, for the constants `κ` and `N₁` of
+`exists_startConst`. The iteration `exists_window_count` turns these facts into the factor `1 + ε` for the partition
+into single sites, whose twirl does nothing after a gate has touched every site. The relative sandwich `relSandwich_of_hsN`
 and the Choi bridge then give the PSD inequalities.
 -/
 
@@ -69,33 +68,60 @@ theorem relDesignLe_of_hsN {n q t : ℕ} {l₁ l₂ : List (Edge n)} {L : ℕ} {
   rw [lawChoi_eq_submatrix, haarChoi_eq_submatrix, hS]
   exact ⟨hsand.1.submatrix (choiIdx t), hsand.2.submatrix (choiIdx t)⟩
 
-/-- **Norm bound after `C log (n/ε)` windows.** For every `t ≤ k` and every PSD matrix the squared norm after the gate
-twirls is at most `1 + ε` times the squared norm after the global Haar twirl. -/
-theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ), 2 ≤ n → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (l : List (Edge n)) (N : ℕ), HasWindowsL l N IsWindow →
-      C * Real.log (n / ε) ≤ N → ∀ t ≤ k,
+/-- The unit `relCount k n ε` of the numbers of windows and gates is at least `1/3`. -/
+theorem one_le_three_mul_relCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    1 + Real.log n ≤ 3 * relCount k n ε := by
+  have h1 := one_add_log_le hk hn
+  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  have h3 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
+  have h4 : (0 : ℝ) ≤ k - 1 := sub_nonneg.2 (by exact_mod_cast hk)
+  rw [relCount]
+  generalize Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) = z at *
+  linarith only [h1, h2, mul_nonneg h4 (by linarith only [h1, h3] : 0 ≤ z)]
+
+/-- **Norm bound after `C relCount k n ε` windows.** For every `t ≤ k` and every PSD matrix the squared norm after the
+gate twirls is at most `1 + ε` times the squared norm after the global Haar twirl. -/
+theorem hsN_chanList_le {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
+    ∀ k n : ℕ, 1 ≤ k → 2 ≤ n → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (l : List (Edge n)) (N : ℕ), HasWindowsL l N IsWindow →
+      C * relCount k n ε ≤ N → ∀ t ≤ k,
         ∀ Y : Matrix (PReg n q t 0 × (Fin t → Reg n q)) (PReg n q t 0 × (Fin t → Reg n q)) ℂ,
         Y.PosSemidef → hsN (chanList t 0 _ l Y) ≤ (1 + ε) * hsN (haarCE t 0 _ Y) := by
-  have hp : (0 : ℝ) < 18 / 100 := by norm_num
-  obtain ⟨C, hC, H⟩ := exists_window_count hp le_rfl (b₀ := 100 * k.factorial + 3) (by omega)
-    (one_le_relKappa (q := q) (k := k) (by omega))
-  refine ⟨C, hC, fun n hn ε hε hε1 l N hl hN t ht Y hY => ?_⟩
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlog : 0 < Real.log (n / ε) := Real.log_pos (by rw [lt_div_iff₀ hε]; linarith)
+  obtain ⟨C, hC, H⟩ := exists_window_count
+  obtain ⟨D, hD, Hκ⟩ := exists_startConst hq
+  refine ⟨C * (D + 1), by positivity, fun k n hk hn ε hε hε1 l N hl hN t ht Y hY => ?_⟩
+  obtain ⟨κ, N₁, hN₁, hκ, hcount⟩ := Hκ k n hk hn
+  have hunit := one_le_three_mul_relCount hk (by omega : 1 ≤ n) hε hε1
+  have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have hN1 : 1 ≤ N := by
-    have : (0 : ℝ) < N := (mul_pos hC hlog).trans_le hN
-    exact_mod_cast this
+    have h1 : 0 < relCount k n ε := by linarith only [hunit, hlogn]
+    have h2 : (0 : ℝ) < N := (by positivity : 0 < C * (D + 1) * relCount k n ε).trans_le hN
+    exact_mod_cast h2
+  have hbound : C * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) ≤ N := by
+    refine le_trans ?_ hN
+    rw [mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hC.le
+    have h1 := mul_nonneg hD.le (Real.log_nonneg (by rwa [one_le_div hε]) : 0 ≤ Real.log (1 / ε))
+    have h2 : 0 ≤ D * (k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
+      refine le_trans ?_ hcount
+      have h3 := mul_nonneg (add_nonneg zero_le_one (Real.log_nonneg hκ.one_le))
+        (add_nonneg zero_le_one (Real.log_natCast_nonneg N₁))
+      linarith only [h3, hlogn]
+    have h4 := nonneg_of_mul_nonneg_right h2 hD
+    rw [relCount]
+    linarith only [h1, h4, hcount]
   have htouch : ∀ x : Fin n, ∃ e ∈ l, e.1.1 = x ∨ e.1.2 = x := by
     intro x
     obtain ⟨i, hi⟩ := StrongDesign.Grid.everyTouched_of hn l.get hN1 ((hasWindows_get_iff l N _).2 hl) x
     exact ⟨l.get i, List.get_mem _ _, hi⟩
-  have hrec := mergeRec_procK t (Fin t → Reg n q) (b₀ := 100 * k.factorial + 3)
-    (by norm_num : (18 / 100 : ℝ) < 1)
-    (fun _ _ _ hAB h₁ h₂ => pairGapAt_mergeP _ hq ht hAB h₁ h₂) Y
-  have hidx : ∀ l P, ValidP P → procK t (Fin t → Reg n q) Y l P ≤
-      relKappa q k ^ (nBlocks P - 1) * hsN (haarCE t 0 _ Y) := by
+  have hrec := mergeRec_procK t (Fin t → Reg n q) hq Y
+  have hpos := fun l => posSemidef_chanList t 0 (Fin t → Reg n q) l hY
+  have hidx : ∀ l P, ValidP P → procK t (Fin t → Reg n q) Y l P ≤ κ ^ (nBlocks P - 1) * hsN (haarCE t 0 _ Y) := by
     intro l P hP
-    have h := hsN_partCE_le (Fin t → Reg n q) hq ht hP (posSemidef_chanList t 0 _ l hY)
+    have h := hκ.hsN_partCE_le _ hq ht hP (hpos l)
+    rwa [haarCE_chanList] at h
+  have htot : ∀ l P, ValidP P → procK t (Fin t → Reg n q) Y l P ≤ κ ^ (2 * N₁) * hsN (haarCE t 0 _ Y) := by
+    intro l P hP
+    have h := hκ.hsN_partCE_le_total _ hq ht hP (hpos l)
     rwa [haarCE_chanList] at h
   have hfin : procK t (Fin t → Reg n q) Y l (singlesP n) = hsN (chanList t 0 _ l Y) := by
     unfold procK
@@ -103,50 +129,66 @@ theorem hsN_chanList_le {q k : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
   rcases (hsN_nonneg (haarCE t 0 (Fin t → Reg n q) Y)).eq_or_lt with h0 | h0
   · have h := hidx l _ (validP_singlesP n)
     rw [hfin, ← h0, mul_zero] at h
-    rw [← h0, mul_zero]; exact h
-  · have h := H n hn _ (hrec.affine (inv_nonneg.2 h0.le) 0) (fun l P hP => by
-      rw [add_zero, inv_mul_le_iff₀ h0, mul_comm]; exact hidx l P hP) ε hε hε1 l N hl hN
+    rw [← h0, mul_zero]
+    exact h
+  · have h := H κ n N₁ hκ.one_le (by omega) hN₁ _ (hrec.affine (inv_nonneg.2 h0.le) 0)
+      (fun l P hP => by rw [add_zero, inv_mul_le_iff₀ h0, mul_comm]; exact hidx l P hP)
+      (fun l P hP => by rw [add_zero, inv_mul_le_iff₀ h0, mul_comm]; exact htot l P hP) ε hε hε1 l N hl hbound
     rw [add_zero, inv_mul_le_iff₀ h0, hfin, mul_comm] at h
     exact h
 
 /-- **Weak relative-error `k`-designs on every architecture**: the proof of `RelKDesign`. The windows are divided into
 two halves, and `hsN_chanList_le` is applied to the first half and to the reversed second half. -/
 theorem relKDesign : RelKDesign := by
-  intro q k hq _
-  obtain ⟨C, hC, H⟩ := hsN_chanList_le (k := k) hq
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨2 * C + 2 / Real.log 2, by positivity, fun n L K S ε hn hε hε1 hS hK =>
+  intro q hq
+  obtain ⟨C, hC, H⟩ := hsN_chanList_le hq
+  refine ⟨2 * C + 6, by positivity, fun k n L K S ε hk hn hε hε1 hS hK =>
     (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2
       ((forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_)⟩
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlog : Real.log 2 ≤ Real.log (n / ε) :=
-    Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hε]; nlinarith)
-  set a := ⌈C * Real.log (n / ε)⌉₊ with ha
-  have ha1 : C * Real.log (n / ε) ≤ a := Nat.le_ceil _
-  have ha2 : (a : ℝ) < C * Real.log (n / ε) + 1 := Nat.ceil_lt_add_one (mul_nonneg hC.le (hl2.le.trans hlog))
-  have h2 : 2 ≤ 2 / Real.log 2 * Real.log (n / ε) := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hl2]; linarith
+  have hunit := one_le_three_mul_relCount hk (by omega : 1 ≤ n) hε hε1
+  have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg _
+  have hu0 : 0 ≤ relCount k n ε := by linarith only [hunit, hlogn]
+  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈C * relCount k n ε⌉₊ := ⟨_, rfl⟩
+  have ha1 : C * relCount k n ε ≤ a := by rw [ha]; exact Nat.le_ceil _
+  have ha2 : (a : ℝ) ≤ C * relCount k n ε + 1 := by
+    rw [ha]; exact (Nat.ceil_lt_add_one (mul_nonneg hC.le hu0)).le
   have haK : a + a ≤ K := by
-    have : ((a + a : ℕ) : ℝ) ≤ K := by push_cast; linarith [add_mul (2 * C) (2 / Real.log 2) (Real.log (n / ε))]
+    have : ((a + a : ℕ) : ℝ) ≤ K := by
+      push_cast
+      linarith only [ha2, hK, hunit, hlogn]
     exact_mod_cast this
   obtain ⟨l₁, l₂, hl, h₁, h₂⟩ := hasWindowsL_split a a _ (hasWindowsL_le ((hasWindows_iff S K _).1 hS) haK)
   refine relDesignLe_of_hsN hl hε.le fun l hmem Y hY => ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · exact H n hn ε hε hε1 _ a h₁ ha1 t ht Y hY
-  · exact H n hn ε hε hε1 _ a (hasWindowsL_reverse (fun _ => isWindow_reverse) h₂) ha1 t ht Y hY
+  · exact H k n hk hn ε hε hε1 _ a h₁ ha1 t ht Y hY
+  · exact H k n hk hn ε hε hε1 _ a (hasWindowsL_reverse (fun _ => isWindow_reverse) h₂) ha1 t ht Y hY
 
 /-- **Adaptive experiments with queries of one direction**: the proof of `RelKDesignAdaptive`, from the lower PSD
 inequality of `relKDesign`. -/
 theorem relKDesignAdaptive : RelKDesignAdaptive := by
-  intro q k hq hk
-  obtain ⟨C, hC, H⟩ := relKDesign q k hq hk
-  refine ⟨C, hC, fun n L K S ε hn hε hε1 hS hK => ?_⟩
+  intro q hq
+  obtain ⟨C, hC, H⟩ := relKDesign q hq
+  refine ⟨C, hC, fun k n L K S ε hk hn hε hε1 hS hK => ?_⟩
   have h := (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).2
-    ((isRelativeDesign_circuitLaw_iff (by omega) S k ε).1 (H n L K S ε hn hε hε1 hS hK))
+    ((isRelativeDesign_circuitLaw_iff (by omega) S k ε).1 (H k n L K S ε hk hn hε hε1 hS hK))
   refine ⟨fun r hr w hw => ?_, fun r hr w hw => ?_⟩
   · exact wordErrLe_of_choi_lower S true w hw hε.le (h r hr).1
   · exact wordErrLe_of_choi_lower S false w hw hε.le (h r hr).1
+
+namespace IntervalProj
+
+/-- **Weak `k`-designs with relative error from a repeated sweep**: the proof of `WeakRelSweep`. Every sweep fires all
+edges of a connected graph, so it is a window, and `relKDesign` applies. -/
+theorem weakRelSweep : WeakRelSweep := by
+  intro q _ _ hq
+  obtain ⟨C, hC, H⟩ := relKDesign q hq
+  refine ⟨C, hC, fun k n G _ B t W₀ W₁ L S ε hk hn hG _ hB hS hε hε1 ht => H k n L t S ε hk hn hε hε1 ?_ ht⟩
+  have hwin : IsWindow B := isWindow_of_coversG hG fun u v huv => List.mem_map.1 (hB.2.1 u v huv)
+  rw [hasWindows_iff, hS, List.append_assoc]
+  exact hasWindowsL_prepend _ (hasWindowsL_append (hasWindowsL_replicate hwin t) W₁)
+
+end IntervalProj
 
 end StrongKDesign
 

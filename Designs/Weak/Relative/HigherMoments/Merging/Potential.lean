@@ -16,8 +16,8 @@ Main results:
 * `exp_potPhi_merge_le`: the average decrease for `exp (a Φ)` with a small `a ≥ 0`.
 
 Idea: a block of `a` sites contributes `20 (1 - r ^ a)` with `r = 19/20`. With `u = r ^ a` and `v = r ^ b`, a merge of
-blocks of sizes `a` and `b` gains `20 (1 - u) (1 - v)`, and a split costs `2 - u / r - v / r`. The average gain is affine
-in `u` and in `v`, so it is enough to compare it with `1/250` at the ends of their ranges.
+blocks of sizes `a` and `b` gains `20 (1 - u) (1 - v)`, and a split costs `2 - u / r - v / r`. The average gain is
+affine in `u` and in `v`, so it is enough to compare it with `1/250` at the ends of their ranges.
 -/
 
 open Matrix MeasureTheory

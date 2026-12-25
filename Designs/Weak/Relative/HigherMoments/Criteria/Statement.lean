@@ -1,6 +1,7 @@
 import Designs.Model.ChoiStatement
 import Designs.Model.RelativeErrorStatement
 import Results.Definitions.Laws
+import Results.Weak.Relative.HigherMoments
 
 /-!
 # Weak `k`-designs with relative error on every architecture: statements
@@ -18,7 +19,8 @@ arbitrary.
 
 `circuitLaw q S` is the law of the circuit. `IsRelativeDesign ν k ε` (`Results/Definitions/Designs.lean`) says that
 in every
-adaptive experiment with `k` queries to `U` the probability of every outcome is within a factor `1 ± ε` of its Haar value.
+adaptive experiment with `k` queries to `U` the probability of every outcome is within a factor `1 ± ε` of its Haar
+value.
 This is the same as `WeakRelLe` (`Designs/Model/RelativeErrorStatement.lean`): for every `t ≤ k` the twirl
 `X ↦ 𝔼 U^{⊗t} X (U^{⊗t})†` lies between `1 − ε` and `1 + ε` times that of Haar in the completely positive order
 (`isRelativeDesign_circuitLaw_iff`). `lawAvg S` is the expectation functional of the circuit.
@@ -29,8 +31,7 @@ This is the same as `WeakRelLe` (`Designs/Model/RelativeErrorStatement.lean`): f
   against every adaptive experiment with at most `k` queries, all in `{U, Uᵀ}` or all in `{U†, Ū}`. The operations
   between the queries may depend on earlier outcomes; the word of query types is fixed in advance.
 
-The constants are existential. `C` is chosen after `q, k` and before `n, S, K, ε`. The value that the proof gives is
-astronomically large: it exceeds `10^1000` for `k = 3`.
+The constants are existential. `C` is chosen after `q` and before `k, n, S, K, ε`.
 -/
 
 open Matrix MeasureTheory
@@ -46,9 +47,9 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 /-- **Adaptive experiments with queries of one direction.** Under the same hypotheses every experiment with at most `k`
 queries, on a fixed word in `{U, Uᵀ}` or in `{U†, Ū}`, has error at most `ε` in the half norm. -/
 def RelKDesignAdaptive : Prop :=
-  ∀ q k : ℕ, 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      HasWindows S K IsWindow → C * Real.log (n / ε) ≤ K →
+  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
+      HasWindows S K IsWindow → C * relCount k n ε ≤ K →
       SErrLeFT (lawAvg (q := q) S) k ε ∧ SErrLeBwd (lawAvg (q := q) S) k ε
 
 end StrongKDesign

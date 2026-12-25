@@ -2,6 +2,7 @@ import Designs.Model.RandomEdgeStatement
 import Designs.Model.RelativeErrorStatement
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 import Results.Definitions.Laws
+import Results.Weak.Relative.HigherMoments
 
 /-!
 # Weak `k`-designs with relative error from random edges: statements
@@ -28,10 +29,10 @@ says that in every adaptive experiment with `k` queries to `U` the probability o
   against every adaptive experiment with at most `k` queries, on a fixed word in `{U, Uᵀ}` or in `{U†, Ū}`.
 
 Both assume `n ≥ 2` and `0 < ε ≤ 1`. Experiments with queries to both `U` and `U†` are not covered. For the additive
-weak error `WeakRandomEdgeCutGap` (`Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean`) has a constant that is an explicit
-function of `q`, `k` and the path gap.
+weak error `WeakRandomEdgeCutGap` (`Misc/Designs/StrongKDesign/WeakRandomEdgeStatement.lean`) has a
+constant that is an explicit function of `q`, `k` and the path gap.
 
-The constants are existential. `C` is chosen after `q, k` and before `n, w, c, T, ε`.
+The constants are existential. `C` is chosen after `q` and before `k, n, w, c, T, ε`.
 -/
 
 open Matrix MeasureTheory
@@ -47,9 +48,9 @@ open ApproxDesign (IsRelativeDesign randomEdgeLaw)
 /-- **Adaptive experiments with queries of one direction.** Under the same hypotheses every experiment with at most `k`
 queries, on a fixed word in `{U, Uᵀ}` or in `{U†, Ū}`, has error at most `ε` in the half norm. -/
 def RelRandomEdgeAdaptive : Prop :=
-  ∀ q k : ℕ, 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c →
-      C / c * Real.log (n / ε) ≤ T → SErrLeFT (iidLawW n q w T) k ε ∧ SErrLeBwd (iidLawW n q w T) k ε
+  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c →
+      C / c * relCount k n ε ≤ T → SErrLeFT (iidLawW n q w T) k ε ∧ SErrLeBwd (iidLawW n q w T) k ε
 
 end StrongKDesign
 

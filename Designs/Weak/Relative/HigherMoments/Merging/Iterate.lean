@@ -536,7 +536,7 @@ theorem iter_phase_two_scales {n : ℕ} (hn : 1 ≤ n)
       have := Nat.mul_le_mul_right m hi
       rw [Nat.succ_mul] at this
       omega
-    have hden : 0 < 40 * R (i + 1) := by have := hRp (i + 1); positivity
+    have hden : (0 : ℝ) < 40 * R (i + 1) := by have := hRp (i + 1); positivity
     have ha : 0 ≤ η / (40 * R (i + 1)) := div_nonneg hη hden.le
     have haη : η / (40 * R (i + 1)) ≤ η := by
       refine div_le_self hη ?_
@@ -546,13 +546,14 @@ theorem iter_phase_two_scales {n : ℕ} (hn : 1 ≤ n)
       (fun j hj hj' => by simpa only [hR.first, mul_one] using hF j (by omega) (by omega) 0 (Nat.zero_le _))
       (fun j hj hj' => hF j (by omega) (by omega) (i + 1) hi) ha
       (haη.trans hη') (mul_nonneg (Nat.cast_nonneg i) hη)
-      (mul_pos hr hg0).le hc (by rw [mul_assoc, hcs]) (ih (by omega)) m le_rfl P hP).2
+      (mul_pos hr hg0).le hc (by rw [mul_assoc, hcs, mul_one]) (ih (by omega)) m le_rfl P hP).2
     rw [Nat.succ_mul, ← add_assoc]
     refine h2.trans (Real.exp_le_exp.2 (add_le_add (le_of_eq ?_) (mul_le_mul_of_nonneg_right ?_
       (iter_potPhi_nonneg P))))
     · have := (hRp (i + 1)).trans_lt' one_pos
       push_cast
       field_simp
+      ring
     · have h3 := hR.pow_mul_le hi hg0 hc hm
       have h4 : (0 : ℝ) < R (i + 1 + 1) := one_pos.trans_le (hRp _)
       have h5 : η / (40 * R (i + 1)) ≤ η / 40 := by
@@ -657,7 +658,7 @@ theorem exists_step_count_scales :
     refine Nat.exists_eq_add_of_le ?_
     exact_mod_cast (by linarith only [hsplit, hT0] : (((J + 1) * m₁ + J * m₂ : ℕ) : ℝ) ≤ N)
   have hm0 : T ≤ m₀ := by
-    rw [Nat.cast_add] at hsplit
+    push_cast at hsplit
     linarith only [hsplit]
   have hsum : (J + 1) * m₁ + J * m₂ + m₀ = (J + 1) * m₁ + m₀ + J * m₂ := by ring
   rw [hsum] at hF ⊢

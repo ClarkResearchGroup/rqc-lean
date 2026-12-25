@@ -529,6 +529,7 @@ import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 import Designs.Weak.Relative.HigherMoments.Merging.CellAverage
 import Designs.Weak.Relative.HigherMoments.Merging.Choi
 import Designs.Weak.Relative.HigherMoments.Merging.CopyPermutations
+import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
 import Designs.Weak.Relative.HigherMoments.Merging.LargePair

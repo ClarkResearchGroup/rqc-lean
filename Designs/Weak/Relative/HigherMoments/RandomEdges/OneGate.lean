@@ -89,35 +89,26 @@ theorem annK_succ_le {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableE
 /-- One random gate improves an exponential bound in the potential at the rate `c / 2` for partitions with at least `M`
 blocks, if for all of them the average number of blocks in conflict with the gate is at least `c` times the number of
 blocks. -/
-theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] {w : Edge n → ℝ}
+theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) {w : Edge n → ℝ}
     (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {c : ℝ} {M : ℕ}
     (hcut : ∀ P : List (Finset (Fin n)), ValidP P → M ≤ nBlocks P →
       c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card)
-    {p₀ : ℝ} (hp : 0 < p₀) (hp' : p₀ ≤ 18 / 100) {b₀ : ℕ} (hb : 3 ≤ b₀)
-    (hgap : ∀ (A B : Finset (Fin n)) (e : Edge n), Disjoint A B → e.1.1 ∈ A → e.1.2 ∈ B →
-      PairGapAt t α q A B e (mergeP p₀ b₀ A.card B.card))
     (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) :
-    StepGain p₀ b₀ (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
+    StepGain (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
   intro x y a b hx ha ha' hf P hP h₂
   set V := annChanW t 0 α w s Y with hV
-  have hK := (mergeRec_procK t α (by linarith) hgap V).affine hx y
-  have hδ0 : 0 ≤ p₀ * (p₀ / 4) ^ b₀ := by positivity
-  have hδ1 : p₀ * (p₀ / 4) ^ b₀ ≤ 1 :=
-    (mul_le_of_le_one_left (by positivity) (by linarith)).trans (potEta_le_one hp hp' b₀)
-  have ha1 : a ≤ 1 := by
-    have h8 : (1 : ℝ) ≤ 8 * ((b₀ : ℝ) + 2) ^ 2 := by nlinarith only [(Nat.cast_nonneg b₀ : (0 : ℝ) ≤ b₀)]
-    exact (le_mul_of_one_le_right ha h8).trans (ha'.trans hδ1)
-  have hg : ∀ e, x * procK t α V [e] P + y ≤ Real.exp (b + a * potPhi p₀ b₀ P -
-      a * (p₀ * (p₀ / 4) ^ b₀) / 4 * (conflictBlocks P e).card) := fun e => by
-    refine window_claim hp hp' hb hK ha ha' [] (fun P hP => hf P hP) [e] P hP _ fun A hA => ?_
+  have hK := (mergeRec_procK t α hq V).affine hx y
+  have hg : ∀ e, x * procK t α V [e] P + y ≤ Real.exp (b + a * potPhi P - a / 1000 * (conflictBlocks P e).card) :=
+    fun e => by
+    refine window_claim hK ha ha' [] (fun P hP => hf P hP) [e] P hP _ fun A hA => ?_
     obtain ⟨hA, hc⟩ := Finset.mem_filter.1 hA
     obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
     exact ⟨List.mem_toFinset.1 hA, Finset.nonempty_iff_ne_empty.2 hne, e, List.mem_singleton_self e, hc⟩
-  have hs0 : 0 ≤ a * (p₀ * (p₀ / 4) ^ b₀) / 4 := by positivity
-  have hs1 : a * (p₀ * (p₀ / 4) ^ b₀) / 4 ≤ 1 / 4 := by linarith [(mul_le_of_le_one_left hδ0 ha1).trans hδ1]
+  have hs0 : 0 ≤ a / 1000 := by positivity
+  have hs1 : a / 1000 ≤ 1 / 4 := by linarith only [ha']
   have hcut := hcut P hP h₂
-  generalize a * (p₀ * (p₀ / 4) ^ b₀) / 4 = z at *
-  generalize b + a * potPhi p₀ b₀ P = X at *
+  generalize a / 1000 = z at *
+  generalize b + a * potPhi P = X at *
   have hg' : ∀ e, x * procK t α V [e] P + y ≤ Real.exp X * (1 - z / 2 * (conflictBlocks P e).card) := fun e => by
     have h2 : ((conflictBlocks P e).card : ℝ) ≤ 2 := by exact_mod_cast card_conflictBlocks_le hP e
     have h0 : (0 : ℝ) ≤ (conflictBlocks P e).card := Nat.cast_nonneg _

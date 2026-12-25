@@ -1,6 +1,6 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Proof
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Misc.Designs.StrongKDesign.IntervalProj.Statement
 
 /-!
@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.IntervalProj.Statement
 
 * `intervalProj_weakRelLe_iff_sector`, `intervalProj_weakRelLe_iff_weakRelLe`: `IntervalProj.WeakRelLe` is the general
   weak relative error of `Designs/Model/RelativeErrorStatement.lean`.
-* `weakRelSweepGap : WeakRelSweepGap`, from `weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Sweeps/Proof.lean`).
+* `weakRelSweepGap : WeakRelSweepGap`, from `weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean`).
 -/
 
 open Matrix

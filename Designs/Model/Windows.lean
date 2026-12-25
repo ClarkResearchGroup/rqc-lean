@@ -20,6 +20,7 @@ proofs of `ArbBlocksK` and `ArbWindowsK` are in `Misc/Designs/StrongKDesign/ArbP
 ## Main results
 
 * `hasWindowsL_succ`: a list with `R + 1` windows is `x ++ B ++ y` with `P B` and `y` having `R` windows.
+* `hasWindowsL_prepend`, `hasWindowsL_append`: gates before the first or after the last window do not matter.
 * `hasWindowsL_split`: `a + b` windows split into a prefix with `a` windows and a suffix with `b` windows.
 * `hasWindowsL_mono`, `hasWindows_mono`: a weaker window type.
 -/
@@ -83,6 +84,16 @@ theorem hasWindowsL_prepend {l : List (Edge n)} {R : ℕ} {P : List (Edge n) →
   | succ R =>
     obtain ⟨x', B, y, hB, hy, rfl⟩ := hasWindowsL_succ.1 h
     exact hasWindowsL_succ.2 ⟨x ++ x', B, y, hB, hy, by simp only [List.append_assoc]⟩
+
+/-- Gates after the last window do not matter. -/
+theorem hasWindowsL_append {R : ℕ} {P : List (Edge n) → Prop} :
+    ∀ {l : List (Edge n)}, HasWindowsL l R P → ∀ z : List (Edge n), HasWindowsL (l ++ z) R P := by
+  induction R with
+  | zero => exact fun _ _ => hasWindowsL_zero _ _
+  | succ R ih =>
+    intro l h z
+    obtain ⟨x, B, y, hB, hy, rfl⟩ := hasWindowsL_succ.1 h
+    exact hasWindowsL_succ.2 ⟨x, B, y ++ z, hB, ih hy z, by simp only [List.append_assoc]⟩
 
 theorem hasWindowsL_split {P : List (Edge n) → Prop} (a b : ℕ) :
     ∀ l : List (Edge n), HasWindowsL l (a + b) P →

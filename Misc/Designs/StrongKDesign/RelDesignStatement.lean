@@ -22,9 +22,9 @@ open StrongDesign
 /-- **Weak additive error.** Under the same hypotheses the `p`-fold channel of the circuit is within `ε` of the Haar one
 in half diamond norm, for every `p ≤ k`. -/
 def RelKDesignWeak : Prop :=
-  ∀ q k : ℕ, 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
-    ∀ (n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      HasWindows S K IsWindow → C * Real.log (n / ε) ≤ K → WeakErrLe (lawAvg (q := q) S) k ε
+  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
+    ∀ (k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
+      HasWindows S K IsWindow → C * relCount k n ε ≤ K → WeakErrLe (lawAvg (q := q) S) k ε
 
 end StrongKDesign
 
