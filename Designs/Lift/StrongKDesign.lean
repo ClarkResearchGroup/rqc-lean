@@ -199,6 +199,7 @@ import StrongKDesign.RandomEdge.Window.MapErr
 import StrongKDesign.RandomEdge.Window.Sector
 import StrongKDesign.RandomSchedule.Law
 import StrongKDesign.RandomSchedule.LawStatement
+import StrongKDesign.RandomSchedule.TwoQuery
 import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep
 import StrongKDesign.RelDesign.ChoiBridge

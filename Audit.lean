@@ -865,6 +865,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.wordErrLe_of_snoc
 #print axioms StrongKDesign.sErrLe_two_of_measErrLe
 #print axioms StrongKDesign.mErrLe_of_measErrLe
+#print axioms StrongKDesign.sErrLe_randLaw_two_iff
+#print axioms StrongKDesign.sErrLe_lawAvg_two_iff
+#print axioms StrongKDesign.sErrLe_iidLawW_two_iff
+#print axioms StrongKDesign.sErrLe_matchLaw_two_iff
+#print axioms StrongKDesign.mErrLe_of_sErrLe_two
 #print axioms StrongKDesign.lawInvAvg_eq_lawAvg_rev
 #print axioms StrongKDesign.brickworkDepth_k2
 #print axioms StrongKDesign.stair_isGSweep

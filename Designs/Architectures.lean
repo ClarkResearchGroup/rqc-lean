@@ -12,6 +12,7 @@ import Architectures.Hypercube.HypercubeWall
 import Architectures.Matchings.Complete.MatchingDesign
 import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.Matchings.Complete.SeedLaw
+import Architectures.Matchings.Complete.TwoQuery
 import Architectures.Matchings.MatchingLayer
 import Architectures.RandomEdges.Depth
 import Architectures.RandomEdges.DepthCascProof

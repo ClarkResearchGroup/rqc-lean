@@ -11,6 +11,8 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
 `(p, p')` is the parallel application of `p` copies of `U` and `p'` copies of `Ū`. `θ` is the accuracy asked of a middle part.
 
 1. **2-design blocks.** `Bridge2` turns the measurable-error bounds of `StrongDesign` into the error notions of `Defs` at `k = 2`.
+   `RandomSchedule/TwoQuery`: for every random schedule, `SErrLe _ 2 ε` holds if and only if every two-query experiment has advantage at
+   most `ε`.
 2. **Middle parts.** After a sufficiently accurate 2-design block, further gates bring every sector with `p + p' ≤ k` within `θ` of
    Haar. The quantity followed is the relative entropy to the Haar-twirled state.
    - *Entropy production.* A stretch of gates lowers the entropy by at least a constant times the sum of the defects of its gates
