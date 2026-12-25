@@ -19,11 +19,12 @@ Five theorems, on the tree of degree `d` and height `H` with `n` sites (paper pr
   depending only on `q` and `d` (not explicit). Its proof does not use the other four theorems.
 
 Both design theorems use `influenceBlocks`, a corollary of the influence and connectivity criteria
-(`Designs/Model/TwoQueries/CriteriaStatement.lean`), through
+(`Results/Strong/Additive/SecondMoments/Criteria.lean`), through
 `annAdvantage_le_of_hit` (`Designs/Strong/Additive/SecondMoments/RandomEdges/HittingBound.lean`). The version of `strongDesignTree` with
 constant `5/2`, proved by restarting the chain, is `strongDesignTreeSharp` (`Misc/Designs/Sharpenings/`).
 
-The statements are in the `*Statement.lean` files of this folder.
+`StrongDesignTree`, `StrongDesignTreeModerate`, `TreeDesignLower` and `TreeSlowDesign` are stated in
+`Results/Strong/Additive/SecondMoments/Trees.lean`, the two bounds on the fill time in the `*Statement.lean` files of this folder.
 
 ## Upper bound for many children, step by step
 

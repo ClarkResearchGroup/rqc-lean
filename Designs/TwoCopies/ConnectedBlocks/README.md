@@ -39,7 +39,7 @@ satisfies `(1-δ) M_Haar ≼ M_C ≼ (1/(1-δ)) M_Haar` in the completely positi
 Lean proof of Theorem R of *Weak relative-error 2-designs when edges are sampled i.i.d.*
 (`Designs/TwoCopies/ConnectedBlocks/note/weak_random_edges.md`). The statements and the final proofs are in
 `Misc/Designs/BlockEquilibration/`, because the circuit-level theorem `RelativeDesignEdges`
-(`Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`) supersedes them; the tools are in
+(`Results/Weak/Relative/SecondMoments.lean`) supersedes them; the tools are in
 `Designs/Weak/Relative/SecondMoments/SignChain/`, since the relative-error criterion (`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`) uses them. Audit surface
 `Misc/Designs/BlockEquilibration/RandomEdgeStatement.lean` (Mathlib only):
 for a probability vector `w` on gates and any `c_G ≥ 0` below every cut weight `w(∂A)`, the averaged

@@ -10,9 +10,9 @@ A few of the results were found by humans, but most came from Claude making subs
 
 # Noteworthy results
 
-Natural-language theorem statements are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; constants depend on the other parameters.
+The Lean statements of the design theorems below are in `Results/`; [Results/README.md](Results/README.md) is the index. Statements in ordinary mathematical language are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; a constant C(…) depends only on the parameters in brackets.
 
-**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Designs/ApproxDesign/`](Designs/ApproxDesign/), `Statement.lean` and `Results/Definitions/DesignVariants.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
@@ -20,7 +20,7 @@ Natural-language theorem statements are in [docs/theorems/](docs/theorems/). Bel
 
 ## 2-designs in arbitrary geometries
 
-Most architectures form a relative-error weak 2-design in depth O(log n). Measurable-error strong 2-design depths are controlled by lightcone size; generally nonlocal architectures need depth O(log n) and d-dimensional architectures need depth O(n^(1/d)).
+Most architectures form a relative-error weak 2-design in depth O(log n). A strong 2-design needs more: its depth is at least the time in which an operator on one site can spread over the whole system. This is of order log n for random pairs of sites and n^(1/D) for brickwork in D dimensions, and the bounds below reach these orders.
 
 | Circuit | Strong 2-design after | Lean (`StrongDesign`) |
 |---|---|---|
@@ -29,13 +29,20 @@ Most architectures form a relative-error weak 2-design in depth O(log n). Measur
 | Any blocks that each connect all sites | O(n + log(n/ε)) blocks | `strongDesignUniversal` |
 | Random edges of any connected graph with E edges, edge expansion h and minimum cut c | 16 (E/h) (1 + log max(1, hn/(2c))) + 18 (E/c) log(2n/ε) gates | `twoDesignRandomEdges` |
 | – Random pairs, all-to-all | 17 n log(2n/ε) gates | `twoDesignAllToAll` |
+| – Random edges of a star | 34 (n − 1) log(2n/ε) gates | `twoDesignStar` |
+| – Random edges of a path | 8 (n − 1)² + 18 (n − 1) log(2n/ε) gates | `twoDesignPath` |
+| – Random edges of a D-dimensional grid of side L, with E edges | 24 D² L E + 18 E log(2n/ε) gates | `twoDesignGridRandom` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `twoDesignDiam` |
 
-Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Designs/Model/TwoQueries/CriteriaStatement.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Designs/Sharpenings/`.
+Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Results/Strong/Additive/SecondMoments/Criteria.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Designs/Sharpenings/`.
 
-For relative error there is a criterion for two copies only (`Designs/Weak/Relative/SecondMoments/CriterionStatement.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 1/(8R) (`relativeConverse`); it says nothing about k > 2. Its consequences for random edges and random pairs are in `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean`; for fixed circuits with connected windows, such as brickwork, the theorem is `relativeDesignFixedSchedule` in the same file.
+For relative error there is a criterion for two copies only (`Results/Weak/Relative/SecondMoments.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 1/(8R) (`relativeConverse`); it says nothing about k > 2. The crossing rate, a number between 0 and 1, measures how likely a block is to have a gate across every cut.
 
-Relative-error weak 2-designs need O(log(n/ε)) connected blocks on every architecture (`relativeDesignFixedSchedule`; the proof is `BlockEquilibration.designCorollary`).
+| Circuit | Weak 2-design with relative error ε after | Lean (`StrongDesign`) |
+|---|---|---|
+| Any fixed circuit | (2/log((q+1)²/(4q))) log(n/ε) disjoint blocks of consecutive gates that each connect all sites | `relativeDesignFixedSchedule` |
+| Random edges of a graph with E edges and minimum cut m | 20 (E/m) log(16 q n²/ε) gates | `relativeDesignEdges` |
+| Random edges of a tree | 20 (n − 1) log(16 q n²/ε) gates | `relativeDesignTree` |
 
 For a connected graph G on n sites, further strong 2-design counts are in the namespace `StrongKDesign`. A sweep applies a gate to every edge of G. The boundary sum Σ_G is the sum over 1 ≤ s ≤ n/2 of 1/b_G(s), where b_G(s) is the least number of edges between a set of sites and its complement when both have at least s sites; Σ_G ≤ n/2.
 
@@ -95,9 +102,6 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not de
 | – edge expansion at least h > 0, maximum degree Δ | C A | q, Δ, h | `rowExpander` |
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
-| – every site within distance H of one site (trees of height H) | depth C (H + k log(2nk/ε)) | q, Δ | `Chosen.chosenRowTree` |
-| – edge expansion at least h > 0 | depth C k log(2nk/ε) | q, Δ, h | `Chosen.chosenRowExpander` |
-| A schedule on the complete graph chosen for k and ε | depth C k log(2nk/ε) | q | `Chosen.chosenRowComplete` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
@@ -119,9 +123,11 @@ Lower bounds:
 
 ### Weak k-designs
 
-**Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`). In particular they are weak k-designs with (additive) error ε. The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
+A weak k-design with relative error ε is a weak k-design with (additive) error ε/2 (`relativeImpliesWeak`), so the upper bounds of this section hold for both kinds of error.
 
-**The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
+**Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The queries of the experiment may be adaptive. The constant C(q, k) is existential, and the value from the proof is astronomically large. Experiments with queries to both U and U† are not covered.
+
+**The same for random edges** (`relRandomEdge`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
 
 **From 2 to k with relative error** (`relRandomEdgeMatched`). If T₂ uniformly random edges of a connected graph are a weak 2-design with relative error ε ≤ 1/4, then C(q, k) (1 + log(1 + log n)) T₂ of them are a weak k-design with relative error ε, for every q ≥ 2 and k ≥ 1. There is no condition on the graph. A weak 2-design with additive error ε is enough (`relRandomEdgeMatchedAdd`). The constant is existential.
 
