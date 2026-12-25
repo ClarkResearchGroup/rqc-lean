@@ -9,6 +9,7 @@ means queries to `U`, `Uᵀ`, `U†` and `Ū`.
 
 | Folder | Bound | Main theorems |
 |---|---|---|
+| `GateCount/` | Growth with `n`, weak additive error at most 1/4: every fixed or random circuit on any geometry needs at least `n (log n − 9) / (4 log(q² + 1))` gates, and random matchings need `(log n − 9) / (2 log(q² + 1))` layers | `gateCountLower`, `matchingDepthLower` |
 | `Order/` | Growth with `k`, weak additive error: a rank count for any fixed or random schedule. Fixed schedules need depth of order `k / log(2k)`, random edges of a graph order `n k / log(kE)` gates, random matchings order `k / log(kn)` layers | `OrderLower.orderGateLower`, `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower` |
 | `RelativeOrder/` | Growth with `k`, weak relative error (upper half only): random edges of a graph with `E` edges, `m` of them across a cut, need order `(E/m) k` gates, for `k ≤ q^n` | `RelativeOrder.relIidDesignOrderLower`, `relRandomEdgeOrderLower` |
 | `RelativeMixed/` | Relative error with one copy of `U` and one of `Ū` (upper half only): every circuit needs order `n` gates at every site, on average for random schedules | `mixedCutBound`, `mixedFixedBound`, `mixedRandomBound`, `mixedIidBound` |

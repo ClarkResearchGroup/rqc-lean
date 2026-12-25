@@ -1,0 +1,40 @@
+import StrongKDesign.RandomSchedule.LawStatement
+import StrongKDesign.WeakStatement
+import StrongKDesign.Matching.Statement
+
+/-!
+# Every random circuit needs order `n log n` gates to be a weak `k`-design
+
+`n` is the number of sites, `q ≥ 2` the local dimension, `k ≥ 2` the order of the design. The circuit draws a list of
+two-site gate positions from an arbitrary random schedule `X` (any law, any geometry, a fixed circuit included) and
+then independent Haar gates on `U(q²)`; its law is `randLaw q X`. `WeakErrLe μ k ε` says that the forward `p`-copy
+channels of `μ`, `p ≤ k`, are within `ε` of the Haar ones in half diamond norm. This file is part of the audit surface.
+
+## Main definitions
+
+* `GateCountLower`: if every schedule of nonzero probability has at most `L` gates and the weak `k`-error is at most
+  `1/4`, then `L ≥ n (log n − 9) / (4 log (q² + 1))`.
+* `MatchingDepthLower`: if `T` layers of independent random maximum matchings (`matchLaw n q T`) have weak `k`-error
+  at most `1/4`, then `T ≥ (log n − 9) / (2 log (q² + 1))`.
+-/
+
+namespace StrongKDesign
+
+open StrongDesign
+
+/-- **Gate count.** A random circuit whose schedules all have at most `L` gates and whose weak `k`-design error is at
+most `1/4` has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
+def GateCountLower : Prop :=
+  ∀ (n q k L : ℕ), 2 ≤ q → 2 ≤ k → ∀ X : RandomSchedule n,
+    (∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) →
+    WeakErrLe (randLaw q X) k (1 / 4) →
+    (n : ℝ) * (Real.log n - 9) / (4 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ L
+
+/-- **Depth of random matchings.** `T` layers of independent random maximum matchings whose weak `k`-design error is
+at most `1/4` have `T ≥ (log n − 9) / (2 log (q² + 1))`. -/
+def MatchingDepthLower : Prop :=
+  ∀ (n q k T : ℕ), 2 ≤ q → 2 ≤ k →
+    WeakErrLe (matchLaw n q T) k (1 / 4) →
+    (Real.log n - 9) / (2 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ T
+
+end StrongKDesign

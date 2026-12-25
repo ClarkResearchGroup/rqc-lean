@@ -1,3 +1,6 @@
+import LowerBounds.GateCount.Proof
+import LowerBounds.GateCount.Sign
+import LowerBounds.GateCount.Statement
 import LowerBounds.NestedCuts.Proof
 import LowerBounds.NestedCuts.Statement
 import LowerBounds.Order.Haar
