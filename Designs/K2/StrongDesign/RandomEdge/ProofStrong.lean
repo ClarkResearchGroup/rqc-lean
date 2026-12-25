@@ -14,8 +14,8 @@ On a connected graph every non-absorbed set is crossed by an edge, whose two ori
 * `not_absorbed_singleton`: a single site is not absorbed, for `n ≥ 2`.
 * `wmin_le_cutW`: every non-absorbed set has cut weight at least `w_min`.
 
-The thresholds of Theorem R for a cut constant (`theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`) are in
-`Misc/StrongDesign/RandomEdge/ProofStrong.lean`.
+The thresholds of Theorem R for a cut constant (`theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut`) and the version
+with a sparsest-cut constant (`strongDesignRandomEdge`) are in `Misc/StrongDesign/RandomEdge/ProofStrong.lean`.
 -/
 
 open Finset
