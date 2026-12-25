@@ -4,8 +4,8 @@ import StrongKDesign.StrongRelChannel
 /-!
 # Strong relative-error `k`-designs from one-dimensional brickwork
 
-`T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)`, `q ≥
-2`, form a strong `k`-design with two-sided relative error `ε` if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`.
+`T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)` and
+`q ≥ 2`, form a strong `k`-design with two-sided relative error `ε` if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`.
 The matching lower bound is in `LowerBounds/RelativeDepth/Statement.lean`.
 
 ## Proof
