@@ -10,7 +10,7 @@ import Designs.KCopies.Averages.TotalVariation
 * `matchAvg_succ_right`: the last layer split off a history;
 * `permAvg_map_eq_setAvg`: the image of a fixed set of `m` sites under a uniform permutation is a uniform set of `m`
   sites;
-* `matchOut`: the averaged channel of `T` matching layers;
+* `matchOut`: the averaged channel of `T` matching layers; `matchOut_succ`: its last layer;
 * `Drel_matchOut_le`: joint convexity, `D(Φ_T ρ‖Eρ) ≤ E D(Φ_l ρ‖Eρ)`;
 * **`parErrLe_matchLaw_of_Drel`**: an averaged entropy bound `2 θ²` gives parallel error `θ` for `matchLaw`.
 -/
@@ -186,6 +186,52 @@ theorem sum_matchWeight (T : ℕ) :
     ∑ _σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹ = 1 := by
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_inv_cancel₀ (card_matchIdx_pos (n := n) (T := T)).ne']
+
+theorem matchOut_zero (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    matchOut p p' α n 0 X = X := by
+  rw [matchOut_apply]
+  simp [matchSched_zero]
+
+/-- The last layer of the averaged channel. -/
+theorem matchOut_succ (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    matchOut p p' α n (T + 1) X = layerAvg p p' α (matchOut p p' α n T X) := by
+  have hc : ∀ m, Fintype.card (Fin m → Equiv.Perm (Fin n)) = n.factorial ^ m := fun m => by
+    rw [Fintype.card_fun, Fintype.card_perm, Fintype.card_fin, Fintype.card_fin]
+  have hs : ∀ (σ : Equiv.Perm (Fin n)) (τ : Fin T → Equiv.Perm (Fin n)),
+      matchSched (Fin.snoc τ σ : Fin (T + 1) → Equiv.Perm (Fin n)) = matchSched τ ++ matchLayer σ := by
+    intro σ τ
+    unfold matchSched
+    rw [List.ofFn_succ', List.concat_eq_append, List.flatten_append, List.flatten_singleton]
+    simp only [Fin.snoc_castSucc, Fin.snoc_last]
+  have hcast : ∀ Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ,
+      (n.factorial : ℂ)⁻¹ • Y = (n.factorial : ℝ)⁻¹ • Y := by
+    intro Y
+    rw [← Complex.coe_smul]
+    push_cast
+    rfl
+  unfold layerAvg
+  rw [hcast, Finset.smul_sum, matchOut_apply,
+    ← (Fin.snocEquiv fun _ : Fin (T + 1) => Equiv.Perm (Fin n)).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [matchOut_apply, map_sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun τ _ => ?_
+  have e : (Fin.snocEquiv fun _ : Fin (T + 1) => Equiv.Perm (Fin n)) (σ, τ) = Fin.snoc τ σ := rfl
+  rw [e, hs, chanList_append, LinearMap.map_smul_of_tower, smul_smul, hc, hc]
+  congr 1
+  push_cast
+  rw [pow_succ, mul_inv, mul_comm]
+
+theorem haarCE_matchOut (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    haarCE p p' α (matchOut p p' α n T X) = haarCE p p' α X := by
+  rw [matchOut_apply, map_sum]
+  simp only [LinearMap.map_smul_of_tower, haarCE_chanList]
+  rw [← Finset.sum_smul, sum_matchWeight, one_smul]
+
+theorem trace_matchOut (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    (matchOut p p' α n T X).trace = X.trace := by
+  rw [matchOut_apply, trace_sum]
+  simp only [trace_smul, trace_chanList]
+  rw [← Finset.sum_smul, sum_matchWeight, one_smul]
 
 /-- **Joint convexity**: the averaged output is as close to the Haar average as the outputs are on average. -/
 theorem Drel_matchOut_le (T : ℕ) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) :

@@ -1,12 +1,11 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.Law
-import Designs.KCopies.HilbertSchmidt.WindowGap
 import Designs.KCopies.Averages.DisjointGates
 import Designs.KCopies.Step3RegionsToAll.TwoRegions
 import RqcLean.Entropy.JensenShannon.Bounds
 import RqcLean.Entropy.JensenShannon.Metric
 
 /-!
-# An independent edge against a fresh matching layer, and the gap of a random layer
+# An independent edge against a fresh matching layer, and the averaged layer
 
 A matching layer is applied to `w` as a product of idempotent-like contractions `T e`, one per edge of
 `matchLayer σ`. The pair `g = (x, y)` of *positions* gives the edge `posEdge σ g = (σ x, σ y)`, which for a uniform
@@ -17,11 +16,9 @@ A matching layer is applied to `w` as a product of idempotent-like contractions 
 * `matching_edge_compare`: for maps `T e` on any type, with a distance `dist` and a potential `Φ` such that
   `dist w (T e w)² ≤ Φ w − Φ (T e w)`, `T e` contracting, disjoint edges commuting and the defect `Φ w − Φ (T e w)`
   not increased by a disjoint `T f`: `n E dist(w_M, T_g w_M)² ≤ 162 E (Φ w − Φ w_M)`, for every pair of positions `g`.
-  `matching_edge_compare_sum`: the same summed over all edges.
 * `matching_edge_compare_qjs`: the instance for states, with the Jensen–Shannon divergence and `D(·‖E ρ)`.
-* `matching_edge_compare_hs`: the instance for vectors, with the Hilbert–Schmidt norm.
-* `matchLayer_gap`: under `PathGapGe q k γ`, a random matching layer has `E ‖P_M X‖² ≤ 162/(162 + γ) ‖X‖²` off the
-  Haar range; `matchLayer_gap_avg`: `‖E P_M X − E X‖ ≤ 162/(162 + γ) ‖X − E X‖`.
+* `layerAvg`: the averaged layer `X ↦ E_M P_M X`; `re_trace_mul_layerAvg`: `⟨Y, E_M P_M Z⟩ = E_M ⟨P_M Y, P_M Z⟩`.
+  Its norm is bounded in `Designs/Strong/Relative/MatchingNorm.lean`.
 -/
 
 open Finset Matrix
@@ -436,59 +433,13 @@ theorem matching_edge_compare
     _ = 162 * ((((n / 2 - t : ℕ) : ℝ) + 1) * a (n / 2 - t)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hc (by norm_num)
 
-/-- The number of ordered pairs of distinct sites. -/
-theorem card_edge (n : ℕ) : (Fintype.card (Edge n) : ℝ) = n * ((n : ℝ) - 1) := by
-  have h : Fintype.card (Edge n) = n * n - n := by
-    rw [Fintype.card_subtype_compl]
-    congr 1
-    · simp
-    · rw [Fintype.card_of_subtype (univ.image fun i : Fin n => (i, i))]
-      · rw [card_image_of_injective _ fun a b h => (Prod.ext_iff.1 h).1, card_univ, Fintype.card_fin]
-      · rintro ⟨a, b⟩
-        simp
-  rw [h, Nat.cast_sub (Nat.le_mul_self n)]
-  push_cast
-  ring
-
-/-- `matching_edge_compare` summed over all edges. -/
-theorem matching_edge_compare_sum
-    (hd0 : ∀ x y, 0 ≤ dist x y) (hsymm : ∀ x y, dist x y = dist y x)
-    (htri : ∀ x y z, dist x z ≤ dist x y + dist y z)
-    (hstep : ∀ e w, dist w (T e w) ^ 2 ≤ Φ w - Φ (T e w))
-    (hcontr : ∀ e x y, dist (T e x) (T e y) ≤ dist x y)
-    (hcomm : ∀ e f, ¬ Touches e f → ∀ w, T e (T f w) = T f (T e w))
-    (hmono : ∀ e f, ¬ Touches e f → ∀ w, Φ (T f w) - Φ (T e (T f w)) ≤ Φ w - Φ (T e w))
-    (w : W) :
-    (n : ℝ) * ∑ σ : Equiv.Perm (Fin n), ∑ h : Edge n,
-        dist (runList T (matchLayer σ) w) (T h (runList T (matchLayer σ) w)) ^ 2 ≤
-      162 * (n * ((n : ℝ) - 1)) * ∑ σ : Equiv.Perm (Fin n), (Φ w - Φ (runList T (matchLayer σ) w)) := by
-  have h1 : ∑ σ : Equiv.Perm (Fin n), ∑ h : Edge n,
-        dist (runList T (matchLayer σ) w) (T h (runList T (matchLayer σ) w)) ^ 2 =
-      ∑ g : Edge n, ∑ σ : Equiv.Perm (Fin n),
-        dist (runList T (matchLayer σ) w) (T (posEdge σ g) (runList T (matchLayer σ) w)) ^ 2 := by
-    rw [sum_comm (s := (univ : Finset (Edge n)))]
-    refine sum_congr rfl fun σ _ => ?_
-    exact (Equiv.sum_comp (posEdgeEquiv σ) fun h =>
-      dist (runList T (matchLayer σ) w) (T h (runList T (matchLayer σ) w)) ^ 2).symm
-  rw [h1, mul_sum]
-  refine (sum_le_sum fun g _ => matching_edge_compare T dist Φ hd0 hsymm htri hstep hcontr hcomm hmono
-    w g).trans_eq ?_
-  rw [sum_const, card_univ, nsmul_eq_mul, card_edge]
-  ring
-
 end Compare
 
-/-! ## The two instances -/
+/-! ## The instance for states -/
 
-section Instances
+section States
 
 variable {q p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-
-theorem runList_gateCE (l : List (Edge n)) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    runList (fun e => ⇑(gateCE (q := q) p p' α e)) l X = chanList p p' α l X := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons e l ih => exact ih _
 
 /-- **An independent edge, for states.** `n E JS(ρ_M, E_g ρ_M) ≤ 162 E (D(ρ‖Eρ) − D(ρ_M‖Eρ))`, where
 `ρ_M = chanList (matchLayer σ) ρ` and `E = haarCE`. -/
@@ -551,154 +502,13 @@ theorem matching_edge_compare_qjs {ρ : Matrix (PReg n q p p' × α) (PReg n q p
     refine sum_congr rfl fun σ _ => ?_
     simp only [Φ, hrun, haarCE_chanList]
 
-/-- **An independent edge, for vectors.** `n E ‖(1 − P_g) P_M X‖² ≤ 162 E (‖X‖² − ‖P_M X‖²)`, summed over `g`. -/
-theorem matching_edge_compare_hs (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    (n : ℝ) * ∑ σ : Equiv.Perm (Fin n), ∑ h : Edge n,
-        hsN (chanList p p' α (matchLayer σ) X - gateCE p p' α h (chanList p p' α (matchLayer σ) X)) ≤
-      162 * (n * ((n : ℝ) - 1)) *
-        ∑ σ : Equiv.Perm (Fin n), (hsN X - hsN (chanList p p' α (matchLayer σ) X)) := by
-  have hE := fun e : Edge n => isCondExp_gateCE (q := q) p p' α e
-  have key := matching_edge_compare_sum (W := Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ)
-    (fun e => ⇑(gateCE (q := q) p p' α e)) (fun Y Z => hsNorm (Y - Z)) hsN
-    (fun _ _ => hsNorm_nonneg _)
-    (fun Y Z => by
-      rw [← neg_sub Z Y]
-      unfold hsNorm hsN
-      rw [conjTranspose_neg, neg_mul_neg])
-    (fun Y Z V => by
-      have h := hsNorm_add_le (Y - Z) (Z - V)
-      rwa [sub_add_sub_cancel] at h)
-    (fun e Y => by
-      rw [hsNorm_sq, hsN_pythagoras (hE e) Y]
-      linarith)
-    (fun e Y Z => by
-      rw [← map_sub]
-      exact Real.sqrt_le_sqrt (hsN_map_le (hE e) _))
-    (fun e f h Y => gateCE_comm p p' α h Y)
-    (fun e f h Y => by
-      have h1 := hsN_pythagoras (hE e) Y
-      have h2 := hsN_pythagoras (hE e) (gateCE p p' α f Y)
-      have h3 : hsN (gateCE p p' α f Y - gateCE p p' α e (gateCE p p' α f Y)) ≤
-          hsN (Y - gateCE p p' α e Y) := by
-        rw [gateCE_comm p p' α h, ← map_sub]
-        exact hsN_map_le (hE f) _
-      linarith)
-    X
-  simp only [runList_gateCE, hsNorm_sq] at key
-  exact key
+end States
 
-end Instances
+/-! ## The averaged layer as an operator -/
 
-/-! ## The gap of a random layer -/
+section Average
 
-section Gap
-
-variable {q p p' k : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- A sum over all placements of two distinct positions is a multiple of the sum over the edges. -/
-theorem card_edge_mul_sum_posEdge (F : Edge n → ℝ) (g : Edge n) :
-    (n : ℝ) * ((n : ℝ) - 1) * ∑ τ : Equiv.Perm (Fin n), F (posEdge τ g) =
-      (n.factorial : ℝ) * ∑ h : Edge n, F h := by
-  have hsame : ∀ g' : Edge n, ∑ τ : Equiv.Perm (Fin n), F (posEdge τ g') =
-      ∑ τ : Equiv.Perm (Fin n), F (posEdge τ g) := by
-    intro g'
-    obtain ⟨ρ, h1, h2, -⟩ := exists_perm_pair (n := n) (a := g.1.1) (b := g.1.2) (x := g'.1.1) (y := g'.1.2)
-      g.2 g'.2 0 (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _)
-    have e : posEdge ρ g = g' := Subtype.ext (Prod.ext h1 h2)
-    rw [← e]
-    exact Equiv.sum_comp (Equiv.mulRight ρ) fun τ => F (posEdge τ g)
-  have h1 : ∑ g' : Edge n, ∑ τ : Equiv.Perm (Fin n), F (posEdge τ g') =
-      (n.factorial : ℝ) * ∑ h : Edge n, F h := by
-    rw [sum_comm]
-    have : ∀ τ : Equiv.Perm (Fin n), ∑ g' : Edge n, F (posEdge τ g') = ∑ h : Edge n, F h := fun τ =>
-      Equiv.sum_comp (posEdgeEquiv τ) F
-    rw [sum_congr rfl fun τ _ => this τ, sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-  rw [← h1, sum_congr rfl fun g' _ => hsame g', sum_const, card_univ, nsmul_eq_mul, card_edge]
-
-/-- **The gap of a random matching layer.** Off the Haar range, `E ‖P_M X‖² ≤ 162/(162 + γ) ‖X‖²`. -/
-theorem matchLayer_gap {γ : ℝ} (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p') (hpk : p + p' ≤ k)
-    (hn : 2 ≤ n) {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hX : haarCE p p' α X = 0) :
-    ∑ σ : Equiv.Perm (Fin n), hsN (chanList p p' α (matchLayer σ) X) ≤
-      162 / (162 + γ) * ∑ _σ : Equiv.Perm (Fin n), hsN X := by
-  set u : Equiv.Perm (Fin n) → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=
-    fun σ => chanList p p' α (matchLayer σ) X with hu
-  set f : Equiv.Perm (Fin n) → Edge n → ℝ := fun σ h => hsN (u σ - gateCE p p' α h (u σ)) with hf
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
-  have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
-  set g0 : Edge n := ⟨(⟨0, by omega⟩, ⟨1, by omega⟩), fun h => by simp [Fin.ext_iff] at h⟩ with hg0
-  -- the path gap along a uniform order of the sites
-  have hpath : ∀ (σ τ : Equiv.Perm (Fin n)), γ * hsN (u σ) ≤
-      ∑ i : Fin (n - 1), f σ (posEdge τ (pathEdge n i)) := by
-    intro σ τ
-    set s : Fin n ↪ Fin n := τ.toEmbedding with hs
-    have hR : ∀ x : Fin n, x ∈ (univ : Finset (Fin n)) ↔ ∃ j, s j = x := fun x => by
-      simp only [mem_univ, true_iff]
-      exact ⟨τ.symm x, τ.apply_symm_apply x⟩
-    have h := hsGap_blockTwirl s p p' α hgap hr hpk hn
-      (fun i => (parRepA p p' α).comp (gateRep (blockEdge s i))) (fun i v => rfl) (u σ)
-    rw [← regionCE_eq_blockTwirl s hR p p' α, ← haarCE_eq_regionCE_univ] at h
-    have h0 : haarCE p p' α (u σ) = 0 := by
-      simp only [hu]
-      rw [haarCE_chanList, hX]
-    rw [h0, sub_zero] at h
-    refine h.trans (le_of_eq (sum_congr rfl fun i _ => ?_))
-    exact hsF_eq (isCondExp_gateCE p p' α _) (u σ)
-  have hedge : ∀ i : Fin (n - 1), (n : ℝ) * ((n : ℝ) - 1) *
-      ∑ τ : Equiv.Perm (Fin n), ∑ σ, f σ (posEdge τ (pathEdge n i)) =
-        (n.factorial : ℝ) * ∑ σ, ∑ h : Edge n, f σ h := by
-    intro i
-    rw [card_edge_mul_sum_posEdge (fun h => ∑ σ, f σ h) (pathEdge n i), sum_comm]
-  have hcmp := matching_edge_compare_hs (q := q) (p := p) (p' := p') (α := α) X
-  set S := ∑ σ, hsN (u σ) with hS
-  set F := ∑ σ, ∑ h : Edge n, f σ h with hF
-  set D := ∑ σ : Equiv.Perm (Fin n), (hsN X - hsN (u σ)) with hD
-  have hcmp' : (n : ℝ) * F ≤ 162 * (n * ((n : ℝ) - 1)) * D := hcmp
-  have hF2 : F ≤ 162 * ((n : ℝ) - 1) * D :=
-    le_of_mul_le_mul_left (hcmp'.trans_eq (by ring)) hn0
-  -- sum the path inequality
-  have h1 : γ * ((n.factorial : ℝ) * S) ≤ ∑ i : Fin (n - 1), ∑ τ : Equiv.Perm (Fin n), ∑ σ,
-      f σ (posEdge τ (pathEdge n i)) := by
-    have h2 : ∑ τ : Equiv.Perm (Fin n), ∑ σ, γ * hsN (u σ) = γ * ((n.factorial : ℝ) * S) := by
-      rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul, ← mul_sum, ← hS]
-      ring
-    rw [← h2]
-    refine (sum_le_sum fun τ _ => sum_le_sum fun σ _ => hpath σ τ).trans_eq ?_
-    rw [sum_congr rfl fun τ _ => sum_comm (s := (univ : Finset (Equiv.Perm (Fin n))))
-      (t := (univ : Finset (Fin (n - 1)))) (f := fun σ i => f σ (posEdge τ (pathEdge n i))), sum_comm]
-  have h3 : (n : ℝ) * ((n : ℝ) - 1) * (γ * ((n.factorial : ℝ) * S)) ≤
-      ((n : ℝ) - 1) * ((n.factorial : ℝ) * F) := by
-    refine (mul_le_mul_of_nonneg_left h1 (mul_nonneg hn0.le hn1.le)).trans_eq ?_
-    rw [mul_sum, sum_congr rfl fun i _ => hedge i, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-  have h4 : (n : ℝ) * (γ * S) ≤ F := by
-    have : ((n : ℝ) - 1) * (n.factorial : ℝ) * ((n : ℝ) * (γ * S)) ≤
-        ((n : ℝ) - 1) * (n.factorial : ℝ) * F := by
-      refine le_trans (le_of_eq (by ring)) (h3.trans_eq (by ring))
-    exact le_of_mul_le_mul_left this (mul_pos hn1 hfac)
-  have hD0 : 0 ≤ D := by
-    refine sum_nonneg fun σ _ => ?_
-    have : hsN (u σ) ≤ hsN X := by
-      have key : ∀ (l : List (Edge n)) (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ),
-          hsN (chanList p p' α l Y) ≤ hsN Y := by
-        intro l
-        induction l with
-        | nil => exact fun _ => le_rfl
-        | cons e l ih => exact fun Y => (ih _).trans (hsN_map_le (isCondExp_gateCE p p' α e) Y)
-      exact key _ X
-    linarith
-  have h5 : γ * S ≤ 162 * D := by
-    have : (n : ℝ) * (γ * S) ≤ (n : ℝ) * (162 * D) := by
-      refine h4.trans (hF2.trans ?_)
-      nlinarith
-    exact le_of_mul_le_mul_left this hn0
-  have h6 : D = (∑ _σ : Equiv.Perm (Fin n), hsN X) - S := by rw [hD, sum_sub_distrib]
-  rw [div_mul_eq_mul_div, le_div_iff₀ (by linarith)]
-  rw [h6] at h5
-  linarith
-
-/-! ### The averaged layer as an operator -/
+variable {q p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- The averaged layer `X ↦ E_M P_M X`. -/
 def layerAvg (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
@@ -783,51 +593,7 @@ theorem layerAvg_sub_haarCE (X : Matrix (PReg n q p p' × α) (PReg n q p p' × 
   simp only [map_sub, hfix, sum_sub_distrib, smul_sub]
   rw [h]
 
-/-- **The gap of the averaged layer**: `‖E_M P_M X − E X‖ ≤ 162/(162 + γ) ‖X − E X‖`. -/
-theorem matchLayer_gap_avg {γ : ℝ} (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p') (hpk : p + p' ≤ k)
-    (hn : 2 ≤ n) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    hsN (layerAvg p p' α X - haarCE p p' α X) ≤ (162 / (162 + γ)) ^ 2 * hsN (X - haarCE p p' α X) := by
-  have hκ0 : (0 : ℝ) < 162 / (162 + γ) := div_pos (by norm_num) (by linarith)
-  have hZ0 : haarCE p p' α (X - haarCE p p' α X) = 0 := by
-    rw [map_sub, (isCondExp_haarCE p p' α).idem, sub_self]
-  rw [layerAvg_sub_haarCE]
-  generalize X - haarCE p p' α X = Z at hZ0 ⊢
-  have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
-  have hA0 : haarCE p p' α (layerAvg p p' α Z) = 0 := by
-    unfold layerAvg
-    rw [map_smul, map_sum]
-    simp only [haarCE_chanList, hZ0, sum_const_zero, smul_zero]
-  have h1 : hsN (layerAvg p p' α Z) = (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n),
-      ((chanList p p' α (matchLayer σ) (layerAvg p p' α Z))ᴴ * chanList p p' α (matchLayer σ) Z).trace.re :=
-    re_trace_mul_layerAvg _ _
-  generalize layerAvg p p' α Z = A at h1 hA0 ⊢
-  have hcard : ∀ c : ℝ, (n.factorial : ℝ)⁻¹ * ∑ _σ : Equiv.Perm (Fin n), c = c := by
-    intro c
-    rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc,
-      inv_mul_cancel₀ hfac.ne', one_mul]
-  have hg : ∀ V : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ, haarCE p p' α V = 0 →
-      (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), hsN (chanList p p' α (matchLayer σ) V) ≤
-        162 / (162 + γ) * hsN V := by
-    intro V hV
-    have h := mul_le_mul_of_nonneg_left (matchLayer_gap (α := α) hγ hgap hr hpk hn hV) (inv_nonneg.2 hfac.le)
-    rwa [mul_left_comm, hcard] at h
-  have h6 := mul_le_mul_of_nonneg_left (sum_le_sum fun σ (_ : σ ∈ univ) =>
-    two_mul_re_trace_le hκ0 (chanList p p' α (matchLayer σ) A) (chanList p p' α (matchLayer σ) Z))
-    (inv_nonneg.2 hfac.le)
-  rw [← mul_sum, sum_add_distrib, ← mul_sum, ← mul_sum] at h6
-  have h10 := mul_le_mul_of_nonneg_left (hg A hA0) (inv_nonneg.2 hκ0.le)
-  have h11 := mul_le_mul_of_nonneg_left (hg Z hZ0) hκ0.le
-  rw [inv_mul_cancel_left₀ hκ0.ne'] at h10
-  have e2 : 162 / (162 + γ) * (162 / (162 + γ) * hsN Z) = (162 / (162 + γ)) ^ 2 * hsN Z := by ring
-  rw [e2] at h11
-  have h12 : 2 * hsN A ≤ hsN A + (162 / (162 + γ)) ^ 2 * hsN Z := by
-    calc 2 * hsN A = _ := by rw [h1, mul_left_comm]
-      _ ≤ _ := h6
-      _ = _ := by rw [mul_add, mul_left_comm, mul_left_comm (n.factorial : ℝ)⁻¹ (162 / (162 + γ))]
-      _ ≤ _ := add_le_add h10 h11
-  linarith
-
-end Gap
+end Average
 
 end StrongKDesign
 

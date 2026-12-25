@@ -78,23 +78,23 @@ theorem Drel_matchOut_le_of_mixId {α : Type} [Fintype α] [DecidableEq α] (T :
 
 /-- **The forward errors from the harmonic sectors.** `A` layers bring every harmonic sector `(p − j, p' − j)` within
 relative entropy `θ²/4`, and `T₂` further layers contract by `κ^{2 T₂}` with `κ^{2 T₂} k ≤ θ²`. -/
-theorem parErrLe_matchLaw_of_harm {k A T₂ : ℕ} {γ θ : ℝ} (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ)
-    (hn : 2 ≤ n) (hθ : 0 < θ) (hr : 1 ≤ p + p') (hpk : p + p' ≤ k)
-    (hc : ((162 / (162 + γ)) ^ T₂) ^ 2 * k ≤ θ ^ 2)
+theorem parErrLe_matchLaw_of_harm {k A T₂ : ℕ} {θ : ℝ} (hq : 2 ≤ q)
+    (hn : 2 ≤ n) (hθ : 0 < θ) (hpk : p + p' ≤ k)
+    (hc : ((9 / 10 : ℝ) ^ T₂) ^ 2 * k ≤ θ ^ 2)
     (hharm : ∀ j a b : ℕ, a + j = p → b + j = p' →
       HarmLe n q a b (fun _ : Fin A → Equiv.Perm (Fin n) => (Fintype.card (Fin A → Equiv.Perm (Fin n)) : ℝ)⁻¹)
         matchSched (θ ^ 2 / 4)) :
     ParErrLe (matchLaw n q (A + T₂)) p p' θ := by
   refine parErrLe_matchLaw_of_matchOut p p' fun α Ω _ _ _ M hM hsum ρ hρ => ?_
-  set c : ℝ := ((162 / (162 + γ)) ^ T₂) ^ 2 with hcdef
+  set c : ℝ := ((9 / 10 : ℝ) ^ T₂) ^ 2 with hcdef
   have hc0 : 0 ≤ c := sq_nonneg _
   have hcontr : HsContr n q p p' (fun _ : Fin T₂ → Equiv.Perm (Fin n) =>
       (Fintype.card (Fin T₂ → Equiv.Perm (Fin n)) : ℝ)⁻¹) matchSched c := by
     intro β _ _ X hX
     rw [mixChan_matchOut]
-    have h := hsN_matchOut_sub_haarCE_le p p' β hγ hgap hr hpk hn T₂ X
+    have h := hsN_matchOut_sub_haarCE_le p p' β hq hn T₂ X
     rwa [hX, sub_zero] at h
-  have h := harmonicReassembly n q p p' hq (Fin A → Equiv.Perm (Fin n)) (Fin T₂ → Equiv.Perm (Fin n)) _ _ _ _
+  have h := harmonicReassembly n q p p' (by omega) (Fin A → Equiv.Perm (Fin n)) (Fin T₂ → Equiv.Perm (Fin n)) _ _ _ _
     (θ ^ 2 / 4) c (isMixWeight_match n A) (isMixWeight_match n T₂) (by positivity) hc0 hharm hcontr
     α Ω ρ M hρ hM hsum
   rw [mixChan_matchOut, mixChan_matchOut, ← matchOut_add] at h
@@ -110,44 +110,34 @@ theorem parErrLe_matchLaw_of_harm {k A T₂ : ℕ} {γ θ : ℝ} (hq : 1 ≤ q) 
 /-! ## The contracting block -/
 
 /-- The number of layers of the contracting block. -/
-def mmN2 (k : ℕ) (γ θ : ℝ) : ℕ := ⌈Real.log (k / θ ^ 2) / Real.log (1 + γ / 162)⌉₊
+def mmN2 (k : ℕ) (θ : ℝ) : ℕ := ⌈Real.log (k / θ ^ 2) / Real.log (10 / 9)⌉₊
 
-theorem mmN2_contr {k T : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 1 ≤ k) (hθ : 0 < θ) (hT : mmN2 k γ θ ≤ T) :
-    ((162 / (162 + γ)) ^ T) ^ 2 * k ≤ θ ^ 2 := by
+theorem mmN2_contr {k T : ℕ} {θ : ℝ} (hk : 1 ≤ k) (hθ : 0 < θ) (hT : mmN2 k θ ≤ T) :
+    ((9 / 10 : ℝ) ^ T) ^ 2 * k ≤ θ ^ 2 := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-  set r : ℝ := Real.log (1 + γ / 162) with hr
-  have hx : 0 < γ / 162 := by positivity
-  have hr0 : 0 < r := Real.log_pos (by linarith)
-  have h1 : Real.log (k / θ ^ 2) ≤ T * r := by
+  have hr0 : 0 < Real.log (10 / 9) := Real.log_pos (by norm_num)
+  have h1 : Real.log (k / θ ^ 2) ≤ T * Real.log (10 / 9) := by
     rw [← div_le_iff₀ hr0]
     exact (Nat.le_ceil _).trans (by exact_mod_cast hT)
-  have h2 : (k : ℝ) / θ ^ 2 ≤ (1 + γ / 162) ^ T := by
+  have h2 : (k : ℝ) / θ ^ 2 ≤ (10 / 9) ^ T := by
     have h := Real.exp_le_exp.2 h1
-    rwa [Real.exp_log (by positivity), Real.exp_nat_mul, hr, Real.exp_log (by linarith)] at h
-  have e : (162 : ℝ) / (162 + γ) = (1 + γ / 162)⁻¹ := by
-    have : (162 : ℝ) + γ ≠ 0 := by positivity
-    field_simp
-  have hκ0 : (0 : ℝ) ≤ 162 / (162 + γ) := by positivity
-  have hκ1 : (162 : ℝ) / (162 + γ) ≤ 1 := by
-    rw [div_le_one (by positivity)]
-    linarith
-  have h3 : ((162 / (162 + γ)) ^ T) ^ 2 ≤ (162 / (162 + γ)) ^ T := by
-    have h0 := pow_nonneg hκ0 T
-    have h1' := pow_le_one₀ (n := T) hκ0 hκ1
-    nlinarith
+    rwa [Real.exp_log (by positivity), Real.exp_nat_mul, Real.exp_log (by norm_num)] at h
+  have h3 : ((9 / 10 : ℝ) ^ T) ^ 2 ≤ (9 / 10) ^ T := by
+    have h0 : (0 : ℝ) ≤ (9 / 10) ^ T := by positivity
+    have h1' : ((9 : ℝ) / 10) ^ T ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    nlinarith only [h0, h1']
   refine (mul_le_mul_of_nonneg_right h3 hk0.le).trans ?_
-  rw [e, inv_pow, inv_mul_eq_div, div_le_iff₀ (by positivity)]
+  rw [show (9 / 10 : ℝ) = (10 / 9)⁻¹ by norm_num, inv_pow, inv_mul_eq_div, div_le_iff₀ (by positivity)]
   rw [div_le_iff₀ (by positivity)] at h2
-  linarith
+  linarith only [h2]
 
-theorem mmN2_le {k : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    (mmN2 k γ θ : ℝ) ≤ (2 / Real.log (1 + γ / 162) + 1) * Real.log (2 * n * k / θ) := by
+theorem mmN2_le {k : ℕ} {θ : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    (mmN2 k θ : ℝ) ≤ (2 / Real.log (10 / 9) + 1) * Real.log (2 * n * k / θ) := by
   obtain ⟨hΛ1, -, -, -⟩ := mw_logs hk hn hθ hθ2
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  set r : ℝ := Real.log (1 + γ / 162) with hr
-  have hx : 0 < γ / 162 := by positivity
-  have hr0 : 0 < r := Real.log_pos (by linarith)
+  set r : ℝ := Real.log (10 / 9) with hr
+  have hr0 : 0 < r := Real.log_pos (by norm_num)
   set Λ := Real.log (2 * n * k / θ) with hΛ
   have h1 : Real.log (k / θ ^ 2) ≤ 2 * Λ := by
     have h : (k : ℝ) / θ ^ 2 ≤ (2 * n * k / θ) ^ 2 := by
@@ -157,7 +147,7 @@ theorem mmN2_le {k : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 2 ≤ k) (hn : 2 �
       nlinarith
     have h' := Real.log_le_log (by positivity) h
     rwa [Real.log_pow, Nat.cast_ofNat] at h'
-  have h2 : (mmN2 k γ θ : ℝ) ≤ 2 * Λ / r + 1 := by
+  have h2 : (mmN2 k θ : ℝ) ≤ 2 * Λ / r + 1 := by
     refine (Nat.cast_le.2 (Nat.ceil_mono (div_le_div_of_nonneg_right h1 hr0.le))).trans ?_
     exact (Nat.ceil_lt_add_one (by positivity)).le
   have e : (2 / r + 1) * Λ = 2 * Λ / r + Λ := by ring
@@ -181,11 +171,10 @@ theorem middleMatching : MiddleMatching := by
   set C₂' := mqCN q γ
   set Cb : ℝ := C₁ + 7 * C₂ with hCbd
   have hCb0 : 0 ≤ Cb := by positivity
-  obtain ⟨Cs, hCs, Hs⟩ := aFwdLe_matchLaw_small q γ hq hγ
-  set C₃ : ℝ := 2 / Real.log (1 + γ / 162) + 1 with hC₃
+  obtain ⟨Cs, hCs, Hs⟩ := aFwdLe_matchLaw_small q hq
+  set C₃ : ℝ := 2 / Real.log (10 / 9) + 1 with hC₃
   have hC₃0 : 0 ≤ C₃ := by
-    have hx : 0 ≤ γ / 162 := by positivity
-    have := Real.log_nonneg (show (1 : ℝ) ≤ 1 + γ / 162 by linarith)
+    have := Real.log_nonneg (show (1 : ℝ) ≤ 10 / 9 by norm_num)
     positivity
   set C : ℝ := Cs * (Cb + 1) + (1 + 2 * C₁ + 2 * C₂' + C₃) + 4 * C₂ * Real.log q with hC
   have hC4 : 0 ≤ 4 * C₂ * Real.log q := by positivity
@@ -207,7 +196,7 @@ theorem middleMatching : MiddleMatching := by
     positivity
   rcases le_or_gt (n : ℝ) (Cb * Λ) with hsmall | hlarge
   · -- small systems
-    obtain ⟨N₀, hN₀, h⟩ := Hs k n θ hk hn hθ (by linarith) hgap
+    obtain ⟨N₀, hN₀, h⟩ := Hs k n θ hk hn hθ (by linarith)
     refine ⟨N₀, 1, hN₀.trans ?_, one_pos, ?_, fun a T _ hT => h (a + T) (by omega)⟩
     · have h1 : Real.log (1 / θ) ≤ Λ := by
         refine Real.log_le_log (by positivity) (div_le_div_of_nonneg_right ?_ hθ.le)
@@ -254,7 +243,7 @@ theorem middleMatching : MiddleMatching := by
     obtain ⟨N₀, hN₀, hord⟩ := H₁ k n t hk hn ht ht1 hgap hn1
     set N₁ := max N₀ (mqN n q k γ t) with hN₁
     have hηpos : (0 : ℝ) < 1 / (q : ℝ) ^ (2 * mqL n q k γ t) := by positivity
-    refine ⟨N₁ + mmN2 k γ θ, 1 / (q : ℝ) ^ (2 * mqL n q k γ t), ?_, hηpos, ?_, fun a T hW hT => ?_⟩
+    refine ⟨N₁ + mmN2 k θ, 1 / (q : ℝ) ^ (2 * mqL n q k γ t), ?_, hηpos, ?_, fun a T hW hT => ?_⟩
     · have h1 : (N₁ : ℝ) ≤ N₀ + mqN n q k γ t := by
         have : N₁ ≤ N₀ + mqN n q k γ t := by omega
         exact_mod_cast this
@@ -267,8 +256,8 @@ theorem middleMatching : MiddleMatching := by
       have h3 := hNq.trans (hbound C₂' hC₂'.le)
       have hkL : (1 : ℝ) ≤ k * L := one_le_mul_of_one_le_of_one_le (by linarith) hL1
       have hP1 : (1 : ℝ) ≤ k * L * Λ := one_le_mul_of_one_le_of_one_le hkL hΛ1
-      have h4 : (mmN2 k γ θ : ℝ) ≤ C₃ * (k * L * Λ) :=
-        (mmN2_le hγ hk hn hθ hθ2).trans (mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hΛ0 hkL) hC₃0)
+      have h4 : (mmN2 k θ : ℝ) ≤ C₃ * (k * L * Λ) :=
+        (mmN2_le hk hn hθ hθ2).trans (mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hΛ0 hkL) hC₃0)
       have h5 := mul_le_mul_of_nonneg_right hClarge hP0
       have e : C * k * L * Λ = C * (k * L * Λ) := by ring
       rw [e]
@@ -280,7 +269,7 @@ theorem middleMatching : MiddleMatching := by
       push_cast
       linarith
     · obtain ⟨T₂, rfl⟩ : ∃ T₂, T = N₁ + T₂ := ⟨T - N₁, by omega⟩
-      have hT₂ : mmN2 k γ θ ≤ T₂ := by omega
+      have hT₂ : mmN2 k θ ≤ T₂ := by omega
       intro p p' hpk
       rcases Nat.eq_zero_or_pos (p + p') with h0 | hr
       · obtain ⟨rfl, rfl⟩ : p = 0 ∧ p' = 0 := by omega
@@ -289,7 +278,7 @@ theorem middleMatching : MiddleMatching := by
         have h := secLe_zero_zero (n := n) (q := q) hq1 (matchSched σ) (t := 2 * θ ^ 2) (by positivity) α ρ hρ hpd
         rwa [haarCE_chanList] at h
       · rw [← add_assoc]
-        refine parErrLe_matchLaw_of_harm hq1 hγ hgap hn hθ hr hpk (mmN2_contr hγ (by omega) hθ hT₂)
+        refine parErrLe_matchLaw_of_harm hq hn hθ hpk (mmN2_contr (by omega) hθ hT₂)
           fun j x y hx hy => ?_
         rw [← htdef]
         intro α _ _ ρ hρ hharm

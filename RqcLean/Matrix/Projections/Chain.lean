@@ -4,21 +4,20 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import RqcLean.Matrix.HilbertSchmidt.Projection
 
 /-!
-# The gap of a chain of projections
+# Tools for chains of projections
 
 For symmetric projections `P₀, …, P_{N−1}` on a finite-dimensional complex inner product space, the operator
-`Σᵢ (1 − Pᵢ)` is nonnegative and its kernel is the space of common fixed vectors. This file bounds its smallest nonzero
-eigenvalue from below when non-neighbours commute and neighbours are close to a projection onto a common subspace.
+`Σᵢ (1 − Pᵢ)` is nonnegative and its kernel is the space of common fixed vectors. This file collects what is used to
+bound its smallest nonzero eigenvalue from below, and the largest eigenvalue of a path. The gap of a chain in which
+non-neighbours commute follows from the bound on the even and odd members in `Matrix/Projections/EvenOddChain`
+together with `Matrix/Projections/TwoLayers`.
 
 ## Main results
 
-* `symProj_inner_sub_ge`: if `‖P' P − G‖ ≤ η` with `P G = P' G = G`, then
-  `re ⟨(1 − P) x, (1 − P') x⟩ ≥ −η ‖(1 − P) x‖ ‖(1 − P') x‖`;
-* `sum_neighbour_mul_le_cos`: `Σ_{i + 1 = j} aᵢ aⱼ ≤ cos (π / (N + 1)) Σᵢ aᵢ²`;
-* `gap_of_sq_ge`: `H ≥ 0` and `H² ≥ c H` give `H ≥ c (1 − F)` if `F` fixes `ker H`;
-* **`symProj_gap_chain_cos`**: `Σᵢ (1 − Pᵢ) ≥ (1 − 2 η cos (π / (N + 1))) (1 − F)` if neighbours satisfy
-  `‖P_{i+1} P_i − G‖ ≤ η`, non-neighbours commute, and `F` fixes the common fixed vectors;
-* **`hsGap_chain_cos`**: the same for Hilbert–Schmidt projections on matrices.
+* `symProj_norm_cross_le`: if `P a = a` and `‖P' a‖ ≤ η ‖a‖`, then `‖(1 − P) P' a‖ ≤ η ‖(1 − P') a‖`;
+* `gap_of_eigenvalues_ge`, `gap_of_sq_ge`: `H ≥ 0` and `H² ≥ c H` give `H ≥ c (1 − F)` if `F` fixes `ker H`;
+* `complSum_isPositive`, `fixed_of_complSum_eq_zero`: the operator `Σᵢ (1 − Pᵢ)` and its kernel;
+* `sum_neighbour_mul_le_cos`: `Σ_{i + 1 = j} aᵢ aⱼ ≤ cos (π / (N + 1)) Σᵢ aᵢ²`.
 
 The cosine comes from the adjacency matrix of a path with `N` vertices, whose largest eigenvalue is
 `2 cos (π / (N + 1))`.
@@ -117,63 +116,6 @@ theorem symProj_norm_cross_le {P P' : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjec
     have k3 := mul_le_mul_of_nonneg_right k2 h4
     refine le_of_mul_le_mul_left (a := A ^ 2) ?_ (by positivity)
     nlinarith only [k1, k3]
-
-/-- **Complements of two projections in general position.** Let `G` be a projection with `P G = G`, `P' G = G` and
-`‖P' P − G‖ ≤ η`. Then `re ⟨(1 − P) x, (1 − P') x⟩ ≥ −η ‖(1 − P) x‖ ‖(1 − P') x‖`. -/
-theorem symProj_inner_sub_ge [FiniteDimensional ℂ V] {P P' G : V →ₗ[ℂ] V} (hP : P.IsSymmetricProjection)
-    (hP' : P'.IsSymmetricProjection) (hG : G.IsSymmetricProjection) (hPG : ∀ x, P (G x) = G x)
-    (hP'G : ∀ x, P' (G x) = G x) {η : ℝ} (hη : 0 ≤ η) (hle : ∀ x, ‖P' (P x) - G x‖ ≤ η * ‖x‖) (x : V) :
-    -(η * (‖x - P x‖ * ‖x - P' x‖)) ≤ (inner ℂ (x - P x) (x - P' x)).re := by
-  -- `x = s + k` with `s ∈ ran P + ran P'` and `k` orthogonal to both ranges
-  obtain ⟨s, hs, k, hk, rfl⟩ := (LinearMap.range P ⊔ LinearMap.range P').exists_add_mem_mem_orthogonal x
-  have hkP : P k = 0 := by
-    rw [← inner_self_eq_zero (𝕜 := ℂ), hP.isSymmetric, symProj_idem hP, ← hP.isSymmetric]
-    exact hk _ (Submodule.mem_sup_left ⟨k, rfl⟩)
-  have hkP' : P' k = 0 := by
-    rw [← inner_self_eq_zero (𝕜 := ℂ), hP'.isSymmetric, symProj_idem hP', ← hP'.isSymmetric]
-    exact hk _ (Submodule.mem_sup_right ⟨k, rfl⟩)
-  -- `s = a + b` with `a ∈ ran P`, `b ∈ ran P'` and `G a = 0`
-  obtain ⟨a, b, ha, hb, hGa, rfl⟩ : ∃ a b, P a = a ∧ P' b = b ∧ G a = 0 ∧ a + b = s := by
-    obtain ⟨_, ⟨y, rfl⟩, _, ⟨z, rfl⟩, rfl⟩ := Submodule.mem_sup.1 hs
-    refine ⟨P y - G (P y), P' z + G (P y), ?_, ?_, ?_, by abel⟩
-    · rw [map_sub, symProj_idem hP, hPG]
-    · rw [map_add, symProj_idem hP', hP'G]
-    · rw [map_sub, symProj_idem hG, sub_self]
-  have hcross := symProj_norm_cross_le hP hP' hη ha (by simpa [ha, hGa] using hle a)
-  have e1 : a + b + k - P (a + b + k) = (b - P b) + k := by
-    rw [map_add, map_add, ha, hkP]; abel
-  have e2 : a + b + k - P' (a + b + k) = (a - P' a) + k := by
-    rw [map_add, map_add, hb, hkP']; abel
-  have o1 : inner ℂ (b - P b) k = 0 := by
-    rw [inner_sub_left, hP.isSymmetric, hkP, inner_zero_right, sub_zero]
-    exact hk _ (Submodule.mem_sup_right ⟨b, hb⟩)
-  have o2 : inner ℂ (a - P' a) k = 0 := by
-    rw [inner_sub_left, hP'.isSymmetric, hkP', inner_zero_right, sub_zero]
-    exact hk _ (Submodule.mem_sup_left ⟨a, ha⟩)
-  have o2' : inner ℂ k (a - P' a) = 0 := inner_eq_zero_symm.1 o2
-  have n1 : ‖b - P b‖ ≤ ‖(b - P b) + k‖ := by
-    have := norm_add_pow_two (𝕜 := ℂ) (b - P b) k
-    rw [o1, map_zero] at this
-    exact le_of_sq_le_sq (by nlinarith only [this, sq_nonneg ‖k‖]) (norm_nonneg _)
-  have n2 : ‖a - P' a‖ ≤ ‖(a - P' a) + k‖ := by
-    have := norm_add_pow_two (𝕜 := ℂ) (a - P' a) k
-    rw [o2, map_zero] at this
-    exact le_of_sq_le_sq (by nlinarith only [this, sq_nonneg ‖k‖]) (norm_nonneg _)
-  -- `⟨(1 − P) b, (1 − P') a⟩ = −⟨(1 − P) b, (1 − P) P' a⟩`
-  have e3 : inner ℂ (b - P b) (a - P' a) = -inner ℂ (b - P b) (P' a - P (P' a)) := by
-    have z : ∀ y, inner ℂ (b - P b) (P y) = 0 := fun y => by
-      rw [← hP.isSymmetric, map_sub, symProj_idem hP, sub_self, inner_zero_left]
-    have za : inner ℂ (b - P b) a = 0 := by simpa [ha] using z a
-    rw [inner_sub_right, inner_sub_right (b - P b) (P' a), za, z]
-    ring
-  have h1 : (inner ℂ (b - P b) (P' a - P (P' a))).re ≤ ‖b - P b‖ * ‖P' a - P (P' a)‖ :=
-    re_inner_le_norm (𝕜 := ℂ) _ _
-  have h2 : (inner ℂ k k).re = ‖k‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) k
-  have h3 : ‖b - P b‖ * ‖P' a - P (P' a)‖ ≤ ‖(b - P b) + k‖ * (η * ‖(a - P' a) + k‖) :=
-    mul_le_mul n1 (hcross.trans (mul_le_mul_of_nonneg_left n2 hη)) (norm_nonneg _) (norm_nonneg _)
-  rw [e1, e2, inner_add_left, inner_add_right, inner_add_right, o1, o2', e3, add_zero, zero_add, Complex.add_re,
-    Complex.neg_re, h2]
-  nlinarith only [h1, h3, sq_nonneg ‖k‖]
 
 /-! ### From `H² ≥ c H` to a gap -/
 
@@ -362,100 +304,7 @@ theorem sum_neighbour_mul_le_cos {N : ℕ} (a : Fin N → ℝ) :
   rw [← mul_add, hrec]
   field_simp
 
-/-- **Sharp gap of a chain of projections.** Let `P₀, …, P_{N−1}` be symmetric projections such that non-neighbours
-commute and neighbours satisfy `‖P_{i+1} P_i − G‖ ≤ η` for a projection `G` with `P_i G = P_{i+1} G = G`. If the
-symmetric projection `F` fixes every common fixed vector, then
-`Σᵢ (1 − Pᵢ) ≥ (1 − 2 η cos (π / (N + 1))) (1 − F)`. -/
-theorem symProj_gap_chain_cos [FiniteDimensional ℂ V] {N : ℕ} {P : Fin N → V →ₗ[ℂ] V} {F : V →ₗ[ℂ] V}
-    (hP : ∀ i, (P i).IsSymmetricProjection) (hF : F.IsSymmetricProjection)
-    (hfix : ∀ x, (∀ i, P i x = x) → F x = x)
-    (hcomm : ∀ i j : Fin N, i.1 + 1 < j.1 → ∀ x, P i (P j x) = P j (P i x)) {η : ℝ} (hη : 0 ≤ η)
-    (hnb : ∀ i j : Fin N, i.1 + 1 = j.1 → ∃ G : V →ₗ[ℂ] V, G.IsSymmetricProjection ∧ (∀ x, P i (G x) = G x) ∧
-      (∀ x, P j (G x) = G x) ∧ ∀ x, ‖P j (P i x) - G x‖ ≤ η * ‖x‖) (x : V) :
-    (1 - 2 * η * Real.cos (Real.pi / (N + 1))) * (inner ℂ x (x - F x)).re ≤
-      ∑ i, (inner ℂ x (x - P i x)).re := by
-  rw [← re_inner_complSum]
-  refine gap_of_sq_ge (complSum_isPositive hP) hF (fun x hx => hfix x (fixed_of_complSum_eq_zero hP hx))
-    (fun x => ?_) x
-  obtain ⟨a, ha⟩ : ∃ a : Fin N → ℝ, ∀ i, a i = ‖x - P i x‖ := ⟨_, fun _ => rfl⟩
-  have hsum : (inner ℂ x (complSum P x)).re = ∑ i, a i ^ 2 := by
-    rw [re_inner_complSum]
-    exact Finset.sum_congr rfl fun i _ => by rw [symProj_re_inner_sub (hP i), ha]
-  have hsq : ‖complSum P x‖ ^ 2 = ∑ i, ∑ j, (inner ℂ (x - P i x) (x - P j x)).re := by
-    have h : (inner ℂ (complSum P x) (complSum P x)).re = ‖complSum P x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) _
-    rw [← h, complSum_apply, sum_inner, Complex.re_sum]
-    exact Finset.sum_congr rfl fun i _ => by rw [inner_sum, Complex.re_sum]
-  have hnb' : ∀ i j : Fin N, i.1 + 1 = j.1 → -(η * (a i * a j)) ≤ (inner ℂ (x - P i x) (x - P j x)).re :=
-    fun i j hij => by
-      obtain ⟨G, hG, h1, h2, h3⟩ := hnb i j hij
-      rw [ha, ha]
-      exact symProj_inner_sub_ge (hP i) (hP j) hG h1 h2 hη h3 x
-  have hsymm : ∀ i j : Fin N, (inner ℂ (x - P i x) (x - P j x)).re = (inner ℂ (x - P j x) (x - P i x)).re :=
-    fun i j => inner_re_symm (𝕜 := ℂ) _ _
-  have hterm : ∀ i j : Fin N, (if i = j then a i ^ 2 else 0) - η * (if i.1 + 1 = j.1 then a i * a j else 0) -
-      η * (if j.1 + 1 = i.1 then a j * a i else 0) ≤ (inner ℂ (x - P i x) (x - P j x)).re := fun i j => by
-    rcases lt_trichotomy i.1 j.1 with h | h | h
-    · rw [ite_eq_right (fun e => by subst e; omega), ite_eq_right (show ¬ j.1 + 1 = i.1 by omega)]
-      by_cases h' : i.1 + 1 = j.1
-      · rw [ite_eq_left h']
-        linarith only [hnb' i j h']
-      · rw [ite_eq_right h']
-        have := symProj_inner_sub_nonneg_of_comm (hP i) (hP j) (hcomm i j (by omega)) x
-        linarith only [this]
-    · obtain rfl := Fin.ext h
-      have e : (inner ℂ (x - P i x) (x - P i x)).re = ‖x - P i x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) _
-      rw [ite_eq_left rfl, ite_eq_right (by omega), e, ha]
-      simp
-    · rw [ite_eq_right (fun e => by subst e; omega), ite_eq_right (show ¬ i.1 + 1 = j.1 by omega), hsymm]
-      by_cases h' : j.1 + 1 = i.1
-      · rw [ite_eq_left h']
-        linarith only [hnb' j i h']
-      · rw [ite_eq_right h']
-        have := symProj_inner_sub_nonneg_of_comm (hP j) (hP i) (hcomm j i (by omega)) x
-        linarith only [this]
-  rw [hsum, hsq]
-  refine le_trans ?_ (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j)
-  have hc := mul_le_mul_of_nonneg_left (sum_neighbour_mul_le_cos a) hη
-  have e : ∑ i : Fin N, ∑ j : Fin N, (if j.1 + 1 = i.1 then a j * a i else 0) =
-      ∑ i : Fin N, ∑ j : Fin N, (if i.1 + 1 = j.1 then a i * a j else 0) := Finset.sum_comm
-  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, e, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  linarith only [hc]
-
 end Projections
-
-/-! ### Hilbert–Schmidt projections on matrices -/
-
-/-- **Sharp gap of a chain of Hilbert–Schmidt projections.** Let `E₀, …, E_{N−1}` be Hilbert–Schmidt projections on
-matrices such that non-neighbours commute and neighbours satisfy `‖(E_{i+1} E_i − G) X‖ ≤ η ‖X‖` for a projection `G`
-with `E_i G = E_{i+1} G = G`. If the projection `F` fixes every common fixed point, then
-`Σᵢ (1 − Eᵢ) ≥ (1 − 2 η cos (π / (N + 1))) (1 − F)` for the pairing `re tr(Xᴴ Y)`. -/
-theorem hsGap_chain_cos {ι : Type*} [Fintype ι] {N : ℕ} {E : Fin N → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
-    {F : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : ∀ i, IsHSProjection (E i)) (hF : IsHSProjection F)
-    (hfix : ∀ X, (∀ i, E i X = X) → F X = X)
-    (hcomm : ∀ i j : Fin N, i.1 + 1 < j.1 → ∀ X, E i (E j X) = E j (E i X)) {η : ℝ} (hη : 0 ≤ η)
-    (hnb : ∀ i j : Fin N, i.1 + 1 = j.1 → ∃ G : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ, IsHSProjection G ∧
-      (∀ X, E i (G X) = G X) ∧ (∀ X, E j (G X) = G X) ∧
-      ∀ X, hsRe (E j (E i X) - G X) (E j (E i X) - G X) ≤ η ^ 2 * hsRe X X) (X : Matrix ι ι ℂ) :
-    (1 - 2 * η * Real.cos (Real.pi / (N + 1))) * hsRe X (X - F X) ≤ ∑ i, hsRe X (X - E i X) := by
-  have h := symProj_gap_chain_cos (P := fun i => hsOp (E i)) (F := hsOp F)
-    (fun i => (hE i).isSymmetricProjection_hsOp) hF.isSymmetricProjection_hsOp ?_ ?_ hη ?_ (vecE X)
-  · simpa only [re_inner_vecE_sub_hsOp] using h
-  · intro x hx
-    obtain ⟨Y, rfl⟩ := vecE.surjective x
-    simp only [hsOp_vecE, EmbeddingLike.apply_eq_iff_eq] at hx ⊢
-    exact hfix Y hx
-  · intro i j hij x
-    obtain ⟨Y, rfl⟩ := vecE.surjective x
-    simp only [hsOp_vecE, hcomm i j hij]
-  · intro i j hij
-    obtain ⟨G, hG, h1, h2, h3⟩ := hnb i j hij
-    refine ⟨hsOp G, hG.isSymmetricProjection_hsOp, fun x => ?_, fun x => ?_, fun x => ?_⟩ <;>
-      obtain ⟨Y, rfl⟩ := vecE.surjective x
-    · simp only [hsOp_vecE, h1]
-    · simp only [hsOp_vecE, h2]
-    · refine le_of_sq_le_sq ?_ (by positivity)
-      rw [mul_pow, hsOp_vecE, hsOp_vecE, hsOp_vecE, ← map_sub, norm_sq_vecE, norm_sq_vecE]
-      exact h3 Y
 
 end Rqc
 

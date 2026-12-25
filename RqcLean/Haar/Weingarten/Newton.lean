@@ -5,7 +5,7 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 /-!
 # General Weingarten calculus: from the infinitesimal action to all tensor powers
 
-A matrix `Z` commuting with `lieAct k E` for every `E` (step L, `InCommutant.lieAct_comm`) commutes with
+A matrix `Z` commuting with `lieAct k E` for every `E` (`InCommutant.lieAct_comm`) commutes with
 `tpow k A` for every `A : Matrix (Fin d) (Fin d) ℂ`, unitary or not, and for every `k` and `d`.
 
 Proof: the slot operators `x_m = 1 ⊗ ⋯ ⊗ A ⊗ ⋯ ⊗ 1` (`A` in slot `m`) commute pairwise, their power sums are

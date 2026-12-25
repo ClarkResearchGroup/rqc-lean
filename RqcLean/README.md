@@ -1,8 +1,8 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. 60.0k lines in 203 files (202 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+Guide for a mathematician who wants to *use* the library. 59.2k lines in 202 files (201 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
-(`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
+(`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
 
 ## 1. What it is, and how to import it
 
@@ -147,9 +147,9 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Positive/Factorization` | positive semidefinite matrices: `A = yᴴ y`, a Hermitian square root that commutes with the commutant (`exists_hermitian_sqrt`), and `A = W B` with a contraction `W` when `Aᴴ A = Bᴴ B` (`exists_contraction_mul_eq`) |
 | `Matrix/KroneckerProduct` | `kronPi W = ⊗_j W_j` on `κ → ι` for a family of matrices, and `kronPi_mul`; `(A B) ⊗ 1 = (A ⊗ 1)(B ⊗ 1)` (`kron_one_mul`) |
 | `Matrix/Eigenvalues/LinearMapTrace` | traces of powers of linear maps: equality for two maps related by an intertwiner (`trace_pow_eq_of_intertwine`); for a positive operator `Σ_μ (multiplicity of μ) μ^k ≤ tr S^k` over any finite set of `μ` (`sum_finrank_mul_pow_le_trace`), with `card_le_finrank_eigenspace`; the trace of a linear map on matrices over the matrix units (`trace_eq_sum_single`) and through the vectorisation (`trace_hsOp_pow`) |
-| `Matrix/Projections/Chain` | a chain of `N` projections in which non-neighbours commute and neighbours satisfy `‖P_{i+1} P_i − G‖ ≤ η` has gap at least `1 − 2η cos(π/(N+1))`: `symProj_gap_chain_cos` (inner product space), `hsGap_chain_cos` (matrices); `gap_of_sq_ge` (`H² ≥ c H` gives a gap `c`) |
+| `Matrix/Projections/Chain` | tools for chains of projections `Pᵢ`: the operator `Σᵢ (1 − Pᵢ)` (`complSum`) and its kernel; `H² ≥ c H` gives a gap `c` (`gap_of_sq_ge`); the largest eigenvalue `2 cos(π/(N+1))` of a path (`sum_neighbour_mul_le_cos`) |
 | `Matrix/Projections/CommutingFamilies` | two finite families of commuting projections with products `A` and `B`: a bound on the pairwise inner products of the complements gives `‖A B − F‖ ≤ M`, `F` the projection onto the common range (`norm_layer_sub_le`); compositions of lists of commuting Hilbert–Schmidt projections (`isHSProjection_listComp`, `listComp_eq_self_iff`) |
-| `Matrix/Projections/EvenOddChain` | even and odd members of a chain of `N` projections: `‖A B − F‖ ≤ 2η cos(π/(N+1))` under the hypotheses of `hsGap_chain_cos` (`hsRe_even_odd_sub_le`) |
+| `Matrix/Projections/EvenOddChain` | even and odd members of a chain of `N` projections in which non-neighbours commute and neighbours satisfy `‖P_{i+1} P_i − G‖ ≤ η`: `‖A B − F‖ ≤ 2η cos(π/(N+1))` (`hsRe_even_odd_sub_le`); with `hsGap_of_layer_norm` (`Matrix/Projections/TwoLayers`) this gives the gap `1 − 2η cos(π/(N+1))` of the chain |
 | `Matrix/Projections/TwoProjections` | the same comparison for two projections, where it is an equivalence: the norm bound `c` and the gap `1 − c` |
 | `Matrix/Projections/ThreeProjections` | three projections `p`, `e`, `f` with `p f = f p`: bounds on `‖p e − G‖` and `‖f e − Y‖` give bounds on `‖G Y − F‖` and `‖G f − F‖`, where `G`, `Y`, `F` project onto the common ranges (`ProdSqLe.middle`, `ProdSqLe.outer`) |
 | `Matrix/Projections/Atoms` | atoms of a finite family of commuting projections (`atom`, `sum_atom`); a projection that rejects the atoms of large weight (`exists_reject_proj`); gentle measurement on average (`gentle_average`) |
@@ -193,7 +193,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Haar/Twirl2Operator` | degree-2 twirl of an arbitrary operator on `ℂ^ι ⊗ ℂ^ι`, `twirl2_operatorι` (`2 ≤ card ι`), and `twirl2_operator` for `ι = Fin d`, by the commutant argument (`eq_of_invariantι`); a second, independent proof from the Weingarten formula is `twirl2_operator_of_weingarten` in `Weingarten/Degree2`; `conjTranspose_swapOp` |
 | `Haar/Twirl2` | degree-2 twirl in product form for any finite index type (`twirl2gι`, `twirl2ι`; `twirl2gι_eq`, `twirl2ι_eq`, `twirl2ι_traceless`, the case `X = A ⊗ B` of the operator form) and its `Fin d` forms (`twirl2g`, `twirl2`, `rfl` bridges `twirl2g_eq_twirl2gι`, `twirl2_eq_twirl2ι`; `twirl2g_eq`, `twirl2_eq`, `twirl2_traceless`); the master trace integrals (`Fin d`) in the `U† X U` and `U X U†` conventions |
 | `Haar/Twirl2Real` | real and Hermitian corollaries of degrees 1 and 2 (`integral_re_trace_conj*`, `integral_trace_conj_sq_real`, `trace_herm_sq_re_nonneg`) |
-| `Haar/Twirl3` | degree-3 moments of `U diag(c) U†` for `Σc = 0` (`Rqc.Cubic`) |
+| `Haar/Twirl3` | degree-3 moments of `U diag(c) U†` for `Σc = 0` (`Rqc.Cubic`), read off the Weingarten formula (`m3_eq`) |
 | `Haar/DiagMoments` | degree-2/3/4 moment tables for the diagonal and off-diagonal entries, each moment stated once with named constants (`Rqc.DiagMoments`) |
 | `Haar/RowDirichlet` | a Haar row has Dirichlet(1,…,1) squared moduli; Dirichlet moments |
 | `Haar/TensorPower` | `tpowι k A = A^{⊗k}` for any finite index type, and `tpowRepι`, the representation `U ↦ U^{⊗k}` |
@@ -216,9 +216,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/Basic` | conventions (`Idx`, `tpow`, `permOp`, `InCommutant`, `twirlK`, `gram`, `Wg`); algebra of `tpow` and `permOp`; closure of `InCommutant`; `twirlK_inCommutant`, `twirlK_eq_self`, `trace_mul_twirlK`; the pairing with a matrix unit and the moments `trace_conjTranspose_permOp_mul_single`, `twirlK_single_apply`; for all `d`, `k`: `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` |
 | `Weingarten/PermCycles` | cycle counts on any finite type (Mathlib-only): `σ.partition.parts.card` as the number of `SameCycle` classes (`card_quotient_sameCycle`) and as `cycleType.card + #fixed points`; `card_fun_comp_perm_eq` (`#{f : α → β // f ∘ σ = f} = |β| ^ #cycles`); invariance under `permCongr`; `card_parts_partition_removeNone` (deleting `none` from its cycle loses a cycle iff it is fixed); `card_isSwap` (`Fin t` has `t choose 2` transpositions) |
 | `Weingarten/Gram` | `linearIndependent_permOp` (`k ≤ d`); the converse for `d < k` (`sum_sign_smul_permOp_eq_zero`: the antisymmetrizer vanishes; `not_linearIndependent_permOp`, `not_isUnit_gram`), hence `linearIndependent_permOp_iff` and `isUnit_gram_iff : IsUnit (gram d k) ↔ k ≤ d`; `gram = Bᴴ B`, `posDef_gram`, `isUnit_det_gram`, `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`, `posDef_Wg`; `gram_eq_pow_numCycles` (`gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)`); `numCycles` through Mathlib's `cycleType` and `partition` (`numCycles_eq_card_parts_partition`); the cases `k = 1, 2` (`gram_k1`, `Wg_k1`, `gram_k2_apply`, `Wg_k2_apply`) |
-| `Weingarten/Torus` | steps T and S of the first fundamental theorem: diagonal phases force equal value counts (`count_eq_of_inCommutant_apply_ne_zero`, `exists_perm_of_inCommutant_apply_ne_zero`), permutation unitaries force `Z (ρ ∘ i) (ρ ∘ j) = Z i j` (`inCommutant_apply_perm_comp`); multiple transitivity of `S_d` on injective index tuples (`exists_perm_comp_canonIdx`, `k ≤ d`) |
-| `Weingarten/Lie` | step L: the infinitesimal action `lieAct k E` of `𝔲(d)` on `(ℂ^d)^{⊗k}` as the derivative of `tpow k` along curves of unitaries (`hasDerivAt_tpow_apply`), and `InCommutant.lieAct_comm`; row and column formulas for `lieAct k (single a b 1)` |
-| `Weingarten/FirstFundamental` | first fundamental theorem for `k ≤ d`, the elementary stable-range proof (`exists_eq_sum_permOp_of_le`, `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`): a commutant element vanishing on injective rows is zero (`inCommutant_eq_zero_of_injective_rows`, induction on `k - #range i`) |
+| `Weingarten/Lie` | the infinitesimal action `lieAct k E` of `𝔲(d)` on `(ℂ^d)^{⊗k}` as the derivative of `tpow k` along curves of unitaries (`hasDerivAt_tpow_apply`), and `InCommutant.lieAct_comm`; the velocities of the curves of unitaries through `1` span all matrices (`mem_of_unitary_curves`); the entries of `lieAct k (single a b 1)` |
 | `Weingarten/Formula` | the Weingarten formula `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` through `Wg` (`k ≤ d`); the cases `integral_mul_star_k1`, `integral_prod_mul_prod_star_k2` |
 | `Weingarten/FormulaIndex` | the Weingarten formula for an index type `ι ≃ Fin d`, `t ≤ d` (`groupTwirl_tpowRepι_eq_sum`, for the twirl `groupTwirl (haarι ι) (tpowRepι t ι)`); the permutation operators `permOpι ι σ` on `t` copies of `ℂ^ι`, which commute with `tpowι t V` (`tpowι_mul_permOpι`) and are linearly independent for `t ≤ d` (`eq_zero_of_sum_mul_permOpι`) |
 | `Weingarten/Polarization` | `tensorProd A` (`⊗_m A_m` of `k` matrices), `permOp_mul_tensorProd_mul_permOp` (`P_σ (⊗_m A_m) P_σ⁻¹ = ⊗_m A_{σ⁻¹ m}`), the polarization identity `sum_perm_tensorProd_eq_polarization` (`Σ_S (-1)^{k-\|S\|} tpow k (Σ_{m∈S} A_m) = Σ_π ⊗_m A_{π m}`, by inclusion–exclusion over self-maps of `Fin k`: `sum_superset_neg_one_pow`, `sum_surjective_eq_sum_perm`), and `mem_span_tpow_of_commute_permOp` (an operator commuting with all `permOp d σ` is a combination of `tpow k A`; all `k`, `d`) |
@@ -232,7 +230,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/AllDegrees` | the first fundamental theorem for all `k`, `d` (`exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`; proof by the bicommutant theorem), and the Weingarten and moment formulas in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with solvability `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`); the span of the permutation operators is a unital `ᴴ`-closed subalgebra (`mul_mem_span_permOp`, `conjTranspose_mem_span_permOp`) |
 | `Weingarten/InvariantForm` | sesquilinear forms and functionals on operators on `ℂ^ι ⊗ ℂ^ι` that are invariant under conjugation by `U ⊗ U`: on the operators `Z` with `swapOp * Z = Z * swapOp = ε Z`, `ε = ±1`, and vanishing partial trace (`IsTracelessSym ε`) an invariant form is a multiple of the trace form, and it vanishes between the two types (`invariant_form_scalar`); an invariant functional vanishes on `Z` with `tr Z = tr (swapOp * Z) = 0` (`invariant_functional_eq_zero`); the first fundamental theorem for any finite index type, entrywise (`exists_apply_eq_sum_perm`) |
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
-| `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and a cross-check against `Haar/Twirl3` (`integral_cj_diagonal_pow_three`, `E_diag_cube_of_weingarten`) |
+| `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and the third moments of `U diag(c) U†` (`integral_cj_diagonal_pow_three`; for `Σ c = 0`, `twirlK_k3_tpow_diagonal_apply`, used by `Haar/Twirl3`) |
 
 ### Haar/Poincare (all in `Rqc.Poincare` except the statement and the headline)
 | Module | Provides |
@@ -409,9 +407,8 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
   (`C′ = U C U†`) and their means are developed in the project that uses them.
 
 ### 4.4 Degree-3 moments (`Haar/Twirl3`, `Haar/DiagMoments`)
-Assume `Σ cᵢ = 0`. `Rqc.Cubic` (proved by invariance under phases, permutations and one rational rotation, plus the
-degree-2 twirl, without the Weingarten calculus; section 4.5 rederives `E_diag_cube` from the explicit degree-3 Weingarten function
-(`E_diag_cube_of_weingarten`) and none of the other statements):
+Assume `Σ cᵢ = 0`. The third moments `m3 c i j k l m n = E C̃_ij C̃_kl C̃_mn` (`3 ≤ d`) are read off the degree-3 Weingarten formula of
+section 4.5 (`Rqc.Cubic.m3_eq`); the second moments come from the degree-2 twirl. `Rqc.Cubic`:
 - `E_diag`: `E C̃_kk = 0`. `E_diag_sq` (`2 ≤ d`): `E C̃_kk² = p₂/(d(d+1))`. `E_offdiag_sq` (`2 ≤ d`, `i ≠ k`):
   `E |C̃_ik|² = p₂/(d²-1)`. `E_diag_cube` (`3 ≤ d`): `E C̃_kk³ = 2p₃/(d(d+1)(d+2))`.
 - `E_colAbove_normSq`: `E Σ_{i<k} |C̃_ik|² = k p₂/(d²-1)`. `E_bCb` (`3 ≤ d`): `E b†C'b = k(dk-2)p₃/((d-2)(d-1)(d+1)(d+2))`
@@ -446,23 +443,20 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` an
   (`Wg_apply_eq_Wg_one`). The index pairing in the moment formula is `Wg d k τ σ` with `i' = i ∘ τ` and `j' = j ∘ σ`; by
   `Wg_symm` the order of the two arguments is immaterial.
 
-**Main theorems** (the `AllDegrees` ones hold for every `k` and `d`; the statements through `Wg` and the `_of_le` ones need `k ≤ d`; audited in `RqcLean/Audit.lean`).
+**Main theorems** (the `AllDegrees` ones hold for every `k` and `d`; the statements through `Wg` need `k ≤ d`; audited in `RqcLean/Audit.lean`).
 - **First fundamental theorem, all `k` and `d`** (`Weingarten/AllDegrees`): `exists_eq_sum_permOp (hZ : InCommutant d k Z) : ∃ c, Z = ∑ π, c π • permOp d π`
   (Schur-Weyl duality), equivalently `mem_span_permOp` and `inCommutant_iff_mem_span`. Proof: `Z` commutes with every `tpow k A`
   (`InCommutant.tpow_comm`, `Weingarten/Newton`: the slot operators of `A` commute pairwise, their power sums are `lieAct k (A ^ j)`, and Newton's identities
-  express `tpow k A`, the elementary symmetric polynomial of degree `k` in the slot operators, as a polynomial in the power sums, and `Z` commutes with each `lieAct k (A ^ j)` by step L), hence with every
+  express `tpow k A`, the elementary symmetric polynomial of degree `k` in the slot operators, as a polynomial in the power sums, and `Z` commutes with each `lieAct k (A ^ j)` by `InCommutant.lieAct_comm`), hence with every
   operator commuting with all `permOp d σ` (`mem_span_tpow_of_commute_permOp`, `Weingarten/Polarization`: such an operator is a combination of tensor powers, by the polarization identity
   `sum_perm_tensorProd_eq_polarization`); so `Z` lies in the bicommutant of `span (range permOp)`, a unital `ᴴ`-closed subalgebra
   (`mul_mem_span_permOp`, `conjTranspose_mem_span_permOp`), which equals its bicommutant (`mem_of_mem_bicommutant`, `Matrix/HilbertSchmidt/Bicommutant`). No linear independence is used, so
   the permutation operators may be dependent (`k > d`).
 - **Weingarten and moment formulas, all `k` and `d`** (`Weingarten/AllDegrees`): `twirlK_eq_sum_of_gram_mulVec_eq : gram d k *ᵥ c = (fun σ => tr ((permOp d σ)ᴴ * X)) → twirlK k X = ∑ τ, c τ • permOp d τ`,
   with solvability `exists_gram_mulVec_eq`; `integral_prod_mul_prod_star_of_gram_mulVec_eq`: for `c` with `gram d k *ᵥ c = fun σ => [j' = j ∘ σ]` (`exists_gram_mulVec_eq_indicator`) the moment is `∑ τ, [i' = i ∘ τ] c τ`.
-  For `k ≤ d` the system has the unique solution `c = Wg d k *ᵥ b` (`Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`), which is the content of the `Wg` forms below (proved there from the stable-range theorem, independently of this one);
+  For `k ≤ d` the system has the unique solution `c = Wg d k *ᵥ b` (`Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`), which is the content of the `Wg` forms below (proved there from `exists_eq_sum_permOp`);
   for `k > d` the solution is not unique (a mathematical fact, not proved in the library), but the combination `∑ c τ • permOp d τ` is determined by `gram d k *ᵥ c` (`sum_smul_permOp_eq_of_gram_mulVec_eq`).
-- **First fundamental theorem, stable-range proof** `exists_eq_sum_permOp_of_le (h : k ≤ d) (hZ : InCommutant d k Z) : ∃ c, Z = ∑ π, c π • permOp d π`
-  (the suffix `_of_le` marks the elementary proof by steps T, S, L, kept alongside the all-degrees one and used by `Weingarten/Formula`). Equivalent forms `mem_span_permOp_of_le`,
-  `inCommutant_iff_mem_span_of_le : InCommutant d k Z ↔ Z ∈ Submodule.span ℂ (Set.range (permOp d))`;
-  `linearIndependent_permOp (h : k ≤ d)`, so the permutation operators are a basis of the commutant.
+- **Independence for `k ≤ d`.** `linearIndependent_permOp (h : k ≤ d)`, so the permutation operators are a basis of the commutant.
 - **Gram matrix.** `gram_eq_pow_numCycles : gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)` (for all `d`, `k`; `numCycles σ` counts the
   cycles of `σ` including fixed points, `numCycles_eq_card_cycleType_add_card_fixed : numCycles σ = σ.cycleType.card + #fixed points`),
   `trace_permOp_eq_pow_numCycles`. `posDef_gram (h : k ≤ d)`, `isUnit_gram_iff : IsUnit (gram d k) ↔ k ≤ d`, `isUnit_det_gram`, `Wg_mul_gram_of_le` and `gram_mul_Wg_of_le`
@@ -481,25 +475,22 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` an
   `1/60`); `sum_wg3 : ∑_π wg3 d π = 1/(d (d+1)(d+2))`; `integral_prod_mul_prod_star_k3` (the degree-3 moment formula with `Wg d 3` written
   out) and `twirlK_k3` (the operator form of the degree-3 twirl). Checks: `integral_norm_pow_six : ∫ ‖U a b‖⁶ = 6/(d (d+1)(d+2))`;
   `integral_cj_diagonal_pow_three : ∫ ((U diag(c) U†)ₓₓ)³ = (p₁³ + 3 p₁ p₂ + 2 p₃)/(d (d+1)(d+2))` for arbitrary complex `c`, `p_j = Σ cᵢʲ`;
-  `E_diag_cube_of_weingarten`, the statement of `Rqc.Cubic.E_diag_cube` (`E C̃_kk³ = 2p₃/(d(d+1)(d+2))` for `Σ c = 0`, `3 ≤ d`)
-  derived from `twirlK_k3`, a second proof (the first, by invariance, is in `Haar/Twirl3`).
+  `twirlK_k3_tpow_diagonal_apply`: all entries of the twirl of `diag(c)^{⊗3}` for `Σ c = 0`, from which `Haar/Twirl3` reads off its moments.
 - **Bridge to the degree-2 operator API** (`Weingarten/Degree2`, `e = idxTwoEquiv d : Idx d 2 ≃ Fin d × Fin d`, `i ↦ (i 0, i 1)`):
   `reindex_tpow_two : reindex e e (tpow 2 A) = A ⊗ₖ A`, `reindex_permOp_swap : reindex e e (permOp d (swap 0 1)) = swapOp`,
   `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten (2 ≤ d)`: the statement of `twirl2_operator`
   proved from `twirlK_eq_sum_Wg` and `Wg_k2_apply`, an independent second proof (`twirl2_operator` itself is the commutant proof of
   section 4.3). The generic reindexing lemmas are in `Matrix/Basic`.
-- Proof ingredients, reusable: step T (`count_eq_of_inCommutant_apply_ne_zero`, `exists_perm_of_inCommutant_apply_ne_zero`: `Z i j ≠ 0 → j = i ∘ π`),
-  step S (`inCommutant_apply_perm_comp`, `exists_perm_comp_canonIdx`), step L (`InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E`
-  for every `E`; `hasDerivAt_tpow_apply`, `exists_unitary_curve_rot`); for the all-degrees proof the slot operators and `commute_tpow_of_commute_lieAct`
+- Proof ingredients, reusable: the infinitesimal action (`InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E`
+  for every `E`; `hasDerivAt_tpow_apply`, `mem_of_unitary_curves`), the slot operators and `commute_tpow_of_commute_lieAct`
   (`Weingarten/Newton`), `mem_span_tpow_of_commute_permOp` (`Weingarten/Polarization`) and the bicommutant theorem (`Matrix/HilbertSchmidt/Bicommutant`).
 
 **Not covered.** The Weingarten matrix for `d < k`: the permutation operators are then linearly dependent, `gram d k` is singular and `Wg d k` is
 Mathlib's junk value `0`, not a pseudo-inverse (a mathematical fact, not proved in the library), so `twirlK_eq_sum_Wg` and `integral_prod_mul_prod_star` carry `k ≤ d`; for `d < k` use
 the Gram-system forms of `Weingarten/AllDegrees`, which hold for every `k` and `d` (`gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` and
 `gram_eq_pow_numCycles` hold for all `d`, `k` as well). A Moore-Penrose version of `Wg` is not developed. Not included either: asymptotics and combinatorial expansions of `Wg` (genus expansion, Möbius function of the non-crossing
-partitions), the orthogonal and symplectic groups, the explicit Weingarten function for `k ≥ 4`, and, apart from `E_diag_cube`, the moments of
-`Haar/Twirl3` and `Haar/DiagMoments` (section 4.4), which are proved separately and not rederived from this calculus (the off-diagonal degree-3 tables of
-`DiagMoments` were not cross-checked against the `k = 3` formula).
+partitions), the orthogonal and symplectic groups, and the explicit Weingarten function for `k ≥ 4` (the degree-4
+moments of `Haar/DiagMoments`, section 4.4, are proved separately).
 
 ### 4.6 Law of a Haar row (`Haar/RowDirichlet`, namespace `Rqc.HC`)
 - `map_rowNormSq_haar`: for `V` Haar on `U(k+1)`, `w = (|V₀ᵢ|²)ᵢ` is Dirichlet(1,…,1): its law is the image of `k!·Lebesgue`

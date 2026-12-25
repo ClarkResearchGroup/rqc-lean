@@ -1,5 +1,5 @@
-import Designs.Strong.Additive.HigherMoments.Matchings.SmallSystems
 import Designs.KCopies.Step2GatesToRegion.ParityLayers
+import Designs.Strong.Additive.HigherMoments.Matchings.SetAverages
 import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Strong.Additive.HigherMoments.Sweeps.SmallSystems

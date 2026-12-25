@@ -227,6 +227,7 @@ import RqcLean
 #print axioms Rqc.poincareU
 
 -- degree-3 twirl table, diagonal moment tables, Dirichlet moments: headline results, expected `[propext, Classical.choice, Quot.sound]`
+#print axioms Rqc.Cubic.m3_eq
 #print axioms Rqc.Cubic.E_diag
 #print axioms Rqc.Cubic.E_offdiag_sq
 #print axioms Rqc.Cubic.E_diag_sq
@@ -402,36 +403,16 @@ import RqcLean
 #print axioms Rqc.Weingarten.gram_k2_apply
 #print axioms Rqc.Weingarten.Wg_k2_apply
 
--- general Weingarten calculus (Haar/Weingarten/Torus)
-#print axioms Rqc.Weingarten.tpow_diagU
-#print axioms Rqc.Weingarten.inCommutant_apply_mul_sub
-#print axioms Rqc.Weingarten.eq_of_exp_mul_pi_div_eq
-#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_counts_ne
-#print axioms Rqc.Weingarten.count_eq_of_inCommutant_apply_ne_zero
-#print axioms Rqc.Weingarten.exists_perm_of_counts_eq
-#print axioms Rqc.Weingarten.exists_perm_of_inCommutant_apply_ne_zero
-#print axioms Rqc.Weingarten.tpow_permU_apply
-#print axioms Rqc.Weingarten.inCommutant_apply_perm_comp
-#print axioms Rqc.Weingarten.canonIdx_injective
-#print axioms Rqc.Weingarten.exists_perm_comp_canonIdx
-
 -- general Weingarten calculus (Haar/Weingarten/Lie)
 #print axioms Rqc.Weingarten.lieAct_add
 #print axioms Rqc.Weingarten.lieAct_smul
 #print axioms Rqc.Weingarten.lieAct_sum
 #print axioms Rqc.Weingarten.hasDerivAt_tpow_apply
 #print axioms Rqc.Weingarten.InCommutant.lieAct_comm_of_curve
-#print axioms Rqc.Weingarten.exists_unitary_curve_rot
-#print axioms Rqc.Weingarten.hasDerivAt_diagU_apply
-#print axioms Rqc.Weingarten.lieAct_comm_of_smul
-#print axioms Rqc.Weingarten.InCommutant.lieAct_comm_single_self
-#print axioms Rqc.Weingarten.InCommutant.lieAct_comm_single_of_ne
+#print axioms Rqc.Weingarten.mem_of_unitary_curves
 #print axioms Rqc.Weingarten.InCommutant.lieAct_comm
 #print axioms Rqc.Weingarten.lieAct_single_summand
 #print axioms Rqc.Weingarten.lieAct_single_apply_row
-#print axioms Rqc.Weingarten.lieAct_single_apply_col
-#print axioms Rqc.Weingarten.lieAct_single_mul_apply
-#print axioms Rqc.Weingarten.mul_lieAct_single_apply
 
 -- Casimir operator of the adjoint action on `t` copies (Haar/Weingarten/{Casimir, CasimirWeights, CasimirBound})
 #print axioms Rqc.Weingarten.genAct_eq_commutator
@@ -444,15 +425,6 @@ import RqcLean
 #print axioms Rqc.exists_joint_eigenvector_of_isSymmetric
 #print axioms Rqc.exists_joint_eigenvector
 #print axioms Rqc.hsRe_le_of_eigenvalue_le
-
--- general Weingarten calculus (Haar/Weingarten/FirstFundamental)
-#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_injective
-#print axioms Rqc.Weingarten.image_update_eq_insert
-#print axioms Rqc.Weingarten.inCommutant_apply_eq_zero_of_defect_eq
-#print axioms Rqc.Weingarten.inCommutant_eq_zero_of_injective_rows
-#print axioms Rqc.Weingarten.exists_eq_sum_permOp_of_le
-#print axioms Rqc.Weingarten.mem_span_permOp_of_le
-#print axioms Rqc.Weingarten.inCommutant_iff_mem_span_of_le
 
 -- general Weingarten calculus (Haar/Weingarten/Formula)
 #print axioms Rqc.Weingarten.twirlK_eq_sum_Wg
@@ -532,7 +504,9 @@ import RqcLean
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three_eq_twirlK
 #print axioms Rqc.Weingarten.twirlK_k3_const_apply
 #print axioms Rqc.Weingarten.integral_cj_diagonal_pow_three
-#print axioms Rqc.Weingarten.E_diag_cube_of_weingarten
+#print axioms Rqc.Weingarten.trace_conjTranspose_permOp_mul_tpow_diagonal_three
+#print axioms Rqc.Weingarten.sum_threeCycle_mul_wg3
+#print axioms Rqc.Weingarten.twirlK_k3_tpow_diagonal_apply
 
 -- Haar measure on U(ι) for an arbitrary finite index type (Haar/Basic, Haar/Index) and the generic twirls (Haar/Commutant,
 -- Haar/Twirl2Operator, Haar/Twirl2)
@@ -945,8 +919,8 @@ import RqcLean
 #print axioms Rqc.Cascade.hdist_call₂_le
 -- group twirls as projections, overlapping tensor factors, chains of projections
 #print axioms Rqc.isHSProjection_groupTwirl
-#print axioms Rqc.symProj_gap_chain_cos
-#print axioms Rqc.hsGap_chain_cos
+#print axioms Rqc.sum_neighbour_mul_le_cos
+#print axioms Rqc.gap_of_sq_ge
 
 -- Weingarten formula and invariant forms for any index type; traces of powers
 #print axioms Rqc.Weingarten.groupTwirl_tpowRepι_eq_sum
