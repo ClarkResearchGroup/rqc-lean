@@ -5,9 +5,12 @@ import StrongDesign.Brickwork.GridDStatement
 # Relative error for fixed schedules through the crossing rate: statements
 
 This file imports only Mathlib (through the Statement files it imports). The main-line theorem for these schedules is
-`DesignCorollary` (`BlockEquilibration/Quantum/Statement.lean`), with `(2/log ((q+1)²/(4q))) log (n/ε)` connected
-windows: for qubits about `17 log (n/ε)`, and fewer for larger `q`. The count here has a smaller coefficient of
-`log (1/ε)` for `q = 2`, a larger one of `log n`, and grows with `log q`.
+`RelativeDesignFixedSchedule` (`Architectures/RelativeTwoDesignStatement.lean`), with
+`(2/log ((q+1)²/(4q))) log (n/ε)` connected windows: for qubits about `17 log (n/ε)`, and fewer for larger `q`. The
+count here has a smaller coefficient of `log (1/ε)` for `q = 2`, a larger one of `log n`, and grows with `log q`.
+
+The conclusion is `X.IsRelativeTwoDesign q ε`, which compares the two-copy channels. It is the same as
+`WeakRelLe (randLaw q X) 2 ε` of the main line (`isRelativeTwoDesign_iff_weakRelLe`).
 
 ## Main statements
 
@@ -20,6 +23,11 @@ noncomputable section
 namespace StrongDesign
 
 open Real
+
+/-- The random circuit is a 2-design with relative error `ε`: its two-copy channel lies between `1 - ε` and `1 + ε`
+times the Haar one in the completely positive order. -/
+def RandomSchedule.IsRelativeTwoDesign {n : ℕ} (q : ℕ) (X : RandomSchedule n) (ε : ℝ) : Prop :=
+  X.MomentGe q (1 - ε) ∧ X.MomentLe q (1 + ε)
 
 /-- A fixed schedule with `R` disjoint connected windows and arbitrary gates between them. -/
 def RelativeDesignWindows : Prop :=

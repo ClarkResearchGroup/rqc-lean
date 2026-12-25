@@ -25,6 +25,7 @@ Relative error compares it with the twirl of Haar in the completely positive ord
   `(t, 0)`, `t ≤ k` (copies of `U` only).
 * `StrongRelLe μ k ε`: strong relative error `ε` of order `k`, the same in all sectors `(p, p')` with `p + p' ≤ k`.
 
+The theorems on relative error in `StrongKDesign/`, `Architectures/` and `LowerBounds/` are stated with these definitions.
 The equivalence with the other forms of relative error in the repository, among them the order of the two-copy channels
 on all positive inputs with a reference system, is proved in `StrongKDesign/RelDesign/ErrorForms.lean`.
 -/

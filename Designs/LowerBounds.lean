@@ -8,7 +8,6 @@ import LowerBounds.Order.Proof
 import LowerBounds.Order.Statement
 import LowerBounds.RandomEdge.Proof
 import LowerBounds.RandomEdge.Statement
-import LowerBounds.RelErrorForms
 import LowerBounds.RelativeMixed.Proof
 import LowerBounds.RelativeMixed.Statement
 import LowerBounds.RelativeOrder.Haar

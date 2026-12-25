@@ -202,6 +202,7 @@ import StrongKDesign.RandomSchedule.LawStatement
 import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep
 import StrongKDesign.RelDesign.ChoiBridge
+import StrongKDesign.RelDesign.ChoiForms
 import StrongKDesign.RelDesign.CopyPerm
 import StrongKDesign.RelDesign.CutClasses
 import StrongKDesign.RelDesign.Defs

@@ -3,11 +3,9 @@ import RqcLean.Probability.Integrable
 import StrongDesign.BridgeBE
 import StrongDesign.Core.RelativeChannel
 import StrongDesign.MixedUnitary
-import StrongKDesign.IntervalProj.Statement
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.RandomSchedule.Law
-import StrongKDesign.RelDesignRandomStatement
-import StrongKDesign.RelDesignStatement
+import StrongKDesign.RelDesign.ChoiForms
 import StrongKDesign.RelErrorStatement
 
 /-!
@@ -15,12 +13,13 @@ import StrongKDesign.RelErrorStatement
 
 `StrongKDesign/RelErrorStatement.lean` defines relative error for any ensemble `μ : Avg n q`: `SecRelUpper` and
 `SecRelLower` for one sector, `WeakRelLe` for the sectors `(t, 0)` with `t ≤ k`, and `StrongRelLe` for all sectors with
-`p + p' ≤ k`. This file proves that the other forms in `K2` and `Lift` are the same condition.
+`p + p' ≤ k`. The theorems on relative error in `Lift`, `Architectures` and `LowerBounds` are stated in this form. This
+file proves that the forms used inside their proofs (`StrongKDesign/RelDesign/ChoiForms.lean`) and in the criteria of
+`K2` are the same condition.
 
 | Form | Ensemble | Sector and constants | Theorem |
 |---|---|---|---|
 | `RelDesignLe q t S ε` | `lawAvg S` | `(t, 0)`, `1 ∓ ε` | `relDesignLe_iff_sector` |
-| `IntervalProj.WeakRelLe q t S ε` | `lawAvg S` | `(t, 0)`, `1 ∓ ε` | `intervalProj_weakRelLe_iff_sector` |
 | `RelIidDesignLe q t w T ε` | `iidLawW n q w T` | `(t, 0)`, `1 ∓ ε` | `relIidDesignLe_iff_sector` |
 | `X.MomentLe q b` | `randLaw q X` | `(2, 0)`, upper bound `b` | `momentLe_iff_secRelUpper` |
 | `X.MomentGe q a` | `randLaw q X` | `(2, 0)`, lower bound `a` | `momentGe_iff_secRelLower` |
@@ -30,12 +29,10 @@ import StrongKDesign.RelErrorStatement
 These hold without conditions. The bounds in the sector `(t + 1, 0)` give those in the sector `(t, 0)` with the same
 constants if `q ≥ 1` (`SecRelUpper.of_succ`, `SecRelLower.of_succ`), so `WeakRelLe μ k ε` is the condition in the sector
 `(k, 0)` alone (`weakRelLe_randLaw_iff`), and each form with constants `1 ∓ ε` is `WeakRelLe` of its order:
-`relDesignLe_iff_weakRelLe`, `intervalProj_weakRelLe_iff_weakRelLe`, `relIidDesignLe_iff_weakRelLe` (for a probability
-vector `w`), `moment_iff_weakRelLe`, `momentBetween_iff_weakRelLe`, `relErr_iff_weakRelLe`. For `q = 0` and `n ≥ 1` the
-register is empty, and the sector `(0, 0)` is the only one with a condition.
-
-The forms that are defined in `Architectures` and `LowerBounds` are treated in `Architectures/RelativeTwoDesign.lean`
-(`IsRelativeTwoDesign`) and `LowerBounds/RelErrorForms.lean` (`IidChoiLe`, `MixedRelLe`).
+`relDesignLe_iff_weakRelLe`, `relIidDesignLe_iff_weakRelLe` (for a probability vector `w`), `moment_iff_weakRelLe`,
+`momentBetween_iff_weakRelLe`, `relErr_iff_weakRelLe`. For `q = 0` and `n ≥ 1` the register is empty, and the sector
+`(0, 0)` is the only one with a condition. `forall_relDesignLe_iff_weakRelLe` and `forall_relIidDesignLe_iff_weakRelLe`
+take the bounds for all `t ≤ k` and need no condition on `q` or `w`.
 
 ## Proofs
 
@@ -321,7 +318,7 @@ theorem weakRelLe_iidLawW_iff (hq : 1 ≤ q) {w : Edge n → ℝ} (h0 : ∀ e, 0
   rw [← randLaw_iidSchedule w h0 h1 T]
   exact weakRelLe_randLaw_iff hq _ k ε
 
-/-! ## `RelDesignLe`, `IntervalProj.WeakRelLe` and `RelIidDesignLe` -/
+/-! ## `RelDesignLe` and `RelIidDesignLe` -/
 
 /-- `RelDesignLe` is the two-sided bound in the sector `(t, 0)` for the law of the circuit. -/
 theorem relDesignLe_iff_sector (t : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) :
@@ -330,7 +327,7 @@ theorem relDesignLe_iff_sector (t : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : 
   rw [secRelLower_zero_iff, secRelUpper_zero_iff, choiT_lawAvg]
   exact Iff.rfl
 
-/-- The bounds of `RelDesignLe` for all `t ≤ k`, as in the conclusion of `RelKDesign`, are `WeakRelLe`. -/
+/-- The bounds of `RelDesignLe` for all `t ≤ k` together are `WeakRelLe`. -/
 theorem forall_relDesignLe_iff_weakRelLe {L : ℕ} (S : Fin L → Edge n) (k : ℕ) (ε : ℝ) :
     (∀ t ≤ k, RelDesignLe q t S ε) ↔ WeakRelLe (lawAvg (q := q) S) k ε :=
   forall_congr' fun t => forall_congr' fun _ => relDesignLe_iff_sector t S ε
@@ -340,17 +337,6 @@ theorem relDesignLe_iff_weakRelLe (hq : 1 ≤ q) (k : ℕ) {L : ℕ} (S : Fin L 
     RelDesignLe q k S ε ↔ WeakRelLe (lawAvg (q := q) S) k ε :=
   (relDesignLe_iff_sector k S ε).trans (weakRelLe_lawAvg_iff hq S k ε).symm
 
-/-- `IntervalProj.WeakRelLe` is the two-sided bound in the sector `(t, 0)` for the law of the circuit. -/
-theorem intervalProj_weakRelLe_iff_sector (t : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) :
-    IntervalProj.WeakRelLe q t S ε ↔
-      SecRelLower (lawAvg (q := q) S) t 0 (1 - ε) ∧ SecRelUpper (lawAvg (q := q) S) t 0 (1 + ε) :=
-  relDesignLe_iff_sector t S ε
-
-/-- **`IntervalProj.WeakRelLe q k` is weak relative error of order `k`.** -/
-theorem intervalProj_weakRelLe_iff_weakRelLe (hq : 1 ≤ q) (k : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) :
-    IntervalProj.WeakRelLe q k S ε ↔ WeakRelLe (lawAvg (q := q) S) k ε :=
-  relDesignLe_iff_weakRelLe hq k S ε
-
 /-- `RelIidDesignLe` is the two-sided bound in the sector `(t, 0)` for the law of the random circuit. -/
 theorem relIidDesignLe_iff_sector (t : ℕ) (w : Edge n → ℝ) (T : ℕ) (ε : ℝ) :
     RelIidDesignLe q t w T ε ↔
@@ -358,7 +344,7 @@ theorem relIidDesignLe_iff_sector (t : ℕ) (w : Edge n → ℝ) (T : ℕ) (ε :
   rw [secRelLower_zero_iff, secRelUpper_zero_iff, choiT_iidLawW]
   exact Iff.rfl
 
-/-- The bounds of `RelIidDesignLe` for all `t ≤ k`, as in the conclusion of `RelRandomEdge`, are `WeakRelLe`. -/
+/-- The bounds of `RelIidDesignLe` for all `t ≤ k` together are `WeakRelLe`. -/
 theorem forall_relIidDesignLe_iff_weakRelLe (w : Edge n → ℝ) (T k : ℕ) (ε : ℝ) :
     (∀ t ≤ k, RelIidDesignLe q t w T ε) ↔ WeakRelLe (iidLawW n q w T) k ε :=
   forall_congr' fun t => forall_congr' fun _ => relIidDesignLe_iff_sector t w T ε

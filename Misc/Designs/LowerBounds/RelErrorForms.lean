@@ -1,12 +1,12 @@
-import LowerBounds.RelativeMixed.Statement
-import LowerBounds.RelativeOrder.Statement
+import LowerBounds.RelativeMixed.Proof
 import StrongKDesign.RelDesign.ErrorForms
 
 /-!
-# The hypotheses of the relative-error lower bounds in the common form
+# Earlier hypotheses of the relative-error lower bounds
 
-The lower bounds in `RelativeOrder/` and `RelativeMixed/` assume one half of a relative error, the upper bound by `C`
-times Haar. Both hypotheses are cases of `SecRelUpper` (`StrongKDesign/RelErrorStatement.lean`).
+The lower bounds in `LowerBounds/RelativeOrder/` and `LowerBounds/RelativeMixed/` assume one half of a relative error,
+the upper bound by `C` times Haar. They are stated with `SecRelUpper` (`StrongKDesign/RelErrorStatement.lean`). `IidChoiLe`
+and `MixedRelLe` are the definitions that they used before; no other result uses them.
 
 ## Main results
 
@@ -16,6 +16,9 @@ times Haar. Both hypotheses are cases of `SecRelUpper` (`StrongKDesign/RelErrorS
   error `ε` of order `k ≥ 2`, implies the hypothesis with `C = 1 + ε`.
 -/
 
+open Matrix
+open scoped ComplexOrder
+
 noncomputable section
 
 namespace StrongKDesign
@@ -23,6 +26,16 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
+
+/-- The upper half of the relative error with constant `C`: `C · haarChoi k − iidChoi k w T` is positive
+semidefinite, where `iidChoi k w T` is the `k`-fold Choi matrix of `T` Haar gates on i.i.d. pairs drawn from `w`. -/
+def IidChoiLe {n : ℕ} (q k : ℕ) (w : Edge n → ℝ) (T : ℕ) (C : ℝ) : Prop :=
+  (((C : ℝ) : ℂ) • haarChoi (n := n) (q := q) k - iidChoi (q := q) k w T).PosSemidef
+
+/-- The channel of `U ⊗ Ū` for `μ` is at most `C` times the Haar one in completely positive order:
+`mixedChoi μ ≤ C · mixedChoi haarLaw` in the positive semidefinite order. -/
+def MixedRelLe (μ : Avg n q) (C : ℝ) : Prop :=
+  ((C : ℂ) • mixedChoi (haarLaw : Avg n q) - mixedChoi μ).PosSemidef
 
 /-- `IidChoiLe` is the upper bound in the sector `(k, 0)` for the law of the random circuit. -/
 theorem iidChoiLe_iff_secRelUpper (k : ℕ) (w : Edge n → ℝ) (T : ℕ) (C : ℝ) :

@@ -823,6 +823,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
 -- weak 2-designs with relative error (statements in Architectures/RelativeTwoDesignStatement.lean)
+#print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
@@ -1146,16 +1147,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.relRandomEdgeAdaptive
 -- The forms of relative error agree (definitions in StrongKDesign/RelErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
-#print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.momentLe_iff_secRelUpper
 #print axioms StrongKDesign.momentGe_iff_secRelLower
 #print axioms StrongKDesign.moment_iff_weakRelLe
 #print axioms StrongKDesign.relErr_iff_weakRelLe
 #print axioms StrongKDesign.momentBetween_iff_weakRelLe
-#print axioms StrongDesign.isRelativeTwoDesign_iff_weakRelLe
-#print axioms StrongKDesign.iidChoiLe_iff_secRelUpper
-#print axioms StrongKDesign.mixedRelLe_iff_secRelUpper
 -- The two-block lift (statement in StrongKDesign/Cascade/Statement.lean, proof in StrongKDesign/Cascade/Proof.lean)
 #print axioms StrongKDesign.cascadeLift
 -- Strong k-designs for general fixed circuits (statement in StrongKDesign/ArbGapPinchStatement.lean)

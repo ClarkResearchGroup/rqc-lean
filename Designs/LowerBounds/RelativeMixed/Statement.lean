@@ -11,11 +11,10 @@ are in `LowerBounds/RelativeMixed/Proof.lean`.
 ## The hypothesis
 
 `R(U) = U ⊗ Ū` (`parRep 1 1 U`, `StrongKDesign/Defs.lean`) is one copy of `U` and one copy of its entrywise complex
-conjugate. For an ensemble `μ`, `mixedChoi μ` is the Choi matrix of the channel `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ`. The only
-hypothesis of the results is `MixedRelLe μ C`: `mixedChoi μ ≤ C · mixedChoi Haar` in the positive semidefinite
-order. This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`:
-it is `SecRelUpper μ 1 1 C` of `StrongKDesign/RelErrorStatement.lean` (`mixedRelLe_iff_secRelUpper`,
-`LowerBounds/RelErrorForms.lean`). The average `cAvg μ` of a complex function is defined there.
+conjugate. The only hypothesis of the results is `SecRelUpper μ 1 1 C` (`StrongKDesign/RelErrorStatement.lean`): for the
+ensemble `μ` the channel `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` is at most `C` times that of Haar in the completely positive order.
+This is one half (the upper bound) of relative error `C − 1` in the sector with one copy of `U` and one of `Ū`. Strong
+relative error `ε` of order `k ≥ 2` (`StrongRelLe μ k ε`) implies it with `C = 1 + ε`.
 
 ## Notation
 
@@ -43,22 +42,7 @@ namespace StrongKDesign
 
 open StrongDesign
 
-variable {n q : ℕ}
-
-/-! ## Relative error for one copy of `U` and one of `Ū` -/
-
-/-- Row or column index of the Choi matrix: an output and an input basis label of `U ⊗ Ū`. -/
-abbrev MixedIdx (n q : ℕ) := PReg n q 1 1 × PReg n q 1 1
-
-/-- The Choi matrix of `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` with `R(U) = U ⊗ Ū`: the entry at `(k, l)` is
-`𝔼_μ [R(U)_k · conj (R(U)_l)]`. -/
-def mixedChoi (μ : Avg n q) : Matrix (MixedIdx n q) (MixedIdx n q) ℂ :=
-  Matrix.of fun k l => cAvg μ fun U => parRep 1 1 U k.1 k.2 * star (parRep 1 1 U l.1 l.2)
-
-/-- The channel of `U ⊗ Ū` for `μ` is at most `C` times the Haar one in completely positive order:
-`mixedChoi μ ≤ C · mixedChoi haarLaw` in the positive semidefinite order. -/
-def MixedRelLe (μ : Avg n q) (C : ℝ) : Prop :=
-  ((C : ℂ) • mixedChoi (haarLaw : Avg n q) - mixedChoi μ).PosSemidef
+variable {n : ℕ}
 
 /-! ## Counting gates -/
 
@@ -82,7 +66,7 @@ def edgeCutWeight (w : Edge n → ℝ) (A : Finset (Fin n)) : ℝ :=
 the Haar one, then `𝔼_X (Q+1)^(−t_A) ≤ C (Q^|A| − 1)/(Q^n − 1)` for every nonempty proper set `A`, where `t_A` is the
 number of gates across `A`. -/
 def MixedCutBound : Prop :=
-  ∀ (n q : ℕ), 2 ≤ q → ∀ (X : RandomSchedule n) (C : ℝ), MixedRelLe (randLaw q X) C →
+  ∀ (n q : ℕ), 2 ≤ q → ∀ (X : RandomSchedule n) (C : ℝ), SecRelUpper (randLaw q X) 1 1 C →
     ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ →
       X.mean (fun S => ((((q : ℝ) ^ 2 + 1) ^ cutGates A S))⁻¹) ≤
         C * ((((q : ℝ) ^ 2) ^ A.card - 1) / (((q : ℝ) ^ 2) ^ n - 1))
@@ -90,13 +74,13 @@ def MixedCutBound : Prop :=
 /-- **Fixed circuits.** Every site carries at least `((n−1) log q² − log C)/log(q²+1)` gates, and the circuit has at
 least `n/2` times this number of gates. -/
 def MixedFixedBound : Prop :=
-  ∀ (n q L : ℕ), 2 ≤ q → 2 ≤ n → ∀ (S : Fin L → Edge n) (C : ℝ), MixedRelLe (lawAvg (q := q) S) C →
+  ∀ (n q L : ℕ), 2 ≤ q → 2 ≤ n → ∀ (S : Fin L → Edge n) (C : ℝ), SecRelUpper (lawAvg (q := q) S) 1 1 C →
     (∀ v : Fin n, mixedGateBound n q C ≤ siteGates v (List.ofFn S)) ∧ (n : ℝ) / 2 * mixedGateBound n q C ≤ L
 
 /-- **Random circuits.** The expected number of gates at every site is at least
 `((n−1) log q² − log C)/log(q²+1)`, and the expected number of gates is at least `n/2` times this. -/
 def MixedRandomBound : Prop :=
-  ∀ (n q : ℕ), 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (C : ℝ), MixedRelLe (randLaw q X) C →
+  ∀ (n q : ℕ), 2 ≤ q → 2 ≤ n → ∀ (X : RandomSchedule n) (C : ℝ), SecRelUpper (randLaw q X) 1 1 C →
     (∀ v : Fin n, mixedGateBound n q C ≤ X.mean fun S => (siteGates v S : ℝ)) ∧
       (n : ℝ) / 2 * mixedGateBound n q C ≤ X.mean fun S => (S.length : ℝ)
 
@@ -105,7 +89,7 @@ proper set of least cut weight `c`. If `T` independent edges drawn from `w` sati
 and `n ≥ 3`, then `n log q − log C ≤ 3 c T`. -/
 def MixedIidBound : Prop :=
   ∀ (n q T : ℕ), 2 ≤ q → 3 ≤ n → ∀ (w : Edge n → ℝ), (∀ e, 0 ≤ w e) → ∑ e, w e = 1 →
-    ∀ (C : ℝ), MixedRelLe (iidLawW n q w T) C → ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ →
+    ∀ (C : ℝ), SecRelUpper (iidLawW n q w T) 1 1 C → ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ →
       (∀ B : Finset (Fin n), B.Nonempty → B ≠ Finset.univ → edgeCutWeight w A ≤ edgeCutWeight w B) →
         (n : ℝ) * Real.log q - Real.log C ≤ 3 * edgeCutWeight w A * T
 

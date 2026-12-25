@@ -10,9 +10,9 @@ import StrongDesign.Core.MixedLower
 The statements are in `LowerBounds/RelativeMixed/Statement.lean`.
 
 The test: for a Pauli string `s` supported in `A`, the weight of `Uᴴ P_s U` on the nonidentity strings supported in `A`
-is a sum of squared moduli of linear functions of `U ⊗ Ū`. The hypothesis `MixedRelLe` therefore bounds its average by
-`C` times the Haar average. The Haar average is `(Q^|A| − 1)/(Q^n − 1)`. For a fixed list of gates the average weight
-is at least `(Q+1)^(−t_A)`: the string evolves by the chain `gateKernel`, and a gate across `A` keeps the string in the
+is a sum of squared moduli of linear functions of `U ⊗ Ū`. The hypothesis `SecRelUpper μ 1 1 C` therefore bounds its
+average by `C` times the Haar average. The Haar average is `(Q^|A| − 1)/(Q^n − 1)`. For a fixed list of gates the average
+weight is at least `(Q+1)^(−t_A)`: the string evolves by the chain `gateKernel`, and a gate across `A` keeps the string in the
 set with probability at least `1/(Q+1)`.
 
 ## Main results
@@ -26,6 +26,20 @@ open scoped ComplexOrder
 noncomputable section
 
 open StrongDesign StrongDesign.MixedLower
+
+namespace StrongKDesign
+
+/-! ## The Choi matrix in the sector `(1, 1)` -/
+
+/-- Row or column index of the Choi matrix: an output and an input basis label of `U ⊗ Ū`. -/
+abbrev MixedIdx (n q : ℕ) := PReg n q 1 1 × PReg n q 1 1
+
+/-- The Choi matrix of `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` with `R(U) = U ⊗ Ū`: the entry at `(k, l)` is
+`𝔼_μ [R(U)_k · conj (R(U)_l)]`. It is `secChoi 1 1 (cAvg μ)` by definition. -/
+def mixedChoi {n q : ℕ} (μ : Avg n q) : Matrix (MixedIdx n q) (MixedIdx n q) ℂ :=
+  Matrix.of fun k l => cAvg μ fun U => parRep 1 1 U k.1 k.2 * star (parRep 1 1 U l.1 l.2)
+
+end StrongKDesign
 
 namespace StrongKDesign.RelativeMixed
 
@@ -174,10 +188,11 @@ theorem quad_rand (X : RandomSchedule n) (w : MixedIdx n q → ℂ) :
   rw [quad_integral _ _ (integrable_entry _) w, Complex.ofReal_mul]
 
 /-- The hypothesis bounds the average of `|f|²`, for every linear function `f` of `U ⊗ Ū`. -/
-theorem mean_le_haar {X : RandomSchedule n} {C : ℝ} (h : MixedRelLe (randLaw q X) C) (w : MixedIdx n q → ℂ) :
+theorem mean_le_haar {X : RandomSchedule n} {C : ℝ} (h : SecRelUpper (randLaw q X) 1 1 C) (w : MixedIdx n q → ℂ) :
     (X.mean fun S => ∫ g, ‖∑ k, w k * parRep 1 1 (circuit S.get g) k.1 k.2‖ ^ 2 ∂gateMeasure q S.length) ≤
       C * ∫ U, ‖∑ k, w k * parRep 1 1 (U : Matrix (Reg n q) (Reg n q) ℂ) k.1 k.2‖ ^ 2 ∂haar (Reg n q) := by
-  have h0 := Matrix.PosSemidef.dotProduct_mulVec_nonneg h (star w)
+  have h' : ((C : ℂ) • mixedChoi (haarLaw : Avg n q) - mixedChoi (randLaw q X)).PosSemidef := h
+  have h0 := Matrix.PosSemidef.dotProduct_mulVec_nonneg h' (star w)
   rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, dotProduct_smul, quad_eq, quad_eq, quad_haar,
     quad_rand, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.zero_le_real] at h0
   exact sub_nonneg.mp h0
@@ -551,7 +566,7 @@ theorem sum_siteGates (S : List (Edge n)) : ∑ v, siteGates v S = 2 * S.length 
 
 /-- The expected number of gates at the site `v`. -/
 theorem mixedGateBound_le_mean (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (C : ℝ)
-    (hrel : MixedRelLe (randLaw q X) C) (v : Fin n) :
+    (hrel : SecRelUpper (randLaw q X) 1 1 C) (v : Fin n) :
     mixedGateBound n q C ≤ X.mean fun S => (siteGates v S : ℝ) := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hv : ({v} : Finset (Fin n)) ≠ Finset.univ := by

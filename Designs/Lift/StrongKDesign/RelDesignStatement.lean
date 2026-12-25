@@ -1,4 +1,5 @@
 import StrongKDesign.LargeQStatement
+import StrongKDesign.RelErrorStatement
 import StrongKDesign.WeakStatement
 
 /-!
@@ -15,14 +16,13 @@ contains `K` disjoint windows, one after the other; the gates between the window
 is no condition on the geometry, the degree, the order of the gates or the number of gates in a window, and `q ≥ 2` is
 arbitrary.
 
-`lawChoi t S` and `haarChoi t` are the Choi matrices of `X ↦ 𝔼 U^{⊗t} X (U^{⊗t})†` for the circuit and for Haar
-(`LargeQStatement.lean`). The PSD order of Choi matrices is the completely positive order of the maps.
+`lawAvg S` is the law of the circuit. `WeakRelLe μ k ε` (`RelErrorStatement.lean`) is weak relative error `ε` of order
+`k`: for every `t ≤ k` the twirl `X ↦ 𝔼_μ U^{⊗t} X (U^{⊗t})†` lies between `1 − ε` and `1 + ε` times that of Haar in the
+completely positive order.
 
 ## Main statements
 
-* `RelDesignLe q t S ε`: `(1 − ε) haarChoi t ≤ lawChoi t S ≤ (1 + ε) haarChoi t` in PSD order, i.e. `S` is a weak
-  `t`-design with relative error `ε`.
-* `RelKDesign`: `K ≥ C log (n/ε)` windows give relative error `ε` for every `t ≤ k`, with `C` depending on `q` and `k`
+* `RelKDesign`: `K ≥ C log (n/ε)` windows give weak relative error `ε` of order `k`, with `C` depending on `q` and `k`
   only.
 * `RelKDesignAdaptive`: the same number of windows gives error at most `ε` (total variation, i.e. half trace norm)
   against every adaptive experiment with at most `k` queries, all in `{U, Uᵀ}` or all in `{U†, Ū}`. The operations
@@ -42,21 +42,13 @@ namespace StrongKDesign
 
 open StrongDesign
 
-variable {n : ℕ}
-
-/-- `S` is a weak `t`-design with relative error `ε`: `(1 − ε) J₀ ≤ J ≤ (1 + ε) J₀` in PSD order for the `t`-fold Choi
-matrices `J` of the circuit and `J₀` of Haar. -/
-def RelDesignLe (q t : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) : Prop :=
-  (lawChoi (q := q) t S - ((1 - ε : ℝ) : ℂ) • haarChoi t).PosSemidef ∧
-    (((1 + ε : ℝ) : ℂ) • haarChoi t - lawChoi (q := q) t S).PosSemidef
-
 /-- **Weak relative-error `k`-designs on every architecture.** For all `q ≥ 2` and `k ≥ 1` there is `C` such that every
-schedule on `n ≥ 2` sites with `K ≥ C log (n/ε)` disjoint consecutive windows has relative error `ε`, for every
-`t ≤ k`. -/
+schedule on `n ≥ 2` sites with `K ≥ C log (n/ε)` disjoint consecutive windows has weak relative error `ε` of order
+`k`. -/
 def RelKDesign : Prop :=
   ∀ q k : ℕ, 2 ≤ q → 1 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      HasWindows S K IsWindow → C * Real.log (n / ε) ≤ K → ∀ t ≤ k, RelDesignLe q t S ε
+      HasWindows S K IsWindow → C * Real.log (n / ε) ≤ K → WeakRelLe (lawAvg (q := q) S) k ε
 
 /-- **Adaptive experiments with queries of one direction.** Under the same hypotheses every experiment with at most `k`
 queries, on a fixed word in `{U, Uᵀ}` or in `{U†, Ū}`, has error at most `ε` in the half norm. -/

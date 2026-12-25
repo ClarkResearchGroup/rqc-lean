@@ -164,6 +164,7 @@ import Misc.Designs.BlockEquilibration.WallCost.Smoothing
 import Misc.Designs.BlockEquilibration.WallCost.Union
 import Misc.Designs.BlockEquilibration.WallCostCexStatement
 import Misc.Designs.BlockEquilibration.WallCostStatement
+import Misc.Designs.LowerBounds.RelErrorForms
 import Misc.Designs.Sharpenings.BlockFree
 import Misc.Designs.Sharpenings.BlockFreeBands
 import Misc.Designs.Sharpenings.BlockFreeCross

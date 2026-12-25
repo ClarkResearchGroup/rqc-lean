@@ -1,5 +1,6 @@
 import StrongKDesign.IntervalProj.Numerics
 import StrongKDesign.Middle.PathGapValue
+import StrongKDesign.RelDesign.ErrorForms
 
 /-!
 # Weak `k`-designs in relative error from a fixed sweep
@@ -15,7 +16,8 @@ depends on `q`, `Δ` and `χ` only.
 
 Proof. For `n` below a multiple of `L` the contraction in Hilbert–Schmidt norm suffices. For larger `n` the Choi matrix is the state
 of two copies of the sites after gates on the left copy, and `4 l + s` sweeps are `l` sweeps on two copies, `s` sweeps on the left
-copy and `l` sweeps on two copies. The sweeps on two copies smooth the state, the other sweeps contract.
+copy and `l` sweeps on two copies. The sweeps on two copies smooth the state, the other sweeps contract. This bounds the
+Choi matrix of `k` copies, and `relDesignLe_iff_weakRelLe` gives the orders below `k` as well.
 -/
 
 open Matrix
@@ -61,7 +63,8 @@ theorem weakRelSweep : WeakRelSweep := by
   obtain ⟨b, hb1, hb, hLb, hb9⟩ := exists_block hk
   have hbq : 24 * k ^ 2 ≤ q ^ b := hb.trans (Nat.pow_le_pow_left hq b)
   rw [relCount] at ht
-  refine weakRelLe_of_op k (by omega) hγ hgap hk hn hG hdeg hfo hS hM hMε ?_
+  refine (relDesignLe_iff_weakRelLe (q := q) (by omega) k S ε).1
+    (weakRelLe_of_op k (by omega) hγ hgap hk hn hG hdeg hfo hS hM hMε ?_)
   by_cases hbn : b ≤ n
   · obtain ⟨m, hm1, hmG, hmx⟩ := exists_power (q := q) (by omega) hk hb9 hs
     obtain ⟨l, s, hls, hexp⟩ := exists_count_large hlam hσ hτ hμ hk hm1 hmx

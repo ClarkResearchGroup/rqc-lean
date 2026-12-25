@@ -377,6 +377,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.strongDesignUniversalSharpMeas
 #print axioms StrongDesign.connectivityPairs
 #print axioms StrongDesign.relativeDesignWindows
+#print axioms StrongDesign.isRelativeTwoDesign_iff_weakRelLe
 #print axioms StrongDesign.relativeDesignBrickwork
 #print axioms StrongDesign.colouringCriterion
 #print axioms StrongDesign.colouringCriterionQubit
@@ -436,7 +437,11 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
 #print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
+#print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.matchingDesignGap
+-- earlier hypotheses of the relative-error lower bounds (Misc/Designs/LowerBounds/RelErrorForms.lean)
+#print axioms StrongKDesign.iidChoiLe_iff_secRelUpper
+#print axioms StrongKDesign.mixedRelLe_iff_secRelUpper
 
 -- superseded 2-design results, moved 2026-12-24
 #print axioms StrongDesign.theoremU

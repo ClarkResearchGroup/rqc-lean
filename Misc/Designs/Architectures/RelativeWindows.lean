@@ -1,6 +1,7 @@
 import Architectures.RelativeTwoDesign
 import Misc.Designs.Architectures.RelativeWindowsStatement
 import StrongDesign.Core.Windows
+import StrongKDesign.RelDesign.ErrorForms
 
 /-!
 # Relative error for fixed schedules through the crossing rate: proofs
@@ -11,6 +12,7 @@ connected window.
 ## Main results
 
 * `relativeDesignWindows`, `relativeDesignBrickwork`.
+* `isRelativeTwoDesign_iff_weakRelLe`: `X.IsRelativeTwoDesign q ε` is weak relative error of order 2 for the law of `X`.
 -/
 
 open Finset Real
@@ -22,6 +24,11 @@ namespace StrongDesign
 open RandomSchedule StrongKDesign
 
 variable {n q : ℕ}
+
+/-- `IsRelativeTwoDesign` is weak relative error of order `2` for the law of the random circuit. -/
+theorem isRelativeTwoDesign_iff_weakRelLe (hq : 1 ≤ q) (X : RandomSchedule n) (ε : ℝ) :
+    X.IsRelativeTwoDesign q ε ↔ WeakRelLe (randLaw q X) 2 ε :=
+  moment_iff_weakRelLe hq X ε
 
 private theorem sum_concat_fixed (Ls : List (List (Edge n))) (F : List (Edge n) → ℂ) :
     ∑ ω, ((concat (Ls.map RandomSchedule.fixed)).prob ω : ℂ) * F ((concat (Ls.map RandomSchedule.fixed)).sched ω) =
@@ -64,7 +71,8 @@ theorem relativeDesignWindows : RelativeDesignWindows := by
     unfold countBlocks
     rw [List.map_cons, List.countP_cons]
     exact Nat.le_add_right _ _
-  have h := relativeDesignBlocks n q hq hn 1 ε _ R one_pos hε hε1 hcount (by rwa [div_one])
+  have h := (isRelativeTwoDesign_iff_weakRelLe (q := q) (by omega) _ ε).2
+    (relativeDesignBlocks n q hq hn 1 ε _ R one_pos hε hε1 hcount (by rwa [div_one]))
   rw [hflat]
   refine ⟨fun A _ _ ρ hρ => ?_, fun A _ _ ρ hρ => ?_⟩
   · rw [← moment_concat_fixed]

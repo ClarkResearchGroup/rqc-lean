@@ -44,7 +44,7 @@
 'StrongDesign.influenceTime' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.relativeCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.relativeConverse' depends on axioms: [propext, Classical.choice, Quot.sound]
-'BlockEquilibration.designCorollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongDesign.relativeDesignFixedSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.profileK2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.diameterDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.repeatedSweepDesign' depends on axioms: [propext, Classical.choice, Quot.sound]

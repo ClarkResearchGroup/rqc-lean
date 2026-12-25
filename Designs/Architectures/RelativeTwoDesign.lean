@@ -1,22 +1,25 @@
 import Architectures.RelativeTwoDesignStatement
 import Architectures.TwoDesign
+import StrongDesign.BridgeBE
 import StrongDesign.RelativeProof
 import StrongKDesign.RelDesign.ErrorForms
 
 /-!
 # Weak 2-designs with relative error, architecture by architecture: proofs
 
-Proofs of `Architectures/RelativeTwoDesignStatement.lean`. Everything is a corollary of `relativeCriterion` and of a
-lower bound on the crossing rate of a block: `c/2` for one random edge whose cuts have weight at least `c`, `p` for a
-connected list whose gates are present with probability `p`.
+Proofs of `Architectures/RelativeTwoDesignStatement.lean`. The theorem for fixed schedules is `relErr_of_windows`
+(`StrongDesign/BridgeBE.lean`), which comes from `BlockEquilibration.designCorollary`. The others are corollaries of
+`relativeCriterion` and of a lower bound on the crossing rate of a block: `c/2` for one random edge whose cuts have
+weight at least `c`, `p` for a connected list whose gates are present with probability `p`. These two inputs are stated
+for two copies; `relErr_iff_weakRelLe` and `moment_iff_weakRelLe` (`StrongKDesign/RelDesign/ErrorForms.lean`) turn them into
+`WeakRelLe _ 2 ε`.
 
 ## Main results
 
+* `relativeDesignFixedSchedule`: fixed schedules with enough connected windows.
 * `relativeDesignBlocks`: `(10/κ) log (16 q n²/ε)` blocks of crossing rate at least `κ`, for every `q`.
 * `relativeDesignEdges`, `relativeDesignTree`, `relativeDesignAllToAll`: random edges.
 * `relativeDesignThinned`: gates that are present at random.
-* `isRelativeTwoDesign_iff_weakRelLe`: `X.IsRelativeTwoDesign q ε` is the general weak relative error of order 2,
-  `WeakRelLe (randLaw q X) 2 ε` (`StrongKDesign/RelErrorStatement.lean`).
 -/
 
 open Finset Real
@@ -29,10 +32,11 @@ open RandomSchedule StrongKDesign
 
 variable {n q : ℕ}
 
-/-- `IsRelativeTwoDesign` is weak relative error of order `2` for the law of the random circuit. -/
-theorem isRelativeTwoDesign_iff_weakRelLe (hq : 1 ≤ q) (X : RandomSchedule n) (ε : ℝ) :
-    X.IsRelativeTwoDesign q ε ↔ WeakRelLe (randLaw q X) 2 ε :=
-  moment_iff_weakRelLe hq X ε
+/-- **Connected windows, on every architecture**: the proof of `RelativeDesignFixedSchedule`. -/
+theorem relativeDesignFixedSchedule : RelativeDesignFixedSchedule := by
+  intro n q L R S ε hq hn hε hε1 hW hR
+  have h : sameTypeCount n q ε ≤ R := hR
+  exact (relErr_iff_weakRelLe (q := q) (by omega) S ε).1 (relErr_of_windows hn hq hε hε1 hW h)
 
 /-- `log (2 n μ²/ε) + ((q+1)/(q-1))² log (5.4 q² n²/((q-1)² ε)) + 2 ≤ 10 log (16 q n²/ε)`, with `x = q`, `y = n`. -/
 private theorem rate_le {x y ε : ℝ} (hx : 2 ≤ x) (hy : 2 ≤ y) (hε : 0 < ε) (hε1 : ε ≤ 1) :
@@ -98,7 +102,8 @@ theorem relativeDesignBlocks : RelativeDesignBlocks := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hrate := rate_le hq' hn' hε hε1
-  refine relativeCriterion n q hq hn κ ε Bs R hκ hε hε1 hR (le_trans ?_ hlog)
+  refine (moment_iff_weakRelLe (q := q) (by omega) _ ε).1
+    (relativeCriterion n q hq hn κ ε Bs R hκ hε hε1 hR (le_trans ?_ hlog))
   -- the rate of a block is at most `1`
   have hpos : 0 < log (16 * q * (n : ℝ) ^ 2 / ε) := by
     refine log_pos ((one_lt_div hε).2 ?_)
@@ -129,7 +134,7 @@ theorem countBlocks_replicate {P : RandomSchedule n → Prop} {B : RandomSchedul
 theorem relative_randomEdges_of_cut [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e)
     (h1 : ∑ e, w e = 1) {c ε : ℝ} (hc : 0 < c) (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → c ≤ cutW w A)
     (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ) (hT : 20 / c * log (16 * q * (n : ℝ) ^ 2 / ε) ≤ T) :
-    (randomEdges w h0 h1 T).IsRelativeTwoDesign q ε := by
+    WeakRelLe (randLaw q (randomEdges w h0 h1 T)) 2 ε := by
   refine relativeDesignBlocks n q hq hn (c / 2) ε _ T (half_pos hc) hε hε1
     (countBlocks_replicate (crossingRateEdge n w h0 h1 c hn hc.le hcut) T).ge ?_
   have e : 10 / (c / 2) = 20 / c := by
