@@ -1241,3 +1241,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relIidOrderLower
 #print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+
+-- The operational definitions and the additive errors `SErrLe`, `WeakErrLe` (StrongKDesign/Operational/Strong.lean)
+#print axioms ApproxDesign.isStrongDesign_iff_sErrLe
+#print axioms ApproxDesign.isStrongDesign_scheduleLaw_iff
+#print axioms ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe
+#print axioms ApproxDesign.isStrongDesign_randomEdgeLaw_iff
+#print axioms ApproxDesign.isStrongDesign_matchingSchedule_iff
+#print axioms ApproxDesign.isWeakDesign_iff_wordErrLe
+#print axioms ApproxDesign.weakErrLe_of_isWeakDesign
