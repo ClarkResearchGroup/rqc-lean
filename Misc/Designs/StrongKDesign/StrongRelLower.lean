@@ -69,7 +69,7 @@ private theorem mean_sum_schedule (X : RandomSchedule n) {ι : Type*} [Fintype �
 /-- Under strong relative error `ε` at order `k ≥ 2`, the average of the squared modulus of every entry of
 `avgOn D (C† A C)` over the circuit unitary `C` is at most `1 + ε` times its Haar average. -/
 theorem mean_sq_avgOn_le_of_strongRelLe {X : RandomSchedule n} {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe (scheduleAvgC q X) k ε) (hk : 2 ≤ k) (D : Finset (Fin n)) (A : Matrix (Reg n q) (Reg n q) ℂ)
+    (h : StrongRelLe (randLaw q X) k ε) (hk : 2 ≤ k) (D : Finset (Fin n)) (A : Matrix (Reg n q) (Reg n q) ℂ)
     (x y : Reg n q) :
     X.mean (fun S => ∫ g, ‖avgOn D ((circuit S.get g)ᴴ * A * circuit S.get g) x y‖ ^ 2 ∂gateMeasure q S.length) ≤
       (1 + ε) * ∫ U : UG (Reg n q), ‖avgOn D ((U : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * A *
@@ -80,7 +80,7 @@ theorem mean_sq_avgOn_le_of_strongRelLe {X : RandomSchedule n} {k : ℕ} {ε : �
 /-- Under strong relative error `ε` at order `k ≥ 2`, the average of the site weight of `C† A C` over the circuit
 unitary `C` is at most `1 + ε` times its Haar average. -/
 theorem mean_siteWeight_le_of_strongRelLe {X : RandomSchedule n} {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe (scheduleAvgC q X) k ε) (hk : 2 ≤ k) (A : Matrix (Reg n q) (Reg n q) ℂ) :
+    (h : StrongRelLe (randLaw q X) k ε) (hk : 2 ≤ k) (A : Matrix (Reg n q) (Reg n q) ℂ) :
     X.mean (fun S => ∫ g, siteWeight ((circuit S.get g)ᴴ * A * circuit S.get g) ∂gateMeasure q S.length) ≤
       (1 + ε) * ∫ U : UG (Reg n q), siteWeight ((U : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * A *
         (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by

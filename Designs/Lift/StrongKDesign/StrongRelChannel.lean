@@ -22,6 +22,7 @@ Here `N ≤ q^(2nk)` is the dimension of register and copy.
 ## Main results
 
 * `secChoi_circuitAvgC`, `secChoi_haarAvgC`: the Choi matrices are the images of `ω` under `Φ` and `E`.
+* `strongRelLe_lawAvg_iff_circuitAvgC`: strong relative error of a fixed circuit in terms of these Choi matrices.
 * `chanList_sandwich`: `(1 − δ N) E Ω ≤ Φ Ω ≤ (1 + δ N) E Ω` for every positive semidefinite `Ω` and every reference.
 * **`strongRelLe_of_chanList_contraction`**: the criterion for strong relative error stated above.
 * **`strongRelProbLe_of_circuitAvgC`**: strong relative error `ε` at order `k` of a fixed circuit bounds every outcome
@@ -82,6 +83,13 @@ theorem secChoi_haarAvgC (n q p p' : ℕ) :
   ext s s'
   rw [haarCE, Rqc.groupTwirl_apply]
   simp only [secChoi, haarAvgC, Rqc.mint, Matrix.of_apply, coe_parRepA, bellOmega_conj_apply]
+
+/-- Strong relative error of the circuit with gate list `l`, with the complex averages `circuitAvgC` and `haarAvgC`. -/
+theorem strongRelLe_lawAvg_iff_circuitAvgC {n : ℕ} (q : ℕ) (l : List (Edge n)) (k : ℕ) (ε : ℝ) :
+    StrongRelLe (lawAvg (q := q) l.get) k ε ↔ ∀ p p' : ℕ, p + p' ≤ k →
+      (secChoi p p' (circuitAvgC q l) - ((1 - ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q)).PosSemidef ∧
+        (((1 + ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q) - secChoi p p' (circuitAvgC q l)).PosSemidef :=
+  strongRelLe_iff_of_secChoi (avg := circuitAvgC q l) (fun p p' => secChoi_lawAvg p p' l.get) k ε
 
 /-! ## The averaged channel -/
 
@@ -146,8 +154,9 @@ theorem strongRelLe_of_chanList_contraction {n q k : ℕ} {ε δ : ℝ} (hq : 1 
     (h : ∀ p p' : ℕ, p + p' ≤ k →
       ∀ X : Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ,
         hsN (chanList p p' (PReg n q p p') l X - haarCE p p' (PReg n q p p') X) ≤ δ ^ 2 * hsN X)
-    (hε : δ * ((q : ℝ) ^ (k * n) * (q : ℝ) ^ (k * n)) ≤ ε) : StrongRelLe (circuitAvgC q l) k ε := by
-  intro p p' hpk
+    (hε : δ * ((q : ℝ) ^ (k * n) * (q : ℝ) ^ (k * n)) ≤ ε) :
+    StrongRelLe (lawAvg (q := q) l.get) k ε := by
+  refine (strongRelLe_lawAvg_iff_circuitAvgC q l k ε).2 fun p p' hpk => ?_
   have hΩ := posSemidef_bellOmega (PReg n q p p')
   have hs := chanList_sandwich p p' (PReg n q p p') l hδ (h p p' hpk) hΩ
   have hN : (Fintype.card (PReg n q p p') : ℝ) ≤ (q : ℝ) ^ (k * n) := card_preg_le hq hpk
@@ -167,7 +176,7 @@ theorem strongRelLe_of_chanList_contraction {n q k : ℕ} {ε δ : ℝ} (hq : 1 
 outcome of every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε`
 of its Haar value. -/
 theorem strongRelProbLe_of_circuitAvgC {n q k : ℕ} {ε : ℝ} {l : List (Edge n)}
-    (h : StrongRelLe (circuitAvgC q l) k ε) : StrongRelProbLe (lawAvg (q := q) l.get) k ε :=
+    (h : StrongRelLe (lawAvg (q := q) l.get) k ε) : StrongRelProbLe (lawAvg (q := q) l.get) k ε :=
   strongRelProbLe_of_strongRelLe (gateMeasure q l.length) (Ψ := circuit l.get) (continuous_circuit l.get) h
 
 end StrongKDesign

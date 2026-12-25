@@ -1,3 +1,4 @@
+import Architectures.Matchings.Complete.MatchingRelDesign
 import LowerBounds.RelativeMixed.Proof
 import StrongKDesign.RelDesign.ErrorForms
 
@@ -14,6 +15,8 @@ and `MixedRelLe` are the definitions that they used before; no other result uses
 * `mixedRelLe_iff_secRelUpper`: `MixedRelLe μ C` is the upper bound `C` in the sector `(1, 1)`.
 * `iidChoiLe_of_weakRelLe`, `mixedRelLe_of_strongRelLe`: weak relative error `ε` of order `k`, resp. strong relative
   error `ε` of order `k ≥ 2`, implies the hypothesis with `C = 1 + ε`.
+* `secChoi_circuitAvgC_one_one`, `secChoi_matchAvgC_one_one`: `mixedChoi` of a fixed circuit and of random matchings,
+  with the complex averages `circuitAvgC` and `matchAvgC`.
 -/
 
 open Matrix
@@ -58,6 +61,15 @@ theorem mixedRelLe_iff_secRelUpper (μ : Avg n q) (C : ℝ) : MixedRelLe μ C �
 theorem mixedRelLe_of_strongRelLe {μ : Avg n q} {k : ℕ} {ε : ℝ} (hk : 2 ≤ k) (h : StrongRelLe μ k ε) :
     MixedRelLe μ (1 + ε) :=
   (h 1 1 hk).2
+
+/-- The Choi matrix of a fixed circuit in the sector `p = p' = 1`. -/
+theorem secChoi_circuitAvgC_one_one (l : List (Edge n)) :
+    secChoi 1 1 (circuitAvgC q l) = mixedChoi (lawAvg (q := q) l.get) :=
+  (secChoi_lawAvg 1 1 l.get).symm
+
+/-- The Choi matrix of independent random matchings in the sector `p = p' = 1`. -/
+theorem secChoi_matchAvgC_one_one (n q T : ℕ) : secChoi 1 1 (matchAvgC n q T) = mixedChoi (matchLaw n q T) :=
+  (secChoi_matchLaw n q 1 1 T).symm
 
 end StrongKDesign
 
