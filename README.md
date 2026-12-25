@@ -102,6 +102,10 @@ Lower bounds:
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
+### Strong k-designs with relative error
+
+**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with two-sided relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε). After the same number of layers, every outcome of every adaptive experiment with at most k queries to U, Uᵀ, U† and Ū, in any order, has a probability within a factor 1 ± ε of its Haar value (`matchingRelDesignAdaptive`).
+
 ### Weak k-designs
 
 **Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.

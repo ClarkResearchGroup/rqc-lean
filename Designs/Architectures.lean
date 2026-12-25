@@ -10,6 +10,7 @@ import Architectures.Grid.GridDProof
 import Architectures.Hypercube.HypercubeStatement
 import Architectures.Hypercube.HypercubeWall
 import Architectures.Matchings.Complete.MatchingDesign
+import Architectures.Matchings.Complete.MatchingRelDesign
 import Architectures.Matchings.Complete.RandomMatchings
 import Architectures.Matchings.Complete.SeedLaw
 import Architectures.Matchings.MatchingLayer

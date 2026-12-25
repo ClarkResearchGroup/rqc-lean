@@ -1,3 +1,4 @@
+import PathGap.Brickwork
 import PathGap.MainStatement
 import PathGap.Main
 import PathGap.Qubit.Full
@@ -15,7 +16,9 @@ The library `PathGap` (`HigherMoment/PathGap/`) computes the gap of the path Ham
 * `pathGap_eq_pathGap`: `StrongKDesign.pathGap q k = PathGap.pathGap q k`;
 * **`pathGap_eq`**: `pathGap q k = (q − 1)² / (q² + 1)` for `q ≥ 2` and `k ≥ 2`; it does not depend on `k`;
 * `pathGapGe_value`: the path inequality `PathGapGe q k Δ` with this `Δ`, for every `k`;
-* `exists_pathGapGe`: one `γ > 0`, depending only on `q`, with `PathGapGe q k γ` for every `k`.
+* `exists_pathGapGe`: one `γ > 0`, depending only on `q`, with `PathGapGe q k γ` for every `k`;
+* `brickworkBound_two_overlap`: `‖E_even E_odd − G‖ ≤ 2 overlap(q) = 2 q / (q² + 1)` for the two layers of brickwork
+  on the path, for `q ≥ 2` and all orders and lengths.
 
 For qubits the gap of the path on three sites is an exception to the formula for general length, but the infimum over
 the length is not affected.
@@ -51,6 +54,32 @@ theorem exists_pathGapGe {q : ℕ} (hq : 2 ≤ q) : ∃ γ : ℝ, 0 < γ ∧ ∀
     have : (2 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   positivity
+
+/-! ## The brickwork bound on the path -/
+
+/-- The brickwork bound is monotone in the constant. -/
+theorem brickworkBound_mono {q t n : ℕ} {c c' : ℝ} (h : PathGap.BrickworkBound q t n c) (hc : 0 ≤ c) (hcc' : c ≤ c') :
+    PathGap.BrickworkBound q t n c' := fun X =>
+  (h X).trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hc hcc' 2) (Rqc.hsRe_self_nonneg X))
+
+/-- **The brickwork bound with a constant that does not depend on the length**: `‖E_even E_odd − G‖ ≤ 2 overlap(q)` for
+`q ≥ 2`, every order `t` and every length `n ≥ 2`. -/
+theorem brickworkBound_two_overlap {q n : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) (t : ℕ) :
+    PathGap.BrickworkBound q t n (2 * PathGap.overlap q) := by
+  rcases hq.eq_or_lt with rfl | h3
+  · by_cases h : n = 3
+    · subst h
+      refine brickworkBound_mono (PathGap.Qubit.brickworkBound_three_half t) (by norm_num) ?_
+      rw [PathGap.two_mul_overlap_two]
+      norm_num
+    · refine brickworkBound_mono (PathGap.Qubit.brickworkBound_two_cos hn h t)
+        (PathGap.Qubit.four_fifths_cos_nonneg hn) ?_
+      rw [PathGap.two_mul_overlap_two]
+      linarith only [Real.cos_le_one (Real.pi / (n : ℝ))]
+  · refine brickworkBound_mono (PathGap.brickworkChainTheorem q t hq (PathGap.threeSiteTheorem q t h3) n hn) ?_ ?_
+    · have h := Rqc.two_mul_cos_path_nonneg (N := n - 1) (by omega) (PathGap.overlap_nonneg q)
+      rwa [Nat.cast_sub (by omega), Nat.cast_one, sub_add_cancel] at h
+    · exact mul_le_of_le_one_right (mul_nonneg zero_le_two (PathGap.overlap_nonneg q)) (Real.cos_le_one _)
 
 end StrongKDesign
 

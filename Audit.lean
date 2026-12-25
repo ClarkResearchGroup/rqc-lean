@@ -1269,3 +1269,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- HeadlineStatement.lean)
 #print axioms StrongKDesign.middleMatching
 #print axioms StrongKDesign.matchingDesign
+-- Strong relative error for independent random matchings (statements in StrongKDesign/StrongRelStatement.lean and
+-- StrongKDesign/Matching/RelStatement.lean)
+#print axioms StrongKDesign.matchingRelDesign
+#print axioms StrongKDesign.matchingRelDesignAdaptive

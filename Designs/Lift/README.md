@@ -70,6 +70,14 @@ additive error on both sides and no term `(E/c) log n`. The proof runs through t
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 
+## Strong relative-error designs
+
+`StrongRelStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`) and its form for adaptive experiments
+(`StrongRelProbLe`); `StrongRelAdaptive` derives the second from the first for any ensemble. A Hilbert–Schmidt contraction by `δ` gives
+relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandwich`). For random matchings one layer contracts by
+`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
+(`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
+
 ## Weak relative-error designs
 
 `RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint

@@ -64,10 +64,12 @@ import StrongKDesign.Matching.HeadlineStatement
 import StrongKDesign.Matching.Law
 import StrongKDesign.Matching.LawCap
 import StrongKDesign.Matching.LawSpace
+import StrongKDesign.Matching.LayerNorm
 import StrongKDesign.Matching.Main
 import StrongKDesign.Matching.MainConst
 import StrongKDesign.Matching.MainDecay
 import StrongKDesign.Matching.Ordinary
+import StrongKDesign.Matching.RelStatement
 import StrongKDesign.Matching.Small
 import StrongKDesign.Matching.Statement
 import StrongKDesign.Matching.Static
@@ -244,6 +246,8 @@ import StrongKDesign.Sandwich.Realize
 import StrongKDesign.Sandwich.Represent
 import StrongKDesign.Sanity
 import StrongKDesign.Segment
+import StrongKDesign.StrongRelAdaptive
+import StrongKDesign.StrongRelStatement
 import StrongKDesign.SweepSharp.ColourAtoms
 import StrongKDesign.SweepSharp.ColourBurn
 import StrongKDesign.SweepSharp.ColourLemma
