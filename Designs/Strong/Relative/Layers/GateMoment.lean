@@ -2,6 +2,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import RqcLean.Haar.Index
 import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.Model.TwoQueries.CircuitMeasure
+import Results.Strong.Relative
 
 /-!
 # Moments of the trace of a Haar unitary
@@ -166,6 +167,38 @@ theorem integral_norm_trace_pow_le_factorial (k : ℕ) :
   refine h2.trans (le_of_eq ?_)
   field_simp
   ring
+
+/-! ## The moment of a two-site gate -/
+
+/-- `m_2 = 1`. -/
+theorem gateTraceMoment_two {q : ℕ} (hq : 1 ≤ q) : gateTraceMoment q 2 = 1 := by
+  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  exact integral_norm_trace_sq (Fin q × Fin q)
+
+/-- `m_k ≤ q^(2 (k − 2))` for `k ≥ 2`. -/
+theorem gateTraceMoment_le_pow {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) :
+    gateTraceMoment q k ≤ (q : ℝ) ^ (2 * (k - 2)) := by
+  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  refine (integral_norm_trace_pow_le_card (Fin q × Fin q) hk).trans (le_of_eq ?_)
+  rw [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, ← sq, ← pow_mul]
+
+/-- `m_k ≤ √(⌊k/2⌋! ⌈k/2⌉!)`, for every `q`. -/
+theorem gateTraceMoment_le_factorial (q k : ℕ) :
+    gateTraceMoment q k ≤ √((k / 2).factorial * ((k + 1) / 2).factorial) :=
+  integral_norm_trace_pow_le_factorial (Fin q × Fin q) k
+
+/-- `m_k ≥ 1` for `k ≥ 2`. -/
+theorem one_le_gateTraceMoment {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) : 1 ≤ gateTraceMoment q k := by
+  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  exact one_le_integral_norm_trace_pow (Fin q × Fin q) hk
+
+/-- The count of `MatchingRelDesign` per site: `k log q + (1/2) log m_k ≤ 2 (k − 1) log q` for `k ≥ 2`. -/
+theorem moment_count_le {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) :
+    k * Real.log q + 1 / 2 * Real.log (gateTraceMoment q k) ≤ 2 * ((k : ℝ) - 1) * Real.log q := by
+  have h := Real.log_le_log (one_pos.trans_le (one_le_gateTraceMoment hq hk)) (gateTraceMoment_le_pow hq hk)
+  rw [Real.log_pow, Nat.cast_mul, Nat.cast_sub hk] at h
+  push_cast at h
+  linarith only [h]
 
 end StrongKDesign
 

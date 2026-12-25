@@ -14,8 +14,9 @@ factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `q`, `k ≥ 
 upper and lower bounds.
 
 * `MatchingRelDesign`, `BrickworkRelDesign`: independent random matchings and one-dimensional brickwork, order
-  `n k + log (1/ε)` layers for fixed `q`. The count for random matchings holds for many sites and contains the moment
-  `gateTraceMoment` of a two-site gate; a count for all `n ≥ 2` is the upper half of `MatchingRelOrder`.
+  `n k + log (1/ε)` layers for fixed `q`. Both counts contain the moment `gateTraceMoment` of a two-site gate and hold for
+  `ε ≤ 1`; the one for random matchings holds for many sites. The upper halves of `MatchingRelOrder` and
+  `BrickworkRelOrder` have larger counts, for all `n ≥ 2` and `ε > 0`.
 * `MatchingRelOrder`, `BrickworkRelOrder`: the same with the lower bound `mixedGateBound n q (1 + ε)`, which is of
   order `n`.
 -/
@@ -60,10 +61,15 @@ def chainBrickwork (n s T : ℕ) : List (Edge n) :=
   (List.range T).flatMap fun t => chainLayer n ((s + t) % 2)
 
 /-- **Strong relative-error `k`-designs from one-dimensional brickwork** in depth
-`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. -/
+`1 + ((n + 2) k log q + ((n − 2) / 2) log m_k + log (1/ε)) / log ((q² + 1) / (2 q))`, for `k ≥ 2` and `ε ≤ 1`, where
+`m_k = gateTraceMoment q k`.
+
+The first two terms of the count are `(2 n + 4) log q` for `k = 2` and at most `(2 n (k − 1) + 4) log q` for every `k ≥ 2`
+(`brickwork_count_le`). -/
 def BrickworkRelDesign : Prop :=
-  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
-    ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →
+  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    ∀ T : ℕ, 1 + ((n + 2) * k * Real.log q + (n - 2) / 2 * Real.log (gateTraceMoment q k) + Real.log (1 / ε)) /
+        Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →
       IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
 /-- **Linear depth from both sides, random matchings.** For `k ≥ 2` and `ε > 0`, `T` independent random matching layers

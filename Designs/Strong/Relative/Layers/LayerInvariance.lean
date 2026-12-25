@@ -1,7 +1,7 @@
 import Designs.KCopies.Averages.DisjointGates
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
-import Designs.Strong.Relative.Matchings.GateMoment
-import Designs.Strong.Relative.Matchings.InvariantNorm
+import Designs.Strong.Relative.Layers.GateMoment
+import Designs.Strong.Relative.Layers.InvariantNorm
 
 /-!
 # One layer of disjoint gates and the global twirl on positive matrices

@@ -18,7 +18,7 @@ The upper half of strong relative error `ε` in the sector `p = p' = 1` is `SecR
 of the lower bounds in `Designs/LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then
 carries at least `mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint
 gates has at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign_all` and
-`brickworkRelDesign`.
+`brickworkRelDesign_all`.
 
 ## Main results
 
@@ -111,7 +111,7 @@ theorem matchingRelOrder : MatchingRelOrder := by
 suffice. -/
 theorem brickworkRelOrder : BrickworkRelOrder := by
   intro q k n s ε hq hk hn hε
-  refine ⟨fun T h => ?_, brickworkRelDesign q k n s ε hq hn hε⟩
+  refine ⟨fun T h => ?_, brickworkRelDesign_all q k n s ε hq hn hε⟩
   have hrel : SecRelUpper (lawAvg (q := q) (chainBrickwork n s T).get) 1 1 (1 + ε) :=
     ((isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).1 h 1 1 hk).2
   let v : Fin n := ⟨0, by omega⟩

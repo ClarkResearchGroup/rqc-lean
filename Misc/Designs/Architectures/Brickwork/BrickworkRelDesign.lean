@@ -6,7 +6,7 @@ import Misc.Designs.StrongKDesign.StrongRelAdaptive
 /-!
 # One-dimensional brickwork against adaptive experiments, with expectation functionals
 
-* `brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive`, from `brickworkRelDesign`
+* `brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive`, from `brickworkRelDesign_all`
   (`Designs/Strong/Relative/BrickworkDesign.lean`).
 -/
 
@@ -23,7 +23,7 @@ every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` has a pro
 value. -/
 theorem brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive := fun q k n s ε hq hn hε T hT =>
   strongRelProbLe_of_circuitAvgC
-    ((isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).1 (brickworkRelDesign q k n s ε hq hn hε T hT))
+    ((isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).1 (brickworkRelDesign_all q k n s ε hq hn hε T hT))
 
 end StrongKDesign
 

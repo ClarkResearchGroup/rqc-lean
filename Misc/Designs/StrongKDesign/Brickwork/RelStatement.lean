@@ -10,10 +10,10 @@ import Misc.Designs.StrongKDesign.StrongRelStatement
 This file imports only Mathlib (through the Statement files it imports). The proof is in
 `Misc/Designs/Architectures/Brickwork/BrickworkRelDesign.lean`.
 
-* `BrickworkRelDesignAdaptive`: after the number of layers of `BrickworkRelDesign`, every outcome of every adaptive experiment
+* `BrickworkRelDesignAdaptive`: after the number of layers of `BrickworkRelDesignAll`, every outcome of every adaptive experiment
   with at most `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
 
-Superseded: `BrickworkRelDesign` (`Results/Strong/Relative.lean`) says the same with the definition
+Superseded: `BrickworkRelDesignAll` (`Designs/Strong/Relative/BrickworkDesign.lean`) says the same with the definition
 `ApproxDesign.IsStrongRelativeDesign`.
 -/
 

@@ -1,6 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.Middle
 import Designs.Strong.Relative.MatchingDesign
-import Designs.Strong.Relative.Matchings.LayerInvariance
+import Designs.Strong.Relative.Layers.Conversion
 
 /-!
 # From the contraction of random matching layers to relative error
@@ -43,37 +43,12 @@ theorem layerBound_le (hq : 1 ≤ q) {p p' k : ℕ} (hpk : p + p' ≤ k) (hk : 2
         Fintype.card (PReg n q p p') ≤
       (q : ℝ) ^ (k * n) * ((q : ℝ) ^ k * (∫ u : UG (Fin q × Fin q),
         ‖(u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ).trace‖ ^ k ∂haar (Fin q × Fin q)) ^ (n / 2)) := by
-  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq0 : (0 : ℝ) < q := by linarith only [hq1]
-  have h1 := integral_norm_trace_layer p p' hq S hS
-  have hm := integral_norm_trace_pow_mono (Fin q × Fin q) hpk hk
-  have hm0 : 0 ≤ ∫ u : UG (Fin q × Fin q), ‖(u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ).trace‖ ^ (p + p')
-      ∂haar (Fin q × Fin q) := integral_nonneg fun u => pow_nonneg (norm_nonneg _) _
-  generalize (∫ g, ‖(layerRep p p' S hS g : Matrix (PReg n q p p') (PReg n q p p') ℂ).trace‖ ∂gateMeasure q (n / 2)) = M
-    at h1 ⊢
-  generalize (∫ u : UG (Fin q × Fin q), ‖(u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ).trace‖ ^ (p + p')
-    ∂haar (Fin q × Fin q)) = a at h1 hm hm0
-  generalize (∫ u : UG (Fin q × Fin q), ‖(u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ).trace‖ ^ k
-    ∂haar (Fin q × Fin q)) = b at hm ⊢
-  have hQ : (0 : ℝ) < (((q : ℝ) ^ 2) ^ (n / 2)) ^ (p + p') := by positivity
-  -- at most one site is idle
-  have h2 : ((q : ℝ) ^ n) ^ (p + p') ≤ (((q : ℝ) ^ 2) ^ (n / 2)) ^ (p + p') * (q : ℝ) ^ k := by
-    have e : (q : ℝ) ^ n ≤ ((q : ℝ) ^ 2) ^ (n / 2) * q := by
-      rw [← pow_mul, ← pow_succ]
-      exact pow_le_pow_right₀ hq1 (by omega)
-    calc ((q : ℝ) ^ n) ^ (p + p') ≤ (((q : ℝ) ^ 2) ^ (n / 2) * q) ^ (p + p') := pow_le_pow_left₀ (by positivity) e _
-      _ = (((q : ℝ) ^ 2) ^ (n / 2)) ^ (p + p') * (q : ℝ) ^ (p + p') := mul_pow _ _ _
-      _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hq1 hpk) hQ.le
-  have hab : a ^ (n / 2) ≤ b ^ (n / 2) := pow_le_pow_left₀ hm0 hm _
-  have hM : M ≤ (q : ℝ) ^ k * b ^ (n / 2) := by
-    refine le_of_mul_le_mul_left ?_ hQ
-    rw [h1, ← mul_assoc]
-    exact mul_le_mul h2 hab (pow_nonneg hm0 _) (by positivity)
-  have hcard : (Fintype.card (PReg n q p p') : ℝ) ≤ (q : ℝ) ^ (k * n) := card_preg_le hq hpk
-  rw [mul_comm]
-  have hb0 : 0 ≤ (q : ℝ) ^ k * b ^ (n / 2) := mul_nonneg (by positivity) (pow_nonneg (hm0.trans hm) _)
-  exact mul_le_mul_of_nonneg_left hM (Nat.cast_nonneg _) |>.trans (mul_le_mul_of_nonneg_right hcard hb0)
+  have hb := (zero_le_one.trans (one_le_gateTraceMoment hq hk) : 0 ≤ gateTraceMoment q k)
+  refine (layerAverage_le hq hpk hk (Nat.mul_div_le n 2) S hS).trans ?_
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (pow_nonneg hb _)) (by positivity)
+  refine pow_le_pow_right₀ (by exact_mod_cast hq) ?_
+  calc (n - 2 * (n / 2)) * k ≤ 1 * k := Nat.mul_le_mul_right k (by omega)
+    _ = k := one_mul k
 
 variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
