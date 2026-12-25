@@ -6,7 +6,8 @@ import Designs.Strong.Additive.SecondMoments.Trees.QuietBranch
 # Lower bound for the voter chain on the complete `d`-ary tree
 
 Paper proof: `Notes/13_12_crossing_lower_bound.tex`, Theorem 7, with a simplified doubling step in place of
-Proposition 6(d). Write `w = treeW root par`, `ε = 1/(n-1)` (the weight `edgeW` of a tree edge), `Q = q²`,
+Proposition 6(d), and with the quietness of the branches along the path from the root in place of the crossing bound
+(Theorem 4). Write `w = treeW root par`, `ε = 1/(n-1)` (the weight `edgeW` of a tree edge), `Q = q²`,
 `p = coefP q`, `ϑ = 1/(2Q)` (`treeTheta`), `κ = 2Q/(d+2)` (`treeKappa`), `β = d κ²` (`treeBeta`),
 `Y_T(V, v) = occSum q w 0 T V v`.
 
@@ -24,7 +25,10 @@ Proposition 6(d). Write `w = treeW root par`, `ε = 1/(n-1)` (the weight `edgeW`
 * `tree_doubling` (doubling the horizon): if every subtree of height `≥ h` is `ϑ`-quiet for `T` gates, then every
   subtree of height `≥ h + r` (`r ≥ 1`) is `(κ + β^r p T/(n-1))`-quiet for `2T` gates.
 * `tree_quiet_level`: every subtree of height `≥ ℓ(ℓ+1)/2` is `ϑ`-quiet for `2^ℓ treeN n q` gates.
-* `treeVoterLower : TreeVoterLower` (`LowerStatement.lean`).
+* `root_occSum_le`, `path_occSum_le`: from the start set `{root}`, `Y_T(root) ≤ 2 (Q + 1)/(d ε)`, and `Y_T(z) ≤ κ^j Y_T(root)`
+  for `z` at depth `j`, if the subtrees below are `ϑ`-quiet.
+* `treeVoterLower : TreeVoterLower` (`LowerStatement.lean`): a site `x` at depth `m` is entered from `par x`, with
+  probability at most `p ε Y_T(par x)`.
 -/
 
 open Finset
@@ -290,32 +294,6 @@ theorem siteW_root_ge (tr : IsDaryTree d H root par ht) (hH : 1 ≤ H) :
     (image_darySub_pairwise tr subset_rfl) ∅ fun _ _ => disjoint_empty_left _
   rw [sum_branchW_childSubs tr (by rw [tr.ht_root]; exact hH), sum_empty, add_zero] at h
   exact h
-
-theorem quietDen_ge (tr : IsDaryTree d H root par ht) (hq : 1 ≤ q) {z : Fin n} (hz : z ≠ root)
-    (hz1 : 1 ≤ ht z) :
-    1 / ((n : ℝ) - 1) * treeDen q d ≤ quietDen q (treeW root par) 0 (treeTheta q) (par z) z := by
-  unfold quietDen
-  rw [edgeW_par tr hz]
-  have hs := siteW_ge tr hz hz1
-  have hc : 0 ≤ (1 - coefP q) - coefP q * treeTheta q := by rw [one_sub_coefP_sub hq]; positivity
-  have m1 := mul_le_mul_of_nonneg_left hs hc
-  have e2 : 1 / ((n : ℝ) - 1) * treeDen q d =
-      ((1 - coefP q) - coefP q * treeTheta q) * (((d : ℝ) + 1) * (1 / ((n : ℝ) - 1))) +
-        coefP q * treeTheta q * (1 / ((n : ℝ) - 1)) := by
-    rw [← treeDen_eq hq]; ring
-  linarith
-
-theorem quietKappa_le (tr : IsDaryTree d H root par ht) (hn : 2 ≤ n) (hq : 1 ≤ q) {z : Fin n}
-    (hz : z ≠ root) (hz1 : 1 ≤ ht z) :
-    quietKappa q (treeW root par) 0 (treeTheta q) (par z) z ≤ treeKappa q d := by
-  have hD := quietDen_ge tr hq hz hz1 (d := d)
-  have hpos : 0 < 1 / ((n : ℝ) - 1) * treeDen q d := mul_pos (eps_pos hn) treeDen_pos
-  unfold quietKappa
-  rw [edgeW_par tr hz, div_le_iff₀ (hpos.trans_le hD)]
-  calc coefP q * (1 / ((n : ℝ) - 1)) = treeKappa q d * (1 / ((n : ℝ) - 1) * treeDen q d) := by
-        rw [coefP_eq_kappa_mul hq (d := d)]; ring
-    _ ≤ treeKappa q d * quietDen q (treeW root par) 0 (treeTheta q) (par z) z :=
-        mul_le_mul_of_nonneg_left hD treeKappa_nonneg
 
 /-! ## Simple form of quietness for subtrees -/
 
@@ -599,30 +577,66 @@ theorem tree_quiet_level (tr : IsDaryTree d H root par ht) (hn : 2 ≤ n) (hq : 
 
 /-! ## The theorem -/
 
-/-- The ancestor of `x` at depth `i` when `x` is at depth `m`. -/
-def treeAnc (par : Fin n → Fin n) (x : Fin n) (m i : ℕ) : Fin n := par^[m - i] x
+/-- **At the root**: if the subtrees of the children of the root are `ϑ`-quiet for `T` gates, the chain started at
+`{root}` has `d Y_T(root)/(2 (q² + 1) (n - 1)) ≤ 1`. -/
+theorem root_occSum_le (tr : IsDaryTree d H root par ht) (hn : 2 ≤ n) (hq : 1 ≤ q) (hH : 1 ≤ H) {T : ℕ}
+    (hch : ∀ c ∈ daryChildren root par root, SubQuiet q root par T (treeTheta q) c) :
+    1 / (2 * ((q : ℝ) ^ 2 + 1)) * (d * (1 / ((n : ℝ) - 1))) * occSum q (treeW root par) 0 T {root} root ≤ 1 := by
+  have hw : ∀ e, 0 ≤ treeW root par e := fun e => treeW_nonneg e
+  have hr1 : 1 ≤ ht root := by rw [tr.ht_root]; exact hH
+  have he : ∀ B ∈ childSubs root par root,
+      ∑ x ∈ B, edgeW (treeW root par) root x * occSum q (treeW root par) 0 T {root} x ≤
+        treeTheta q * branchW (treeW root par) root B * occSum q (treeW root par) 0 T {root} root + 0 := by
+    intro B hB
+    obtain ⟨c, hc, rfl⟩ := mem_image.1 hB
+    obtain ⟨hcr, hpc⟩ := mem_daryChildren.1 hc
+    have h1 := (quiet_sub_iff tr hn hcr).2 (hch c hc) {root}
+      (disjoint_singleton_left.2 (tr.root_not_mem_darySub hcr)) T le_rfl
+    rw [hpc] at h1
+    rw [add_zero]
+    exact h1
+  have hS := site_le_aux hq hw (tr.sum_treeW hn) (le_refl (0 : ℝ)) T {root} root (childSubs root par root)
+    (image_darySub_pairwise tr subset_rfl) (fun _ => 0) he
+  have hout : ∑ u with u ∉ (childSubs root par root).biUnion id,
+      edgeW (treeW root par) u root * occSum q (treeW root par) 0 T {root} u = 0 := by
+    refine sum_eq_zero fun u hu => ?_
+    by_contra hne
+    rcases edgeW_ne_zero tr (left_ne_zero_of_mul hne) with ⟨hu1, hu2⟩ | ⟨h0, -⟩
+    · exact (mem_filter.1 hu).2 (mem_biUnion.2 ⟨darySub par u,
+        mem_image.2 ⟨u, mem_daryChildren.2 ⟨hu1, hu2⟩, rfl⟩, mem_darySub_self u⟩)
+    · exact h0 rfl
+  rw [hout, sum_const_zero, sum_branchW_childSubs tr hr1, ite_eq_left (mem_singleton_self root)] at hS
+  have hY : 0 ≤ occSum q (treeW root par) 0 T {root} root := occSum_nonneg hw le_rfl T _ root
+  have hsite := mul_nonneg (mul_nonneg (Coins.one_sub_coefP_nonneg q)
+    (sub_nonneg.2 (siteW_root_ge tr hH (d := d)))) hY
+  rw [← one_sub_coefP_sub hq]
+  linarith
 
-/-- The side branches at the `i`-th site of the path: the subtrees of the children of `b i`, except that of
-`b (i + 1)` when `i < M`. -/
-def treePathSubs (root : Fin n) (par : Fin n → Fin n) (b : ℕ → Fin n) (M i : ℕ) : Finset (Finset (Fin n)) :=
-  ((daryChildren root par (b i)).filter (fun c => i < M → c ≠ b (i + 1))).image (darySub par)
-
-theorem treeAnc_ht (tr : IsDaryTree d H root par ht) {x : Fin n} {m : ℕ} (hx : ht x + m = H) {i : ℕ}
-    (hi : i ≤ m) : ht (treeAnc par x m i) = H - i := by
-  unfold treeAnc
-  rw [tr.ht_iterate]
-  omega
-
-theorem treeAnc_par {x : Fin n} {m i : ℕ} (hi1 : 1 ≤ i) (him : i ≤ m) :
-    par (treeAnc par x m i) = treeAnc par x m (i - 1) := by
-  unfold treeAnc
-  rw [show m - (i - 1) = (m - i) + 1 by omega]
-  exact (Function.iterate_succ_apply' par (m - i) x).symm
-
-theorem treeAnc_self (x : Fin n) (m : ℕ) : treeAnc par x m m = x := by
-  unfold treeAnc
-  rw [Nat.sub_self]
-  rfl
+/-- **Along the path from the root**: if the subtrees of height at least `h` are `ϑ`-quiet for `T` gates, the chain
+started at `{root}` has `Y_T(z) ≤ κ^j Y_T(root)` for a site `z` at depth `j` and height at least `h + 1`. -/
+theorem path_occSum_le (tr : IsDaryTree d H root par ht) (hn : 2 ≤ n) (hq : 1 ≤ q) {T h : ℕ}
+    (hQ : ∀ c, c ≠ root → h ≤ ht c → SubQuiet q root par T (treeTheta q) c) :
+    ∀ (j : ℕ) (z : Fin n), ht z + j = H → h + 1 ≤ ht z →
+      occSum q (treeW root par) 0 T {root} z ≤ treeKappa q d ^ j * occSum q (treeW root par) 0 T {root} root := by
+  intro j
+  induction j with
+  | zero =>
+    intro z hz _
+    rw [(tr.ht_eq_iff z).1 hz, pow_zero, one_mul]
+  | succ j ih =>
+    intro z hz hh
+    have hzr : z ≠ root := fun h0 => by
+      rw [h0, tr.ht_root] at hz
+      omega
+    have hp := tr.ht_par z hzr
+    have h1 := subQuiet_kappa tr hn hq hzr (by omega)
+      (fun c hc => hQ c (mem_daryChildren.1 hc).1 (by have := tr.ht_child hc; omega)) {root}
+      (disjoint_singleton_left.2 (tr.root_not_mem_darySub hzr)) T le_rfl
+    calc occSum q (treeW root par) 0 T {root} z
+        ≤ treeKappa q d * occSum q (treeW root par) 0 T {root} (par z) := h1
+      _ ≤ treeKappa q d * (treeKappa q d ^ j * occSum q (treeW root par) 0 T {root} root) :=
+          mul_le_mul_of_nonneg_left (ih (par z) (by omega) (by omega)) treeKappa_nonneg
+      _ = _ := by ring
 
 theorem treeVoterLower : TreeVoterLower := by
   intro n q d H root par ht tr hq hd ℓ m x hm hH hx T hT
@@ -637,172 +651,38 @@ theorem treeVoterLower : TreeVoterLower := by
     have h3 : x.val ≠ root.val := fun h => hxr (Fin.ext h)
     omega
   have hw : ∀ e, 0 ≤ treeW root par e := fun e => treeW_nonneg e
-  have hw1 : ∑ e, treeW root par e = 1 := tr.sum_treeW hn
   change occ q (treeW root par) T {root} x ≤ _
-  rcases Nat.eq_zero_or_pos T with rfl | hT1
-  · rw [occ_zero, ite_eq_right (by simpa using hxr)]
-    positivity
-  have hε := eps_pos hn
-  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
   have hd0 : (0 : ℝ) < d := by
     have h4 : 0 < q ^ 4 := pow_pos (by omega) 4
     exact_mod_cast (lt_of_lt_of_le (Nat.mul_pos (by norm_num) h4) hd)
-  -- the path from the root to `x`
-  obtain ⟨b, hb⟩ : ∃ b : ℕ → Fin n, b = treeAnc par x m := ⟨_, rfl⟩
-  have hbht : ∀ i, i ≤ m → ht (b i) = H - i := fun i hi => by rw [hb]; exact treeAnc_ht tr hx hi
-  have hbpar : ∀ i, 1 ≤ i → i ≤ m → par (b i) = b (i - 1) := fun i h1 h2 => by
-    rw [hb]; exact treeAnc_par h1 h2
-  have hbm : b m = x := by rw [hb]; exact treeAnc_self x m
-  have hbM : b (m - 1) = par x := by rw [← hbpar m hm le_rfl, hbm]
-  have hb0 : b 0 = root := (tr.ht_eq_iff _).1 (by rw [hbht 0 (Nat.zero_le _)]; omega)
-  have hbne : ∀ i, 1 ≤ i → i ≤ m → b i ≠ root := by
-    intro i h1 h2 h
-    have := hbht i h2
-    rw [h, tr.ht_root] at this
-    omega
-  -- quiet subtrees
-  have hLm : ℓ * (ℓ + 1) / 2 ≤ H - m := Nat.le_sub_of_add_le hH
-  have hTq : ∀ c, c ≠ root → H - m ≤ ht c →
-      Quiet q (treeW root par) 0 T (treeTheta q) (par c) (darySub par c) := fun c hc hch =>
-    (tree_quiet_level tr hn hq1 hd ℓ c hc (hLm.trans hch)).mono_time hT
-  have hfacts : ∀ i, i ≤ m - 1 → ∀ c, c ∈ daryChildren root par (b i) → (i < m - 1 → c ≠ b (i + 1)) →
-      Quiet q (treeW root par) 0 T (treeTheta q) (b i) (darySub par c) ∧ b 0 ∉ darySub par c ∧
-        (1 ≤ i → b (i - 1) ∉ darySub par c) ∧ (i < m - 1 → b (i + 1) ∉ darySub par c) := by
-    intro i hi c hc hne
-    obtain ⟨hcr, hpc⟩ := mem_daryChildren.1 hc
-    have hcht := tr.ht_child hc
-    have hbi := hbht i (by omega)
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · have := hTq c hcr (by omega)
-      rwa [hpc] at this
-    · rw [hb0]; exact tr.root_not_mem_darySub hcr
-    · intro hi1 hmem
-      have h1 := tr.ht_le_of_mem_darySub hmem
-      have h2 := hbht (i - 1) (by omega)
-      omega
-    · intro hlt hmem
-      have hci : b (i + 1) ∈ daryChildren root par (b i) :=
-        mem_daryChildren.2 ⟨hbne (i + 1) (by omega) (by omega),
-          by rw [hbpar (i + 1) (by omega) (by omega), Nat.add_sub_cancel]⟩
-      exact disjoint_left.1 (tr.darySub_disjoint hc hci (hne hlt)) hmem (mem_darySub_self _)
-  -- side branches
-  obtain ⟨Bs, hBs⟩ : ∃ Bs : ℕ → Finset (Finset (Fin n)), Bs = treePathSubs root par b (m - 1) := ⟨_, rfl⟩
-  have hmemBs : ∀ i B, B ∈ Bs i ↔
-      ∃ c, (c ∈ daryChildren root par (b i) ∧ (i < m - 1 → c ≠ b (i + 1))) ∧ darySub par c = B := by
-    intro i B
-    rw [hBs]
-    unfold treePathSubs
-    rw [mem_image]
-    simp only [mem_filter]
-  have hpw : ∀ i, ((Bs i : Set (Finset (Fin n)))).PairwiseDisjoint id := fun i => by
-    rw [hBs]
-    unfold treePathSubs
-    exact image_darySub_pairwise tr (filter_subset _ _)
-  have hchildBs : ∀ i u, u ∈ daryChildren root par (b i) → ¬ (i < m - 1 ∧ u = b (i + 1)) →
-      ∃ B ∈ Bs i, u ∈ B := fun i u hu h =>
-    ⟨darySub par u, (hmemBs i _).2 ⟨u, ⟨hu, fun hlt heq => h ⟨hlt, heq⟩⟩, rfl⟩, mem_darySub_self u⟩
-  -- the constants along the path
-  have hκi : ∀ i, 1 ≤ i → i ≤ m - 1 →
-      0 < quietDen q (treeW root par) 0 (treeTheta q) (b (i - 1)) (b i) ∧
-        quietKappa q (treeW root par) 0 (treeTheta q) (b (i - 1)) (b i) ≤ treeKappa q d := by
-    intro i hi1 hi
-    rw [← hbpar i hi1 (by omega)]
-    have hz := hbne i hi1 (by omega)
-    have hz1 : 1 ≤ ht (b i) := by rw [hbht i (by omega)]; omega
-    exact ⟨lt_of_lt_of_le (mul_pos hε treeDen_pos) (quietDen_ge tr hq1 hz hz1),
-      quietKappa_le tr hn hq1 hz hz1⟩
-  have hP : CrossPath q (treeW root par) 0 T (treeTheta q) {b 0} b (m - 1) Bs := by
-    refine ⟨?_, ?_, fun i _ _ => hpw i, ?_, ?_⟩
-    · intro i hi j hj h
-      have h1 := hbht i (by omega)
-      have h2 := hbht j (by omega)
-      rw [h] at h1
-      omega
-    · intro i hi1 him h
-      rw [mem_singleton] at h
-      have h1 := hbht i (by omega)
-      have h2 := hbht 0 (by omega)
-      rw [h] at h1
-      omega
-    · intro i hi1 him B hB
-      obtain ⟨c, ⟨hc1, hc2⟩, rfl⟩ := (hmemBs i B).1 hB
-      obtain ⟨f1, f2, f3, f4⟩ := hfacts i him c hc1 hc2
-      exact ⟨f1, disjoint_singleton_left.2 f2, f3 hi1, f4⟩
-    · intro i hi1 him u hu
-      rcases edgeW_ne_zero tr hu with ⟨hu1, hu2⟩ | ⟨_, hu2⟩
-      · by_cases h : i < m - 1 ∧ u = b (i + 1)
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr (hchildBs i u (mem_daryChildren.2 ⟨hu1, hu2⟩) h))
-      · exact Or.inl (by rw [← hu2, hbpar i hi1 (by omega)])
-  have hquiet0 : ∀ B ∈ Bs 0, Quiet q (treeW root par) 0 T (treeTheta q) (b 0) B ∧ b 0 ∉ B ∧
-      (1 ≤ m - 1 → b 1 ∉ B) := by
-    intro B hB
-    obtain ⟨c, ⟨hc1, hc2⟩, rfl⟩ := (hmemBs 0 B).1 hB
-    obtain ⟨f1, f2, -, f4⟩ := hfacts 0 (Nat.zero_le _) c hc1 hc2
-    exact ⟨f1, f2, fun h => f4 (by omega)⟩
-  have hcover0 : ∀ u, edgeW (treeW root par) u (b 0) ≠ 0 →
-      (1 ≤ m - 1 ∧ u = b 1) ∨ ∃ B ∈ Bs 0, u ∈ B := by
-    intro u hu
-    rcases edgeW_ne_zero tr hu with ⟨hu1, hu2⟩ | ⟨h0, _⟩
-    · by_cases h : 0 < m - 1 ∧ u = b (0 + 1)
-      · exact Or.inl h
-      · exact Or.inr (hchildBs 0 u (mem_daryChildren.2 ⟨hu1, hu2⟩) h)
-    · exact absurd hb0 h0
-  have hsite0 := siteW_root_ge tr (by omega : 1 ≤ H) (d := d)
-  have hc1 := one_sub_coefP_sub hq1
-  have hden_eq : (1 - coefP q) * siteW (treeW root par) (b 0) + 0 -
-      coefP q * treeTheta q * siteW (treeW root par) (b 0) =
-      1 / (2 * ((q : ℝ) ^ 2 + 1)) * siteW (treeW root par) root := by
-    rw [hb0, ← hc1]; ring
-  have hpos : 0 < 1 / (2 * ((q : ℝ) ^ 2 + 1)) * ((d : ℝ) * (1 / ((n : ℝ) - 1))) :=
-    mul_pos (by positivity) (mul_pos hd0 hε)
-  have hden_ge : 1 / (2 * ((q : ℝ) ^ 2 + 1)) * ((d : ℝ) * (1 / ((n : ℝ) - 1))) ≤
-      1 / (2 * ((q : ℝ) ^ 2 + 1)) * siteW (treeW root par) root :=
-    mul_le_mul_of_nonneg_left hsite0 (by positivity)
-  have hden0 : 0 < (1 - coefP q) * siteW (treeW root par) (b 0) + 0 -
-      coefP q * treeTheta q * siteW (treeW root par) (b 0) := by
-    rw [hden_eq]; exact hpos.trans_le hden_ge
-  have hbB : IsBranch (treeW root par) (b (m - 1)) (darySub par x) := by
-    rw [hbM]; exact isBranch_sub tr hxr
-  have hB0 : b 0 ∉ darySub par x := by
-    rw [hb0]; exact tr.root_not_mem_darySub hxr
-  have hmain := crossing_seed_hit hq1 hw hw1 (le_refl (0 : ℝ)) (treeTheta_pos hq1).le hP
-    (fun i h1 h2 => (hκi i h1 h2).1)
-    (fun i h1 h2 => (hκi i (by omega) h2).2.trans (treeKappa_le_theta hq1 hd))
-    (hpw 0) hquiet0 hcover0
-    (fun h => (hκi 1 le_rfl h).2.trans (treeKappa_le_theta hq1 hd)) hden0 hT1 hbB hB0
-  have hprod : ∏ j ∈ Icc 1 (m - 1), quietKappa q (treeW root par) 0 (treeTheta q) (b (j - 1)) (b j) ≤
-      treeKappa q d ^ (m - 1) := by
-    calc _ ≤ ∏ j ∈ Icc 1 (m - 1), treeKappa q d :=
-          Finset.prod_le_prod₀ (fun j hj => quietKappa_nonneg hw (hκi j (mem_Icc.1 hj).1 (mem_Icc.1 hj).2).1)
-            (fun j hj => (hκi j (mem_Icc.1 hj).1 (mem_Icc.1 hj).2).2)
-      _ = _ := by rw [prod_const, Nat.card_Icc, Nat.add_sub_cancel]
-  have hnum0 : 0 ≤ coefP q * (1 / ((n : ℝ) - 1)) * treeKappa q d ^ (m - 1) :=
-    mul_nonneg (mul_nonneg (Coins.coefP_nonneg q) hε.le) (pow_nonneg treeKappa_nonneg _)
-  have hq0 : (0 : ℝ) < (q : ℝ) ^ 2 := sq_pos_of_one_le hq1
-  have hn1' : (n : ℝ) - 1 ≠ 0 := hn1.ne'
-  have hd0' : (d : ℝ) ≠ 0 := hd0.ne'
+  have hQ : ∀ c, c ≠ root → ℓ * (ℓ + 1) / 2 ≤ ht c → SubQuiet q root par T (treeTheta q) c := fun c hc hch =>
+    (quiet_sub_iff tr hn hc).1 ((tree_quiet_level tr hn hq1 hd ℓ c hc hch).mono_time hT)
+  have hpx := tr.ht_par x hxr
+  have h1 := root_occSum_le tr hn hq1 (by omega) fun c hc =>
+    hQ c (mem_daryChildren.1 hc).1 (by have := tr.ht_child hc; rw [tr.ht_root] at this; omega)
+  have h2 := path_occSum_le tr hn hq1 hQ (m - 1) (par x) (by omega) (by omega)
+  have hbB := isBranch_sub tr hxr
+  have h3 := hit_le_sum_occ (q := q) hw (tr.sum_treeW hn) hbB.1 hbB.2
+    (disjoint_singleton_left.2 (tr.root_not_mem_darySub hxr)) T
+  have hb := branchW_sub tr hxr
+  unfold branchW at hb
+  rw [hb, ← occSum_zero_eq] at h3
+  have hc : 0 ≤ coefP q * (1 / ((n : ℝ) - 1)) := mul_nonneg (Coins.coefP_nonneg q) (eps_pos hn).le
+  have hc' : 0 ≤ 2 * (q : ℝ) ^ 2 / d * treeKappa q d ^ (m - 1) :=
+    mul_nonneg (by positivity) (pow_nonneg treeKappa_nonneg _)
   have hQ1 : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
+  have hd0' : (d : ℝ) ≠ 0 := hd0.ne'
   calc occ q (treeW root par) T {root} x
       ≤ hit q (treeW root par) T {root} (darySub par x) := occ_le_hit hw T {root} (mem_darySub_self x)
-    _ = hit q (treeW root par) T {b 0} (darySub par x) := by rw [hb0]
-    _ ≤ _ := hmain
-    _ = coefP q * (1 / ((n : ℝ) - 1)) *
-          (∏ j ∈ Icc 1 (m - 1), quietKappa q (treeW root par) 0 (treeTheta q) (b (j - 1)) (b j)) /
-          (1 / (2 * ((q : ℝ) ^ 2 + 1)) * siteW (treeW root par) root) := by
-        rw [hbM, branchW_sub tr hxr, hden_eq]; ring
-    _ ≤ coefP q * (1 / ((n : ℝ) - 1)) * treeKappa q d ^ (m - 1) /
-          (1 / (2 * ((q : ℝ) ^ 2 + 1)) * siteW (treeW root par) root) :=
-        div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hprod (mul_nonneg (Coins.coefP_nonneg q) hε.le))
-          (hpos.trans_le hden_ge).le
-    _ ≤ coefP q * (1 / ((n : ℝ) - 1)) * treeKappa q d ^ (m - 1) /
-          (1 / (2 * ((q : ℝ) ^ 2 + 1)) * ((d : ℝ) * (1 / ((n : ℝ) - 1)))) :=
-        div_le_div_of_nonneg_left hnum0 hpos hden_ge
-    _ = 2 * (q : ℝ) ^ 2 / d * treeKappa q d ^ (m - 1) := by
+    _ ≤ coefP q * (1 / ((n : ℝ) - 1)) * occSum q (treeW root par) 0 T {root} (par x) := h3
+    _ ≤ coefP q * (1 / ((n : ℝ) - 1)) *
+          (treeKappa q d ^ (m - 1) * occSum q (treeW root par) 0 T {root} root) :=
+        mul_le_mul_of_nonneg_left h2 hc
+    _ = 2 * (q : ℝ) ^ 2 / d * treeKappa q d ^ (m - 1) * (1 / (2 * ((q : ℝ) ^ 2 + 1)) *
+          (d * (1 / ((n : ℝ) - 1))) * occSum q (treeW root par) 0 T {root} root) := by
         unfold coefP
         field_simp
+    _ ≤ 2 * (q : ℝ) ^ 2 / d * treeKappa q d ^ (m - 1) * 1 := mul_le_mul_of_nonneg_left h1 hc'
+    _ = 2 * (q : ℝ) ^ 2 / d * treeKappa q d ^ (m - 1) := mul_one _
 
 end StrongDesign

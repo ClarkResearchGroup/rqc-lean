@@ -13,7 +13,6 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Statement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Designs.Model.RandomEdgeErrors
-import Designs.CutBounds.UntouchedSites
 import Designs.CutBounds.OneCut
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.Recursion

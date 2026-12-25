@@ -1,7 +1,6 @@
 import Designs.CutBounds.LightCone
 import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
-import Designs.CutBounds.UntouchedSites
 import Designs.Graphs.ExpansionStatement
 import Designs.KCopies.Step6DefectShrinks.Scaled
 import Designs.Model.GraphWeightStatement
@@ -48,8 +47,7 @@ theorem randomEdgeForwardBounds_of_weakErrLe {G : SimpleGraph (Fin n)} [Decidabl
     (h : WeakErrLe (iidLawW n q (reW G) T) k ε) : RandomEdgeForwardBounds G T ε := by
   refine ⟨fun S hS hS' => ?_, fun F d hd => ?_, fun r b B hb hne hnu hdis hbd => ?_⟩
   · exact graph_log_lower_of_parErrLe (G := G) hq hn hS hS' (c := reBd G S) rfl hε (h 2 hk)
-  · exact Coupon.couponLower (G := G) hq hε (h 1 (by omega)) (d := (d : ℝ)) (Nat.cast_nonneg d) F
-      fun v hv => by exact_mod_cast hd v hv
+  · exact lowDegree_lower (G := G) hq (by omega) hε (h 2 hk) F hd
   · rcases Nat.eq_zero_or_pos (reE G) with hE | hE
     · simp [hE]
     · exact manyCuts_lower (G := G) hq (by omega) hE hb hne hnu hdis hbd (parErrLe_mono (h 2 hk) hε)
@@ -70,7 +68,7 @@ theorem randomEdgeLower : RandomEdgeLower := by
 /-- Random pairs of sites, from the error against parallel queries. -/
 theorem randomEdgeLowerComplete_of_weakErrLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
     (h : WeakErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k ε) :
-    (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 16 * (Real.log n - 6) ≤ T := by
+    (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 8 * (Real.log n - 9) ≤ T := by
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
@@ -107,7 +105,7 @@ theorem randomEdgeLowerComplete_of_weakErrLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn :
     exact this
   · have := h2 Finset.univ (n - 1) fun v _ => (hdeg v).le
     rw [hE, Nat.cast_sub hn1, Nat.cast_one, Finset.card_univ, Fintype.card_fin] at this
-    have he : (n : ℝ) / 16 = n * (n - 1) / 2 / (8 * (n - 1)) := by field_simp; ring
+    have he : (n : ℝ) / 8 = n * (n - 1) / 2 / (4 * (n - 1)) := by field_simp; ring
     rw [he]
     exact this
 
@@ -122,7 +120,7 @@ theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
 /-- Random edges of the star with centre `z`, from the error against parallel queries. -/
 theorem randomEdgeLowerStar_of_weakErrLe (z : Fin n) (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
     (h : WeakErrLe (iidLawW n q (reW (starGraph z)) T) k ε) :
-    ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 8 * (Real.log ((n : ℝ) - 1) - 6) ≤ T := by
+    ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 4 * (Real.log ((n : ℝ) - 1) - 9) ≤ T := by
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
   have hleaves : (Finset.univ.erase z).card = n - 1 := by

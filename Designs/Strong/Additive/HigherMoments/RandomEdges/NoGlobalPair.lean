@@ -12,7 +12,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordin
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Designs.Model.RandomEdgeErrors
-import Designs.CutBounds.UntouchedSites
 import Designs.CutBounds.OneCut
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep

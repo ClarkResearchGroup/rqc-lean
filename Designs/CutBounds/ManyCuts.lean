@@ -16,6 +16,8 @@ circuit for every number of gates (`ScaleChain.signOp_variance_le`) and under Ha
 * `manyCuts_lower`: if `T` gates on random edges of `G` have sector-`(2, 0)` error at most `1/4` and
   there are `r` disjoint nonempty proper sets of sites with at most `b` boundary edges each, then
   `T ≥ (E/(4b)) (log r − 9)`.
+* `lowDegree_lower`: the case of one-site sets. If every site of `F` has degree at most `d`, then
+  `T ≥ (E/(4d)) (log |F| − 9)`; `lowDegree_lower_maxDeg` for `F` the set of all sites.
 * `classes_log_le`: `(E/κ) log r_κ ≤ 16 T + 10 E/κ` for the number `r_κ` of classes at cut level `κ`.
 -/
 
@@ -645,6 +647,45 @@ theorem manyCuts_lower (hq : 2 ≤ q) (hn : 2 ≤ n) (hE : 0 < reE G) {r b T : �
         rw [hy]
         field_simp
         norm_num
+
+/-! ## The lower bound from sites of low degree -/
+
+/-- At most `deg v` edges leave the set `{v}`. -/
+theorem card_bd_singleton_le (v : Fin n) :
+    (bd G {v}).card ≤ (Finset.univ.filter fun u => G.Adj v u).card := by
+  refine Finset.card_le_card_of_injOn (fun p => p.2) (fun p hp => ?_) fun p hp p' hp' h => ?_
+  · obtain ⟨h1, -, h3⟩ := mem_bd.1 (Finset.mem_coe.1 hp)
+    rw [Finset.mem_singleton.1 h1] at h3
+    exact Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, h3⟩)
+  · have h1 := Finset.mem_singleton.1 (mem_bd.1 (Finset.mem_coe.1 hp)).1
+    have h2 := Finset.mem_singleton.1 (mem_bd.1 (Finset.mem_coe.1 hp')).1
+    exact Prod.ext (h1.trans h2.symm) h
+
+/-- **Lower bound from sites of low degree.** If `T` gates have sector-`(2, 0)` error at most `ε ≤ 1/4` and every site
+of `F` has degree at most `d`, then `T ≥ (E/(4d)) (log |F| − 9)`: `manyCuts_lower` for the one-site subsets of `F`. -/
+theorem lowDegree_lower (hq : 2 ≤ q) (hn : 2 ≤ n) {T d : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 4)
+    (h : ParErrLe (iidLawW n q (reW G) T) 2 0 ε) (F : Finset (Fin n))
+    (hd : ∀ v ∈ F, (Finset.univ.filter fun u => G.Adj v u).card ≤ d) :
+    (reE G : ℝ) / (4 * d) * (Real.log F.card - 9) ≤ T := by
+  rcases Nat.eq_zero_or_pos d with hd0 | hd0
+  · simp [hd0]
+  rcases Nat.eq_zero_or_pos (reE G) with hE | hE
+  · simp [hE]
+  refine manyCuts_lower (B := fun i : Fin F.card => {((F.equivFin.symm i : F) : Fin n)}) hq hn hE hd0
+    (fun i => Finset.singleton_nonempty _) (fun i h0 => ?_) (fun i j hij => ?_)
+    (fun i => (card_bd_singleton_le _).trans (hd _ (F.equivFin.symm i).2)) (parErrLe_mono h hε)
+  · have h1 := congrArg Finset.card h0
+    rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at h1
+    omega
+  · rw [Finset.disjoint_singleton]
+    exact fun h0 => hij (F.equivFin.symm.injective (Subtype.ext h0))
+
+/-- Maximum degree at most `D`: `T ≥ (E/(4D)) (log n − 9)`. -/
+theorem lowDegree_lower_maxDeg (hq : 2 ≤ q) (hn : 2 ≤ n) {T D : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 4)
+    (h : ParErrLe (iidLawW n q (reW G) T) 2 0 ε) (hD : MaxDegLe G D) :
+    (reE G : ℝ) / (4 * D) * (Real.log n - 9) ≤ T := by
+  have h1 := lowDegree_lower hq hn hε h Finset.univ fun v _ => hD v
+  rwa [Finset.card_univ, Fintype.card_fin] at h1
 
 /-! ## The lower bound from the classes -/
 

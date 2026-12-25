@@ -1,12 +1,12 @@
-import Designs.CutBounds.UntouchedSites
+import Misc.Designs.StrongKDesign.RandomEdge.Matched.UntouchedSites
 import Designs.Graphs.EdgeWeight
 import Designs.Model.Sanity
 import Designs.CutBounds.CollisionTest
 
 /-!
-# Coupon-collector lower bound for random edges at constant error: superseded part
+# Coupon-collector lower bound for random edges at constant error: every graph
 
-The part of `Designs/CutBounds/UntouchedSites.lean` that the main line does not use.
+Consequences of `Matched/UntouchedSites.lean`.
 
 ## Main declarations
 

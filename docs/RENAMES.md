@@ -2414,3 +2414,14 @@ Statements in `Results/` that changed under the same name, and what became of th
 
 New statements in `Results/`: `RelativeDesignBrickwork1D`, `TwoDesignPerfectMatchings`, and the definitions `matchingRate`, `gateTraceMoment`. Private lemmas of
 `Designs/TwoCopies/Criteria/SameKernel` that became public under a new name: `val` is `kernelVal`, `val_*` is `kernelVal_*`.
+
+Lower bounds derived from more general ones (25 Dec 2026). `RandomEdgeForwardBounds` (sites of low degree), `RandomEdgeLowerComplete` and
+`RandomEdgeLowerStar` changed under the same name: `(E/(4d)) (log m − 9)`, `(n/8) (log n − 9)` and `((n−1)/4) (log(n−1) − 9)`, before
+`(E/(8d)) (log m − 6)`, `(n/16) (log n − 6)` and `((n−1)/8) (log(n−1) − 6)`. Moved, namespaces unchanged:
+
+| was | is | declarations |
+|---|---|---|
+| `Designs/CutBounds/UntouchedSites` | `Misc/Designs/StrongKDesign/RandomEdge/Matched/UntouchedSites` | all; the main line uses `StrongKDesign.lowDegree_lower` (`Designs/CutBounds/ManyCuts`) |
+| `Designs/Strong/Additive/SecondMoments/Trees/QuietBranch` | `Misc/Designs/Trees/CrossingBound` | `quietDen`, `quietKappa`, `quietKappa_nonneg`, `CrossPath`, `site_le_quiet`, `sum_notMem_erase_edgeW`, `quiet_inherit`, `path_site`, `path_step`, `crossing_*` |
+| `Designs/Strong/Additive/SecondMoments/Trees/FirstMoment` | `Misc/Designs/Trees/CrossingBound` | `hit_le_occSum` |
+| `Designs/Strong/Additive/SecondMoments/Trees/Lower` | deleted | `treeAnc`, `treeAnc_*`, `treePathSubs`, `quietDen_ge`, `quietKappa_le` |

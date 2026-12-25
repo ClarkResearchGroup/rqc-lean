@@ -1,6 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
-import Designs.CutBounds.UntouchedSites
+import Designs.CutBounds.ManyCuts
 
 /-!
 # Matched strong additive reduction on expanders: the lower bound
@@ -40,17 +40,20 @@ theorem me_lower {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (
     congr 1
     ext w
     simp
-  have h1 := Coupon.couponLower_maxDeg hq le_rfl (h2 1 0 (by norm_num)) hdeg
+  have h1 := lowDegree_lower_maxDeg hq (by omega) le_rfl (h2 2 0 le_rfl) hdeg
   have h3 := mc_lower hq hn hconn hdeg' le_rfl h2
   rw [me_log_quarter] at h3
   have hE : (0 : ℝ) ≤ reE G := Nat.cast_nonneg _
-  have hD : (0 : ℝ) ≤ G.diam := Nat.cast_nonneg _
-  have h4 : (reE G : ℝ) / d * (13 / 10) ≤ 36 * T₂ := by
+  have hT : (0 : ℝ) ≤ T₂ := Nat.cast_nonneg _
+  have hD : (1 : ℝ) ≤ G.diam := by
+    have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 (SimpleGraph.connected_iff_diam_ne_zero.1 hconn)
+  have h4 : (reE G : ℝ) / d * (23 / 10) ≤ 36 * T₂ := by
     rw [div_mul_eq_mul_div, div_le_iff₀ hd0]
-    have : (reE G : ℝ) * (13 / 10) ≤ reE G * (G.diam + Real.log 4) :=
+    have : (reE G : ℝ) * (23 / 10) ≤ reE G * (G.diam + Real.log 4) :=
       mul_le_mul_of_nonneg_left (by linarith [ma_log_four.1]) hE
     linarith
-  have e : (reE G : ℝ) / (8 * d) = (reE G : ℝ) / d / 8 := by
+  have e : (reE G : ℝ) / (4 * d) = (reE G : ℝ) / d / 4 := by
     field_simp
   rw [e] at h1
   linarith

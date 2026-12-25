@@ -1,3 +1,4 @@
+import Designs.CutBounds.ManyCuts
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
@@ -112,11 +113,11 @@ theorem ml_div_mul_log_le_of_aFwdLe {n q : ℕ} {G : SimpleGraph (Fin n)} [Decid
   · have hln0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
     rcases le_or_gt 12 (Real.log n) with h12 | h12
     · have hD' : MaxDegLe G (D + 1) := fun v => (hD v).trans (Nat.le_succ D)
-      have h1 := Coupon.couponLower_maxDeg hq hθ4 (hA 1 0 (by omega)) hD'
+      have h1 := lowDegree_lower_maxDeg hq hn hθ4 (hA 2 0 (by omega)) hD'
       push_cast at h1
-      have hDp : (0 : ℝ) < 8 * ((D : ℝ) + 1) := by linarith
+      have hDp : (0 : ℝ) < 4 * ((D : ℝ) + 1) := by linarith
       rw [div_mul_eq_mul_div, div_le_iff₀ hDp] at h1
-      have h2 : (reE G : ℝ) * (Real.log n / 2) ≤ reE G * (Real.log n - 6) :=
+      have h2 : (reE G : ℝ) * (Real.log n / 4) ≤ reE G * (Real.log n - 9) :=
         mul_le_mul_of_nonneg_left (by linarith) hE0.le
       have h3 : (reE G : ℝ) / c * Real.log n ≤ reE G * Real.log n := mul_le_mul_of_nonneg_right hEc hln0
       linarith
