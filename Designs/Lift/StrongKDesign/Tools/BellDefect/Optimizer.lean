@@ -1,8 +1,10 @@
 import StrongKDesign.Tools.BellDefect.Defect
 import StrongKDesign.Tools.BellDefect.CrossTransfer
-import StrongKDesign.Tools.BellDefect.OpTools
-import StrongKDesign.Tools.BellDefect.SkewMid
+import RqcLean.Matrix.OperatorJensen
+import RqcLean.Entropy.TraceJensen
+import RqcLean.Entropy.JensenShannon.Skew
 import StrongKDesign.Witness.K1
+import RqcLean.Entropy.Weighted.Bounds
 
 /-!
 # The optimizer of the Bell-weighted defect
@@ -28,53 +30,14 @@ All for `1 ≤ q`, `0 ≤ R` and `ρ ≻ 0`.
 * `posSemidef_smul_sub_bellZ`, `posSemidef_smul_sub_bellOm`: `Z ⪯ c X` and `ω ⪯ c X` for the index constant
   `c = (q^{|A|})^{2((r+1)+(r'+1))}`.
 
-On the way: `IsCondExp.map_mul_comm` (a matrix commuting with all fixed points of a conditional expectation `E`
-can be moved cyclically under `E`), `whell_eq` (expansion of the weighted Hellinger distance),
-`posSemidef_one_sub_bellK` (`K ⪯ 1`), the bimodule properties of `Ψ`.
+On the way: `posSemidef_one_sub_bellK` (`K ⪯ 1`), the bimodule properties of `Ψ`. `IsCondExp.map_mul_comm` and
+`whell_eq` are in `RqcLean/Entropy/Weighted/Bounds.lean`.
 -/
 
 open Matrix
 open scoped ComplexOrder
 
 noncomputable section
-
-namespace Rqc
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-local notation "Mat" => Matrix ι ι ℂ
-
-/-- **(cyc)** If `a` commutes with every fixed point of the conditional expectation `E`, then
-`E(a b) = E(b a)`. -/
-theorem IsCondExp.map_mul_comm {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) {a : Mat}
-    (ha : ∀ Y : Mat, E Y = Y → Commute a Y) (b : Mat) : E (a * b) = E (b * a) := by
-  have key : ∀ Y : Mat, ((E (a * b) - E (b * a)) * Y).trace = 0 := by
-    intro Y
-    have hY : E (E Y) = E Y := hE.idem Y
-    rw [Matrix.sub_mul, trace_sub, hE.trace_mul, hE.trace_mul, sub_eq_zero]
-    calc (a * b * E Y).trace = (b * E Y * a).trace := by
-          rw [Matrix.mul_assoc a b (E Y), trace_mul_comm a (b * E Y)]
-      _ = (b * a * E Y).trace := by rw [Matrix.mul_assoc b (E Y) a, ← (ha _ hY).eq, ← Matrix.mul_assoc]
-  have h := key (E (a * b) - E (b * a))ᴴ
-  rw [Matrix.trace_mul_conjTranspose_self_eq_zero_iff, sub_eq_zero] at h
-  exact h
-
-/-- Expansion of the weighted Hellinger distance: for `x, y ⪰ 0` and `W` commuting with `√y`,
-`tr(W (√x − √y)²) = tr(W x) + tr(W y) − 2 re tr(W √x √y)`. -/
-theorem whell_eq {W x y : Mat} (hx : x.PosSemidef) (hy : y.PosSemidef) (hW : Commute W (msqrt y)) :
-    whell W x y = (W * x).trace.re + (W * y).trace.re - 2 * (W * msqrt x * msqrt y).trace.re := by
-  have e : (W * msqrt y * msqrt x).trace = (W * msqrt x * msqrt y).trace := by
-    calc (W * msqrt y * msqrt x).trace = (msqrt y * W * msqrt x).trace := by rw [hW.eq]
-      _ = (W * msqrt x * msqrt y).trace := by
-          rw [Matrix.mul_assoc (msqrt y) W (msqrt x), trace_mul_comm (msqrt y) (W * msqrt x)]
-  have hx2 := msqrt_mul_msqrt_of_posSemidef hx
-  have hy2 := msqrt_mul_msqrt_of_posSemidef hy
-  unfold whell
-  rw [sq]
-  simp only [Matrix.sub_mul, Matrix.mul_sub, trace_sub, Complex.sub_re]
-  rw [hx2, hy2, ← Matrix.mul_assoc W (msqrt y) (msqrt x), e, ← Matrix.mul_assoc W (msqrt x) (msqrt y)]
-  ring
-
-end Rqc
 
 namespace StrongKDesign
 
@@ -221,7 +184,7 @@ theorem trace_bellK_mul_fixed (hq : 1 ≤ q) {A : Finset (Fin n)} {T : LatM}
 /-! ## Item 1: `Z` and `ω` -/
 
 theorem posDef_bellZ (hq : 1 ≤ q) (A : Finset (Fin n)) {ρ : LatM} (hρ : ρ.PosDef) : (bellZ α A ρ).PosDef :=
-  posDef_map_of_posDef (bellPsi α A) (fun _ hX => posSemidef_bellPsi hq A hX) (bellPsi_one hq A) hρ
+  posDef_map_of_unital (bellPsi α A) (fun _ hX => posSemidef_bellPsi hq A hX) (bellPsi_one hq A) hρ
 
 theorem latIndepCE_bellZ (A : Finset (Fin n)) (ρ : LatM) :
     latIndepCE (r + 1) (r' + 1) α A (bellZ α A ρ) = bellZ α A ρ :=

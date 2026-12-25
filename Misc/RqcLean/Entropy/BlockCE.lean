@@ -1,4 +1,4 @@
-import RqcLean.Entropy.BlockCE
+import RqcLean.Entropy.Pinching.BlockCE
 
 /-!
 # The block conditional expectation of a projection, and relative entropies of blocks

@@ -1,6 +1,6 @@
 import StrongKDesign.RandomEdge.Matched.CutLowerNorm
 import StrongKDesign.RandomEdge.Exp.Graph
-import StrongKDesign.Tools.SetChain.Basic
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # Lower bound for `k = 2` designs from random edges: the cut bound

@@ -1,6 +1,6 @@
 import StrongKDesign.Matching.StaticAvg
 import StrongKDesign.BlockMiddle.LocalTv
-import StrongKDesign.BlockMiddle.LocalTvBound
+import RqcLean.Channel.HSToTotalVariation
 import StrongKDesign.Middle.ArbOrdinary
 
 /-!

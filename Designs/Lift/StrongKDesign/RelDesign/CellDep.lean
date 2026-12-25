@@ -1,6 +1,6 @@
-import RqcLean.Entropy.SectorDefect
+import RqcLean.Entropy.Sector.PositiveLift
 import StrongKDesign.RelDesign.SiteTwirls
-import StrongKDesign.Tools.CellDep
+import RqcLean.Channel.CellDepolariser
 
 /-!
 # Relative-error `k`-designs: depolarising copies on regions

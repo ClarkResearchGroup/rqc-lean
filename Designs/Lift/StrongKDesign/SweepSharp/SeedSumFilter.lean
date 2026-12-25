@@ -1,5 +1,6 @@
 import StrongKDesign.SweepSharp.ColourBurn
 import StrongKDesign.SweepSharp.Reassemble
+import RqcLean.Channel.EffectDistance
 
 /-!
 # One colouring filter for the whole direct sum of harmonic sectors
@@ -13,8 +14,7 @@ the block, so the distance moved is `√(4 p r z)` in total, `z` being the pair-
 
 * `exists_block_proj`: the colouring projections of one block, in homogeneous form (no normalization);
 * **`exists_filtered`**: a harmonic state of the direct sum is within `√(4 p r z)` of a harmonic state whose diagonal
-  blocks have Bell weights at most `max 4 z⁻¹ · α^|A|` times their weight;
-* `sum_abs_povm_le_of_effClose`, `effClose_map`: the elementary facts on effects used afterwards.
+  blocks have Bell weights at most `max 4 z⁻¹ · α^|A|` times their weight.
 -/
 
 open Matrix
@@ -27,65 +27,6 @@ namespace StrongKDesign
 open StrongDesign SweepColour
 
 variable {n q : ℕ}
-
-/-! ## Effects -/
-
-section Effects
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- A positive trace-preserving map does not increase the effect distance. -/
-theorem effClose_map {Λ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hpos : ∀ X, X.PosSemidef → (Λ X).PosSemidef)
-    (htr : ∀ X, (Λ X).trace = X.trace) {X Y : Matrix ι ι ℂ} {β : ℝ} (h : EffClose X Y β) :
-    EffClose (Λ X) (Λ Y) β := by
-  intro M hM hM1
-  have h1 : (1 - Rqc.dualOf Λ M).PosSemidef := by
-    have e : 1 - Rqc.dualOf Λ M = Rqc.dualOf Λ (1 - M) := by
-      refine Matrix.ext_iff_trace_mul_right.2 fun Z => ?_
-      rw [Rqc.trace_dualOf_mul, Matrix.sub_mul, Matrix.sub_mul, trace_sub, trace_sub, Rqc.trace_dualOf_mul,
-        Matrix.one_mul, Matrix.one_mul, htr]
-    rw [e]
-    exact Rqc.posSemidef_dualOf hpos hM1
-  have := h _ (Rqc.posSemidef_dualOf hpos hM) h1
-  rwa [Rqc.trace_dualOf_mul, Rqc.trace_dualOf_mul] at this
-
-/-- Two matrices of equal trace within effect distance `β` are within `2β` against every POVM. -/
-theorem sum_abs_povm_le_of_effClose {X Y : Matrix ι ι ℂ} {β : ℝ} (h : EffClose X Y β)
-    (htr : X.trace.re = Y.trace.re) {Ω : Type*} [Fintype Ω] (M : Ω → Matrix ι ι ℂ) (hM : ∀ o, (M o).PosSemidef)
-    (hsum : ∑ o, M o = 1) :
-    ∑ o, |(M o * X).trace.re - (M o * Y).trace.re| ≤ 2 * β := by
-  classical
-  set f : Ω → ℝ := fun o => (M o * X).trace.re - (M o * Y).trace.re with hf
-  have h0 : ∑ o, f o = 0 := by
-    simp only [hf, Finset.sum_sub_distrib, ← Complex.re_sum, ← trace_sum, ← Matrix.sum_mul, hsum, Matrix.one_mul]
-    rw [htr, sub_self]
-  set S := Finset.univ.filter fun o => 0 ≤ f o with hS
-  set N := ∑ o ∈ S, M o with hN
-  have hNpsd : N.PosSemidef := Matrix.posSemidef_sum _ fun o _ => hM o
-  have hN1 : (1 - N).PosSemidef := by
-    have e : 1 - N = ∑ o ∈ Finset.univ.filter (fun o => ¬ 0 ≤ f o), M o := by
-      rw [← hsum, ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun o => 0 ≤ f o), ← hS, ← hN,
-        add_sub_cancel_left]
-    rw [e]
-    exact Matrix.posSemidef_sum _ fun o _ => hM o
-  have hNf : (N * X).trace.re - (N * Y).trace.re = ∑ o ∈ S, f o := by
-    simp only [hN, hf, Matrix.sum_mul, trace_sum, Complex.re_sum, Finset.sum_sub_distrib]
-  have h1 := h N hNpsd hN1
-  rw [hNf] at h1
-  have h2 := Finset.sum_filter_add_sum_filter_not Finset.univ (fun o => 0 ≤ f o) f
-  have h3 := Finset.sum_filter_add_sum_filter_not Finset.univ (fun o => 0 ≤ f o) (fun o => |f o|)
-  have h4 : ∑ o ∈ S, |f o| = ∑ o ∈ S, f o :=
-    Finset.sum_congr rfl fun o ho => abs_of_nonneg (Finset.mem_filter.1 ho).2
-  have h5 : ∑ o ∈ Finset.univ.filter (fun o => ¬ 0 ≤ f o), |f o| =
-      -∑ o ∈ Finset.univ.filter (fun o => ¬ 0 ≤ f o), f o := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun o ho => abs_of_neg (not_le.1 (Finset.mem_filter.1 ho).2)
-  rw [← hS] at h2 h3
-  have h6 := (le_abs_self _).trans h1
-  change ∑ o, |f o| ≤ 2 * β
-  linarith
-
-end Effects
 
 /-! ## One block -/
 

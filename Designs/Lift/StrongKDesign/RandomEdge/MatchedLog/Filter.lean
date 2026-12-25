@@ -1,7 +1,8 @@
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.MatchedLog.FilterDamage
+import RqcLean.Entropy.Pinching.PatternDamage
 import StrongKDesign.RandomEdge.MatchedLog.PatternLaw
-import StrongKDesign.Tools.BellDefect.OpTools
+import RqcLean.Matrix.OperatorJensen
+import RqcLean.Channel.EffectDistance
 
 /-!
 # A nearby state with small Bell weight on every region and for every label
@@ -13,7 +14,6 @@ smoothing parameters are chosen small, depending on the rate reached so far (`fi
 
 ## Main results
 
-* `EffClose δ σ σ'`: `σ` and `σ'` differ by at most `δ` on every effect;
 * `filRate p l`: the rate after `l` labels, with `filRate_lt_one`, `filRate_mono`; it depends on `p` and `l` only;
 * `exists_filter_step`: the filter of one label, with own-label bound, damage to the other labels and loss;
 * `exists_filter_all`: the filters of a finite set `s` of labels. The result `Y` satisfies
@@ -22,6 +22,8 @@ smoothing parameters are chosen small, depending on the rate reached so far (`fi
 * **`flat_state`**: with `κ = mlKap q k < 1` and `m = mlExp k`, every state `σ` with `PatClose q (64^(−m) δ^m) σ` is
   `δ`-close on effects to a positive definite state `σ'` with `re tr(Ω_A σ') ≤ 9 κ^|A|` for all regions `A` and all
   labels. There are at most `k²/4` labels, one per pair of a forward and a conjugate copy.
+
+Closeness on effects is `EffClose σ σ' δ` (`RqcLean/Channel/EffectDistance.lean`).
 -/
 
 open Matrix Rqc
@@ -65,10 +67,6 @@ local notation "Mat" => Matrix ι ι ℂ
 
 /-! ## Closeness on effects -/
 
-/-- `σ` and `σ'` differ by at most `δ` on every effect `0 ≤ M ≤ 1`. -/
-def EffClose (δ : ℝ) (σ σ' : Mat) : Prop :=
-  ∀ M : Mat, M.PosSemidef → (1 - M).PosSemidef → |(M * σ).trace.re - (M * σ').trace.re| ≤ δ
-
 omit [DecidableEq ι] in
 /-- A contraction `R` changes the difference of the squared norms by at most `‖Y − X‖ (‖Y‖ + ‖X‖)`. -/
 theorem abs_hsN_sub_le {R : Mat} (hR : ∀ Z : Mat, hsNorm (R * Z) ≤ hsNorm Z) (Y X : Mat) :
@@ -105,7 +103,7 @@ theorem hsNorm_msqrt_mul_le {M : Mat} (hM : M.PosSemidef) (hM1 : (1 - M).PosSemi
 theorem effClose_mixId {X Y : Mat} (hX : hsNorm X = 1) (hY1 : hsNorm Y ≤ 1) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hd : hsNorm (Y - X) ≤ δ / 8) :
     1 / 4 ≤ hsN Y ∧ ((hsN Y)⁻¹ • (Y * Yᴴ)) ∈ Rqc.stateSet ι ∧
-      EffClose δ (X * Xᴴ) (Rqc.mixId (δ / 2) ((hsN Y)⁻¹ • (Y * Yᴴ))) := by
+      EffClose (X * Xᴴ) (Rqc.mixId (δ / 2) ((hsN Y)⁻¹ • (Y * Yᴴ))) δ := by
   have h0 := hsNorm_nonneg Y
   have hlow : 1 - δ / 8 ≤ hsNorm Y := by
     have h := hsNorm_add_le (X - Y) Y
@@ -376,7 +374,7 @@ theorem flat_state (q k : ℕ) (hq : 2 ≤ q) (hk2 : 2 ≤ k) : 0 < mlKap q k �
       0 < δ → δ ≤ 1 → σ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) →
       PatClose q ((1 / 64 : ℝ) ^ mlExp k * δ ^ mlExp k) σ →
       ∃ σ' : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
-        σ'.PosDef ∧ σ'.trace.re = 1 ∧ EffClose δ σ σ' ∧
+        σ'.PosDef ∧ σ'.trace.re = 1 ∧ EffClose σ σ' δ ∧
         ∀ (A : Finset (Fin n)) (i : Fin (r + 1)) (j : Fin (r' + 1)),
           (latPair α A i j * σ').trace.re ≤ 9 * mlKap q k ^ A.card := by
   unfold mlKap mlExp

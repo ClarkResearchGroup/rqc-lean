@@ -1,4 +1,4 @@
-import RqcLean.Entropy.WeightedKlein
+import RqcLean.Entropy.Weighted.Klein
 
 /-!
 # Transport of a pair-free block to the paired block
@@ -8,7 +8,7 @@ Let `E` be a conditional expectation and `Q` an orthogonal projection commuting 
 `Φ(Y) = (1 − Q) T⁻¹ E(Y)` (`pairTransport`) moves the block `Q a` of a fixed point `a` to the block `(1 − Q) a`. It
 is positive, its trace is `tr Φ(Y) = tr((T⁻¹ − 1) Y) ≤ κ tr Y`, and it contracts the Jensen–Shannon divergence and the
 unnormalized relative entropy of blocks by `κ = x / (1 − x)`. No trace-preserving completion of `Φ` is used: the
-contraction comes from the weighted Klein identities of `RqcLean.Entropy.WeightedKlein` and from data processing
+contraction comes from the weighted Klein identities of `RqcLean.Entropy.Weighted.Klein` and from data processing
 under `E` for blocks living on a projection `R Q` that `E` does not fix.
 
 ## Main results

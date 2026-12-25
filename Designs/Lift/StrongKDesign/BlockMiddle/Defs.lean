@@ -1,6 +1,7 @@
 import StrongKDesign.Middle.LawCERegion
 import RqcLean.Entropy.Basic
 import StrongKDesign.Hyp
+import RqcLean.Channel.EffectDistance
 
 /-!
 # Block middles: shared definitions
@@ -11,9 +12,10 @@ tiles of its children, and the blocks of one depth parity form one layer (they a
 circuit that approximates the Haar twirl on the block. The error of the segment is measured in total variation
 over POVM tests on states, not in relative entropy.
 
+`TvLe X Y δ` (total variation at most `δ` for every POVM test) is in `RqcLean/Channel/EffectDistance.lean`.
+
 ## Main definitions
 
-* `TvLe X Y δ`: every POVM test distinguishes `X` from `Y` with total variation at most `δ`.
 * `ChanTvLe Φ Ψ δ`: `TvLe (Φ ρ) (Ψ ρ) δ` for every state `ρ`.
 * `LocalApprox k B l δ`: in every sector `(p, p')` with `p + p' ≤ k` and for every reference, the gate list `l` is
   `δ`-close to the region twirl `regionCE B` on states.
@@ -29,11 +31,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-- Every POVM test distinguishes `X` from `Y` with total variation at most `δ`. -/
-def TvLe {ι : Type*} [Fintype ι] [DecidableEq ι] (X Y : Matrix ι ι ℂ) (δ : ℝ) : Prop :=
-  ∀ (Ω : Type) [Fintype Ω] (M : Ω → Matrix ι ι ℂ), (∀ o, (M o).PosSemidef) → ∑ o, M o = 1 →
-    (1 / 2 : ℝ) * ∑ o, |(M o * X).trace.re - (M o * Y).trace.re| ≤ δ
 
 /-- Two superoperators are `δ`-close on states. -/
 def ChanTvLe {ι : Type*} [Fintype ι] [DecidableEq ι] (Φ Ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (δ : ℝ) : Prop :=

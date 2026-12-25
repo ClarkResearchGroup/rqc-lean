@@ -1,6 +1,7 @@
 import StrongKDesign.Chosen.GlueBlocks
 import StrongKDesign.Tools.BellDefect.Detect
 import StrongKDesign.SweepSharp.ColourLemma
+import RqcLean.Channel.EffectDistance
 
 /-!
 # Mixed moments of overlapping block twirls
@@ -34,18 +35,6 @@ open Rqc hiding Reg UG embedGate
 section Eff
 
 variable {J : Type*} [Fintype J] [DecidableEq J]
-
-theorem effClose_trans {ρ σ τ : Matrix J J ℂ} {a b : ℝ} (h : EffClose ρ σ a) (h' : EffClose σ τ b) :
-    EffClose ρ τ (a + b) := fun M hM hM1 =>
-  (abs_sub_le _ (M * σ).trace.re _).trans (add_le_add (h M hM hM1) (h' M hM hM1))
-
-theorem effClose_refl (ρ : Matrix J J ℂ) : EffClose ρ ρ 0 := fun M _ _ => by simp
-
-theorem effClose_symm {ρ σ : Matrix J J ℂ} {a : ℝ} (h : EffClose ρ σ a) : EffClose σ ρ a := fun M hM hM1 => by
-  rw [abs_sub_comm]; exact h M hM hM1
-
-theorem effClose_mono {ρ σ : Matrix J J ℂ} {a b : ℝ} (h : EffClose ρ σ a) (hab : a ≤ b) : EffClose ρ σ b :=
-  fun M hM hM1 => (h M hM hM1).trans hab
 
 /-- A conditional expectation does not increase the distance. -/
 theorem effClose_condExp {F : Matrix J J ℂ →ₗ[ℂ] Matrix J J ℂ} (hF : IsCondExp F) {ρ σ : Matrix J J ℂ} {a : ℝ}

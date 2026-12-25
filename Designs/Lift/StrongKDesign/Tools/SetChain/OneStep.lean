@@ -1,10 +1,11 @@
-import StrongKDesign.Tools.SetChain.Resolvent
+import RqcLean.Graph.WalkResolvent
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # The one-step inequality for `κ^|A| ∑_{x ∈ A} r x`
 
 Lemma 5 of `Notes/13_12_single_log_middle_any_graph.tex`, Section 5. The averaged one-step operator on functions of
-sets is
+sets (`Qe`, in `RqcLean/Graph/EdgeBoundary.lean`) is
 `Qe g A = (1 − |∂A|/E) g A + λ/(2E) ∑_{(x,y) ∈ ∂A} (g (A − x) + g (A + y))`.
 For `r = res λ δ u` (or any nonnegative solution of `helm λ δ r = 𝟙_u`) and `g A = κ^|A| ∑_{x ∈ A} r x`,
 if `1 ≤ κ`, `λκ ≤ 1`, `4 S κ δ ≤ 1 − λκ` and `μ ≤ (1 − λκ)/2`, then for `1 ≤ |A| ≤ S` with `|∂A| ≥ 1` and `E ≤ Es |∂A|` (`Es > 0` a time scale;
@@ -14,7 +15,7 @@ if `1 ≤ κ`, `λκ ≤ 1`, `4 S κ δ ≤ 1 − λκ` and `μ ≤ (1 − λκ)
 
 ## Main results
 
-* `Qe`, `gk`: the averaged one-step operator and the potential `κ^|A| ∑_{x ∈ A} r x`.
+* `gk`: the potential `κ^|A| ∑_{x ∈ A} r x`.
 * `onestep_alg`: the real-number inequality behind the lemma.
 * `sum_helm_eq`: summing `helm λ δ r = 𝟙_u` over `A` gives
   `(λ/2) ∑_{∂A} r y = (λ/2) ∑_{∂A} r x + δ ∑_{x ∈ A} deg x · r x − 𝟙[u ∈ A]`.
@@ -28,10 +29,6 @@ namespace StrongKDesign.SetChain
 open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-
-/-- The averaged one-step operator on functions of sets. -/
-def Qe (lam E : ℝ) (g : Finset V → ℝ) (A : Finset V) : ℝ :=
-  (1 - (bd G A).card / E) * g A + lam / (2 * E) * ∑ p ∈ bd G A, (g (A.erase p.1) + g (insert p.2 A))
 
 omit [Fintype V] [DecidableEq V] in
 /-- The potential `κ^|A| ∑_{x ∈ A} r x`. -/

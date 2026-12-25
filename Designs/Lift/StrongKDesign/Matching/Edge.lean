@@ -2,7 +2,7 @@ import StrongKDesign.Matching.Law
 import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.BlockMiddle.Parallel
 import StrongKDesign.Middle.Gluing
-import RqcLean.Entropy.JSBounds
+import RqcLean.Entropy.JensenShannon.Bounds
 
 /-!
 # An independent edge against a fresh matching layer, and the gap of a random layer

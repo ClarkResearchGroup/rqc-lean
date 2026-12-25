@@ -1,4 +1,4 @@
-import RqcLean.Entropy.CPContraction
+import RqcLean.Entropy.Factorization.CPContraction
 import StrongKDesign.BlockMiddle.GlueChain
 import StrongKDesign.IntervalProj.LightCone
 import StrongKDesign.IntervalProj.SweepContraction

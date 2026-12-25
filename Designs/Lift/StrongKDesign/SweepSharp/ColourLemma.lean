@@ -1,4 +1,5 @@
 import StrongKDesign.SweepSharp.ColourSites
+import RqcLean.Channel.EffectDistance
 
 /-!
 # Simultaneous Bell bounds by colouring the sites
@@ -15,7 +16,7 @@ The resulting projection kills every global pair projector; average over colouri
 
 ## Main results
 
-* `PairMarg`, `EffClose`, `colourAlpha`;
+* `PairMarg`, `colourAlpha`; closeness on effects is `EffClose` (`RqcLean/Channel/EffectDistance.lean`)
 -/
 
 open Matrix
@@ -42,10 +43,6 @@ def PairMarg {α : Type} [Fintype α] [DecidableEq α]
     (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ) (z : ℝ) : Prop :=
   ∀ (i : Fin (r + 1)) (j : Fin (r' + 1)) (M : Matrix (Reg n q × Reg n q) (Reg n q × Reg n q) ℂ), M.PosSemidef →
     (1 - M).PosSemidef → (pairLift α i j M * ρ).trace.re ≤ (M * tauPair n q).trace.re + z
-
-/-- Every effect has probabilities in `ρ` and `σ` that differ by at most `β` (half trace norm). -/
-def EffClose {κ : Type*} [Fintype κ] [DecidableEq κ] (ρ σ : Matrix κ κ ℂ) (β : ℝ) : Prop :=
-  ∀ M : Matrix κ κ ℂ, M.PosSemidef → (1 - M).PosSemidef → |(M * ρ).trace.re - (M * σ).trace.re| ≤ β
 
 /-- `α = 1 - (1 - q⁻²) / d`. -/
 def colourAlpha (q d : ℕ) : ℝ := 1 - (1 - ((q : ℝ) ^ 2)⁻¹) / d

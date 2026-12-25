@@ -1,4 +1,4 @@
-import StrongKDesign.BlockMiddle.HsSweepDefs
+import RqcLean.Matrix.HSNorm
 import StrongKDesign.IntervalProj.Statement
 import StrongKDesign.LargeQStatement
 import StrongKDesign.Middle.LawCE
@@ -33,19 +33,6 @@ open StrongDesign
 section Floor
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-omit [DecidableEq ι] in
-theorem norm_trace_sq_le (W : Matrix ι ι ℂ) : ‖W.trace‖ ^ 2 ≤ Fintype.card ι * hsN W := by
-  have h1 : ‖W.trace‖ ≤ ∑ i, ‖W i i‖ := norm_sum_le _ _
-  have h2 : (∑ i, ‖W i i‖) ^ 2 ≤ Fintype.card ι * ∑ i, ‖W i i‖ ^ 2 := by
-    have := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i => ‖W i i‖)
-    simpa using this
-  have h3 : ∑ i, ‖W i i‖ ^ 2 ≤ hsN W := by
-    rw [hsN_eq_sum]
-    exact Finset.sum_le_sum fun i _ =>
-      Finset.single_le_sum (f := fun j => ‖W j i‖ ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
-  calc ‖W.trace‖ ^ 2 ≤ (∑ i, ‖W i i‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ _ := h2.trans (mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _))
 
 theorem norm_trace_sq_le_condExp {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : Rqc.IsCondExp E) (Z : Matrix ι ι ℂ) :
     ‖Z.trace‖ ^ 2 ≤ Fintype.card ι * (Zᴴ * E Z).trace.re := by

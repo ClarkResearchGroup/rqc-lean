@@ -1,4 +1,4 @@
-import RqcLean.Entropy.PinchCoherence
+import RqcLean.Entropy.Pinching.Coherence
 import StrongKDesign.Graph.Cells.CellTwirl
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs
 import StrongKDesign.Witness.Leaf

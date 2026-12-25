@@ -986,33 +986,8 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Wave 5: StrongKDesign/Middle/MixedDischarge.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
 
--- StrongKDesign/Tools (machinery of the strong k-design proof)
--- Tools/GapSlices.lean
-#print axioms StrongKDesign.sum_trace_sliceMap
-#print axioms StrongKDesign.hsGap_of_slices
-#print axioms StrongKDesign.ptSwap_kron_conj
--- Middle/IndepGlue.lean
+-- StrongKDesign/Middle/IndepGlue.lean
 #print axioms StrongKDesign.latConjCE_univ_latConjCE
--- Tools/MixedPairing.lean
-#print axioms StrongKDesign.posSemidef_pairSum_sub_pairKerCompl
-#print axioms StrongKDesign.pairKerCompl_le_pairSum_div
-#print axioms StrongKDesign.posSemidef_smul_pairKerCompl_sub_pairOp
-#print axioms StrongKDesign.posSemidef_pairSum_sq_sub
-#print axioms StrongKDesign.pairOp_mul_mixedPermOp_of_ne
--- Tools/SectorDefect.lean
-#print axioms StrongKDesign.Drel_condExp_sector_le
-#print axioms StrongKDesign.Drel_condExp_sector_le'
-#print axioms StrongKDesign.SectorDefectData.Drel_le
-#print axioms StrongKDesign.SectorDefectData.pull
--- Tools/SlotTwirl.lean
-#print axioms StrongKDesign.isCondExp_indepCE
-#print axioms StrongKDesign.indepCE_pairOp_kron_one
-#print axioms StrongKDesign.posSemidef_smul_indepCE_sub
--- Tools/MixedDefect.lean
-#print axioms StrongKDesign.exists_indepCE_compress
-#print axioms StrongKDesign.sectorDefectData_mixedCE
-#print axioms StrongKDesign.Drel_mixedCE_indepCE_le
-#print axioms StrongKDesign.Drel_mixedCE_indepCE_le'
 
 -- StrongKDesign/Middle/{VPathExists, ArbBlock, ArbGluing, ArbCoherence, ArbQSector}.lean (arbitrary g-sweeps,
 -- Notes/plans/ARB_BRIEF.md)

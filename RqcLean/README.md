@@ -1,6 +1,6 @@
 # RqcLean: core library for moments of Haar-random unitary circuits
 
-Guide for a mathematician who wants to *use* the library. 59.1k lines in 190 files (189 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
+Guide for a mathematician who wants to *use* the library. 58.9k lines in 197 files (196 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
 (`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
 
@@ -18,9 +18,9 @@ Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, 
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
 Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
-in `Monitored/Noisy/TheoremA/Tools/`; the sweep bound of Eisert's Lemma 4.2, the pairing projectors and twirls of
-Eisert's Lemmas 5.1 and 5.3, and the slice and partial-transpose tools for gap transfer are in
-`Designs/Lift/StrongKDesign/Tools/`.
+in `Monitored/Noisy/TheoremA/Tools/`.
+
+The modules that came from `Designs/Lift/StrongKDesign/` keep the namespace `StrongKDesign` or `Rqc` they had there (see the file headers).
 
 ```lean
 import RqcLean                      -- everything except RqcLean.Audit
@@ -116,7 +116,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 |---|---|
 | `Analysis/ExpLog` | elementary exponential inequalities: `e^{-x} ≤ 1 - x + x²/2`, `(1+x)^t ≤ e^{tx}`, `\|e^{-u} - 1\| ≤ \|u\|e^{\|u\|}` |
 | `Analysis/LogTaylor` | `\|log(1+u) - u\| ≤ u²` (`abs_log_one_add_sub_le_sq`); `\|log(1+x)\| ≤ \|x\|/(1-e)` (`abs_log_one_add_le`); `log(1+x) ≥ x - x²/2 - \|x\|³/(3(1-\|x\|))` (`log_one_add_ge_cubic`) |
-| `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a`; double counting `sum_sum_le_mul_sum_of_card_le` |
+| `Analysis/Sums` | geometric sums `Σ_{j≤N} e^{-aj} ≤ 1/a`; double counting `sum_sum_le_mul_sum_of_card_le`; summation by parts with geometric weights (`sum_by_parts`); a sum over an injective reindexing (`sum_comp_le_of_injective`) |
 | `Analysis/Harmonic` | (Mathlib only) partial sums of the harmonic series as `Finset.Icc` sums over `ℝ`: `sum_Icc_inv_le_one_add_log` (`H_n ≤ 1 + log n`), `sum_Ioc_inv_le_log` (`Σ_{i=k+1}^m 1/i ≤ log m - log k`), `sum_Icc_inv_mono`, `sum_Icc_inv_add_le` (`H_N ≤ H_{N+j} ≤ H_N + j/(N+1)`), `sum_fin_inv_add` (`Σ_{p<K} 1/(p+a+1) = H_{K+a} - H_a`) |
 | `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹`, `Σ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T - log T` |
 | `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, bridge to Mathlib's `InformationTheory.klFun` (`mul_klFun_div`, `klBern_eq_klFun`), finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
@@ -144,13 +144,15 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Basic` | `tr (PQ)ⁿ = tr (QP)ⁿ`; traces of Hermitian products are real; `0 ≤ re tr(PQ)` for PSD; `Σ‖xᵢ‖²` and isometries (`trace_conj_of_isometry`); `Gᴴ G`, `G Gᴴ` positive definite for invertible `G`, reindexing along an equivalence (`reindex_mul_equiv`, `reindex_conjTranspose_equiv`, `trace_reindex_equiv`: `Matrix.reindex e e` is multiplicative, commutes with `ᴴ`, preserves the trace); expansion in matrix units (`eq_sum_smul_single`), Kronecker products of differences (`kron_sub`, `sub_kron`) |
 | `Matrix/Bicommutant` | `commutant S` (`= Set.centralizer S`, `commutant_eq_centralizer`); the finite-dimensional bicommutant theorem `mem_of_mem_bicommutant` (a unital, product- and `ᴴ`-closed subspace of `Matrix ι ι ℂ` equals its bicommutant), via the Hilbert–Schmidt projection `exists_leftMul_projection` taken in `EuclideanSpace` along the vectorisation `vecE` of `Matrix/HSProjection` and the column blocks `colBlock` of a linear map (`map_mul_of_mem_bicommutant`) |
 | `Matrix/HSProjection` | the Hilbert–Schmidt pairing `hsRe X Y = re tr (Xᴴ Y)`; `IsHSProjection E` (idempotent and self-adjoint for that pairing); the vectorisation `vecE : Matrix ι ι ℂ ≃ₗ EuclideanSpace ℂ (ι × ι)` (`inner_vecE`: `⟪vecE M, vecE N⟫ = tr (Mᴴ N)`), under which these are symmetric projections (`isSymmetricProjection_hsOp`) |
+| `Matrix/HSNorm` | the Hilbert–Schmidt norm `hsN X = re tr(Xᴴ X)`, `hsNorm`; conditional expectations as orthogonal projections: `hsN_pythagoras`, `hsN_map_le`, the quadratic form `hsF E` of `id − E` and `hsF_le_of_comp`; `IntervalProj.norm_trace_sq_le`; convexity `hsN_sum_smul_le` |
 | `Matrix/Factorization` | positive semidefinite matrices: `A = yᴴ y`, a Hermitian square root that commutes with the commutant (`exists_hermitian_sqrt`), a Hermitian pseudo-inverse (`exists_hermitian_penrose_of_isHermitian`), and `A = W B` with a contraction `W` when `Aᴴ A = Bᴴ B` (`exists_contraction_mul_eq`) |
-| `Matrix/KronPi` | `kronPi W = ⊗_j W_j` on `κ → ι` for a family of matrices, and `kronPi_mul` |
+| `Matrix/KronPi` | `kronPi W = ⊗_j W_j` on `κ → ι` for a family of matrices, and `kronPi_mul`; `(A B) ⊗ 1 = (A ⊗ 1)(B ⊗ 1)` (`kron_one_mul`) |
 | `Matrix/LinearMapTrace` | traces of powers of linear maps: equality for two maps related by an intertwiner (`trace_pow_eq_of_intertwine`); for a positive operator `Σ_μ (multiplicity of μ) μ^k ≤ tr S^k` over any finite set of `μ` (`sum_finrank_mul_pow_le_trace`), with `card_le_finrank_eigenspace`; the trace of a linear map on matrices over the matrix units (`trace_eq_sum_single`) and through the vectorisation (`trace_hsOp_pow`) |
 | `Matrix/ProjectionChain` | a chain of `N` projections in which non-neighbours commute and neighbours satisfy `‖P_{i+1} P_i − G‖ ≤ η` has gap at least `1 − 2η cos(π/(N+1))`: `symProj_gap_chain_cos` (inner product space), `hsGap_chain_cos` (matrices); `gap_of_sq_ge` (`H² ≥ c H` gives a gap `c`) |
 | `Matrix/CommutingFamilies` | two finite families of commuting projections with products `A` and `B`: a bound on the pairwise inner products of the complements gives `‖A B − F‖ ≤ M`, `F` the projection onto the common range (`norm_layer_sub_le`); compositions of lists of commuting Hilbert–Schmidt projections (`isHSProjection_listComp`, `listComp_eq_self_iff`) |
 | `Matrix/PathFamilies` | even and odd members of a chain of `N` projections: `‖A B − F‖ ≤ 2η cos(π/(N+1))` under the hypotheses of `hsGap_chain_cos` (`hsRe_even_odd_sub_le`) |
 | `Matrix/TwoProjections` | the same comparison for two projections, where it is an equivalence: the norm bound `c` and the gap `1 − c` |
+| `Matrix/ProjectionAtoms` | atoms of a finite family of commuting projections (`atom`, `sum_atom`); a projection that rejects the atoms of large weight (`exists_reject_proj`); gentle measurement on average (`gentle_average`) |
 | `Matrix/FixedProj` | the projection onto the vectors fixed by a family of isometries; its value on combinations of permuted vectors (`starProjection_sum_smul`) |
 | `Matrix/PauliLabel`, `Matrix/PauliLabelGraph` | labels of `n`-qubit Pauli strings, the symplectic form and transvections; the commutation graph and its spectrum |
 | `Matrix/PauliLabelWitt` | transitivity of the group generated by the transvections on tuples of labels with the same linear relations and symplectic products (`exists_pathGroup_map_tuple`), also block by block (`exists_blockGroup_map_tuple`) |
@@ -169,6 +171,9 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
 | `Matrix/KyFan` | (Mathlib only) Ky Fan's inequality for the sorted eigenvalues of a sum of Hermitian matrices (`sum_eigenvalues₀_add_le`), the Fiedler determinant bound `∏ (λ↓ᵢ(A) + λ↓ᵢ(B)) ≤ det(A + B)` for positive definite `A, B` (`prod_eigenvalues₀_add_le_det`) |
 | `Matrix/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
+| `Matrix/SquareRoot` | the square root `msqrt X = cfc √ X`: `√X √X = X`, `√X ⪰ 0`, uniqueness (`msqrt_eq_of_sq`), agreement with `CFC.sqrt` (`msqrt_eq_cfc_sqrt`), `commute_msqrt` |
+| `Matrix/OperatorJensen` | the square root is operator monotone and concave (`posSemidef_msqrt_sub_of_sq_le`, `posSemidef_msqrt_convex_sub`); Schwarz inequality for positive maps (`posSemidef_map_sq_sub`), `Ψ(√ρ) ⪯ √(Ψ ρ)` (`posSemidef_msqrt_map_sub`); convex combinations of positive definite matrices (`posDef_sum_smul_one`) |
+| `Matrix/BlockDiagonal` | matrices on a direct sum `Σ x, K x`: `M = Σ_x ι_x M_x ι_x†` (`blockDiagonal'_eq_sum_incl`), positivity and square root block by block (`msqrt_blockDiagonal'`), the direct sum `sigmaRep` of unitary representations |
 | `Matrix/EntropyGrad` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |
 | `Matrix/PartialTrace` | (Mathlib only) partial traces on a bipartite index `ι × κ`: `ptraceRight` (trace out the right factor) and `ptraceLeft`; linearity, `trace_ptraceRight`, `ptraceRight_conjTranspose`, `ptraceRight_kronecker : ptraceRight (A ⊗ₖ B) = tr B • A`, `ptraceRight_kronecker_one_mul_mul : ptraceRight ((A ⊗ₖ 1) * M * (A' ⊗ₖ 1)) = A * ptraceRight M * A'`, `trace_kronecker_one_mul`, entry formulas `kronecker_one_mul_apply` and relatives, `ptraceLeft_kronecker_one_conj` (the trace over the left factor ignores conjugation by `A ⊗ 1` with `A' A = 1`); each statement has its mirror for `ptraceLeft` (Mathlib has no partial trace at the pinned revision) |
 | `Matrix/Pivot` | top-left blocks `topLeft`, `colAbove`, Schur pivot `schurPivot`, extension by zero from the block, continuity of `U ↦ π_k(U D U†)` |
@@ -193,6 +198,17 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Haar/RowDirichlet` | a Haar row has Dirichlet(1,…,1) squared moduli; Dirichlet moments |
 | `Haar/TensorPower` | `tpowι k A = A^{⊗k}` for any finite index type, and `tpowRepι`, the representation `U ↦ U^{⊗k}` |
 | `Haar/GroupTwirl` | `groupTwirl μ π X = ∫ π(g) X π(g)ᴴ dμ` for a continuous unitary representation of a compact group: the Hilbert–Schmidt projection onto the commutant (`isHSProjection_groupTwirl`, `groupTwirl_eq_self_iff`); twirls of commuting representations commute (`groupTwirl_comm_of_commute`) |
+
+**`Haar/Mixed/`**: twirls over `U^{⊗p} ⊗ Ū^{⊗p'}` (for `Mixed/Twirl11*`: `U ⊗ Ū`).
+
+| Module | Provides |
+|---|---|
+| `Haar/Mixed/Commutant` | the commutant of `U^{⊗p} ⊗ Ū^{⊗p'}` is spanned by the partially transposed permutation operators `mixedPermOp` (`inRepCommutant_mixedRep_iff_mem_span`); the pair operators `pairOp`, their sum `pairSum`, the projector `pairKerProj` onto their common kernel |
+| `Haar/Mixed/Pairing` | the sum of the pairing projectors is at least `1 − (p + p' − 2)/d` on its support (`posSemidef_pairSum_sub_pairKerCompl`, `pairKerCompl_le_pairSum_div`) |
+| `Haar/Mixed/IndependentTwirl` | `mixedCE` (the twirl over `U^{⊗p} ⊗ Ū^{⊗p'}`) and `indepCE` (independent `U`, `V`) with a spectator; `F(Ω_{ij}) = I/d²` (`indepCE_pairOp_kron_one`); the index bound `posSemidef_smul_indepCE_sub` |
+| `Haar/Mixed/SymmetrizedSlot` | `symSlot M = Σ_m (M on slot m)` commutes with the commutant of `U^{⊗k}`; `pairSum ⊗ 1` commutes with every operator fixed by `indepCE` (`commute_pairSum_of_indepCE`) |
+| `Haar/Mixed/Twirl11` | `∫ tr(M (U ⊗ Ū) τ (U ⊗ Ū)†) dU` for any finite index type (`integral_trace_mixed11`), the EPR operators `eprOp`, `splitEprOp` |
+| `Haar/Mixed/Twirl11Operator` | the same twirl as an operator (`mixTwirl11_eq`); a spectator drops out of a twirl (`mint_conj_submatrix_kron_one`) |
 
 ### Haar/Weingarten (namespace `Rqc.Weingarten`; the degree-`k` calculus, section 4.5)
 | Module | Provides |
@@ -252,29 +268,82 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 ### Entropy (quantum relative entropy, conditional expectations; any finite index type)
 | Module | Provides |
 |---|---|
-| `Entropy/Tangent` | resolvent identities; the tangent inequality `re tr(ρ(log τ − log ω)) ≤ ⟨ρ, Γ_ω⁻¹(τ − ω)⟩` (`re_trace_mul_mlog_sub_le`); the BKM inner product `bkmInner` and norm `bkm` with Cauchy–Schwarz, the triangle inequality `sqrt_bkm_add_le`, `Drel_sub_Drel_le`; weight comparison `bkm_le_mul_of_le` (Gao–Rouzé Lemma 2.1); operator antitonicity of the inverse |
 | `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
+| `Entropy/Tangent` | resolvent identities; the tangent inequality `re tr(ρ(log τ − log ω)) ≤ ⟨ρ, Γ_ω⁻¹(τ − ω)⟩` (`re_trace_mul_mlog_sub_le`); the BKM inner product `bkmInner` and norm `bkm` with Cauchy–Schwarz, the triangle inequality `sqrt_bkm_add_le`, `Drel_sub_Drel_le`; weight comparison `bkm_le_mul_of_le` (Gao–Rouzé Lemma 2.1); operator antitonicity of the inverse |
+| `Entropy/Chi2` | χ² bounds in the BKM norm: `bkm_sub_le_Drel : ‖ρ − ω‖²_ω ≤ 2C · D(ρ‖ω)` for `ρ ≤ Cω`, `Drel_le_bkm`; contraction `bkm_map_le` of the BKM norm by maps bimodular over the range of a CE; `bkmInner_map_comm`; `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ \|s\| Σ ‖Z_k‖²_ω` |
+| `Entropy/BkmPath` | the relative entropy as an integral along the segment: `D(ρ‖τ) = ∫₀¹ (1 − t) ‖ρ − τ‖²_{ρ_t} dt` in the BKM norm (`Drel_eq_integral_bkm`) |
 | `Entropy/NegTrace` | the negative trace `tr₋` (`negTrace`): spectral and variational forms, convexity, monotonicity under positive trace-nonincreasing maps (`negTrace_map_le`) |
+| `Entropy/TraceJensen` | trace Jensen inequality `re tr(Ψ A log Ψ A) ≤ re tr Ψ(A log A)` for positive unital `Ψ` (`re_trace_mul_mlog_map_le`) |
 | `Entropy/Frenkel` | Frenkel's integral formula `D(ρ‖σ) = re tr(ρ − σ) + ∫ tr₋((1 − t)ρ + tσ) dt/(\|t\|(t − 1)²)` (`Drel_eq_frenkel`), data processing for positive trace-preserving maps (`Drel_map_le`), joint convexity (`Drel_convex_comb_le`) |
 | `Entropy/DPI` | data processing `D(Φρ‖Φσ) ≤ D(ρ‖σ)` for unital maps and conditional expectations (`Drel_map_le_of_unital`, `IsCondExp.Drel_le`), joint convexity for finite sums (`Drel_sum_smul_le`), `IsCondExp.mlog_mem`, `IsCondExp.cfc_mem_fixed`, the chain rule `Drel_listProd_le : D(ρ‖E₁ ⋯ E_m ρ) ≤ Σᵢ D(ρ‖Eᵢ ρ)` |
 | `Entropy/Pinsker` | binary, quantum (effect and POVM forms) and classical Pinsker inequalities (`two_mul_sq_re_trace_sub_le_Drel`, `tv_povm_le_sqrt_Drel`, `half_sum_abs_eigenvalues_le_sqrt_Drel`, `classical_pinsker`); the measurement channel `povmMap` |
-| `Entropy/Chi2` | χ² bounds in the BKM norm: `bkm_sub_le_Drel : ‖ρ − ω‖²_ω ≤ 2C · D(ρ‖ω)` for `ρ ≤ Cω`, `Drel_le_bkm`; contraction `bkm_map_le` of the BKM norm by maps bimodular over the range of a CE; `bkmInner_map_comm`; `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ \|s\| Σ ‖Z_k‖²_ω` |
-| `Entropy/BlockFactor` | block factorisation (replacement for Gao–Rouzé Cor. 5.5): `D(ρ‖Fρ) ≤ (4K/M) Σᵢ D(ρ‖Eᵢ ρ)` from a Hilbert–Schmidt contraction of `M⁻¹ Σᵢ Eᵢ − F` (`Drel_condExp_le_avg`, `Drel_condExp_le_avg_blockK`, `Drel_groupTwirl_le_avg_blockK`); `IsBimodSA`, `IsCondExp.comp_eq_of_fixes` |
-| `Entropy/GapFactor` | block factorisation from a spectral gap: the real Hilbert–Schmidt pairing `hsRe`, `hsRe_avgMap_sub_le`, `Drel_condExp_le_of_gap`, `Drel_groupTwirl_le_of_gap` (`D(ρ‖Fρ) ≤ (2 ln(4C)/Δ + 4/M) Σᵢ D(ρ‖Eᵢ ρ)`) |
-| `Entropy/AdditiveGluing` | relative entropy under a CP upper bound: `Drel_le_Drel_add_log_of_cpLe` (`P ≤_CP c F` gives `D(ρ‖Fρ) ≤ D(ρ‖Pρ) + log c`), additive gluing `Drel_le_sum_add_log_of_cpLe`, chains `cpLe_ofFn_prod_of_chain`, `Drel_le_sum_add_sum_log_of_chain` |
-| `Entropy/SectorDefect` | `Drel_le_log_of_posSemidef` (`ρ' ⪯ rρ ⟹ D(ρ'‖ρ) ≤ log r`); the positive lift `exists_posSemidef_lift` (Eisert (5.11)) with `mul_cfc_eq_cfc_mul`; `posSemidef_mul_of_commute`, `re_trace_mul_pos_of_proj`; relabelling of a CE along `e : κ ≃ ι` (`pullMap`, `IsCondExp.pullMap`) |
-| `Entropy/Pinching` | binary pinching `pinch P`: `D(σ‖Zσ) ≤ h(Tr Pσ)` and its refined forms (`Drel_pinch_le_binEntropy_of_le`, Eisert Lemma 6.2), `isCondExp_pinch`, `Drel_le_add_pinch` (Eisert (6.12)–(6.13)), `binEntropy_le_two_sqrt` |
-| `Entropy/BlockSum` | relative entropy of a block sum `Drel_add_of_proj`, `cfc_add_of_proj`; for a CE: `IsCondExp.Drel_smul`, `IsCondExp.Drel_add_of_proj` |
-| `Entropy/JensenShannon` | the quantum Jensen–Shannon divergence `qjs` and the S-divergence `sdiv` (definitions, symmetry) |
-| `Entropy/SDivergence` | Sra's theorem: `√sdiv` is a metric on positive definite matrices (`sqrt_sdiv_triangle`), via congruence invariance `sdiv_conj` and the Fiedler bound; `sdiv_nonneg` |
-| `Entropy/JSMetric` | Virosztek's reduction `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt` (`qjs_eq_integral_sdiv`, `qjs_eq_trace`) and the triangle inequality `sqrt_qjs_triangle` for positive definite matrices |
-| `Entropy/JSBounds` | comparison with the relative entropy: `qjs_map_le_of_unital` (data processing), `two_mul_qjs_le_Drel`, `Drel_le_mul_qjs : D(ρ‖σ) ≤ 8(c + 1) JS(ρ, σ)` for `ρ ≤ cσ`, `sqrt_qjs_le_sum_Ico` |
-| `Entropy/JSLog` | logarithmic comparison through the BKM path formula: `Drel_le_log_mul_Drel_mid : D(ρ‖σ) ≤ (5 + (26/5) log c) D(ρ‖½(ρ+σ))` and `Drel_le_log_mul_qjs : D(ρ‖σ) ≤ (10 + (52/5) log c) JS(ρ, σ)` for `ρ ≤ cσ` (replaces the linear constant `8(c + 1)` of `Drel_le_mul_qjs` where `c` is large) |
+
+**`Entropy/JensenShannon/`**: Jensen–Shannon divergence and the unnormalized relative entropy.
+
+| Module | Provides |
+|---|---|
+| `Entropy/JensenShannon/Basic` | the quantum Jensen–Shannon divergence `qjs` and the S-divergence `sdiv` (definitions, symmetry) |
+| `Entropy/JensenShannon/SDivergence` | Sra's theorem: `√sdiv` is a metric on positive definite matrices (`sqrt_sdiv_triangle`), via congruence invariance `sdiv_conj` and the Fiedler bound; `sdiv_nonneg` |
+| `Entropy/JensenShannon/Metric` | Virosztek's reduction `qjs ρ σ = ∫₀^∞ sdiv (ρ + t) (σ + t) dt` (`qjs_eq_integral_sdiv`, `qjs_eq_trace`) and the triangle inequality `sqrt_qjs_triangle` for positive definite matrices |
+| `Entropy/JensenShannon/Bounds` | comparison with the relative entropy: `qjs_map_le_of_unital` (data processing), `two_mul_qjs_le_Drel`, `Drel_le_mul_qjs : D(ρ‖σ) ≤ 8(c + 1) JS(ρ, σ)` for `ρ ≤ cσ`, `sqrt_qjs_le_sum_Ico` |
+| `Entropy/JensenShannon/LogBound` | logarithmic comparison through the BKM path formula: `Drel_le_log_mul_Drel_mid : D(ρ‖σ) ≤ (5 + (26/5) log c) D(ρ‖½(ρ+σ))` and `Drel_le_log_mul_qjs : D(ρ‖σ) ≤ (10 + (52/5) log c) JS(ρ, σ)` for `ρ ≤ cσ` (replaces the linear constant `8(c + 1)` of `Drel_le_mul_qjs` where `c` is large) |
+| `Entropy/JensenShannon/Corner` | blocks positive definite on a projection (`PosDefOn`); the unnormalized relative entropy `drelU` (`drelU_nonneg`); the inequalities for `JS` and `D` on such blocks; subadditivity and homogeneity of `JS`; `qjs_le_two_mul_add` |
+| `Entropy/JensenShannon/Route` | `JS(ρ, E ρ)` for conditional expectations related by a unitary, from the triangle inequality for `√JS` (`sqrt_qjs_route`, `sqrt_qjs_cjι_le_two`) |
+| `Entropy/JensenShannon/Skew` | `m · JS(X, ω) ≤ t₀ · D̃(Z‖ω)` for `ω = (1 − t₀) X + t₀ Z`, `2^m t₀ ≤ 1/2` (`qjs_skew_le`) |
+| `Entropy/JensenShannon/Hellinger` | `D̃(X‖Y) ≤ 6 JS(X, Y) + log c · re tr(√X − √Y)²` for `X ≤ c Y`, `c ≥ 1` (`drelU_le_six_qjs_add_log_mul_hell_of_one_le`) |
+
+**`Entropy/Weighted/`**: Divergences with a matrix weight.
+
+| Module | Provides |
+|---|---|
+| `Entropy/Weighted/Klein` | `D̃(W x‖W y) = re tr(W f(x, y))` for a weight `W` commuting with `x, y` (`drelU_mul_of_commute`, `qjs_mul_of_commute`; `f` is `drelDens`), monotonicity in `W`, blocks cut out by a commuting projection |
+| `Entropy/Weighted/Divergence` | `re tr(W f(x, y))` for `W ⪰ 0` commuting with `y` only: nonnegative (`wdiv_nonneg`), jointly convex (`wdiv_sum_smul_le`), contracted by group twirls that commute with `W` (`wdiv_groupTwirl_le`) |
+| `Entropy/Weighted/Hellinger` | the same for the weighted squared Hellinger distance `whell W x y = re tr(W (√x − √y)²)`; triangle inequality (`whell_triangle`) and `whell ≤` the weighted divergence (`whell_le_wdiv`) |
+| `Entropy/Weighted/Twirl` | a group twirl of the first argument only moves onto the weight, which need not be invariant (`wdiv_groupTwirl_left_le`, `whell_groupTwirl_left_le`) |
+| `Entropy/Weighted/Bounds` | upper bound for `re tr(K² f(x, y))` by traces, with a free parameter (`re_trace_mul_drelDens_le`), and the bounds on its terms for `x ⪯ c y` and `K² ⪯ 1`; `whell_eq` |
+| `Entropy/Weighted/HellingerDrel` | `tr (√x − √(E x))² ≤ D(x‖E x)` for a conditional expectation `E` and every `x ⪰ 0` (`hell_le_Drel_of_posSemidef`) |
+
+**`Entropy/Factorization/`**: Relative entropy to a conditional expectation, bounded by a sum over other conditional expectations.
+
+| Module | Provides |
+|---|---|
+| `Entropy/Factorization/BlockFactor` | block factorisation (replacement for Gao–Rouzé Cor. 5.5): `D(ρ‖Fρ) ≤ (4K/M) Σᵢ D(ρ‖Eᵢ ρ)` from a Hilbert–Schmidt contraction of `M⁻¹ Σᵢ Eᵢ − F` (`Drel_condExp_le_avg`, `Drel_condExp_le_avg_blockK`, `Drel_groupTwirl_le_avg_blockK`); `IsBimodSA`, `IsCondExp.comp_eq_of_fixes` |
+| `Entropy/Factorization/GapFactor` | block factorisation from a spectral gap: the real Hilbert–Schmidt pairing `hsRe`, `hsRe_avgMap_sub_le`, `Drel_condExp_le_of_gap`, `Drel_groupTwirl_le_of_gap` (`D(ρ‖Fρ) ≤ (2 ln(4C)/Δ + 4/M) Σᵢ D(ρ‖Eᵢ ρ)`) |
+| `Entropy/Factorization/GapSlices` | a gap inequality moves between registers along slices, reindexing and partial transposition (`hsGap_of_slices`, `ptSwap_kron_conj`) |
+| `Entropy/Factorization/JensenShannon` | `D(ρ‖Fρ) ≤ (16 log(4C)/c + 16/m) Σᵢ JS(ρ, Eᵢ ρ)` from a spectral gap `c` (`Drel_le_sum_qjs`) |
+| `Entropy/Factorization/AdditiveGluing` | relative entropy under a CP upper bound: `Drel_le_Drel_add_log_of_cpLe` (`P ≤_CP c F` gives `D(ρ‖Fρ) ≤ D(ρ‖Pρ) + log c`), additive gluing `Drel_le_sum_add_log_of_cpLe`, chains `cpLe_ofFn_prod_of_chain`, `Drel_le_sum_add_sum_log_of_chain` |
+| `Entropy/Factorization/CPContraction` | `p G ≤_CP E₂ ∘ E₁` gives `‖(E₂ E₁ − G) X‖ ≤ (1 − p) ‖X‖` (`hsRe_comp_sub_le_of_cpLe`) |
+| `Entropy/Factorization/QuasiFactor` | `κ(δ) D(ρ‖Eρ) ≤ D(ρ‖Ψρ)` for a trace-preserving map `Ψ` with `(1 − δ) E ≤ Ψ ≤ (1 + δ) E` |
+
+**`Entropy/Pinching/`**: Pinchings and block-diagonal parts.
+
+| Module | Provides |
+|---|---|
+| `Entropy/Pinching/Binary` | binary pinching `pinch P`: `D(σ‖Zσ) ≤ h(Tr Pσ)` and its refined forms (`Drel_pinch_le_binEntropy_of_le`), `isCondExp_pinch`, `Drel_le_add_pinch`, `binEntropy_le_two_sqrt` |
+| `Entropy/Pinching/BlockCE` | complementary blocks of a projection; `D(A‖E A) ≤ tr A · log r` without a trace condition (`IsCondExp.Drel_le_trace_mul_log`) |
+| `Entropy/Pinching/BlockSum` | relative entropy of a block sum `Drel_add_of_proj`, `cfc_add_of_proj`; for a CE: `IsCondExp.Drel_smul`, `IsCondExp.Drel_add_of_proj` |
+| `Entropy/Pinching/Family` | pinching `famPinch Q` by a family of commuting projections (`IsProjFamily`), its pattern projectors `patProj`; `D(ρ‖famPinch Q ρ) ≤ Σ_b D(ρ‖pinch (Q b) ρ)` |
+| `Entropy/Pinching/Coherence` | the binary pinching by a projection orthogonal to a family, bounded by the pinchings of the family and a binary entropy (`IsProjFamily.Drel_pinch_le_sum_add_binEntropy`) |
+| `Entropy/Pinching/PatternFilter` | smoothed filters on bit patterns: iterated differences (`abs_bitDiff_bitSmooth_le`), filtered weight (`sum_filter_bitSmooth_le`), removed mass (`sum_one_sub_filter_le`) |
+| `Entropy/Pinching/PatternOp` | the matrix `patOp P g` of a function `g` of the pattern of a family, products `regProd` over a region |
+| `Entropy/Pinching/PatternDamage` | a filter in one family keeps the exponential decay of the weights of a second family (`hsNorm_regProd_mul_patOp_le`) |
+| `Entropy/Pinching/Reassembly` | closeness of a state and its image under a conditional expectation, in total variation, from closeness of the diagonal blocks (`tv_reassemble`); the pinching of a direct sum (`blockPinch_eq_blockDiagonal'`) |
+
+**`Entropy/Sector/`**: A sector cut out by a central projector.
+
+| Module | Provides |
+|---|---|
+| `Entropy/Sector/PositiveLift` | `Drel_le_log_of_posSemidef` (`ρ' ⪯ rρ ⟹ D(ρ'‖ρ) ≤ log r`); the positive lift `exists_posSemidef_lift` with `mul_cfc_eq_cfc_mul`; `posSemidef_mul_of_commute`, `re_trace_mul_pos_of_proj`; relabelling of a CE along `e : κ ≃ ι` (`pullMap`, `IsCondExp.pullMap`) |
+| `Entropy/Sector/CentralDefect` | `D(E ρ‖F ρ) ≤ w log C − (1 − w) log(1 − ζ)` for conditional expectations `Fix F ⊆ Fix E` and a projector central in `Fix E`, `w` the weight outside it (`Drel_condExp_sector_le`) |
+| `Entropy/Sector/MixedTwirl` | its instance for the twirl over `U^{⊗p} ⊗ Ū^{⊗p'}` against the independent twirl (`Drel_mixedCE_indepCE_le`) |
 
 ### Graph
 | Module | Provides |
 |---|---|
 | `Graph/TreeListing` | listing of the vertices of a connected finite graph with short jump paths (`exists_listing_cube`: consecutive vertices joined by a path of at most 4 vertices, each edge used by at most 2 jump paths), via a breadth-first spanning tree (`exists_rootedTree`, `RootedTree`, `treeDown`); edges of a list `listEdges` and their counts, contiguous blocks `IsBlock` |
+| `Graph/TreeBlockCover` | a connected graph of maximum degree `Δ` is covered by overlapping connected blocks of comparable size, coloured with `4Δ + 2` colours such that blocks of one colour are disjoint (`exists_blockCover`); greedy colouring along a rank; edge colouring with `2Δ + 1` colours |
+| `Graph/EdgeBoundary` | the crossing edges `bd G A` of a set of vertices, `\|∂A\| ≤ E`, `deg x ≤ \|A\| + \|∂A\|`, sums over neighbours (`sum_nbr_sub_eq_bd`); the averaged step `Qe` along a random crossing edge |
+| `Graph/WalkResolvent` | the resolvent `res λ δ u` of the lazy random walk: minimum principle, positivity, `∑ₓ deg x · res λ δ u x = 1/δ`, monotone in `δ` |
 
 ### Circuit and Channel
 | Module | Provides |
@@ -285,6 +354,10 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Channel/Dilation` | unitary dilation of a trace-preserving Kraus family on a system `ι` with ancilla `α`: the stack `stackK`, the self-adjoint unitary `isoDilation W = fromBlocks 0 Wᴴ W (1 − W Wᴴ)` of an isometry, `dilU`, `dilState`, `dilEffect` on `ι × (α ⊕ α × κ)`, and `trace_dilation` (outcome probabilities of interleaved `A ⊗ 1` operators are unchanged); `posSemidef_fromBlocks_diag` |
 | `Channel/EffectChain` | restart (`chain_split`) and almost-sure invariance (`ae_chain_mem`) for `Rqc.Chain.chain` of an arbitrary step map |
 | `Channel/HaarStep` | (namespace `Rqc.HaarStep`; imports `Haar/Twirl2`, `Circuit/Chain`, `Channel/Kraus`) the effect chain of one Kraus operator `B` under Haar unitaries: `step B U X = Bᴴ (Uᴴ X U) B` (`step_eq_krausAdj`), its Markov operator `Ex B t = markovOpPow haarU (step B) t` with `Ex_zero`, `Ex_succ`, `Ex_const_mul`, and the trace moments `trace_step`, `trace_step_sq`, `Ex_trace`, `Ex_trace_sq`, `var_Z` (`zetaP`, `zetaM`) |
+| `Channel/CellDepolariser` | the map `cellDep Q` that replaces the cells of a set `Q` by the maximally mixed state is a conditional expectation (`isCondExp_cellDep`); `cellDep Q ∘ cellDep Q' = cellDep (Q ∪ Q')` |
+| `Channel/EffectDistance` | distance of two matrices on tests: `TvLe X Y δ` (total variation over every POVM), `EffClose X Y δ` (every effect `0 ≤ M ≤ 1`), their rules, monotonicity under positive trace-preserving maps (`effClose_map`), and the comparison of the two (`sum_abs_povm_le_of_effClose`, `abs_effect_le_of_povm`) |
+| `Channel/HSToTotalVariation` | a Hilbert–Schmidt bound `ε` for a difference of channels gives total variation at most `√N · N · ε` with any reference system (`tv_le_of_natural`) |
+| `Channel/HSToRelativeError` | `‖M X − F X‖ ≤ δ ‖X‖` for a positive map `M` bimodular over a conditional expectation `F` on size `N` gives `(1 − δN) F Ω ⪯ M Ω ⪯ (1 + δN) F Ω` (`relSandwich_of_contraction`); the same from two halves (`relSandwich_of_hsN`) |
 | `Channel/Cascade/Call` | one call to a factor of a two-factor cascade: `hdist_call₁_le`, `hdist_call₂_le` (each call adds at most `2√(2η)` to the distance `hdist` between the purified real and ideal states), `TestBound.exists_closeReg`, moment closure lemmas (`star_mul_mem_moments`, `comp_mul_left_mem_moments`) and `half_sum_abs_sub_le` (total variation of two measurements by the vector distance) |
 | `Channel/Cascade/Defs` | (namespace `Rqc.Cascade`, as for all `Channel/Cascade` modules) setting for two-factor cascades: `vecNormSq`, the extended representation `repExt τ W g = τ g ⊗ 1`, families with coefficients in `τ` (`IsCoeff`), `Equivariant` families, finite laws `FinLaw` with averages `avg` and purifications `purify`, `overlap`, and `TestBound τ μ ν η` (no test of `τ` tells the laws `μ`, `ν` apart by more than `η`) |
 | `Channel/Cascade/Equivariant` | `Equivariant.exists_input`: an equivariant family with coefficients in `τ` has the inner products of `g ↦ (τ g ⊗ 1) ψ` for one fixed `ψ` |

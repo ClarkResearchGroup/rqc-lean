@@ -1,6 +1,6 @@
 import StrongKDesign.Witness.PairWeight
 import StrongKDesign.Tools.BellDefect.Crossing
-import StrongKDesign.SweepSharp.ColourAtoms
+import RqcLean.Matrix.ProjectionAtoms
 
 /-!
 # Single-site Bell tests

@@ -1,5 +1,5 @@
 import RqcLean.Haar.Weingarten.GluingSpectator
-import RqcLean.Entropy.AdditiveGluing
+import RqcLean.Entropy.Factorization.AdditiveGluing
 import RqcLean.Channel.TwirlCommute
 import StrongKDesign.Middle.LawCERegion
 import StrongKDesign.Brickwork.Middle.Snake

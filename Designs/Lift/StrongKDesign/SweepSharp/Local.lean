@@ -1,4 +1,4 @@
-import StrongKDesign.SweepSharp.LocalCore
+import RqcLean.Entropy.Factorization.JensenShannon
 import StrongKDesign.Tools.BellDefect.LocalCompare
 import StrongKDesign.Tools.BellDefect.Defect
 import StrongKDesign.BlockMiddle.TreeGap

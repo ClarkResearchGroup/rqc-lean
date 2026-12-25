@@ -1,4 +1,4 @@
-import RqcLean.Entropy.WeightedKlein
+import RqcLean.Entropy.Weighted.Klein
 import Misc.RqcLean.Entropy.PatternCE
 
 /-!

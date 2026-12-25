@@ -1,7 +1,8 @@
 import StrongKDesign.Tools.BellDefect.HellDefect
 import StrongKDesign.Tools.BellDefect.Optimizer
-import StrongKDesign.Tools.BellDefect.FrenkelHell
-import RqcLean.Entropy.CornerJS
+import RqcLean.Entropy.JensenShannon.Hellinger
+import RqcLean.Entropy.JensenShannon.Corner
+import RqcLean.Entropy.Weighted.Hellinger
 
 /-!
 # The uniform crossing estimate (Lemma 6 of the sweep note)
@@ -28,7 +29,7 @@ The proof of (h) uses the competitor `τ = XP` in the transfer `bellH_gateCE_cro
 (`drelU_le_six_qjs_add_log_mul_hell_of_one_le`), the squared triangle inequalities for `JS` and `H²` through
 `X_± = F_± ρ`, data processing (`drelU_latIndepCE_le`) and the optimizer bounds (L5) and (21).
 The proof of (g) uses the squared triangle inequality `whell_triangle` and the transfer
-`whell_bellK_gateCE_cross_le`. On the way: `crossLam`, `bellU_cross_real`, `whell_swap`, the per-set bounds
+`whell_bellK_gateCE_cross_le`. On the way: `crossLam`, `bellU_cross_real`, the per-set bounds
 `drelU_bellOm_cross_le`, `whell_bellK_cross_le`, and the pure arithmetic lemmas `cross_arith_h`,
 `cross_arith_g`, `cross_arith_comb`.
 -/
@@ -161,12 +162,6 @@ theorem cross_arith_comb {HE GE a δ c₁ c₂ h₁ h₂ g₁ g₂ Λ K1 u d T �
   have e7 : (δ - a) * (c₂ * h₂) = (1 + δ) * (c₂ * h₂) - (1 + a) * (c₂ * h₂) := by ring
   rw [e2]
   linarith
-
-/-- `U_W(x, y) = U_W(y, x)`. -/
-theorem whell_swap {ι : Type*} [Fintype ι] [DecidableEq ι] (W x y : Matrix ι ι ℂ) :
-    whell W x y = whell W y x := by
-  unfold whell
-  rw [← neg_sub (msqrt x) (msqrt y), neg_sq]
 
 end Arith
 

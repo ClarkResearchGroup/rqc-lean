@@ -1,5 +1,5 @@
 import Misc.RqcLean.Entropy.FamilyPinch
-import RqcLean.Entropy.SectorDefect
+import RqcLean.Entropy.Sector.PositiveLift
 
 /-!
 # The pattern conditional expectation of a projection family

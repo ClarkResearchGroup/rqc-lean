@@ -16,7 +16,7 @@ regions `L`, `J`, the block of a state on which the witness region `J` carries n
 twirl on `L` as the whole state is to its mixed twirl on `L ∪ J`:
 `D(Q_J ρ Q_J ‖ F_L(Q_J ρ Q_J)) ≤ D(ρ ‖ E_{L∪J} ρ)`.
 
-It is the lattice instance of the generic lemma `Rqc.Drel_compress_le` (`RqcLean/Entropy/BlockCE.lean`) with
+It is the lattice instance of the generic lemma `Rqc.Drel_compress_le` (`Misc/RqcLean/Entropy/BlockCE.lean`) with
 `E = E_{L∪J}`, `F = F_L`, `Q = Q_J`. Its three hypotheses are:
 (a) `F_L Q_J = Q_J` (operators on disjoint regions commute);
 (b) `Q_J` commutes with the range of `E_{L∪J}` (`E_J E_{L∪J} = E_{L∪J}` and `Q_J` is central in the range of `E_J`);

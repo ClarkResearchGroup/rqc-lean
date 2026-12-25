@@ -37,7 +37,7 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
      (`Middle/PathFactor`, `Middle/ArbBlock`), and blocks are joined with a gluing inequality (`Middle/ArbGluing`, `SweepSharp/Glue`).
    - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
      sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
-     such pairs small (`Tools/MixedPairing`, `Middle/ArbQSector`, `Middle/Pinch`, `Middle/ArbLevels`).
+     such pairs small (`RqcLean/Haar/Mixed/Pairing`, `Middle/ArbQSector`, `Middle/Pinch`, `Middle/ArbLevels`).
 3. **Lift.** `cascadeLift` (`Cascade/Statement`, `Cascade/Proof`): if a circuit `S` has error at most `η₁` in every sector with
    `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
    `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent
@@ -89,7 +89,7 @@ constant is existential.
 
 `RelErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`). It is equivalent to
 `IsStrongRelativeDesign` (`Operational/Relative`, with the lemmas on adaptive experiments in `StrongRelAdaptive`). A Hilbert–Schmidt contraction by `δ` gives
-relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandwich`). For random matchings one layer contracts by
+relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HSToRelativeError`). For random matchings one layer contracts by
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
 (`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
@@ -123,7 +123,7 @@ each cut level `2^l c` (`RelDesign/CutClasses`, `RelDesign/MatchedProof`).
    only this gain, in proportion to the number of blocks, and the bound of step 3 after every number of gates. In a connected window every block meets such a gate, for every order of
    its gates; a random gate meets on average at least `c` times the number of blocks (`RandomStep`).
 3. The initial cost is at most `κ(q, k)^(blocks − 1)` (`Index`).
-4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RelSandwich`, `ChoiBridge`, `Proof`; `RandomChoi`, `RandomProof`).
+4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RqcLean/Channel/HSToRelativeError`, `ChoiBridge`, `Proof`; `RandomChoi`, `RandomProof`).
 5. Random gates can miss a site. Each missed site costs a constant factor, and `(C(q, k)/c) log(n/ε)` further gates remove this cost (`RandomTouch`).
 
 The merging inequality and the iteration are due to Li (arXiv:2612.28380), who treats all-to-all and 1D brickwork circuits.

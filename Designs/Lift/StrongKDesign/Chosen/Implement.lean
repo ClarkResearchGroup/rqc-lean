@@ -1,4 +1,4 @@
-import StrongKDesign.Chosen.Geometry
+import RqcLean.Graph.TreeBlockCover
 import StrongKDesign.Chosen.GlueBlocks
 import StrongKDesign.BlockMiddle.LocalTv
 import StrongKDesign.BlockMiddle.Parallel
@@ -9,11 +9,11 @@ import StrongDesign.LightconeStatement
 /-!
 # The blocks by gates: a schedule of depth `C (k ℓ + log (1/δ))`
 
-For the blocks of `Chosen/Geometry.lean` on a connected graph of bounded degree, one repeats in every block `s` sweeps of
-the block's edges; blocks of one colour run in parallel, colours one after another. With
+For the blocks of `RqcLean/Graph/TreeBlockCover.lean` on a connected graph of bounded degree, one repeats in every block
+`s` sweeps of the block's edges; blocks of one colour run in parallel, colours one after another. With
 `s ≥ C (k ℓ + log (1/δ))` this schedule is within `(number of blocks) · δ` of the composition of the exact mixed block
-twirls `regionCE`, in total variation on states, in every sector `p + p' ≤ k` and for every reference. The schedule has at
-most `C (k ℓ + log (1/δ))` layers of disjoint gates on edges of `G`.
+twirls `regionCE`, in total variation on states, in every sector `p + p' ≤ k` and for every reference. The schedule has
+at most `C (k ℓ + log (1/δ))` layers of disjoint gates on edges of `G`.
 
 ## Main results
 

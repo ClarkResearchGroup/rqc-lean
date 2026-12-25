@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.SetChain.Basic
+import RqcLean.Graph.EdgeBoundary
 import StrongKDesign.Tools.BellDefect.EdgeSet
 
 /-!

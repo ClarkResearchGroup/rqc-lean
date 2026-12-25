@@ -4,8 +4,8 @@ import StrongKDesign.Tools.BellDefect.CrossEstimate
 import StrongKDesign.Tools.BellDefect.Boundary
 import StrongKDesign.RandomEdge.Exp.Graph
 import StrongKDesign.RandomEdge.Chan
-import StrongKDesign.Tools.SetChain.Basic
-import RqcLean.Entropy.BlockCE
+import RqcLean.Graph.EdgeBoundary
+import RqcLean.Entropy.Pinching.BlockCE
 
 /-!
 # The step inequality of the Bell-weighted defect under the random-edge channel

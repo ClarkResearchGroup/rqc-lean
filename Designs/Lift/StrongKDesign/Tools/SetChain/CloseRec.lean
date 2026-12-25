@@ -1,4 +1,5 @@
 import Mathlib
+import RqcLean.Analysis.Sums
 
 /-!
 # Closing recursion with geometric time weights
@@ -17,19 +18,6 @@ Then `x T` decays like `(1 + mu/E)^(-T)` down to a floor `2 C0 β F1 (1 + mu/E) 
 noncomputable section
 
 namespace StrongKDesign
-
-/-- Summation by parts with geometric weights. -/
-theorem sum_by_parts (x : ℕ → ℝ) (om : ℝ) (T : ℕ) :
-    ∑ t ∈ Finset.range (T + 1), om ^ t * (x t - x (t + 1)) + om ^ T * x (T + 1)
-      = x 0 + ∑ t ∈ Finset.range T, (om ^ (t + 1) - om ^ t) * x (t + 1) := by
-  induction T with
-  | zero => simp
-  | succ n ih =>
-    have : ∑ t ∈ Finset.range (n + 1), om ^ t * (x t - x (t + 1)) =
-        x 0 + ∑ t ∈ Finset.range n, (om ^ (t + 1) - om ^ t) * x (t + 1) - om ^ n * x (n + 1) := by
-      linarith
-    rw [Finset.sum_range_succ _ (n + 1), this, Finset.sum_range_succ _ n]
-    ring
 
 theorem close_rec {x y P Z : ℕ → ℝ} {E a β C0 K F0 F1 mu : ℝ}
     (hE : 0 < E) (ha : 0 ≤ a) (hβ : 0 ≤ β) (hC0 : 0 ≤ C0) (hK : 0 ≤ K) (hF1 : 0 ≤ F1)

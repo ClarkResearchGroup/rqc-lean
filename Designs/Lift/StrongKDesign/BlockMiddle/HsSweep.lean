@@ -4,7 +4,7 @@ import StrongKDesign.Middle.SweepBrickwork
 /-!
 # Contraction of the Hilbert–Schmidt norm by a sweep
 
-Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 2. Notation of `HsSweepDefs.lean` and
+Plan: `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, package 2. Notation of `RqcLean/Matrix/HSNorm.lean` and
 `StrongKDesign/Middle/LawCE.lean`: on the `(p, p')` register, `P_e = gateCE p p' α e`, `E = haarCE p p' α`,
 `chanList l` the composition of the gate CEs along `l` (head first).
 

@@ -12,7 +12,7 @@ import StrongKDesign.RelDesign.Iterate
 import StrongKDesign.RelDesign.LargePair
 import StrongKDesign.RelDesign.Merge
 import StrongKDesign.RelDesign.PathPair
-import StrongKDesign.RelDesign.RelSandwich
+import RqcLean.Channel.HSToRelativeError
 import StrongKDesign.RelDesignStatement
 
 /-!

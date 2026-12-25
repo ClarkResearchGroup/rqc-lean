@@ -1,4 +1,4 @@
-import RqcLean.Entropy.FamilyPinch
+import RqcLean.Entropy.Pinching.Family
 import StrongKDesign.RandomEdge.Chan
 import StrongKDesign.Witness.PairWeight
 

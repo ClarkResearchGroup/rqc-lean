@@ -3,6 +3,7 @@ import RqcLean.Probability.Integrable
 import StrongDesign.Basic
 import StrongDesign.MixedUnitary
 import StrongKDesign.Segment
+import RqcLean.Matrix.KronPi
 
 /-!
 # Strong `k`-designs: monotonicity
@@ -147,10 +148,6 @@ theorem conjTranspose_ext1 {ι α : Type*} [DecidableEq α] (A : Matrix ι ι �
 
 theorem ext1_one {ι α : Type*} [DecidableEq ι] [DecidableEq α] : ext1 α (1 : Matrix ι ι ℂ) = 1 :=
   one_kronecker_one
-
-theorem kron_one_mul {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq α] (A B : Matrix ι ι ℂ) :
-    (A * B) ⊗ₖ (1 : Matrix α α ℂ) = (A ⊗ₖ (1 : Matrix α α ℂ)) * (B ⊗ₖ (1 : Matrix α α ℂ)) := by
-  rw [← mul_kronecker_mul, Matrix.one_mul]
 
 theorem ext1_unitary {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α] {A : Matrix ι ι ℂ}
     (h : A ∈ unitaryGroup ι ℂ) : (ext1 α A)ᴴ * ext1 α A = 1 := by

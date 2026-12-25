@@ -1,5 +1,6 @@
 import StrongKDesign.BlockMiddle.HsSweep
-import StrongKDesign.BlockMiddle.LocalTvBound
+import RqcLean.Channel.HSToTotalVariation
+import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.ArbReverse
 import RqcLean.Channel.PullTwirl
 

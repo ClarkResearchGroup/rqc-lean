@@ -1,4 +1,4 @@
-import RqcLean.Haar.MixedTwirl11
+import RqcLean.Haar.Mixed.Twirl11
 import StrongKDesign.Middle.QSector
 import StrongKDesign.Middle.SectorInduction
 

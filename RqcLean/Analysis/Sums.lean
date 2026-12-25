@@ -9,12 +9,14 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Finite sums: geometric exponential sums and double counting
+# Finite sums: geometric exponential sums, double counting, summation by parts
 
 * `Rqc.one_sub_exp_mul_sum_exp_neg`: `(1 − e^{−a}) Σ_{j=1}^{N} e^{−a j} = e^{−a} − e^{−a (N+1)}`;
 * `Rqc.sum_exp_neg_le`: `Σ_{j=1}^{N} e^{−a j} ≤ 1/a` for `a > 0`;
 * `Rqc.sum_sum_le_mul_sum_of_card_le` (double counting): if each `j < M` lies in at most `g` of the sets
-  `S_i ⊆ [0, M)`, then `Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`.
+  `S_i ⊆ [0, M)`, then `Σ_{i<M} Σ_{j∈S_i} a_j ≤ g Σ_{j<M} a_j` for `a ≥ 0`;
+* `StrongKDesign.sum_by_parts`: summation by parts with the weights `ω^t`;
+* `StrongKDesign.sum_comp_le_of_injective`: a sum of nonnegative terms over an injective reindexing is at most the full sum.
 -/
 
 open Real Finset BigOperators
@@ -71,3 +73,27 @@ theorem sum_sum_le_mul_sum_of_card_le {M g : ℕ} (S : ℕ → Finset ℕ) (a : 
     (ha j (Finset.mem_range.1 hj))
 
 end Rqc
+
+namespace StrongKDesign
+
+/-- Summation by parts with geometric weights. -/
+theorem sum_by_parts (x : ℕ → ℝ) (om : ℝ) (T : ℕ) :
+    ∑ t ∈ Finset.range (T + 1), om ^ t * (x t - x (t + 1)) + om ^ T * x (T + 1)
+      = x 0 + ∑ t ∈ Finset.range T, (om ^ (t + 1) - om ^ t) * x (t + 1) := by
+  induction T with
+  | zero => simp
+  | succ n ih =>
+    have : ∑ t ∈ Finset.range (n + 1), om ^ t * (x t - x (t + 1)) =
+        x 0 + ∑ t ∈ Finset.range n, (om ^ (t + 1) - om ^ t) * x (t + 1) - om ^ n * x (n + 1) := by
+      linarith
+    rw [Finset.sum_range_succ _ (n + 1), this, Finset.sum_range_succ _ n]
+    ring
+
+/-- A sum over an injective reindexing of nonnegative terms is at most the full sum. -/
+theorem sum_comp_le_of_injective {κ ι : Type*} [Fintype κ] [Fintype ι] {φ : κ → ι}
+    (hφ : Function.Injective φ) {g : ι → ℝ} (hg : ∀ i, 0 ≤ g i) : ∑ z, g (φ z) ≤ ∑ i, g i := by
+  have h := Finset.sum_map Finset.univ ⟨φ, hφ⟩ g
+  calc ∑ z, g (φ z) = ∑ x ∈ Finset.univ.map ⟨φ, hφ⟩, g x := h.symm
+    _ ≤ ∑ i, g i := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ => hg i
+
+end StrongKDesign

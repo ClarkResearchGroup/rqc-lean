@@ -1,21 +1,20 @@
 import StrongKDesign.BlockMiddle.Defs
 import StrongKDesign.Middle.Reduction
+import RqcLean.Channel.EffectDistance
 
 /-!
-# Total variation over POVM tests
+# From total variation over POVM tests to the parallel error
 
-Plan `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, work package 1. `TvLe X Y δ` (`BlockMiddle/Defs.lean`) bounds the
-total variation of the outcome distributions of every POVM test on `X` and on `Y`. This file is the calculus of
-that bound, in the difference form `DiffLe (X − Y) δ`.
+Plan `Notes/plans/EXPANDER_LOGDEPTH_PLAN.md`, work package 1. `TvLe X Y δ` bounds the total variation of the outcome
+distributions of every POVM test on `X` and on `Y`; the definition and its rules are in
+`RqcLean/Channel/EffectDistance.lean`.
 
 ## Main definitions
 
-* `DiffLe D δ`: `½ Σ_o |re tr(M_o D)| ≤ δ` for every POVM `M`; `TvLe X Y δ ↔ DiffLe (X − Y) δ`.
 * `ceComp F L`: the composition of the maps `F i` along the list `L`, head first.
 
 ## Main results
 
-* `DiffLe.add`, `TvLe.trans`, `TvLe.symm`, `tvLe_self`: triangle inequality and symmetry;
 * `parErrLe_of_tvLe`: total variation of the circuit channel against the global twirl on all states gives
   `ParErrLe` of the law of the schedule.
 -/
@@ -28,51 +27,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-section Diff
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- Every POVM test sees `D` with `½ Σ_o |re tr(M_o D)| ≤ δ`. -/
-def DiffLe (D : Matrix ι ι ℂ) (δ : ℝ) : Prop :=
-  ∀ (Ω : Type) [Fintype Ω] (M : Ω → Matrix ι ι ℂ), (∀ o, (M o).PosSemidef) → ∑ o, M o = 1 →
-    (1 / 2 : ℝ) * ∑ o, |(M o * D).trace.re| ≤ δ
-
-theorem tvLe_iff_diffLe {X Y : Matrix ι ι ℂ} {δ : ℝ} : TvLe X Y δ ↔ DiffLe (X - Y) δ := by
-  have e : ∀ M : Matrix ι ι ℂ, (M * X).trace.re - (M * Y).trace.re = (M * (X - Y)).trace.re := fun M => by
-    rw [Matrix.mul_sub, trace_sub, Complex.sub_re]
-  simp only [TvLe, DiffLe, e]
-
-theorem DiffLe.mono {D : Matrix ι ι ℂ} {δ δ' : ℝ} (h : DiffLe D δ) (hδ : δ ≤ δ') : DiffLe D δ' :=
-  fun Ω _ M hM hs => (h Ω M hM hs).trans hδ
-
-theorem DiffLe.add {D₁ D₂ : Matrix ι ι ℂ} {δ₁ δ₂ : ℝ} (h₁ : DiffLe D₁ δ₁) (h₂ : DiffLe D₂ δ₂) :
-    DiffLe (D₁ + D₂) (δ₁ + δ₂) := by
-  intro Ω _ M hM hs
-  have e : ∀ o, (M o * (D₁ + D₂)).trace.re = (M o * D₁).trace.re + (M o * D₂).trace.re := fun o => by
-    rw [Matrix.mul_add, trace_add, Complex.add_re]
-  have h : ∑ o, |(M o * (D₁ + D₂)).trace.re| ≤ ∑ o, |(M o * D₁).trace.re| + ∑ o, |(M o * D₂).trace.re| := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum fun o _ => by rw [e]; exact abs_add_le _ _
-  have := h₁ Ω M hM hs
-  have := h₂ Ω M hM hs
-  nlinarith
-
-theorem diffLe_zero : DiffLe (0 : Matrix ι ι ℂ) 0 := fun Ω _ M _ _ => by simp
-
-theorem TvLe.mono {X Y : Matrix ι ι ℂ} {δ δ' : ℝ} (h : TvLe X Y δ) (hδ : δ ≤ δ') : TvLe X Y δ' :=
-  tvLe_iff_diffLe.2 ((tvLe_iff_diffLe.1 h).mono hδ)
-
-theorem TvLe.trans {X Y Z : Matrix ι ι ℂ} {δ₁ δ₂ : ℝ} (h₁ : TvLe X Y δ₁) (h₂ : TvLe Y Z δ₂) :
-    TvLe X Z (δ₁ + δ₂) := by
-  rw [tvLe_iff_diffLe] at *
-  have := h₁.add h₂
-  rwa [sub_add_sub_cancel] at this
-
-theorem tvLe_self (X : Matrix ι ι ℂ) : TvLe X X 0 := by
-  rw [tvLe_iff_diffLe, sub_self]; exact diffLe_zero
-
-end Diff
 
 /-! ## Data processing -/
 

@@ -1,10 +1,10 @@
-import RqcLean.Entropy.FamilyPinch
+import RqcLean.Entropy.Pinching.Family
 import Misc.RqcLean.Entropy.BlockCE
 
 /-!
 # Pinching by a family of commuting projections: blocks and bad patterns
 
-Setting of `RqcLean/Entropy/FamilyPinch.lean`: `Q b` (`b : Fin M`) are commuting orthogonal projections
+Setting of `RqcLean/Entropy/Pinching/Family.lean`: `Q b` (`b : Fin M`) are commuting orthogonal projections
 (`IsProjFamily Q`), `patProj Q s` is the projector of the pattern `s : Fin M → Bool` and `famPinch Q` the pinching by all
 patterns.
 

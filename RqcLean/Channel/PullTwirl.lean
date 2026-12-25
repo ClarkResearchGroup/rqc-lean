@@ -1,4 +1,4 @@
-import RqcLean.Entropy.SectorDefect
+import RqcLean.Entropy.Sector.PositiveLift
 import RqcLean.Haar.Weingarten.GluingSpectator
 
 /-!
@@ -7,7 +7,7 @@ import RqcLean.Haar.Weingarten.GluingSpectator
 For a relabelling `e : κ ≃ ι` of a finite basis and a continuous unitary representation
 `π : G →ₜ* unitaryGroup ι ℂ`, the representation `pullRep e π : G →ₜ* unitaryGroup κ ℂ`,
 `g ↦ π(g)` read in the basis `κ` (`(π g).submatrix e e`), has as its twirl the pull-back of the twirl of `π`
-along `e` (`Rqc.pullMap`, `RqcLean/Entropy/SectorDefect.lean`).
+along `e` (`Rqc.pullMap`, `RqcLean/Entropy/Sector/PositiveLift.lean`).
 
 ## Main definitions
 

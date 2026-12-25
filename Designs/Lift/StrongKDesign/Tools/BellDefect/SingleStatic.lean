@@ -2,6 +2,7 @@ import StrongKDesign.Tools.BellDefect.LocalCompare
 import StrongKDesign.Tools.BellDefect.Detect
 import StrongKDesign.Tools.BellDefect.BlockGlue
 import StrongKDesign.Tools.BellDefect.DefectStep
+import RqcLean.Analysis.Sums
 
 /-!
 # One-state inequalities for a weighted family of blocks
@@ -82,13 +83,6 @@ theorem lcE_mono {q : ℕ} (hq : 1 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) {a
 
 theorem lcF_nonneg {q : ℕ} (hq : 1 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) : 0 ≤ lcF q k Δ :=
   mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) (lcE_nonneg hq k hΔ _)
-
-/-- A sum over an injective reindexing of nonnegative terms is at most the full sum. -/
-theorem sum_comp_le_of_injective {κ ι : Type*} [Fintype κ] [Fintype ι] {φ : κ → ι}
-    (hφ : Function.Injective φ) {g : ι → ℝ} (hg : ∀ i, 0 ≤ g i) : ∑ z, g (φ z) ≤ ∑ i, g i := by
-  have h := Finset.sum_map Finset.univ ⟨φ, hφ⟩ g
-  calc ∑ z, g (φ z) = ∑ x ∈ Finset.univ.map ⟨φ, hφ⟩, g x := h.symm
-    _ ≤ ∑ i, g i := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ => hg i
 
 /-! ## S0: the edge terms of `G` -/
 

@@ -29,7 +29,7 @@ Projects with their own README describe their layout there.
 
 | Library | Folder | Content | Imports |
 |---|---|---|---|
-| `RqcLean` (namespace `Rqc`) | `RqcLean/` | The core, a library of Haar moments: Haar integration on `U(d)` (and on `U(ι)` for any finite index type) with one conjugation API `cj U X = U X U†`; twirls of degree 1 and 2, degree-3/4 moment tables, the degree-`k` Weingarten calculus; Poincaré inequality on `U(d)`; Harish-Chandra's formula and the Pieri rule for power sums; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, bicommutant theorem); partial traces and local gates; Markov chains driven by i.i.d. gates; Kraus maps; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin). Guide: `RqcLean/README.md` | Mathlib |
+| `RqcLean` (namespace `Rqc`) | `RqcLean/` | The core, a library of Haar moments: Haar integration on `U(d)` (and on `U(ι)` for any finite index type) with one conjugation API `cj U X = U X U†`; twirls of degree 1 and 2, degree-3/4 moment tables, the degree-`k` Weingarten calculus; Poincaré inequality on `U(d)`; Harish-Chandra's formula and the Pieri rule for power sums; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, bicommutant theorem); partial traces and local gates; Markov chains driven by i.i.d. gates; Kraus maps; quantum relative entropy and Jensen–Shannon divergence with conditional expectations; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin). Guide: `RqcLean/README.md` | Mathlib |
 | `ExactEntropy` | `Monitored/ExactEntropy/` | Entropy of the weakly monitored walk `W_t = U_t B ⋯ U_1 B`: mean to `O(1/d)`, variance, concentration, convergence in probability. Guide: `Monitored/ExactEntropy/README.md` | `RqcLean` |
 | `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
 | `Noisy` | `Monitored/Noisy/` | Random compositions of a Kraus family: exact second moments, purity and noise-floor bounds, Born/forced measure transfer, and Theorem A (the moment hierarchy, `Monitored/Noisy/TheoremA/`) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only) |
@@ -84,6 +84,10 @@ Projects with their own README describe their layout there.
   design results and `Misc.<original module>` otherwise, namespaces unchanged. `Misc/AdaptiveTests/` and `Misc/RqcLean/` import only `RqcLean`. Files in `Misc/` may import the main line; nothing outside `Misc/` imports `Misc`,
   except `MiscAudit.lean`. A result with better constants but worse asymptotics than another result goes to `Misc/`. Never delete
   one instead.
+- **Folders of the core.** `RqcLean/Entropy/`, `RqcLean/Haar/` and `RqcLean/Channel/` keep the basic modules at the top and one
+  subfolder per topic: `Entropy/{JensenShannon, Weighted, Factorization, Pinching, Sector}`,
+  `Haar/{Weingarten, Poincare, Mixed}`, `Channel/Cascade`. A file name says what the file proves, not where it is used. Start a new
+  subfolder when a folder passes about 15 files and at least three of them share a topic.
 - **Where new lemmas go.** A lemma that does not mention a project's own objects (the walk `W_t`, a Kraus family of `Noisy`, the PCG
   ring) belongs in `RqcLean`, in the module of its topic (`RqcLean/README.md` section 3 is the module map). Machinery that serves a
   single paper stays in the project's `Tools/` directory (for example `Monitored/ExactEntropy/Tools/`). A new project goes into the
