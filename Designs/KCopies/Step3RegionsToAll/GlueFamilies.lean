@@ -60,12 +60,6 @@ omit [Fintype ι] [DecidableEq ι] in
 
 end List
 
-namespace TileTree
-
-variable (C : TileTree n)
-
-end TileTree
-
 /-! ## Compositions along permutations -/
 
 section Perm
