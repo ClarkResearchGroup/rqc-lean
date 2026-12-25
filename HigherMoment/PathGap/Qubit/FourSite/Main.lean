@@ -46,7 +46,7 @@ lemma onSites_mono {T T' : Finset (Fin n)} (h : T ⊆ T') : onSites T ⊆ onSite
   fun _ hp k hk => hp k fun h' => hk (h h')
 
 lemma sympl_onSites {T T' : Finset (Fin n)} (h : ∀ k, k ∉ T ∨ k ∉ T') : ∀ p ∈ onSites T, ∀ q ∈ onSites T',
-    sympl p q = 0 := fun p hp q hq =>
+    sympl p q = 0 := fun _ hp _ hq =>
   sympl_eq_zero_of_disjoint fun k => (h k).imp (hp k) (hq k)
 
 /-- A label on one block of the cut at `c` is supported on one of two sets that contain the blocks. -/
@@ -86,6 +86,9 @@ theorem norm_inner_le_onCut {y₀ y₁ : OpVec 4 t} (h0 : y₀ ∈ (opSystem 4 t
   rw [Real.sq_sqrt (by norm_num)]
   norm_num
 
+lemma haarAll_le_haarFixOn (A : Set (PauliLabel 4)) : (opSystem 4 t).haarAll ≤ (opSystem 4 t).haarFixOn A :=
+  fun _ hx p _ => (opSystem 4 t).F_eq_zero_of_mem_haarAll (by norm_num) hx p
+
 /-- The bound for vectors fixed by the unitary groups of `{0, 1}` and of `{1, 2, 3}`. The vectors are first projected onto
 those fixed by the unitary groups of `{2, 3}` and of `{0}`. -/
 theorem norm_inner_le_onSites {w y : OpVec 4 t} (hw : w ∈ (opSystem 4 t).haarFixOn (onSites {0, 1}))
@@ -104,7 +107,7 @@ theorem norm_inner_le_onSites {w y : OpVec 4 t} (hw : w ∈ (opSystem 4 t).haarF
     rw [hy', inner_fixProj_right (S.haarFixOn_anti (onSites_mono (by decide)) w1), hw',
       inner_fixProj_left (S.haarFixOn_anti (onSites_mono (by decide)) hy)]
   have g' : fixProj S.haarAll w' = 0 := by
-    rw [hw', fixProj_comp_of_le (fun x hx p _ => S.F_eq_zero_of_mem_haarAll (by norm_num) hx p), g]
+    rw [hw', fixProj_comp_of_le (haarAll_le_haarFixOn _), g]
   have k0 : w' ∈ S.haarFixOn (onCut 4 2) := fun p hp =>
     (onCut_subset (T := {0, 1}) (T' := {2, 3}) (by decide) (by decide) hp).elim (w1 p) (w2 p)
   have k1 : y' ∈ S.haarFixOn (onCut 4 1) := fun p hp =>
@@ -119,7 +122,7 @@ theorem norm_comp_sub_sq_le (x : OpVec 4 t) :
     ‖fixProj ((opSystem 4 t).haarFixOn (onSites {0, 1})) (fixProj ((opSystem 4 t).haarFixOn (onSites {1, 2, 3})) x) -
       fixProj (opSystem 4 t).haarAll x‖ ^ 2 ≤ 4 / 21 * ‖x‖ ^ 2 := by
   set S := opSystem 4 t
-  have hle : ∀ A, S.haarAll ≤ S.haarFixOn A := fun A x hx p _ => S.F_eq_zero_of_mem_haarAll (by norm_num) hx p
+  have hle : ∀ A, S.haarAll ≤ S.haarFixOn A := haarAll_le_haarFixOn
   set y := fixProj (S.haarFixOn (onSites {1, 2, 3})) (x - fixProj S.haarAll x) with hy
   have hyn : ‖y‖ ≤ ‖x‖ :=
     (norm_fixProj_le _ _).trans (symProj_norm_sub_le (fixProj_isSymmetricProjection _) x)
