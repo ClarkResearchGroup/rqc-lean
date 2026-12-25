@@ -58,17 +58,22 @@ theorem continuous_sizeEx (u : ℝ) (o : ℕ) {G : ℕ → ℝ → ℝ} (hG : �
   | succ o ih =>
     exact (continuous_const.mul (ih fun w => hG (w + 1))).add (continuous_const.mul (ih fun w => hG (w + 2)))
 
+theorem intervalIntegrable_of_continuous {f : ℝ → ℝ} (hf : Continuous f) :
+    IntervalIntegrable f MeasureTheory.volume 0 1 := hf.intervalIntegrable 0 1
+
+theorem integral_linear (a b : ℝ) {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    ∫ x in (0 : ℝ)..1, (a * f x + b * g x) = a * (∫ x in (0 : ℝ)..1, f x) + b * ∫ x in (0 : ℝ)..1, g x := by
+  rw [integral_add (intervalIntegrable_of_continuous (f := fun x => a * f x) (continuous_const.mul hf))
+    (intervalIntegrable_of_continuous (f := fun x => b * g x) (continuous_const.mul hg)), integral_const_mul, integral_const_mul]
+
 theorem sizeEx_integral (u : ℝ) (o : ℕ) {G : ℕ → ℝ → ℝ} (hG : ∀ w, Continuous (G w)) :
     sizeEx u o (fun w => ∫ x in (0 : ℝ)..1, G w x) = ∫ x in (0 : ℝ)..1, sizeEx u o fun w => G w x := by
   induction o generalizing G with
   | zero => rfl
   | succ o ih =>
-    have c1 := continuous_sizeEx u o fun w => hG (w + 1)
-    have c2 := continuous_sizeEx u o fun w => hG (w + 2)
     simp only [sizeEx]
-    rw [ih fun w => hG (w + 1), ih fun w => hG (w + 2), integral_add
-      ((continuous_const.mul c1).intervalIntegrable _ _) ((continuous_const.mul c2).intervalIntegrable _ _),
-      integral_const_mul, integral_const_mul]
+    rw [ih fun w => hG (w + 1), ih fun w => hG (w + 2),
+      integral_linear _ _ (continuous_sizeEx u o fun w => hG (w + 1)) (continuous_sizeEx u o fun w => hG (w + 2))]
 
 /-- `u x + (1 - u) x²`. -/
 def yy (u x : ℝ) : ℝ := u * x + (1 - u) * x ^ 2
@@ -84,13 +89,11 @@ theorem invSize_succ (u : ℝ) (k : ℕ) :
     funext w
     have e : ∀ x : ℝ, x ^ w * (u + (1 - u) * x) = u * x ^ w + (1 - u) * x ^ (w + 1) := fun x => by ring
     simp only [e]
-    rw [integral_add ((continuous_const.mul (continuous_pow w)).intervalIntegrable _ _)
-      ((continuous_const.mul (continuous_pow (w + 1))).intervalIntegrable _ _), integral_const_mul, integral_const_mul,
-      integral_pow, integral_pow]
+    rw [integral_linear _ _ (continuous_pow w) (continuous_pow (w + 1)), integral_pow, integral_pow]
     push_cast
     simp only [one_pow, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false, not_false_eq_true, zero_pow, sub_zero]
     ring
-  rw [h1, sizeEx_integral u k fun w => (continuous_pow w).mul (by fun_prop)]
+  rw [h1, sizeEx_integral u k (G := fun w x => x ^ w * (u + (1 - u) * x)) fun w => by fun_prop]
   simp only [sizeEx_pow, yy]
 
 theorem invSize_one_sub_two (u : ℝ) : 2 * (invSize u 1 - invSize u 2) = rate u := by
@@ -116,6 +119,7 @@ theorem yy_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ yy u x :=
 theorem yy_le_one {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) : yy u x ≤ 1 :=
   (yy_mono hu0 hu1 hx hx1).trans_eq (by unfold yy; ring)
 
+omit hu0 hu1 in
 /-- `(k + 1)(k + 2) y^k - 2` has integral zero against `(1 - y) y'`. -/
 theorem integral_yy_eq_zero (k : ℕ) :
     ∫ x in (0 : ℝ)..1, (((k : ℝ) + 1) * (k + 2) * yy u x ^ k - 2) * (1 - yy u x) * (u + 2 * (1 - u) * x) = 0 := by
@@ -137,7 +141,7 @@ theorem integral_yy_eq_zero (k : ℕ) :
     push_cast
     ring
   rw [integral_eq_sub_of_hasDerivAt (fun x _ => hF x)
-    (Continuous.intervalIntegrable (by have := continuous_yy u; fun_prop) _ _)]
+    (intervalIntegrable_of_continuous (by have := continuous_yy u; fun_prop))]
   have h1 : yy u 1 = 1 := by unfold yy; ring
   have h0 : yy u 0 = 0 := by unfold yy; ring
   simp only [h1, h0, one_pow, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, OfNat.ofNat_ne_zero, and_false,
@@ -180,9 +184,12 @@ theorem integral_yy_nonpos (k : ℕ) :
     have h2 := mul_nonpos_of_nonpos_of_nonneg hsign (mul_nonneg (mul_nonneg hu0.le hs) hy)
     refine sub_nonpos.1 (le_of_eq_of_le ?_ h2)
     ring
-  have hint := integral_mono_on zero_le_one
-    (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _) hpt
-  rw [integral_const_mul, integral_const_mul, integral_yy_eq_zero hu0 hu1 k, mul_zero] at hint
+  have hint := integral_mono_on zero_le_one (intervalIntegrable_of_continuous (f := fun x =>
+      (u + 2 * (1 - u) * z) * ((((k : ℝ) + 1) * (k + 2) * yy u x ^ k - 2) * (1 - yy u x) * (u + (1 - u) * x)))
+      (by fun_prop)) (intervalIntegrable_of_continuous (f := fun x =>
+      (u + (1 - u) * z) * ((((k : ℝ) + 1) * (k + 2) * yy u x ^ k - 2) * (1 - yy u x) * (u + 2 * (1 - u) * x)))
+      (by fun_prop)) hpt
+  rw [integral_const_mul, integral_const_mul, integral_yy_eq_zero k, mul_zero] at hint
   exact nonpos_of_mul_nonpos_right hint hz'
 
 theorem invSize_sub_succ_le (k : ℕ) :
@@ -191,8 +198,8 @@ theorem invSize_sub_succ_le (k : ℕ) :
   have hdiff : ∀ j : ℕ, invSize u (j + 1) - invSize u (j + 2) =
       ∫ x in (0 : ℝ)..1, yy u x ^ j * ((1 - yy u x) * (u + (1 - u) * x)) := by
     intro j
-    rw [invSize_succ, invSize_succ, ← integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    rw [invSize_succ, invSize_succ, ← integral_sub (intervalIntegrable_of_continuous (by fun_prop))
+      (intervalIntegrable_of_continuous (by fun_prop))]
     congr 1
     funext x
     ring
@@ -201,7 +208,7 @@ theorem invSize_sub_succ_le (k : ℕ) :
       ((k : ℝ) + 1) * (k + 2) * (yy u x ^ k * ((1 - yy u x) * (u + (1 - u) * x))) -
         2 * (yy u x ^ 0 * ((1 - yy u x) * (u + (1 - u) * x))) := fun x => by ring
   simp only [e] at h
-  rw [integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _),
+  rw [integral_sub (intervalIntegrable_of_continuous (by fun_prop)) (intervalIntegrable_of_continuous (by fun_prop)),
     integral_const_mul, integral_const_mul, ← hdiff k, ← hdiff 0, invSize_one_sub_two] at h
   have hK : (0 : ℝ) < ((k : ℝ) + 1) * (k + 2) := by positivity
   have e2 : rate u * (1 / ((k + 1 : ℕ) : ℝ) - 1 / ((k + 2 : ℕ) : ℝ)) = rate u / (((k : ℝ) + 1) * (k + 2)) := by

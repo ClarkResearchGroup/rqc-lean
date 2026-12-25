@@ -202,7 +202,7 @@ theorem sum_inv_card_image {α ι : Type*} [Fintype α] [DecidableEq α] [Decida
       field_simp
     rw [sum_congr rfl hW, sum_sub_distrib, ← mul_sum, sum_const, nsmul_eq_mul, mul_one, hcard] at hsum
     have hm : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-    rw [occSum_succ, eq_comm, ← sub_eq_iff_eq_add', eq_comm, div_eq_iff hm.ne'] 
+    rw [occSum_succ, ← sub_eq_iff_eq_add', eq_div_iff hm.ne']
     linarith only [hsum]
 
 end StrongDesign.PairCount

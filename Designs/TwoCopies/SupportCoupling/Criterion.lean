@@ -17,6 +17,7 @@ schedule and for its reversal. Compared with `InfluenceUpper`, a sum over all st
 * `RandomSchedule.advantage_opposite_le_siteLag`: the bound with the maximum over a law and its reversal.
 * `RandomSchedule.advantage_opposite_le_siteGap`: the same with the difference of the mean sizes of the supports, which
   bounds the probability because the smaller support is contained in the larger one.
+* `advantage_opposite_le_of_touched`: a fixed schedule that touches every site.
 -/
 
 open Finset
@@ -125,6 +126,22 @@ theorem advantage_opposite_le_siteGap [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (
     (fun u => (X.rev.mean_mono fun S => siteLag_le_siteGap hq1 S u).trans (hd' u)) x
 
 end RandomSchedule
+
+/-- The criterion for a fixed schedule that touches every site: the advantage is at most twice the largest probability
+that the support chains from one site and from all sites are different at the end. -/
+theorem advantage_opposite_le_of_touched [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) {S : List (Edge n)}
+    (hS : EveryTouched S.get) {Q₁ Q₂ : Query} (hQ : Q₁.forward ≠ Q₂.forward) {d : ℝ}
+    (hd : ∀ u, siteLag q (lastSched Q₂ S) u ≤ d) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    advantage S.get Q₁ Q₂ x ≤ 2 * d := by
+  have h := (RandomSchedule.fixed S).advantage_opposite_le hq hn hQ (d := d) (fun u => by
+    rw [← RandomSchedule.mean_lastSched _ Q₂ fun S => siteLag q S u, RandomSchedule.mean_fixed]
+    exact hd u) x
+  have h0 : untouched S = 0 := by
+    unfold untouched
+    rw [ite_eq_left hS]
+  unfold RandomSchedule.advantage at h
+  rw [RandomSchedule.mean_fixed, RandomSchedule.mean_fixed, h0, add_zero] at h
+  exact h
 
 end StrongDesign
 
