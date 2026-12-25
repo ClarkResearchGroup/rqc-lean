@@ -78,6 +78,10 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandw
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
 (`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
+Depth `n/2` is necessary for `ε ≤ 1` and every `k ≥ 2`, for random circuits in layers on any geometry (`strongRelDepthHalf` in
+`StrongRelLower`). The test is the weight of an operator on single sites (`StrongDesign/Core/SiteWeight`): one layer keeps at least the
+fraction `2/(q² + 1)` of it, while a Haar unitary leaves `n(q² − 1)/(q^(2n) − 1)`. `matchingRelOrder` puts both bounds together.
+
 ## Weak relative-error designs
 
 `RelDesignStatement`, `RelDesignRandomStatement` and `RelDesign/` are a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint

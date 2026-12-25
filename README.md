@@ -106,6 +106,10 @@ Lower bounds:
 
 **Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with two-sided relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε). After the same number of layers, every outcome of every adaptive experiment with at most k queries to U, Uᵀ, U† and Ū, in any order, has a probability within a factor 1 ± ε of its Haar value (`matchingRelDesignAdaptive`).
 
+**Linear depth is necessary on every geometry** (`strongRelDepthLower`, `strongRelDepthHalf`). Let every schedule of a random circuit consist of T layers of disjoint two-site Haar gates, with any geometry and any correlations between the layers. If the circuit is a strong k-design with two-sided relative error ε and k ≥ 2, then (2/(q² + 1))^T ≤ (1 + ε) n(q² − 1)/(q^(2n) − 1). For ε ≤ 1 and n ≥ 2 this gives T ≥ n/2.
+
+**Random matchings from both sides** (`matchingRelOrder`). For k ≥ 2 and 0 < ε ≤ 1, T ≥ n/2 is necessary and the depth of `matchingRelDesign` is sufficient. For fixed q, k and ε the depth is therefore of order n, the same order for every constant k ≥ 2.
+
 ### Weak k-designs
 
 **Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.

@@ -3,11 +3,11 @@ import StrongKDesign.Matching.RelStatement
 /-!
 # The order of the strong relative-error depth of random matchings: statement
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proof is in
-`Architectures/Matchings/Complete/MatchingRelOrder.lean`.
+This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proof is
+in `Architectures/Matchings/Complete/MatchingRelOrder.lean`.
 
-`MatchingRelOrder` bounds the depth from both sides. For fixed `q`, `k` and `ε` both bounds are linear in `n`, and the lower
-one does not depend on `k ≥ 2`. The depth therefore has the same order in `n` for every constant `k ≥ 2`.
+`MatchingRelOrder` bounds the depth from both sides. For fixed `q`, `k` and `ε` both bounds are linear in `n`, and the
+lower one does not depend on `k ≥ 2`. The depth therefore has the same order in `n` for every constant `k ≥ 2`.
 -/
 
 noncomputable section

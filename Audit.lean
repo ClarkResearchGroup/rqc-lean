@@ -1273,3 +1273,8 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign/Matching/RelStatement.lean)
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.matchingRelDesignAdaptive
+-- Strong relative error needs linear depth on every geometry (statements in StrongKDesign/StrongRelLowerStatement.lean),
+-- and the depth of random matchings from both sides (StrongKDesign/Matching/RelOrderStatement.lean)
+#print axioms StrongKDesign.strongRelDepthLower
+#print axioms StrongKDesign.strongRelDepthHalf
+#print axioms StrongKDesign.matchingRelOrder
