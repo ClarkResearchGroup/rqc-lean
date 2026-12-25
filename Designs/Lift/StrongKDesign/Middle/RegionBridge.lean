@@ -51,7 +51,8 @@ variable {n q : ℕ}
 
 section BridgeDef
 
-variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (B : Finset (Fin n)) (h : ℕ) (β : Type*) [Fintype β] [DecidableEq β]
+variable (p p' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (B : Finset (Fin n)) (h : ℕ)
+  (β : Type*) [Fintype β] [DecidableEq β]
 
 /-- **Region bridge** (hypothesis of a precisely stated form): the relabelling `e` of the lattice register carries
 the region twirl `regionCE B` to the mixed twirl on `(Idx h p × Idx h p') × β`. -/
