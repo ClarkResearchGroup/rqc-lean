@@ -126,8 +126,15 @@ error `<= eps` for every two-query comb of any query types, that is `Err_2 <= ep
 
 * `k > 2`: the paper's Theorem 3 gets strong `k`-designs in measurable error by gluing strong 2-designs (`C`, `D` in
   its Lemma 1) onto small `k`-designs. Our 2-design theorems supply the `C`, `D` of that construction in the
-  required error notion. The gluing lemma (Lemma 8 of their Ref. [32], Lemma 1 of Schuster et al.) is not
-  formalized, so the project's results stay at `k = 2`.
+  required error notion. This strong gluing lemma (Lemma 8 of their Ref. [32], Lemma 1 of Schuster et
+  al.) is not formalized; only the ordinary gluing of two overlapping Haar twirls is
+  (`RqcLean/Haar/Weingarten/{Gluing, GluingLower}.lean`). The repository has strong `k`-designs for every `k >= 2` by
+  another route: `SweepSharpDesign`, which turns a strong 2-design count for sweeps of a graph into a `k`-design count,
+  and `PeriodicDesign` for a repeated sweep (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`), and
+  `MatchingDesign` for random matchings (`Results/Strong/Additive/HigherMoments/Matchings.lean`). They are stated with
+  `IsStrongDesign` (`Results/Definitions/Designs.lean`), which allows adaptive experiments with a memory, channels
+  between the queries, any final measurement and all four query types.
 * Their Theorem 1, for the perfect-matching ensemble at depth `C log(n/eta)`, is a separate result. Compare
   `RandomMatchings` (`theorem_v.md`), which bounds the voter quantity `alpha` for uniformly random perfect-matching
-  layers.
+  layers, and `TwoDesignMatchings` (`Results/Strong/Additive/SecondMoments/Matchings.lean`): `136 log(2n/eps)` layers of
+  random maximum matchings form a strong 2-design.

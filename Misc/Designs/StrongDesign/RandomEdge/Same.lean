@@ -1,5 +1,6 @@
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
+import Designs.TwoCopies.LabelChain.TotalVariation
 
 /-!
 # Same-type experiments against gates on independently sampled edges
@@ -165,19 +166,6 @@ theorem gateKernel_nonneg {r : ℝ} (hr : 1 < r) (e : BlockEquilibration.Gate n)
   have h2 := BlockEquilibration.piWeight_pos hr (e.flip x)
   unfold BlockEquilibration.gateKernel
   split_ifs <;> positivity
-
-theorem schedKernel_nonneg {r : ℝ} (hr : 1 < r) (S : List (BlockEquilibration.Gate n))
-    (x y : BlockEquilibration.Config n) : 0 ≤ BlockEquilibration.schedKernel r S x y := by
-  induction S generalizing x with
-  | nil =>
-    simp only [BlockEquilibration.schedKernel, List.map_nil, List.prod_nil, Matrix.one_apply]
-    split_ifs <;> norm_num
-  | cons e S ih =>
-    have hk : BlockEquilibration.schedKernel r (e :: S) =
-        BlockEquilibration.gateKernel r e * BlockEquilibration.schedKernel r S := by
-      simp [BlockEquilibration.schedKernel]
-    rw [hk, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun z _ => mul_nonneg (gateKernel_nonneg hr e x z) (ih z)
 
 /-! ## Schedules that leave a site untouched -/
 

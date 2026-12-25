@@ -55,10 +55,10 @@ Projects with their own README describe their layout there.
 |---|---|---|---|
 | `RqcLean` (namespace `Rqc`) | `RqcLean/` | The core, a library of Haar moments: Haar integration on `U(d)` (and on `U(ι)` for any finite index type) with one conjugation API `cj U X = U X U†`; twirls of degree 1 and 2, degree-3/4 moment tables, the degree-`k` Weingarten calculus; Poincaré inequality on `U(d)`; Harish-Chandra's formula and the Pieri rule for power sums; matrix analysis (spectral frames, Loewner order, matrix logarithm, Klein's inequality, bicommutant theorem); partial traces and local gates; Markov chains driven by i.i.d. gates; Kraus maps; quantum relative entropy and Jensen–Shannon divergence with conditional expectations; scalar analysis (entropy, KL, Gronwall, Euler–Maclaurin). Guide: `RqcLean/README.md` | Mathlib |
 | `ExactEntropy` | `Monitored/ExactEntropy/` | Entropy of the weakly monitored walk `W_t = U_t B ⋯ U_1 B`: mean to `O(1/d)`, variance, concentration, convergence in probability. Guide: `Monitored/ExactEntropy/README.md` | `RqcLean` |
-| `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
+| `EntropyRates` | `Monitored/EntropyRates/` | The mean entropy to second order (exact `1/d²` coefficient) and the concentration bounds that use it. A leaf: on the main line only the audit files import it. Guide: `Monitored/EntropyRates/README.md` | `RqcLean`, `ExactEntropy` |
 | `Noisy` | `Monitored/Noisy/` | Random compositions of a Kraus family: exact second moments, purity and noise-floor bounds, Born/forced measure transfer, and Theorem A (the moment hierarchy, `Monitored/Noisy/TheoremA/`) | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` (Mathlib-only) |
 | `Results` | `Results/` | The statements of the design theorems, as definitions `Foo : Prop`, with their definitions and constants. The proof of `Foo` is the theorem `foo` in `Designs/`; `HeadlineAudit.lean` pairs all of them. Guide: `Results/README.md` | Mathlib, files of `Designs/` whose name ends in `Statement` |
-| `Designs` | `Designs/` | Unitary designs from random circuits: additive and relative error, two copies and `k` copies, upper and lower bounds. Folders above. Namespaces are those of the former libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `ApproxDesign`). Guides: `Designs/TwoCopies/README.md`, `Designs/KCopies/README.md`, `Designs/LowerBounds/README.md`, `Designs/Strong/Additive/SecondMoments/Trees/README.md` | `RqcLean`, `Results` (single files), `PathGap` (only `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean`), `Monitored/ExactEntropy/Statement.lean` (only `Designs/TwoCopies/ConnectedBlocks/`) |
+| `Designs` | `Designs/` | Unitary designs from random circuits: additive and relative error, two copies and `k` copies, upper and lower bounds. Folders above. Namespaces are those of the former libraries (`StrongDesign`, `StrongKDesign`, `BlockEquilibration`, `ApproxDesign`). Guides: `Designs/TwoCopies/README.md`, `Designs/KCopies/README.md`, `Designs/LowerBounds/README.md`, `Designs/Strong/Additive/SecondMoments/Trees/README.md` | `RqcLean`, `Results` (single files), `PathGap` (only `Designs/KCopies/Step2GatesToRegion/{PathGapValue, RegionNorms}.lean`), `Monitored/ExactEntropy/Statement.lean` (only `Designs/TwoCopies/ConnectedBlocks/`) |
 | `BrickworkGap` | `HigherMoment/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `PathGap` | `HigherMoment/PathGap/` | Spectral gap of the path Hamiltonian of two-site Haar twirls: for `q ≥ 2` it is `1 − (2q/(q²+1)) cos(π/n)` on `n ≥ 2` sites at every order `t ≥ 2`, and the infimum over `n` is `(q−1)²/(q²+1)`; the brickwork layer operator minus the global twirl has norm `(2q/(q²+1)) cos(π/n)`. Exception: for `q = 2`, `n = 3`, `t ≥ 4` both are `1/2`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
@@ -66,7 +66,7 @@ Projects with their own README describe their layout there.
 
 ## How they relate
 
-- **`EntropyRates` is a leaf.** Nothing imports it except `Audit.lean` and `HeadlineAudit.lean`. `Theorem4`, stated in
+- **`EntropyRates` is a leaf.** On the main line only `Audit.lean` and `HeadlineAudit.lean` import it; four files in `Misc/EntropyRates/` do too. `Theorem4`, stated in
   `ExactEntropy/Statement.lean`, is proved in it, so checking its axioms needs `import EntropyRates`. The proofs of
   `Theorem3`, `Theorem3'`, `TheoremConc` and `TheoremConc2` are in `Misc/EntropyRates/`, their statements in
   `Misc/ExactEntropy/`.
@@ -98,8 +98,8 @@ Projects with their own README describe their layout there.
   `Strong/Additive/HigherMoments/RandomEdges/Law/ConstantsStatement`. Among the general folders the reading order is not the import order. Further rules:
   `Designs/TwoCopies/` imports nothing from `KCopies/`, `Strong/`, `Weak/` or `LowerBounds/`; no file outside them imports
   `Designs/LowerBounds/` or `Designs/Strong/Additive/SecondMoments/Trees/`, except the umbrella files, the audit files and `Misc`.
-  `HigherMoment/` is a separate line of work; the one import from it is `PathGap` in
-  `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean` (`Misc` may import it too).
+  `HigherMoment/` is a separate line of work; the only imports from it are those of `PathGap` in
+  `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean` and `RegionNorms.lean` (`Misc` may import it too).
 - **File names in `Designs/`.** A folder per topic, and a file name that says what the file proves; a file with the definitions and
   intermediate statements of a folder is called `Statement.lean`. No two paths differ only in upper and lower case.
 - **Definitions of approximate designs.** They are in `Results/Definitions/`: `Designs.lean`, `DesignVariants.lean`, and `Laws.lean`,

@@ -1,7 +1,9 @@
 # Relative-error 2-designs from connected blocks
 
-`Designs/TwoCopies/ConnectedBlocks/`, namespace `BlockEquilibration`. The relative-error bound `designCorollary` gives the same-type half of the
-strong 2-design theorems (`Designs/TwoCopies/VoterReduction/ConnectedBlocksBridge.lean`). The axioms are printed by
+`Designs/TwoCopies/ConnectedBlocks/`, namespace `BlockEquilibration`. The relative-error bound `designCorollary` gives
+`relativeDesignFixedSchedule` (`Designs/Weak/Relative/SecondMoments/Architectures.lean`, through `relErr_of_windows` in
+`Designs/TwoCopies/VoterReduction/ConnectedBlocksBridge.lean`). It also bounds two queries in the same direction (`sameTypeWindows`), but the
+strong 2-design theorems of the main line use the connectivity criterion for that; `sameTypeWindows` is used in `Misc/`. The axioms are printed by
 `lake build Designs.TwoCopies.ConnectedBlocksAudit`.
 
 Lean proof of the draft *Relative-error equilibration in logarithmically many connected blocks*

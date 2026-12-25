@@ -12,7 +12,7 @@ A few of the results were found by humans, but most came from Claude making subs
 
 The Lean statements of the design theorems below are in `Results/`; [Results/README.md](Results/README.md) is the index. Statements in ordinary mathematical language are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; a constant C(…) depends only on the parameters in brackets.
 
-**Definitions of designs.** Except for the general criteria for two copies and a few theorems on two queries, the design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+**Definitions of designs.** The design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). The exceptions are the general criteria for two copies, `cascadeLift` and a few lower bounds; [MAP.md](MAP.md) lists them under "Definitions of approximate designs". An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
@@ -43,6 +43,7 @@ For relative error there is a criterion for two copies only (`Results/Weak/Relat
 | Any fixed circuit | (2/log((q+1)²/(4q))) log(n/ε) disjoint blocks of consecutive gates that each connect all sites | `relativeDesignFixedSchedule` |
 | Random edges of a graph with E edges and minimum cut m | 20 (E/m) log(16 q n²/ε) gates | `relativeDesignEdges` |
 | Random edges of a tree | 20 (n − 1) log(16 q n²/ε) gates | `relativeDesignTree` |
+| One-dimensional brickwork | log(n/ε)/log((q² + 1)/(2q)) + 30 layers, ε ≤ 1; for qubits 4.48 log(n/ε) + 30 | `relativeDesignBrickwork1D` |
 
 For a connected graph G on n sites, further strong 2-design counts are in the namespace `StrongKDesign`. A sweep applies a gate to every edge of G. The boundary sum Σ_G is the sum over 1 ≤ s ≤ n/2 of 1/b_G(s), where b_G(s) is the least number of edges between a set of sites and its complement when both have at least s sites; Σ_G ≤ n/2.
 
@@ -53,6 +54,7 @@ For a connected graph G on n sites, further strong 2-design counts are in the na
 | One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | 136 log(2n/ε) layers | `StrongDesign.twoDesignMatchings` |
+| Independent random perfect matchings, n ≥ 10 even, ε ≤ 1 | (2 log n + log(2/ε))/log(1/ρ) layers, ρ = 1/2 + 2u/3 − u²/6 with u = 2/(q² + 1); for qubits 6.64 log n + 3.32 log(1/ε) + 2.31 | `StrongDesign.twoDesignPerfectMatchings` |
 
 ### Random edges of a complete d-ary tree
 
@@ -62,7 +64,7 @@ These are in a separate folder, [`Designs/Strong/Additive/SecondMoments/Trees/`]
 |---|---|---|
 | Moderate: 2 ≤ d ≤ 22 for qubits, (q² + 1 + d)² < d q⁴ in general | after O(n log n · log(n/ε)) gates, up to a power of log log n | `strongDesignTreeModerate` |
 | Large: d ≥ 200 (q² + 1) H log d | after 100 τ log(n/ε) gates, where τ bounds the time in which an operator at one site spreads to all others | `strongDesignTree` |
-| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
+| d ≥ 8 q⁴ | not after 2^ℓ ⌊(n − 1)(q² + 1)/(2 q⁴)⌋ gates, for any ℓ with ℓ(ℓ + 1)/2 < H; so, for fixed d and growing n, more than n (log n)^b gates are needed for every fixed b and any error below 1 − 2/q² | `treeDesignLower` |
 
 ## k-designs for k ≥ 3
 
@@ -75,7 +77,6 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, except f
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
 | Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansionConstCasc` |
-| – Random pairs, all-to-all | O(n log(n/ε)) gates | `randomEdgeAllToAllConstCasc` |
 | – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStarConstCasc` |
 | – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
@@ -85,11 +86,11 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, except f
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
+The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 
-Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in the row for uniformly random pairs, where the constant is explicit. They do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
@@ -103,6 +104,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not de
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
+| Gates on uniformly random pairs of sites | 10¹⁴ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:
@@ -115,9 +117,9 @@ Lower bounds:
 
 ### Strong k-designs with relative error
 
-**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε).
+**Independent random matchings** (`matchingRelDesign`, `matchingRelDesign_all`). Each layer is a uniformly random maximum matching of the complete graph with independent Haar gates. Let m_k be the average of |tr u|^k over Haar-random u in U(q²). For every q ≥ 2 and 2/(q² + 1) < r < 1 there is n₀(q, r) such that, for all n ≥ n₀, k ≥ 2 and ε ≤ 1, T ≥ (n (k log q + ½ log m_k) + log(1/ε)) / log(1/r) layers form a strong k-design with relative error ε. Since m_2 = 1 and m_k ≤ q^(2(k−2)), the first term is 2n log q for k = 2 and at most 2n(k − 1) log q for every k ≥ 2; for fixed k and large q it is nk log q (1 + o(1)). For qubits and r close to 2/5 the count is close to 1.52 n + 1.1 log(1/ε) for k = 2, and at most about 1.52 (k − 1) n + 1.1 log(1/ε) in general. For all n ≥ 2, k and ε > 0, T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers are enough; for qubits this is 13.2 nk + 9.5 log(1/ε).
 
-**One-dimensional brickwork** (`brickworkRelDesign`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with relative error ε, for every q ≥ 2, k and ε > 0. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
+**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesign_all`). For every q ≥ 2, k ≥ 2, n ≥ 2 and ε ≤ 1, T ≥ 1 + ((n + 2) k log q + ((n − 2)/2) log m_k + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n sites form a strong k-design with relative error ε, with the same m_k. The first two terms are (2n + 4) log q for k = 2 and at most (2n(k − 1) + 4) log q for every k ≥ 2. For qubits and k = 2 this is 6.22 n + 4.49 log(1/ε) + 13.5 layers. For all k and ε > 0, T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) layers are enough.
 
 **Both depths have order n for every constant k ≥ 2** (`matchingRelOrder`, `brickworkRelOrder`). For k ≥ 2 and ε > 0, T ≥ ((n − 1) log q² − log(1 + ε)) / log(q² + 1) layers are necessary, for random matchings and for brickwork; for ε ≤ 1 and n ≥ 4 this is at least n/2. It follows from `mixedRandomBound` (Lower bounds).
 
@@ -149,12 +151,18 @@ The result for qubits is that of arXiv:2609.40164 (Dong and Fan); the proof for 
 
 ## Moment operators
 
-The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700.
+The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". Level k is the span of the operators on t copies that arise from an operator on t − k copies by adding k copies on which it acts as the identity, and then permuting the t copies on the left and on the right. An eigenvalue of the t-th moment operator that does not occur for fewer copies is an eigenvalue of its restriction to the orthogonal complement of level 1 (`BrauerLevels.momentNewEigenvalues`). This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. The statements are in [docs/theorems/higher_moments.tex](docs/theorems/higher_moments.tex), the guide to the code is [HigherMoment/BrauerLevels/README.md](HigherMoment/BrauerLevels/README.md).
 
 ## Weakly monitored circuits
-Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate. These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt). 
+Consider a d-dimensional system undergoing alternate rounds of random unitary evolution and weak measurement. How fast does an initial mixed state purify? We give an explicit equation for the von Neumann entropy in a suitable limit. Other spectral properties of the resulting state also concentrate.
 
-We also give a nice description of the evolution of spectral properties in a version of this model with noise. 
+In the model every round applies the same fixed matrix B and then an independent Haar-random unitary: W_t = U_t B ⋯ U_1 B, with the normalization tr B†B = d. Let ε be the operator norm of B†B − 1, κ = d tr (B†B − 1)²/(d² − 1) and τ = κt. The entropy S_t of the state W_t†W_t / tr(W_t†W_t) satisfies S_t − (log d − D(τ)) → 0 in probability if d → ∞, ε → 0 and τ/d → 0, where D(τ) = γ + log τ + E₁(τ) − 1 + (1 − e^(−τ))/τ, γ is Euler's constant and E₁ the exponential integral (`theorem1Lim`). For d ≥ 16 and ε ≤ 1/33 there are explicit bounds: on the mean, to second order in 1/d (`theorem4`), on the variance (`theoremVar3_final`) and on the tails (`theoremConc3`).
+
+These results are closely related to arXiv:2312.09216 (Bulchandani, Sondhi, Chalker), arXiv:2312.17744 (De Luca, Liu, Nahum, Zhou) and arXiv:2512.02934 (Wang, Altman, Garratt).
+
+We also give a nice description of the evolution of spectral properties in a version of this model with noise. There B is replaced by a Kraus family close to the identity, with a monitoring rate v and a noise rate γ. For d → ∞, under a smallness condition on the Kraus family, the normalized moments d^(k−1) tr ρ_t^k converge in mean square to the solution of an explicit hierarchy of differential equations in vt and γt, uniformly for (v + γ)t ≤ T (`theoremA_a`), and uniformly in t if γ/v is bounded below (`theoremA_b`).
+
+The statements with all hypotheses are in [docs/theorems/monitored.tex](docs/theorems/monitored.tex); the code is in `Monitored/`, with guides in [ExactEntropy](Monitored/ExactEntropy/README.md) and [EntropyRates](Monitored/EntropyRates/README.md).
 
 # Build
 

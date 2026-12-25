@@ -20,7 +20,8 @@ folder; the first of the two is `Results/Strong/Additive/HigherMoments/RandomEdg
   `T ≥ 2 (C + 1) (T₂ + (E/c) (log n + log (1/θ)))` gates have strong `k`-error at most `θ`, with
   `C = mlMidCK q k ((q − 1)² / (q² + 1)) (maKCasc k)` and `c` the edge connectivity.
 * **`randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc`**, `randomEdgeExpansionDegConstCasc`,
-  `randomEdgeAllToAllConstCasc`, `randomEdgeStarConstCasc` and **`randomEdgeDiamConstCasc`**.
+  `randomEdgeStarConstCasc` and **`randomEdgeDiamConstCasc`**. (`randomEdgeAllToAllConstCasc` is in
+  `AllToAll/Design.lean`.)
 
 ## Proof
 
@@ -142,21 +143,6 @@ theorem randomEdgeExpansionDegConstCasc : RandomEdgeExpansionDegConstCasc := by
   calc (reE G : ℝ) / h * Real.log (n / ε) ≤ d * n / h * Real.log (n / ε) :=
         mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h1 hh.le) hL
     _ = d / h * (n * Real.log (n / ε)) := by ring
-
-/-- **All-to-all random circuits, through the cascade.** -/
-theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
-  intro q k hq hk n ε T hn hε hε1 hT
-  have hC : 0 < 350 * middleC q k := mul_pos (by norm_num) (middleC_pos hq hk)
-  have H := randomEdgeExpansionDegConstCasc q k hq hk
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
-  rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
-  refine H n (n - 1) (n / 2) ε ⊤ T hn (by positivity) (me_maxDeg_top n) (me_expansion_top n) hε hε1 (le_trans ?_ hT)
-  rw [show (700 : ℝ) * middleC q k * (n * Real.log (n / ε)) = 350 * middleC q k * (2 * (n * Real.log (n / ε))) by ring]
-  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (by positivity)) hC.le
-  rw [div_le_iff₀ (by positivity)]
-  exact me_top_ratio hn
 
 /-- **Random edges of a star, through the cascade.** -/
 theorem randomEdgeStarConstCasc : RandomEdgeStarConstCasc := by

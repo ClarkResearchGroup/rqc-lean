@@ -2132,7 +2132,7 @@ To find the old module name of an old path, drop `Designs/K2/`, `Designs/Lift/` 
 | `Designs/Lift/StrongKDesign/Witness/Leaf` | `Designs/Strong/Additive/HigherMoments/Criteria/WitnessBlocks` |
 | `Designs/Lift/StrongKDesign/Witness/PairWeight` | `Designs/Strong/Additive/HigherMoments/Criteria/WitnessWeight` |
 | `Designs/Lift/StrongKDesign/Witness/Support` | `Designs/KCopies/Averages/Support` |
-| `Designs/LowerBounds/Order/Haar` | `Designs/LowerBounds/AdditiveInK/Haar` |
+| `Designs/LowerBounds/Order/Haar` | `Designs/KCopies/HilbertSchmidt/TraceMoments` |
 | `Designs/LowerBounds/Order/Proof` | `Designs/LowerBounds/AdditiveInK/Proof` |
 | `Designs/LowerBounds/Order/Statement` | `Designs/LowerBounds/AdditiveInK/Statement` |
 | `Designs/LowerBounds/RelativeOrder/Haar` | `Designs/LowerBounds/RelativeInK/Haar` |
@@ -2401,6 +2401,19 @@ Declarations by old file. "Deleted" means that nothing was left in the old file.
 | `Designs/Weak/Relative/HigherMoments/Sweeps/Statement` (deleted) | `WeakRelSweep`, `relCount` | `Results/Weak/Relative/HigherMoments` |
 | `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement` | `RelativeDesignFixedSchedule`, `RelativeDesignEdges`, `RelativeDesignTree` | `Results/Weak/Relative/SecondMoments` |
 | `Designs/Weak/Relative/SecondMoments/CriterionStatement` | `RelativeCriterion`, `RelativeConverse` | `Results/Weak/Relative/SecondMoments` |
+
+## Better constants (25 Dec 2026)
+
+Statements in `Results/` that changed under the same name, and what became of the earlier version:
+
+| statement | now | earlier version |
+|---|---|---|
+| `RandomEdgeAllToAllConstCasc` | `10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates, proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design` | `RandomEdgeAllToAllExplicit` (`Misc/Designs/Architectures/RandomEdges/AllToAllExplicit`) |
+| `MatchingRelDesign` | rate `log(1/r)` with `r > 2/(q² + 1)`, for many sites, proof in `Designs/Strong/Relative/Matchings/Design` | `MatchingRelDesignAll`, proof `matchingRelDesign_all` (`Designs/Strong/Relative/MatchingDesign`) |
+| `BrickworkRelDesign` | `(n + 2) k log q + ((n − 2)/2) log m_k` in place of `2 n k log q`, for `k ≥ 2` and `ε ≤ 1` | `BrickworkRelDesignAll`, proof `brickworkRelDesign_all` (`Designs/Strong/Relative/BrickworkDesign`) |
+
+New statements in `Results/`: `RelativeDesignBrickwork1D`, `TwoDesignPerfectMatchings`, and the definitions `matchingRate`, `gateTraceMoment`. Private lemmas of
+`Designs/TwoCopies/Criteria/SameKernel` that became public under a new name: `val` is `kernelVal`, `val_*` is `kernelVal_*`.
 
 ## Weak relative error with constants that depend on `q` only (25 Dec 2026)
 

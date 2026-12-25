@@ -652,6 +652,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
 #print axioms PathGap.Qubit.qubitGapTheorem
 #print axioms PathGap.Qubit.qubitPathGapTheorem
+-- PathGap/Qubit/FourSite: four qubits, the twirls over the sites {0,1} and {1,2,3}, every order
+#print axioms PathGap.fourSiteTheorem
 
 -- BrauerLevels/Levels (note §1; statements in BrauerLevels/Levels/Statement.lean)
 #print axioms BrauerLevels.jEqSpan
@@ -822,6 +824,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignBrickwork
 #print axioms StrongDesign.twoDesignHypercube
 #print axioms StrongDesign.twoDesignMatchings
+#print axioms StrongDesign.twoDesignPerfectMatchings
+#print axioms StrongDesign.matchingSameDirection
+#print axioms StrongDesign.matchingOppositeDirection
+#print axioms StrongDesign.advantage_same_le_labelKernel
+#print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteLag
+#print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteGap
+#print axioms StrongDesign.advantage_opposite_le_of_touched
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
 -- weak 2-designs with relative error (statements in Results/Weak/Relative/SecondMoments.lean, variants in
@@ -830,6 +839,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
+#print axioms StrongDesign.relativeDesignBrickwork1D
 #print axioms StrongDesign.relativeDesignAllToAll
 #print axioms StrongDesign.relativeDesignThinned
 #print axioms StrongDesign.twoDesignPath
@@ -1204,8 +1214,18 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Strong relative error for independent random matchings (statements in Results/Strong/Relative.lean,
 -- definition in Results/Definitions/DesignVariants.lean)
 #print axioms StrongKDesign.matchingRelDesign
+#print axioms StrongKDesign.matchingRelDesign_all
+#print axioms StrongKDesign.gateTraceMoment_two
+#print axioms StrongKDesign.gateTraceMoment_le_pow
+#print axioms StrongKDesign.gateTraceMoment_le_factorial
+#print axioms StrongKDesign.moment_count_le
+#print axioms StrongKDesign.hsN_le_of_inRepCommutant
 -- Strong relative error for one-dimensional brickwork (statements in Results/Strong/Relative.lean)
 #print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.brickworkRelDesign_all
+#print axioms StrongKDesign.brickwork_count_le
+#print axioms StrongKDesign.brickwork_count_le_all
+#print axioms StrongKDesign.strongRelLe_of_layers
 -- Relative error: the operational definitions and the order of the Choi matrices
 -- (Designs/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff

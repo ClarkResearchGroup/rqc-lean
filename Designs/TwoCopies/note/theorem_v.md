@@ -1,9 +1,18 @@
 # Theorem V: blocks in general
 
 Excerpt (Sections 4, 4b, 4c) of the unified Lyapunov-bound note (Sections 1–3 and 5–6 not included here; Section 1–2
-notation is that of `unified.md`: `λ, γ, m₀, c, k_o, M_o, D_o, Ω_o, P_o, F, (F1)–(F3), Lemma A`). Not independently checked; every
-step was checked exhaustively on small cases (cf. Section 6 of `unified.md`). Lean statements:
-`Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean` (averaged form) and `Misc/Designs/StrongDesign/TheoremVStatement.lean` (fixed blocks, random matchings).
+notation is that of `unified.md`: `λ, γ, m₀, c, k_o, M_o, D_o, Ω_o, P_o, F, (F1)–(F3), Lemma A`). Every step was checked
+exhaustively on small cases (Section 6 of the full note, in `Notes/second_moments_collected_proofs.md`).
+
+Proved in Lean, in the form of Section 4c: Theorem V for fixed blocks (`TheoremV`,
+`Misc/Designs/StrongDesign/TheoremVStatement.lean`), and the averaged form for independent, identically distributed
+blocks from a finite family with no gates between them (`TheoremVAvg`,
+`Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean`; `RandomMatchings`, in the first file, is the case of
+random perfect matchings). Both use `wallWt`, the smaller value over the two orientations of a block, in place of w_o(W, A). The
+numbers for the five architectures in Section 4b have not been checked independently.
+
+Theorem 3c, Lemma M and the star counterexample ("Section 6" of `strong_additive.md`), cited below, are not in this folder.
+They are in `Notes/second_moments_collected_proofs.md`.
 
 ## 4. Fixed schedules: windows on a bounded-growth graph
 
@@ -57,7 +66,7 @@ E ψ(M_o(V_end)) ≤ ψ(M₀) − c E[Σ over the conflicts of k_o(outer endpoin
 (i) The mass increases only at wins, by the weight of the outer endpoint. So as long as the outer weights of the
 earlier conflicts add up to at most m₀ + M₀, the denominator is at most 4 (m₀ + M₀)².
 (ii) On every path the outer weights of the conflicts of the block add up to at least mw_o(W, V₀)/λ: a run is a cut
-(Lemma M of the wall-profile note); a win cuts the wire of the outer endpoint and a loss the wire of the inner
+(Lemma M of the full wall-profile note); a win cuts the wire of the outer endpoint and a loss the wire of the inner
 endpoint, whose weight is at most λ times that of the outer one.
 (iii) mw_o(W, V₀) ≤ M₀ (cut every input wire of V₀).
 Count only the conflicts covered by (i): their outer weights add up to at least min(total, m₀ + M₀) ≥ mw_o(W, V₀)/λ by
@@ -102,7 +111,7 @@ r₁ := c/(4(1 + m₀)) = drift²/(4(2 + drift)²): 0.0133 at q = 2, 0.0204 at q
    L ≥ (2 log n + log(1/(η δ)))/r₁. With δ = 1/n: depth O(log(n/ε)) for a typical draw.
 5. Star (centre joined to n − 1 leaves; a window = every leaf once; no two gates are parallel). Three cases. Fixed
    leaf order: every wall costs 1 or 2 per window (h = 2/n), and about n/3.75 windows are really needed at q = 2
-   (`strong_additive.md`, Section 6), although the lightcone is complete after two windows. Bounds: Theorem 3a,
+   (Section 6 of the full version of `strong_additive.md`), although the lightcone is complete after two windows. Bounds: Theorem 3a,
    3.11 n + 4.5 log(n/ε) windows; the wall-profile form of Theorem 3b, wall time n/2, i.e.
    13.5 n + 97 log(n/η) + 510 windows; Theorem V with (a), (n/(2 r₁))(2 log n + log(1/η)) windows, one logarithm too
    many. So the right order n comes from 3a and from the profile theorem. Fresh uniformly random leaf order in every

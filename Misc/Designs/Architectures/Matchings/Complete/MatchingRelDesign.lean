@@ -8,7 +8,7 @@ import Misc.Designs.StrongKDesign.StrongRelAdaptive
 
 * `matchAvgC_eq_integral`: the complex expectation `matchAvgC` of the ensemble is an integral over the sample space of
   matchings and gates.
-* `matchingRelDesignAdaptive : MatchingRelDesignAdaptive`, from `matchingRelDesign`
+* `matchingRelDesignAdaptive : MatchingRelDesignAdaptive`, from `matchingRelDesign_all`
   (`Designs/Strong/Relative/MatchingDesign.lean`).
 -/
 
@@ -70,7 +70,7 @@ theorem matchingRelDesignAdaptive : MatchingRelDesignAdaptive := by
       exact (matchAvgC_eq_integral (T := T) (fun U => parRep p p' U s.1 s.2 * star (parRep p p' U s'.1 s'.2))
         ((hR.matrix_elem s.1 s.2).mul (hR.matrix_elem s'.1 s'.2).star)).symm
     have hm := (strongRelLe_matchLaw_iff n q T k ε).1
-      ((isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).1 (matchingRelDesign q k n ε hq hn hε T hT)) p p' hpk
+      ((isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).1 (matchingRelDesign_all q k n ε hq hn hε T hT)) p p' hpk
     rw [← e] at hm
     exact hm
   have hp := strongRelProbLe_of_strongRelLe (matchMeasure n q T)

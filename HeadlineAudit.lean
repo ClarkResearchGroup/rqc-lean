@@ -92,6 +92,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Strong/Additive/SecondMoments/Matchings.lean` -/
 
 #print axioms StrongDesign.twoDesignMatchings
+#print axioms StrongDesign.twoDesignPerfectMatchings
 
 /-! ### `Results/Strong/Additive/SecondMoments/Trees.lean` -/
 
@@ -158,6 +159,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
+#print axioms StrongDesign.relativeDesignBrickwork1D
 
 /-! ### `Results/Weak/Relative/HigherMoments.lean` -/
 
@@ -212,6 +214,7 @@ example : StrongDesign.TwoDesignStar := StrongDesign.twoDesignStar
 example : StrongDesign.TwoDesignPath := StrongDesign.twoDesignPath
 example : StrongDesign.TwoDesignGridRandom := StrongDesign.twoDesignGridRandom
 example : StrongDesign.TwoDesignMatchings := StrongDesign.twoDesignMatchings
+example : StrongDesign.TwoDesignPerfectMatchings := StrongDesign.twoDesignPerfectMatchings
 example : StrongDesign.StrongDesignTreeModerate := StrongDesign.strongDesignTreeModerate
 example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower
@@ -248,6 +251,7 @@ example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
 example : StrongDesign.RelativeDesignEdges := StrongDesign.relativeDesignEdges
 example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
+example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignBrickwork1D
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd

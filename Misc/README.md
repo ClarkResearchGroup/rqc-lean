@@ -31,7 +31,7 @@ result goes here; constants alone do not keep a result in the main line.
 
 ### Unitary designs (`Designs/`)
 
-Paths in this table are relative to `Misc/Designs/`.
+Paths in this table are relative to `Misc/Designs/`. It lists results, not every helper file.
 
 | Folder / files | What it proves | Why it is here |
 |---|---|---|
@@ -47,7 +47,7 @@ Paths in this table are relative to `Misc/Designs/`.
 | `Architectures/CompleteGraph/`, `Architectures/RandomEdges/Window*`, `StrongKDesign/RandomEdge/Window/` | All-to-all with a designed schedule (`completeKDesignLogGap`); two cliques joined by few edges (`windowTwoPart`) | Special cases, not needed on the main line |
 | `Architectures/RelativeWindows*` | Relative error for fixed circuits through the crossing rate: `10 log(16qn²/ε)` connected windows (`relativeDesignWindows`), `D`-dimensional brickwork (`relativeDesignBrickwork`) | `relativeDesignFixedSchedule` (from `BlockEquilibration.designCorollary`) has the smaller `log n` term and improves with `q` |
 | `Architectures/Sweeps/ChosenSchedule` | A schedule chosen for the graph, with the strong 2-error and the (1,1) error bounded together (`chosenSchedule`) | `twoDesignChosen` bounds the strong 2-error, which implies the other bound (`mErrLe_of_sErrLe_two`) |
-| `StrongKDesign/{StrongRelStatement, StrongRelAdaptive, Matching/RelStatement, Brickwork/RelStatement}`, `Architectures/Matchings/Complete/MatchingRelDesign`, `Architectures/Brickwork/BrickworkRelDesign` | `StrongRelProbLe`: strong relative error for adaptive experiments, for expectation functionals, with `matchingRelDesignAdaptive` and `brickworkRelDesignAdaptive` | `matchingRelDesign`, `brickworkRelDesign` say the same with `ApproxDesign.IsStrongRelativeDesign` |
+| `StrongKDesign/{StrongRelStatement, StrongRelAdaptive, Matching/RelStatement, Brickwork/RelStatement}`, `Architectures/Matchings/Complete/MatchingRelDesign`, `Architectures/Brickwork/BrickworkRelDesign` | `StrongRelProbLe`: strong relative error for adaptive experiments, for expectation functionals, with `matchingRelDesignAdaptive` and `brickworkRelDesignAdaptive` | `matchingRelDesign_all`, `brickworkRelDesign_all` say the same with `ApproxDesign.IsStrongRelativeDesign` |
 | `StrongKDesign/IntervalProj/{SmoothingProof, Numerics, DblBound, Doubling, ChoiFloor, SweepSmoothing, Smoothing, FourthMoment, RegionBounds, Operator, SweepContraction, DoubledWeight, Weight, WeightPow, Matching, LightCone}` | An independent proof of `WeakRelSweep` that smooths the Choi matrix by sweeps on two copies of the sites (`weakRelSweep_smoothing`) | `relKDesign` contains `WeakRelSweep` as a special case, with a constant that depends on `q` only |
 | `StrongKDesign/RelDesign/{LargePair, CellAverage, CellDep, CopyPerm, OneGate}`, `Misc/RqcLean/Channel/CellDepolariser` | A gate that joins two blocks, one of them with at least `100 k! + 3` sites, has gap at least `59/100` (`pairGapAt_of_large`); `hsN_regionCE_pair_le_of_large` needs only `100 k! ≤ q^(b − 1)` for a block of `b` sites | `pairGapAt_mergeP` holds for blocks of every size |
 | `StrongKDesign/RelDesignStatement`, `StrongKDesign/RelDesign/Proof` | Weak additive error of every architecture (`relKDesignWeak`) | `relKDesign`: relative error implies additive error (`ApproxDesign.IsRelativeDesign.isWeakDesign`) |
@@ -61,10 +61,15 @@ Paths in this table are relative to `Misc/Designs/`.
 | `StrongDesign/RandomEdge/{Hit, Restart}*`, `.../FillStatement` | Random edges from a hitting time or a fill time (`strongDesignRandomEdgeHit`, `strongDesignRandomEdgeFill`) | `influenceBlocks` and `annAdvantage_le_of_hit` (`Designs/Strong/Additive/SecondMoments/RandomEdges/HittingBound`) |
 | `StrongDesign/RandomEdge/{TheoremU, Statement, StrongStatement, ProofStrong, Proof}`, `StrongKDesign/RandomEdge/Exp/IidK2W` | Random edges from the sparsest cut (`strongDesignRandomEdge`, `k2_iidLawW`), and the general bound behind it (`theoremU`) | `annAdvantage_le_of_cutW_min` and `k2_iidLawW_min` (any edge weights), `twoDesignRandomEdges` (uniform edges of a graph); for `theoremU`, `theoremU_aux` and `strongDesignRandomEdgeVol` |
 | `Architectures/Grid/` | Two-dimensional grid (`strongDesignGrid`, `gridBrickwork`, `lightconeGrid`); brickwork in `D` dimensions with larger constants (`gridDBrickwork`, `gridDBrickworkDepthMeas`) | `twoDesignBrickworkWindows`, `twoDesignBrickwork`, `gridDLightcone` |
+| `BlockEquilibration/{RandomEdgeStatement, RandomEdge/}` | Relative error of the sign chain for independent random edges: `(18/c_G) log(17.2 n/ε)` gates for qubits, `c_G` the smallest weight of a cut (`theoremR`, `theoremRDepth`, `theoremRQubit`) | `relativeDesignEdges` is about the circuit itself and goes through the core criterion |
+| `StrongDesign/{RandomEdgeStatement, PropR, CompleteK1}` | One forward and one backward query, random edges: bounds from the smallest weight of a cut (`propR1`) and from the sparsest cut (`propR4`), and sharper constants for qubits on the complete graph (`completeK1`, `completeK1Tau`) | `twoDesignRandomEdges`, `twoDesignAllToAll` cover all pairs of queries and go through the core criteria |
+| `StrongDesign/{RandomStrongStatement, ProofRandomStrong}` | Random edges of a graph of bounded degree (`strongDesignRandomEdgeDeg`) | Special case of `strongDesignRandomEdgeVol` |
+| `StrongDesign/{MeasurableStatement, ProofMeasurable}` | `strongDesign{RandomEdge, RandomEdgeDeg, Theorem}Meas`: theorems of this folder in measurable error | Companions of superseded theorems |
 | `StrongDesign/Theorem4*` | Strong 2-design depth for g-windows (`StrongDesign.theorem4`) | Beaten by `TheoremW` / `StrongDesignBoundedDegree`.  |
 | `StrongKDesign/LargeQ{Statement,Proof,Arith}` | Strong k-designs for q ≥ 8k(k−1), forward-only or backward-only queries (`largeQTheorem`, `largeQTradeoff`) | Assumes an unproved relative-design hypothesis (`LargeQSandwich`) |
-| `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten by `randomEdgeAllToAllConstCasc` (n log(n/ε)) |
-| `Architectures/AllToAll/`, `StrongKDesign/RandomEdge/{Annealed, Witness}/`, `StrongKDesign/Witness/` | All-to-all strong k-designs with explicit constants: `allToAllKDesignAnnealed` (n log² n), `allToAllKDesignWitness` (n log n for large n) | `randomEdgeAllToAllConstCasc` has n log(n/ε) gates at every n; its explicit constant is far larger |
+| `StrongKDesign/RandomLayer/` | All-to-all strong k-design, first route (`allToAllKDesignGap`, depth ~ n log³n · Λ²) | Beaten by `randomEdgeAllToAllConstCasc` (n k log(2k) log(2nk/ε)) |
+| `Architectures/AllToAll/`, `StrongKDesign/RandomEdge/{Annealed, Witness}/`, `StrongKDesign/Witness/` | All-to-all strong k-designs with explicit constants: `allToAllKDesignAnnealed` (n log² n), `allToAllKDesignWitness` (n log n for large n) | `randomEdgeAllToAllConstCasc` has n k log(2k) log(2nk/ε) gates at every n, with the explicit constant 10¹⁴ (1 + log q)² |
+| `Architectures/RandomEdges/AllToAllExplicit` | All-to-all strong k-design after 700 · middleC(q, k) · n log(n/ε) gates, at every n (`randomEdgeAllToAllExplicit`) | `randomEdgeAllToAllConstCasc` depends on k only through k log(2k) and log k; here the constant grows very fast with k and is larger already at k = 2 for qubits |
 | `Architectures/Star/` | Star, explicit constants, large n (`starKDesignWitness`) | `randomEdgeStarConstCasc` |
 | `Architectures/Expander/RandomEdgeExp*`, `Architectures/RandomEdges/RandomEdgeExpanderFree`, `StrongKDesign/RandomEdge/Exp/` | Random edges of an expander, explicit constants (`randomEdgeExpanderKGapAll`) | `randomEdgeExpansionConstCasc` |
 | `Architectures/RandomEdges/{RandomEdgeGraph*, RandomEdgeSingle*, RandomEdgeCut*, RandomEdgeExp/}` | Random edges of any connected graph, explicit constants: a 2-design count at a smaller error plus a middle term (`randomEdgeGraphKLift`, `randomEdgeGraphKLiftSingle`, `randomEdgeGraphKLiftCut`, `randomEdgeGraphKGapCut`, `randomEdgeGraphKGapDeg`) | `randomEdgeMatchedLogConstCasc` has the same error on both sides; `randomEdgeExpansionConstCasc` and `randomEdgeDiamConstCasc` replace the gate counts |
@@ -92,8 +97,8 @@ Paths in this table are relative to `Misc/Designs/`.
 ### Adaptive tests (`AdaptiveTests/`)
 
 General theory of experiments that query a channel several times in sequence, with the outcomes of earlier queries available
-later. It does not mention designs or circuits and imports only `RqcLean`. Its only user is
-`Misc/Designs/StrongKDesign/Sandwich/`.
+later. It does not mention designs or circuits and imports only `RqcLean`. Its users are
+`Sandwich/`, `BlockMiddle/Tv` and `RandomEdge/Matched/Convert` in `Misc/Designs/StrongKDesign/`.
 
 | File | What it proves |
 |---|---|
@@ -110,13 +115,14 @@ later. It does not mention designs or circuits and imports only `RqcLean`. Its o
 
 Parts of the core library that no main-line result uses. Files here import only `RqcLean` and each other. The users are
 `Misc/Designs/StrongKDesign/{Witness, RandomEdge/Witness, Graph/Cells}/` (explicit
-constants for all-to-all circuits and for expanders).
+constants for all-to-all circuits and for expanders) and `Misc/Designs/StrongKDesign/Middle/PathGapPos`.
 
 | File | What it proves | Why it is here |
 |---|---|---|
 | `Entropy/BlockCE` | The block conditional expectation of a projection (`isCondExp_blockCE`), the compression bound `D(QρQ‖F(QρQ)) ≤ D(ρ‖Eρ)` (`Drel_compress_le`), relative entropies of blocks | Used only by the witness bounds |
 | `Entropy/FamilyPinch` | Relative entropy after pinching by commuting projections, bounded by the blocks and the weight of the bad patterns (`IsProjFamily.Drel_famPinch_le_witness`) | As above |
 | `Entropy/PatternCE` | The conditional expectation of a family of patterns (`PatData.isCondExp_patCE`) | Used only by the cell construction for expanders |
+| `Entropy/ProjectionGap` | Spectral gap of a sum of projections, in particular of a chain in which only neighbours do not commute (`symProj_gap_chain`, `hsGap_chain`) | Used only by the proof that the path gap is positive without its value (`Middle/PathGapPos`) |
 | `Entropy/Transport` | Contraction of the Jensen–Shannon divergence when a block is moved from a projection to its complement (`TransportData.qjs_transport_le`) | As above |
 | `Entropy/TwoPoint` | Relative entropy of a pattern conditional expectation for one and two members (`PriorBounds.Drel_two_le`) | As above |
 | `Graph/{ClusterWalk, ClusterCongestion}` | Closed walks through clusters of a graph (`exists_closedWalk_card`) and their congestion (`sum_good_le_congestion`) | As above |

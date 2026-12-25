@@ -7,6 +7,7 @@ import Designs.Weak.Relative.SecondMoments.CriterionStatement
 import Results.Definitions.Designs
 import Results.Definitions.Laws
 import Results.Definitions.ScheduleLaw
+import Results.Strong.Relative
 
 /-!
 # Weak 2-designs with relative error
@@ -19,6 +20,8 @@ Bob queries only `U`, twice, and every outcome has the right probability up to a
 * `RelativeConverse`: the number of blocks is at least of order the inverse of the crossing rate.
 * `RelativeDesignFixedSchedule`: a fixed schedule on any graph with order `log (n/ε)` disjoint blocks of consecutive
   gates, each of which connects all sites.
+* `RelativeDesignBrickwork1D`: one-dimensional brickwork in depth `log (n/ε) / log ((q² + 1)/(2q))` up to an additive
+  constant.
 * `RelativeDesignEdges`, `RelativeDesignTree`: uniformly random edges of an `m`-edge-connected graph, and of a tree.
 -/
 
@@ -66,6 +69,14 @@ is a weak 2-design with relative error `ε`. The gates between the blocks are ar
 def RelativeDesignFixedSchedule : Prop :=
   ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → HasWindows S R IsWindow →
     2 / log (((q : ℝ) + 1) ^ 2 / (4 * q)) * (log n + log (1 / ε)) ≤ R → IsRelativeDesign (circuitLaw q S) 2 ε
+
+/-- **One-dimensional brickwork** in depth `(log n + log (1/ε)) / log ((q² + 1)/(2q)) + 30`, for either first layer `s`.
+The coefficient of `log (n/ε)` cannot be improved: the lower bound for brickwork on an even number of sites,
+`BlockEquilibration.BrickworkDepthLower` in `Misc/`, has the same one as `n → ∞`. -/
+def RelativeDesignBrickwork1D : Prop :=
+  ∀ (n q s T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    (log n + log (1 / ε)) / log (((q : ℝ) ^ 2 + 1) / (2 * q)) + 30 ≤ T →
+    IsRelativeDesign (circuitLaw q (chainBrickwork n s T).get) 2 ε
 
 /-- **Uniformly random edges of an `m`-edge-connected graph**, `m ≥ 1`, with `E` edges: `T ≥ 20 (E/m) log(16 q n²/ε)`
 gates form a weak 2-design with relative error `ε ≤ 1`. The hypotheses `h0` and `h1` say that `reW G` is a probability

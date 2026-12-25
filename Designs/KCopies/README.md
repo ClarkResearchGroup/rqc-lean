@@ -55,6 +55,25 @@ lower bound on the gap (`Designs/Model/PathGapStatement`). The final theorems in
 `k ≥ 2` (`pathGapGe_value` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`, from the library `PathGap`). It does not depend on `k`; the theorems with cost
 `k log(2k)` need this. Statements with explicit constants contain this number.
 
+### Folders
+
+The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle parts; `TwoHalves/` is items 3 and 4.
+
+| Folder | Content |
+|---|---|
+| `Averages/` | Twirls over gates and over regions as conditional expectations; from an entropy bound to the error for parallel queries |
+| `Pairs/` | Projections onto maximally entangled pairs of a forward and a conjugate copy |
+| `HilbertSchmidt/` | Contraction in Hilbert–Schmidt norm by a sweep; trace moments |
+| `Step1EntropyGrows/` | Entropy produced by a stretch of gates, at least a constant times the sum of the defects of the gates |
+| `Step2GatesToRegion/` | Path gap: the gates of a connected block of sites control the twirl of the block |
+| `Step3RegionsToAll/` | Overlapping blocks are glued to the twirl over all sites |
+| `Step4PairsAreRare/` | The weight of maximally entangled pairs is small after a 2-design and stays small under later gates |
+| `Step5OneUnitaryOrTwo/` | One unitary shared by the forward and the conjugate copies, compared with two independent ones; the difference is controlled by the defect weighted with pairs |
+| `Step6DefectShrinks/` | Effect of one gate on that weighted defect |
+| `Step7CloseRecursion/` | Sum over sets of sites and over windows; decay at cost `k log(2k)` |
+| `Step8PairsBack/` | Sectors with pairs: splitting into harmonic sectors and reassembly |
+| `TwoHalves/` | `cascadeLift` and the layout |
+
 ## Which middle count is where
 
 | Setting | Files | Count of a middle part, fixed `q`, `k`, `θ` |
@@ -98,12 +117,19 @@ constant is existential.
 `Designs/Model/RelativeErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`). It is equivalent to
 `IsStrongRelativeDesign` (`Designs/Operational/Relative`, with the lemmas on adaptive experiments in `Designs/Operational/AdaptiveExperiments`). A Hilbert–Schmidt contraction by `δ` gives
 relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HSToRelativeError`). For random matchings one layer contracts by
-`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
+`(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign_all`
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
+For many sites `matchingRelDesign` (`Designs/Strong/Relative/Matchings/`) has a smaller depth, from two improvements. The norm of one layer is at most `r` for
+every `r > 2/(q² + 1)` and `n ≥ n₀(q, r)`, uniformly in `k` (`BlockNorms` to `LayerNorm`): the twirls over a pair of sites and over the other sites are compared
+with bounds for overlapping blocks, which start from three sites and, for qubits, from `PathGap.fourSiteTheorem`. The factor `q^(2nk)` is replaced by
+`q^(nk) m_k^(n/2)` up to a factor `q^k` (`Designs/Strong/Relative/Layers/`), where `m_k` is the average of `|tr u|^k` over `U(q²)`: a positive matrix fixed by one layer of gates is
+not much larger in norm than its global twirl.
+
 For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `Designs/Strong/Relative/Contraction` turns a contraction by `δ`
-in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by
-`2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`), which gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`).
+in every sector into relative error `δ q^(2nk)`. If the circuit begins and ends with a layer of `L` disjoint gates, `strongRelLe_of_layers`
+(`Designs/Strong/Relative/Layers/Conversion`) has the factor `q^(nk) q^((n − 2L) k) m_k^L` instead. For brickwork on the open chain every layer after the first
+contracts by `2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`), which gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`).
 
 Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `brickworkRelOrder` in `Designs/LowerBounds/RelativeDepth/`.
 
@@ -151,8 +177,8 @@ The merging inequality and the iteration are due to Li (arXiv:2612.28380), who t
 
 `Designs/LowerBounds/WeakDepth/` (depth of order `log n` is necessary for weak designs), `Designs/Model/{ChoiStatement, ChoiAdaptive}` (Choi
 matrices of `t`-fold twirls and the step from a bound on them to adaptive experiments; the theorems for large local dimension, conditional on
-`LargeQSandwich`, are in `Misc/Designs/StrongKDesign/LargeQ*`), `Designs/Graphs/{Staircase, StaircaseStatement}` (definitions for blocks with a
-given expansion).
+`LargeQSandwich`, are in `Misc/Designs/StrongKDesign/LargeQ*`), `Designs/Graphs/{Staircase, StaircaseStatement}` (the
+schedule `(0,1), (1,2), …, (n−2, n−1)` on the path, which is a 1-sweep).
 
 ## Cost `k log(2k)`: sweeps, designed schedules, random matchings
 

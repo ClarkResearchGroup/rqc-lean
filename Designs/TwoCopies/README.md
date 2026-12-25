@@ -37,7 +37,9 @@ statements of intermediate results.
 | `Designs/Model/TwoQueries/LightConeStatement.lean` | matching lower bounds: `LightconeLowerBound` (the backward lightcone of a site misses a site ⇒ `τ(S) ≥ 1 − q^{−2}`), `LightconeExperiment` (then some mixed-type experiment has advantage `≥ 1 − q^{−2}`), `LightconeGraph` (gates on a graph, depth below a graph distance), `LightconeLogDepth` (any architecture, `2^depth < n`) |
 | `Designs/TwoCopies/MeasurableError/Statement.lean` | measurable error (`Designs/TwoCopies/note/measurable_error.md`, arXiv:2608.13491 Eq. (4)): `Comb` (ancilla, input state, any trace-preserving channel between the two queries, finite POVM), `measErr` (total variation of the outcome laws); `MeasurableEquivalence` (bounds on `advantage` over `Experiment`s and on `measErr` over combs are the same), `AnnMeasurableReduction` (i.i.d. edges), and the strong-design theorems in measurable error (`StrongDesignUniversalMeas`, `StrongDesignBoundedDegreeMeas`, conclusion `MeasErrLe`) |
 
-`Designs/TwoCopies/VoterReduction/ReductionProof.lean` proves each Prop `Foo` by a theorem `foo` (`theorem1Mixed`, `theorem2`, …). The criteria for
+Each Prop `Foo` is proved by a theorem `foo`: `theorem1Mixed` and `theorem2` in `Designs/TwoCopies/VoterReduction/ReductionProof.lean`, `theorem1Same` in
+`VoterReduction/SameTypes.lean`, `connectivityTheorem` and the influence criterion in `Criteria/CriteriaProof.lean`, `blockCriterion` and `randomEdgeBoundary` in
+`ConflictCounts/BlockCriterionProof.lean`; the section "Layout" says what the other files prove. The criteria for
 relative error are proved in `Designs/Weak/Relative/SecondMoments/CriterionProof.lean` (`relativeCriterion`, `relativeCriterionQubit`), the converse
 in `Designs/Weak/Relative/SecondMoments/Converse.lean` and the bounds on the crossing rate in `Designs/Weak/Relative/SecondMoments/CrossingRate.lean`.
 
@@ -112,6 +114,29 @@ File names in a row are relative to the folder above the table.
 | `WeightRandomEdges`, `CutGain`, `CutConstants` | the Lyapunov function for i.i.d. edges, Lemma B(b), `wmin_le_cutW` |
 | `WindowDesigns` | the strong-design theorems of `Designs/Model/TwoQueries/DesignStatement.lean`, through the two criteria |
 
+`Designs/TwoCopies/FlipRatio/`, relative error for two copies on any graph:
+
+| Files | Content |
+|---|---|
+| `OneGate` | a function of the site labels whose value changes at most by a given factor when both signs of a pair are flipped; how a gate improves this factor for the pairs that share a site with it |
+| `CircuitBound` | from these ratios to `MomentBetween`, the two-sided bound on the two-copy moment. Used for one-dimensional brickwork in `Designs/Weak/Relative/SecondMoments/Brickwork/` |
+
+`Designs/TwoCopies/SupportCoupling/`, one forward and one backward query, any random schedule:
+
+| Files | Content |
+|---|---|
+| `Rows` | for every experiment, weights on the starting strings that do not depend on the schedule and bound its advantage |
+| `Coupling` | the two chains run together, and the probability that they end differently (`siteLag`, `siteGap`) |
+| `Criterion` | the advantage is at most twice that probability plus the probability that some site is untouched. The schedule is averaged before the worst starting site is taken |
+
+`Designs/TwoCopies/LabelChain/`, two queries in the same direction, any random schedule:
+
+| Files | Content |
+|---|---|
+| `TotalVariation` | the total variation distance between the rows of the averaged label chain and the sector kernel bounds the advantage |
+| `GateLists` | lists of disjoint gates acting on functions of the labels |
+| `EdgeCoupling` | one layer of disjoint gates that covers all sites, on two label strings that differ at two sites |
+
 Other folders:
 
 | Files | Content |
@@ -121,7 +146,7 @@ Other folders:
 | `Designs/Graphs/{GridDAdj, GridDBrick}` | adjacency and windows of the `D`-dimensional grid; brickwork layers and their windows (the grid proofs and the isoperimetry are in `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/`) |
 | `Designs/Strong/Additive/SecondMoments/RandomEdges/{CutBoundary, HittingBound, Volume}` | random edges: same directions, from a lower bound on every cut; from a hitting bound at a fixed number of gates (`annAdvantage_le_of_hit`); the two theorems of `VolumeStatement.lean`, through the two criteria |
 | `Designs/Weak/Relative/SecondMoments/{CriterionProof, Merges, CrossingRate, SignChain/JointBlocks, ChannelComparison, Converse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
-| `Misc/Designs/StrongDesign/` | the older depth bounds and their tools (`Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`, `TheoremVMatch`); Propositions R1 and R4 (`PropR`); the complete-graph bound K1 (`CompleteK1`) |
+| `Misc/Designs/StrongDesign/` | the older depth bounds and their tools (`Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`; `TheoremVMatch` is in `Misc/Designs/Architectures/Matchings/`); Propositions R1 and R4 (`PropR`); the complete-graph bound K1 (`CompleteK1`) |
 
 Core additions: `RqcLean/Pauli/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
 orthogonal unitary basis, lift to an extra tensor factor), `RqcLean/Channel/Dilation.lean` (unitary dilation of a Kraus
@@ -131,20 +156,27 @@ family on a system with an ancilla).
 
 - Theorem 1 mixed: the four non-base type pairs come from complex conjugation of the experiment, not from transposition
   of the ensemble.
-- `AnnealedReduction` is an upper bound, not the identity `ε_mix(E_T) = max TV(K̄^T(P, ·), uniform)` of
-  `random_edges.md`: that identity needs every site to be touched, which fails with positive probability. The bound
-  `≤ ∑_y ᾱ_y` holds for every schedule (an untouched site `y` has `α_y = 1`).
+- Of the estimates in "What transfers" of `random_edges.md`, only the upper bound `ε_mix(E_T) ≤ ∑_y ᾱ_y` is in Lean for
+  the i.i.d. ensemble (`AnnealedReduction`). It holds for every schedule (an untouched site `y` has `α_y = 1`). The
+  comparison of `ε_mix(E_T)` with `max TV(K̄^T(P, ·), uniform)`, which are equal only up to the probability of an untouched
+  site, is not formalized in this form.
 - Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
   `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
 
-- Wall profile: `minConf` is the least number of conflicts on any voter path through the block, which reproduces the
-  note's constant 27; the note's Sections 1–3, which define the wall cost `m_W(A)`, are not formalized. The spectral
-  lower bound on the profile is not formalized.
+- Wall profile (`note/wall_profile.md`): `minConf` is the least number of conflicts on any voter path through the block, which
+  reproduces the note's constant 27 (`WallTheorem` in `Misc/Designs/Sharpenings/WallStatement.lean`). Sections 1–3 of the
+  original note, which define the wall cost `m_W(A)`, are not in the copy here and are not formalized. The spectral lower
+  bound on the profile is not formalized.
 
 ## Not formalized
 
-Theorem 3b's corollaries for `D`-dimensional grids and expanders (need Bollobás–Leader
-and random-graph expansion), the growth version of Theorem 4, and Section 6 (star counterexample) are not formalized. From `random_edges.md`: R2, R3 (birth–death comparison),
-the same-type results R5 and K2 (they need a sign-chain analysis not formalized here), the exact values and the cutoff
-conjecture. From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of
+The star counterexample (Section 6 of the strong-additive note), the expansion of random graphs, and from `random_edges.md`: R2 and R3
+(comparison with a birth–death chain), K2 (sharp constants for queries in the same direction on the complete graph), the exact values and
+the cutoff conjecture.
+
+Some results of the notes are proved by another route or in another form. Grids: `twoDesignBrickwork` and
+`twoDesignBrickworkWindows`, with their own isoperimetric inequality in place of Bollobás–Leader. Graphs with a given edge boundary:
+`sweepBoundary`. Bounded growth in place of bounded degree: `theoremW` with a volume bound and `strongDesignRandomEdgeVol`. R5 (queries in
+the same direction): `twoDesignWeak`, with `18 (E/m) log(n/ε)` random edges, through `connectivityTheorem`.
+ From `unified.md`: the per-graph numerical corollaries (path, binary tree) are instances of
 `TheoremUTau` / `TheoremWTau` and are not stated separately.

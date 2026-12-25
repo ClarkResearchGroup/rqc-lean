@@ -173,7 +173,12 @@ theorem middleMatching : MiddleMatching := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq1)
   obtain ⟨C₁, hC₁, H₁⟩ := matchAvg_Drel_ordinary q γ hq hγ
-  obtain ⟨C₂, hC₂, H₂⟩ := mq_bounds q γ hq
+  have H₂ := fun (k n : ℕ) (t : ℝ) (hk : 2 ≤ k) (hn : 1 ≤ n) (ht : 0 < t) (ht1 : t ≤ 1) =>
+    mq_bounds γ hq hk hn ht ht1
+  have hC₂ := mqCL_pos hq γ
+  have hC₂' := mqCN_pos hq γ
+  set C₂ := mqCL q γ
+  set C₂' := mqCN q γ
   set Cb : ℝ := C₁ + 7 * C₂ with hCbd
   have hCb0 : 0 ≤ Cb := by positivity
   obtain ⟨Cs, hCs, Hs⟩ := aFwdLe_matchLaw_small q γ hq hγ
@@ -182,13 +187,13 @@ theorem middleMatching : MiddleMatching := by
     have hx : 0 ≤ γ / 162 := by positivity
     have := Real.log_nonneg (show (1 : ℝ) ≤ 1 + γ / 162 by linarith)
     positivity
-  set C : ℝ := Cs * (Cb + 1) + (1 + 2 * C₁ + 2 * C₂ + C₃) + 4 * C₂ * Real.log q with hC
+  set C : ℝ := Cs * (Cb + 1) + (1 + 2 * C₁ + 2 * C₂' + C₃) + 4 * C₂ * Real.log q with hC
   have hC4 : 0 ≤ 4 * C₂ * Real.log q := by positivity
   have hCs' : 0 ≤ Cs * (Cb + 1) := by positivity
   have hCsC : Cs * (Cb + 1) ≤ C := by rw [hC]; linarith
-  have hClarge : 1 + 2 * C₁ + 2 * C₂ + C₃ ≤ C := by rw [hC]; linarith
+  have hClarge : 1 + 2 * C₁ + 2 * C₂' + C₃ ≤ C := by rw [hC]; linarith
   have hCeta : 4 * C₂ * Real.log q ≤ C := by rw [hC]; linarith
-  have hCpos : 0 < C := lt_of_lt_of_le (by linarith : (0 : ℝ) < 1 + 2 * C₁ + 2 * C₂ + C₃) hClarge
+  have hCpos : 0 < C := lt_of_lt_of_le (by linarith : (0 : ℝ) < 1 + 2 * C₁ + 2 * C₂' + C₃) hClarge
   refine ⟨C, hCpos, fun k n θ hk hn hθ hθ2 => ?_⟩
   replace hgap := hgap k
   obtain ⟨hΛ1, hL1, hLΛ, hΛt⟩ := mw_logs hk hn hθ hθ2
@@ -259,7 +264,7 @@ theorem middleMatching : MiddleMatching := by
         have := mul_le_mul_of_nonneg_left hΛt h0
         linarith
       have h2 := hN₀.trans (hbound C₁ hC₁.le)
-      have h3 := hNq.trans (hbound C₂ hC₂.le)
+      have h3 := hNq.trans (hbound C₂' hC₂'.le)
       have hkL : (1 : ℝ) ≤ k * L := one_le_mul_of_one_le_of_one_le (by linarith) hL1
       have hP1 : (1 : ℝ) ≤ k * L * Λ := one_le_mul_of_one_le_of_one_le hkL hΛ1
       have h4 : (mmN2 k γ θ : ℝ) ≤ C₃ * (k * L * Λ) :=

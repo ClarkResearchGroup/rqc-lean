@@ -77,6 +77,7 @@ import Misc.Designs.Architectures.Matchings.Complete.MatchingDesign
 import Misc.Designs.Architectures.Matchings.Complete.MatchingRelDesign
 import Misc.Designs.Architectures.Matchings.MatchingLayer
 import Misc.Designs.Architectures.Matchings.TheoremVMatch
+import Misc.Designs.Architectures.RandomEdges.AllToAllExplicit
 import Misc.Designs.Architectures.RandomEdges.Depth
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
 import Misc.Designs.Architectures.RandomEdges.MatchedArith
