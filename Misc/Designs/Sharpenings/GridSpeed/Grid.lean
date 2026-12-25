@@ -70,7 +70,7 @@ theorem dig_injective : Function.Injective (dig : Fin (L ^ D) → Fin D → ℕ)
   finFunctionFinEquiv.symm.injective (funext fun i => Fin.ext (by rw [← dig_eq, ← dig_eq, h]))
 
 theorem card_tile_le {w : ℕ} (hw : 0 < w) (x : Fin (L ^ D)) :
-    (univ.filter fun y => tile w y = tile w x).card ≤ (2 * w) ^ D := by
+    (univ.filter fun y : Fin (L ^ D) => tile w y = tile w x).card ≤ (2 * w) ^ D := by
   calc _ ≤ (Fintype.piFinset fun i => Ico (tile w x i * w) (tile w x i * w + 2 * w)).card := by
         refine card_le_card_of_injOn dig (fun y hy => ?_) dig_injective.injOn
         have hy' := (mem_filter.1 (mem_coe.1 hy)).2
@@ -115,7 +115,7 @@ theorem connects_tile {B : List (Edge (L ^ D))} (hB : IsGridDWindow L D B) (w : 
       funext j
       by_cases hj : j = i
       · subst hj; simp [hg]
-      · simp [hg, Function.update_of_ne hj, hj]
+      · simp [hg, hj]
     rwa [this]
   obtain ⟨k, hk, hkt, hkt', hpk⟩ : ∃ k, k + 1 < L ∧ tl w L k = tl w L (X i) ∧ tl w L (k + 1) = tl w L (X i) ∧
       ¬ (p k ↔ p (k + 1)) := by
@@ -196,7 +196,6 @@ theorem siteLag_brick_le (hq : 2 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : IsB
     (fun j _ => connects_tile (isGridDWindow_layers hσ hG j) _) (by positivity) (fun j hj x hx => ?_)
   · have h1 := Nat.mul_le_mul_left (2 * D) (show j + 1 ≤ R from hj)
     have h2 : 2 * D * (j + 1) = 2 * D * j + 2 * D := by ring
-    dsimp only
     rw [← List.flatMap_append, h2]
     conv_lhs => rw [show T - 2 * D * j = 2 * D + (T - (2 * D * j + 2 * D)) by omega]
     rw [← List.range'_append, one_mul]
@@ -233,11 +232,10 @@ theorem reverse_flatMap_range {α : Type*} (M : ℕ → List α) (T : ℕ) :
   induction T with
   | zero => rfl
   | succ T ih =>
-    rw [List.range_succ, List.flatMap_append, List.reverse_append, ih, ← List.range_succ, List.range_succ_eq_map,
-      List.flatMap_cons, List.flatMap_map]
-    simp only [List.flatMap_singleton]
-    congr 2
-    funext t
+    rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.reverse_append, ih, ← List.range_succ,
+      List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
+    refine congrArg₂ (· ++ ·) rfl (congrArg (fun f => (List.range T).flatMap f) (funext fun t => ?_))
+    change (M (T - 1 - t)).reverse = (M (T + 1 - 1 - (t + 1))).reverse
     rw [show T + 1 - 1 - (t + 1) = T - 1 - t by omega]
 
 /-- The reversed order of the layers, continued periodically. -/
@@ -437,7 +435,7 @@ theorem siteLag_brick_le_half (hq : 2 ≤ q) (hD : 1 ≤ D) (hL : 2 ≤ L) {ε :
     have hvi0 : 0 < 1 / v := by positivity
     have hs : √(2 * L * (2 * Λ) / v) ≤ 3 * √(L * Λ) := by
       rw [show (3 : ℝ) * √(L * Λ) = √(9 * (L * Λ)) by
-        rw [sqrt_mul (by norm_num), show (9 : ℝ) = 3 ^ 2 by norm_num, sqrt_sq (by norm_num)]]
+        rw [show (9 : ℝ) = 3 ^ 2 by norm_num, sqrt_mul (sq_nonneg (3 : ℝ)), sqrt_sq (by norm_num)]]
       refine sqrt_le_sqrt ?_
       have h1 : 0 ≤ L * Λ := by positivity
       have h2 := mul_le_mul_of_nonneg_left hvi h1
@@ -470,7 +468,7 @@ theorem siteLag_brick_le_half (hq : 2 ≤ q) (hD : 1 ≤ D) (hL : 2 ≤ L) {ε :
 
 end GridSpeed
 
-open GridSpeed BrickworkSpeed
+open GridSpeed BrickworkSpeed GridDBrick
 
 /-- **Brickwork on the `D`-dimensional grid**: depth `D L / v + O(√(L log (n/ε))) + O(log (n/ε)^(D+1))`. -/
 theorem gridSpeedTwoDesign : GridSpeedTwoDesign := by
@@ -501,7 +499,7 @@ theorem gridSpeedTwoDesign : GridSpeedTwoDesign := by
       (le_trans (by norm_num) (three_fifths_le_wallSpeed hq))
     linarith only [h3, h4, h5, sqrt_nonneg (L * Λ), hΛ1]
   refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
-  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
+  refine StrongKDesign.sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   by_cases hQ : Q₁.forward = Q₂.forward
   · refine (FixedSchedule.advantage_same_le_of_windows hq hn S hW Q₁ Q₂ hQ x).trans ?_
     have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq

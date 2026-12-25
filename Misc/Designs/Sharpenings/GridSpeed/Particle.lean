@@ -434,7 +434,7 @@ theorem miss_le_sum_farProb (hq : 1 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : 
       intro j
       by_cases hj : j = i
       · subst hj
-        rw [Function.update_self, show (1 - (1 - p) : Fin 2) = p by revert p; decide]
+        rw [Function.update_self, show (1 - (1 - p) : Fin 2) = p from (by decide : ∀ r : Fin 2, 1 - (1 - r) = r) p]
         exact ⟨0, hip, fun k' hk' => absurd hk' (Nat.not_lt_zero k')⟩
       · rw [Function.update_of_ne hj]
         exact next_of_ne (by rw [hip]; exact Ne.symm hj) (hP j)
@@ -459,7 +459,7 @@ theorem miss_le_sum_farProb (hq : 1 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : 
       refine sum_congr rfl fun j hj => ?_
       rw [Function.update_of_ne (ne_of_mem_erase hj), hyx j (ne_of_mem_erase hj)]
     rw [hrhs]
-    have hp2 : ((1 - p : Fin 2) : ℕ) = 1 - p.1 := by revert p; decide
+    have hp2 : ((1 - p : Fin 2) : ℕ) = 1 - p.1 := (by decide : ∀ r : Fin 2, ((1 - r : Fin 2) : ℕ) = 1 - r.1) p
     have hplt := p.2
     have hci := hc i
     rcases gate_or_idle hG' x with ⟨e, he, hxe, e1, e2, e3⟩ | ⟨hno, hidle⟩
