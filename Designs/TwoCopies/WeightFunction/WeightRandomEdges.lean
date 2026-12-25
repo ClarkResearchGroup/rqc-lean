@@ -86,7 +86,7 @@ theorem edgeRate_le_one (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) 
     linarith only [this, hl]
   have h3 : 0 ≤ ((q : ℝ) ^ 2 - lam) / (((q : ℝ) ^ 2 + lam) * Ω) :=
     div_nonneg (by linarith only [hlq]) (by positivity)
-  exact (edgeRate_le hl hlq hΩ1 hwmin).trans (mul_le_one₀ h1 h3 h2)
+  exact (edgeRate_le hl hlq hΩ1 hwmin).trans ((mul_le_of_le_one_left h3 h1).trans h2)
 
 /-- **Decay of the expected number of inactive sites** for gates on independent random edges. -/
 theorem randomEdge_inactive (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl : 1 ≤ lam)
