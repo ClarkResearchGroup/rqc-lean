@@ -213,7 +213,8 @@ theorem four_rep1 : ∀ j < four1.reps.length, four1.repChk j (cntN 1 3 (four1.r
 
 /-- **The data of the comparison for four sites.** -/
 def cutData_four : CutData 4 2 1 (2 / 5) (10 / 21) 234 pairCertificate_four_234 :=
-  fourT.toCutData four_words.1 four_words.2 ((force_eq _ _).symm.trans four_count) four_rep0 four_rep1 four_coef four_quad
+  fourT.toCutData four_words.1 four_words.2 CutTables.isCount₀ CutTables.isCount₁
+    ((force_eq _ _).symm.trans four_count) four_rep0 four_rep1 four_coef four_quad
 
 end PathGap.Qubit.FourSite
 

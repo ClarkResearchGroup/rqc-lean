@@ -88,11 +88,11 @@ lemma szf_eq (h : L.avgChk L' p q K = true) (a : ℕ) (ha : a < 36) :
   have h1 := List.all_eq_true.1 h a (List.mem_range.2 ha)
   cases hv : validW a with
   | true =>
-    simp only [hv, cond_true, Bool.and_eq_true, decide_eq_true_eq] at h1
+    simp only [hv, Bool.cond_true, Bool.and_eq_true, decide_eq_true_eq] at h1
     rw [ite_eq_left rfl, sum_fin_eq]
     exact h1.1
   | false =>
-    simp only [hv, cond_false, decide_eq_true_eq] at h1
+    simp only [hv, Bool.cond_false, decide_eq_true_eq] at h1
     rw [h1]
     simp
 
@@ -100,7 +100,7 @@ lemma avg_eq (h : L.avgChk L' p q K = true) (hq : (q : ℝ) ≠ 0) (a : ℕ) (ha
     ((p / q : ℝ) * (L.Zf a / 210) - L.Xf a / 210) * ∑ b : Fin 36, (K a b : ℝ) =
       ∑ b : Fin 36, (K a b : ℝ) * (L'.Zf b / 210 : ℝ) := by
   have h1 := List.all_eq_true.1 h a (List.mem_range.2 ha)
-  simp only [hv, cond_true, Bool.and_eq_true, decide_eq_true_eq] at h1
+  simp only [hv, Bool.cond_true, Bool.and_eq_true, decide_eq_true_eq] at h1
   obtain ⟨h2, h3⟩ := h1
   have e1 : ∑ b : Fin 36, (K a b : ℝ) = L.szf a := by
     rw [h2, ← sum_fin_eq, Nat.cast_sum]
@@ -131,7 +131,7 @@ lemma value_eq (hK : IsCount 4 c c' K) (h : L.avgChk L' p q K = true) (hw : L.wo
     rw [Wf, ← h2, Finset.sum_div]
     refine Finset.sum_congr rfl fun b _ => ?_
     rcases (hw b b.isLt).1 with hb | hb
-    · rw [hb]; simp
+    · rw [hb, Int.cast_zero, zero_div, mul_zero, mul_zero, zero_div]
     · rw [card_rel_word (m := 3) (by norm_num) c _ i hb]
       ring
 
@@ -224,8 +224,83 @@ lemma pos_of_quadChk (h : D.quadChk = true) (ν : Fin 17 → ℝ) : 0 ≤ ∑ i 
   rw [e2] at h1
   linarith only [h1]
 
-/-- **The data of the comparison from tables that pass all tests.** -/
-def toCutData (D : CutTables) (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk 1) (hC : D.countChk (cntC 2 1 3) = true)
+private lemma coefChk_spec (hy : D.coefChk = true) :
+    ((∀ i < 17, D.Yf i = lsum 36 (fun a => (D.L₀.szf a : ℤ) * D.L₀.Xf a * D.L₀.Wf a i) +
+        lsum 36 (fun a => (D.L₁.szf a : ℤ) * D.L₁.Xf a * D.L₁.Wf a i) ∧
+      8 * 18 * D.Bf i = 8 * 234 * 44100 * (if i = 16 then 30630 * 32130 else 0) +
+        234 * 44100 * (if i = 16 then 1624371470 else 0) - 8 * 44100 * 30630 * 32130 * fourB.sf i -
+        8 * 234 * (D.Yf i + 44100 * ((if i = 8 then 1624371470 else 0) + (if i = 9 then 662590410 else 0) +
+          (if i = 11 then 348125068 else 0)))) ∧ lsum 17 fourB.sf = 32130) ∧
+      lsum 36 (fun a => (D.L₀.szf a : ℤ) * D.L₀.Zf a) + lsum 36 (fun a => (D.L₁.szf a : ℤ) * D.L₁.Zf a) ≠ 0 := by
+  rw [coefChk, Bool.and_eq_true_iff, Bool.and_eq_true_iff] at hy
+  refine ⟨⟨fun i hi => ?_, of_decide_eq_true hy.1.2⟩, of_decide_eq_true hy.2⟩
+  have h := Bool.and_eq_true_iff.1 (List.all_eq_true.1 hy.1.1 i (List.mem_range.2 hi))
+  exact ⟨of_decide_eq_true h.1, of_decide_eq_true h.2⟩
+
+private lemma sum_z_aux {T : ℕ} (hK₀ : IsCount 4 2 1 fun a b => digitAt T (36 * a + b))
+    (hK₁ : IsCount 4 1 2 fun a b => digitAt T (36 * b + a)) (hC : D.countChk T = true)
+    (h : lsum 36 (fun a => (D.L₀.szf a : ℤ) * D.L₀.Zf a) + lsum 36 (fun a => (D.L₁.szf a : ℤ) * D.L₁.Zf a) ≠ 0) :
+    ∑ ω ∈ pairs 4, (D.L₀.Zf (word 2 ω) / 210 : ℝ) + ∑ ω ∈ pairs 4, (D.L₁.Zf (word 1 ω) / 210 : ℝ) ≠ 0 := by
+  have hC₀ := (Bool.and_eq_true_iff.1 hC).1
+  have hC₁ := (Bool.and_eq_true_iff.1 hC).2
+  have hs₀ := CutRaw.szf_eq hC₀
+  have hs₁ := CutRaw.szf_eq hC₁
+  rw [sum_word_eq (K := fun a b => digitAt T (36 * a + b)) hK₀ hs₀ fun a => (D.L₀.Zf a / 210 : ℝ),
+    sum_word_eq (K := fun a b => digitAt T (36 * b + a)) hK₁ hs₁ fun a => (D.L₁.Zf a / 210 : ℝ)]
+  rw [← sum_fin_eq, ← sum_fin_eq] at h
+  have h1 : ((∑ a : Fin 36, (D.L₀.szf a : ℤ) * D.L₀.Zf a + ∑ a : Fin 36, (D.L₁.szf a : ℤ) * D.L₁.Zf a : ℤ) : ℝ)
+      ≠ 0 := Int.cast_ne_zero.2 h
+  rw [Int.cast_add, Int.cast_sum, Int.cast_sum] at h1
+  simp only [Int.cast_mul, Int.cast_natCast] at h1
+  intro h2
+  simp only [← mul_div_assoc, ← Finset.sum_div, ← add_div] at h2
+  exact h1 ((div_eq_zero_iff.1 h2).resolve_right (by norm_num))
+
+private lemma value_aux {T : ℕ} (hK₀ : IsCount 4 2 1 fun a b => digitAt T (36 * a + b))
+    (hK₁ : IsCount 4 1 2 fun a b => digitAt T (36 * b + a)) (hC : D.countChk T = true)
+    (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk 1)
+    (hr₀ : ∀ j < D.L₀.reps.length, D.L₀.repChk j (cntN 2 3 (D.L₀.rf j).1) = true)
+    (hr₁ : ∀ j < D.L₁.reps.length, D.L₁.repChk j (cntN 1 3 (D.L₁.rf j).1) = true)
+    (hy : ∀ i < 17, D.Yf i = lsum 36 (fun a => (D.L₀.szf a : ℤ) * D.L₀.Xf a * D.L₀.Wf a i) +
+      lsum 36 (fun a => (D.L₁.szf a : ℤ) * D.L₁.Xf a * D.L₁.Wf a i)) (μ : Fin 17 → ℝ) :
+    ∑ ω ∈ pairs 4, ∑ η ∈ pairs 4,
+        (D.L₀.Xf (word 2 ω) / 210 : ℝ) * (D.L₀.Zf (word 2 η) / 210) * μ (rel ω η) +
+      ∑ ω ∈ pairs 4, ∑ η ∈ pairs 4,
+        (D.L₁.Xf (word 1 ω) / 210 : ℝ) * (D.L₁.Zf (word 1 η) / 210) * μ (rel ω η) =
+      ∑ i : Fin 17, (D.Yf i / 44100 : ℝ) * μ i := by
+  rw [CutRaw.value_eq hK₀ (Bool.and_eq_true_iff.1 hC).1 hw₀ hr₀,
+    CutRaw.value_eq hK₁ (Bool.and_eq_true_iff.1 hC).2 hw₁ hr₁, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← add_mul]
+  congr 1
+  rw [hy i i.isLt, ← sum_fin_eq, ← sum_fin_eq, Int.cast_add, Int.cast_sum, Int.cast_sum, add_div, Finset.sum_div,
+    Finset.sum_div]
+  congr 1 <;> refine Finset.sum_congr rfl fun a _ => ?_ <;> rw [Int.cast_mul, Int.cast_mul, Int.cast_natCast] <;> ring
+
+private lemma b_aux {i : Fin 17} {s : ℕ} {B Y : ℤ} {m : ℝ} (hs : 0 < s) (hm : m = 32130)
+    (h : 8 * 18 * B = 8 * 234 * 44100 * (if (i : ℕ) = 16 then 30630 * 32130 else 0) +
+      234 * 44100 * (if (i : ℕ) = 16 then 1624371470 else 0) - 8 * 44100 * 30630 * 32130 * s -
+      8 * 234 * (Y + 44100 * ((if (i : ℕ) = 8 then 1624371470 else 0) + (if (i : ℕ) = 9 then 662590410 else 0) +
+        (if (i : ℕ) = 11 then 348125068 else 0)))) :
+    (s : ℝ) * ((B : ℝ) / s) = 13 * 44100 * ((if i = 16 then 30630 * m + 1624371470 / 8 else 0) -
+      30630 * m / 234 * s - Y / 44100 - (if i = 8 then 1624371470 else 0) - (if i = 9 then 662590410 else 0) -
+      (if i = 11 then 348125068 else 0)) := by
+  have hs' : (s : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hs.ne'
+  have h' := congrArg (Int.cast : ℤ → ℝ) h
+  have e16 : i = 16 ↔ (i : ℕ) = 16 := Fin.ext_iff
+  have e8 : i = 8 ↔ (i : ℕ) = 8 := Fin.ext_iff
+  have e9 : i = 9 ↔ (i : ℕ) = 9 := Fin.ext_iff
+  have e11 : i = 11 ↔ (i : ℕ) = 11 := Fin.ext_iff
+  rw [mul_div_cancel₀ _ hs', hm]
+  simp only [e16, e8, e9, e11]
+  push_cast at h'
+  split_ifs at h' ⊢ <;> linear_combination (1 / 144 : ℝ) * h'
+
+/-- **The data of the comparison from tables that pass all tests.** The number `T` contains the counts for the two
+cuts. -/
+def toCutData (D : CutTables) (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk 1) {T : ℕ}
+    (hK₀ : IsCount 4 2 1 fun a b => digitAt T (36 * a + b)) (hK₁ : IsCount 4 1 2 fun a b => digitAt T (36 * b + a))
+    (hC : D.countChk T = true)
     (hr₀ : ∀ j < D.L₀.reps.length, D.L₀.repChk j (cntN 2 3 (D.L₀.rf j).1) = true)
     (hr₁ : ∀ j < D.L₁.reps.length, D.L₁.repChk j (cntN 1 3 (D.L₁.rf j).1) = true)
     (hy : D.coefChk = true) (hquad : D.quadChk = true) :
@@ -238,8 +313,7 @@ def toCutData (D : CutTables) (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk
     unfold word at h
     omega
   have hX : ∀ (L : CutRaw) (a : ℕ), (L.Xf a / 210 : ℝ) ≠ 0 → L.Xf a ≠ 0 := fun L a h h0 => h (by rw [h0]; simp)
-  have hy' := by
-    simpa only [coefChk, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] using hy
+  have hy' := coefChk_spec hy
   have hcard : ((pairs 4).card : ℝ) = 32130 := by
     rw [← pairCertificate_four_234.sum_s, ← Nat.cast_sum]
     change ((∑ i : Fin 17, fourB.sf i : ℕ) : ℝ) = 32130
@@ -251,40 +325,19 @@ def toCutData (D : CutTables) (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk
     x₁ := fun a => D.L₁.Xf a / 210
     forb₀ := fun ω _ h => hd 2 ω (((hw₀ _ (word_lt 2 ω)).2).resolve_left (hX _ _ h)).1
     forb₁ := fun ω _ h => hd 1 ω (((hw₁ _ (word_lt 1 ω)).2).resolve_left (hX _ _ h)).1
-    avg₀ := fun ψ hψ => avg_of_counts (by norm_num) isCount₀
+    avg₀ := fun ψ hψ => avg_of_counts (by norm_num) hK₀
       (g := fun a => 2 / 5 * (D.L₀.Zf a / 210 : ℝ) - D.L₀.Xf a / 210) (z' := fun a => (D.L₁.Zf a / 210 : ℝ))
       (fun a ha hv => by
         have h := CutRaw.avg_eq hC₀ (by norm_num) a ha hv
         simpa only [Int.cast_ofNat] using h) hψ
-    avg₁ := fun ψ hψ => avg_of_counts (by norm_num) isCount₁
+    avg₁ := fun ψ hψ => avg_of_counts (by norm_num) hK₁
       (g := fun a => 10 / 21 * (D.L₁.Zf a / 210 : ℝ) - D.L₁.Xf a / 210) (z' := fun a => (D.L₀.Zf a / 210 : ℝ))
       (fun a ha hv => by
         have h := CutRaw.avg_eq hC₁ (by norm_num) a ha hv
         simpa only [Int.cast_ofNat] using h) hψ
-    sum_z := by
-      rw [sum_word_eq isCount₀ (CutRaw.szf_eq hC₀) fun a => (D.L₀.Zf a / 210 : ℝ),
-        sum_word_eq isCount₁ (CutRaw.szf_eq hC₁) fun a => (D.L₁.Zf a / 210 : ℝ)]
-      have h := hy'.2
-      rw [← sum_fin_eq, ← sum_fin_eq] at h
-      have h1 : ((∑ a : Fin 36, (D.L₀.szf a : ℤ) * D.L₀.Zf a + ∑ a : Fin 36, (D.L₁.szf a : ℤ) * D.L₁.Zf a : ℤ) : ℝ)
-          ≠ 0 := by exact_mod_cast h
-      push_cast at h1
-      intro h2
-      refine h1 ?_
-      simp only [← mul_div_assoc, ← Finset.sum_div, ← add_div] at h2
-      simpa using h2
+    sum_z := sum_z_aux hK₀ hK₁ hC hy'.2
     y := fun i => D.Yf i / 44100
-    value := fun μ => by
-      rw [CutRaw.value_eq isCount₀ hC₀ hw₀ hr₀, CutRaw.value_eq isCount₁ hC₁ hw₁ hr₁, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← add_mul]
-      congr 1
-      have h := (hy'.1.1 i i.isLt).1
-      rw [← sum_fin_eq, ← sum_fin_eq] at h
-      rw [h]
-      push_cast
-      rw [add_div, Finset.sum_div, Finset.sum_div]
-      congr 1 <;> exact Finset.sum_congr rfl fun a _ => by ring
+    value := value_aux hK₀ hK₁ hC hw₀ hw₁ hr₀ hr₁ fun i hi => (hy'.1.1 i hi).1
     κ := 30630
     c₈ := 1624371470
     c₉ := 662590410
@@ -297,18 +350,7 @@ def toCutData (D : CutTables) (hw₀ : D.L₀.wordsOk 2) (hw₁ : D.L₁.wordsOk
     b := fun i => (D.Bf i : ℝ) / fourB.sf i
     τ := 13 * 44100
     τ_pos := by norm_num
-    b_eq := fun i => by
-      have hs : (fourB.sf i : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Raw.sOk_spec fourB_small.2.1 i.isLt).2.1.ne'
-      have h := congrArg (Int.cast : ℤ → ℝ) (hy'.1.1 i i.isLt).2
-      have e16 : i = 16 ↔ (i : ℕ) = 16 := Fin.ext_iff
-      have e8 : i = 8 ↔ (i : ℕ) = 8 := Fin.ext_iff
-      have e9 : i = 9 ↔ (i : ℕ) = 9 := Fin.ext_iff
-      have e11 : i = 11 ↔ (i : ℕ) = 11 := Fin.ext_iff
-      change (fourB.sf i : ℝ) * ((D.Bf i : ℝ) / fourB.sf i) = _
-      rw [mul_div_cancel₀ _ hs, hcard, show (pairCertificate_four_234.s i : ℝ) = fourB.sf i from rfl]
-      simp only [e16, e8, e9, e11]
-      push_cast at h
-      split_ifs at h ⊢ <;> linear_combination (1 / 144 : ℝ) * h
+    b_eq := fun i => b_aux (Raw.sOk_spec fourB_small.2.1 i.isLt).2.1 hcard (hy'.1.1 i i.isLt).2
     pos := pos_of_quadChk hquad }
 
 end CutTables
