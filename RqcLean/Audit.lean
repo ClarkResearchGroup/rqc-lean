@@ -918,8 +918,8 @@ import RqcLean
 #print axioms Rqc.Cascade.hdist_call₂_le
 -- group twirls as projections, overlapping tensor factors, chains of projections
 #print axioms Rqc.isHSProjection_groupTwirl
-#print axioms Rqc.symProj_gap_chain_cos
-#print axioms Rqc.hsGap_chain_cos
+#print axioms Rqc.sum_neighbour_mul_le_cos
+#print axioms Rqc.gap_of_sq_ge
 
 -- Weingarten formula and invariant forms for any index type; traces of powers
 #print axioms Rqc.Weingarten.groupTwirl_tpowRepι_eq_sum
