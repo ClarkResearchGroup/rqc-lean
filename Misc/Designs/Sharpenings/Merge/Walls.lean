@@ -230,13 +230,6 @@ theorem brickWord_reverse (n T : ℕ) : ∀ s r, r % 2 = s % 2 → BrickWord n T
     · rw [List.mem_reverse, mem_parityIdx]
       omega
 
-/-- Brickwork of depth `a + b` consists of brickwork of depth `a` and brickwork of depth `b`. -/
-theorem chainBrickwork_add (n s a b : ℕ) :
-    chainBrickwork n s (a + b) = chainBrickwork n s a ++ chainBrickwork n (s + a) b := by
-  induction b with
-  | zero => simp [chainBrickwork]
-  | succ b ih => rw [← Nat.add_assoc, chainBrickwork_succ, ih, List.append_assoc, chainBrickwork_succ, Nat.add_assoc s]
-
 /-- Two layers of brickwork touch every site. -/
 theorem BrickWord.touch (hn : 2 ≤ n) {T r : ℕ} {l : List (Edge n)} (h : BrickWord n (T + 2) r l) (x : Fin n) :
     ∃ e ∈ l, e.1.1 = x ∨ e.1.2 = x := by

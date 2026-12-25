@@ -61,12 +61,6 @@ theorem hasWindowsL_chainBrickwork (hn : 2 ≤ n) (K : ℕ) : ∀ s : ℕ, HasWi
     · rw [show 2 * (K + 1) = 2 * K + 1 + 1 by ring, chainBrickwork_succ', chainBrickwork_succ', List.nil_append,
         List.append_assoc]
 
-theorem chainBrickwork_add (n s a b : ℕ) :
-    chainBrickwork n s (a + b) = chainBrickwork n s a ++ chainBrickwork n (s + a) b := by
-  induction b with
-  | zero => simp [chainBrickwork]
-  | succ b ih => rw [← add_assoc, chainBrickwork_succ, ih, chainBrickwork_succ, List.append_assoc, add_assoc s a b]
-
 /-! ## The design -/
 
 /-- **Strong relative-error `k`-designs from one-dimensional brickwork, with a burn-in.** -/

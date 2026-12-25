@@ -2483,3 +2483,17 @@ The lemmas on lists of disjoint gates and on the two layers of a path (`hsN_le_o
 Deleted: `pairGapAt_of_pathGapGe`, `pairGapAt_zero`, `pairGapAt_mono`, `iter_log_div_le`, `iter_mergeP_mem`, `LawScales.one_le_unit`,
 `nBlocks_singlesP`, and the lemmas on the old potential (`potH*`, `potEta_*`, `one_le_potRatio`, `one_add_potH_le_gain`, `potSum_card_eq`,
 `potPsi_{succ, pred, add_le, gain_mono, sum_ge, sum_le}`).
+
+## Second round of better constants (25 Dec 2026)
+
+`RandomEdgeAllToAllConstCasc` (`Results/Strong/Additive/HigherMoments/RandomEdges/Architectures`) has the constant `3·10⁷` in place of `10¹⁴`.
+The proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/` uses the estimate for paths instead of the one for stars:
+
+| old name | new name |
+|---|---|
+| `staticYH_le_gAvgW` | `StaticLe`, `staticLe_of_path`, `staticLe_lcC` |
+| `staticYH_le_drop`, `staticY_le_drop` | `StaticLe.staticYH_le_drop`, `StaticLe.staticY_le_drop` |
+| `aFwdLe_allToAll_large` | `aFwdLe_allToAll_of_static` |
+
+Deleted: `allToAll_logs`, `allToAll_const_le`, `allToAllOrdC`, `allToAllOrdC_pos`. New theorems are in the folders `BurnIn`, `Merge`, `Sharp1D`,
+`PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` of `Misc/Designs/Sharpenings/`.

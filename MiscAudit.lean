@@ -409,6 +409,25 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.strongDesignBlockFreeMeas
 #print axioms StrongDesign.strongDesignExpansionMeas
 #print axioms StrongDesign.strongDesignHypercubeMeas
+#print axioms StrongKDesign.isStrongRelativeDesign_mulLaw
+#print axioms StrongKDesign.brickworkBurnInDesign
+#print axioms StrongKDesign.matchingBurnInDesign
+#print axioms StrongKDesign.randomPairsBurnInDesign
+#print axioms StrongKDesign.mergingBound
+#print axioms StrongKDesign.mergeRecursionBound
+#print axioms StrongKDesign.relKDesignExplicit
+#print axioms StrongKDesign.relKDesignBrickwork
+#print axioms StrongKDesign.brickworkWeakParallel
+#print axioms StrongKDesign.brickworkWeakRelSharp
+#print axioms StrongKDesign.randomPairsLargeK
+#print axioms StrongKDesign.Drel_haarCE_le_of_strongRelativeDesign
+#print axioms StrongDesign.gridSpeedTwoDesign
+#print axioms StrongDesign.gridSpeedKDesign
+#print axioms StrongDesign.relativeGatesLower
+#print axioms StrongDesign.relativeDepthLower
+#print axioms StrongDesign.relativeDesignPairsSharp
+#print axioms StrongDesign.twoDesignPerfectMatchingsLarge
+#print axioms StrongDesign.RandomSchedule.advantage_opposite_le_osc
 
 -- Random-edge profile, complete graph with a designed schedule, two cliques
 #print axioms StrongDesign.profileAbar

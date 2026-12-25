@@ -44,6 +44,11 @@ Code hygiene
 14. **Definitions of single architectures in general folders.** Several cannot move until definitions are split out of Statement files; the table at the end of `Designs/KCopies/README.md` lists them. `starGraph`, which three files of `Results/` use, is in a file on random edges (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean`) and belongs with the graphs in `Designs/Graphs/`.
 15. **Two names for one count.** `reBd` (`Results/LowerBounds/Geometry.lean`) and `cutEdges` (`Results/LowerBounds/RelativeError.lean`) both count the edges of a graph that leave a set of sites.
 16. **Edge law in `RelativeDesignEdges` and `RelativeDesignTree`.** Both statements carry two hypotheses `h0`, `h1` that make the uniform weight a probability distribution. They follow from the graph having an edge, and `randomEdgeLaw`, which the other statements use, is defined without them.
+17. **Merging step of the weak relative-error designs.** `mergingBound` (`Misc/Designs/Sharpenings/Merge/`) could replace
+    `SiteGap.lean` and `Potential.lean` in `Designs/Weak/Relative/HigherMoments/Merging/`, with the number of blocks as potential.
+    Estimated saving 250 to 350 lines, not tried; `RandomEdges/OneGate.lean` and `Iterate.lean` would have to be adapted.
+18. **Factor `(1 + log q)²` for random pairs.** `staticLe_layers` (`Misc/Designs/Sharpenings/PairsLargeK/PathBlock.lean`) is uniform in `q`.
+    In place of the path estimate in `randomEdgeAllToAllConstCasc` it might remove this factor. Not tried.
 
 ## Open decisions
 

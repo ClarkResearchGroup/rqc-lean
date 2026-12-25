@@ -51,6 +51,13 @@ theorem chainBrickwork_succ (n s T : ℕ) :
   unfold chainBrickwork
   rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
 
+/-- Brickwork of depth `a + b` consists of brickwork of depth `a` and brickwork of depth `b`. -/
+theorem chainBrickwork_add (n s a b : ℕ) :
+    chainBrickwork n s (a + b) = chainBrickwork n s a ++ chainBrickwork n (s + a) b := by
+  induction b with
+  | zero => simp [chainBrickwork]
+  | succ b ih => rw [← Nat.add_assoc, chainBrickwork_succ, ih, List.append_assoc, chainBrickwork_succ, Nat.add_assoc s]
+
 /-- The gate list of `T` layers of brickwork consists of `T` layers of disjoint gates. -/
 theorem isLayered_chainBrickwork (n s T : ℕ) : IsLayered (chainBrickwork n s T).get T := by
   refine ⟨(List.range T).map fun t => chainLayer n ((s + t) % 2), by rw [List.length_map, List.length_range],

@@ -104,7 +104,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in th
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
-| Gates on uniformly random pairs of sites | 10¹⁴ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
+| Gates on uniformly random pairs of sites | 3·10⁷ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:

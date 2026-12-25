@@ -22,7 +22,7 @@ open StrongDesign
 
 variable {n q k : ℕ}
 
-theorem one_add_log_le (hq : 2 ≤ q) : 1 + Real.log q ≤ q := by
+theorem one_add_log_cast_le (hq : 2 ≤ q) : 1 + Real.log q ≤ q := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   linarith [Real.log_le_sub_one_of_pos hq0]
 
@@ -35,7 +35,7 @@ theorem log_mqV_fifth (hq : 2 ≤ q) (hk : 2 ≤ k) :
   have hl2 := Real.log_two_lt_d9
   set s := 1 + Real.log q with hs
   have hs1 : 1 ≤ s := by linarith
-  have hsq : s ≤ q := one_add_log_le hq
+  have hsq : s ≤ q := one_add_log_cast_le hq
   have hCB0 := twenty_le_mqCB hq (1 / 5)
   have hCB : mqCB q (1 / 5) ≤ 217 * s := by
     have h := log_mqK_fifth hq (Real.one_le_sqrt.2 hs1) (Real.sq_sqrt (by linarith)).symm
@@ -173,7 +173,7 @@ theorem randomPairsLargeK : RandomPairsLargeK := by
   have hbk0 := two_le_rsBk hq k
   have hbk : Real.log (rsBk q k) ≤ 99 * Real.log 2 + Real.log k + x := by
     have h1 : rsBk q k ≤ 2 ^ 99 * (k * q) := (rsBk_le hq hk).trans
-      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (one_add_log_le hq) hk0.le) (by positivity))
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (one_add_log_cast_le hq) hk0.le) (by positivity))
     have h := Real.log_le_log (by linarith) h1
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul hk0.ne' hq0.ne', Real.log_pow] at h
     push_cast at h
