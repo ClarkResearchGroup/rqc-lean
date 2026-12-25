@@ -9,12 +9,14 @@ Note: `StrongDesign/note/unified.md`, Sections 1, 2 and 4.
 For a centre `o`, `P_o(V) = (m₀ + 1) D_o(V)/((Ω_o − 1)(m₀ + M_o(V)))`, an affine function of `ψ_o = 1/(m₀ + M_o)`.
 `F(V) = 0` on absorbed sets and `min_o P_o(V)` otherwise. By Lemma A every gate on an edge of `G` does not increase
 `E F`; a block firing every edge of `G` multiplies it by `1 − ρ` (charging lemma of `TheoremWCharge.lean` and the
-BFS matchings of `BfsMatch.lean`). Since `F ≤ 1` and `F ≥ λ^{−diam}/Ω²` on non-absorbed sets, `alpha ≤ Ω² λ^{diam}
-(1 − ρ)^R`.
+BFS matchings of `BfsMatch.lean`). Since `F ≤ 1` and `Ω² λ^{diam} F` is at least `5/3` times the number of
+inactive sites, both `alpha` and the expected number of inactive sites are at most `Ω² λ^{diam} (1 − ρ)^R`.
 
 ## Main results
 
 * `theoremW : TheoremW`.
+* `WProof.ex_inactive_windows`: the same bound for `5/3` times the expected number of inactive sites, the quantity in
+  the influence criterion.
 * `theoremWTau : TheoremWTau` (with `omegaDegree` and Theorem 2).
 -/
 
@@ -106,41 +108,6 @@ theorem one_lt_Pc (hn : 2 ≤ n) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) {o
     div_pos (mul_pos (by linarith) (by linarith)) (mul_pos (by linarith) (by linarith))
   linarith
 
-/-- `P_o ≥ λ^{−diam}/Ω²` on sets that are not the whole register. -/
-theorem Pc_ge (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) {Ω : ℝ}
-    (hΩ : ∀ o, volW G lam o ≤ Ω) (o : Fin n) {V : Finset (Fin n)} {z : Fin n} (hz : z ∉ V) :
-    (lam ^ G.diam)⁻¹ / Ω ^ 2 ≤ Pc q G lam o V := by
-  have hl0 : 0 < lam := by linarith
-  have h1 := one_lt_volW G hl0 hn o
-  have h2 := m0U_pos q lam hlq
-  have h3 := massW_nonneg G hl0 o V
-  have hMΩ : massW G lam o V ≤ volW G lam o := massW_le_volW hl V
-  have hΩo := hΩ o
-  have hkz : (lam ^ G.diam)⁻¹ ≤ kWt G lam o z := by
-    have hne : Nonempty (Fin n) := ⟨o⟩
-    have hd : G.dist o z ≤ G.diam :=
-      SimpleGraph.dist_le_diam ((SimpleGraph.connected_iff_ediam_ne_top).1 hG)
-    unfold kWt
-    rw [← inv_pow]
-    exact pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hl) hd
-  have hD : kWt G lam o z ≤ defW G lam o V :=
-    Finset.single_le_sum (f := fun z => kWt G lam o z) (fun z _ => (kWt_pos G hl0 o z).le)
-      (Finset.mem_compl.2 hz)
-  have hk0 : 0 ≤ (lam ^ G.diam)⁻¹ := by positivity
-  have hden : 0 < (volW G lam o - 1) * (m0U q lam + massW G lam o V) := mul_pos (by linarith) (by linarith)
-  have hden' : (volW G lam o - 1) * (m0U q lam + massW G lam o V) ≤ Ω ^ 2 * (m0U q lam + 1) := by
-    have e1 : volW G lam o - 1 ≤ Ω := by linarith
-    have e2 : m0U q lam + massW G lam o V ≤ Ω * (m0U q lam + 1) := by nlinarith
-    calc (volW G lam o - 1) * (m0U q lam + massW G lam o V) ≤ Ω * (Ω * (m0U q lam + 1)) :=
-          mul_le_mul e1 e2 (by linarith) (by linarith)
-      _ = Ω ^ 2 * (m0U q lam + 1) := by ring
-  unfold Pc
-  rw [div_le_div_iff₀ (by nlinarith) hden]
-  calc (lam ^ G.diam)⁻¹ * ((volW G lam o - 1) * (m0U q lam + massW G lam o V))
-      ≤ defW G lam o V * (Ω ^ 2 * (m0U q lam + 1)) :=
-        mul_le_mul (hkz.trans hD) hden' hden.le (defW_nonneg G hl0 o V)
-    _ = (m0U q lam + 1) * defW G lam o V * Ω ^ 2 := by ring
-
 /-- `E P_o(end) ≤ P_o(V) − a_o c/(m₀ + Ω_o)² · gainEx`. -/
 theorem ex_Pc_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2)
     (o : Fin n) {B : List (Edge n)} (hB : ∀ e ∈ B, G.Adj e.1.1 e.1.2) (V : Finset (Fin n)) :
@@ -199,26 +166,25 @@ theorem FW_le_one (hn : 2 ≤ n) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) (V
     obtain ⟨v, hv⟩ := hVne
     exact (FW_le_Pc hn hl hlq v V).trans (Pc_le_one hn hl hlq hv)
 
+/-- The number of inactive sites is at most `(3/5) Ω² λ^{diam} F`. -/
+theorem inactive_le_FW (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) {Ω : ℝ}
+    (hΩ : ∀ o, volW G lam o ≤ Ω) (V : Finset (Fin n)) :
+    5 / 3 * inactive V ≤ Ω ^ 2 * lam ^ G.diam * FW q G lam V := by
+  by_cases hV : Absorbed V
+  · simp [inactive_of_absorbed hV, FW_of_absorbed hV]
+  · obtain ⟨o, hF, -⟩ := exists_min (G := G) hn hl hlq hV
+    rw [hF, inactive_eq_card_compl hV]
+    exact card_compl_le_potential hn hG hl (two_le_m0U q lam hl hlq) o (hΩ o) V
+
 /-- `1[not absorbed] ≤ Ω² λ^{diam} F`. -/
 theorem notAbs_le (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) {Ω : ℝ}
     (hΩ : ∀ o, volW G lam o ≤ Ω) (V : Finset (Fin n)) :
     notAbs V ≤ Ω ^ 2 * lam ^ G.diam * FW q G lam V := by
+  have h := inactive_le_FW (q := q) hn hG hl hlq hΩ V
   by_cases hV : Absorbed V
   · simp [notAbs, hV, FW_of_absorbed hV]
   · rw [show notAbs V = 1 by simp [notAbs, hV]]
-    obtain ⟨o, hF, -⟩ := exists_min (G := G) hn hl hlq hV
-    have hz : ∃ z, z ∉ V := by
-      by_contra h
-      push Not at h
-      exact hV (Or.inr (Finset.eq_univ_iff_forall.2 h))
-    obtain ⟨z, hz⟩ := hz
-    have h := Pc_ge (q := q) hn hG hl hlq hΩ o hz
-    rw [← hF] at h
-    have hl0 : 0 < lam := by linarith
-    have hΩ1 : 1 < Ω := (one_lt_volW G hl0 hn o).trans_le (hΩ o)
-    have hK : 0 < Ω ^ 2 * lam ^ G.diam := by positivity
-    calc (1 : ℝ) = Ω ^ 2 * lam ^ G.diam * ((lam ^ G.diam)⁻¹ / Ω ^ 2) := by field_simp
-      _ ≤ Ω ^ 2 * lam ^ G.diam * FW q G lam V := mul_le_mul_of_nonneg_left h hK.le
+    linarith only [h, one_le_inactive hV]
 
 /-- Gates on edges of `G` do not increase `E F`. -/
 theorem ex_FW_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2)
@@ -476,14 +442,15 @@ namespace StrongDesign
 
 open StrongDesign.Coins StrongDesign.WCharge StrongDesign.WProof
 
-/-- Theorem W: `alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`. -/
-theorem theoremW : TheoremW := by
-  intro n q G _ Δ lam Ω L R S V hq hn hG hdeg hl hlq hΩ hSadj hW
+/-- `R` blocks that each fire every edge multiply `E F` by `(1 − ρ)^R`. -/
+theorem WProof.ex_FW_windows {n q : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {Δ : ℕ} {lam Ω : ℝ}
+    {L R : ℕ} (S : Fin L → Edge n) (V : Finset (Fin n)) (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected)
+    (hdeg : ∀ v, G.degree v ≤ Δ) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) (hΩ : ∀ o, volW G lam o ≤ Ω)
+    (hSadj : ∀ i, G.Adj (S i).1.1 (S i).1.2) (hW : HasWindows S R (CoversG G)) :
+    ex q (List.ofFn S) V (FW q G lam) ≤ (1 - rhoW q lam Δ Ω) ^ R := by
   have hl0 : 0 < lam := by linarith
-  have hne : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   have hΩ1 : 1 ≤ Ω := (one_le_volW G hl0 ⟨0, by omega⟩).trans (hΩ _)
   have hΔ := one_le_Δ hn hG hdeg
-  have hρ0 := rhoW_nonneg (q := q) (Δ := Δ) hl hlq hΩ1
   have hρ1 := rhoW_le_one (q := q) hl hlq hΩ1 hΔ
   have hη : 0 ≤ 1 - rhoW q lam Δ Ω := by linarith
   have hwin := ex_windowsA (q := q) (g := FW q G lam) (A := fun e => G.Adj e.1.1 e.1.2) hW hSadj hη
@@ -495,18 +462,28 @@ theorem theoremW : TheoremW := by
         rw [hF]
         exact (ex_mono q B V' fun D => FW_le_Pc hn hl hlq o D).trans
           (ex_block hq hn hG hdeg hΔ hl hlq hΩ hB hcov o V' hM)) V
-  have hK : 0 ≤ Ω ^ 2 * lam ^ G.diam := by positivity
+  exact hwin.trans (mul_le_of_le_one_right (pow_nonneg hη R) (FW_le_one hn hl hlq V))
+
+/-- Theorem W for the expected number of inactive sites. -/
+theorem WProof.ex_inactive_windows {n q : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {Δ : ℕ} {lam Ω : ℝ}
+    {L R : ℕ} (S : Fin L → Edge n) (V : Finset (Fin n)) (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected)
+    (hdeg : ∀ v, G.degree v ≤ Δ) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^ 2) (hΩ : ∀ o, volW G lam o ≤ Ω)
+    (hSadj : ∀ i, G.Adj (S i).1.1 (S i).1.2) (hW : HasWindows S R (CoversG G)) :
+    5 / 3 * ex q (List.ofFn S) V inactive ≤ Ω ^ 2 * lam ^ G.diam * (1 - rhoW q lam Δ Ω) ^ R := by
+  have hl0 : 0 < lam := by linarith only [hl]
+  rw [← ex_smul]
+  refine (ex_mono q _ V fun D => inactive_le_FW hn hG hl hlq hΩ D).trans ?_
+  rw [ex_smul]
+  exact mul_le_mul_of_nonneg_left (ex_FW_windows S V hq hn hG hdeg hl hlq hΩ hSadj hW) (by positivity)
+
+/-- Theorem W: `alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`. -/
+theorem theoremW : TheoremW := by
+  intro n q G _ Δ lam Ω L R S V hq hn hG hdeg hl hlq hΩ hSadj hW
+  have hl0 : 0 < lam := by linarith only [hl]
   rw [alphaFrom_eq_ex]
-  calc ex q (List.ofFn S) V notAbs
-      ≤ ex q (List.ofFn S) V (fun D => Ω ^ 2 * lam ^ G.diam * FW q G lam D) :=
-        ex_mono q _ V fun D => notAbs_le hn hG hl hlq hΩ D
-    _ = Ω ^ 2 * lam ^ G.diam * ex q (List.ofFn S) V (FW q G lam) := ex_smul q _ _ _ _
-    _ ≤ Ω ^ 2 * lam ^ G.diam * ((1 - rhoW q lam Δ Ω) ^ R * FW q G lam V) :=
-        mul_le_mul_of_nonneg_left hwin hK
-    _ ≤ Ω ^ 2 * lam ^ G.diam * ((1 - rhoW q lam Δ Ω) ^ R * 1) := by
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (FW_le_one hn hl hlq V) (pow_nonneg hη R)) hK
-    _ = Ω ^ 2 * lam ^ G.diam * (1 - rhoW q lam Δ Ω) ^ R := by ring
+  refine (ex_mono q _ V fun D => notAbs_le hn hG hl hlq hΩ D).trans ?_
+  rw [ex_smul]
+  exact mul_le_mul_of_nonneg_left (ex_FW_windows S V hq hn hG hdeg hl hlq hΩ hSadj hW) (by positivity)
 
 namespace WProof
 

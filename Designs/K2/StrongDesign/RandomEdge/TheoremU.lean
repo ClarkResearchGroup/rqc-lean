@@ -6,15 +6,17 @@ import StrongDesign.OmegaDegree
 /-!
 # The Lyapunov function for independently sampled edges
 
-Note `StrongDesign/note/unified.md`, Section 3. The Lyapunov function is `F(V) = min_o P_o(V)` on non-absorbed sets and `0`
-on absorbed ones, with `P_o(V) = (m₀ + 1) D_o(V) / ((Ω_o − 1)(m₀ + M_o(V)))`. Lemma A, summed over the sampled edge, shows
-`E F(V') ≤ (1 − c κ) F(V)`. Theorem U itself and its explicit forms are in `Misc/StrongDesign/RandomEdge/TheoremU.lean`.
+Note `StrongDesign/note/unified.md`, Section 3. The Lyapunov function is `F(V) = min_o P_o(V)` on non-absorbed sets and
+`0` on absorbed ones, with `P_o(V) = (m₀ + 1) D_o(V) / ((Ω_o − 1)(m₀ + M_o(V)))`. Lemma A, summed over the sampled edge,
+shows `E F(V') ≤ (1 − c κ) F(V)`. Theorem U itself and its explicit forms are in `Misc/StrongDesign/RandomEdge/TheoremU.lean`.
 
 ## Main results
 
 * `step_bound`: from a non-absorbed `V`, `E F(V') ≤ (1 − c κ) P_o(V)` for every centre `o` with `M_o(V) ≥ 1`; at the
   centre that attains the minimum this is `(1 − c κ) F(V)`.
-* `theoremU_aux`: the resulting bound on `abarFrom`, used by `RandomEdge/ProofVol.lean`.
+* `theoremU_inactive`: after `T` gates, `5/3` times the expected number of inactive sites is at most
+  `Ω² λ^{diam} (1 − c κ)^T`. This is the quantity in the influence criterion; used by `RandomEdge/ProofVol.lean`.
+* `theoremU_aux`: the same bound for `abarFrom`.
 -/
 
 open Real
@@ -92,42 +94,6 @@ theorem one_lt_Pw_of_mass_lt (hl0 : 0 < lam) (hn : 2 ≤ n) {m0 : ℝ} (hm0 : 0 
   unfold Pw
   rw [one_lt_div (mul_pos (by linarith) (by linarith))]
   nlinarith
-
-theorem Pw_lower (hl1 : 1 ≤ lam) (hn : 2 ≤ n) {m0 : ℝ} (hm0 : 0 < m0) (hdiam : G.ediam ≠ ⊤) {Ω : ℝ}
-    (hΩ : ∀ o, volW G lam o ≤ Ω) {V : Finset (Fin n)} (hV : V ≠ Finset.univ) (o : Fin n) :
-    lam⁻¹ ^ G.diam / Ω ^ 2 ≤ Pw G lam m0 o V := by
-  have hl0 : 0 < lam := by linarith
-  obtain ⟨z, hz⟩ : ∃ z, z ∉ V := by
-    by_contra h
-    push Not at h
-    exact hV (Finset.eq_univ_of_forall h)
-  have ha := one_lt_volW G hl0 hn o
-  have hao := hΩ o
-  have hM0 := massW_nonneg G hl0 o V
-  have hD0 := defW_nonneg G hl0 o V
-  have hsum := massW_add_defW G lam o V
-  have hL0 : 0 ≤ lam⁻¹ ^ G.diam := by positivity
-  have hD : lam⁻¹ ^ G.diam ≤ defW G lam o V := by
-    have h1 : kWt G lam o z ≤ defW G lam o V :=
-      Finset.single_le_sum (f := fun z => kWt G lam o z) (fun z _ => (kWt_pos G hl0 o z).le)
-        (Finset.mem_compl.2 hz)
-    have h2 : lam⁻¹ ^ G.diam ≤ kWt G lam o z :=
-      pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hl1) (SimpleGraph.dist_le_diam hdiam)
-    exact h2.trans h1
-  have hΩp : 0 < Ω := by linarith
-  have hΩ2 : 0 < Ω ^ 2 := by positivity
-  unfold Pw
-  rw [div_le_div_iff₀ hΩ2 (mul_pos (by linarith) (by linarith))]
-  have hX : (volW G lam o - 1) * (m0 + massW G lam o V) ≤ (m0 + 1) * Ω ^ 2 := by
-    have e1 : (volW G lam o - 1) * (m0 + massW G lam o V) ≤ (volW G lam o - 1) * (m0 + volW G lam o) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    have e2 : volW G lam o ^ 2 ≤ Ω ^ 2 := by nlinarith
-    nlinarith [mul_nonneg hm0.le (mul_nonneg (by linarith : (0:ℝ) ≤ volW G lam o - 1) (by linarith : (0:ℝ) ≤ volW G lam o))]
-  have hXn : 0 ≤ (volW G lam o - 1) * (m0 + massW G lam o V) := mul_nonneg (by linarith) (by linarith)
-  calc lam⁻¹ ^ G.diam * ((volW G lam o - 1) * (m0 + massW G lam o V))
-      ≤ defW G lam o V * ((volW G lam o - 1) * (m0 + massW G lam o V)) := mul_le_mul_of_nonneg_right hD hXn
-    _ ≤ defW G lam o V * ((m0 + 1) * Ω ^ 2) := mul_le_mul_of_nonneg_left hX hD0
-    _ = (m0 + 1) * defW G lam o V * Ω ^ 2 := by ring
 
 /-- Lemma A, written for `P_o`. -/
 theorem pw_conflict (hq : 2 ≤ q) (hG : G.Connected) (hl1 : 1 ≤ lam) (hl2 : lam < (q : ℝ) ^ 2) (hn : 2 ≤ n)
@@ -236,71 +202,104 @@ end TU
 
 open TU
 
-/-- Theorem U with the contraction rate `0 ≤ 1 − c κ` as an extra conclusion. -/
+section Decay
+
+variable {Ω κ : ℝ}
+
+theorem Fw_le_one (hn : 2 ≤ n) (hl1 : 1 ≤ lam) (hl2 : lam < (q : ℝ) ^ 2) (V : Finset (Fin n)) :
+    Fw G lam (m0U q lam) V ≤ 1 := by
+  have hl0 : 0 < lam := by linarith only [hl1]
+  have hm0 := m0U_pos q lam hl2
+  by_cases hV : Absorbed V
+  · rw [Fw_of_absorbed hV]; exact zero_le_one
+  · obtain ⟨o', ho'⟩ := Finset.nonempty_iff_ne_empty.2 fun h' => hV (Or.inl h')
+    exact (Fw_le_Pw hl0 hn hm0 o' V).trans (Pw_le_one_of_mem hl0 hn hm0 ho')
+
+/-- The number of inactive sites is at most `(3/5) Ω² λ^{diam} F`. -/
+theorem inactive_le_Fw (hn : 2 ≤ n) (hG : G.Connected) (hl1 : 1 ≤ lam) (hl2 : lam < (q : ℝ) ^ 2)
+    (hΩ : ∀ o, volW G lam o ≤ Ω) (V : Finset (Fin n)) :
+    5 / 3 * inactive V ≤ Ω ^ 2 * lam ^ G.diam * Fw G lam (m0U q lam) V := by
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  by_cases hV : Absorbed V
+  · simp [inactive_of_absorbed hV, Fw_of_absorbed hV]
+  · obtain ⟨o, ho⟩ := exists_eq_ciInf_of_finite (f := fun o : Fin n => Pw G lam (m0U q lam) o V)
+    rw [Fw_of_not hV, ← ho, inactive_eq_card_compl hV]
+    exact card_compl_le_potential hn hG hl1 (two_le_m0U q lam hl1 hl2) o (hΩ o) V
+
+/-- One sampled gate multiplies `E F` by at most `1 − c κ`. -/
+theorem Fw_step (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl1 : 1 ≤ lam)
+    (hl2 : lam < (q : ℝ) ^ 2) (hκ : KappaBound G w q lam κ) (V : Finset (Fin n)) (hV : ¬ Absorbed V) :
+    ∑ D, annVoter q w V D * Fw G lam (m0U q lam) D ≤ (1 - cU q lam * κ) * Fw G lam (m0U q lam) V := by
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have hl0 : 0 < lam := by linarith only [hl1]
+  have hm0 := m0U_pos q lam hl2
+  obtain ⟨o, ho⟩ := exists_eq_ciInf_of_finite (f := fun o : Fin n => Pw G lam (m0U q lam) o V)
+  have hFo : Fw G lam (m0U q lam) V = Pw G lam (m0U q lam) o V := by
+    rw [Fw_of_not hV]; exact ho.symm
+  have hM : 1 ≤ massW G lam o V := by
+    by_contra h
+    push Not at h
+    have h1 := one_lt_Pw_of_mass_lt (G := G) hl0 hn hm0 h
+    have h2 := Fw_le_one (q := q) (G := G) hn hl1 hl2 V
+    linarith only [h1, h2, hFo]
+  rw [hFo]
+  exact step_bound hq hn hG hs hl1 hl2 hκ o V hV hM
+
+theorem Fw_rate_nonneg (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl1 : 1 ≤ lam)
+    (hl2 : lam < (q : ℝ) ^ 2) (hκ : KappaBound G w q lam κ) : 0 ≤ 1 - cU q lam * κ := by
+  have hl0 : 0 < lam := by linarith only [hl1]
+  have hm0 := m0U_pos q lam hl2
+  have hV := singleton_not_absorbed hn ⟨0, by omega⟩
+  have hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  obtain ⟨o, -, ho⟩ := Finset.exists_max_image Finset.univ (fun o => volW G lam o) hne
+  have hF := inactive_le_Fw (q := q) hn hG hl1 hl2 (fun o' => ho o' (Finset.mem_univ _)) {⟨0, by omega⟩}
+  have hpos : 0 < Fw G lam (m0U q lam) {⟨0, by omega⟩} := by
+    refine pos_of_mul_pos_right (a := volW G lam o ^ 2 * lam ^ G.diam) ?_ (by positivity)
+    linarith only [hF, one_le_inactive hV]
+  have h1 : 0 ≤ ∑ D, annVoter q w {⟨0, by omega⟩} D * Fw G lam (m0U q lam) D :=
+    Finset.sum_nonneg fun D _ => mul_nonneg (annVoter_nonneg hs.1 _ _) (Fw_nonneg hl0 hn hm0 D)
+  exact nonneg_of_mul_nonneg_left (h1.trans (Fw_step hq hn hG hs hl1 hl2 hκ _ hV)) hpos
+
+/-- `E F ≤ (1 − c κ)^T` after `T` gates. -/
+theorem Fw_decay (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl1 : 1 ≤ lam)
+    (hl2 : lam < (q : ℝ) ^ 2) (hκ : KappaBound G w q lam κ) (T : ℕ) (V : Finset (Fin n)) :
+    ∑ D, (annVoter q w ^ T) V D * Fw G lam (m0U q lam) D ≤ (1 - cU q lam * κ) ^ T := by
+  have hr := Fw_rate_nonneg hq hn hG hs hl1 hl2 hκ
+  refine (annVoter_pow_lyap hr hs.1 hs.2.1 (fun V h => Fw_of_absorbed h _ _) (Fw_step hq hn hG hs hl1 hl2 hκ)
+    T V).trans ?_
+  exact mul_le_of_le_one_right (pow_nonneg hr T) (Fw_le_one hn hl1 hl2 V)
+
+/-- Theorem U for the expected number of inactive sites. -/
+theorem theoremU_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl1 : 1 ≤ lam)
+    (hl2 : lam < (q : ℝ) ^ 2) (hΩ : ∀ o, volW G lam o ≤ Ω) (hκ : KappaBound G w q lam κ) (T : ℕ)
+    (V : Finset (Fin n)) :
+    5 / 3 * ∑ D, (annVoter q w ^ T) V D * inactive D ≤ Ω ^ 2 * lam ^ G.diam * (1 - cU q lam * κ) ^ T := by
+  have hl0 : 0 < lam := by linarith only [hl1]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (Fw_decay hq hn hG hs hl1 hl2 hκ T V) (by positivity))
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun D _ => ?_
+  have h := mul_le_mul_of_nonneg_left (inactive_le_Fw (q := q) hn hG hl1 hl2 hΩ D)
+    (annVoter_pow_nonneg (q := q) hs.1 T V D)
+  linarith only [h]
+
+end Decay
+
 theorem theoremU_aux (n q : ℕ) (G : SimpleGraph (Fin n)) (w : Edge n → ℝ) (lam Ω κ : ℝ)
     (hq : 2 ≤ q) (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G w) (hl1 : 1 ≤ lam)
     (hl2 : lam < (q : ℝ) ^ 2) (hΩ : ∀ o, volW G lam o ≤ Ω) (hκ : KappaBound G w q lam κ) :
     0 ≤ 1 - cU q lam * κ ∧
       ∀ (T : ℕ) (V : Finset (Fin n)), abarFrom q w T V ≤ Ω ^ 2 * lam ^ G.diam * (1 - cU q lam * κ) ^ T := by
-  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hl0 : 0 < lam := by linarith
-  have hm0 := m0U_pos q lam hl2
-  have hdiam : G.ediam ≠ ⊤ := SimpleGraph.connected_iff_ediam_ne_top.mp hG
-  have hΩ1 : 1 ≤ Ω := (one_le_volW G hl0 ⟨0, by omega⟩).trans (hΩ _)
-  have hΩpos : 0 < Ω := by linarith
-  have hnot : ∀ V : Finset (Fin n), ¬ Absorbed V → V ≠ ∅ ∧ V ≠ Finset.univ := fun V h =>
-    ⟨fun h' => h (Or.inl h'), fun h' => h (Or.inr h')⟩
-  have hle1 : ∀ V, Fw G lam (m0U q lam) V ≤ 1 := by
-    intro V
-    by_cases hV : Absorbed V
-    · rw [Fw_of_absorbed hV]; norm_num
-    · obtain ⟨o', ho'⟩ := Finset.nonempty_iff_ne_empty.2 (hnot V hV).1
-      exact (Fw_le_Pw hl0 hn hm0 o' V).trans (Pw_le_one_of_mem hl0 hn hm0 ho')
-  set Fmin : ℝ := lam⁻¹ ^ G.diam / Ω ^ 2 with hFmin
-  have hFminpos : 0 < Fmin := by positivity
-  have hmin : ∀ V, ¬ Absorbed V → Fmin ≤ Fw G lam (m0U q lam) V := by
-    intro V hV
-    rw [Fw_of_not hV]
-    exact le_ciInf fun o => Pw_lower hl1 hn hm0 hdiam hΩ (hnot V hV).2 o
-  have hlyap : ∀ V, ¬ Absorbed V →
-      ∑ D, annVoter q w V D * Fw G lam (m0U q lam) D ≤ (1 - cU q lam * κ) * Fw G lam (m0U q lam) V := by
-    intro V hV
-    obtain ⟨o, ho⟩ := exists_eq_ciInf_of_finite (f := fun o : Fin n => Pw G lam (m0U q lam) o V)
-    have hFo : Fw G lam (m0U q lam) V = Pw G lam (m0U q lam) o V := by
-      rw [Fw_of_not hV]; exact ho.symm
-    have hM : 1 ≤ massW G lam o V := by
-      by_contra h
-      push Not at h
-      have := one_lt_Pw_of_mass_lt (G := G) hl0 hn hm0 h
-      have := hle1 V
-      linarith
-    rw [hFo]
-    exact step_bound hq hn hG hs hl1 hl2 hκ o V hV hM
-  have hFabs : ∀ V, Absorbed V → Fw G lam (m0U q lam) V = 0 := fun V h => Fw_of_absorbed h _ _
-  have hr : 0 ≤ 1 - cU q lam * κ := by
-    have hV0 : ¬ Absorbed ({⟨0, by omega⟩} : Finset (Fin n)) := by
-      rintro (h | h)
-      · simp at h
-      · have := congrArg Finset.card h
-        simp at this
-        omega
-    have h1 : 0 ≤ ∑ D, annVoter q w {⟨0, by omega⟩} D * Fw G lam (m0U q lam) D :=
-      Finset.sum_nonneg fun D _ => mul_nonneg (annVoter_nonneg hs.1 _ _) (Fw_nonneg hl0 hn hm0 D)
-    have h2 := hlyap _ hV0
-    have h3 := hmin _ hV0
-    by_contra hneg
-    push Not at hneg
-    nlinarith
-  refine ⟨hr, fun T V => ?_⟩
-  have hb := abarFrom_le_of_lyap hs.1 hs.2.1 (fun V => Fw_nonneg hl0 hn hm0 V) hFabs hlyap hFminpos hmin T V
-  refine hb.trans ?_
-  have hrT := pow_nonneg hr T
-  have h1 : Fw G lam (m0U q lam) V / Fmin ≤ Ω ^ 2 * lam ^ G.diam := by
-    calc Fw G lam (m0U q lam) V / Fmin ≤ 1 / Fmin :=
-          div_le_div_of_nonneg_right (hle1 V) hFminpos.le
-      _ = Ω ^ 2 * lam ^ G.diam := by
-          rw [hFmin, one_div, inv_div, inv_pow, div_inv_eq_mul]
-  exact mul_le_mul_of_nonneg_right h1 hrT
+  refine ⟨Fw_rate_nonneg hq hn hG hs hl1 hl2 hκ, fun T V => ?_⟩
+  refine le_trans ?_ (theoremU_inactive hq hn hG hs hl1 hl2 hΩ hκ T V)
+  have hP := fun D => annVoter_pow_nonneg (q := q) hs.1 T V D
+  have h1 : abarFrom q w T V ≤ ∑ D, (annVoter q w ^ T) V D * inactive D := by
+    refine (Finset.sum_le_sum fun D hD => ?_).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun D _ _ =>
+        mul_nonneg (hP D) (inactive_nonneg D))
+    exact le_mul_of_one_le_right (hP D) (one_le_inactive (Finset.mem_filter.1 hD).2)
+  have h0 : 0 ≤ ∑ D, (annVoter q w ^ T) V D * inactive D :=
+    Finset.sum_nonneg fun D _ => mul_nonneg (hP D) (inactive_nonneg D)
+  linarith only [h0, h1]
 
 /-- `n · Ω² λ^d (1 − x)^T ≤ ε` once `T x ≥ d log λ + 2 log Ω + log(n/ε)`. -/
 theorem tail_le {n : ℕ} (hn : 0 < (n : ℝ)) {Ω lam : ℝ} (hΩ : 0 < Ω) (hlam : 0 < lam) (d : ℕ) {x ε : ℝ}

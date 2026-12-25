@@ -67,12 +67,12 @@ in `Core/RelativeConverse.lean` and the bounds on the crossing rate in `Core/Cro
 | `TheoremWCharge`, `TheoremW` | expected gain along a gate list, charging of a matching, Theorem W |
 | `RandomEdge/Annealed`, `RandomEdge/AnnealedLyap` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
 | `RandomEdge/TheoremU`, `RandomEdge/LemmaBb` | the Lyapunov function for i.i.d. edges, Lemma B(b) |
-| `RandomEdge/Same`, `RandomEdge/ProofStrong` | same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R; its threshold for a cut constant |
-| `RandomEdge/ProofVol` | the two theorems of `RandomEdge/VolStatement.lean` (the proofs of `theoremUTau_of` and `strongDesignRandomEdgeDeg` with the volume bound as a hypothesis) |
+| `RandomEdge/Same`, `RandomEdge/ProofStrong` | same-type bound for i.i.d. edges through `BlockEquilibration`'s Theorem R, and its threshold for a cut constant (used in `Misc/`); `wmin_le_cutW` |
+| `RandomEdge/ProofVol` | the two theorems of `RandomEdge/VolStatement.lean`, through the two criteria: the Lyapunov function bounds the expected number of inactive sites (mixed types), and `w_min` bounds every cut (same directions) |
 | `RandomEdge/Restart`, `RandomEdge/Hit` | monotonicity and powers of the annealed voter; the number of inactive sites. The 2-design theorems from a fill time or a hitting time are in `Misc/StrongDesign/RandomEdge/` |
 | `PropR`, `CompleteK1` (in `Misc/StrongDesign/`) | Propositions R1, R4; the complete-graph bound K1 |
 | `BridgeBEWindows`, `BridgeBE` | schedules, windows, gate and global Haar measures and the Choi matrix of `BlockEquilibration` matched with ours; `RelErr` from `designCorollary` |
-| `StrongAssembly`, `ProofStrong` | the strong-design theorems of `StrongStatement.lean` |
+| `StrongAssembly`, `ProofStrong` | tools for windows; the strong-design theorems of `StrongStatement.lean`, through the two criteria |
 | `WallBasic` | minimum conflicts along paths |
 | `ProofMeasurable` | the dilated experiment `dilExp` of a comb (unitary dilation `RqcLean/Channel/Dilation`), subset sums of a total variation, the measurable-error theorems |
 

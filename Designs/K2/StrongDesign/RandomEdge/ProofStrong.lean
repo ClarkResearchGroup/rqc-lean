@@ -7,9 +7,9 @@ import StrongDesign.RandomEdge.LemmaBb
 /-!
 # Same-type thresholds for independently sampled edges, from a cut constant
 
-These bounds serve `strongDesignRandomEdgeVol` (`RandomEdge/ProofVol.lean`), which uses the cut constant `c_G = w_min` for
-two queries of the same type: on a connected graph every non-absorbed set is crossed by an edge, whose two orientations
-carry weight `≥ w_min`. The version with a sparsest-cut constant (`strongDesignRandomEdge`) is in
+On a connected graph every non-absorbed set is crossed by an edge, whose two orientations carry weight at least `w_min`
+(`wmin_le_cutW`); `strongDesignRandomEdgeVol` (`RandomEdge/ProofVol.lean`) uses this cut constant. The thresholds of
+Theorem R serve the results in `Misc/`. The version with a sparsest-cut constant (`strongDesignRandomEdge`) is in
 `Misc/StrongDesign/RandomEdge/ProofStrong.lean`.
 
 ## Main results

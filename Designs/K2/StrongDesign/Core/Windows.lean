@@ -11,6 +11,8 @@ A fixed schedule `W₀ B₁ W₁ ⋯ B_R W_R` is a concatenation of `2R + 1` det
 * `StrongDesign.FixedSchedule.advantage_le_of_windows`: if each of `R` windows meets at least
   `f (min |A| (n − |A|))` conflicts from every non-absorbed `A`, and `16 Σ_f + 18 log (2n/ε) ≤ R log 2`, then every
   two-query experiment has advantage at most `ε`.
+* `StrongDesign.FixedSchedule.advantage_same_le_of_windows`: `connectivityWindows` for `R` connected windows.
+* `StrongDesign.FixedSchedule.advantage_mixed_le_inactive`: the influence criterion for one fixed schedule.
 -/
 
 open Real
@@ -74,5 +76,40 @@ theorem advantage_le_of_windows [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : 
   unfold countBlocks
   rw [List.map_cons, List.countP_cons]
   exact Nat.le_add_right _ _
+
+/-- `connectivityWindows` for one fixed schedule with `R` connected windows. -/
+theorem advantage_same_le_of_windows [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : ℕ} (S : Fin M → Edge n)
+    (hW : HasWindows S R IsWindow) (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α]
+    [DecidableEq α] (x : Experiment n q α) :
+    StrongDesign.advantage S Q₁ Q₂ x ≤ ((n : ℝ) - 1) * (4 * q / ((q : ℝ) + 1) ^ 2) ^ R := by
+  obtain ⟨W, Bw, hP, hS⟩ := hW
+  have hflat : List.ofFn S = (W 0 :: (List.ofFn fun k : Fin R => [Bw k, W k.succ]).flatten).flatten := by
+    rw [hS, List.flatten_cons, List.flatten_flatten, List.map_ofFn]
+    congr 2
+    exact congrArg List.ofFn (funext fun k => by simp)
+  rw [← advantage_concat_fixed S _ hflat]
+  refine connectivityWindows n q hq hn _ R ?_ Q₁ Q₂ hQ α x
+  refine (le_countBlocks_windows (P := RandomSchedule.AlwaysConnected) R Bw (fun k => W k.succ)
+    fun k _ _ => hP k).trans ?_
+  classical
+  unfold countBlocks
+  rw [List.map_cons, List.countP_cons]
+  exact Nat.le_add_right _ _
+
+theorem advantage_fixed [NeZero q] {M : ℕ} (S : Fin M → Edge n) (Q₁ Q₂ : Query) {α : Type*} [Fintype α]
+    [DecidableEq α] (x : Experiment n q α) :
+    (RandomSchedule.fixed (List.ofFn S)).advantage Q₁ Q₂ x = StrongDesign.advantage S Q₁ Q₂ x := by
+  unfold RandomSchedule.advantage
+  rw [RandomSchedule.mean_fixed]
+  exact congrArg (fun p : Σ M, Fin M → Edge n => StrongDesign.advantage p.2 Q₁ Q₂ x)
+    (List.equivSigmaTuple.right_inv ⟨M, S⟩)
+
+/-- The influence criterion for one fixed schedule, in terms of the voter model from single sites. -/
+theorem advantage_mixed_le_inactive [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M : ℕ} (S : Fin M → Edge n) (Q₁ Q₂ : Query)
+    (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    StrongDesign.advantage S Q₁ Q₂ x ≤ 5 / 3 * ∑ y, Coins.ex q (List.ofFn S) {y} inactive := by
+  have h := (RandomSchedule.fixed (List.ofFn S)).advantage_mixed_le_inactive hq hn Q₁ Q₂ hQ x
+  simp only [RandomSchedule.mean_fixed] at h
+  rwa [advantage_fixed] at h
 
 end StrongDesign.FixedSchedule

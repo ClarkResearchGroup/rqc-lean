@@ -16,7 +16,8 @@ Proofs of the statements of `StrongDesign/CoreStatement.lean` (`influenceIndepen
 * `influenceUpper`, `influenceLower`, `influenceLowerSet`: the influence criterion for one forward and one backward
   query.
 * `connectivityTheorem`, `connectivityWindows`: the connectivity criterion for two queries in the same direction.
-* `RandomSchedule.advantage_mixed_le_voter`: `influenceUpper` in terms of the voter model from single sites.
+* `RandomSchedule.advantage_mixed_le_inactive`, `advantage_mixed_le_voter`: `influenceUpper` in terms of the voter model
+  from single sites.
 * `influence_deficit_concat_le`: over independent blocks with a lower bound on the pair influences, the total influence
   deficit decays geometrically.
 * `influenceBlocks`: hence, by the two criteria, the advantage does as well, for all query types.
@@ -123,28 +124,41 @@ theorem exists_notScalar (hq : 2 ≤ q) : ∃ a : Matrix (Fin q) (Fin q) ℂ, No
   simp [Fin.ext_iff] at e0 e1
   exact one_ne_zero (e0.trans e1.symm)
 
-/-- **The influence criterion for the voter model.** A mixed pair is controlled by the probabilities that the voter
-model started from one site is not absorbed. One orientation of the schedule is enough. -/
-theorem RandomSchedule.advantage_mixed_le_voter [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
+/-- **The influence criterion for the voter model.** A mixed pair is controlled by the expected number of inactive sites
+of the voter model started from one site. One orientation of the schedule is enough. -/
+theorem RandomSchedule.advantage_mixed_le_inactive [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
     (Q₁ Q₂ : Query) (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α]
     (x : Experiment n q α) :
-    X.advantage Q₁ Q₂ x ≤ 5 / 3 * (((n : ℝ) - 1) * ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs) := by
+    X.advantage Q₁ Q₂ x ≤ 5 / 3 * ∑ y, X.mean fun S => Coins.ex q S {y} inactive := by
   obtain ⟨a, ha⟩ := exists_notScalar hq
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hf0 : 0 ≤ ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) := div_nonneg (by positivity) (by nlinarith only [hq'])
   have hf1 : ((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1) ≤ 5 / 3 := by
     rw [div_le_iff₀ (by nlinarith only [hq'])]
     nlinarith only [hq']
   have hd : ∑ u, ∑ v, (haarInfluence n q - X.influence a u v) ≤
-      ((n : ℝ) - 1) * ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs := by
-    rw [Finset.sum_comm, Finset.mul_sum]
+      ∑ y, X.mean fun S => Coins.ex q S {y} inactive := by
+    rw [Finset.sum_comm]
     simp only [fun u v => X.influence_eq_voterInfluence hq ha u v]
-    exact Finset.sum_le_sum fun y _ => voter_deficit_le_notAbs hq hn X y
-  have h0 : 0 ≤ ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs := Finset.sum_nonneg fun y _ =>
-    X.mean_nonneg fun S => Coins.ex_nonneg q S {y} fun D => by unfold Coins.notAbs; split_ifs <;> norm_num
+    exact Finset.sum_le_sum fun y _ => voter_deficit_le_inactive hq hn X y
+  have h0 : 0 ≤ ∑ y, X.mean fun S => Coins.ex q S {y} inactive := Finset.sum_nonneg fun y _ =>
+    X.mean_nonneg fun S => Coins.ex_nonneg q S {y} inactive_nonneg
   refine (influenceUpper n q hq hn X a ha Q₁ Q₂ hQ α x).trans ((mul_le_mul_of_nonneg_left hd hf0).trans ?_)
-  exact mul_le_mul_of_nonneg_right hf1 (mul_nonneg (by linarith only [hn']) h0)
+  exact mul_le_mul_of_nonneg_right hf1 h0
+
+/-- `advantage_mixed_le_inactive` in terms of the probabilities that the voter model is not absorbed. -/
+theorem RandomSchedule.advantage_mixed_le_voter [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
+    (Q₁ Q₂ : Query) (hQ : Q₁.forward ≠ Q₂.forward) {α : Type} [Fintype α] [DecidableEq α]
+    (x : Experiment n q α) :
+    X.advantage Q₁ Q₂ x ≤ 5 / 3 * (((n : ℝ) - 1) * ∑ y, X.mean fun S => Coins.ex q S {y} Coins.notAbs) := by
+  refine (X.advantage_mixed_le_inactive hq hn Q₁ Q₂ hQ x).trans
+    (mul_le_mul_of_nonneg_left ?_ (by norm_num))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun y _ => ?_
+  rw [← RandomSchedule.mean_const_mul]
+  refine X.mean_mono fun S => ?_
+  rw [← Coins.ex_smul]
+  exact Coins.ex_mono q S _ inactive_le_notAbs
 
 /-- The lower bound with the exact Haar value for the set `V`. -/
 theorem influence_lower_haar [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n)
