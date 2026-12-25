@@ -9,8 +9,8 @@ This file imports only Mathlib (through the Statement files of `Designs` and `Re
 
 ## Main statement
 
-* `RelativeDesignPairsSharp`: `c n log (n/ε)` gates, for every `c > (q² + 1)/(2 (q² - 1))` and `n ≥ n₀(q, c)`. For qubits
-  every `c > 5/6` is enough.
+* `RelativeDesignPairsSharp`: `c n log (n/ε)` gates, for every `c > (q² + 1)/(2 (q² - 1))` and `n ≥ n₀(q, c)`. For
+  qubits every `c > 5/6` is enough.
 -/
 
 noncomputable section

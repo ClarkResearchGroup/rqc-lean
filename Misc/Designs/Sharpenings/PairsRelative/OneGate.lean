@@ -6,10 +6,10 @@ import Misc.Designs.Sharpenings.PairsRelative.Potential
 # One gate on a random pair
 
 For the process on signed partitions (`SLab`), `pairMean q G X` is the mean of `G` after one gate on a uniformly random
-pair of sites, multiplied by the weight `h` of the state. The potential is `partProd (h + θ ψ) X / (1 + θ)`, a product over
-the parts. If there are at most `η n` parts, one gate lowers `θ` to `θ (1 - κ/n)`: a part of size `a` is hit by a gate from
-a large part with probability about `2 a/n`, and gates between two small parts are rare. One large part does not contribute;
-it pays for the denominator `1 + θ`.
+pair of sites, multiplied by the weight `h` of the state. The potential is `partProd (h + θ ψ) X / (1 + θ)`, a product
+over the parts. If there are at most `η n` parts, one gate lowers `θ` to `θ (1 - κ/n)`: a part of size `a` is hit by a
+gate from a large part with probability about `2 a/n`, and gates between two small parts are rare. One large part does
+not contribute; it pays for the denominator `1 + θ`.
 
 ## Main results
 
@@ -39,8 +39,6 @@ def pairMean (q : ℝ) (G : SLab n → ℝ) (X : SLab n) : ℝ := ∑ e, unifW n
 
 /-- The product of `Φ (size) (sign)` over the labels. -/
 def partProd (Φ : ℕ → Bool → ℝ) (X : SLab n) : ℝ := ∏ k, Φ (X.fib k).card (X.t k)
-
-theorem partProd_partH (q : ℝ) (X : SLab n) : partProd (partH q) X = X.h q := rfl
 
 /-- The factors of two labels and the rest. -/
 private theorem partProd_split (Φ : ℕ → Bool → ℝ) (X : SLab n) {a b : Fin n} (hab : a ≠ b) :
@@ -138,12 +136,13 @@ theorem pairMean_partProd (hn : 2 ≤ n) (q : ℝ) {Φ : ℕ → Bool → ℝ} (
 /-! ## The sum over the pairs of parts -/
 
 /-- **Summing over the pairs of parts.** `a k` are the sizes of the parts, with sum `N` and at most `M` parts. A part of
-size at least `b` contributes `-(κ'/2) x k/a k - θ δ` against every part `k`, and two small parts contribute at most `θ C`.
-Every part but the largest, `g`, gets its share `-κ N x k`. -/
+size at least `b` contributes `-(κ'/2) x k/a k - θ δ` against every part `k`, and two small parts contribute at most
+`θ C`. Every part but the largest, `g`, gets its share `-κ N x k`. -/
 theorem sum_charge_le {ι : Type*} [Fintype ι] [DecidableEq ι] {a : ι → ℕ} {x : ι → ℝ} {ρ : ι → ι → ℝ}
     {κ κ' δ C c N M θ B : ℝ} {b : ℕ} {g : ι} (hN : ∑ k, (a k : ℝ) = N) (hM : (#{k | 1 ≤ a k} : ℝ) ≤ M)
-    (hκ' : 0 ≤ κ') (hκ : 0 ≤ κ) (hθ : 0 ≤ θ) (hC : 0 ≤ C) (hδ : 0 ≤ δ) (hx0 : ∀ k, 0 ≤ x k) (hxz : ∀ k, a k = 0 → x k = 0)
-    (hxl : ∀ k, 1 ≤ a k → θ ≤ c * x k) (hxu : ∀ k, x k ≤ θ * B) (hs : ∀ k l, ρ k l = ρ l k)
+    (hκ' : 0 ≤ κ') (hκ : 0 ≤ κ) (hθ : 0 ≤ θ) (hC : 0 ≤ C) (hδ : 0 ≤ δ) (hx0 : ∀ k, 0 ≤ x k)
+    (hxz : ∀ k, a k = 0 → x k = 0) (hxl : ∀ k, 1 ≤ a k → θ ≤ c * x k) (hxu : ∀ k, x k ≤ θ * B)
+    (hs : ∀ k l, ρ k l = ρ l k)
     (h1 : ∀ k l, 1 ≤ a k → b ≤ a l → ρ k l ≤ -(κ' / 2 * (x k / a k) + θ * δ))
     (h2 : ∀ k l, 1 ≤ a k → 1 ≤ a l → ρ k l ≤ θ * C) (hg : ∀ k, a k ≤ a g) (hgb : b ≤ a g)
     (c1 : κ' * (b + b * M) + C * b * (b * M) * c ≤ (κ' - κ) * N) (c2 : κ * N * B ≤ δ * b * (N / 2 - b * M))

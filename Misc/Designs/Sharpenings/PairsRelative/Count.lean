@@ -64,7 +64,8 @@ theorem one_lt_mul_rate (hq : 2 ≤ q) {c : ℝ} (hc : (q ^ 2 + 1) / (2 * (q ^ 2
   rwa [one_div_div] at h3
 
 /-- **Errors that are not smaller than a power of `n`.** -/
-theorem exists_powParts_le_of_poly (hq : 2 ≤ q) {c a : ℝ} (hc : (q ^ 2 + 1) / (2 * (q ^ 2 - 1)) < c) (ha : 0 ≤ a) (m : ℕ) :
+theorem exists_powParts_le_of_poly (hq : 2 ≤ q) {c a : ℝ} (hc : (q ^ 2 + 1) / (2 * (q ^ 2 - 1)) < c) (ha : 0 ≤ a)
+    (m : ℕ) :
     ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → ∀ (ε : ℝ) (T : ℕ), 1 / (n : ℝ) ^ m ≤ ε → ε ≤ 1 → c * n * log (n / ε) ≤ T →
       PartsDev q a n T ε := by
   obtain ⟨hc0, hcG⟩ := one_lt_mul_rate hq hc

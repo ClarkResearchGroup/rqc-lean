@@ -206,7 +206,8 @@ theorem relativeDesignPairsSharp : RelativeDesignPairsSharp := by
     refine momentGe_of_kernel (by omega) hq X (onePartProb q) (fun S σ τ h => onePartProb_mul_le hq1 S h)
       (fun S hS τ => ?_) fun τ => ?_
     · obtain ⟨k, hk⟩ := hS
-      exact onePartProb_eq_zero _ hn2 (fun e he => ⟨(mem_untouched.1 hk e he).1.symm, (mem_untouched.1 hk e he).2.symm⟩) τ
+      have hk := mem_untouched.1 hk
+      exact onePartProb_eq_zero _ hn2 (fun e he => ⟨(hk e he).1.symm, (hk e he).2.symm⟩) τ
     have hD := den_pos hq1 τ
     have h2 : (pairMean q)^[T] (fun Y : SLab n => 2 * Y.h q + -1 * powParts q (16 * lam ^ 2 - 1) Y) (SLab.init τ) ≤
         (pairMean q)^[T] (oneG q) (SLab.init τ) := by

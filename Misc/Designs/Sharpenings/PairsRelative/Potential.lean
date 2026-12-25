@@ -3,9 +3,9 @@ import Designs.TwoCopies.ConnectedBlocks.GateOnCharacters
 /-!
 # A weight for the parts of a signed partition
 
-In the process on signed partitions behind the relative error (`SignChain/GateSplit.lean`) a part of size `a` and sign `t`
-has the factor `h(a, t) = 1 + t q^{-a}`. We look for a potential `∏ (h + θ ψ)` over the parts. A gate between a part of
-size `a` and a large part removes or adds one site or merges the two. For the linear part in `θ` the function
+In the process on signed partitions behind the relative error (`SignChain/GateSplit.lean`) a part of size `a` and sign
+`t` has the factor `h(a, t) = 1 + t q^{-a}`. We look for a potential `∏ (h + θ ψ)` over the parts. A gate between a
+part of size `a` and a large part removes or adds one site or merges the two. For the linear part in `θ` the function
 `a q^{-a}` is an exact eigenfunction with the rate `2 (q² - 1)/(q² + 1)`. Adding `h` makes `ψ` positive, and costs an
 arbitrarily small part of the rate.
 

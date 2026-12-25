@@ -4,8 +4,8 @@ import Misc.Designs.Sharpenings.PairsRelative.Step
 /-!
 # Many gates on random pairs
 
-`(pairMean q)^[T] G X` is the mean of `G` after `T` gates on independent uniformly random pairs of sites, for the process
-on signed partitions started from `X`, multiplied by the weight `h` of `X`. The function of interest is
+`(pairMean q)^[T] G X` is the mean of `G` after `T` gates on independent uniformly random pairs of sites, for the
+process on signed partitions started from `X`, multiplied by the weight `h` of `X`. The function of interest is
 `powParts q a X = (1 + a)^(parts - 1) h`, whose mean is `h` for one part.
 
 ## Main results
@@ -17,8 +17,8 @@ on signed partitions started from `X`, multiplied by the weight `h` of `X`. The 
 
 ## Proof of the second result
 
-The first `C₀ n` gates leave at most `η n` parts, up to an exponentially small probability. From then on the potential of
-`exists_pairMean_fac_le` applies. The last gates turn a large `a` into `a ≤ 1`.
+The first `C₀ n` gates leave at most `η n` parts, up to an exponentially small probability. From then on the potential
+of `exists_pairMean_fac_le` applies. The last gates turn a large `a` into `a ≤ 1`.
 -/
 
 noncomputable section
@@ -50,7 +50,9 @@ theorem pairMean_mono_parts (hq : 2 ≤ q) {G G' : SLab n → ℝ} {X : SLab n}
   unfold gateMean
   split_ifs with hab
   · exact h X le_rfl
-  · have h1 := h (X.merge (X.l e.1.1) (X.l e.1.2)) (by have := SLab.parts_merge X (toGate e) hab; simp only [toGate] at this; omega)
+  · have h0 := SLab.parts_merge X (toGate e) hab
+    simp only [toGate] at h0
+    have h1 := h (X.merge (X.l e.1.1) (X.l e.1.2)) (by omega)
     have h2 := h _ (parts_move_le X e.1.1 e.1.2)
     have h3 := h _ (parts_move_le X e.1.2 e.1.1)
     have h4 : 0 ≤ (1 - eta q) / 2 := by linarith only [hη1]
