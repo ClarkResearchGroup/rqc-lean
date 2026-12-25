@@ -1,7 +1,7 @@
-import StrongDesign.Core.SiteWeight
-import StrongKDesign.StrongRelLowerArith
-import StrongKDesign.StrongRelLowerStatement
-import StrongKDesign.StrongRelTest
+import Misc.StrongDesign.Core.SiteWeight
+import Misc.StrongKDesign.StrongRelLowerArith
+import Misc.StrongKDesign.StrongRelLowerStatement
+import Misc.StrongKDesign.StrongRelTest
 
 /-!
 # Strong relative error needs linear depth

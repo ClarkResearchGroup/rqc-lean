@@ -5,8 +5,9 @@ import StrongDesign.LightconeStatement
 /-!
 # Strong relative error needs linear depth: statements
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proofs are
-in `StrongRelLower.lean`.
+This file imports only Mathlib (through the Statement files it imports). The proofs are in `StrongRelLower.lean`. For
+large `n` the bound has a better constant than `mixedRandomBound` (`LowerBounds/RelativeMixed/Statement.lean`), which
+holds for circuits without layers as well.
 
 The ensemble is a random circuit of two-site Haar gates. The schedule is random (`RandomSchedule`), and every schedule
 of the sample space consists of `T` layers of disjoint gates (`IsLayered`). The geometry is arbitrary, and the layers

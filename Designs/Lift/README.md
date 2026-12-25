@@ -73,14 +73,11 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandw
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
 (`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
-Depth `n/2` is necessary for `ε ≤ 1` and every `k ≥ 2`, for random circuits in layers on any geometry (`strongRelDepthHalf` in
-`StrongRelLower`). The test is the weight of an operator on single sites (`StrongDesign/Core/SiteWeight`): one layer keeps at least the
-fraction `2/(q² + 1)` of it, while a Haar unitary leaves `n(q² − 1)/(q^(2n) − 1)`. `matchingRelOrder` puts both bounds together.
-
 For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `StrongRelChannel` turns a contraction by `δ`
 in every sector into relative error `δ q^(2nk)`. For brickwork on the open chain every layer after the first contracts by
-`2q/(q² + 1)` (`Brickwork/RelNorm`), which gives `brickworkRelDesign` and, with the lower bound, `brickworkRelOrder`
-(`Architectures/Brickwork/BrickworkRelDesign`).
+`2q/(q² + 1)` (`Brickwork/RelNorm`), which gives `brickworkRelDesign` (`Architectures/Brickwork/BrickworkRelDesign`).
+
+Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `brickworkRelOrder` in `Designs/LowerBounds/RelativeDepth/`.
 
 ## Weak relative-error designs
 

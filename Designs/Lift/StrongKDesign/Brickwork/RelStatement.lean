@@ -24,8 +24,6 @@ is fixed, and the error averages over the gates only. Relative error is two-side
   relative error `ε`. For qubits this is `1 + 6.3 n k + 4.5 log (1/ε)`.
 * `BrickworkRelDesignAdaptive`: after the same number of layers, every outcome of every adaptive experiment with at most
   `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value.
-* `BrickworkRelOrder`: for `k ≥ 2` and `ε ≤ 1`, `T ≥ n / 2` is necessary. With `BrickworkRelDesign`, the depth is of
-  order `n` for fixed `q`, `k` and `ε`.
 -/
 
 open Matrix MeasureTheory
@@ -61,14 +59,6 @@ def BrickworkRelDesignAdaptive : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / brickRate q ≤ T →
       StrongRelProbLe (lawAvg (q := q) (chainBrickwork n s T).get) k ε
-
-/-- **Linear depth from both sides.** For `k ≥ 2` and `0 < ε ≤ 1`, `T` layers of brickwork form a strong `k`-design with
-relative error `ε` only if `T ≥ n / 2`, and always if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`. -/
-def BrickworkRelOrder : Prop :=
-  ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    (∀ T : ℕ, StrongRelLe (circuitAvgC q (chainBrickwork n s T)) k ε → (n : ℝ) / 2 ≤ T) ∧
-      ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / brickRate q ≤ T →
-        StrongRelLe (circuitAvgC q (chainBrickwork n s T)) k ε
 
 end StrongKDesign
 

@@ -68,7 +68,6 @@ import StrongKDesign.Matching.Main
 import StrongKDesign.Matching.MainConst
 import StrongKDesign.Matching.MainDecay
 import StrongKDesign.Matching.Ordinary
-import StrongKDesign.Matching.RelOrderStatement
 import StrongKDesign.Matching.RelStatement
 import StrongKDesign.Matching.Small
 import StrongKDesign.Matching.Statement
@@ -234,11 +233,7 @@ import StrongKDesign.Sanity
 import StrongKDesign.Segment
 import StrongKDesign.StrongRelAdaptive
 import StrongKDesign.StrongRelChannel
-import StrongKDesign.StrongRelLower
-import StrongKDesign.StrongRelLowerArith
-import StrongKDesign.StrongRelLowerStatement
 import StrongKDesign.StrongRelStatement
-import StrongKDesign.StrongRelTest
 import StrongKDesign.SweepSharp.ColourAtoms
 import StrongKDesign.SweepSharp.ColourBurn
 import StrongKDesign.SweepSharp.ColourLemma

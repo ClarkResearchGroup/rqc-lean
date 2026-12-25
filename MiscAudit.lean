@@ -688,3 +688,6 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.iidLevelW
 #print axioms StrongKDesign.sErrLe_iidLawW_of_blocks
 #print axioms StrongKDesign.randomEdgeMatchedLogConst
+-- depth lower bound for strong relative error with a better constant than `mixedRandomBound`, for circuits in layers
+#print axioms StrongKDesign.strongRelDepthLower
+#print axioms StrongKDesign.strongRelDepthHalf

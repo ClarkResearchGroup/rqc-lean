@@ -1,28 +1,24 @@
 import StrongKDesign.Brickwork.RelNorm
 import StrongKDesign.StrongRelChannel
-import StrongKDesign.StrongRelLower
 
 /-!
 # Strong relative-error `k`-designs from one-dimensional brickwork
 
-`T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)`, `q ≥ 2`,
-form a strong `k`-design with two-sided relative error `ε` if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`. For
-`k ≥ 2` and `ε ≤ 1` this requires `T ≥ n / 2`, so the depth is linear in `n` for fixed `q`, `k` and `ε`.
+`T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)`, `q ≥
+2`, form a strong `k`-design with two-sided relative error `ε` if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`.
+The matching lower bound is in `LowerBounds/RelativeDepth/Statement.lean`.
 
 ## Proof
 
 By `hsN_chainBrickwork_sub_haarCE_le` the averaged channel of the circuit differs from the global twirl by at most
 `exp (− brickRate q (T − 1))` in Hilbert–Schmidt operator norm, in every sector and for every reference. By
-`strongRelLe_of_chanList_contraction` the relative error is at most `q^(2nk)` times this, which is at most `ε`. The
-lower bound is `strongRelDepthHalf` for the deterministic schedule `chainBrickwork n s T`, which consists of `T` layers
-of disjoint gates.
+`strongRelLe_of_chanList_contraction` the relative error is at most `q^(2nk)` times this, which is at most `ε`.
 
 ## Main results
 
 * **`brickworkRelDesign : BrickworkRelDesign`**: the strong `k`-design with relative error `ε`.
 * **`brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive`**: the same bound for the outcome probabilities of
   adaptive experiments with at most `k` queries `U, Uᵀ, U†, Ū`.
-* **`brickworkRelOrder : BrickworkRelOrder`**: the depth bounds from both sides.
 -/
 
 open Matrix MeasureTheory
@@ -78,25 +74,6 @@ every adaptive experiment with at most `k` queries `U, Uᵀ, U†, Ū` has a pro
 value. -/
 theorem brickworkRelDesignAdaptive : BrickworkRelDesignAdaptive := fun q k n s ε hq hn hε T hT =>
   strongRelProbLe_of_circuitAvgC (brickworkRelDesign q k n s ε hq hn hε T hT)
-
-/-! ## The order of the depth -/
-
-/-- The expectation over a deterministic schedule is the expectation over the gates of its circuit. -/
-theorem scheduleAvgC_fixed {n : ℕ} (q : ℕ) (l : List (Edge n)) :
-    scheduleAvgC q (RandomSchedule.fixed l) = circuitAvgC q l := by
-  funext F
-  change ∑ _ω : Unit, ((1 : ℝ) : ℂ) * ∫ g, F (circuit l.get g) ∂gateMeasure q l.length =
-    ∫ g, F (circuit l.get g) ∂gateMeasure q l.length
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_unit, one_smul, Complex.ofReal_one, one_mul]
-
-/-- **Linear depth from both sides**: for `k ≥ 2` and `0 < ε ≤ 1`, `T` layers of brickwork have strong relative error
-`ε` at order `k` only if `T ≥ n / 2`, and always if `T ≥ 1 + (2 n k log q + log (1/ε)) / brickRate q`. -/
-theorem brickworkRelOrder : BrickworkRelOrder := by
-  intro q k n s ε hq hk hn hε hε1
-  refine ⟨fun T h => ?_, brickworkRelDesign q k n s ε hq hn hε⟩
-  rw [← scheduleAvgC_fixed] at h
-  exact strongRelDepthHalf n q k T ε (RandomSchedule.fixed (chainBrickwork n s T)) hn hq hk hε1
-    (fun _ => isLayered_chainBrickwork n s T) h
 
 end StrongKDesign
 

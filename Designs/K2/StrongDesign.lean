@@ -20,7 +20,6 @@ import StrongDesign.Core.Proof
 import StrongDesign.Core.RandomEdgeHit
 import StrongDesign.Core.SameKernel
 import StrongDesign.Core.SameValue
-import StrongDesign.Core.SiteWeight
 import StrongDesign.Core.Tail
 import StrongDesign.Core.Voter
 import StrongDesign.Core.Windows

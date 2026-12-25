@@ -108,11 +108,9 @@ Lower bounds:
 
 **Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with two-sided relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε). After the same number of layers, every outcome of every adaptive experiment with at most k queries to U, Uᵀ, U† and Ū, in any order, has a probability within a factor 1 ± ε of its Haar value (`matchingRelDesignAdaptive`).
 
-**Linear depth is necessary on every geometry** (`strongRelDepthLower`, `strongRelDepthHalf`). Let every schedule of a random circuit consist of T layers of disjoint two-site Haar gates, with any geometry and any correlations between the layers. If the circuit is a strong k-design with two-sided relative error ε and k ≥ 2, then (2/(q² + 1))^T ≤ (1 + ε) n(q² − 1)/(q^(2n) − 1). For ε ≤ 1 and n ≥ 2 this gives T ≥ n/2.
+**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesignAdaptive`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with two-sided relative error ε, for every q ≥ 2, k and ε > 0, and the same adaptive bound holds. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
 
-**Random matchings from both sides** (`matchingRelOrder`). For k ≥ 2 and 0 < ε ≤ 1, T ≥ n/2 is necessary and the depth of `matchingRelDesign` is sufficient. For fixed q, k and ε the depth is therefore of order n, the same order for every constant k ≥ 2.
-
-**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesignAdaptive`, `brickworkRelOrder`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with two-sided relative error ε, for every q ≥ 2, k and ε > 0, and the same adaptive bound holds. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε). For k ≥ 2 and ε ≤ 1, T ≥ n/2 is necessary, so the order in n is the same for every constant k ≥ 2.
+**Both depths have order n for every constant k ≥ 2** (`matchingRelOrder`, `brickworkRelOrder`). For k ≥ 2 and ε > 0, T ≥ ((n − 1) log q² − log(1 + ε)) / log(q² + 1) layers are necessary, for random matchings and for brickwork; for ε ≤ 1 and n ≥ 4 this is at least n/2. It follows from `mixedRandomBound` (Lower bounds).
 
 ### Weak k-designs
 

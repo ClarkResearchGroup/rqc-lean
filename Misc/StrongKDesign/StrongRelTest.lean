@@ -1,7 +1,6 @@
+import Misc.StrongKDesign.StrongRelLowerStatement
 import StrongKDesign.Matching.Edge
-import StrongKDesign.Matching.RelStatement
 import StrongKDesign.Mono
-import StrongKDesign.StrongRelLowerStatement
 
 /-!
 # Strong relative error bounds averages of squares of linear functions of the representation
@@ -16,8 +15,6 @@ Let `R(U) = U^{⊗p} ⊗ Ū^{⊗p'}` (`parRep p p' U`). The quadratic form of th
 * `mean_sq_le_of_strongRelLe`: the bound in a sector `p + p' ≤ k`.
 * `mean_sq_le_of_strongRelLe_one_one`: the case `p = p' = 1`, for the functions `∑ c a b d e · conj(C a b) · C d e` of
   the unitary `C`.
-* `scheduleAvgC_matching`, `isLayered_matchSchedule`: independent random matchings are the random schedule
-  `matchSchedule n T`, and each of its gate lists consists of `T` layers of disjoint gates.
 -/
 
 open Matrix MeasureTheory
@@ -142,37 +139,6 @@ theorem mean_sq_le_of_strongRelLe_one_one {X : RandomSchedule n} {k : ℕ} {ε :
   have h2 := mean_sq_le_of_strongRelLe h (p := 1) (p' := 1) hk
     fun s => c (s.1.2 0) (s.2.2 0) (s.1.1 0) (s.2.1 0)
   simpa only [sum_mul_parRep_one_one c] using h2
-
-/-! ## Random matchings as a random schedule -/
-
-/-- `T` independent uniformly random maximum matchings of the complete graph, as a random schedule. -/
-def matchSchedule (n T : ℕ) : RandomSchedule n where
-  Ω := Fin T → Equiv.Perm (Fin n)
-  prob _ := (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹
-  prob_nonneg _ := inv_nonneg.2 (Nat.cast_nonneg _)
-  sum_prob := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-      mul_inv_cancel₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
-  sched σ := matchSched σ
-
-/-- The ensemble `matchAvgC` of random matchings is the ensemble of the random schedule `matchSchedule`. -/
-theorem scheduleAvgC_matching (n q T : ℕ) : matchAvgC n q T = scheduleAvgC q (matchSchedule n T) := by
-  funext F
-  show ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
-      ∫ g, F (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length =
-    ∑ σ : Fin T → Equiv.Perm (Fin n), (((Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹ : ℝ) : ℂ) *
-      ∫ g, F (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length
-  rw [Complex.ofReal_inv, Complex.ofReal_natCast]
-
-/-- Every gate list of `matchSchedule n T` consists of `T` layers of disjoint gates. -/
-theorem isLayered_matchSchedule (n T : ℕ) (ω : (matchSchedule n T).Ω) :
-    IsLayered ((matchSchedule n T).sched ω).get T := by
-  let σ : Fin T → Equiv.Perm (Fin n) := ω
-  refine ⟨List.ofFn fun t => matchLayer (σ t), List.length_ofFn, fun M hM => ?_, List.ofFn_get _⟩
-  obtain ⟨t, rfl⟩ := List.mem_ofFn.1 hM
-  exact (pairwise_matchLayer (σ t)).imp fun h =>
-    ⟨fun e => h (Or.inl e), fun e => h (Or.inr (Or.inl e)), fun e => h (Or.inr (Or.inr (Or.inl e))),
-      fun e => h (Or.inr (Or.inr (Or.inr e)))⟩
 
 end StrongKDesign
 
