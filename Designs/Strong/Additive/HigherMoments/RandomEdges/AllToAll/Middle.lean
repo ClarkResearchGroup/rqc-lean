@@ -10,7 +10,7 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
 /-!
 # The middle theorem for uniformly random pairs
 
-Every sector `p + p' ≤ k` of `T ≥ 8 · 10¹² (1 + log q)² n k log(2k) log(2nk/θ)` independent gates on uniformly random
+Every sector `p + p' ≤ k` of `T ≥ 2.4 · 10⁶ (1 + log q)² n k log(2k) log(2nk/θ)` independent gates on uniformly random
 pairs has parallel error at most `θ`. On a small system, `n ≤ C_b log (2nk/θ)`, Hilbert–Schmidt contraction alone
 suffices (`aFwdLe_smallN`). On a large one the gates are split into a two-copy seed, a block after which every harmonic
 sector is within relative entropy `θ²/4` of Haar (`allToAll_Drel_ordinary`, `allToAll_qsec`), and `O(n log (k/θ))`
@@ -19,9 +19,10 @@ contracting gates (`harmonicReassembly`).
 ## Main results
 
 * `parErrLe_iidLawW_of_harm`: harmonic sectors and a contraction give the parallel error, for any edge weights;
-* `aFwdLe_allToAll_small`, `allToAll_seed`, `aFwdLe_allToAll_large`: small systems, the seed, the blocks of a large
-  system;
-* `allToAll_const_le`: the constants of the steps, at the path gap `γ = 1/5`, add up to at most `8 · 10¹² (1 + log q)²`;
+* `aFwdLe_allToAll_small`, `allToAll_seed`: small systems and the seed;
+* **`aFwdLe_allToAll_of_static`**: large systems, for every constant `c` with `StaticLe n q k B c`; the leading term is
+  `(11/5) c n log n` gates;
+* `mqB_fifth_le`: the block length at the path gap `1/5` is at most `108 log(2k)`, for every `q`;
 * **`middleAllToAll`**.
 -/
 
@@ -212,39 +213,9 @@ theorem aFwdLe_allToAll_small {k T : ℕ} {γ θ Cb : ℝ} (hq : 2 ≤ q) (hk : 
     _ = Cs * (Cb + 1) * (k * (n * Λ)) := by ring
     _ ≤ Cs * (Cb + 1) * P := mul_le_mul_of_nonneg_left h6 hsC0
 
-/-- Logarithms that are used for the numbers of gates. -/
-theorem allToAll_logs {k : ℕ} {θ : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    Real.log (2 * n) ≤ Real.log (2 * n * k / θ) ∧
-      Real.log (2 * n * k / (θ ^ 2 / 4 / n)) ≤ 3 * Real.log (2 * n * k / θ) ∧
-      Real.log (k / θ ^ 2) ≤ 2 * Real.log (2 * n * k / θ) := by
-  obtain ⟨-, -, -, hΛt⟩ := mw_logs hk hn hθ hθ2
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hθ1 : θ ≤ 1 := by linarith
-  have hXθ : 2 * (n : ℝ) * k ≤ 2 * n * k / θ := by
-    rw [le_div_iff₀ hθ]
-    exact mul_le_of_le_one_right (by positivity) hθ1
-  have hlog2n : Real.log (2 * n) ≤ Real.log (2 * n * k / θ) := by
-    refine Real.log_le_log (by positivity) (le_trans ?_ hXθ)
-    nlinarith
-  have hlogn : Real.log n ≤ Real.log (2 * n) := Real.log_le_log hn0 (by linarith)
-  refine ⟨hlog2n, ?_, ?_⟩
-  · have e : 2 * n * k / (θ ^ 2 / 4 / n) = 2 * n * k / (θ ^ 2 / 4) * n := by field_simp
-    rw [e, Real.log_mul (by positivity) hn0.ne']
-    linarith
-  · have h : (k : ℝ) / θ ^ 2 ≤ (2 * n * k / θ) ^ 2 := by
-      rw [div_pow]
-      refine div_le_div_of_nonneg_right ?_ (by positivity)
-      have : (k : ℝ) ≤ 2 * n * k := by nlinarith
-      nlinarith
-    have h' := Real.log_le_log (by positivity) h
-    rwa [Real.log_pow, Nat.cast_ofNat] at h'
-
-/-- **The seed**: `34 (1 + 2 C log q) n Λ + 1` gates have `(1,1)` error `q^{−2l}` if `l ≤ C Λ`, `log(2n) ≤ Λ`. -/
-theorem allToAll_seed {l : ℕ} {C Λ : ℝ} (hq : 2 ≤ q) (hn : 2 ≤ n)
-    (hlog2n : Real.log (2 * n) ≤ Λ) (hl : (l : ℝ) ≤ C * Λ) :
-    ∃ a : ℕ, (a : ℝ) ≤ 34 * (1 + 2 * C * Real.log q) * (n * Λ) + 1 ∧
+/-- **The seed**: `34 n (log(2n) + 2 l log q) + 1` gates have `(1,1)` error `q^{−2l}`. -/
+theorem allToAll_seed (l : ℕ) (hq : 2 ≤ q) (hn : 2 ≤ n) :
+    ∃ a : ℕ, (a : ℝ) ≤ 34 * (n * (Real.log (2 * n) + 2 * l * Real.log q)) + 1 ∧
       ParErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) a) 1 1 (1 / (q : ℝ) ^ (2 * l)) := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hlq := log_nonneg_of_two_le hq
@@ -263,50 +234,78 @@ theorem allToAll_seed {l : ℕ} {C Λ : ℝ} (hq : 2 ≤ q) (hn : 2 ≤ n)
     rw [hη, div_div_eq_mul_div, div_one, Real.log_mul (by positivity) (by positivity), Real.log_pow]
     push_cast
     ring
-  have h1 : Real.log (2 * n / η) ≤ (1 + 2 * C * Real.log q) * Λ := by
-    have h2 := mul_le_mul_of_nonneg_right hl hlq
-    rw [e2]
-    linarith
-  have h0 : 0 ≤ Real.log (2 * n / η) := by
-    rw [e2]
+  have h0 : 0 ≤ Real.log (2 * n) + 2 * l * Real.log q := by
     have : 0 ≤ Real.log (2 * n) := Real.log_nonneg (by linarith)
     positivity
-  have h3 : 34 * ((reE (⊤ : SimpleGraph (Fin n)) : ℝ) / ((n : ℝ) / 2)) * Real.log (2 * n / η) ≤
-      34 * (1 + 2 * C * Real.log q) * (n * Λ) := by
-    rw [e1]
-    calc 34 * ((n : ℝ) - 1) * Real.log (2 * n / η) ≤ 34 * n * ((1 + 2 * C * Real.log q) * Λ) :=
-          mul_le_mul (by linarith) h1 h0 (by positivity)
-      _ = 34 * (1 + 2 * C * Real.log q) * (n * Λ) := by ring
-  have h4 : (reT2 n q (reE (⊤ : SimpleGraph (Fin n))) ((n : ℝ) / 2) η : ℝ) ≤
-      34 * ((reE (⊤ : SimpleGraph (Fin n)) : ℝ) / ((n : ℝ) / 2)) * Real.log (2 * n / η) + 1 := by
-    unfold reT2
-    refine (Nat.ceil_lt_add_one (mul_nonneg ?_ h0)).le
-    rw [e1]
-    linarith
-  exact h4.trans (by linarith)
+  unfold reT2
+  rw [e1, e2]
+  refine (Nat.ceil_lt_add_one (mul_nonneg (by linarith) h0)).le.trans ?_
+  linarith
 
-/-- **Large systems**: a seed of `a` gates, `N` gates for the harmonic sectors at entropy `θ²/4`, `T₂` contracting
-gates. -/
-theorem aFwdLe_allToAll_large {k a N T₂ : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hγ : 0 < γ)
-    (hgap : PathGapGe q k γ) (hθ : 0 < θ) (hB3 : 3 * mqB q k γ ≤ n) (hLn : mqL n q k γ (θ ^ 2 / 4 / n) ≤ n)
-    (hseed : ParErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) a) 1 1
-      (1 / (q : ℝ) ^ (2 * mqL n q k γ (θ ^ 2 / 4 / n))))
-    (hN : n * mqN n q k γ (θ ^ 2 / 4 / n) ≤ N)
-    (hord : ∀ T, N ≤ T → ∀ p p', (p = 0 ∨ p' = 0) → 1 ≤ p + p' → p + p' ≤ k →
-      ∀ (α : Type) [Fintype α] [DecidableEq α]
-        (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ ∈ Rqc.stateSet (PReg n q p p' × α) → ρ.PosDef →
-          Rqc.Drel (annChanW p p' α (reW (⊤ : SimpleGraph (Fin n))) T ρ)
-            (haarCE p p' α (annChanW p p' α (reW (⊤ : SimpleGraph (Fin n))) T ρ)) ≤ θ ^ 2 / 4)
-    (hT₂ : 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) ≤ T₂) :
-    AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) (a + N + T₂)) k θ := by
+/-- **Large systems**: let `c` be a constant with `StaticLe n q k B c`, `B = mqB q k γ`. Then a seed, `(11/5) c n
+log(4 n rsBk / θ²)` gates for the harmonic sectors and `O(n log(k/θ))` contracting gates have parallel error `θ` in
+every sector `p + p' ≤ k`. -/
+theorem aFwdLe_allToAll_of_static {k T : ℕ} {γ θ c : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hγ : 0 < γ)
+    (hgap : PathGapGe q k γ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hB3 : 3 * mqB q k γ ≤ n) (hLn : mqL n q k γ (θ ^ 2 / 4) ≤ n)
+    (hc : 20 ≤ c) (hstat : StaticLe n q k (mqB q k γ) c)
+    (hT : 11 / 5 * c * n * Real.log (n * rsBk q k / (θ ^ 2 / 4)) +
+      34 * (n * (Real.log (2 * n) + 2 * mqL n q k γ (θ ^ 2 / 4) * Real.log q)) +
+        2 * n / γ ^ 2 * Real.log (k / θ ^ 2) + 2 ≤ T) :
+    AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k θ := by
+  have hB5 := five_le_mqB q k γ
+  have hn : 2 ≤ n := by omega
   have hq1 : 1 ≤ q := by omega
+  have hlq := log_nonneg_of_two_le hq
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn' : (15 : ℝ) ≤ n := by exact_mod_cast (show 15 ≤ n by omega)
+  have hbk := two_le_rsBk hq k
+  have hθ2 : θ ^ 2 ≤ 1 := pow_le_one₀ hθ.le hθ1
+  have ht : 0 < θ ^ 2 / 4 := by positivity
+  set t : ℝ := θ ^ 2 / 4 with htdef
+  have ht1 : t ≤ 1 := by linarith
+  -- the three parts of the circuit
+  have hnR : (1 : ℝ) ≤ n * rsBk q k / t := by
+    rw [le_div_iff₀ ht]
+    linarith [mul_le_mul hn' hbk (by norm_num) (by linarith)]
+  have hl0 := Real.log_nonneg hnR
+  have hc0 : 0 ≤ c := by linarith
+  obtain ⟨a, haR, hseed⟩ := allToAll_seed (q := q) (mqL n q k γ t) hq hn
+  set N := ⌈11 / 5 * c * n * Real.log (n * rsBk q k / t)⌉₊ with hNdef
+  have hN : 11 / 5 * c * n * Real.log (n * rsBk q k / t) ≤ N := Nat.le_ceil _
+  have hN' : (N : ℝ) ≤ 11 / 5 * c * n * Real.log (n * rsBk q k / t) + 1 :=
+    (Nat.ceil_lt_add_one (by positivity)).le
+  have hlogk : 0 ≤ 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) := by
+    refine mul_nonneg (by positivity) (Real.log_nonneg ?_)
+    rw [le_div_iff₀ (by positivity)]
+    linarith
+  obtain ⟨T₂, rfl⟩ : ∃ T₂, T = a + N + T₂ := by
+    have h : ((a + N : ℕ) : ℝ) ≤ T := by
+      push_cast
+      linarith
+    exact ⟨T - (a + N), by have : a + N ≤ T := by exact_mod_cast h
+                           omega⟩
+  have hT₂ : 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) ≤ T₂ := by
+    push_cast at hT
+    linarith
+  have hord : (1 + 2 * c * n) * Real.log (2 * n * k * Real.log q / t) ≤ ((a + N : ℕ) : ℝ) := by
+    have hlq0 : 0 < Real.log q := Real.log_pos (by exact_mod_cast (by omega : 1 < q))
+    have h1 : Real.log (2 * n * k * Real.log q / t) ≤ Real.log (n * rsBk q k / t) := by
+      refine Real.log_le_log (by positivity) (div_le_div_of_nonneg_right ?_ ht.le)
+      have h2 : 2 * (k * Real.log q) ≤ rsBk q k := by
+        unfold rsBk rsB0 rsR
+        have : 0 ≤ (k : ℝ) * Real.log q := by positivity
+        linarith
+      linarith [mul_le_mul_of_nonneg_left h2 (show (0 : ℝ) ≤ n by linarith)]
+    have h3 : 1 + 2 * c * n ≤ 11 / 5 * c * n := by
+      linarith [mul_le_mul hc hn' (by norm_num) hc0]
+    push_cast
+    linarith [mul_le_mul_of_nonneg_left h1 (show 0 ≤ 1 + 2 * c * n by positivity),
+      mul_le_mul_of_nonneg_right h3 hl0, Nat.cast_nonneg (α := ℝ) a]
   have hq0 : (0 : ℝ) < q := by exact_mod_cast hq1
   have hconn := connected_top hn
   have hec := isEdgeConnected_top hn
   have hw0 := reW_nonneg (⊤ : SimpleGraph (Fin n))
   have hw1 : ∑ e, reW (⊤ : SimpleGraph (Fin n)) e = 1 := sum_reW (reE_top_pos hn)
-  have ht : 0 < θ ^ 2 / 4 := by positivity
-  set t : ℝ := θ ^ 2 / 4 with htdef
   have hg1 := mlGap_le_one hq (by omega : 1 ≤ k) hγ hgap hn hconn hec
   intro p p' hpk
   rcases Nat.eq_zero_or_pos (p + p') with h0 | hr
@@ -333,153 +332,175 @@ theorem aFwdLe_allToAll_large {k a N T₂ : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (h
           (by rw [trace_annChanW 0 0 α _ hw1]; exact hst.2)
         refine h.trans (le_trans (le_of_eq ?_) ht.le)
         norm_num
-      · exact hord (a + N) (by omega) x y h hr' hxy α _ hst hpd
+      · exact allToAll_Drel_ordinary hq (by omega) (pfW_le_mqB q k γ) hB3 hc0 hstat ht hord h hr' hxy α hst.2 hpd
     · obtain ⟨r, rfl⟩ : ∃ r, x = r + 1 := ⟨x - 1, by omega⟩
       obtain ⟨r', rfl⟩ : ∃ r', y = r' + 1 := ⟨y - 1, by omega⟩
-      have hδ₀ : (0 : ℝ) < 1 / (2 * (q : ℝ) ^ (2 * mqL n q k γ (t / n))) := by positivity
+      have hδ₀ : (0 : ℝ) < 1 / (2 * (q : ℝ) ^ (2 * mqL n q k γ t)) := by positivity
       refine Drel_annChanW_le_of_mixId hw0 hw1 _ hδ₀ hρ fun δ hδ0 hδ1 hδ => ?_
-      exact allToAll_qsec hq hk hγ hgap hxy ht hB3 hLn hseed hρ hharm hδ0 hδ1 hδ hN
+      exact allToAll_qsec hq hk hγ hgap hxy ht ht1 hB3 hLn hc hstat hseed hρ hharm hδ0 hδ1 hδ hN
 
-/-- **The constants of the steps at `γ = 1/5`**: small systems, ordinary sectors, mixed sectors (`mqCN`), seed,
-contracting gates and rounding. The bound used for the mixed sectors is `6.15 · 10¹² (1 + log q)²`; all other terms
-together are less than `10⁹ (1 + log q)²`. -/
-theorem allToAll_const_le (hq : 2 ≤ q) :
-    (16 * Real.log q + 8) / (1 / 5) ^ 2 * (36 + 3 * mqCL q (1 / 5) + 1) +
-        (2 * allToAllOrdC q (1 / 5) + 3 * mqCN q (1 / 5) + 34 * (1 + 6 * mqCL q (1 / 5) * Real.log q) +
-          4 / (1 / 5) ^ 2 + 2) ≤
-      8 * 10 ^ 12 * (1 + Real.log q) ^ 2 := by
-  have hx := log_nonneg_of_two_le hq
-  have hL0 := mqCL_pos hq (1 / 5)
-  obtain ⟨hL, hN⟩ := mqC_fifth hq
-  have hS := staticC_fifth hq
-  unfold allToAllOrdC
-  set x := Real.log q
-  have hsq : 1 + x ≤ (1 + x) ^ 2 := le_self_pow₀ (by linarith) two_ne_zero
-  have h1 : (16 * x + 8) / (1 / 5) ^ 2 * (36 + 3 * mqCL q (1 / 5) + 1) ≤ 400 * (1 + x) * (6037 * (1 + x)) := by
-    refine mul_le_mul ?_ (by linarith) (by linarith) (by positivity)
-    rw [div_le_iff₀ (by norm_num)]
+/-- The block length at the path gap `1/5` is at most `108 log(2k)`, for every `q`. -/
+theorem mqB_fifth_le {k : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) : (mqB q k (1 / 5) : ℝ) ≤ 108 * Real.log (2 * k) := by
+  have hl2 := Real.log_two_gt_d9
+  have hlq : Real.log 2 ≤ Real.log q := Real.log_le_log (by norm_num) (by exact_mod_cast hq)
+  have hlk : Real.log 2 ≤ Real.log k := Real.log_le_log (by norm_num) (by exact_mod_cast hk)
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hK1 := one_le_mqK hq (1 / 5)
+  have hK0 : (0 : ℝ) < mqK q (1 / 5) := by exact_mod_cast hK1
+  have e2k : Real.log (2 * k) = Real.log 2 + Real.log k := Real.log_mul (by norm_num) hk0.ne'
+  have hpf := pfW_le_twelve_log hq hk
+  unfold mqB
+  rw [Nat.cast_max]
+  refine max_le (hpf.trans (by linarith)) ?_
+  have hK : Real.log (mqK q (1 / 5)) ≤ 142 * Real.log 2 + 3 * Real.log q := by
+    have h1 : 1 ≤ √(1 + Real.log q) := Real.one_le_sqrt.2 (by linarith)
+    have h := log_mqK_fifth hq h1 (Real.sq_sqrt (by linarith)).symm
+    rw [Real.log_sqrt (by linarith)] at h
+    linarith [Real.log_le_sub_one_of_pos (show 0 < 1 + Real.log q by linarith)]
+  rw [← Real.natCeil_logb_natCast]
+  have hb : Real.logb q ((mqK q (1 / 5) * k ^ 3 : ℕ) : ℝ) ≤ 145 + 5 * Real.log k := by
+    unfold Real.logb
+    rw [div_le_iff₀ (by linarith)]
+    push_cast
+    rw [Real.log_mul hK0.ne' (by positivity), Real.log_pow]
+    have h1 := mul_le_mul_of_nonneg_left hlq (show 0 ≤ 142 + 5 * Real.log k by linarith)
+    have h2 := mul_le_mul_of_nonneg_left hl2.le (show 0 ≤ Real.log k by linarith)
+    push_cast
     linarith
-  have h2 := mul_le_mul_of_nonneg_right hS (show 0 ≤ 1 + x by linarith)
-  have h3 : mqCL q (1 / 5) * x ≤ 2000 * (1 + x) * (1 + x) := mul_le_mul hL (by linarith) hx (by positivity)
-  have e : (4 : ℝ) / (1 / 5) ^ 2 = 100 := by norm_num
-  rw [e]
-  linarith only [h1, h2, h3, hN, hsq, hx]
+  have h0 : 0 ≤ Real.logb q ((mqK q (1 / 5) * k ^ 3 : ℕ) : ℝ) := by
+    refine Real.logb_nonneg (by exact_mod_cast (by omega : 1 < q)) ?_
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (pow_ne_zero 3 (by omega)))
+  have := Nat.ceil_lt_add_one h0
+  linarith
 
-/-- **The middle theorem for uniformly random pairs, `8 · 10¹² (1 + log q)² n k log(2k) log(2nk/θ)` gates.** -/
+/-- **The middle theorem for uniformly random pairs, `2.4 · 10⁶ (1 + log q)² n k log(2k) log(2nk/θ)` gates.** -/
 theorem middleAllToAll {k T : ℕ} {θ : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2)
-    (hT : 8 * 10 ^ 12 * (1 + Real.log q) ^ 2 * n * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ≤ T) :
+    (hT : 24 * 10 ^ 5 * (1 + Real.log q) ^ 2 * n * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ≤ T) :
     AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k θ := by
   have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
-  have hCle := allToAll_const_le hq
-  have hγ : (0 : ℝ) < 1 / 5 := by norm_num
-  generalize (1 / 5 : ℝ) = γ at hgap hCle hγ
-  have hlq : 0 ≤ Real.log q := log_nonneg_of_two_le hq
-  have H₁ := allToAll_Drel_ordinary q γ hq hγ
-  have H₂ := fun (t : ℝ) (ht : 0 < t) (ht1 : t ≤ 1) => mq_bounds γ hq hk (by omega : 1 ≤ n) ht ht1
-  have hC₁ := allToAllOrdC_pos hq γ
-  have hC₂ := mqCL_pos hq γ
-  have hC₂' := mqCN_pos hq γ
-  set C₁ := allToAllOrdC q γ
-  set C₂ := mqCL q γ
-  set C₂' := mqCN q γ
-  set Cb : ℝ := 36 + 3 * C₂ with hCb
-  set Cs : ℝ := (16 * Real.log q + 8) / γ ^ 2 with hCs
-  set Ca : ℝ := 34 * (1 + 6 * C₂ * Real.log q) with hCa
-  have hCb0 : 0 < Cb := by positivity
-  have hCs0 : 0 ≤ Cs := by positivity
-  have hCa0 : 0 ≤ Ca := by positivity
-  set C : ℝ := Cs * (Cb + 1) + (2 * C₁ + 3 * C₂' + Ca + 4 / γ ^ 2 + 2) with hC
-  have hγ2 : 0 ≤ 4 / γ ^ 2 := by positivity
-  have hsC0 : 0 ≤ Cs * (Cb + 1) := by positivity
+  have hx : 0 ≤ Real.log q := log_nonneg_of_two_le hq
+  have hCL := (mqC_fifth hq).1
+  have hCL0 := mqCL_pos hq (1 / 5)
+  have hB := mqB_fifth_le hq hk
   obtain ⟨hΛ1, hL1, hLΛ, hΛt⟩ := mw_logs hk hn hθ hθ2
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have h8 : (8 : ℝ) ≤ 2 * n * k / θ := by
+    rw [le_div_iff₀ hθ]
+    linarith [mul_le_mul hn' hk' (by norm_num) hn0.le]
   set Λ := Real.log (2 * n * k / θ) with hΛ
   set L := Real.log (2 * k) with hL
-  have hΛ0 : 0 ≤ Λ := by linarith
-  have hL0 : 0 ≤ L := by linarith
+  set s := 1 + Real.log q with hs
+  have hs1 : 1 ≤ s := by linarith
+  have hs2 : s ≤ s ^ 2 := le_self_pow₀ hs1 two_ne_zero
+  have hΛ2 : 2 ≤ Λ := by
+    have h := Real.log_le_log (by norm_num) h8
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow] at h
+    have := Real.log_two_gt_d9
+    push_cast at h
+    linarith
+  have hkL : 2 ≤ (k : ℝ) * L := by linarith [mul_le_mul hk' hL1 zero_le_one (by linarith)]
   set P : ℝ := n * (k * L * Λ) with hP
-  have hP0 : 0 ≤ P := by positivity
-  have hkL : (1 : ℝ) ≤ k * L := one_le_mul_of_one_le_of_one_le (by linarith) hL1
-  have hnΛP : n * Λ ≤ P := mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hΛ0 hkL) (by linarith)
-  have hP1 : 1 ≤ P := le_trans (one_le_mul_of_one_le_of_one_le (by linarith) hΛ1) hnΛP
-  have hTP : C * P ≤ T := (mul_le_mul_of_nonneg_right hCle hP0).trans (le_trans (le_of_eq (by rw [hP]; ring)) hT)
-  rcases le_or_gt (n : ℝ) (Cb * Λ) with hsmall | hlarge
+  have hnΛP : 2 * (n * Λ) ≤ P := by
+    have h := mul_le_mul_of_nonneg_right hkL (show 0 ≤ n * Λ by positivity)
+    rw [hP]
+    linarith
+  have hnΛ : 4 ≤ n * Λ := by linarith [mul_le_mul hn' hΛ2 (by norm_num) hn0.le]
+  have hs2P := mul_le_mul_of_nonneg_left hnΛP (show 0 ≤ s ^ 2 by positivity)
+  have hs2n := mul_le_mul_of_nonneg_right (hs1.trans hs2) (show 0 ≤ n * Λ by positivity)
+  have hTP : 24 * 10 ^ 5 * (s ^ 2 * P) ≤ T := le_trans (le_of_eq (by rw [hP]; ring)) hT
+  rcases le_or_gt (n : ℝ) (3 * mqCL q (1 / 5) * Λ) with hsmall | hlarge
   · -- small systems
-    refine aFwdLe_allToAll_small hq hk hn hγ hgap hθ hθ2 hCb0.le hsmall (le_trans ?_ hTP)
-    exact mul_le_mul_of_nonneg_right (by rw [hC]; linarith) hP0
+    refine aFwdLe_allToAll_small hq hk hn (by norm_num) hgap hθ hθ2 (by positivity) hsmall (le_trans ?_ hTP)
+    have h1 : (16 * Real.log q + 8) / (1 / 5) ^ 2 * (3 * mqCL q (1 / 5) + 1) ≤ (400 * s - 200) * (6000 * s + 1) := by
+      refine mul_le_mul ?_ (by linarith) (by linarith) (by linarith)
+      rw [div_le_iff₀ (by norm_num)]
+      linarith
+    refine (mul_le_mul_of_nonneg_right (h1.trans (?_ : _ ≤ 24 * 10 ^ 5 * s ^ 2)) (show 0 ≤ P by positivity)).trans
+      (le_of_eq (by ring))
+    linarith only [hs1]
   · -- large systems
     have ht : 0 < θ ^ 2 / 4 := by positivity
     have ht1 : θ ^ 2 / 4 ≤ 1 := by nlinarith
-    set t : ℝ := θ ^ 2 / 4 with htdef
-    have hn0 : (0 : ℝ) < n := by linarith
-    have htn : 0 < t / n := div_pos ht hn0
-    have htn1 : t / n ≤ 1 := (div_le_self ht.le (by linarith)).trans ht1
-    obtain ⟨hlog2n, hΛtn, hlogkθ⟩ := allToAll_logs hk hn hθ hθ2
-    rw [← hΛ, ← htdef] at hΛtn
-    obtain ⟨hB, hLc, hNq⟩ := H₂ (t / n) htn htn1
-    have hC2Λ : 0 ≤ C₂ * Λ := mul_nonneg hC₂.le hΛ0
-    have hbig : (36 + 3 * C₂) * Λ ≤ n := hlarge.le
-    have hn1 : 36 * L ≤ n := by linarith
-    have hB3 : 3 * mqB q k γ ≤ n := by
-      have h1 := mul_le_mul_of_nonneg_left hLΛ hC₂.le
-      have h2 : (3 : ℝ) * mqB q k γ ≤ n := by linarith
+    obtain ⟨hBL, hLc, -⟩ := mq_bounds (1 / 5) hq hk (by omega : 1 ≤ n) ht ht1
+    have hLc2 : (mqL n q k (1 / 5) (θ ^ 2 / 4) : ℝ) ≤ 2 * mqCL q (1 / 5) * Λ := by
+      linarith [mul_le_mul_of_nonneg_left hΛt hCL0.le]
+    have hB3 : 3 * mqB q k (1 / 5) ≤ n := by
+      have h1 := mul_le_mul_of_nonneg_left hLΛ hCL0.le
+      have h2 : (3 : ℝ) * mqB q k (1 / 5) ≤ n := by linarith
       exact_mod_cast h2
-    have hLc2 : (mqL n q k γ (t / n) : ℝ) ≤ 3 * C₂ * Λ := by
-      have := mul_le_mul_of_nonneg_left hΛtn hC₂.le
-      linarith
-    have hLn : mqL n q k γ (t / n) ≤ n := by
-      have h : (mqL n q k γ (t / n) : ℝ) ≤ n := by linarith
+    have hLn : mqL n q k (1 / 5) (θ ^ 2 / 4) ≤ n := by
+      have h : (mqL n q k (1 / 5) (θ ^ 2 / 4) : ℝ) ≤ n := by
+        linarith [mul_pos hCL0 (show 0 < Λ by linarith)]
       exact_mod_cast h
-    obtain ⟨N₀, hN₀, hord⟩ := H₁ k n t hk hn ht ht1 hgap hn1
-    obtain ⟨a, haR, hseed⟩ := allToAll_seed (q := q) hq hn hlog2n hLc2
-    have haP : (a : ℝ) ≤ Ca * P + 1 := by
-      have h5 := mul_le_mul_of_nonneg_left hnΛP hCa0
-      rw [hCa] at h5 ⊢
+    have hB5 : (5 : ℝ) ≤ mqB q k (1 / 5) := by exact_mod_cast five_le_mqB q k (1 / 5)
+    set B : ℝ := ((mqB q k (1 / 5) : ℕ) : ℝ) with hBd
+    set c := 3 * lcC q k (1 / 5) (3 * mqB q k (1 / 5)) with hcd
+    have hl4 : Real.log 4 = 2 * Real.log 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat]
+    have ecd : c = 3 * (5 * (4 * Real.log 2 + 12 * (k * B) * Real.log q) + 4) := by
+      rw [hcd, lcC, hl4, hBd]
+      push_cast
+      ring
+    have hc : 20 ≤ c := by
+      have h1 : 0 ≤ k * B * Real.log q := by positivity
+      linarith [Real.log_two_gt_d9]
+    have hcle : c ≤ 19440 * (s * (k * L)) := by
+      have h1 := mul_le_mul_of_nonneg_left hB (show 0 ≤ (k : ℝ) * s by positivity)
+      have h2 := mul_le_mul hk' hB5 (by norm_num) (by linarith)
+      have e : k * B * Real.log q = k * s * B - k * B := by rw [hs]; ring
+      linarith [Real.log_two_lt_d9]
+    refine aFwdLe_allToAll_of_static hq hk (by norm_num) hgap hθ (by linarith) hB3 hLn hc
+      (staticLe_lcC (by omega) (by norm_num) hgap (by linarith [five_le_mqB q k (1 / 5)]) hB3) (le_trans ?_ hTP)
+    -- the logarithm of the decaying part
+    have hlog : Real.log (n * rsBk q k / (θ ^ 2 / 4)) ≤ 37 * (s * Λ) := by
+      have hbk := two_le_rsBk hq k
+      have h1 : n * rsBk q k / (θ ^ 2 / 4) ≤ 2 ^ 100 * s * (2 * n * k / (θ ^ 2 / 4)) := by
+        rw [mul_div_assoc', div_le_div_iff_of_pos_right ht]
+        have h2 := mul_le_mul_of_nonneg_left (rsBk_le hq hk) hn0.le
+        have h3 : 0 ≤ (n : ℝ) * k * s := by positivity
+        linarith
+      have h2 := Real.log_le_log (div_pos (mul_pos hn0 (by linarith)) ht) h1
+      rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), Real.log_pow] at h2
+      have h3 := Real.log_le_sub_one_of_pos (show 0 < s by linarith)
+      have h4 := Real.log_two_lt_d9
+      have h5 := mul_le_mul_of_nonneg_left hΛ2 (show 0 ≤ s by linarith)
+      have h6 := mul_le_mul_of_nonneg_right hs1 (show 0 ≤ Λ by linarith)
+      push_cast at h2
       linarith
-    -- the numbers of gates
-    set N₁ := max N₀ (n * mqN n q k γ (t / n)) with hN₁
-    have hN1R : (N₁ : ℝ) ≤ (2 * C₁ + 3 * C₂') * P := by
-      have h1 : (N₁ : ℝ) ≤ N₀ + n * mqN n q k γ (t / n) := by
-        have : N₁ ≤ N₀ + n * mqN n q k γ (t / n) := by omega
-        exact_mod_cast this
-      have h2 : (N₀ : ℝ) ≤ 2 * C₁ * P := by
-        have h3 := mul_le_mul_of_nonneg_left hΛt (show 0 ≤ C₁ * n * k * L by positivity)
-        refine hN₀.trans (h3.trans (le_of_eq ?_))
-        rw [hP]
-        ring
-      have h4 : (n : ℝ) * mqN n q k γ (t / n) ≤ 3 * C₂' * P := by
-        have h5 := mul_le_mul_of_nonneg_left hΛtn (show 0 ≤ C₂' * k * L by positivity)
-        have h6 := mul_le_mul_of_nonneg_left (hNq.trans h5) hn0.le
-        refine h6.trans (le_of_eq ?_)
-        rw [hP]
-        ring
+    have h1 : 11 / 5 * c * n * Real.log (n * rsBk q k / (θ ^ 2 / 4)) ≤ 16 * 10 ^ 5 * (s ^ 2 * P) := by
+      have h2 := mul_le_mul hcle hlog (Real.log_nonneg ?_) (by positivity)
+      · have h3 := mul_le_mul_of_nonneg_left h2 (show 0 ≤ 11 / 5 * (n : ℝ) by positivity)
+        have e : 11 / 5 * (n : ℝ) * (19440 * (s * (k * L)) * (37 * (s * Λ))) = 1582416 * (s ^ 2 * P) := by
+          rw [hP]; ring
+        rw [e] at h3
+        have : 0 ≤ s ^ 2 * P := by positivity
+        linarith
+      · rw [le_div_iff₀ ht]
+        linarith [mul_le_mul hn' (two_le_rsBk hq k) (by norm_num) hn0.le]
+    have h2 : (n : ℝ) * (Real.log (2 * n) + 2 * mqL n q k (1 / 5) (θ ^ 2 / 4) * Real.log q) ≤
+        8001 * (s ^ 2 * (n * Λ)) := by
+      have h3 : Real.log (2 * n) ≤ Λ := by
+        refine Real.log_le_log (by positivity) ?_
+        rw [le_div_iff₀ hθ]
+        have h4 := mul_le_mul_of_nonneg_left (show θ ≤ k by linarith) (show (0 : ℝ) ≤ 2 * n by positivity)
+        linarith
+      have h4 : (mqL n q k (1 / 5) (θ ^ 2 / 4) : ℝ) * Real.log q ≤ 4000 * s * Λ * s :=
+        mul_le_mul (hLc2.trans (by linarith [mul_le_mul_of_nonneg_right hCL (show 0 ≤ Λ by linarith)])) (by linarith)
+          hx (by positivity)
+      have h5 := mul_le_mul_of_nonneg_left (add_le_add h3 (mul_le_mul_of_nonneg_left h4 zero_le_two)) hn0.le
       linarith
-    have hlogk : 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) ≤ 4 / γ ^ 2 * P := by
-      calc 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) ≤ 2 * n / γ ^ 2 * (2 * Λ) :=
-            mul_le_mul_of_nonneg_left hlogkθ (by positivity)
-        _ = 4 / γ ^ 2 * (n * Λ) := by ring
-        _ ≤ 4 / γ ^ 2 * P := mul_le_mul_of_nonneg_left hnΛP hγ2
-    have hCP : (a : ℝ) + N₁ + 4 / γ ^ 2 * P ≤ T := by
-      refine le_trans ?_ hTP
-      have h1 : 0 ≤ Cs * (Cb + 1) * P := mul_nonneg hsC0 hP0
-      have e : C * P = Cs * (Cb + 1) * P + (2 * C₁ + 3 * C₂') * P + Ca * P + 4 / γ ^ 2 * P + 2 * P := by
-        rw [hC]
-        ring
+    have h3 : 2 * n / (1 / 5) ^ 2 * Real.log (k / θ ^ 2) ≤ 100 * (n * Λ) := by
+      have h4 : Real.log (k / θ ^ 2) ≤ 2 * Λ := by
+        refine le_trans (Real.log_le_log (by positivity) ?_) hΛt
+        rw [div_le_div_iff₀ (by positivity) ht]
+        have h5 : (0 : ℝ) ≤ k * θ ^ 2 := by positivity
+        linarith [mul_le_mul_of_nonneg_right hn' h5]
+      have h5 := mul_le_mul_of_nonneg_left h4 (show 0 ≤ 50 * (n : ℝ) by positivity)
+      have e : 2 * (n : ℝ) / (1 / 5) ^ 2 = 50 * n := by ring
       rw [e]
       linarith
-    have haN : a + N₁ ≤ T := by
-      have h1 : 0 ≤ 4 / γ ^ 2 * P := mul_nonneg hγ2 hP0
-      have h2 : ((a + N₁ : ℕ) : ℝ) ≤ T := by
-        push_cast
-        linarith
-      exact_mod_cast h2
-    obtain ⟨T₂, rfl⟩ : ∃ T₂, T = a + N₁ + T₂ := ⟨T - (a + N₁), by omega⟩
-    have hT₂ : 2 * n / γ ^ 2 * Real.log (k / θ ^ 2) ≤ T₂ := by
-      push_cast at hCP
-      linarith
-    exact aFwdLe_allToAll_large hq hk hn hγ hgap hθ hB3 hLn hseed (le_max_right _ _)
-      (fun T hT' => hord T ((le_max_left _ _).trans hT')) hT₂
+    linarith
 
 end StrongKDesign
 

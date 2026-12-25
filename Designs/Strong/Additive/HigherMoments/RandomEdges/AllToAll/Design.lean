@@ -14,7 +14,7 @@ import Results.Strong.Additive.HigherMoments.RandomEdges.Architectures
 ## Main results
 
 * **`randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc`**: strong error `ε` for
-  `T ≥ 10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates.
+  `T ≥ 3 · 10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates.
 -/
 
 noncomputable section
@@ -23,13 +23,13 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Strong `k`-designs from gates on uniformly random pairs**, `10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates. -/
+/-- **Strong `k`-designs from gates on uniformly random pairs**, `3 · 10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates. -/
 theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
   intro q k n ε T hq hk hn hε hε1 hT
   have hlq := log_nonneg_of_two_le hq
-  set Cm : ℝ := 8 * 10 ^ 12 * (1 + Real.log q) ^ 2 with hCmd
+  set Cm : ℝ := 24 * 10 ^ 5 * (1 + Real.log q) ^ 2 with hCmd
   have hCm : 0 < Cm := by positivity
-  have hCA : 12 * Cm + 2 ≤ 10 ^ 14 * (1 + Real.log q) ^ 2 := by
+  have hCA : 12 * Cm + 2 ≤ 3 * 10 ^ 7 * (1 + Real.log q) ^ 2 := by
     have h : 1 ≤ (1 + Real.log q) ^ 2 := one_le_pow₀ (by linarith)
     rw [hCmd]
     linarith only [h]
@@ -98,7 +98,7 @@ theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
     have h2 : ((2 * (1 * T₀) : ℕ) : ℝ) ≤ T := by
       refine le_trans ?_ hT
       have h3 := mul_le_mul_of_nonneg_right hCA (show 0 ≤ P by linarith)
-      have e : 10 ^ 14 * (1 + Real.log q) ^ 2 * n * k * L * Λε = 10 ^ 14 * (1 + Real.log q) ^ 2 * P := by
+      have e : 3 * 10 ^ 7 * (1 + Real.log q) ^ 2 * n * k * L * Λε = 3 * 10 ^ 7 * (1 + Real.log q) ^ 2 * P := by
         rw [hP]
         ring
       rw [e]

@@ -1,5 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.OneState
 import Designs.KCopies.Averages.RandomEdge
+import Designs.KCopies.Step2GatesToRegion.RelativeEntropyForm
 import Designs.Model.RandomEdgeUniform
 
 /-!
@@ -12,10 +13,12 @@ import Designs.Model.RandomEdgeUniform
 ## Main results
 
 * `permAvg_posEdge_eq`: a fixed edge, moved by a uniformly random permutation of the sites, is a uniformly random edge.
-* `staticYH_le_gAvgW`: `(n / B) avg_A D(ρ‖E_A ρ) ≤ staticC q γ · k · B · n · g(ρ)`, `g(ρ) = gAvgW p p' α (reW ⊤) ρ` the
-  average entropy production of one gate.
-* **`staticYH_le_drop`**, **`staticY_le_drop`**: hence, with the decrease `D(ρ‖Eρ) − D(Φρ‖EΦρ)` of the entropy in one
-  step, `staticYH ≤ staticC · k · B · n · (decrease)` and `staticY ≤ staticC · k · B · n · (decrease) + staticZ`.
+* `StaticLe n q k B c`: the bound `(n / B) avg_A D(ρ‖E_A ρ) ≤ c · n · g(ρ)` in every sector and for every reference,
+  `g(ρ) = gAvgW p p' α (reW ⊤) ρ` the average entropy production of one gate;
+* `staticLe_of_path`: it follows with `c = 3 C` from `D(ρ‖E_A ρ) ≤ C Σ_j D(ρ‖E_{j,j+1} ρ)` for paths on `3B` sites;
+* **`staticLe_lcC`**: it holds with `c = 3 lcC q k γ (3B)`, which is `O(k B)`.
+* **`StaticLe.staticYH_le_drop`**, **`StaticLe.staticY_le_drop`**: hence, with the decrease `D(ρ‖Eρ) − D(Φρ‖EΦρ)` of the
+  entropy in one step, `staticYH ≤ c · n · (decrease)` and `staticY ≤ c · n · (decrease) + staticZ`.
 -/
 
 open Matrix
@@ -54,105 +57,86 @@ theorem permAvg_posEdge_eq (hn : 2 ≤ n) (f : Edge n → ℝ) (g : Edge n) :
         exact Equiv.sum_comp (posEdgeEquiv v) fun e => unifW n e * f e
     _ = ∑ e : Edge n, unifW n e * f e := permAvg_const _
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+/-- `(n / B) avg_{|A| = 3B} D(ρ‖E_A ρ) ≤ c · n · g(ρ)` for all states in all sectors `1 ≤ p + p' ≤ k`, where `g(ρ)` is the
+average entropy production of one gate on a uniformly random pair. -/
+def StaticLe (n q k B : ℕ) (c : ℝ) : Prop :=
+  ∀ p p' : ℕ, 1 ≤ p + p' → p + p' ≤ k → ∀ (α : Type) [Fintype α] [DecidableEq α]
+    (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ.PosDef → ρ.trace.re = 1 →
+      staticYH p p' α B ρ ≤ c * (n * gAvgW p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ)
 
-/-- **The Haar twirls of uniform sets against one uniformly random gate.** -/
-theorem staticYH_le_gAvgW (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p')
-    (hpk : p + p' ≤ k) (hB : 1 ≤ B) (hn : 3 * B ≤ n)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    staticYH p p' α B ρ ≤ staticC q γ * k * B * (n * gAvgW p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ) := by
-  have hn2 : 2 ≤ n := by omega
+/-- **From paths to uniform sets.** If the Haar twirl of every path of `3B` sites costs at most `C` times the sum over the
+edges of the path, then `StaticLe n q k B (3 C)`: on average over the orders of the sites, every edge of the path is a
+uniformly random pair. -/
+theorem staticLe_of_path (hB : 1 ≤ B) (hn : 3 * B ≤ n) {C : ℝ} (hC : 0 ≤ C)
+    (h : ∀ p p' : ℕ, 1 ≤ p + p' → p + p' ≤ k → ∀ (α : Type) [Fintype α] [DecidableEq α]
+      (ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ), ρ.PosDef → ρ.trace.re = 1 → ∀ v : Fin n ≃ Fin n,
+        Rqc.Drel ρ (regionCE p p' α (pathSitesV v 0 (3 * B)) ρ) ≤
+          C * ∑ j ∈ Finset.Ico 0 (3 * B - 1), vEdgeDrel p p' α v ρ j) :
+    StaticLe n q k B (3 * C) := by
+  intro p p' hr hpk α _ _ ρ hρ htr
   have hBR : (0 : ℝ) < B := by exact_mod_cast hB
-  have hlc := locC_nonneg hq γ
   set g := gAvgW p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ with hg
   have hg0 : 0 ≤ g := gAvgW_nonneg p p' α _ (reW_nonneg _) hρ htr
-  obtain ⟨J, -, hJ⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n))) (n := 3 * B)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact hn)
-  obtain ⟨j0, hj0⟩ : J.Nonempty := Finset.card_pos.1 (by omega)
-  set T := J.erase j0 with hT
-  have hTc : T.card = 3 * B - 1 := by rw [hT, Finset.card_erase_of_mem hj0, hJ]
-  have hne : ∀ j ∈ T, j0 ≠ j := fun j hj => (Finset.ne_of_mem_erase hj).symm
-  set c : ℝ := locC q γ * k * (3 * B) with hc
-  have hc0 : 0 ≤ c := by positivity
-  set Q : Equiv.Perm (Fin n) → Fin n → ℝ := fun v j => edgeQJS p p' α ρ s(v j0, v j) with hQ
-  -- one set, in the star order around the image of `j0`
-  have hone : ∀ v : Equiv.Perm (Fin n),
-      Rqc.Drel ρ (regionCE p p' α (J.map v.toEmbedding) ρ) ≤ c * ∑ j ∈ T, Q v j := by
-    intro v
-    have hstar := connOn_star (n := n) (c := v j0) (T := T.map v.toEmbedding)
-      (Finset.Nonempty.map (Finset.card_pos.1 (by omega)))
-      (fun w hw => by
-        obtain ⟨j, hj, rfl⟩ := Finset.mem_map.1 hw
-        exact fun h => hne j hj (v.injective h))
-    have hU : insert (v j0) (T.map v.toEmbedding) = J.map v.toEmbedding := by
-      conv_rhs => rw [← Finset.insert_erase hj0, ← hT, Finset.map_insert]
-      rfl
-    rw [hU] at hstar
-    have h := Drel_regionCE_le_sum_qjs p p' α hq hγ hgap hr hpk hstar
-      (Finset.Nonempty.image (Finset.Nonempty.map (Finset.card_pos.1 (by omega))) _) hρ
-    rw [Finset.card_map, hJ, Finset.sum_image (fun a _ b _ h => Sym2.congr_right.1 h), Finset.sum_map] at h
-    push_cast at h
-    exact h
-  -- each star edge is a uniformly random edge
-  have hQg : ∀ j ∈ T, permAvg n (fun v => Q v j) ≤ g := by
+  -- every edge of the path is a uniformly random edge
+  have hE : ∀ j ∈ Finset.Ico 0 (3 * B - 1), permAvg n (fun v => vEdgeDrel p p' α v ρ j) = g := by
     intro j hj
-    have key : ∀ v : Equiv.Perm (Fin n),
-        Q v j ≤ Rqc.Drel ρ (gateCE p p' α (posEdge v ⟨(j0, j), hne j hj⟩) ρ) := by
-      intro v
-      have e : s(v j0, v j) = edgeSym (posEdge v ⟨(j0, j), hne j hj⟩) := rfl
-      have hE := isCondExp_gateCE (q := q) p p' α (posEdge v ⟨(j0, j), hne j hj⟩)
-      have h2 := Rqc.two_mul_qjs_le_Drel hρ (hE.posDef hρ) (by rw [hE.trace])
-      have h3 := Rqc.qjs_nonneg_of_posDef hρ (hE.posDef hρ)
-      simp only [hQ, edgeQJS, e, edgeCE_edgeSym]
-      linarith
-    refine (permAvg_mono key).trans (le_of_eq ?_)
-    exact permAvg_posEdge_eq hn2 (fun e => Rqc.Drel ρ (gateCE p p' α e ρ)) _
-  have htot : setAvg n (3 * B) (fun A => Rqc.Drel ρ (regionCE p p' α A ρ)) ≤ c * (((3 * B - 1 : ℕ) : ℝ) * g) := by
-    have hset := permAvg_map_eq_setAvg J fun A => Rqc.Drel ρ (regionCE p p' α A ρ)
-    rw [hJ] at hset
+    have hjn : j + 1 < n := by have := Finset.mem_Ico.1 hj; omega
+    have hne : (⟨j, by omega⟩ : Fin n) ≠ ⟨j + 1, hjn⟩ := fun e => by simpa using congrArg Fin.val e
+    refine Eq.trans ?_ (permAvg_posEdge_eq (by omega) (fun e => Rqc.Drel ρ (gateCE p p' α e ρ))
+      ⟨(⟨j, by omega⟩, ⟨j + 1, hjn⟩), hne⟩)
+    congr 1
+    funext v
+    unfold vEdgeDrel
+    rw [dite_eq_left hjn]
+    rfl
+  -- the sites of the path are a uniformly random set
+  have hset : permAvg n (fun v => Rqc.Drel ρ (regionCE p p' α (pathSitesV v 0 (3 * B)) ρ)) =
+      setAvg n (3 * B) fun A => Rqc.Drel ρ (regionCE p p' α A ρ) := by
+    set J : Finset (Fin n) := (Finset.Ico 0 (min (3 * B) n)).attachFin fun m hm => by
+      rw [Finset.mem_Ico] at hm
+      omega with hJdef
+    have hJ : J.card = 3 * B := by rw [hJdef, Finset.card_attachFin, Nat.card_Ico]; omega
+    have h := permAvg_map_eq_setAvg J fun A => Rqc.Drel ρ (regionCE p p' α A ρ)
+    rw [hJ] at h
+    exact h
+  have htot : setAvg n (3 * B) (fun A => Rqc.Drel ρ (regionCE p p' α A ρ)) ≤ C * (((3 * B - 1 : ℕ) : ℝ) * g) := by
     rw [← hset]
-    refine (permAvg_mono hone).trans ?_
-    rw [permAvg_const_mul, permAvg_sum]
-    refine mul_le_mul_of_nonneg_left ((Finset.sum_le_sum hQg).trans (le_of_eq ?_)) hc0
-    rw [Finset.sum_const, hTc, nsmul_eq_mul]
-  unfold staticYH
-  refine (mul_le_mul_of_nonneg_left htot (by positivity)).trans ?_
+    refine (permAvg_mono fun v => h p p' hr hpk α ρ hρ htr v).trans (le_of_eq ?_)
+    rw [permAvg_const_mul, permAvg_sum, Finset.sum_congr rfl hE, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul,
+      Nat.sub_zero]
   have hcast : (((3 * B - 1 : ℕ)) : ℝ) ≤ 3 * B := by
     have : 3 * B - 1 ≤ 3 * B := by omega
     exact_mod_cast this
-  have e : (n : ℝ) / B * (c * (((3 * B - 1 : ℕ) : ℝ) * g)) =
-      (3 * locC q γ * k * (n * g)) * ((3 * B - 1 : ℕ) : ℝ) := by
-    rw [hc]
-    field_simp
-  rw [e]
-  refine (mul_le_mul_of_nonneg_left hcast (by positivity)).trans ?_
-  have h0 : 0 ≤ locC q γ * k * B * (n * g) := by positivity
-  unfold staticC
-  linarith
+  unfold staticYH
+  calc (n : ℝ) / B * setAvg n (3 * B) (fun A => Rqc.Drel ρ (regionCE p p' α A ρ))
+      ≤ n / B * (C * (3 * B * g)) := mul_le_mul_of_nonneg_left
+        (htot.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcast hg0) hC)) (by positivity)
+    _ = 3 * C * (n * g) := by field_simp
 
-/-- `staticYH ≤ staticC · k · B · n · (D(ρ‖Eρ) − D(Φρ‖EΦρ))` for one gate on a uniformly random pair. -/
-theorem staticYH_le_drop (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p')
-    (hpk : p + p' ≤ k) (hB : 1 ≤ B) (hn : 3 * B ≤ n)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    staticYH p p' α B ρ ≤ staticC q γ * k * B * n * (Rqc.Drel ρ (haarCE p p' α ρ) -
+/-- **The Haar twirls of uniform sets against one uniformly random gate.** -/
+theorem staticLe_lcC (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hB : 1 ≤ B) (hn : 3 * B ≤ n) :
+    StaticLe n q k B (3 * lcC q k γ (3 * B)) :=
+  staticLe_of_path hB hn (lcC_nonneg hq k hγ _) fun p p' hr hpk α _ _ _ hρ htr v =>
+    Drel_pathSitesV_le_lcC p p' α hq hγ hgap hr hpk v (by omega) hn (by omega) hρ htr
+
+variable {c : ℝ} {α : Type} [Fintype α] [DecidableEq α]
+
+/-- `staticYH ≤ c · n · (D(ρ‖Eρ) − D(Φρ‖EΦρ))` for one gate on a uniformly random pair. -/
+theorem StaticLe.staticYH_le_drop (h : StaticLe n q k B c) (hc : 0 ≤ c) (hr : 1 ≤ p + p') (hpk : p + p' ≤ k)
+    (hn : 2 ≤ n) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
+    staticYH p p' α B ρ ≤ c * n * (Rqc.Drel ρ (haarCE p p' α ρ) -
       Rqc.Drel (avgGateCEw p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ)
         (haarCE p p' α (avgGateCEw p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ))) := by
-  have hn2 : 2 ≤ n := by omega
-  have hw1 : ∑ e, reW (⊤ : SimpleGraph (Fin n)) e = 1 := by rw [me_reW_top hn2]; exact sum_unifW hn2
-  have h1 := staticYH_le_gAvgW (α := α) hq hγ hgap hr hpk hB hn hρ htr
+  have hw1 : ∑ e, reW (⊤ : SimpleGraph (Fin n)) e = 1 := by rw [me_reW_top hn]; exact sum_unifW hn
   have h2 := Drel_haarCE_avgGateCEw_le p p' α (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _) hw1 hρ htr
-  have hc : 0 ≤ staticC q γ * k * B * n := by
-    have := staticC_nonneg hq γ
-    positivity
-  refine h1.trans ?_
+  refine (h p p' hr hpk α ρ hρ htr).trans ?_
   rw [← mul_assoc]
-  exact mul_le_mul_of_nonneg_left (by linarith) hc
+  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
-/-- `staticY ≤ staticC · k · B · n · (D(ρ‖Eρ) − D(Φρ‖EΦρ)) + staticZ` for one gate on a uniformly random pair. -/
-theorem staticY_le_drop (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p')
-    (hpk : p + p' ≤ k) (hB : 1 ≤ B) (hn : 3 * B ≤ n)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    staticY p p' α B ρ ≤ staticC q γ * k * B * n * (Rqc.Drel ρ (haarCE p p' α ρ) -
+/-- `staticY ≤ c · n · (D(ρ‖Eρ) − D(Φρ‖EΦρ)) + staticZ` for one gate on a uniformly random pair. -/
+theorem StaticLe.staticY_le_drop (h : StaticLe n q k B c) (hc : 0 ≤ c) (hr : 1 ≤ p + p') (hpk : p + p' ≤ k)
+    (hn : 2 ≤ n) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
+    staticY p p' α B ρ ≤ c * n * (Rqc.Drel ρ (haarCE p p' α ρ) -
       Rqc.Drel (avgGateCEw p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ)
         (haarCE p p' α (avgGateCEw p p' α (reW (⊤ : SimpleGraph (Fin n))) ρ))) + staticZ p p' α B ρ := by
   have hsplit : staticY p p' α B ρ = staticYH p p' α B ρ + staticZ p p' α B ρ := by
@@ -162,7 +146,7 @@ theorem staticY_le_drop (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) 
     funext A
     exact Drel_latIndepCE_eq_add A ρ
   rw [hsplit]
-  exact add_le_add (staticYH_le_drop hq hγ hgap hr hpk hB hn hρ htr) le_rfl
+  exact add_le_add (h.staticYH_le_drop hc hr hpk hn hρ htr) le_rfl
 
 end StrongKDesign
 
