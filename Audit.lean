@@ -1258,3 +1258,26 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ApproxDesign.isWeakDesign_iff_wordErrLe
 #print axioms ApproxDesign.weakErrLe_of_isWeakDesign
 #print axioms ApproxDesign.relativeImpliesWeak
+
+-- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the hypothesis
+-- of the theorem in Results/, which includes adaptive queries.
+#print axioms StrongKDesign.matchedLogLog_of_aFwdLe
+#print axioms StrongKDesign.matchedLog_of_aFwdLe
+#print axioms StrongKDesign.matchedDegAny_of_aFwdLe
+#print axioms StrongKDesign.matchedExpander_of_aFwdLe
+#print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
+#print axioms StrongKDesign.weakRelLe_of_parErrLe_two
+#print axioms StrongKDesign.gateCount_of_weakErrLe
+#print axioms StrongKDesign.matchingDepth_of_weakErrLe
+#print axioms StrongKDesign.randomEdgeForwardBounds_of_weakErrLe
+#print axioms StrongKDesign.randomEdgeLowerComplete_of_weakErrLe
+#print axioms StrongKDesign.randomEdgeLowerStar_of_weakErrLe
+#print axioms StrongKDesign.not_weakErrLe_of_isLayered
+#print axioms StrongKDesign.not_weakErrLe_of_isLayered_two
+#print axioms StrongKDesign.depthNecessary_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.rankBound_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.gateLower_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.depthLower_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.iidLower_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.graphLower_of_weakErrLe
+#print axioms StrongKDesign.OrderLower.matchingLower_of_weakErrLe

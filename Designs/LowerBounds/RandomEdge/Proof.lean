@@ -25,6 +25,8 @@ number of Haar gates on uniformly random edges of the graph, `q ≥ 2` the local
 
 * `randomEdgeLower : RandomEdgeLower`.
 * `randomEdgeLowerComplete`, `randomEdgeLowerStar`, `randomEdgeLowerPath`: the complete graph, the star and the path.
+* `randomEdgeForwardBounds_of_weakErrLe`, `randomEdgeLowerComplete_of_weakErrLe`, `randomEdgeLowerStar_of_weakErrLe`: the
+  same bounds if only the error against parallel queries to `U` is small.
 -/
 
 noncomputable section
@@ -65,10 +67,10 @@ theorem randomEdgeLower : RandomEdgeLower := by
 
 /-! ## The complete graph -/
 
-/-- All pairs of sites. -/
-theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
-  intro n q k T ε hq hk hn hε h
-  replace h := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h
+/-- Random pairs of sites, from the error against parallel queries. -/
+theorem randomEdgeLowerComplete_of_weakErrLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
+    (h : WeakErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k ε) :
+    (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 16 * (Real.log n - 6) ≤ T := by
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
@@ -109,12 +111,18 @@ theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
     rw [he]
     exact this
 
+/-- All pairs of sites. -/
+theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
+  intro n q k T ε hq hk hn hε h
+  exact randomEdgeLowerComplete_of_weakErrLe hq hk hn hε
+    (ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h)
+
 /-! ## The star -/
 
-/-- The star with centre `z`. -/
-theorem randomEdgeLowerStar : RandomEdgeLowerStar := by
-  intro n q k T z ε hq hk hn hε h
-  replace h := ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h
+/-- Random edges of the star with centre `z`, from the error against parallel queries. -/
+theorem randomEdgeLowerStar_of_weakErrLe (z : Fin n) (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
+    (h : WeakErrLe (iidLawW n q (reW (starGraph z)) T) k ε) :
+    ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 8 * (Real.log ((n : ℝ) - 1) - 6) ≤ T := by
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
   have hleaves : (Finset.univ.erase z).card = n - 1 := by
@@ -163,6 +171,12 @@ theorem randomEdgeLowerStar : RandomEdgeLowerStar := by
     have := h2 (Finset.univ.erase z) 1 hdeg
     rw [hE, hleaves, Nat.cast_sub hn1, Nat.cast_one, mul_one] at this
     exact this
+
+/-- The star with centre `z`. -/
+theorem randomEdgeLowerStar : RandomEdgeLowerStar := by
+  intro n q k T z ε hq hk hn hε h
+  exact randomEdgeLowerStar_of_weakErrLe z hq hk hn hε
+    (ApproxDesign.weakErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg _) h)
 
 /-! ## The path -/
 

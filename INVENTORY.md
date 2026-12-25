@@ -50,7 +50,15 @@ Code hygiene
 
 **Shared Statement module for `U`, `haar`, `pathMeasure`.** `Monitored/Noisy/Statement.lean` imports `Monitored/ExactEntropy/Statement.lean` for the unitary group, Haar measure and path measure of the walk; this is the last import of one project by another. A new Mathlib-only module holding those three definitions, imported by both Statement files, would remove it. That moves definitions out of `ExactEntropy/Statement.lean` and changes the import lines of `Noisy/Statement.lean`, i.e. it edits two files of the audit surface. Nothing else depends on it.
 
-**Normalization of the additive error.** In all statements `ε` bounds half the trace norm of the difference of the output states, so that the experimenter is right with probability at most `1/2 + ε/2`. Some papers use the full trace norm, which is twice as large. Decide which of the two the statements should use; the change is a factor 2 in `ε` in every additive statement.
+**Normalization of the error `ε` of a strong design.** Two conventions are in use, and we should decide clearly which one to go for. Here `ε` is a
+total variation distance, equal to half the trace norm: an experimenter distinguishes the circuit from Haar with probability at most `1/2 + ε/2`.
+The strong-design paper (arXiv:2509.26310) is reported to use the full trace norm, so its `ε` is twice ours (to be checked against the paper). The
+choice affects every explicit constant with `log(1/ε)` or `ε²`, the comparison with the literature, and the public repository, which shares the
+definitions (`Results/Definitions/Designs.lean`). Current leaning of the owner (25 Dec 2026, not
+final, to be settled later): keep `1/2 + ε/2`, and perhaps redefine relative error in the same way. One reading of that: today relative error `ε`
+(factor `1 ± ε`) gives success probability at most `1/2 + ε/4` (`RelativeSuccess`, `Results/Definitions/Equivalence.lean`); with the factor
+`1 ± 2ε` it would give `1/2 + ε/2`, so that relative error `ε` implies additive error `ε`. The alternative is the full trace norm, `1/2 + ε/4`,
+with relative error as it is. Until it is settled, say which convention is meant wherever a bound from the literature is quoted.
 
 **Place of the hypercube.** `twoDesignHypercube` is stated in `Results/Strong/Additive/SecondMoments/RandomEdges/Architectures.lean`, but its circuit has layers, one for each dimension, in an order that may be random or fixed. The proof files are in `Designs/Strong/Additive/SecondMoments/Sweeps/`. The statement could move to `Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`.
 

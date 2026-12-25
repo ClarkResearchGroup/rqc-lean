@@ -1376,7 +1376,8 @@ unitary. Theorem names are unchanged. The earlier forms are equivalent (`Designs
 The versions with the weaker hypothesis are kept as lemmas in the proof files: `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`,
 `matchedLog_of_le_inv`, `matchedLogLog_of_aFwdLe`, `matchedExpander_of_aFwdLe`, `matchedAllToAll_of_aFwdLe`,
 `weakRelLe_of_parErrLe_two`, `OrderLower.rankBound_of_weakErrLe`, `OrderLower.gateLower_of_weakErrLe`, `gateCount_of_weakErrLe`,
-`randomEdgeForwardBounds_of_weakErrLe`, `matchingDepth_of_weakErrLe`, `OrderLower.{depthLower, iidLower, graphLower, matchingLower}_of_weakErrLe`,
+`randomEdgeForwardBounds_of_weakErrLe`, `randomEdgeLowerComplete_of_weakErrLe`, `randomEdgeLowerStar_of_weakErrLe`,
+`matchingDepth_of_weakErrLe`, `OrderLower.{depthLower, iidLower, graphLower, matchingLower}_of_weakErrLe`,
 `not_weakErrLe_of_isLayered`, `not_weakErrLe_of_isLayered_two`, `depthNecessary_of_weakErrLe`. `randomEdgeMatchedLogLog_of_engine` is now `matchedLogLog_of_engine`.
 
 | from | to | declarations |
@@ -2333,7 +2334,7 @@ Constants that no longer exist, and their values. `middleC q k` is defined in `R
 
 The statements that used `exSeedC`, `matchRate` and `brickRate` contain their values instead; the three definitions still exist for the proofs.
 New statement: `ApproxDesign.RelativeImpliesWeak`, with proof `ApproxDesign.relativeImpliesWeak` in `Designs/Operational/Strong`.
-`StrongKDesign.relKDesignAdaptive` and `StrongKDesign.relRandomEdgeAdaptive` are no longer in `HeadlineAudit.lean`; the theorems exist as before.
+`StrongKDesign.relKDesignAdaptive` and `StrongKDesign.relRandomEdgeAdaptive` are no longer in `README.md`; the theorems exist as before.
 
 Declarations by old file. "Deleted" means that nothing was left in the old file.
 
