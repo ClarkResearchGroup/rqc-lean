@@ -15,6 +15,7 @@ Both kernels are stochastic, so the total variation distance of the rows is `∑
 ## Main results
 
 * `advantage_same_le_labelKernel`: the bound, for every random schedule.
+* `labelKernel_concat_replicate`: the kernel of `T` independent copies of a block is the `T`-th power of its kernel.
 * `sum_pos_sector_sub_le_of_osc`: the row sums of `(Π - K)₊` are at most the largest difference `(K f) y - (K f) x`
   over `0 ≤ f ≤ 1` and `x`, `y` of equal parity.
 -/
@@ -53,6 +54,31 @@ theorem labelKernel_balance (X : RandomSchedule n) (x y : Config n) :
     piWeight (q : ℝ) x * labelKernel q X.rev x y = piWeight (q : ℝ) y * labelKernel q X y x := by
   simp only [labelKernel_apply, ← RandomSchedule.mean_const_mul, RandomSchedule.mean_rev, List.map_reverse]
   exact congrArg X.mean (funext fun S => by rw [sched_balance, List.reverse_reverse])
+
+theorem labelKernel_append (q : ℕ) (X Y : RandomSchedule n) :
+    labelKernel q (X.append Y) = labelKernel q X * labelKernel q Y := by
+  ext x y
+  rw [labelKernel_apply, RandomSchedule.mean_append, Matrix.mul_apply]
+  have h : ∀ S T : List (Edge n), schedKernel (q : ℝ) ((S ++ T).map toGate) x y =
+      ∑ z, schedKernel (q : ℝ) (S.map toGate) x z * schedKernel (q : ℝ) (T.map toGate) z y := fun S T => by
+    rw [← Matrix.mul_apply]
+    simp [schedKernel]
+  simp_rw [h, RandomSchedule.mean_sum, RandomSchedule.mean_const_mul, labelKernel_apply]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  rw [mul_comm, ← X.mean_const_mul]
+  exact congrArg X.mean (funext fun S => mul_comm _ _)
+
+/-- `T` independent copies of one block. -/
+theorem labelKernel_concat_replicate (q : ℕ) (B : RandomSchedule n) (T : ℕ) :
+    labelKernel q (RandomSchedule.concat (List.replicate T B)) = labelKernel q B ^ T := by
+  induction T with
+  | zero =>
+    ext x y
+    rw [List.replicate_zero, labelKernel_apply, RandomSchedule.mean_concat_nil, pow_zero]
+    simp [schedKernel]
+  | succ T ih =>
+    rw [List.replicate_succ, pow_succ', ← ih]
+    exact labelKernel_append q B _
 
 /-- The rows of the kernel of a gate list sum to one. -/
 theorem sum_schedKernel {r : ℝ} (hr : 1 < r) (R : List (Gate n)) (σ : Config n) : ∑ τ, schedKernel r R σ τ = 1 := by

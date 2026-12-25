@@ -11,6 +11,7 @@ the facts about this action that a coupling of two label strings needs.
 * `gate_mulVec`: a gate leaves its two labels alone or flips both, with explicit probabilities `coin`.
 * `sched_mulVec_mono_on`: the value at `x` depends only on strings that agree with `x` off the gates.
 * `sched_mulVec_flip`: a flip of two labels that no gate touches commutes with the gates.
+* `sched_mulVec_relabel`: relabelling the sites.
 * `sched_mulVec_sq`: for disjoint gates, the second moment of the sum of the labels on the gates.
 * `schedKernel_perm`: disjoint gates can be reordered.
 -/
@@ -133,6 +134,27 @@ theorem sched_mulVec_flip (hr : 1 < r) (R : List (Gate n)) (d : Gate n)
     have ih' := ih fun e' he' => hd e' (List.mem_cons_of_mem _ he')
     rw [sched_cons_mulVec, sched_cons_mulVec, gate_mulVec hr, gate_mulVec hr, ih', ih', h3.flip_apply, h4.flip_apply,
       flip_comm x h1 h2]
+
+/-- The gate `e` with its sites relabelled by `τ`. -/
+def Gate.relabel (τ : Equiv.Perm (Fin n)) (e : Gate n) : Gate n := ⟨τ e.fst, τ e.snd, fun h => e.ne (τ.injective h)⟩
+
+/-- Relabelling the sites. -/
+theorem sched_mulVec_relabel (hr : 1 < r) (τ : Equiv.Perm (Fin n)) (R : List (Gate n)) (f : Config n → ℝ)
+    (x : Config n) :
+    (schedKernel r R *ᵥ f) (x ∘ τ) = (schedKernel r (R.map (Gate.relabel τ)) *ᵥ fun z => f (z ∘ τ)) x := by
+  induction R generalizing x with
+  | nil => rw [List.map_nil, sched_nil_mulVec, sched_nil_mulVec]
+  | cons e R ih =>
+    have h : e.flip (x ∘ τ) = (e.relabel τ).flip x ∘ τ := by
+      funext i
+      simp only [Gate.flip, Gate.relabel, Function.comp_apply, τ.injective.eq_iff]
+    rw [List.map_cons, sched_cons_mulVec, sched_cons_mulVec, gate_mulVec hr, gate_mulVec hr, h, ih, ih]
+    rfl
+
+/-- The average over a gate does not see whether the two labels were flipped before. -/
+theorem gate_mulVec_flip (hr : 1 < r) (e : Gate n) (f : Config n → ℝ) (x : Config n) :
+    (gateKernel r e *ᵥ f) (e.flip x) = (gateKernel r e *ᵥ f) x := by
+  rw [gate_mulVec hr, gate_mulVec hr, flip_fst, flip_snd, flip_flip, Bool.not_not, Bool.not_not, add_comm]
 
 /-! ## The second moment of the sum of the labels -/
 
