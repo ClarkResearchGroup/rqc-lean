@@ -25,4 +25,6 @@ Setting and names as in `Designs/Model/TwoQueries/Statement.lean`: `circuitKerne
      `mR < ecc(y)` for some `y`, gives advantage `≥ 3/4`.
    - On the `L^D` grid, `diam = D(L−1)`, so depth `Ω(n^{1/D})` is necessary.
    - With maximum degree `Δ`, a ball of radius `r` has at most `Δ^r`-ish sites, so depth `Ω(log n / log Δ)` is
-     necessary. The grid version pairs with `GridStatement.lean`, the bounded-degree version with `TheoremWTau`.
+     necessary. The upper bound that matches the grid version is `TwoDesignBrickwork`
+     (`Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`); the one for bounded degree is `TheoremWTau`
+     (`Designs/Model/TwoQueries/WeightStatement.lean`), for maximum degree `Δ < q² + 1`.

@@ -156,9 +156,10 @@ family on a system with an ancilla).
 
 - Theorem 1 mixed: the four non-base type pairs come from complex conjugation of the experiment, not from transposition
   of the ensemble.
-- `AnnealedReduction` is an upper bound, not the identity `ε_mix(E_T) = max TV(K̄^T(P, ·), uniform)` of
-  `random_edges.md`: that identity needs every site to be touched, which fails with positive probability. The bound
-  `≤ ∑_y ᾱ_y` holds for every schedule (an untouched site `y` has `α_y = 1`).
+- Of the estimates in "What transfers" of `random_edges.md`, only the upper bound `ε_mix(E_T) ≤ ∑_y ᾱ_y` is in Lean for
+  the i.i.d. ensemble (`AnnealedReduction`). It holds for every schedule (an untouched site `y` has `α_y = 1`). The
+  comparison of `ε_mix(E_T)` with `max TV(K̄^T(P, ·), uniform)`, which are equal only up to the probability of an untouched
+  site, is not formalized in this form.
 - Theorem W: the gain per conflict is bounded with `(m₀ + Ω_o)²` for the minimising centre `o` (the note writes
   `m₀ + M ≤ m₀ + Ω_o`; with `Ω_max` the factors do not cancel). The stated `ρ` is unchanged.
 

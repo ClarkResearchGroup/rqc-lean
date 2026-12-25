@@ -3,15 +3,18 @@
 Companion to strong_additive.md. Every step is a finite computation, a statement about finite graphs, or an
 induction over the gate list. Contents:
 - Section 1: the model as a finite product space. Section 2: the independence step (Lemma I).
-- Section 3: Theorem 3a. Proof A needs no independence step and gives a better bound than the one stated in strong_additive.md;
-  Proof B is the argument behind the stated bound.
+- Section 3: Theorem 3a. Proof A needs no independence step. For R >= 3.9 n its bound is better than the one
+  stated in strong_additive.md, alpha <= exp(-R/23) for R >= (10/3) n. That one comes from a Hoeffding bound for the
+  conflict-indexed walk, which is not in this file ("Proof B" in `Notes/second_moments_collected_proofs.md`).
 - Section 4: Lemma 3 and Theorem 3b with all the arithmetic, and an elementary variant 3b' with rational constants that
   needs neither Hoeffding's inequality nor exp/log.
 - Section 5: Theorem 4 by a single Lyapunov function on subsets (no epochs, stopping times, Ville's inequality or
   moment generating functions). The statement has one constant instead of two.
-- Section 6: what kind of statement each lemma is, and what can be skipped.
-Status: Sections 1-5 independently checked (no error found) and verified by exact rational computation over all states on small cases;
-for Theorem 3b' only the constants were re-checked.
+- Section 6: what kind of statement each lemma is.
+Status: Theorems 3a, 3b, 3b' and 4 are proved in Lean, in `Misc/Designs/StrongDesign/` (statements in
+`DepthStatement.lean`, proofs in `Theorem3a.lean`, `Theorem3b.lean`, `Theorem4.lean`); the Lean statement of Theorem 4
+leaves its constant c(q, Delta, mult) unspecified. They are superseded: the core criteria replace Theorems 3a, 3b and
+3b', and Theorem W of unified.md replaces Theorem 4.
 Notation: Sites: x, y, z; root: o. Times: t; windows: k; conflict indices: m; radii: r; generic indices: i, h.
 Coin values: beta. drift = 2p - 1; tol = target probability; mult = multiplicity bound; Ly = Lyapunov function.
 
@@ -175,5 +178,5 @@ Remarks. Any N_1 bounding |T_ball| works (e.g. mult |Edges(G)|); the choice abov
 
 ## 6. Kinds of statements
 Theorems 3a, 3b', 4 need no exp/log. Theorem 3a and 4 use Section 1 only; 3b, 3b' use Sections 1, 2 and Lemma 3.
-Suggested order: 3a, then 4, then 3b' (3b only if (H) is available; Mathlib has Hoeffding:
-`ProbabilityTheory.measure_sum_ge_le_of_iIndepFun`).
+In Lean 3b is proved without a general Hoeffding inequality: `Misc/Designs/StrongDesign/Theorem3bTail.lean` proves the
+exponential-moment bound for the coins directly.
