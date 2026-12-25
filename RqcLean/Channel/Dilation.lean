@@ -4,6 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Data.Matrix.Block
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import RqcLean.Matrix.Adjoint
+import RqcLean.Matrix.Basic
 
 /-!
 # Unitary dilation of a Kraus family on a system with an ancilla

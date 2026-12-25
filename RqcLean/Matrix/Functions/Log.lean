@@ -184,11 +184,6 @@ theorem mlog_eq_log (X : Mat) : mlog X = CFC.log X := by
   · simp only [mlog, hX, dite_false]; unfold CFC.log
     exact (cfc_apply_of_not_predicate X (fun h => hX h)).symm
 
-/-- `mlog = cfc Real.log`. -/
-theorem mlog_eq_cfc_log (X : Mat) : mlog X = cfc Real.log X := by
-  rw [mlog_eq_log]
-  rfl
-
 /-- `log (c X) = log c • 1 + log X` for `c > 0`, `X ≻ 0` -/
 theorem mlog_smul {X : Mat} (hX : X.PosDef) {c : ℝ} (hc : 0 < c) :
     mlog (c • X) = Real.log c • (1 : Mat) + mlog X := by
@@ -205,6 +200,11 @@ theorem mlog_mono {X Y : Mat} (hX : X.PosDef) (hXY : (Y - X).PosSemidef) :
   exact CFC.log_le_log (Matrix.le_iff.mpr hXY) hX.isStrictlyPositive
 
 end CFCBridge
+
+/-- `mlog = cfc Real.log`. -/
+theorem mlog_eq_cfc_log (X : Mat) : mlog X = cfc Real.log X := by
+  rw [mlog_eq_log]
+  rfl
 
 end
 

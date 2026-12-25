@@ -17,7 +17,7 @@ one operator `T₀` with `0 ⪯ T₀ ⪯ H` such that for every `J ⪰ 0`
 ## Proof
 
 Let `S = H + E` and let `W = Wᴴ` be the Moore–Penrose pseudo-inverse of `S` (`exists_hermitian_penrose_of_isHermitian`
-in `RqcLean/Matrix/Positive/Factorization.lean`). Since `0 ⪯ T ⪯ S`, `T` vanishes on the kernel of `S`
+in `RqcLean/Matrix/Positive/PseudoInverse.lean`). Since `0 ⪯ T ⪯ S`, `T` vanishes on the kernel of `S`
 (`mul_eq_zero_of_posSemidef_sub`), so `T = S W T W S`. Expanding `S = H + E` gives `T = T₀ + F + X + Xᴴ` with
 `T₀ = H W T W H`, `F = E W T W E`, `X = H W T W E`. The notes take a contraction `C = A⁺ √T`; here no square root is
 needed: `T₀ ⪯ H` follows from the identity `H − H W T W H = K Kᴴ + (H W)(S − H)(H W)ᴴ + (H W)(S − T)(H W)ᴴ` with

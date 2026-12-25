@@ -14,7 +14,7 @@ Sector `(r + 1, r' + 1)`, a set `A`, `h_A = bellH α R A`, `g_A = bellG α A`. F
 * `bellG_sum_smul_le`: `g_A(Σ c_i ρ_i) ≤ Σ c_i g_A(ρ_i)` (`1 ≤ q`);
 * `bellHG_sum_smul_le`: the same for `𝔥_A = h_A + b g_A` (`bellHG`) with `b ≥ 0`.
 
-`Σ c_i ρ_i ≻ 0` is `posDef_sum_smul_one` (`RqcLean/Matrix/Functions/OperatorJensen.lean`). The proof for `h_A` tests the
+`Σ c_i ρ_i ≻ 0` is `posDef_sum_smul_one` (`RqcLean/Matrix/Positive/Loewner.lean`). The proof for `h_A` tests the
 infimum with `Σ c_i ω_i`, `ω_i = bellOm α R A ρ_i` the optimizer of `h_A(ρ_i)`
 (`bellH_eq_bellV_bellOm`), and uses joint convexity of the weighted divergence (`wdiv_sum_smul_le`). The proof
 for `g_A` uses linearity of `F_A` and joint convexity of the weighted Hellinger distance (`whell_sum_smul_le`).
