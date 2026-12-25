@@ -1,6 +1,6 @@
 # rqc-lean
 
-Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headline results), `INVENTORY.md` (open work, choices made on purpose), `Designs/Lift/README.md` (the `k`-design proof), `RqcLean/README.md` (using the core), `docs/RENAMES.md` (old to new names). Each fact has one home; link to it instead of repeating it.
+Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headline results), `INVENTORY.md` (open work, choices made on purpose), `Results/README.md` (the statements of the design theorems), `Designs/KCopies/README.md` (the `k`-design proof), `RqcLean/README.md` (using the core), `docs/RENAMES.md` (old to new names). Each fact has one home; link to it instead of repeating it.
 
 **Layout:** before you add, move or import a file, read "Layout rules" in `MAP.md`; the checks listed there must print nothing.
 
@@ -18,10 +18,9 @@ Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headli
 
 - Never introduce a global `axiom`. Every headline theorem prints only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
 - **Statement files** import only Mathlib or other protected files (those of `BrauerLevels` also import its `PermDefs.lean`) and are the audit surface for what is proved. Do not change them without saying so. They are:
+  - every file in `Results/`;
   - every file outside `Misc/` whose name ends in `Statement.lean`;
-  - `Monitored/Noisy/TheoremA/Hierarchy.lean`;
-  - in `Designs/Lift/StrongKDesign/`: `Defs.lean`, `Hyp.lean` and `Middle/PathGap.lean`;
-  - `Designs/K2/StrongDesign/ExpanderDefs.lean`.
+  - `Monitored/Noisy/TheoremA/Hierarchy.lean`.
 
   Say so as well when you change a Statement file in `Misc/`; those are not part of the audit surface of the main line.
 - The `Prop` names and the namespaces `ExactEntropyStatement`, `NoisyStatement`, `NoisyA` and `PCG` are fixed.
@@ -33,7 +32,7 @@ Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headli
 **On the owner's laptop this checkout has no `.lake` directory and nothing is compiled locally.** Build on the group computer from inside the checkout:
 
 ```bash
-~/vibecoding/lean-remote/rbuild.sh StrongKDesign Audit   # same targets as `lake build`; none = default targets
+~/vibecoding/lean-remote/rbuild.sh Designs Audit         # same targets as `lake build`; none = default targets
 ~/vibecoding/lean-remote/rlean.sh <file.lean>            # `lake env lean` on one file, also a scratchpad file
 ```
 
@@ -53,4 +52,4 @@ export PATH="$HOME/.elan/bin:$PATH" ELAN_NO_OVERRIDE_NOTICE=1
 
 ## What a clean build looks like
 
-`lake build` finishes with 0 errors and 0 linter warnings. `lake build` prints the `#print axioms` lines of `RqcLean/Audit.lean` and `lake build Audit` those of the root `Audit.lean`; every one is `[propext, Classical.choice, Quot.sound]`, except `Rqc.Chain.chain_split`, `Rqc.sub_pow_eq_pow_sub`, `BrauerLevels.genericBlockCfg`, `StrongKDesign.tileIdx_spec` and `StrongKDesign.isBrickOrder_revOrder` (all `[propext, Quot.sound]`) and `Rqc.Weingarten.canonIdx_injective` (no axioms). The output of `lake build HeadlineAudit` must match `HeadlineAudit.expected`. `lake build Misc MiscAudit` is expected to finish with 0 errors and 0 linter warnings as well.
+`lake build` finishes with 0 errors and 0 linter warnings. `lake build` prints the `#print axioms` lines of `RqcLean/Audit.lean` and `lake build Audit` those of the root `Audit.lean`; every one is `[propext, Classical.choice, Quot.sound]`, except `Rqc.Chain.chain_split`, `Rqc.sub_pow_eq_pow_sub`, `BrauerLevels.genericBlockCfg` and `StrongKDesign.tileIdx_spec` (all `[propext, Quot.sound]`) and `Rqc.Weingarten.canonIdx_injective` (no axioms). The output of `lake build HeadlineAudit` must match `HeadlineAudit.expected`. `lake build Misc MiscAudit` is expected to finish with 0 errors and 0 linter warnings as well.
