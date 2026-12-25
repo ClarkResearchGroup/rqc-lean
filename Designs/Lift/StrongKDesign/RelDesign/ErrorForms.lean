@@ -418,7 +418,7 @@ def unitKron {M R : Type*} [DecidableEq M] [DecidableEq R] (t : M × M) : Matrix
   Matrix.single t.1 t.2 (1 : ℂ) ⊗ₖ (1 : Matrix R R ℂ)
 
 theorem kron_one_eq_sum_unitKron {M R : Type*} [Fintype M] [DecidableEq M] [DecidableEq R] (A : Matrix M M ℂ) :
-    A ⊗ₖ (1 : Matrix R R ℂ) = ∑ t : M × M, A t.1 t.2 • unitKron t := by
+    A ⊗ₖ (1 : Matrix R R ℂ) = ∑ t : M × M, A t.1 t.2 • unitKron (R := R) t := by
   rw [Fintype.sum_prod_type]
   ext ⟨i, k⟩ ⟨j, l⟩
   simp [unitKron, Matrix.kroneckerMap_apply, Matrix.sum_apply, Matrix.single_apply, ite_and]
