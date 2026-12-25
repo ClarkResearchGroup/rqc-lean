@@ -1,5 +1,5 @@
-import Designs.TwoCopies.WeightFunction.WeightWindows
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Misc.Designs.StrongDesign.Potential.Defs
+import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!
 # Theorem V: the decrease of the Lyapunov function along one block

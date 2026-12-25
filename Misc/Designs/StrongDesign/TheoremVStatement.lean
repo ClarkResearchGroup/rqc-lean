@@ -1,12 +1,24 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
 import Designs.TwoCopies.ConflictCounts.WallCostStatement
+import Misc.Designs.StrongDesign.Potential.Statement
 
 /-!
-# Theorem V: blocks in general: statements (part not on the main line)
+# Theorem V: blocks in general: statements
 
-Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean`, which keeps what the main line uses.
+Note: `Designs/TwoCopies/note/theorem_v.md` (2026-11-24), Section 4c.
 
-## Main results
+A block is any list of gates. A run of a block from `A` follows the voter model and chooses at each conflict whether
+both endpoints join or both leave. `minOuterWt G λ o B A` is the least, over all runs of `B` from `A`, of the total
+weight `k_o` of the outer endpoints of the conflicts; `wallWt` takes the smaller of the two orientations of the block
+(so every statement below holds for `S` and for its reverse alike). At `λ = 1` every weight is `1` and `wallWt` is the
+wall cost `wallCost` of `Designs/TwoCopies/ConflictCounts/WallCostStatement.lean`.
+
+## Main statements
+
+* `TheoremVAvg`: `R` i.i.d. random blocks `B_i`, `i ∼ p`, from a finite family, and `ρ` a lower bound for
+  `(c/4) E min(wallWt(B_i, A), m₀ + M_o(A)) (m₀ + Ω_o)/((m₀ + M_o(A)) D_o(A))` over centres `o` and non-absorbed `A`
+  with `M_o(A) ≥ 1`. Then `E alpha(S, V) ≤ Ω² λ^{diam G} (1 − ρ)^R`. If `λ > 1` every gate must be an edge of `G`; at
+  `λ = 1` the gates are arbitrary.
 
 * `TheoremV`: `S = W₀ B₁ W₁ ⋯ B_R W_R`, and `ρ_k` a lower bound for
   `(c/4) min(wallWt(B_k, A), m₀ + M_o(A)) (m₀ + Ω_o)/((m₀ + M_o(A)) D_o(A))` over centres `o` and non-absorbed `A`
@@ -25,6 +37,40 @@ noncomputable section
 namespace StrongDesign
 
 variable {n : ℕ}
+
+/-- The least total weight `k_o` of the outer endpoints of the conflicts along any run of the gate list from `V`
+(at a conflict the run may go either way: both endpoints join, or both leave). -/
+def minOuterWt (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) : List (Edge n) → Finset (Fin n) → ℝ
+  | [], _ => 0
+  | e :: B, V =>
+    if IsConflict V e then
+      kWt G lam o (outer V e) +
+        min (minOuterWt G lam o B (insert e.1.1 (insert e.1.2 V))) (minOuterWt G lam o B ((V.erase e.1.1).erase e.1.2))
+    else minOuterWt G lam o B V
+
+/-- Weighted wall cost of a block at `A`, in either orientation of the block. -/
+def wallWt (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) (B : List (Edge n)) (A : Finset (Fin n)) : ℝ :=
+  min (minOuterWt G lam o B A) (minOuterWt G lam o B.reverse A)
+
+/-- The per-block ratio of Theorem V at a centre `o` and a set `A`, with `g` in place of `g_o(W, A)`:
+`(c/4) g (m₀ + Ω_o)/((m₀ + M_o(A)) D_o(A))`. -/
+def ratioV (q : ℕ) (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) (A : Finset (Fin n)) (g : ℝ) : ℝ :=
+  cU q lam / 4 * (g * (m0U q lam + volW G lam o) / ((m0U q lam + massW G lam o A) * defW G lam o A))
+
+/-- A gate list as a schedule. -/
+def listSched (l : List (Edge n)) : Fin l.length → Edge n := l.get
+
+/-- Theorem V, averaged form: `R` i.i.d. blocks `B i` with `i ∼ p`, and `ρ ≤ ratioV(o, A, E min(wallWt, m₀ + M_o(A)))`;
+then `E alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`. -/
+def TheoremVAvg : Prop :=
+  ∀ (n q : ℕ) (G : SimpleGraph (Fin n)) (lam Ω ρ : ℝ) (ι : Type) [Fintype ι] (p : ι → ℝ) (B : ι → List (Edge n))
+    (R : ℕ) (V : Finset (Fin n)),
+    2 ≤ q → 2 ≤ n → G.Connected → 1 ≤ lam → lam < (q : ℝ) ^ 2 → (∀ i, 0 ≤ p i) → ∑ i, p i = 1 →
+    (1 < lam → ∀ i, ∀ e ∈ B i, G.Adj e.1.1 e.1.2) → (∀ o, volW G lam o ≤ Ω) →
+    (∀ (o : Fin n) (A : Finset (Fin n)), ¬ Absorbed A → 1 ≤ massW G lam o A →
+      ρ ≤ ratioV q G lam o A (∑ i, p i * min (wallWt G lam o (B i) A) (m0U q lam + massW G lam o A))) →
+    ∑ f : Fin R → ι, (∏ k, p (f k)) * alphaFrom q (listSched (List.ofFn fun k => B (f k)).flatten) V ≤
+      Ω ^ 2 * lam ^ G.diam * (1 - ρ) ^ R
 
 /-- Theorem V: `S = W₀ B₁ W₁ ⋯ B_R W_R` with `ρ_k ≤ ratioV(o, A, min(wallWt(B_k, A), m₀ + M_o(A)))` for every
 centre `o` and every non-absorbed `A` with `M_o(A) ≥ 1`; then `alpha(S, V) ≤ Ω² λ^{diam} ∏_k (1 − ρ_k)`. -/

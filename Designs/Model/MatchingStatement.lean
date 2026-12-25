@@ -1,6 +1,6 @@
 import Designs.Model.ErrorStatement
 import Designs.Model.TwoQueries.CriteriaStatement
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
 
 /-!
 # Independent random matchings on the complete graph: statements

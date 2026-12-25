@@ -1,7 +1,6 @@
 import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 import Designs.Model.TwoQueries.SameTypeTimeStatement
 import Designs.TwoCopies.WeightFunction.WeightRandomEdges
-import Designs.TwoCopies.WeightFunction.CutGain
 
 /-!
 # Cut constants of independently sampled edges

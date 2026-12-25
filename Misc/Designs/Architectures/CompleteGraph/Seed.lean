@@ -1,5 +1,5 @@
 import Misc.Designs.Architectures.AllToAll.RandomLayer.QuenchedK2
-import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
+import Misc.Designs.Architectures.Matchings.RandomMatchings
 import Designs.Graphs.Staircase
 
 /-!

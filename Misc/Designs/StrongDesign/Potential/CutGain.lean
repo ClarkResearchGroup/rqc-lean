@@ -1,11 +1,12 @@
 import Designs.Graphs.BfsTree
-import Designs.Model.TwoQueries.RandomEdgeStatement
+import Misc.Designs.StrongDesign.Potential.Statement
 
 /-!
 # Lemma B(b): the isoperimetric constant `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`
 
 Proof of `LemmaBb` (note `unified.md`, Lemma B(b)) with the breadth-first tree of `Designs/Graphs/BfsTree.lean`.
 
+* `sum_missing_le_tops`, `mass_le_entries`: the sites where `V` changes along the tree bound its weight and deficit.
 * `boundary_ge`: the edges `(par c, c)` of tops and entries `c` are pairwise distinct conflict edges at `V`, each in both
   orientations, with the same outer endpoint; so `B_o(V) ≥ w_min (∑_tops k(t) + λ ∑_entries k(v))`.
 * `lemmaBb : LemmaBb`.
@@ -19,9 +20,126 @@ namespace StrongDesign
 
 variable {n : ℕ}
 
+/-- Tops: sites outside `V`, other than `o`, whose parent is in `V`. -/
+def bfsTops (G : SimpleGraph (Fin n)) (o : Fin n) (V : Finset (Fin n)) : Finset (Fin n) :=
+  univ.filter fun t => t ∉ V ∧ t ≠ o ∧ bfsPar G o t ∈ V
+
+/-- Entries: sites of `V`, other than `o`, whose parent is outside `V`. -/
+def bfsEntries (G : SimpleGraph (Fin n)) (o : Fin n) (V : Finset (Fin n)) : Finset (Fin n) :=
+  univ.filter fun v => v ∈ V ∧ v ≠ o ∧ bfsPar G o v ∉ V
+
+open Classical in
+/-- The sites outside `V` that have an ancestor (possibly `o`) in `V`. -/
+def bfsMiss (G : SimpleGraph (Fin n)) (o : Fin n) (V : Finset (Fin n)) : Finset (Fin n) :=
+  Vᶜ.filter fun z => ∃ i, i ≤ G.dist o z ∧ (bfsPar G o)^[i] z ∈ V
+
+lemma mem_bfsTops {G : SimpleGraph (Fin n)} {o : Fin n} {V : Finset (Fin n)} {t : Fin n} :
+    t ∈ bfsTops G o V ↔ t ∉ V ∧ t ≠ o ∧ bfsPar G o t ∈ V := by simp [bfsTops]
+
+lemma mem_bfsEntries {G : SimpleGraph (Fin n)} {o : Fin n} {V : Finset (Fin n)} {v : Fin n} :
+    v ∈ bfsEntries G o V ↔ v ∈ V ∧ v ≠ o ∧ bfsPar G o v ∉ V := by simp [bfsEntries]
+
+lemma mem_bfsMiss {G : SimpleGraph (Fin n)} {o : Fin n} {V : Finset (Fin n)} {z : Fin n} :
+    z ∈ bfsMiss G o V ↔ z ∉ V ∧ ∃ i, i ≤ G.dist o z ∧ (bfsPar G o)^[i] z ∈ V := by
+  simp [bfsMiss]
+
 section Boundary
 
 variable {G : SimpleGraph (Fin n)} {o : Fin n}
+
+/-- If every site of `S` is a descendant of a site of `X`, then `∑_S kWt o ≤ Ω ∑_X kWt o`. -/
+lemma sum_le_of_cover (hG : G.Connected) {lam Ω : ℝ} (hlam : 1 ≤ lam) (hΩ : ∀ t, volW G lam t ≤ Ω)
+    (S X : Finset (Fin n)) (hS : ∀ z ∈ S, ∃ t ∈ X, BfsDesc G o t z) :
+    ∑ z ∈ S, kWt G lam o z ≤ Ω * ∑ t ∈ X, kWt G lam o t := by
+  classical
+  have h1 : ∑ z ∈ S, kWt G lam o z ≤ ∑ z ∈ S, ∑ t ∈ X, if BfsDesc G o t z then kWt G lam o z else 0 := by
+    refine Finset.sum_le_sum fun z hz => ?_
+    obtain ⟨t, ht, hd⟩ := hS z hz
+    calc kWt G lam o z = if BfsDesc G o t z then kWt G lam o z else 0 := by simp [hd]
+      _ ≤ ∑ t ∈ X, if BfsDesc G o t z then kWt G lam o z else 0 :=
+        Finset.single_le_sum (f := fun t => if BfsDesc G o t z then kWt G lam o z else 0)
+          (fun t _ => by
+            split_ifs
+            · exact kWt_nonneg (by linarith) z
+            · exact le_rfl) ht
+  rw [Finset.sum_comm] at h1
+  refine h1.trans ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun t _ => ?_
+  rw [← Finset.sum_filter]
+  calc ∑ z ∈ S.filter (fun z => BfsDesc G o t z), kWt G lam o z
+      ≤ kWt G lam o t * volW G lam t := sum_desc_le hG hlam t _ (fun z hz => (Finset.mem_filter.1 hz).2)
+    _ ≤ Ω * kWt G lam o t := by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_right (hΩ t) (kWt_nonneg (by linarith) t)
+
+/-- Going up from `z` (with `¬ P z`) until `P` first holds. -/
+lemma exists_transition (hG : G.Connected) (P : Fin n → Prop) {z : Fin n} (hz : ¬ P z) {i : ℕ}
+    (hi : i ≤ G.dist o z) (hP : P ((bfsPar G o)^[i] z)) :
+    ∃ t, ¬ P t ∧ P (bfsPar G o t) ∧ BfsDesc G o t z := by
+  classical
+  have ex : ∃ i, P ((bfsPar G o)^[i] z) := ⟨i, hP⟩
+  set i0 := Nat.find ex with hi0
+  have hle : i0 ≤ i := Nat.find_min' ex hP
+  have hP0 : P ((bfsPar G o)^[i0] z) := Nat.find_spec ex
+  have hpos : i0 ≠ 0 := by
+    intro h0
+    rw [h0] at hP0
+    exact hz hP0
+  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hpos
+  have hnk : ¬ P ((bfsPar G o)^[k] z) := Nat.find_min ex (by omega)
+  refine ⟨(bfsPar G o)^[k] z, hnk, ?_, ?_⟩
+  · rw [← Function.iterate_succ_apply' (bfsPar G o) k z, ← hk]
+    exact hP0
+  · have hd := dist_iter hG (o := o) k z (by omega)
+    refine ⟨by omega, ?_⟩
+    have : G.dist o z - G.dist o ((bfsPar G o)^[k] z) = k := by omega
+    rw [this]
+
+lemma sum_missing_le_tops (hG : G.Connected) {lam Ω : ℝ} (hlam : 1 ≤ lam) (hΩ : ∀ t, volW G lam t ≤ Ω)
+    (V : Finset (Fin n)) :
+    ∑ z ∈ bfsMiss G o V, kWt G lam o z ≤ Ω * ∑ t ∈ bfsTops G o V, kWt G lam o t := by
+  refine sum_le_of_cover hG hlam hΩ _ _ fun z hz => ?_
+  obtain ⟨hzV, i, hi, hiV⟩ := mem_bfsMiss.1 hz
+  obtain ⟨t, htV, hpt, hd⟩ := exists_transition hG (fun x => x ∈ V) hzV hi hiV
+  refine ⟨t, mem_bfsTops.2 ⟨htV, ?_, hpt⟩, hd⟩
+  rintro rfl
+  rw [bfsPar_self] at hpt
+  exact htV hpt
+
+/-- If `o ∈ V`, every missing site has an ancestor in `V`. -/
+lemma bfsMiss_eq_compl (hG : G.Connected) {V : Finset (Fin n)} (ho : o ∈ V) : bfsMiss G o V = Vᶜ := by
+  ext z
+  rw [mem_bfsMiss]
+  simp only [Finset.mem_compl]
+  refine ⟨fun h => h.1, fun h => ⟨h, G.dist o z, le_rfl, ?_⟩⟩
+  rw [iter_dist hG]
+  exact ho
+
+lemma defW_le_miss_add_vol {lam : ℝ} (hlam : 1 ≤ lam) (V : Finset (Fin n)) :
+    defW G lam o V ≤ ∑ z ∈ bfsMiss G o V, kWt G lam o z + volW G lam o := by
+  classical
+  have hsub : bfsMiss G o V ⊆ Vᶜ := fun z hz => Finset.mem_compl.2 (mem_bfsMiss.1 hz).1
+  have h1 : ∑ z ∈ Vᶜ, kWt G lam o z =
+      ∑ z ∈ bfsMiss G o V, kWt G lam o z + ∑ z ∈ Vᶜ \ bfsMiss G o V, kWt G lam o z := by
+    rw [← Finset.sum_sdiff hsub]
+    ring
+  have h2 : ∑ z ∈ Vᶜ \ bfsMiss G o V, kWt G lam o z ≤ volW G lam o :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun z _ _ => kWt_nonneg (by linarith) z)
+  unfold defW
+  linarith
+
+lemma mass_le_entries (hG : G.Connected) {lam Ω : ℝ} (hlam : 1 ≤ lam) (hΩ : ∀ t, volW G lam t ≤ Ω)
+    {V : Finset (Fin n)} (ho : o ∉ V) :
+    massW G lam o V ≤ Ω * ∑ v ∈ bfsEntries G o V, kWt G lam o v := by
+  unfold massW
+  refine sum_le_of_cover hG hlam hΩ _ _ fun z hz => ?_
+  obtain ⟨t, htV, hpt, hd⟩ := exists_transition hG (fun x => x ∉ V) (not_not.2 hz) (le_refl _)
+    (by rw [iter_dist hG]; exact ho)
+  have htV' : t ∈ V := not_not.1 htV
+  refine ⟨t, mem_bfsEntries.2 ⟨htV', ?_, hpt⟩, hd⟩
+  rintro rfl
+  exact ho htV'
 
 /-- The two orientations of the tree edge `{par c, c}`. -/
 def bfsPair (G : SimpleGraph (Fin n)) (o c : Fin n) (b : Bool) : Fin n × Fin n :=

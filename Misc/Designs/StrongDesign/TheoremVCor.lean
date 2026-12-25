@@ -1,5 +1,5 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
+import Misc.Designs.StrongDesign.Potential.BlocksUnit
+import Misc.Designs.StrongDesign.Potential.Blocks
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.TwoCopies.ConflictCounts.WallCost
@@ -8,7 +8,7 @@ import Misc.Designs.StrongDesign.TheoremVStatement
 /-!
 # Theorem V at `λ = 1`: random matchings (part not on the main line)
 
-Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocksUnit.lean`, which keeps what the main line uses.
+Split off from `Misc/Designs/StrongDesign/Potential/BlocksUnit.lean`, which keeps what the main line uses.
 
 ## Main results
 

@@ -76,6 +76,7 @@ import Misc.Designs.Architectures.Grid.StrongStatement
 import Misc.Designs.Architectures.Matchings.Complete.MatchingDesign
 import Misc.Designs.Architectures.Matchings.Complete.MatchingRelDesign
 import Misc.Designs.Architectures.Matchings.MatchingLayer
+import Misc.Designs.Architectures.Matchings.RandomMatchings
 import Misc.Designs.Architectures.Matchings.TheoremVMatch
 import Misc.Designs.Architectures.RandomEdges.AllToAllExplicit
 import Misc.Designs.Architectures.RandomEdges.Depth
@@ -208,6 +209,14 @@ import Misc.Designs.StrongDesign.CompleteK1
 import Misc.Designs.StrongDesign.Core.SiteWeight
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.MeasurableStatement
+import Misc.Designs.StrongDesign.Potential.BlockStep
+import Misc.Designs.StrongDesign.Potential.Blocks
+import Misc.Designs.StrongDesign.Potential.BlocksUnit
+import Misc.Designs.StrongDesign.Potential.CutGain
+import Misc.Designs.StrongDesign.Potential.Defs
+import Misc.Designs.StrongDesign.Potential.OneGate
+import Misc.Designs.StrongDesign.Potential.RandomEdges
+import Misc.Designs.StrongDesign.Potential.Statement
 import Misc.Designs.StrongDesign.ProofMeasurable
 import Misc.Designs.StrongDesign.ProofRandomStrong
 import Misc.Designs.StrongDesign.ProofStrong

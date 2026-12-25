@@ -41,8 +41,8 @@ def gamU (q : ℕ) (lam : ℝ) : ℝ := ((q : ℝ) ^ 2 - lam) / ((q : ℝ) ^ 2 +
 /-- `m₀ = 2/γ`. -/
 def m0U (q : ℕ) (lam : ℝ) : ℝ := 2 / gamU q lam
 
-/-- `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`: the lower bound on the isoperimetric ratio in `LemmaBb`
-(`Designs/Model/TwoQueries/RandomEdgeStatement.lean`). -/
+/-- `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`. For gates on independent random edges, `c κ` is the rate at which the number of
+inactive sites decays. -/
 def kappaB (q : ℕ) (lam wmin Ω : ℝ) : ℝ := wmin / Ω * min 1 (lam / (m0U q lam + 1))
 
 /-- `c = γ/(2 + γ)`. -/

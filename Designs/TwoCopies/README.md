@@ -27,8 +27,8 @@ statements of intermediate results.
 | `Designs/Weak/Relative/SecondMoments/CriterionStatement.lean` | weak 2-designs with relative error (two copies only; nothing here is about higher `k`). The crossing rate `κ(B)` of a random block (`CrossesJointly`, `crossingRate`), the two-copy channel and `MomentLe`, `MomentGe`, `RelativeCriterionQubit` (`(10/κ) log(27n²/ε) + 2` blocks), and bounds on `κ`: `CrossingRateConnected`, `CrossingRateEdge`, `CrossingRateThinned`. `RelativeCriterion` and `RelativeConverse` are in `Results/Weak/Relative/SecondMoments.lean` |
 | `Designs/Model/TwoQueries/Statement.lean` | `HaarPauliTwirl`, `CircuitPauliTwirl` (Lemmas 1–2), `Theorem1Mixed` (best mixed-type advantage is exactly `τ(S)` or `τ(S^rev)`, attained), `Theorem1Same` (relative error bounds same-type experiments), `SupportLumping`, `Theorem2` (`α/(2n) − q^{−2n} ≤ τ ≤ ∑_y α_y ≤ n α`) |
 | `Designs/Model/TwoQueries/WindowStatement.lean` | definitions only: windows (`IsWindow`, `HasWindows`), `alphaFrom`, `MatchingBound`, `sigmaF`. The depth bounds `Theorem3a`, `Theorem3b`, `Theorem3b'`, their corollaries and `Theorem4` are in `Misc/Designs/StrongDesign/DepthStatement.lean` |
-| `Designs/Model/TwoQueries/WeightStatement.lean` | `LemmaA` (one conflict decreases `ψ = 1/(m₀ + M_o)` by `c k_o(j)/(m₀+M)²`, every centre), `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
-| `Designs/Model/TwoQueries/RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`), `LemmaBb` (a bound on `κ` for a connected graph). `TheoremU` and its explicit forms, and the complete-graph bounds `PropR1`, `PropR4`, `CompleteK1`, are in `Misc/Designs/StrongDesign/` |
+| `Designs/Model/TwoQueries/WeightStatement.lean` | the weights `k_o(z) = λ^{−dist(o, z)}`, `OmegaDegree` (`Ω_o ≤ 1 + Δ/(λ−Δ+1)`), `TheoremW` (`R` blocks each firing every edge of `G`, extra `G`-gates anywhere: `α ≤ Ω² λ^{diam}(1−ρ)^R`), `TheoremWTau` (explicit threshold for `τ(S), τ(S^rev) ≤ ε`, maximum degree `Δ < q² + 1`) |
+| `Designs/Model/TwoQueries/RandomEdgeStatement.lean` | i.i.d. edges: `AnnealedReduction` (mixed advantage `≤ ∑_y ᾱ_y(T)`) and the annealed voter model. `TheoremU` and its explicit forms, `LemmaA` and `LemmaBb` (`Potential/Statement.lean`), and the complete-graph bounds `PropR1`, `PropR4`, `CompleteK1`, are in `Misc/Designs/StrongDesign/` |
 | `Designs/Model/TwoQueries/SameTypeTimeStatement.lean` | definitions only: the same-type thresholds `randSameTime`, `randSameTimeCut`. The theorems with a sparsest-cut constant (`StrongDesignRandomEdge`) and with a degree bound (`StrongDesignRandomEdgeDeg`) are in `Misc/Designs/StrongDesign/` |
 | `Designs/Strong/Additive/SecondMoments/RandomEdges/VolumeStatement.lean` | i.i.d. edges with a volume bound in place of the degree bound: `TheoremUVolTau` (mixed types) and `StrongDesignRandomEdgeVol` (all four query-type pairs) for a connected graph with `Ω ≥ volW G λ o = ∑_z λ^{−dist(o, z)}` for every `o`, `1 ≤ λ < q²`: the thresholds of `TheoremUTau` and `StrongDesignRandomEdgeDeg` with `Ω` in place of `omegaDeg λ Δ`; no degree condition, of the same order as the degree version when `Ω` is bounded (sphere growth below `λ^r`, e.g. lattices of any dimension) |
 | `Designs/Model/TwoQueries/DesignStatement.lean` | `SameTypeWindows` (`R ≥ (2/log((q+1)²/(4q)))(log n + log(1/ε))` connected windows bound every same-type experiment, through `BlockEquilibration.designCorollary`), `StrongDesignBoundedDegree` (hypotheses of `TheoremWTau` and the same-type count): every two-query experiment has advantage `≤ ε`. `StrongDesignUniversal` (any windows, from `WallBlocks`) is in `Results/Strong/Additive/SecondMoments/Criteria.lean`; a sharper count is in `Misc/Designs/Sharpenings/` |
@@ -108,10 +108,10 @@ File names in a row are relative to the folder above the table.
 
 | Files | Content |
 |---|---|
-| `WeightOneGate`, `VolumeFromDegree` | Lemma A and the weight API; sphere sizes and the volume bound |
-| `WeightWindowsCharge`, `WeightWindows` | expected gain along a gate list, charging of a matching, Theorem W |
-| `WeightRandomBlocks*`, `WeightRandomBlockStep` | the same weight for independent random blocks |
-| `WeightRandomEdges`, `CutGain`, `CutConstants` | the Lyapunov function for i.i.d. edges, Lemma B(b), `wmin_le_cutW` |
+| `WeightOneGate`, `VolumeFromDegree` | facts about the weights `λ^{−dist(o, z)}` and the constants; sphere sizes and the volume bound |
+| `MovingWeights` | the bound behind all results that depend on the diameter: for the best centre `o`, the expected weight of the inactive vertices decreases by the factor `1 − (Q − λ)/((Q + λ) Ω)` when every edge of a graph is updated once (`window_le`), and by `w_min` times this for one random edge (`edge_le`). The vertices are sites or tiles |
+| `WeightWindows` | Theorem W: windows of a fixed schedule |
+| `WeightRandomEdges`, `CutConstants` | the same for i.i.d. edges (`randomEdge_inactive`); `wmin_le_cutW` |
 | `WindowDesigns` | the strong-design theorems of `Designs/Model/TwoQueries/DesignStatement.lean`, through the two criteria |
 
 `Designs/TwoCopies/FlipRatio/`, relative error for two copies on any graph:
@@ -142,11 +142,11 @@ Other folders:
 | Files | Content |
 |---|---|
 | `Designs/TwoCopies/MeasurableError/Proof` | the dilated experiment `dilExp` of a comb (unitary dilation `RqcLean/Channel/Dilation`), subset sums of a total variation, the measurable-error theorems |
-| `Designs/Graphs/{BfsTree, BfsMatch}` | breadth-first tree, tops and entries, subtree weights, matchings of tree edges |
+| `Designs/Graphs/BfsTree` | breadth-first tree, subtree weights |
 | `Designs/Graphs/{GridDAdj, GridDBrick}` | adjacency and windows of the `D`-dimensional grid; brickwork layers and their windows (the grid proofs and the isoperimetry are in `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/`) |
 | `Designs/Strong/Additive/SecondMoments/RandomEdges/{CutBoundary, HittingBound, Volume}` | random edges: same directions, from a lower bound on every cut; from a hitting bound at a fixed number of gates (`annAdvantage_le_of_hit`); the two theorems of `VolumeStatement.lean`, through the two criteria |
 | `Designs/Weak/Relative/SecondMoments/{CriterionProof, Merges, CrossingRate, SignChain/JointBlocks, ChannelComparison, Converse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
-| `Misc/Designs/StrongDesign/` | the older depth bounds and their tools (`Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`; `TheoremVMatch` is in `Misc/Designs/Architectures/Matchings/`); Propositions R1 and R4 (`PropR`); the complete-graph bound K1 (`CompleteK1`) |
+| `Misc/Designs/StrongDesign/` | the potential `1/(m₀ + M_o)` and what is proved with it (`Potential/`, `TheoremV*`, `RandomEdge/TheoremU`); the older depth bounds and their tools (`Theorem3a`, `Theorem3b*`, `Theorem4*`, `WallProof`; `TheoremVMatch` is in `Misc/Designs/Architectures/Matchings/`); Propositions R1 and R4 (`PropR`); the complete-graph bound K1 (`CompleteK1`) |
 
 Core additions: `RqcLean/Pauli/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
 orthogonal unitary basis, lift to an extra tensor factor), `RqcLean/Channel/Dilation.lean` (unitary dilation of a Kraus

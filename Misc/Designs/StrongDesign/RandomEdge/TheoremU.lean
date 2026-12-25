@@ -3,12 +3,11 @@ import Designs.TwoCopies.WeightFunction.WeightOneGate
 import Designs.TwoCopies.Criteria.RandomEdgeLyapunov
 import Designs.TwoCopies.Criteria.RandomEdgeReduction
 import Designs.TwoCopies.WeightFunction.VolumeFromDegree
+import Misc.Designs.StrongDesign.Potential.RandomEdges
 import Misc.Designs.StrongDesign.RandomEdge.Statement
 
 /-!
-# Theorem U and Lemma B(a) for independently sampled edges (part not on the main line)
-
-Split off from `Designs/TwoCopies/WeightFunction/WeightRandomEdges.lean`, which keeps what the main line uses.
+# Theorem U and Lemma B(a) for independently sampled edges
 
 Proofs of `TheoremU`, `LemmaBa`, `TheoremUSparsestTau` and, given `LemmaBb`, `TheoremUTau`
 (note `Designs/TwoCopies/note/unified.md`, Section 3).

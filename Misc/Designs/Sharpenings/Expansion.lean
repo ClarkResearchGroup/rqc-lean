@@ -1,7 +1,7 @@
 import Misc.Designs.Sharpenings.ExpansionStatement
 import Misc.Designs.Sharpenings.BlockFreeCross
 import Designs.TwoCopies.MeasurableError.Proof
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Misc.Designs.StrongDesign.Potential.BlocksUnit
 import Misc.Designs.StrongDesign.TheoremV
 import Misc.Designs.StrongDesign.StrongAssembly
 

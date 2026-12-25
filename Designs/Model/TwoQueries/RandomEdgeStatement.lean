@@ -3,8 +3,7 @@ import Designs.Model.TwoQueries.WeightStatement
 /-!
 # Gates on independently sampled edges: statements
 
-Notes: `Designs/TwoCopies/note/random_edges.md` (the annealed reduction) and `Designs/TwoCopies/note/unified.md`
-(Theorem U, Lemma B), both 2026-11-22. This file imports only Mathlib (through
+Notes: `Designs/TwoCopies/note/random_edges.md` (the annealed reduction, 2026-11-22). This file imports only Mathlib (through
 `Designs.Model.TwoQueries.WeightStatement`) and is an audit surface.
 
 Model: `w : Edge n → ℝ` is a probability vector on ordered edges; gate `t` acts on an independent edge `e_t ∼ w` and is
@@ -17,12 +16,10 @@ An unordered edge `{x, y}` has weight `w(x, y) + w(y, x)`.
 
 * `AnnealedReduction`: every mixed-type experiment (one forward and one backward query) has advantage at most
   `∑_y abarFrom q w T {y}` against the i.i.d. ensemble (Theorems 1 and 2, averaged).
-* `LemmaBb`: `κ = (w_min/Ω) min(1, λ/(m₀ + 1))` is a lower bound for the isoperimetric ratio (`KappaBound`), for `w`
-  supported on the edges of a connected `G`, `1 ≤ λ < q²`, `Ω ≥ volW o` for every `o`, and `w_min` a lower bound on the
-  weights of the unordered edges of `G`.
 
 Theorem U, Lemma B(a) and the explicit forms (`TheoremU`, `LemmaBa`, `TheoremUTau`, `TheoremUSparsestTau`) are stated in
-`Misc/Designs/StrongDesign/RandomEdge/Statement.lean`.
+`Misc/Designs/StrongDesign/RandomEdge/Statement.lean`, Lemma B(b) (`LemmaBb`) in
+`Misc/Designs/StrongDesign/Potential/Statement.lean`.
 
 Propositions R1, R4 and K1 of the note (`PropR1`, `PropR4`, `CompleteK1`, `CompleteK1Tau`; superseded) are stated in
 `Misc/Designs/StrongDesign/RandomEdgeStatement.lean`.
@@ -69,18 +66,6 @@ instance (A : Finset (Fin n)) (e : Edge n) : Decidable (IsConflict A e) := by un
 /-- Weight of the edges leaving `A`, `w(∂A) = ∑_{e conflict at A} w_e` (both orientations). -/
 def cutW (w : Edge n → ℝ) (A : Finset (Fin n)) : ℝ := ∑ e ∈ Finset.univ.filter (fun e => IsConflict A e), w e
 
-/-- The endpoint of a conflict that is outside `V`. -/
-def outer (V : Finset (Fin n)) (e : Edge n) : Fin n := if e.1.1 ∈ V then e.1.2 else e.1.1
-
-/-- Outer boundary `B_o(V) = ∑_{e conflict at V} w_e k_o(outer endpoint)`. -/
-def boundaryW (G : SimpleGraph (Fin n)) (w : Edge n → ℝ) (lam : ℝ) (o : Fin n) (V : Finset (Fin n)) : ℝ :=
-  ∑ e ∈ Finset.univ.filter (fun e => IsConflict V e), w e * kWt G lam o (outer V e)
-
-/-- `κ` is a lower bound for the isoperimetric ratio of Theorem U. -/
-def KappaBound (G : SimpleGraph (Fin n)) (w : Edge n → ℝ) (q : ℕ) (lam κ : ℝ) : Prop :=
-  ∀ (o : Fin n) (V : Finset (Fin n)), ¬ Absorbed V → 1 ≤ massW G lam o V →
-    κ * ((m0U q lam + massW G lam o V) * defW G lam o V) ≤ boundaryW G w lam o V * (m0U q lam + volW G lam o)
-
 /-! ## Statements -/
 
 /-- Theorems 1 and 2 for the i.i.d. ensemble: mixed-type advantage `≤ ∑_y ᾱ_y(T)`. -/
@@ -89,13 +74,5 @@ def AnnealedReduction : Prop :=
     ∀ (T : ℕ) (Q₁ Q₂ : Query), Q₁.forward ≠ Q₂.forward →
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
         annAdvantage (q := q) w T Q₁ Q₂ x ≤ ∑ y, abarFrom q w T {y}
-
-/-- Lemma B(b): `w_min ≤ w(x, y) + w(y, x)` on the edges of `G` and `Ω ≥ volW o` give
-`κ = (w_min/Ω) min(1, λ/(m₀ + 1))`. -/
-def LemmaBb : Prop :=
-  ∀ (n q : ℕ) (G : SimpleGraph (Fin n)) (w : Edge n → ℝ) (lam Ω wmin : ℝ),
-    2 ≤ q → 2 ≤ n → G.Connected → IsSampling G w → 1 ≤ lam → lam < (q : ℝ) ^ 2 → (∀ o, volW G lam o ≤ Ω) →
-    0 ≤ wmin → (∀ e : Edge n, G.Adj e.1.1 e.1.2 → wmin ≤ w e + w (edgeSwap e)) →
-    KappaBound G w q lam (kappaB q lam wmin Ω)
 
 end StrongDesign

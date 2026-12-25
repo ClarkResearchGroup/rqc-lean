@@ -292,7 +292,7 @@ def GoodRound (q H : ℕ) (A ρ : ℝ) (G : SimpleGraph (Fin n)) (Ls : List (Lis
 /-- Small graphs: one block of all sites. -/
 theorem round_small {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hG : G.Connected) (hn : n ≤ P.N) :
-    ∃ Ls, GoodRound q ((2 * P.d + 1) * P.h) (2 * P.d : ℝ) (tileRho P.d) G Ls := by
+    ∃ Ls, GoodRound q ((2 * P.d + 1) * P.h) (2 * P.d : ℝ) tileRho G Ls := by
   set T := blockEdges G univ with hT
   set W := blockGates P.N P.k T with hW
   have hcard : (univ : Finset (Fin n)).card ≤ P.N := by simpa using hn
@@ -307,17 +307,17 @@ theorem round_small {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ)
     | cons e W ih => simp [ih]
   have hmem : ∀ e, e ∈ W ↔ e ∈ T := fun e => mem_blockGates P.one_le_N P.one_le_k
   have hd := P.one_le_d hΔ
-  have hρ := tileRho_bounds hd
-  have hρ0 : 0 ≤ tileRho P.d := by linarith [hρ.1]
+  have hρ := tileRho_bounds
+  have hρ0 : 0 ≤ tileRho := by linarith [hρ.1]
   have tail : ∀ T' : List (Edge n), InB univ T' → Spans T' univ → T'.length ≤ P.N * P.N → ∀ (t : ℕ) (y : Fin n),
       ex q (List.replicate t (blockGates P.N P.k T')).flatten {y} notAbs ≤
-        2 * (2 * P.d : ℝ) ^ G.diam * tileRho P.d ^ t := by
+        2 * (2 * P.d : ℝ) ^ G.diam * tileRho ^ t := by
     intro T' hin hsp hlen t y
     have hunf : (notAbs : Finset (Fin n) → ℝ) = unf univ := by
       funext D
       unfold notAbs unf Absorbed
       simp [univ_subset_iff, disjoint_iff_inter_eq_empty]
-    have one : ∀ D, ex q (blockGates P.N P.k T') D notAbs ≤ tileRho P.d * notAbs D := by
+    have one : ∀ D, ex q (blockGates P.N P.k T') D notAbs ≤ tileRho * notAbs D := by
       intro D
       rw [hunf]
       refine (ex_unf_iter hin hsp hcard (length_sweeps_le hlen) P.k D).trans
@@ -325,7 +325,7 @@ theorem round_small {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ)
       have h1 : (1 - coefP q ^ (P.N * (P.N * P.N))) ^ P.k ≤ P.x ^ P.r := P.iter
       linarith [P.pow_r_le hq, hρ.1]
     have it : ∀ t D, ex q (List.replicate t (blockGates P.N P.k T')).flatten D notAbs ≤
-        tileRho P.d ^ t * notAbs D := by
+        tileRho ^ t * notAbs D := by
       intro t
       induction t with
       | zero => intro D; simp
@@ -368,7 +368,7 @@ theorem round_small {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ)
 /-- Large graphs: tiles. -/
 theorem round_large {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) (hn : P.N < n) :
-    ∃ Ls, GoodRound q ((2 * P.d + 1) * P.h) (2 * P.d : ℝ) (tileRho P.d) G Ls := by
+    ∃ Ls, GoodRound q ((2 * P.d + 1) * P.h) (2 * P.d : ℝ) tileRho G Ls := by
   classical
   have hr := P.two_le_r
   have hNr : (Δ + 1) * P.r ≤ P.N := by
@@ -490,7 +490,7 @@ theorem round_large {Δ : ℕ} (P : Params q Δ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ)
       (∀ g e, e ∈ T g ↔ e ∈ blockEdges G (V g.1 ∪ V g.2)) → (∀ g, (T g).length ≤ P.N * P.N) →
       ∀ (s : ℕ) (y : Fin n),
       ex q (List.replicate s (Q.flatMap fun g => blockGates P.N P.k (T g))).flatten {y} notAbs ≤
-        2 * (2 * P.d : ℝ) ^ G.diam * tileRho P.d ^ s := by
+        2 * (2 * P.d : ℝ) ^ G.diam * tileRho ^ s := by
     intro Q T hQnd hQ hTmem hTlen s y
     have hQfin : Q.toFinset = F := by
       ext g; rw [List.mem_toFinset, hQ]
@@ -640,8 +640,8 @@ theorem exists_round (q Δ : ℕ) (hq : 2 ≤ q) (hΔ : 1 ≤ Δ) :
         ∃ Ls, GoodRound q H A ρ G Ls := by
   obtain ⟨P⟩ := exists_params q Δ hq
   have hd := P.one_le_d hΔ
-  have hρ := tileRho_bounds hd
-  refine ⟨(2 * P.d + 1) * P.h, 2 * P.d, tileRho P.d, ?_, by linarith [hρ.1], hρ.2, fun n G _ hG hdeg => ?_⟩
+  have hρ := tileRho_bounds
+  refine ⟨(2 * P.d + 1) * P.h, 2 * P.d, tileRho, ?_, by linarith [hρ.1], hρ.2, fun n G _ hG hdeg => ?_⟩
   · have : (1 : ℝ) ≤ P.d := by exact_mod_cast hd
     linarith
   by_cases hn : n ≤ P.N

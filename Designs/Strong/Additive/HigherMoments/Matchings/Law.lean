@@ -11,8 +11,6 @@ Basic facts about `matchAvg`, the average over `T` independent uniform matching 
 * `matchAvg_append`: the first `a` and the last `b` layers are independent.
 * `matchAvg_reverse`: the gate list and its reverse have the same law.
 * `matchLawSelfInverse : MatchLawSelfInverse`: `matchLaw` is its own inverse law.
-* `parErrLe_matchLaw_of_forall`, `sErrLe_matchLaw_of_forall`: an error bound `δ(W)` for every schedule `W` gives the
-  error `matchAvg δ` for the averaged law.
 -/
 
 open Matrix MeasureTheory
@@ -218,38 +216,6 @@ theorem matchLawSelfInverse : MatchLawSelfInverse := by
   exact matchAvg_reverse fun l => lawAvg (q := q) l.get f
 
 theorem matchInvLaw_eq (n q T : ℕ) : matchInvLaw n q T = matchLaw n q T := matchLawSelfInverse n q T
-
-/-! ## Errors of the averaged law from errors of the schedules -/
-
-/-- The total variation distance is convex under `matchAvg`. -/
-theorem tv_matchAvg_le {Ω : Type*} [Fintype Ω] (P : List (Edge n) → Ω → ℝ) (H : Ω → ℝ) :
-    tv (fun o => matchAvg n T fun l => P l o) H ≤ matchAvg n T fun l => tv (P l) H := by
-  unfold tv
-  rw [matchAvg_const_mul, matchAvg_sum]
-  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun o _ => ?_) (by norm_num)
-  have h : (matchAvg n T fun l => P l o) - H o = matchAvg n T fun l => P l o - H o := by
-    rw [matchAvg_sub, matchAvg_const]
-  rw [h]
-  exact abs_matchAvg_le _
-
-theorem parErrLe_matchLaw_of_forall {p p' : ℕ} {ε : ℝ} (δ : List (Edge n) → ℝ)
-    (h : ∀ σ : Fin T → Equiv.Perm (Fin n),
-      ParErrLe (lawAvg (q := q) (matchSched σ).get) p p' (δ (matchSched σ)))
-    (hδ : matchAvg n T δ ≤ ε) : ParErrLe (matchLaw n q T) p p' ε := by
-  intro α Ω _ _ _ t
-  refine le_trans ?_ hδ
-  unfold parErr matchLaw
-  refine (tv_matchAvg_le (fun l o => lawAvg (q := q) l.get fun U => parProb t U o) _).trans ?_
-  exact matchAvg_mono fun σ => h σ α Ω t
-
-theorem sErrLe_matchLaw_of_forall {k : ℕ} {ε : ℝ} (δ : List (Edge n) → ℝ)
-    (h : ∀ σ : Fin T → Equiv.Perm (Fin n), SErrLe (lawAvg (q := q) (matchSched σ).get) k (δ (matchSched σ)))
-    (hδ : matchAvg n T δ ≤ ε) : SErrLe (matchLaw n q T) k ε := by
-  intro r hr w α κ Ω _ _ _ _ _ c
-  refine le_trans ?_ hδ
-  unfold wordErr matchLaw
-  refine (tv_matchAvg_le (fun l o => lawAvg (q := q) l.get fun U => kProb w c U o) _).trans ?_
-  exact matchAvg_mono fun σ => h σ r hr w α κ Ω c
 
 end StrongKDesign
 

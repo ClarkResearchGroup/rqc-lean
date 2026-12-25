@@ -1,12 +1,12 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
-import Designs.TwoCopies.WeightFunction.WeightRandomBlockStep
+import Misc.Designs.StrongDesign.Potential.Blocks
+import Misc.Designs.StrongDesign.Potential.BlockStep
 import Misc.Designs.StrongDesign.TheoremVBlock
 import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!
 # Theorem V: blocks in general (part not on the main line)
 
-Split off from `Designs/TwoCopies/WeightFunction/WeightRandomBlocks.lean`, which keeps what the main line uses.
+Split off from `Misc/Designs/StrongDesign/Potential/Blocks.lean`, which keeps what the main line uses.
 
 Note: `Designs/TwoCopies/note/theorem_v.md`, Section 4c.
 
@@ -18,7 +18,7 @@ blocks; with `1[not absorbed] ≤ Ω² λ^{diam} F` and `F ≤ 1` this gives `al
 
 * `theoremV : TheoremV`.
 
-The averaged version `theoremVAvg` is in `Designs/TwoCopies/WeightFunction/WeightRandomBlocks.lean`.
+The averaged version `theoremVAvg` is in `Misc/Designs/StrongDesign/Potential/Blocks.lean`.
 -/
 
 open Finset

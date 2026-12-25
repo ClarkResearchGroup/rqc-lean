@@ -113,7 +113,7 @@ theorem sum_unif_eq_one (hn : 2 ≤ n) : ∑ _e : Edge n, 1 / ((n : ℝ) * (n - 
 /-! ## The annealed voter bound for uniform pairs -/
 
 /-- `T ≥ randMixedTime n q (2/(n(n − 1))) δ` gives `∑_y ᾱ_y(T) ≤ δ` for i.i.d. uniform ordered pairs (the core of
-`theoremUSparsestTau`, `Designs/TwoCopies/WeightFunction/WeightRandomEdges.lean`). -/
+`theoremUSparsestTau`, `Misc/Designs/StrongDesign/RandomEdge/TheoremU.lean`). -/
 theorem sum_abar_uniform_le (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ}
     (hw : w = fun _ => 1 / ((n : ℝ) * (n - 1))) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) {T : ℕ}
     (hT : randMixedTime n q (2 / ((n : ℝ) * (n - 1))) δ ≤ T) :

@@ -1,7 +1,7 @@
 import Designs.TwoCopies.MeasurableError.Statement
 import Misc.Designs.StrongDesign.RandomStrongStatement
 import Designs.Model.TwoQueries.DesignStatement
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
 import Designs.Model.TwoQueries.SameTypeTimeStatement
 import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 
