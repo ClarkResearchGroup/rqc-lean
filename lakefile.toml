@@ -1,5 +1,5 @@
 name = "rqc_lean"
-defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "StrongKDesign", "Architectures", "Trees", "LowerBounds"]
+defaultTargets = ["RqcLean", "ExactEntropy", "EntropyRates", "Noisy", "BrickworkGap", "BrauerLevels", "StrongDesign", "ApproxDesign", "StrongKDesign", "Architectures", "Trees", "LowerBounds"]
 
 # NOTE: ExactEntropy was developed against Lean 4.34.0-rc2 / Mathlib 403547f,
 # PcgLean (now under `Misc/`) against Mathlib v4.34.0. Unified here on the ExactEntropy pin; the libraries
@@ -51,6 +51,12 @@ srcDir = "HigherMoment"
 # Note "Strong additive-error 2-designs" (Designs/K2/StrongDesign/note/strong_additive.md, depth_proofs.md).
 [[lean_lib]]
 name = "StrongDesign"
+srcDir = "Designs/K2"
+
+# Operational definitions of approximate designs (Designs/K2/ApproxDesign/{Statement, EquivalenceStatement}.lean, the same
+# files as in the public repository) and the laws of random circuits.
+[[lean_lib]]
+name = "ApproxDesign"
 srcDir = "Designs/K2"
 
 # Strong k-designs for k > 2 (Notes/02_12_strong_designs_brickwork_arbitrary.tex, plan Notes/plans/ANALYSIS.md 4(a)).
