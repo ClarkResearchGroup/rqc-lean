@@ -1,5 +1,5 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.RegionBounds
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.Powers
+import Misc.Designs.StrongKDesign.IntervalProj.RegionBounds
+import Misc.Designs.StrongKDesign.IntervalProj.WeightPow
 
 /-!
 # The fourth-moment bound for the exponential weight

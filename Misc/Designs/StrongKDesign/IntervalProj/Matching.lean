@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.Definition
+import Misc.Designs.StrongKDesign.IntervalProj.Weight
 
 /-!
 # From matchings of blocks to matchings of sites

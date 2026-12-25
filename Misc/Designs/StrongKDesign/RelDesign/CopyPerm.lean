@@ -1,5 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.Permutation
-import Designs.Weak.Relative.HigherMoments.Merging.RegionDepolariser
+import Misc.Designs.StrongKDesign.RelDesign.CellDep
 import Designs.KCopies.Pairs.Diagrams
 
 /-!

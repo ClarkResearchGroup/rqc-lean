@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.Matchings
+import Misc.Designs.StrongKDesign.IntervalProj.Matching
 
 /-!
 # Products of links before and after a sweep

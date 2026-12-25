@@ -4,8 +4,8 @@ import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 # Relative-error `k`-designs: the constants of the iteration
 
 The iteration (`Merging/Iterate.lean`) needs start bounds of the form `κ ^ (blocks − 1)` and `κ ^ (2 N₁)` and takes
-about `(1 + log κ) (1 + log N₁) + log n` windows. This file chooses `κ` and `N₁` such that this number is at most a constant,
-which depends only on `q`, times `k L log (1 + n / L)` with `L = log (2 k)`.
+about `(1 + log κ) (1 + log N₁) + log n` windows. This file chooses `κ` and `N₁` such that this number is at most a
+constant, which depends only on `q`, times `k L log (1 + n / L)` with `L = log (2 k)`.
 
 * `StartConst`: the conditions on `κ` and `N₁`; `StartConst.hsN_partCE_le` and `StartConst.hsN_partCE_le_total` are the
   start bounds that follow.

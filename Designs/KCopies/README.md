@@ -115,28 +115,30 @@ Relative error of any ensemble is defined in `Designs/Model/RelativeErrorStateme
 in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `MomentLe`, `MomentGe`, `RelErr` and `MomentBetween`;
 `Designs/Operational/RelativeForms` proves that all of them are the same condition.
 
-`Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with `C(q, k) log(n/ε)` disjoint
-connected windows (`relKDesign`), and any circuit of `(C(q, k)/c) log(n/ε)` random gates whose cuts all have weight at least `c`
-(`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
+`Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with
+`C(q) (k L log(1 + n/L) + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
+gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses the path gap but no 2-design count, no entropy and no strong-design result.
 
 `relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
-relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q, k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
+relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q) k log(2k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
 edge cuts from the proof of `randomEdgeMatchedLogLog` (`X_of_design`, `Designs/Graphs/CutClasses`) and the iteration below with one scale for
 each cut level `2^l c` (`Designs/Weak/Relative/HigherMoments/RandomEdges/CutLevels`, `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`).
 
 In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/HigherMoments/`.
 
 1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks
-   merges them with some weight `p` and otherwise splits off its two end sites (`Merging/Merge`). `p` is at least the path gap
-   (`Merging/PathPair`), and at least `59/100` if one block is large (`Merging/{CellAverage, OneGate, CopyPermutations, LargePair}`).
+   merges them with some weight `p` and otherwise splits off its two end sites (`Merging/Merge`). `p` is at least `103/200` if
+   one of the blocks is a single site and at least `9/25` otherwise, for every `q`, `k` and every size of the blocks (`Merging/SiteGap`). The
+   proof cuts each block down to a path and uses the overlap of two regions that share one site (`Merging/PathPair`).
 2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). One iteration
    (`Merging/Iterate`, `exists_step_count_scales`) uses only this gain, in proportion to the number of blocks, and the bound of step 3 after
    every number of gates. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
    at least `c` times the number of blocks (`RandomEdges/OneGate`).
-3. The initial cost is at most `κ(q, k)^(blocks − 1)` (`Merging/InitialCost`).
+3. The initial cost is at most `κ^(blocks − 1)`, and at most `κ^(2 N₁)` for every partition (`Merging/InitialCost`). `log κ` is of order
+   `k log(2k)`, and `Merging/Count` chooses `κ` and `N₁` such that the count has the form above.
 4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RqcLean/Channel/HSToRelativeError`, `Merging/Choi`,
    `Criteria/Proof`; `RandomEdges/Choi`, `RandomEdges/Proof`).
-5. Random gates can miss a site. Each missed site costs a constant factor, and `(C(q, k)/c) log(n/ε)` further gates remove this cost
+5. Random gates can miss a site. Each missed site costs a constant factor, and further gates of the same order remove this cost
    (`RandomEdges/UntouchedSites`).
 
 The merging inequality and the iteration are due to Li (arXiv:2612.28380), who treats all-to-all and 1D brickwork circuits.

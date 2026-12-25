@@ -443,6 +443,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.Chosen.chosenRowExpanderFixedK
 #print axioms StrongKDesign.Chosen.chosenRowCompleteFixedK
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
+#print axioms StrongKDesign.IntervalProj.weakRelSweep_smoothing
 #print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.matchingDesignGap
 -- error notions replaced by the definitions of Results/Definitions/DesignVariants.lean
@@ -763,6 +764,15 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms Rqc.TransportData.qjs_transport_le
 #print axioms Rqc.PatData.isCondExp_patCE
 #print axioms Rqc.PriorBounds.Drel_two_le
+-- Misc/RqcLean/Entropy/CPContraction.lean (CP order to Hilbert-Schmidt bound),
+-- Misc/RqcLean/Channel/CellDepolariser.lean
+#print axioms Rqc.IsCP.hsRe_map_le
+#print axioms Rqc.hsRe_comp_sub_le_of_cpLe
+#print axioms StrongKDesign.isCondExp_cellDep
+#print axioms StrongKDesign.cellDep_cellDep
+-- weak relative error: a gate at a large block (Misc/Designs/StrongKDesign/RelDesign/LargePair.lean)
+#print axioms StrongKDesign.hsN_regionCE_pair_le_of_large
+#print axioms StrongKDesign.pairGapAt_of_large
 -- Misc/RqcLean/Graph/{ClusterWalk, ClusterCongestion}.lean, Misc/RqcLean/Probability/IIDSkipCount.lean
 #print axioms Rqc.exists_closedWalk_card
 #print axioms Rqc.sum_good_le_congestion

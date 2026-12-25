@@ -1,11 +1,11 @@
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
-import Designs.Weak.Relative.HigherMoments.Sweeps.Numerics
+import Misc.Designs.StrongKDesign.IntervalProj.Numerics
 import Results.Weak.Relative.HigherMoments
 
 /-!
-# Weak `k`-designs in relative error from a fixed sweep
+# Weak `k`-designs in relative error from a fixed sweep, by smoothing
 
 Let `G` be a connected graph on `n ≥ 2` sites with maximum degree at most `Δ`, and let a fixed sweep fire every edge of `G` once, in
 at most `χ` layers. Then
@@ -14,12 +14,16 @@ depends on `q`, `Δ` and `χ` only.
 
 ## Main results
 
-* `weakRelSweep : WeakRelSweep`.
+* `weakRelSweep_smoothing : WeakRelSweep`.
 
-Proof. For `n` below a multiple of `L` the contraction in Hilbert–Schmidt norm suffices. For larger `n` the Choi matrix is the state
-of two copies of the sites after gates on the left copy, and `4 l + s` sweeps are `l` sweeps on two copies, `s` sweeps on the left
-copy and `l` sweeps on two copies. The sweeps on two copies smooth the state, the other sweeps contract. This bounds the
-Choi matrix of `k` copies, and `relDesignLe_iff_weakRelLe` gives the orders below `k` as well.
+Superseded: `IntervalProj.weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean`) proves the same
+statement as a special case of `relKDesign`. This is an independent proof, which does not use the merging of blocks.
+
+Proof. For `n` below a multiple of `L` the contraction in Hilbert–Schmidt norm suffices. For larger `n` the Choi
+matrix is the state of two copies of the sites after gates on the left copy, and `4 l + s` sweeps are `l` sweeps on
+two copies, `s` sweeps on the left copy and `l` sweeps on two copies. The sweeps on two copies smooth the state, the
+other sweeps contract. This bounds the Choi matrix of `k` copies, and `relDesignLe_iff_weakRelLe` gives the orders
+below `k` as well.
 -/
 
 open Matrix
@@ -35,8 +39,8 @@ open StrongDesign
 
 theorem sweepRate_pos (g : ℕ) (γ : ℝ) : 0 < sweepRate g γ := by unfold sweepRate; positivity
 
-/-- **Weak `k`-designs in relative error from a fixed sweep.** -/
-theorem weakRelSweep : WeakRelSweep := by
+/-- **Weak `k`-designs in relative error from a fixed sweep**, by smoothing the Choi matrix. -/
+theorem weakRelSweep_smoothing : WeakRelSweep := by
   intro q Δ χ hq
   obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   rcases Nat.eq_zero_or_pos Δ with rfl | hΔ

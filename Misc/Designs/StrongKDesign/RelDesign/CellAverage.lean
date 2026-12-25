@@ -1,7 +1,7 @@
 import RqcLean.Haar.Twirl2
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Matrix.PartialTrace
-import Designs.Weak.Relative.HigherMoments.Merging.RegionDepolariser
+import Misc.Designs.StrongKDesign.RelDesign.CellDep
 
 /-!
 # Depolarising part of a region on one copy

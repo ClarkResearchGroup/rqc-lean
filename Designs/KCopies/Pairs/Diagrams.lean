@@ -5,16 +5,14 @@ import Designs.KCopies.Pairs.PairSupport
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams
 
-Used for the weak relative `k`-designs (`Designs/Weak/Relative/HigherMoments/Merging/CopyPermutations.lean`) and for the
-witness lemma K1
-(`Misc/Designs/StrongKDesign/Witness/K1.lean`). On the register `PReg n q p p' × α`, `E_S = regionCE S` is the mixed twirl of
-the sites `S`, `Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`, `specOp S Z` are an operator on the
-copies of `S` and an operator on the spectator of `S` (`Designs/KCopies/Averages/Support.lean`). Every operator in the
-range of `E_S` is a sum, over the permutations `σ` of the `p + p'` slots, of the walled-Brauer operator
-`W_σ = mixedPermOp (q^{|S|}) σ` on `S` times an operator on the spectator of `S`. Each diagram `σ` either crosses the
-wall, and then, for `S = L ∪ J` with `L`, `J` disjoint, it is killed by `Q_J`; or it preserves the wall, and then `W_σ`
-commutes with the forward and the conjugate unitaries of every region `L ⊆ S`. No linear independence of the
-walled-Brauer operators is used.
+Used for the bound on pairs in `Designs/KCopies/Pairs/NoPair.lean`. On the register `PReg n q p p' × α`, `E_S =
+regionCE S` is the mixed twirl of the sites `S`, `Q_J = latQ J` the projector onto "no pair on `J`", and `locOp S A`,
+`specOp S Z` are an operator on the copies of `S` and an operator on the spectator of `S`
+(`Designs/KCopies/Averages/Support.lean`). Every operator in the range of `E_S` is a sum, over the permutations `σ` of
+the `p + p'` slots, of the walled-Brauer operator `W_σ = mixedPermOp (q^{|S|}) σ` on `S` times an operator on the
+spectator of `S`. Each diagram `σ` either crosses the wall, and then, for `S = L ∪ J` with `L`, `J` disjoint, it is
+killed by `Q_J`; or it preserves the wall, and then `W_σ` commutes with the forward and the conjugate unitaries of
+every region `L ⊆ S`. No linear independence of the walled-Brauer operators is used.
 
 ## Main results
 

@@ -1,6 +1,6 @@
 import Designs.KCopies.Averages.DisjointGates
-import Designs.Weak.Relative.HigherMoments.Sweeps.RelativeBound
-import Designs.Weak.Relative.HigherMoments.Sweeps.SweepSmoothing
+import Misc.Designs.StrongKDesign.IntervalProj.ChoiFloor
+import Misc.Designs.StrongKDesign.IntervalProj.SweepSmoothing
 
 /-!
 # Choi matrices as states of two copies of the sites

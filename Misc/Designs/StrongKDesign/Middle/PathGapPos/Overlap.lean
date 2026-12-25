@@ -1,4 +1,4 @@
-import RqcLean.Entropy.Factorization.CPContraction
+import Misc.RqcLean.Entropy.CPContraction
 import Designs.KCopies.Step3RegionsToAll.GlueFamilies
 import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
 import Designs.KCopies.Step3RegionsToAll.Bisection

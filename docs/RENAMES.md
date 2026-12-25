@@ -2401,3 +2401,51 @@ Declarations by old file. "Deleted" means that nothing was left in the old file.
 | `Designs/Weak/Relative/HigherMoments/Sweeps/Statement` (deleted) | `WeakRelSweep`, `relCount` | `Results/Weak/Relative/HigherMoments` |
 | `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement` | `RelativeDesignFixedSchedule`, `RelativeDesignEdges`, `RelativeDesignTree` | `Results/Weak/Relative/SecondMoments` |
 | `Designs/Weak/Relative/SecondMoments/CriterionStatement` | `RelativeCriterion`, `RelativeConverse` | `Results/Weak/Relative/SecondMoments` |
+
+## Weak relative error with constants that depend on `q` only (25 Dec 2026)
+
+A gate that joins two blocks merges them with a weight of at least `9/25` for every `q`, `k` and every size of the blocks
+(`pairGapAt_mergeP`). With this the constants of the theorems on weak relative error no longer depend on `k`.
+
+These statements changed in place; the names are the same:
+
+| statement | file | old count | new count, `C` depends on `q` only |
+|---|---|---|---|
+| `RelKDesign`, `RelKDesignAdaptive`, `RelKDesignWeak` | `Results/Weak/Relative/HigherMoments`, `Designs/Weak/Relative/HigherMoments/Criteria/Statement`, `Misc/Designs/StrongKDesign/RelDesignStatement` | `C(q, k) log (n/ε)` | `C relCount k n ε` |
+| `RelRandomEdge`, `RelRandomEdgeAdaptive` | `Results/Weak/Relative/HigherMoments`, `Designs/Weak/Relative/HigherMoments/RandomEdges/Statement` | `(C(q, k)/c) log (n/ε)` | `(C/c) relCount k n ε` |
+| `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched` | `Results/Weak/Relative/HigherMoments` | `C(q, k) (1 + log (1 + log n)) T₂` | `C k log (2k) (1 + log (1 + log n)) T₂` |
+
+`IntervalProj.relCount` is now `StrongKDesign.relCount`. `WeakRelSweep` is unchanged and follows from `RelKDesign`.
+
+| old | new | reason |
+|---|---|---|
+| `Designs/Weak/Relative/HigherMoments/Sweeps/RelativeBound` | `Misc/Designs/StrongKDesign/IntervalProj/ChoiFloor` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/NormBound` | `Misc/Designs/StrongKDesign/IntervalProj/DblBound` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/TwoCopies` | `Misc/Designs/StrongKDesign/IntervalProj/DoubledWeight` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/ChoiState` | `Misc/Designs/StrongKDesign/IntervalProj/Doubling` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/FourthMoment` | `Misc/Designs/StrongKDesign/IntervalProj/FourthMoment` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/LightCone` | `Misc/Designs/StrongKDesign/IntervalProj/LightCone` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Matchings` | `Misc/Designs/StrongKDesign/IntervalProj/Matching` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Numerics` | `Misc/Designs/StrongKDesign/IntervalProj/Numerics` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Projections` | `Misc/Designs/StrongKDesign/IntervalProj/Operator` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Proof` | `Misc/Designs/StrongKDesign/IntervalProj/SmoothingProof` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/RegionBounds` | `Misc/Designs/StrongKDesign/IntervalProj/RegionBounds` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Smoothing` | `Misc/Designs/StrongKDesign/IntervalProj/Smoothing` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/SweepContraction` | `Misc/Designs/StrongKDesign/IntervalProj/SweepContraction` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/SweepSmoothing` | `Misc/Designs/StrongKDesign/IntervalProj/SweepSmoothing` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Definition` | `Misc/Designs/StrongKDesign/IntervalProj/Weight` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Powers` | `Misc/Designs/StrongKDesign/IntervalProj/WeightPow` | independent proof of `WeakRelSweep` |
+| `Designs/Weak/Relative/HigherMoments/Merging/CellAverage` | `Misc/Designs/StrongKDesign/RelDesign/CellAverage` | large blocks, no longer needed |
+| `Designs/Weak/Relative/HigherMoments/Merging/RegionDepolariser` | `Misc/Designs/StrongKDesign/RelDesign/CellDep` | large blocks, no longer needed |
+| `Designs/Weak/Relative/HigherMoments/Merging/CopyPermutations` | `Misc/Designs/StrongKDesign/RelDesign/CopyPerm` | large blocks, no longer needed |
+| `Designs/Weak/Relative/HigherMoments/Merging/LargePair` | `Misc/Designs/StrongKDesign/RelDesign/LargePair` | large blocks, no longer needed |
+| `Designs/Weak/Relative/HigherMoments/Merging/OneGate` | `Misc/Designs/StrongKDesign/RelDesign/OneGate` | large blocks, no longer needed |
+| `RqcLean/Channel/CellDepolariser` | `Misc/RqcLean/Channel/CellDepolariser` | large blocks, no longer needed |
+| `RqcLean/Entropy/Factorization/CPContraction` | `Misc/RqcLean/Entropy/CPContraction` | only `Misc` uses it |
+
+| old name | new name |
+|---|---|
+| `IntervalProj.weakRelSweep` (by smoothing) | `IntervalProj.weakRelSweep_smoothing` |
+| `hasWindowsL_append_right` (`Misc`) | `hasWindowsL_append` (`Designs/Model/Windows`) |
+
+Deleted: `pairGapAt_of_pathGapGe`, `pairGapAt_zero`, `iter_log_div_le`, and the lemmas on the ratio of the old potential (`potH*`, `potEta_*`).

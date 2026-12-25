@@ -3,7 +3,7 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.GlueBlocks
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import Designs.KCopies.Averages.DisjointGates
 import Designs.KCopies.Averages.TotalVariation
-import Designs.Weak.Relative.HigherMoments.Sweeps.SweepContraction
+import Designs.Graphs.Brickwork
 import Designs.Model.TwoQueries.LightConeStatement
 
 /-!

@@ -1,6 +1,6 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.TwoCopies
-import Designs.Weak.Relative.HigherMoments.Sweeps.FourthMoment
-import Designs.Weak.Relative.HigherMoments.Sweeps.Smoothing
+import Misc.Designs.StrongKDesign.IntervalProj.DoubledWeight
+import Misc.Designs.StrongKDesign.IntervalProj.FourthMoment
+import Misc.Designs.StrongKDesign.IntervalProj.Smoothing
 
 /-!
 # The smoothing estimate for a sweep on two copies of the graph

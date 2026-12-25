@@ -36,8 +36,8 @@ Proof idea. The squared norm after the word `l` and the block twirls of a partit
 (`mergeRec_procK`), with the weight `103/200` if one of the two blocks is a single site and `9/25` otherwise. For every
 word it is at most `κ ^ (blocks - 1)` and at most `κ ^ (2 N₁)` times the Haar value, for the constants `κ` and `N₁` of
 `exists_startConst`. The iteration `exists_window_count` turns these facts into the factor `1 + ε` for the partition
-into single sites, whose twirl does nothing after a gate has touched every site. The relative sandwich `relSandwich_of_hsN`
-and the Choi bridge then give the PSD inequalities.
+into single sites, whose twirl does nothing after a gate has touched every site. The relative sandwich
+`relSandwich_of_hsN` and the Choi bridge then give the PSD inequalities.
 -/
 
 open Matrix MeasureTheory
@@ -75,7 +75,7 @@ theorem one_le_three_mul_relCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {ε 
   have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
   have h3 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have h4 : (0 : ℝ) ≤ k - 1 := sub_nonneg.2 (by exact_mod_cast hk)
-  rw [relCount]
+  rw [relCount, mul_assoc (k : ℝ)]
   generalize Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) = z at *
   linarith only [h1, h2, mul_nonneg h4 (by linarith only [h1, h3] : 0 ≤ z)]
 

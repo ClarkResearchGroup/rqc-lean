@@ -1,6 +1,6 @@
 import RqcLean.Entropy.Sector.PositiveLift
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
-import RqcLean.Channel.CellDepolariser
+import Misc.RqcLean.Channel.CellDepolariser
 
 /-!
 # Relative-error `k`-designs: depolarising copies on regions

@@ -2,7 +2,7 @@ import RqcLean.Haar.Weingarten.GluingRegion
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import RqcLean.Channel.HSToTotalVariation
 import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
-import Designs.Weak.Relative.HigherMoments.Sweeps.Projections
+import Misc.Designs.StrongKDesign.IntervalProj.Operator
 import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
 import RqcLean.Matrix.Positive.Factorization
 

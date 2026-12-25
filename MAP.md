@@ -41,7 +41,7 @@ Folders of `Designs/`:
 | `Strong/Additive/HigherMoments/` | strong `k`-designs: `Criteria/` (any fixed circuit with enough connected windows), `Sweeps/` (with designed schedules in `Sweeps/Chosen/`), `RandomEdges/`, `Matchings/` |
 | `Strong/Relative/` | strong `k`-designs with relative error: random matchings and one-dimensional brickwork |
 | `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture |
-| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality), `Criteria/` (any fixed circuit), `RandomEdges/`, `Sweeps/` |
+| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality), `Criteria/` (any fixed circuit), `RandomEdges/` |
 | `LowerBounds/` | proofs of lower bounds on designs that no upper-bound proof uses, one folder per theorem. Guide: `Designs/LowerBounds/README.md` |
 
 ## The libraries

@@ -19,7 +19,6 @@ import RqcLean.Channel.Cascade.FiniteLaw
 import RqcLean.Channel.Cascade.Moments
 import RqcLean.Channel.Cascade.Phases
 import RqcLean.Channel.Cascade.Register
-import RqcLean.Channel.CellDepolariser
 import RqcLean.Channel.Choi
 import RqcLean.Channel.CondExp
 import RqcLean.Channel.Dilation
@@ -42,7 +41,6 @@ import RqcLean.Entropy.Chi2
 import RqcLean.Entropy.DPI
 import RqcLean.Entropy.Factorization.AdditiveGluing
 import RqcLean.Entropy.Factorization.BlockFactor
-import RqcLean.Entropy.Factorization.CPContraction
 import RqcLean.Entropy.Factorization.GapFactor
 import RqcLean.Entropy.Factorization.GapSlices
 import RqcLean.Entropy.Factorization.JensenShannon

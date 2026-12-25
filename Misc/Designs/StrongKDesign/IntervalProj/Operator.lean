@@ -1,7 +1,7 @@
-import RqcLean.Entropy.Factorization.CPContraction
+import Misc.RqcLean.Entropy.CPContraction
 import Designs.KCopies.Step3RegionsToAll.GlueFamilies
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.LightCone
-import Designs.Weak.Relative.HigherMoments.Sweeps.SweepContraction
+import Misc.Designs.StrongKDesign.IntervalProj.LightCone
+import Misc.Designs.StrongKDesign.IntervalProj.SweepContraction
 import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
 import Designs.KCopies.Step3RegionsToAll.Bisection
 
@@ -11,16 +11,16 @@ import Designs.KCopies.Step3RegionsToAll.Bisection
 `HS ι` is the Hilbert space of the `ι × ι` matrices with `⟨X, Y⟩ = tr (X† Y)`, realised as `EuclideanSpace ℂ (ι × ι)`, and
 `ten : Matrix ι ι ℂ ≃ HS ι`. A linear map `F` on matrices becomes the bounded operator `Op F`. A conditional expectation
 becomes a projection. This file verifies the hypotheses of
-`Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Definition.lean`,
-`Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Matchings.lean` and
-`Designs/Weak/Relative/HigherMoments/Sweeps/Weight/LightCone.lean` for the region twirls
+`Misc/Designs/StrongKDesign/IntervalProj/Weight.lean`,
+`Misc/Designs/StrongKDesign/IntervalProj/Matching.lean` and
+`Misc/Designs/StrongKDesign/IntervalProj/LightCone.lean` for the region twirls
 `twE k α A = Op (regionCE k 0 α A)` on `N` sites.
 
 ## Main results
 
 * `Op_mul`, `Op_proj`, `le_iff_fm`: the dictionary; `fm T X = re ⟨X, T X⟩`.
 * `twirlFam_twE`: the region twirls are a family in the sense of
-  `Designs/Weak/Relative/HigherMoments/Sweeps/Weight/Definition.lean`.
+  `Misc/Designs/StrongKDesign/IntervalProj/Weight.lean`.
 * `glueHyp_twE`: the gluing hypothesis for blocks `A` with `24 k² ≤ q ^ |A|`.
 * `gapHyp_twE`: the path gap in operator form.
 * `opL_map_es`: a circuit as an operator; `linkLe_twE`: the bound for one link that is joined by a short path of gates.

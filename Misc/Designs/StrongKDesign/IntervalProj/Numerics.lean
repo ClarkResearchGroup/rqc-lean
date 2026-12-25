@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.NormBound
+import Misc.Designs.StrongKDesign.IntervalProj.DblBound
 
 /-!
 # The choice of the parameters

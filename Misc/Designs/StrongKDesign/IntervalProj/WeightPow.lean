@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.Definition
+import Misc.Designs.StrongKDesign.IntervalProj.Weight
 
 /-!
 # Powers of the exponential weight

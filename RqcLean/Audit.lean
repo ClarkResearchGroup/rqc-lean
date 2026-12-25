@@ -928,10 +928,8 @@ import RqcLean
 #print axioms Rqc.sum_filter_bitSmooth_le
 #print axioms Rqc.sum_one_sub_filter_le
 #print axioms Rqc.IsProjFamily.patOp_split
--- Entropy/Factorization/CPContraction.lean, Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
--- (CP order to Hilbert-Schmidt bound, matrix Lie algebra on overlapping tensor factors)
-#print axioms Rqc.IsCP.hsRe_map_le
-#print axioms Rqc.hsRe_comp_sub_le_of_cpLe
+-- Haar/Weingarten/LieIndex.lean, Haar/Weingarten/LieOverlap.lean
+-- (matrix Lie algebra on overlapping tensor factors)
 #print axioms Rqc.Weingarten.lieActι_commutator
 #print axioms Rqc.Weingarten.commute_tpowι_of_commute_lieActι_pow
 #print axioms Rqc.Weingarten.lieActι_comm_of_unitary
@@ -1048,12 +1046,10 @@ import RqcLean
 #print axioms StrongKDesign.posDef_sum_smul_one
 #print axioms StrongKDesign.SweepColour.exists_reject_proj
 #print axioms StrongKDesign.SweepColour.gentle_average
--- Channel/{EffectDistance, CellDepolariser, HSToTotalVariation, HSToRelativeError}.lean
+-- Channel/{EffectDistance, HSToTotalVariation, HSToRelativeError}.lean
 #print axioms StrongKDesign.effClose_map
 #print axioms StrongKDesign.sum_abs_povm_le_of_effClose
 #print axioms StrongKDesign.abs_effect_le_of_povm
-#print axioms StrongKDesign.isCondExp_cellDep
-#print axioms StrongKDesign.cellDep_cellDep
 #print axioms StrongKDesign.tv_le_of_natural
 #print axioms StrongKDesign.relSandwich_of_hsN
 #print axioms StrongKDesign.relSandwich_of_contraction

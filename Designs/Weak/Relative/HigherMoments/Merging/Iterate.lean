@@ -773,15 +773,6 @@ theorem exists_step_count_scales :
   have h13 : C₃ * (2 * (ε / (2 * C₃))) = ε := by field_simp
   linarith only [h12, h13]
 
-/-- For `n ≥ 2` and `0 < ε ≤ 1` the sum `1 + log n + log (1 / ε)` is at most `3 log (n / ε)`. -/
-theorem iter_log_div_le {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    1 + Real.log n + Real.log (1 / ε) ≤ 3 * Real.log (n / ε) := by
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have h1 : 1 / 2 ≤ Real.log n := by linarith [Real.log_le_log (by norm_num) hn2, Real.log_two_gt_d9]
-  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
-  rw [div_eq_mul_one_div (n : ℝ) ε, Real.log_mul (by positivity) (by positivity)]
-  linarith
-
 /-- **The number of steps with a single rate.** There is an absolute constant `C` such that a sequence of functions of
 partitions with the bounds `κ ^ (blocks − 1)` and `F 0 ≤ κ ^ (2 N₁)`, in which each of the first `N` steps improves
 exponential bounds at the rate `r ≤ 1`, is at most `1 + ε` at the partition into single sites, if

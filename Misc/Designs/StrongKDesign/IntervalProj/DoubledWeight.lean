@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Sweeps.Projections
+import Misc.Designs.StrongKDesign.IntervalProj.Operator
 
 /-!
 # The exponential weight for a sweep on two copies of the graph

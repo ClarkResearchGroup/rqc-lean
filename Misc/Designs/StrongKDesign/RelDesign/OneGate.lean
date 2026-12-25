@@ -1,4 +1,4 @@
-import Designs.Weak.Relative.HigherMoments.Merging.CellAverage
+import Misc.Designs.StrongKDesign.RelDesign.CellAverage
 
 /-!
 # Relative-error `k`-designs: one gate at a large block

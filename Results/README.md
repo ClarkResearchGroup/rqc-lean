@@ -183,11 +183,11 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RelKDesign` | Weak relative-error `k`-designs on every architecture. For all `q ≥ 2` and `k ≥ 1` there is `C` such that every fixed schedule on `n ≥ 2` sites that contains `K ≥ C log (n/ε)` disjoint windows is a weak `k`-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
+| `RelKDesign` | Weak relative-error `k`-designs on every architecture. For all `q ≥ 2` there is `C` such that for every `k ≥ 1` every fixed schedule on `n ≥ 2` sites that contains `K ≥ C (k L log (1 + n/L) + log (1/ε))` disjoint windows, `L = log (2k)`, is a weak `k`-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
 | `RelRandomEdge` | Weak relative-error `k`-designs from random edges. | `Designs/Weak/Relative/HigherMoments/RandomEdges/Proof.lean` |
 | `RelRandomEdgeMatchedAdd` | From a weak 2-design with additive error to a weak `k`-design with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
 | `RelRandomEdgeMatched` | From a weak 2-design to a weak `k`-design, both with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
-| `WeakRelSweep` | Weak `k`-designs with relative error from a repeated sweep. | `Designs/Weak/Relative/HigherMoments/Sweeps/Proof.lean` |
+| `WeakRelSweep` | Weak `k`-designs with relative error from a repeated sweep, a special case of `RelKDesign`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
 
 ### `LowerBounds/GateCount.lean`
 

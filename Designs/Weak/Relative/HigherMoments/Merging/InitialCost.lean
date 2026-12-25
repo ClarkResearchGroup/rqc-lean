@@ -19,9 +19,9 @@ constant per additional block.
 
 **Proof idea.** Choose `S₀ ⊆ S` and `T₀ ⊆ T` with `ℓ = relOverlap q k` sites each (or the whole region if it is
 smaller). The identity channel is at most `q^(2 |W| t)` times the twirl of the small region `W = S₀ ∪ T₀`. Insert
-this twirl between `E_S` and `E_T`. Now consecutive regions overlap in at least `ℓ` sites, or one contains the other, so the gluing
-bound for overlapping regions applies twice. The bound for partitions follows by induction over the blocks, and the norm
-bound because `‖E Z‖² = tr (Z · E Z)` for a conditional expectation `E`.
+this twirl between `E_S` and `E_T`. Now consecutive regions overlap in at least `ℓ` sites, or one contains the other,
+so the gluing bound for overlapping regions applies twice. The bound for partitions follows by induction over the
+blocks, and the norm bound because `‖E Z‖² = tr (Z · E Z)` for a conditional expectation `E`.
 -/
 
 open Matrix MeasureTheory

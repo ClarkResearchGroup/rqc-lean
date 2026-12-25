@@ -1,5 +1,5 @@
 import RqcLean.Matrix.Functions.NegativePart
-import Designs.Weak.Relative.HigherMoments.Sweeps.ChoiState
+import Misc.Designs.StrongKDesign.IntervalProj.Doubling
 import Designs.Model.LayeredSweep
 import Designs.Operational.ChoiForms
 

@@ -1,5 +1,5 @@
 import Mathlib.Analysis.MeanInequalitiesPow
-import Designs.Weak.Relative.HigherMoments.Sweeps.Projections
+import Misc.Designs.StrongKDesign.IntervalProj.Operator
 
 /-!
 # Smoothing: from the weight to a bound for all eigenvalues

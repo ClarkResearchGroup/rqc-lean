@@ -311,7 +311,6 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Entropy/Factorization/GapSlices` | a gap inequality moves between registers along slices, reindexing and partial transposition (`hsGap_of_slices`, `ptSwap_kron_conj`) |
 | `Entropy/Factorization/JensenShannon` | `D(ρ‖Fρ) ≤ (16 log(4C)/c + 16/m) Σᵢ JS(ρ, Eᵢ ρ)` from a spectral gap `c` (`Drel_le_sum_qjs`) |
 | `Entropy/Factorization/AdditiveGluing` | relative entropy under a CP upper bound: `Drel_le_Drel_add_log_of_cpLe` (`P ≤_CP c F` gives `D(ρ‖Fρ) ≤ D(ρ‖Pρ) + log c`), additive gluing `Drel_le_sum_add_log_of_cpLe`, chains `cpLe_ofFn_prod_of_chain`, `Drel_le_sum_add_sum_log_of_chain` |
-| `Entropy/Factorization/CPContraction` | `p G ≤_CP E₂ ∘ E₁` gives `‖(E₂ E₁ − G) X‖ ≤ (1 − p) ‖X‖` (`hsRe_comp_sub_le_of_cpLe`) |
 | `Entropy/Factorization/QuasiFactor` | `κ(δ) D(ρ‖Eρ) ≤ D(ρ‖Ψρ)` for a trace-preserving map `Ψ` with `(1 − δ) E ≤ Ψ ≤ (1 + δ) E` |
 
 **`Entropy/Pinching/`**: Pinchings and block-diagonal parts.
@@ -353,7 +352,6 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Channel/Dilation` | unitary dilation of a trace-preserving Kraus family on a system `ι` with ancilla `α`: the stack `stackK`, the self-adjoint unitary `isoDilation W = fromBlocks 0 Wᴴ W (1 − W Wᴴ)` of an isometry, `dilU`, `dilState`, `dilEffect` on `ι × (α ⊕ α × κ)`, and `trace_dilation` (outcome probabilities of interleaved `A ⊗ 1` operators are unchanged); `posSemidef_fromBlocks_diag` |
 | `Channel/EffectChain` | restart (`chain_split`) and almost-sure invariance (`ae_chain_mem`) for `Rqc.Chain.chain` of an arbitrary step map |
 | `Channel/HaarStep` | (namespace `Rqc.HaarStep`; imports `Haar/Twirl2`, `Circuit/Chain`, `Channel/Kraus`) the effect chain of one Kraus operator `B` under Haar unitaries: `step B U X = Bᴴ (Uᴴ X U) B` (`step_eq_krausAdj`), its Markov operator `Ex B t = markovOpPow haarU (step B) t` with `Ex_zero`, `Ex_succ`, `Ex_const_mul`, and the trace moments `trace_step`, `trace_step_sq`, `Ex_trace`, `Ex_trace_sq`, `var_Z` (`zetaP`, `zetaM`) |
-| `Channel/CellDepolariser` | the map `cellDep Q` that replaces the cells of a set `Q` by the maximally mixed state is a conditional expectation (`isCondExp_cellDep`); `cellDep Q ∘ cellDep Q' = cellDep (Q ∪ Q')` |
 | `Channel/TraceAdjoint` | the adjoint `dualOf Λ` of a linear map on matrices for the trace pairing (`trace_dualOf_mul`); positive if `Λ` is (`posSemidef_dualOf`) |
 | `Channel/EffectDistance` | distance of two matrices on tests: `TvLe X Y δ` (total variation over every POVM), `EffClose X Y δ` (every effect `0 ≤ M ≤ 1`), their rules, monotonicity under positive trace-preserving maps (`effClose_map`), and the comparison of the two (`sum_abs_povm_le_of_effClose`, `abs_effect_le_of_povm`) |
 | `Channel/HSToTotalVariation` | a Hilbert–Schmidt bound `ε` for a difference of channels gives total variation at most `√N · N · ε` with any reference system (`tv_le_of_natural`) |

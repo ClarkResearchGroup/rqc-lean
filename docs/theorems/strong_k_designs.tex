@@ -314,12 +314,13 @@ $(1+\varepsilon)$ times the one of a Haar-random unitary, in the completely posi
 existential.
 
 \begin{theorem}[Every architecture]\label{t:rel}
-Let $q\ge2$, $k\ge1$ and $0<\varepsilon\le1$.
+Let $q\ge2$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$, and let
+$M=k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon$.
 \begin{enumerate}
-\item[(a)] Any fixed circuit that contains $C(q,k)\log\frac n\varepsilon$ disjoint blocks, each a run of consecutive gates that
+\item[(a)] Any fixed circuit that contains $C(q)\,M$ disjoint blocks, each a run of consecutive gates that
 connects all $n$ sites, is a weak $k$-design with relative error $\varepsilon$.
 \item[(b)] Let each gate act on a random pair drawn from a distribution that gives probability at least $c>0$ to the pairs crossing
-any cut of the sites into two nonempty parts. After $\frac{C(q,k)}c\log\frac n\varepsilon$ gates the circuit is a weak $k$-design with
+any cut of the sites into two nonempty parts. After $\frac{C(q)}c\,M$ gates the circuit is a weak $k$-design with
 relative error $\varepsilon$.
 \end{enumerate}
 In both cases every adaptive experiment with $k$ queries that are all to $U$ or $U^T$, or all to $U^\dagger$ or $\bar U$, also has error
@@ -334,7 +335,7 @@ sentence on queries that also include $U^T$, or are all to $U^\dagger$ or $\bar 
 \begin{theorem}[From $2$ to $k$ with relative error]
 Let $q\ge2$, $k\ge1$ and $0<\varepsilon\le\frac14$, and let each gate act on a uniformly random edge of a connected graph. If $T_2$ gates
 form a weak $2$-design with relative error $\varepsilon$, or only with additive error $\varepsilon$, then
-$C(q,k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$.
+$C(q)\,k\log(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relRandomEdgeMatched}, \lean{relRandomEdgeMatchedAdd}
 (\lean{Results/Weak/Relative/HigherMoments.lean}).\par}
@@ -342,7 +343,7 @@ $C(q,k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relati
 \begin{theorem}[One sweep, repeated]
 Let $G$ be a connected graph of maximum degree at most $\Delta$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$. A circuit of
 $C(q,\Delta,\chi)\bigl(k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon\bigr)$ repetitions of one layered sweep of $G$ with $\chi$ layers is a weak
-$k$-design with relative error $\varepsilon$.
+$k$-design with relative error $\varepsilon$. This is a special case of Theorem~\ref{t:rel}(a).
 \end{theorem}
 {\raggedright\noindent Lean: \lean{IntervalProj.weakRelSweep} (\lean{Results/Weak/Relative/HigherMoments.lean}).\par}
 

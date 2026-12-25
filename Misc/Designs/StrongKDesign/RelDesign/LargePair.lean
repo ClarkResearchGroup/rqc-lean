@@ -1,5 +1,5 @@
-import Designs.Weak.Relative.HigherMoments.Merging.CopyPermutations
-import Designs.Weak.Relative.HigherMoments.Merging.OneGate
+import Misc.Designs.StrongKDesign.RelDesign.CopyPerm
+import Misc.Designs.StrongKDesign.RelDesign.OneGate
 
 /-!
 # Relative-error `k`-designs: a gate at a large block
