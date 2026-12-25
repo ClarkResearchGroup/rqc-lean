@@ -93,7 +93,7 @@ theorem sum_abs_povm_sq_sub_le {Ω : Type*} [Fintype Ω] (M : Ω → Matrix ι �
     rw [h2, Matrix.trace_mul_comm]
   simp only [conjTranspose_add, Matrix.add_mul, Matrix.mul_sub, Matrix.mul_add, trace_add, trace_sub,
     Complex.add_re, Complex.sub_re, hsw]
-  ring
+  ring_nf
 
 end HS
 
