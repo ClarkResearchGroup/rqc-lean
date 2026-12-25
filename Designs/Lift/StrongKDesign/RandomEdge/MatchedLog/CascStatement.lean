@@ -7,7 +7,7 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `IsMinCut` and the constants `mlA`, `mlKap`, `mlSmallC` are those of
 `StrongKDesign/RandomEdge/MatchedLog/Statement.lean` and `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
-The theorems go through the cascade lift (`StrongKDesign/RandomEdge/CascadeStatement.lean`): the middle blocks are run at
+The theorems go through the cascade lift (`StrongKDesign/RandomEdge/CascadeStatement.lean`): the middle blocks run at
 the accuracy `θ² / (2 (4k + 2)²)`, and two halves of them give strong error `θ`. The hypothesis on `T₂` is the parallel
 error in every sector `p + p' ≤ 2` (`AFwdLe`), which the strong 2-error bounds (`aFwdLe_of_sErrLe`). The proofs use the
 sectors `(1, 1)` (the seed), `(2, 0)` (the cut lower bound `(E/c) log (1/θ) ≤ 24 T₂`) and, at bounded degree, `(1, 0)`

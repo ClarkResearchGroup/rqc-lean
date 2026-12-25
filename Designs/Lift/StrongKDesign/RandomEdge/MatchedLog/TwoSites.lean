@@ -3,8 +3,8 @@ import StrongKDesign.RandomEdge.Chan
 /-!
 # Two sites
 
-* `exists_embedGate_two`, `gateCE_two`: on `n = 2` sites every unitary is a gate, so the twirl over one gate is the global
-  twirl.
+* `exists_embedGate_two`, `gateCE_two`: on `n = 2` sites every unitary is a gate, so the twirl over one gate is the
+  global twirl.
 -/
 
 noncomputable section

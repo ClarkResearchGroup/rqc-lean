@@ -14,8 +14,7 @@ conclusion is the strong `k`-error (`SErrLe`).
 
 * `RandomEdgeMatchedErrDivN`: if `T₂` gates have parallel 2-error at most `θ/n`, `θ ≤ 1/4`, then every `T ≥ C T₂` has
   strong `k`-error at most `θ/n`, with a constant `C` that depends on `q` and `k` only.
-* `RandomEdgeMatchedErrDivNConst`: the same with the explicit constant
-  `25 · matchedLogCascC q k`.
+* `RandomEdgeMatchedErrDivNConst`: the same with the explicit constant `25 · matchedLogCascC q k`.
 
 There is no condition on the degrees, the expansion or the edge connectivity of `G`, and no hypothesis on the path gap.
 -/
@@ -27,8 +26,8 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- **Matched reduction at 2-design error `θ/n`, random edges of any connected graph.** Let `θ ≤ 1/4`. If `T₂` uniformly
-random edges of `G` have parallel 2-error at most `θ/n`, then `T ≥ C T₂` of them have strong `k`-error at most `θ/n`, with
-`C` depending on `q` and `k` only. -/
+random edges of `G` have parallel 2-error at most `θ/n`, then `T ≥ C T₂` of them have strong `k`-error at most `θ/n`,
+with `C` depending on `q` and `k` only. -/
 def RandomEdgeMatchedErrDivN : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),

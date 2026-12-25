@@ -4,8 +4,8 @@ import StrongKDesign.RandomEdge.CutStatement
 # The constants of the matched reduction for random edges: definitions
 
 This file imports only Mathlib (through the Statement file it imports) and is part of the audit surface. It holds the
-constants that enter those of `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`. They are explicit in `q`, `k`, the
-maximum degree and the path gap `pathGap q k`, which is `(q − 1)² / (q² + 1)` (`pathGap_eq`).
+constants that enter those of `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`. They are explicit in `q`, `k`,
+the maximum degree and the path gap `pathGap q k`, which is `(q − 1)² / (q² + 1)` (`pathGap_eq`).
 
 * `mlA q k Δ κ C₀`: the constant of the cutoffs and of the gates after the seed.
 * `filRate p l`, `mlKap q k`, `mlExp k`: the decay rate and the accuracy exponent of the pattern filters. The gap

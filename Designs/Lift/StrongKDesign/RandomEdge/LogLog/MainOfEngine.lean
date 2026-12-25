@@ -82,7 +82,7 @@ theorem exists_common_pair {ι : Type*} [Fintype ι] {Φ : ι → ℝ → ℝ �
   · linarith [single_le_sum (fun j _ => (ha j).le) (mem_univ i)]
   · linarith [single_le_sum (fun j _ => (hb j).le) (mem_univ i)]
 
-/-- The error bound `3 δ` in the sector `(r + 1, r' + 1)`, on states without global pairs, with constants `CK` and `C`. -/
+/-- The error bound `3 δ` in the sector `(r + 1, r' + 1)` on states without global pairs, constants `CK` and `C`. -/
 def MixedFit (q k r r' : ℕ) (CK C : ℝ) : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c K N T₁ : ℕ) (δ X : ℝ), 0 < δ → δ ≤ 1 / 2 →
     FitHyp G c K N (midTmin k δ) X CK C →
