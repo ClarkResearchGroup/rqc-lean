@@ -1,5 +1,5 @@
-import StrongKDesign.LargeQStatement
 import StrongKDesign.LayeredSweepStatement
+import StrongKDesign.RelErrorStatement
 
 /-!
 # Weak designs in relative error from a fixed sweep: statements
@@ -11,18 +11,18 @@ every edge of `G` occurs exactly once, and `B` is a concatenation of at most `χ
 (`LayeredSweep`). The circuit contains `t` consecutive repetitions of `B`, with independent Haar gates on `U(q²)`; other
 gates may come before and after them.
 
-`lawChoi k S` and `haarChoi k` are the Choi matrices of `X ↦ 𝔼 U^{⊗k} X (U^{⊗k})†` for the circuit and for Haar
-(`LargeQStatement.lean`). The PSD order of Choi matrices is the completely positive order of the maps.
+`lawAvg S` is the law of the circuit, and `WeakRelLe μ k ε` (`StrongKDesign/RelErrorStatement.lean`) is weak relative
+error `ε` of order `k`: for every `r ≤ k` the twirl `X ↦ 𝔼_μ U^{⊗r} X (U^{⊗r})†` lies between `1 − ε` and `1 + ε` times
+that of Haar in the completely positive order.
 
 ## Main definitions
 
-* `WeakRelLe q k S ε`: `(1 − ε) haarChoi ≤ lawChoi ≤ (1 + ε) haarChoi` in PSD order.
 * `relCount k n ε = k L_k log (1 + n / L_k) + log (1/ε)`, `L_k = log (2k)`.
 
 ## Statements
 
 * `WeakRelSweep`: for all `q ≥ 2`, `Δ` and `χ` there is `C` such that for all `k ≥ 1`, `n ≥ 2`, `G`, `B`, `ε`, the condition
-  `t ≥ C relCount k n ε` implies `WeakRelLe q k S ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
+  `t ≥ C relCount k n ε` implies `WeakRelLe (lawAvg S) k ε`. The constant does not depend on `k`, `n`, `ε` or the graph.
 
 There is no relation between `Δ` and `q`. The reversed sweep satisfies the same hypotheses, so the statement holds for both
 directions of traversal.
@@ -39,13 +39,6 @@ namespace IntervalProj
 
 open StrongDesign
 
-variable {n : ℕ}
-
-/-- The `k`-fold twirl of the circuit is within relative error `ε` of the Haar twirl, in completely positive order. -/
-def WeakRelLe (q k : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) : Prop :=
-  (lawChoi (q := q) k S - ((1 - ε : ℝ) : ℂ) • haarChoi k).PosSemidef ∧
-    (((1 + ε : ℝ) : ℂ) • haarChoi k - lawChoi (q := q) k S).PosSemidef
-
 /-- The count of sweeps up to a constant: `k L log (1 + n / L) + log (1/ε)` with `L = log (2k)`. -/
 def relCount (k n : ℕ) (ε : ℝ) : ℝ :=
   k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) + Real.log (1 / ε)
@@ -58,7 +51,7 @@ def WeakRelSweep : Prop :=
       (L : ℕ) (S : Fin L → Edge n) (ε : ℝ),
       1 ≤ k → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B →
       List.ofFn S = W₀ ++ (List.replicate t B).flatten ++ W₁ → 0 < ε → ε ≤ 1 →
-      C * relCount k n ε ≤ t → WeakRelLe q k S ε
+      C * relCount k n ε ≤ t → WeakRelLe (lawAvg (q := q) S) k ε
 
 end IntervalProj
 

@@ -1,6 +1,7 @@
 import RqcLean.Entropy.NegTrace
 import StrongKDesign.IntervalProj.Doubling
 import StrongKDesign.LayeredSweep
+import StrongKDesign.RelDesign.ChoiForms
 
 /-!
 # The operator-norm bound for the state of two copies
@@ -278,7 +279,7 @@ theorem weakRelLe_of_op (hq : 1 ≤ q) {γ : ℝ} (hγ : 0 < γ) (hgap : PathGap
     (h : ((M : ℂ) • (1 : Matrix (PReg (n + n) q k 0 × Unit) (PReg (n + n) q k 0 × Unit) ℂ) -
         (lw k a - lE n q k (dblOmega k))).PosSemidef ∧
       ((M : ℂ) • (1 : Matrix (PReg (n + n) q k 0 × Unit) (PReg (n + n) q k 0 × Unit) ℂ) +
-        (lw k a - lE n q k (dblOmega k))).PosSemidef) : WeakRelLe q k S ε := by
+        (lw k a - lE n q k (dblOmega k))).PosSemidef) : RelDesignLe q k S ε := by
   have h1 := bound_chanList k _ (chanList_inR_lE k W₀.reverse) h
   rw [chanList_inR_lw, List.reverse_reverse] at h1
   have h2 := bound_chanList k _ (chanList_inL_lE k W₁ (dblOmega k)) h1

@@ -74,7 +74,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.influenceTime
 #print axioms StrongDesign.relativeCriterion
 #print axioms StrongDesign.relativeConverse
-#print axioms BlockEquilibration.designCorollary
+#print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongKDesign.profileK2
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign
@@ -161,7 +161,7 @@ example : StrongDesign.BlockCriterion := StrongDesign.blockCriterion
 example : StrongDesign.InfluenceTime := StrongDesign.influenceTime
 example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
 example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
-example : BlockEquilibration.DesignCorollary := BlockEquilibration.designCorollary
+example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
 example : StrongKDesign.ProfileK2 := StrongKDesign.profileK2
 example : StrongKDesign.DiameterDesign := StrongKDesign.diameterDesign
 example : StrongKDesign.RepeatedSweepDesign := StrongKDesign.repeatedSweepDesign

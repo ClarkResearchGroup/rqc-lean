@@ -2,6 +2,7 @@ import StrongKDesign.BlockMiddle.HsSweepDefs
 import StrongKDesign.IntervalProj.Statement
 import StrongKDesign.LargeQStatement
 import StrongKDesign.Middle.LawCE
+import StrongKDesign.RelDesign.ChoiForms
 import RqcLean.Channel.PullTwirl
 
 /-!
@@ -256,7 +257,7 @@ theorem weakRelLe_of_bound (hq : 1 ≤ q) {L : ℕ} (S : Fin L → Edge n) {c ε
     (hε : c * ((q : ℝ) ^ n) ^ k ≤ ε)
     (hup : ((c : ℂ) • (1 : Matrix (TIdx n q k) (TIdx n q k) ℂ) - (lawChoi k S - haarChoi k)).PosSemidef)
     (hlo : ((c : ℂ) • (1 : Matrix (TIdx n q k) (TIdx n q k) ℂ) + (lawChoi k S - haarChoi k)).PosSemidef) :
-    WeakRelLe q k S ε := by
+    RelDesignLe q k S ε := by
   set σ : TIdx n q k ≃ TIdx n q k := Equiv.prodComm _ _ with hσ
   set J := (haarChoi (n := n) (q := q) k).submatrix σ σ with hJ
   set J₁ := (lawChoi (q := q) k S).submatrix σ σ with hJ₁

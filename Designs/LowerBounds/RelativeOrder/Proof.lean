@@ -2,6 +2,7 @@ import LowerBounds.RelativeOrder.Statement
 import LowerBounds.RelativeOrder.Haar
 import StrongDesign.Basic
 import StrongDesign.MixedUnitary
+import StrongKDesign.RelDesign.ErrorForms
 
 /-!
 # Relative error from random edges: lower bounds linear in the order `k`, proofs
@@ -389,6 +390,7 @@ theorem sum_uncrossed (T : ℕ) (w : Edge n → ℝ) (hw : ∑ e, w e = 1) (A : 
 /-- The exact inequality behind all the statements. -/
 theorem relIidCutBound : RelIidCutBound := by
   intro n q k T w A C hq hw0 hw hC
+  rw [secRelUpper_zero_iff, choiT_iidLawW] at hC
   have : NeZero q := ⟨by omega⟩
   set z : Reg n q := fun _ => 0 with hz
   set H := haarCopies n q k z with hH
@@ -613,7 +615,7 @@ theorem relIidOrderLower : RelIidOrderLower := by
 
 theorem relIidDesignOrderLower : RelIidDesignOrderLower := by
   intro n q k T w A ε hq hk hkn hA hAu hw0 hw hD
-  exact relIidOrderLower n q k T w A (1 + ε) hq hk hkn hA hAu hw0 hw hD.2
+  exact relIidOrderLower n q k T w A (1 + ε) hq hk hkn hA hAu hw0 hw (hD k le_rfl).2
 
 theorem relRandomEdgeOrderLower : RelRandomEdgeOrderLower := by
   intro n q k T G _ A C hq hk hkn hA hAu hE hC

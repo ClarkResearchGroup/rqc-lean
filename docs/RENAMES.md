@@ -1291,3 +1291,35 @@ The conjunct `MErrLe S ε'` is gone from `K2Windows`, `K2Tiled` and `brickworkDe
 | `Designs/Architectures/Sweeps/DiamUnified` | `Misc/Designs/Architectures/Sweeps/ChosenSchedule` | `sErrLe_and_mErrLe` (use `sErrLe_lawAvg_two_iff`) |
 | `Designs/Architectures/TwoDesignStatement` | `Designs/Architectures/Matchings/Complete/TwoQuery` | `StrongDesign.matchingBlock` |
 | `Designs/LowerBounds/TreeSlow/Proof` | `Designs/Lift/StrongKDesign/RandomSchedule/TwoQuery` | `StrongDesign.TreeSlow.advantage_le_of_sErrLe`, now `StrongKDesign.advantage_le_of_sErrLe` (any ancilla) |
+
+## One definition of relative error (25 Dec 2026)
+
+The theorems on relative error outside `Designs/K2` are stated with the definitions of
+`Designs/Lift/StrongKDesign/RelErrorStatement.lean`: `WeakRelLe μ k ε` for a design, `SecRelUpper μ p p' C` for the upper half in one
+sector. Theorem names are unchanged. The earlier definitions are equivalent to these (`StrongKDesign/RelDesign/ErrorForms.lean` and the two
+`Misc` files below).
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/RelDesignStatement` | `Designs/Lift/StrongKDesign/RelDesign/ChoiForms` | `RelDesignLe` |
+| `Designs/Lift/StrongKDesign/RelDesignRandomStatement` | `Designs/Lift/StrongKDesign/RelDesign/ChoiForms` | `iidChoi`, `RelIidDesignLe` |
+| `Designs/Lift/StrongKDesign/IntervalProj/Statement` | `Misc/Designs/StrongKDesign/IntervalProj/Statement` | `IntervalProj.WeakRelLe` |
+| `Designs/Architectures/RelativeTwoDesignStatement` | `Misc/Designs/Architectures/RelativeWindowsStatement` | `RandomSchedule.IsRelativeTwoDesign` |
+| `Designs/LowerBounds/RelativeMixed/Statement` | `Designs/LowerBounds/RelativeMixed/Proof` | `MixedIdx`, `mixedChoi` |
+| `Designs/LowerBounds/RelativeOrder/Statement` | `Misc/Designs/LowerBounds/RelErrorForms` | `IidChoiLe` |
+| `Designs/LowerBounds/RelativeMixed/Statement` | `Misc/Designs/LowerBounds/RelErrorForms` | `MixedRelLe` |
+
+| statement | earlier form | now |
+|---|---|---|
+| `RelKDesign` | `RelDesignLe q t S ε` for all `t ≤ k` | `WeakRelLe (lawAvg S) k ε` |
+| `RelRandomEdge` | `RelIidDesignLe q t w T ε` for all `t ≤ k` | `WeakRelLe (iidLawW n q w T) k ε` |
+| `RelRandomEdgeMatched` | `RelIidDesignLe` at order 2 implies it for all `t ≤ k` | `WeakRelLe` at order 2 implies `WeakRelLe` at order `k` |
+| `RelRandomEdgeMatchedAdd` | conclusion `RelIidDesignLe` for all `t ≤ k` | conclusion `WeakRelLe` at order `k` |
+| `IntervalProj.WeakRelSweep` | `IntervalProj.WeakRelLe q k S ε` (order `k` only) | `WeakRelLe (lawAvg S) k ε` (all orders up to `k`) |
+| `RelativeDesign{Blocks,Edges,Tree,AllToAll,Thinned}` | `X.IsRelativeTwoDesign q ε` | `WeakRelLe (randLaw q X) 2 ε` |
+| `RelIidCutBound`, `RelIidCutGeom`, `RelIidOrderLower`, `RelRandomEdgeOrderLower` | `IidChoiLe q k w T C` | `SecRelUpper (iidLawW n q w T) k 0 C` |
+| `RelIidDesignOrderLower` | `RelIidDesignLe q k w T ε` | `WeakRelLe (iidLawW n q w T) k ε` |
+| `Mixed{Cut,Fixed,Random,Iid}Bound` | `MixedRelLe μ C` | `SecRelUpper μ 1 1 C` |
+
+New: `RelativeDesignFixedSchedule` (`Architectures/RelativeTwoDesignStatement`), the statement of `BlockEquilibration.DesignCorollary` for
+the common circuit and error. `BlockEquilibration.designCorollary` is unchanged; `README.md` and `HeadlineAudit.lean` cite the new one.

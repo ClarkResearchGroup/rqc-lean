@@ -1,4 +1,5 @@
 import StrongKDesign.IntervalProj.Statement
+import StrongKDesign.LargeQStatement
 
 /-!
 # Weak designs in relative error from a fixed sweep, constant depending on `k`: statement
@@ -7,6 +8,9 @@ This file imports only Mathlib (through the Statement files it imports).
 The proof is in
 `Misc/Designs/StrongKDesign/IntervalProj/Proof.lean`.
 
+* `IntervalProj.WeakRelLe q k S ε`: `(1 − ε) haarChoi k ≤ lawChoi k S ≤ (1 + ε) haarChoi k` in PSD order, the weak
+  relative error of order `k` in terms of the `k`-fold Choi matrices. The main line uses `WeakRelLe μ k ε`
+  (`StrongKDesign/RelErrorStatement.lean`) instead.
 * `WeakRelSweepGap`: `WeakRelSweep` with a constant `C` that may depend on `k`.
 
 Superseded: it follows from `WeakRelSweep` (`StrongKDesign/IntervalProj/Statement.lean`),
@@ -23,6 +27,13 @@ namespace StrongKDesign
 namespace IntervalProj
 
 open StrongDesign
+
+variable {n : ℕ}
+
+/-- The `k`-fold twirl of the circuit is within relative error `ε` of the Haar twirl, in completely positive order. -/
+def WeakRelLe (q k : ℕ) {L : ℕ} (S : Fin L → Edge n) (ε : ℝ) : Prop :=
+  (lawChoi (q := q) k S - ((1 - ε : ℝ) : ℂ) • haarChoi k).PosSemidef ∧
+    (((1 + ε : ℝ) : ℂ) • haarChoi k - lawChoi (q := q) k S).PosSemidef
 
 /-- **The same with a constant that may depend on `k`.** -/
 def WeakRelSweepGap : Prop :=

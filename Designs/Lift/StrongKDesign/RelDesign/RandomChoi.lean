@@ -3,9 +3,9 @@ import StrongKDesign.RandomEdge.Chan
 import StrongKDesign.RandomEdge.Exp.SchedW
 import StrongKDesign.RandomEdge.MatchedLog.HsGap
 import StrongKDesign.RelDesign.ChoiBridge
+import StrongKDesign.RelDesign.ChoiForms
 import StrongKDesign.RelDesign.RelSandwich
 import StrongKDesign.RelDesign.SiteTwirls
-import StrongKDesign.RelDesignRandomStatement
 
 /-!
 # Relative-error `k`-designs from random edges: Choi matrices and adaptive experiments

@@ -5,6 +5,7 @@ import StrongKDesign.Middle.ArbReverse
 import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.Matched.Convert
 import StrongKDesign.RelDesign.ChoiBridge
+import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.RelDesign.Index
 import StrongKDesign.RelDesign.Iterate
 import StrongKDesign.RelDesign.LargePair
@@ -20,8 +21,8 @@ This file assembles the proofs of the three statements of `StrongKDesign/RelDesi
 
 ## Main results
 
-* `relKDesign`: every schedule with `K ≥ C log (n/ε)` disjoint windows is a weak `t`-design with relative error `ε` for
-  every `t ≤ k`. There is no condition on the geometry, the degree or the order of the gates.
+* `relKDesign`: every schedule with `K ≥ C log (n/ε)` disjoint windows is a weak `k`-design with relative error `ε`.
+  There is no condition on the geometry, the degree or the order of the gates.
 * `relKDesignAdaptive`: the same number of windows gives error at most `ε` against adaptive experiments with at most `k`
   queries of one direction.
 * `relKDesignWeak`: the same number of windows gives additive weak `k`-error at most `ε`.
@@ -138,7 +139,8 @@ theorem relKDesign : RelKDesign := by
   intro q k hq _
   obtain ⟨C, hC, H⟩ := hsN_chanList_le (k := k) hq
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  refine ⟨2 * C + 2 / Real.log 2, by positivity, fun n L K S ε hn hε hε1 hS hK t ht => ?_⟩
+  refine ⟨2 * C + 2 / Real.log 2, by positivity, fun n L K S ε hn hε hε1 hS hK =>
+    (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_⟩
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hlog : Real.log 2 ≤ Real.log (n / ε) :=
     Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hε]; nlinarith)
@@ -162,9 +164,11 @@ inequality of `relKDesign`. -/
 theorem relKDesignAdaptive : RelKDesignAdaptive := by
   intro q k hq hk
   obtain ⟨C, hC, H⟩ := relKDesign q k hq hk
-  refine ⟨C, hC, fun n L K S ε hn hε hε1 hS hK => ⟨fun r hr w hw => ?_, fun r hr w hw => ?_⟩⟩
-  · exact wordErrLe_of_choi_lower S true w hw hε.le (H n L K S ε hn hε hε1 hS hK r hr).1
-  · exact wordErrLe_of_choi_lower S false w hw hε.le (H n L K S ε hn hε hε1 hS hK r hr).1
+  refine ⟨C, hC, fun n L K S ε hn hε hε1 hS hK => ?_⟩
+  have h := (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).2 (H n L K S ε hn hε hε1 hS hK)
+  refine ⟨fun r hr w hw => ?_, fun r hr w hw => ?_⟩
+  · exact wordErrLe_of_choi_lower S true w hw hε.le (h r hr).1
+  · exact wordErrLe_of_choi_lower S false w hw hε.le (h r hr).1
 
 /-- **Weak additive error**: the proof of `RelKDesignWeak`. A parallel test is an adaptive experiment with the word
 `U, …, U`. -/

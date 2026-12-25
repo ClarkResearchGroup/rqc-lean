@@ -1,6 +1,7 @@
 import StrongKDesign.RandomEdge.LogLog.Links
 import StrongKDesign.RandomEdge.MatchedLog.TwoSites
 import StrongKDesign.RelDesign.CutClasses
+import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.RelDesignMatchedStatement
 
 /-!
@@ -11,7 +12,7 @@ This file proves the statements of `StrongKDesign/RelDesignMatchedStatement.lean
 ## Main results
 
 * `relRandomEdgeMatchedAdd`: if `T₂` random edges have weak additive 2-error `ε ≤ 1/4`, then
-  `C (1 + log (1 + log n)) T₂` random edges have relative error `ε` for every `t ≤ k`.
+  `C (1 + log (1 + log n)) T₂` random edges have weak relative error `ε` of order `k`.
 * `relRandomEdgeMatched`: the same for relative 2-error `ε`.
 * `relIidDesignLe_of_classes`: relative error from the bounds `E / c ≤ X` and `(E / κ) log |classes G κ| ≤ X`.
 
@@ -95,6 +96,7 @@ theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
   intro q k hq _
   obtain ⟨C, hC, H⟩ := relIidDesignLe_of_classes (k := k) hq
   refine ⟨280 * C + 2, by positivity, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => ?_⟩
+  refine (forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T k ε).1 ?_
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
   have hT2 : (1 : ℝ) ≤ T₂ := by exact_mod_cast one_le_of_parErrLe hq hn hw0 hw1 (by linarith) h₂
@@ -138,7 +140,8 @@ theorem relRandomEdgeMatched : RelRandomEdgeMatched := by
   intro q k hq hk
   obtain ⟨C, hC, H⟩ := relRandomEdgeMatchedAdd q k hq hk
   refine ⟨C, hC, fun n ε G _ T₂ T hn hε hε4 hconn h₂ hT => H n ε G T₂ T hn hε hε4 hconn ?_ hT⟩
-  exact parErrLe_of_relIidDesignLe (by omega) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hε.le h₂
+  exact parErrLe_of_relIidDesignLe (by omega) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hε.le
+    ((forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T₂ 2 ε).2 h₂ 2 le_rfl)
 
 end StrongKDesign
 
