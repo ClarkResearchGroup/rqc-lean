@@ -41,7 +41,7 @@ theorem windowsKDesign : WindowsKDesign := by
     2 * NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (headlineTheta ε k) ≤ R at hR
   have hθ0 : 0 < headlineTheta ε k := headlineTheta_pos hε0
   have hθ1 : headlineTheta ε k ≤ 1 / 2 := headlineTheta_le_half hε0 hε1
-  have hmid := middleGSweepGapP n q k g hq (by omega) hn hq hg (headlineTheta ε k) hθ0 hθ1
+  have hmid := middleGSweepGapP n q k g hq hk hn hq hg (headlineTheta ε k) hθ0 hθ1
   have hη0 : 0 < etaArbP n q k (headlineTheta ε k) := etaArbP_pos hq hk hn hθ0
   have hη1 : etaArbP n q k (headlineTheta ε k) ≤ 1 := etaArbP_le_one hk hθ0 hθ1
   set s := ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ with hs

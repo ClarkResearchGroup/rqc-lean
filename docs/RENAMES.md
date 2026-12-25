@@ -1262,6 +1262,7 @@ equal (`pathGap_eq`). The hypothesis `PathGapGe q k Δ` of the middle theorems i
 - Changed constants: `matchedLogCascC`, `randomEdgeCascC`, `randomEdgeDiamCascC`, `forwardQuarterCascC` and those defined from them; the
   counts in `MiddleGSweepGapP` and `WindowsKDesign`.
 - `middleGSweep_pathGapP` has the hypothesis `2 ≤ q` in place of `0 < pathGap q k`.
+- `MiddleGSweepGapP` assumes `2 ≤ k` in place of `1 ≤ k`.
 - `hsN_chanList_le`, `annK_singlesP_le`, `hsN_annChanW_le`, `relIidDesignLe_of_scales` and `relIidDesignLe_of_classes` no longer have the
   hypothesis `1 ≤ k`; their weight for small blocks is `18/100` in place of `min (pathGap q k) (18/100)`.
 - New: `pathGapAt_value`, `pathGapGe_value_pos`, `one_fifth_le_pathGapGe_value`.

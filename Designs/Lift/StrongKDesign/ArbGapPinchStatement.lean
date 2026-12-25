@@ -16,13 +16,12 @@ The circuit has two halves, each a 2-design seed and a middle part, joined by th
 `lvlM` sites each. All errors are in the half norm.
 
 The seed accuracy is `etaArbP = min etaArb etaLvl`, where `etaArb` decreases like `1/n` and `etaLvl` does not depend on
-`n`. For `k ≤ 1` the denominator of `etaLvl` is `0`, so `etaArbP = 0` and `MiddleGSweepGapP` asks for exact seeds there;
-`WindowsKDesign` assumes `2 ≤ k`.
+`n`. All statements assume `2 ≤ k`.
 
 ## Main statements
 
 * `MiddleGSweepGapP`: the middle theorem `MiddleGSweep n q k g (NarbP n q k g ((q − 1)² / (q² + 1))) (etaArbP n q k)`
-  for `q ≥ 2`, `k ≥ 1`.
+  for `q ≥ 2`, `k ≥ 2`.
 * **`WindowsKDesign`**: a fixed circuit with `2 ⌈R₂⌉ + 2 NarbP` disjoint connected windows, possibly on different
   graphs, is a strong `k`-design.
 -/
@@ -33,11 +32,11 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels.** For `q ≥ 2` and `k ≥ 1`, the
+/-- **Middle theorem for arbitrary `g`-sweeps with pinched levels.** For `q ≥ 2` and `k ≥ 2`, the
 middle theorem (TEX Theorem 7) holds for `g`-sweeps with the count `NarbP n q k g ((q − 1)² / (q² + 1)) θ` and the
 seed accuracy `etaArbP n q k θ`. -/
 def MiddleGSweepGapP : Prop :=
-  ∀ (n q k g : ℕ), 2 ≤ q → 1 ≤ k →
+  ∀ (n q k g : ℕ), 2 ≤ q → 2 ≤ k →
     MiddleGSweep n q k g (NarbP n q k g (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1))) (etaArbP n q k)
 
 /-- **Strong `k`-designs for general fixed circuits.** Every window of type `P` is a `g`-sweep, and the `k = 2` input
