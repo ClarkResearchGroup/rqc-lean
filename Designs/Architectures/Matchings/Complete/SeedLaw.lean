@@ -548,9 +548,9 @@ theorem matchAvg_inactiveSum_le (q T : ℕ) (hq : 2 ≤ q) (hn : 2 ≤ n) :
     intro y
     refine le_trans (le_of_eq ?_) (randomMatchings_inactive n q T {y} hq hn)
     unfold matchAvg
+    congr 1
     rw [← mul_sum, div_eq_inv_mul]
-    congr 2
-    simp [Fintype.card_perm]
+    exact congrArg₂ (· * ·) (by simp [Fintype.card_perm]) rfl
   unfold inactiveSum
   rw [matchAvg_const_mul, matchAvg_sum, mul_sum]
   refine (sum_le_sum fun y _ => h y).trans (le_of_eq ?_)
