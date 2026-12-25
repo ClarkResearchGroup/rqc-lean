@@ -11,7 +11,7 @@ import Results.Weak.Relative.SecondMoments
 `r = eta q = 2q/(q² + 1) ≤ 4/5`. Let `w_T` be the bound for one pair flip after `T` layers (`BrickFlip`,
 `Layers.lean`). It satisfies `w_1 = 0` and `w_(T+1) = (1 - r (1 - w_T)/(1 + w_T))²`.
 
-* `brickFlip_start`: 28 steps of the recursion with rounded values, at the worst case `r = 4/5`, give `w_29 ≥ 0.7674`;
+* `brickFlip_start`: 28 steps of the recursion with rounded values, at the worst case `r = 4/5`, give `w_29 ≥ 0.7675`;
 * `brickFlip_tail`: from there on `1 - w_(29+j) ≤ r^j / (5/2 r^j + 9/5)`, so the rate is exactly `r`;
 * `relativeDesignBrickwork1D`: at most `n - 1` flips connect two labels of equal parity, so the ratio of the chain to its
   stationary law is within a factor `w_T^(n-1)` of `1`.
@@ -54,7 +54,7 @@ theorem le_flipGain_sq {r a b : ℝ} (hr : r ≤ 4 / 5) (h0 : 0 ≤ a) (h1 : a �
   refine le_trans ?_ (pow_le_pow_left₀ (by positivity) h2 2)
   rwa [div_pow, le_div_iff₀ (by positivity)]
 
-theorem brickFlip_start (hq : 2 ≤ q) (s : ℕ) (τ : Config n) : BrickFlip q n s 29 τ 0.7674 := by
+theorem brickFlip_start (hq : 2 ≤ q) (s : ℕ) (τ : Config n) : BrickFlip q n s 29 τ 0.7675 := by
   have hq1 : 1 < q := by linarith
   have hs : ∀ {T : ℕ} {a : ℝ}, BrickFlip q n s T τ a → ∀ b : ℝ,
       0 ≤ a ∧ a ≤ 1 ∧ b * (5 * (1 + a)) ^ 2 ≤ (1 + 9 * a) ^ 2 → BrickFlip q n s (T + 1) τ b :=
@@ -87,11 +87,11 @@ theorem brickFlip_start (hq : 2 ≤ q) (s : ℕ) (τ : Config n) : BrickFlip q n
   have h := hs h 0.6628 (by norm_num)
   have h := hs h 0.7018 (by norm_num)
   have h := hs h 0.7392 (by norm_num)
-  have h := hs h 0.7674 (by norm_num)
+  have h := hs h 0.7675 (by norm_num)
   exact h
 
 /-- The bound on `1 - w` is a fixed point family of the linearized recursion. -/
-theorem tail_step {r x : ℝ} (hr0 : 0 < r) (hr : r ≤ 4 / 5) (hx0 : 0 < x) (hx1 : x ≤ 1) :
+theorem tail_step {r x : ℝ} (hr0 : 0 < r) (hr : r ≤ 4 / 5) (hx0 : 0 < x) :
     1 - r * x / (5 / 2 * (r * x) + 9 / 5) ≤ flipGain r (1 - x / (5 / 2 * x + 9 / 5)) ^ 2 := by
   have hd : 0 < 5 / 2 * x + 9 / 5 := by positivity
   have e : (1 - (1 - x / (5 / 2 * x + 9 / 5))) / (1 + (1 - x / (5 / 2 * x + 9 / 5))) = x / (4 * x + 18 / 5) := by
@@ -127,7 +127,7 @@ theorem brickFlip_tail (hq : 2 ≤ q) (s : ℕ) (τ : Config n) (j : ℕ) :
     obtain ⟨h0, h1⟩ := tail_mem hx
     refine brickFlip_succ hq1 ih h0 h1 ?_
     rw [pow_succ']
-    exact tail_step hr0 (eta_le_four_fifths hq) hx (pow_le_one₀ hr0.le (eta_le_one hq1))
+    exact tail_step hr0 (eta_le_four_fifths hq) hx
 
 /-! ## Depth -/
 
@@ -161,7 +161,7 @@ theorem covers_chainBrickwork (hn : 2 ≤ n) (s : ℕ) {T : ℕ} (hT : 2 ≤ T) 
     omega
   have hk := k.isLt
   by_cases h : k.1 < n - 1
-  · exact ⟨_, key ⟨k.1, h⟩, Or.inl (Fin.ext (pathGate_fst _).symm)⟩
+  · exact ⟨_, key ⟨k.1, h⟩, Or.inl (Fin.ext rfl)⟩
   · refine ⟨_, key ⟨k.1 - 1, by omega⟩, Or.inr (Fin.ext ?_)⟩
     rw [pathGate_snd]
     simp only
@@ -212,8 +212,8 @@ namespace StrongDesign
 /-- **One-dimensional brickwork**: the proof of `RelativeDesignBrickwork1D`. -/
 theorem relativeDesignBrickwork1D : RelativeDesignBrickwork1D := by
   intro n q s T ε hq hn hε hε1 hT
-  exact (ApproxDesign.isRelativeDesign_circuitLaw_iff (by omega) _ 2 ε).2
-    ((relErr_iff_weakRelLe (q := q) (by omega) _ ε).1
+  exact (StrongKDesign.isRelativeDesign_circuitLaw_iff (by omega) _ 2 ε).2
+    ((StrongKDesign.relErr_iff_weakRelLe (q := q) (by omega) _ ε).1
       (relErr_of_momentBetween (BlockEquilibration.momentBetween_chainBrickwork hq hn s hε hε1 hT)))
 
 end StrongDesign
