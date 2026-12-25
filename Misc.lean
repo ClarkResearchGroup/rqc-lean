@@ -383,6 +383,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.CouponLower
+import Misc.Designs.StrongKDesign.RandomEdge.Matched.UntouchedSites
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Arith
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
@@ -472,6 +473,7 @@ import Misc.Designs.StrongKDesign.Witness.PosDrel
 import Misc.Designs.StrongKDesign.Witness.QSector
 import Misc.Designs.StrongKDesign.Witness.Static
 import Misc.Designs.StrongKDesign.Witness.Support
+import Misc.Designs.Trees.CrossingBound
 import Misc.Designs.Trees.Star.Est
 import Misc.EntropyRates.ConcProof
 import Misc.EntropyRates.ConcThetaFreeProof

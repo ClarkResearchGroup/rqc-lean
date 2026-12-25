@@ -33,5 +33,5 @@ Their proofs stay with the proofs that use them or share their files.
 | lightcone bounds on depth | `Designs/Model/TwoQueries/LightConeStatement.lean` |
 | brickwork on a `D`-dimensional grid (`gridDBrickworkDepthLower`) | `Results/LowerBounds/Geometry.lean` |
 | repeating one sweep of the `b`-ary qubit tree, `b ≥ 17`, needs at least `exp(c √(log n))` sweeps (`TreeSlow.treeSlowDesign`) | `Results/Strong/Additive/SecondMoments/Trees.lean` |
-| proofs behind `RandomEdge/`: least cut, low-degree sites, distance, many disjoint cuts | `Designs/CutBounds/{OneCut, UntouchedSites, LightCone}.lean`, `Designs/CutBounds/ManyCuts.lean` |
+| proofs behind `RandomEdge/`: least cut, low-degree sites, distance, many disjoint cuts | `Designs/CutBounds/{OneCut, LightCone, ManyCuts}.lean`; low-degree sites are the case of one-site sets of the bound from many cuts |
 | random edges of the `d`-ary tree of large degree | `Results/Strong/Additive/SecondMoments/Trees.lean` |

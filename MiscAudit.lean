@@ -817,3 +817,9 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.pathGapAt_of_parts
 #print axioms StrongKDesign.exists_pathGapGe_pos
 #print axioms StrongKDesign.pathGap_pos
+
+-- lower-bound tools replaced on the main line, moved 2026-12-25: the crossing bound for the voter chain
+-- (Misc/Designs/Trees/CrossingBound.lean), the one-copy bound from untouched sites
+-- (Misc/Designs/StrongKDesign/RandomEdge/Matched/UntouchedSites.lean)
+#print axioms StrongDesign.crossing_seed_hit
+#print axioms StrongKDesign.Coupon.couponLower

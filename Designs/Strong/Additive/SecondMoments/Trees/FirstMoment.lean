@@ -18,9 +18,8 @@ For the annealed voter `annVoter q w` (`Designs/Model/TwoQueries/RandomEdgeState
   `occ (T+1) v − occ T v ≤ p ∑_u edgeW u v · occ T u − (1 − p) siteW v · occ T v`.
 * `occSum_le` (discounted form, `θ ≥ 0`):
   `((1 − p) siteW v + θ) occSum v ≤ p ∑_u edgeW u v · occSum u + (1 + θ) [v ∈ V]`.
-* `hit_le_sum_occ`, `occ_le_hit`, `hit_le_occSum` (entering a set `B` whose only outside neighbour is `b`, from `V`
-  disjoint from `B`): `hit T B ≤ p (∑_{x∈B} edgeW b x) ∑_{t<T} occ t b`, `occ T x ≤ hit T B` for `x ∈ B`, and
-  `hit T B ≤ p (∑_{x∈B} edgeW b x) (1+θ)^{T−1} occSum b`.
+* `hit_le_sum_occ` (entering a set `B` whose only outside neighbour is `b`, from `V` disjoint from `B`):
+  `hit T B ≤ p (∑_{x∈B} edgeW b x) ∑_{t<T} occ t b`; `occ_le_hit`: `occ T x ≤ hit T B` for `x ∈ B`.
 -/
 
 open Finset
@@ -396,29 +395,5 @@ theorem occ_le_hit (hw : ∀ e, 0 ≤ w e) (T : ℕ) (V : Finset (Fin n)) {B : F
   · have hne : (D ∩ B).Nonempty := ⟨x, Finset.mem_inter.2 ⟨h, hx⟩⟩
     simp only [h, hne, ↓reduceIte, le_refl]
   · rw [ite_eq_right_of_eq_false _ _ (eq_false h)]; split_ifs <;> norm_num
-
-/-- **Entering a set, discounted**: `hit T B ≤ p (∑_{x∈B} edgeW b x) (1+θ)^{T−1} occSum b`. -/
-theorem hit_le_occSum (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {b : Fin n} {B : Finset (Fin n)} (hb : b ∉ B)
-    (hB : ∀ x ∈ B, ∀ u ∉ B, u ≠ b → edgeW w u x = 0) {V : Finset (Fin n)} (hV : Disjoint V B) {θ : ℝ}
-    (hθ : 0 ≤ θ) {T : ℕ} (hT : 1 ≤ T) :
-    hit q w T V B ≤ coefP q * (∑ x ∈ B, edgeW w b x) * (1 + θ) ^ (T - 1) * occSum q w θ T V b := by
-  have h := hit_le_sum_occ (q := q) hw hw1 hb hB hV T
-  have hc : 0 ≤ coefP q * (∑ x ∈ B, edgeW w b x) :=
-    mul_nonneg (Coins.coefP_nonneg q) (Finset.sum_nonneg fun x _ => edgeW_nonneg hw b x)
-  have h1θ : 0 < 1 + θ := by linarith
-  have hs : ∑ t ∈ Finset.range T, occ q w t V b ≤ (1 + θ) ^ (T - 1) * occSum q w θ T V b := by
-    rw [occSum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun t ht => ?_
-    have ht' : t ≤ T - 1 := by rw [Finset.mem_range] at ht; omega
-    have hpow : (1 + θ) ^ (T - 1) * (1 + θ)⁻¹ ^ t = (1 + θ) ^ (T - 1 - t) := by
-      rw [inv_pow, ← div_eq_mul_inv, div_eq_iff (pow_pos h1θ t).ne', ← pow_add, Nat.sub_add_cancel ht']
-    have h1 : 1 ≤ (1 + θ) ^ (T - 1 - t) := one_le_pow₀ (by linarith)
-    have h0 := occ_nonneg (q := q) hw t V b
-    calc occ q w t V b ≤ (1 + θ) ^ (T - 1 - t) * occ q w t V b := le_mul_of_one_le_left h0 h1
-      _ = _ := by rw [← hpow]; ring
-  calc hit q w T V B ≤ _ := h
-    _ ≤ coefP q * (∑ x ∈ B, edgeW w b x) * ((1 + θ) ^ (T - 1) * occSum q w θ T V b) :=
-      mul_le_mul_of_nonneg_left hs hc
-    _ = _ := by ring
 
 end StrongDesign

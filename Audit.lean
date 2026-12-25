@@ -786,7 +786,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.tree_hitting
 #print axioms StrongDesign.strongDesignTreeModerate
 #print axioms StrongDesign.Local.hit_fixed_of_poisson
-#print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongDesign.treeDesignLower
 -- influence and connectivity criteria (statements in Results/Strong/Additive/SecondMoments/Criteria.lean, variants in
 -- Designs/Model/TwoQueries/CriteriaStatement.lean); relative-error criterion (statements in
@@ -1101,11 +1100,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.cut_lower_of_parErrLe
 #print axioms StrongKDesign.graph_log_lower_of_parErrLe
 #print axioms StrongKDesign.ConeLower.cone_lower_diam
-#print axioms StrongKDesign.Coupon.couponLower
 
 -- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
 -- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean)
 #print axioms StrongKDesign.manyCuts_lower
+#print axioms StrongKDesign.lowDegree_lower
 #print axioms StrongKDesign.classes_log_le
 #print axioms StrongKDesign.decayData_mixed
 #print axioms StrongKDesign.ScaleChain.exists_weightHyp

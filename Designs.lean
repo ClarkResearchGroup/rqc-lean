@@ -23,7 +23,6 @@ import Designs.CutBounds.OneCut
 import Designs.CutBounds.OneCutNorm
 import Designs.CutBounds.SignChain
 import Designs.CutBounds.SwapOperators
-import Designs.CutBounds.UntouchedSites
 import Designs.Graphs.BfsMatch
 import Designs.Graphs.BfsTree
 import Designs.Graphs.BlockFamily

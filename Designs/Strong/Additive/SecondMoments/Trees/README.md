@@ -11,7 +11,8 @@ Five theorems, on the tree of degree `d` and height `H` with `n` sites (paper pr
 - `treeVoterFill` (`DesignProof.lean`): from any single active site, the voter chain fills the tree within `treeTau`
   gates with probability at least 2/5, if `d ≥ 200 (q² + 1) H log d`.
 - `strongDesignTree` (`DesignProof.lean`): hence `100 · treeTau · log(n/ε)` random edges give a strong 2-design.
-- `treeVoterLower` (`Lower.lean`): for `d ≥ 8 q⁴`, a lower bound on the fill time. Of the files in the first table below it
+- `treeVoterLower` (`Lower.lean`): for `d ≥ 8 q⁴`, a lower bound on the fill time, from the quietness of the branches
+  along the path from the root to a site. Of the files in the first table below it
   uses only the tree and `Chain/Basic`.
 - `treeDesignLower` (`DesignLower.lean`): hence, for `d ≥ 8 q⁴`, a lower bound on the number of gates of a strong 2-design.
 - `strongDesignTreeModerate` (`Hit/Design.lean`): for moderate degree (`q = 2` and `2 ≤ d ≤ 22`, or
@@ -66,5 +67,5 @@ These hold for random edges of any graph.
 | File | Content |
 |---|---|
 | `FirstMoment.lean` | occupation and hitting probabilities bounded by a linear recursion |
-| `QuietBranch.lean` | the crossing bound: how likely the chain is to follow a path when the side branches along it rarely return activity to it; used by `Lower.lean` |
+| `QuietBranch.lean` | quiet branches: a branch that rarely returns activity to the site where it is attached, and the resulting bound at one site; used by `Lower.lean`. The bound on crossing a path in a general graph is `Misc/Designs/Trees/CrossingBound.lean` |
 | `Local/` | the annealed voter in continuous time, restricted to a region with killing at its boundary: `Local/Semigroup` (comparison and independence of disjoint regions), `Local/Resolvent` (maximum principle), `Local/Star` (one step along a path from a finite certificate), `Local/BlockStep` (many active sources activate most of a block of targets), `Local/Poisson` (continuous time as an average over a Poisson number of gates), `Local/PoissonFixed` (`hit_fixed_of_poisson`: a hitting bound in continuous time gives one at a fixed number of gates) |

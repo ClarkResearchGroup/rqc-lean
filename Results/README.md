@@ -208,8 +208,8 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `GridDBrickworkDepthLower` | Brickwork on the `D`-dimensional grid of side `L` needs at least `D (L − 1)` layers, `k = 2`. | `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLower.lean` |
 | `RandomEdgeLower` | Lower bounds for random edges of any graph. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
-| `RandomEdgeLowerComplete` | Random pairs of sites. If `T` gates on uniformly random pairs form a weak `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (n/48) log(1/ε)` and `T ≥ (n/16) (log n − 6)`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
-| `RandomEdgeLowerStar` | Random edges of a star with any centre `c`. If `T` of them form a weak `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ ((n−1)/24) log(1/ε)` and `T ≥ ((n−1)/8) (log(n−1) − 6)`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
+| `RandomEdgeLowerComplete` | Random pairs of sites. If `T` gates on uniformly random pairs form a weak `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (n/48) log(1/ε)` and `T ≥ (n/8) (log n − 9)`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
+| `RandomEdgeLowerStar` | Random edges of a star with any centre `c`. If `T` of them form a weak `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ ((n−1)/24) log(1/ε)` and `T ≥ ((n−1)/4) (log(n−1) − 9)`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
 | `RandomEdgeLowerPath` | Random edges of a path. If `T` of them form a strong `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (log 2 / 16) (n−1)²`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
 | `NestedCutsDesign` | Random edges of a graph with several small cuts in a row. | `Designs/LowerBounds/NestedCuts/Proof.lean` |
 

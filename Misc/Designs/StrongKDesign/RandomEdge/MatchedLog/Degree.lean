@@ -1,6 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Designs.Model.RandomEdgeErrors
-import Designs.CutBounds.UntouchedSites
+import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
 
 /-!
@@ -8,7 +8,7 @@ import Designs.CutBounds.OneCut
 
 `G` is a connected graph on `n` sites with `E` edges, edge connectivity `c` and maximum degree at most `D`, and `T₂`
 random edges have strong 2-error at most `θ ≤ 1/4`. Two lower bounds on `T₂` absorb the term `(E/c) log n` of
-`RandomEdgeMatchedLog`: the coupon collector `(E/(8D)) (log n − 6) ≤ T₂` for `log n ≥ 12`, and the cut bound
+`RandomEdgeMatchedLog`: the bound from sites of low degree `(E/(4D)) (log n − 9) ≤ T₂` for `log n ≥ 12`, and the cut bound
 `(E/c) log (1/θ) ≤ 24 T₂` for `log n < 12`.
 
 ## Main results
@@ -60,11 +60,11 @@ theorem ml_div_mul_log_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) {c
   · have hln0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
     rcases le_or_gt 12 (Real.log n) with h12 | h12
     · have hD' : MaxDegLe G (D + 1) := fun v => (hD v).trans (Nat.le_succ D)
-      have h1 := Coupon.couponLower_maxDeg hq hθ4 (hA 1 0 (by omega)) hD'
+      have h1 := lowDegree_lower_maxDeg hq hn hθ4 (hA 2 0 (by omega)) hD'
       push_cast at h1
-      have hDp : (0 : ℝ) < 8 * ((D : ℝ) + 1) := by linarith
+      have hDp : (0 : ℝ) < 4 * ((D : ℝ) + 1) := by linarith
       rw [div_mul_eq_mul_div, div_le_iff₀ hDp] at h1
-      have h2 : (reE G : ℝ) * (Real.log n / 2) ≤ reE G * (Real.log n - 6) :=
+      have h2 : (reE G : ℝ) * (Real.log n / 4) ≤ reE G * (Real.log n - 9) :=
         mul_le_mul_of_nonneg_left (by linarith) hE0.le
       have h3 : (reE G : ℝ) / c * Real.log n ≤ reE G * Real.log n := mul_le_mul_of_nonneg_right hEc hln0
       linarith
