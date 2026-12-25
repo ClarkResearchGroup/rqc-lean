@@ -174,12 +174,10 @@ theorem layer_matched {r : ℝ} (hr : 1 < r) (hn : Even n) (σ : Equiv.Perm (Fin
     (hk : k ≠ k') :
     schedKernel r ((matchLayer σ).map toGate) =
       schedKernel r (⟨σ k, σ k', fun e => hk (σ.injective e)⟩ :: restGates σ k k') := by
-  have hm := eq_mate hn h hk
+  obtain rfl := eq_mate hn h hk
   rw [layer_toGate, schedKernel_perm hr ((perm_matched hn h).map (gateAt σ))
     (pairwise_gateAt σ _ (List.nodup_finRange _))]
   simp only [schedKernel, List.map_cons, List.prod_cons, gateKernel_pairOf, restGates]
-  congr 3
-  exact Gate.mk.injEq _ _ _ _ _ _ ▸ ⟨rfl, congrArg σ hm.symm⟩
 
 theorem restGates_avoids (σ : Equiv.Perm (Fin n)) (k k' j : Fin n) (hj : j.val / 2 = k.val / 2 ∨ j.val / 2 = k'.val / 2) :
     ∀ e ∈ restGates σ k k', e.Avoids (σ j) := by
@@ -241,7 +239,10 @@ theorem card_posOf (i : Fin (n / 2)) : (posOf (n := n) i).card = 2 := by
 
 theorem mem_posOf {i : Fin (n / 2)} {j : Fin n} (h : j ∈ posOf i) : j.val / 2 = i.val := by
   simp only [posOf, Finset.mem_insert, Finset.mem_singleton] at h
-  rcases h with rfl | rfl <;> simp <;> omega
+  rcases h with rfl | rfl
+  · simp
+  · simp only
+    omega
 
 theorem labProd_posOf (x : Config n) (i : Fin (n / 2)) (σ : Equiv.Perm (Fin n)) :
     labProd x (posOf i) σ = spin (x (gateAt σ i).fst) * spin (x (gateAt σ i).snd) := by
@@ -287,7 +288,7 @@ theorem disjoint_posOf {M : Finset (Fin n)} (hM : MateSet M k k') {i : Fin (n / 
   rcases hM.pairs j h1 with h | h <;> omega
 
 theorem disjoint_posOf_posOf {i j : Fin (n / 2)} (hij : i ≠ j) : Disjoint (posOf (n := n) i) (posOf j) :=
-  Finset.disjoint_left.2 fun l h1 h2 => hij (Fin.ext ((mem_posOf h1).symm.trans (mem_posOf h2)))
+  Finset.disjoint_left.2 fun _ h1 h2 => hij (Fin.ext ((mem_posOf h1).symm.trans (mem_posOf h2)))
 
 theorem notMem_posOf {i : Fin (n / 2)} (hi : i ∈ (restPairs k k').toFinset) : k ∉ posOf i ∧ k' ∉ posOf i := by
   rw [List.mem_toFinset, mem_restPairs] at hi
