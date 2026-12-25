@@ -89,6 +89,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 /-! ### k-designs for k ≥ 3 -/
 
+#print axioms StrongKDesign.pathGapGe_value
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc

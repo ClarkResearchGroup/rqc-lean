@@ -1,5 +1,6 @@
 import Architectures.RandomEdges.MatchedExpanderCascStatement
 import Architectures.RandomEdges.MatchedExpander
+import StrongKDesign.Middle.PathGapValue
 import StrongKDesign.RandomEdge.CascadeProof
 import StrongKDesign.RandomEdge.MatchedLog.MiddleAt
 

@@ -195,4 +195,5 @@ two overlapping tensor factors, the Casimir bound on traceless operators, invari
 library `RqcLean`.
 
 Build with `lake build PathGap`. In this repository `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean` uses
-`pathGapTheorem` for the constant `StrongKDesign.pathGap` of the design theorems.
+`chainTheorem` with `threeSiteTheorem` and `threeSiteBound_two`, and `Qubit.qubitGapTheorem`, to prove the lower bound
+`(q − 1)²/(q² + 1)` on the path gap (`pathGapGe_value`) that the design theorems use.

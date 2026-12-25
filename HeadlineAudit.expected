@@ -53,6 +53,7 @@
 'StrongDesign.strongDesignTreeModerate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.strongDesignTree' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.treeDesignLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.pathGapGe_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.cascadeLift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedLogLog' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeExpansionConstCasc' depends on axioms: [propext, Classical.choice, Quot.sound]
