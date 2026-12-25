@@ -13,7 +13,9 @@ import RqcLean.Channel.HSToRelativeError
 # Strong relative-error `k`-designs from independent random matchings
 
 `T` layers of independent uniform maximum matchings of the complete graph with independent Haar gates have two-sided
-relative error `ε` in every sector `p + p' ≤ k`, for `T ≥ (2 n k log q + log (1/ε)) / matchRate q`.
+relative error `ε` in every sector `p + p' ≤ k`, for `T ≥ (2 n k log q + log (1/ε)) / log (1/κ)`, if one layer contracts
+towards the global twirl by the factor `κ` in Hilbert–Schmidt norm. Here `κ = (q + 1)² / (2 (q² + 1))` is used, which
+holds for all `n ≥ 2`; for large `n` see `Designs/Strong/Relative/Matchings/Design.lean`.
 
 ## Proof
 
@@ -24,8 +26,7 @@ and a second copy of it (`bellOmega`).
   (`secChoi_matchLaw`).
 * The Choi matrix of the circuit in this sector is `Φ_T ω`, with `Φ_T` the averaged channel `matchOut` of the `T`
   layers, and the one of Haar is `E ω`, with `E` the global twirl `haarCE` (`secChoi_matchAvgC`, `secChoi_haarAvgC`).
-* `‖Φ_T X − E X‖ ≤ κ^T ‖X‖` with `κ = (q + 1)² / (2 (q² + 1)) = exp (− matchRate q)`
-  (`hsN_matchOut_sub_haarCE_le_rate`). By `relSandwich_of_contraction` the relative error is at most `κ^T N`, where
+* `‖Φ_T X − E X‖ ≤ κ^T ‖X‖`, for `κ = (q + 1)² / (2 (q² + 1))` by `hsN_matchOut_sub_haarCE_le_rate`. By `relSandwich_of_contraction` the relative error is at most `κ^T N`, where
   `N ≤ q^(2nk)` is the dimension of register and copy. The bound on `T` gives `κ^T q^(2nk) ≤ ε`
   (`layerFactor_pow_mul_le`).
 * Relative error `ε` of the Choi matrices in every sector is equivalent to the operational definition
@@ -33,7 +34,8 @@ and a second copy of it (`bellOmega`).
 
 ## Main results
 
-* **`matchingRelDesign : MatchingRelDesign`**: the strong `k`-design with relative error `ε`.
+* **`isStrongRelativeDesign_of_layerFactor`**: the strong `k`-design with relative error `ε` from the contraction by `κ^T`;
+* **`matchingRelDesign_all : MatchingRelDesignAll`**: the result for all `n ≥ 2`, with `κ = (q + 1)² / (2 (q² + 1))`.
 -/
 
 open Matrix MeasureTheory
@@ -122,18 +124,17 @@ theorem matchOut_mul_mul_of_haarCE_fixed (T : ℕ) {A B : Matrix (PReg n q p p' 
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [chanList_mul_mul_of_haarCE_fixed p p' α _ hA hB, Matrix.mul_smul, Matrix.smul_mul]
 
-/-- The averaged channel of `T` layers is within a factor `1 ± κ^T N` of the global twirl on every positive matrix,
-where `κ = (q + 1)² / (2 (q² + 1))` and `N` is the dimension of register and reference. -/
-theorem matchOut_sandwich (hq : 2 ≤ q) (hn : 2 ≤ n) (T : ℕ)
+/-- If the averaged channel of `T` layers is within `δ` of the global twirl in Hilbert–Schmidt norm, it is within a
+factor `1 ± δ N` of it on every positive matrix, where `N` is the dimension of register and reference. -/
+theorem matchOut_sandwich {T : ℕ} {δ : ℝ} (hδ : 0 ≤ δ)
+    (h : ∀ X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ,
+      hsN (matchOut p p' α n T X - haarCE p p' α X) ≤ δ ^ 2 * hsN X)
     {Ω : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hΩ : Ω.PosSemidef) :
-    (matchOut p p' α n T Ω - ((1 - (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
-        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω).PosSemidef ∧
-      (((1 + (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
-        Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω - matchOut p p' α n T Ω).PosSemidef :=
+    (matchOut p p' α n T Ω - ((1 - δ * Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω).PosSemidef ∧
+      (((1 + δ * Fintype.card (PReg n q p p' × α) : ℝ) : ℂ) • haarCE p p' α Ω - matchOut p p' α n T Ω).PosSemidef :=
   relSandwich_of_contraction (M := matchOut p p' α n T) (isCondExp_haarCE p p' α)
     (fun _ hX => posSemidef_matchOut p p' α T hX) (matchOut_haarCE p p' α T)
-    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed p p' α T hA hB X) (by positivity)
-    (hsN_matchOut_sub_haarCE_le_rate p p' α hq hn T) hΩ
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed p p' α T hA hB X) hδ h hΩ
 
 end Channel
 
@@ -151,49 +152,65 @@ theorem matchRate_pos {q : ℕ} (hq : 2 ≤ q) : 0 < matchRate q := by
   rw [lt_div_iff₀ (by positivity), one_mul]
   nlinarith only [h1]
 
-/-- `log ((q + 1)² / (2 (q² + 1))) = − matchRate q`. -/
-theorem log_layerFactor (q : ℕ) :
-    Real.log (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) = -matchRate q := by
-  rw [matchRate, ← Real.log_inv, inv_div]
-
-/-- For `T ≥ (2 n k log q + log (1/ε)) / matchRate q` the contraction factor of `T` layers times `q^(2nk)` is at most
+/-- For `T ≥ (2 n k log q + log (1/ε)) / log (1/κ)` the contraction factor `κ^T` of `T` layers times `q^(2nk)` is at most
 `ε`. -/
-theorem layerFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 0 < ε)
-    (hT : (2 * n * k * Real.log q + Real.log (1 / ε)) / matchRate q ≤ T) :
-    (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T * ((q : ℝ) ^ (k * n) * (q : ℝ) ^ (k * n)) ≤ ε := by
+theorem layerFactor_pow_mul_le {q k n T : ℕ} {ε κ : ℝ} (hq : 1 ≤ q) (hε : 0 < ε) (hκ : 0 < κ) (hκ1 : κ < 1)
+    (hT : (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / κ) ≤ T) :
+    κ ^ T * ((q : ℝ) ^ (k * n) * (q : ℝ) ^ (k * n)) ≤ ε := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
-  have hκ : (0 : ℝ) < ((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) := by positivity
   have hQ : (0 : ℝ) < (q : ℝ) ^ (k * n) := pow_pos hq0 _
   have hκT := pow_pos hκ T
-  rw [div_le_iff₀ (matchRate_pos hq), Real.log_div one_ne_zero hε.ne', Real.log_one] at hT
+  rw [div_le_iff₀ (Real.log_pos ((one_lt_div hκ).2 hκ1)), Real.log_div one_ne_zero hε.ne', Real.log_one,
+    Real.log_div one_ne_zero hκ.ne', Real.log_one] at hT
   refine (Real.log_le_log_iff (mul_pos hκT (mul_pos hQ hQ)) hε).1 ?_
-  rw [Real.log_mul hκT.ne' (mul_pos hQ hQ).ne', Real.log_mul hQ.ne' hQ.ne', Real.log_pow, Real.log_pow,
-    log_layerFactor, Nat.cast_mul]
+  rw [Real.log_mul hκT.ne' (mul_pos hQ hQ).ne', Real.log_mul hQ.ne' hQ.ne', Real.log_pow, Real.log_pow, Nat.cast_mul]
   linarith only [hT]
 
 /-! ## Relative error of the Choi matrices -/
 
-/-- **Strong relative-error `k`-designs from independent random matchings** in depth
-`(2 n k log q + log (1/ε)) / matchRate q`, for all `q ≥ 2`, `n ≥ 2`, `k` and `ε > 0`. -/
-theorem matchingRelDesign : MatchingRelDesign := by
-  intro q k n ε hq hn hε T hT
+/-- **Strong relative error from the contraction of the layers.** If `T` layers contract by `κ^T` in every sector
+`p + p' ≤ k`, and `T ≥ (2 n k log q + log (1/ε)) / log (1/κ)`, then they form a strong `k`-design with relative error `ε`. -/
+theorem isStrongRelativeDesign_of_layerFactor {q k n T : ℕ} {ε κ : ℝ} (hq : 1 ≤ q) (hε : 0 < ε) (hκ : 0 < κ)
+    (hκ1 : κ < 1) (h : ∀ p p' : ℕ, p + p' ≤ k →
+      ∀ X : Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ,
+        hsN (matchOut p p' (PReg n q p p') n T X - haarCE p p' (PReg n q p p') X) ≤ (κ ^ T) ^ 2 * hsN X)
+    (hT : (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / κ) ≤ T) :
+    ApproxDesign.IsStrongRelativeDesign (ApproxDesign.scheduleLaw q (matchingSchedule n T)) k ε := by
   refine (isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).2
     ((strongRelLe_matchLaw_iff n q T k ε).2 fun p p' hpk => ?_)
   have hΩ := posSemidef_bellOmega (PReg n q p p')
-  have hδ : (0 : ℝ) ≤ (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T := by positivity
-  have hs := matchOut_sandwich p p' (PReg n q p p') hq hn T hΩ
+  have hδ : (0 : ℝ) ≤ κ ^ T := (pow_pos hκ T).le
+  have hs := matchOut_sandwich p p' (PReg n q p p') hδ (h p p' hpk) hΩ
   have hN : (Fintype.card (PReg n q p p') : ℝ) ≤ (q : ℝ) ^ (k * n) := card_preg_le (by omega) hpk
   have hc0 : (0 : ℝ) ≤ Fintype.card (PReg n q p p') := Nat.cast_nonneg _
   have hcard : (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) =
       Fintype.card (PReg n q p p') * Fintype.card (PReg n q p p') := by
     rw [Fintype.card_prod (PReg n q p p') (PReg n q p p'), Nat.cast_mul]
-  have hle : (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T *
-      (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) ≤ ε := by
+  have hle : κ ^ T * (Fintype.card (PReg n q p p' × PReg n q p p') : ℝ) ≤ ε := by
     rw [hcard]
     exact (mul_le_mul_of_nonneg_left (mul_le_mul hN hN hc0 (hc0.trans hN)) hδ).trans
-      (layerFactor_pow_mul_le hq hε hT)
+      (layerFactor_pow_mul_le hq hε hκ hκ1 hT)
   rw [secChoi_matchAvgC, secChoi_haarAvgC]
   exact relBound_mono (posSemidef_haarCE p p' (PReg n q p p') hΩ) hle hs
+
+/-- **Strong relative-error `k`-designs from independent random matchings, for every number `n ≥ 2` of sites and every
+`ε > 0`**, in depth `(2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. For many sites and `ε ≤ 1`, `MatchingRelDesign`
+(`Results/Strong/Relative.lean`) has a smaller depth. -/
+def MatchingRelDesignAll : Prop :=
+  ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
+    ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) /
+        Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2) ≤ T →
+      ApproxDesign.IsStrongRelativeDesign (ApproxDesign.scheduleLaw q (matchingSchedule n T)) k ε
+
+theorem matchingRelDesign_all : MatchingRelDesignAll := by
+  intro q k n ε hq hn hε T hT
+  have hκ : (0 : ℝ) < ((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) := by positivity
+  have e : 1 / (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) = 2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2 := one_div_div _ _
+  refine isStrongRelativeDesign_of_layerFactor (by omega) hε hκ ?_ (fun p p' _ X =>
+    hsN_matchOut_sub_haarCE_le_rate p p' (PReg n q p p') hq hn T X) (by rwa [e])
+  have h1 : 1 < 2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2 := (Real.log_pos_iff (by positivity)).1 (matchRate_pos hq)
+  rw [← e] at h1
+  exact (one_lt_div hκ).1 h1
 
 end StrongKDesign
 

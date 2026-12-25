@@ -93,7 +93,7 @@ theorem isLayered_matchSched {T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : IsL
 suffice. -/
 theorem matchingRelOrder : MatchingRelOrder := by
   intro q k n ε hq hk hn hε
-  refine ⟨fun T h => ?_, matchingRelDesign q k n ε hq hn hε⟩
+  refine ⟨fun T h => ?_, matchingRelDesign_all q k n ε hq hn hε⟩
   have hrel : SecRelUpper (randLaw q (matchingSchedule n T)) 1 1 (1 + ε) := by
     rw [randLaw_matchingSchedule]
     exact ((isStrongRelativeDesign_matchingSchedule_iff (by omega) T k ε).1 h 1 1 hk).2

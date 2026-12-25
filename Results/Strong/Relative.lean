@@ -27,12 +27,13 @@ open StrongDesign
 open ApproxDesign (IsStrongRelativeDesign scheduleLaw circuitLaw)
 
 /-- **Strong relative-error `k`-designs from independent random matchings** in depth
-`(2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. -/
+`(2 n k log q + log (1/ε)) / log (1/r)`, for every `r > 2 / (q² + 1)` and all large `n`. How large `n` must be depends on
+`q` and `r` only, not on `k` or `ε`. -/
 def MatchingRelDesign : Prop :=
-  ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
-    ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) /
-        Real.log (2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) + 1) ^ 2) ≤ T →
-      IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
+  ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
+    ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 0 < ε →
+      ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / r) ≤ T →
+        IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- The edges `(i, i + 1)` of the open chain of `n` sites with `i % 2 = r`. -/
 def chainLayer (n r : ℕ) : List (Edge n) :=
