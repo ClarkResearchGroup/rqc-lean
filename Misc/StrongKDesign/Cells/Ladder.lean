@@ -1,16 +1,15 @@
-import StrongKDesign.Cells.Ladder
 import StrongKDesign.Middle.MiddleWin
 import Misc.StrongKDesign.NoOS
 import StrongKDesign.ArbProof
 import Misc.StrongKDesign.ArbProof
 import Misc.StrongKDesign.Interval
 import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Recursion
 
 /-!
-# The interval layout with the middle conclusion for a window class at one `θ`: superseded part
-
-Companion of `Designs/Lift/StrongKDesign/Cells/Ladder.lean`,
-which holds the declarations that the main line uses.
+# The interval layout with the middle conclusion for a window class at one `θ`
 
 `interval_gSweep`, `arb_blocks` and `arbWindowsK_ofOS` (`Misc/StrongKDesign/Interval.lean`,
 `Misc/StrongKDesign/ArbProof.lean`) take the middle input as `MiddleGSweep n q k g N η`, for all `θ` and all `g`-sweeps.
@@ -33,6 +32,21 @@ open Matrix MeasureTheory
 noncomputable section
 
 namespace StrongKDesign
+
+section
+
+open StrongDesign
+
+variable {n q : ℕ}
+
+/-- `kEpsTwo κ ε k ∈ (0, 1]`. -/
+theorem kEpsTwo_mem {κ ε : ℝ} {k : ℕ} (hκ : 136 ≤ κ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    0 < kEpsTwo κ ε k ∧ kEpsTwo κ ε k ≤ 1 := by
+  have hκ0 : κ ≠ 0 := by intro h; rw [h] at hκ; norm_num at hκ
+  rw [kEpsTwo_eq hκ0]
+  exact ⟨ladder_pos (by linarith) hε0 _, ladder_le_one (by linarith) hε0.le hε1 _⟩
+
+end
 
 open StrongDesign
 

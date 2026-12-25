@@ -1,8 +1,9 @@
 import Misc.StrongKDesign.Interval
-import StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.LadderLemmas
 import Misc.Architectures.Brickwork.BrickworkStatement
 import Architectures.Brickwork.BrickworkK2
-import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.Hyp
+import Misc.StrongKDesign.Recursion
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: the block decomposition

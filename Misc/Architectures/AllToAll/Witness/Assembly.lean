@@ -4,6 +4,7 @@ import Misc.StrongKDesign.Witness.QSector
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: the headline

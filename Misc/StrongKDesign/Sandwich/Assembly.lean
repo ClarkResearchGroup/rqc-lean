@@ -1,6 +1,9 @@
 import RqcLean.Channel.TesterPerturb
-import StrongKDesign.Sandwich.OuterAvg
-import StrongKDesign.Sandwich.Realize
+import Misc.StrongKDesign.Sandwich.OuterAvg
+import Misc.StrongKDesign.Sandwich.Realize
+import Misc.StrongKDesign.Sandwich.ParallelTest
+import Misc.StrongKDesign.Sandwich.Link
+import Misc.StrongKDesign.Sandwich.PositiveLink
 
 /-!
 # Assembly of the sandwiching bound: the tester core (Eisert notes, §3.3)

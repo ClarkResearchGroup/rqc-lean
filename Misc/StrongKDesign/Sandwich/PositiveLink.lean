@@ -1,6 +1,6 @@
 import RqcLean.Channel.CoStrategyConj
 import StrongKDesign.Mono
-import StrongKDesign.Sandwich.Link
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # The positive link and its normalization (Eisert notes, §3.2 and Lemma 3.4)

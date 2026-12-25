@@ -5,13 +5,13 @@ import StrongKDesign.RandomEdge.MatchedLog.CascProof
 /-!
 # Matched reduction from a 2-design of error `θ/n`, with a constant factor: proofs
 
-`G` is a connected graph with `E` edges and edge connectivity `c`. A strong 2-design of error `δ ≤ 1/4` needs
+`G` is a connected graph with `E` edges and edge connectivity `c`. A parallel 2-error `δ ≤ 1/4` needs
 `T₂ ≥ (1/24) (E/c) log (1/δ)` gates. For `δ ≤ 1/n` this absorbs the term `(E/c) log n` of
 `RandomEdgeMatchedLogConstCasc`.
 
 ## Main results
 
-* `div_mul_log_le_of_inv`: `(E/c) log n ≤ 24 T₂` if `T₂` gates have strong 2-error at most `δ ≤ min (1/n) (1/4)`.
+* `div_mul_log_le_of_inv`: `(E/c) log n ≤ 24 T₂` if `T₂` gates have parallel 2-error at most `δ ≤ min (1/n) (1/4)`.
 * `matchedLog_of_le_inv`: at every error `δ ≤ min (1/n) (1/4)`, `T ≥ 25 · matchedLogCascC q k · T₂` gates suffice.
 * **`randomEdgeMatchedErrDivN`, `randomEdgeMatchedErrDivNConst`**: the case `δ = θ/n`.
 -/
@@ -24,11 +24,10 @@ open StrongDesign
 
 variable {n q k : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 
-/-- **The term `(E/c) log n` is at most `24 T₂`** if `T₂` gates have strong 2-error at most `δ ≤ min (1/n) (1/4)`. -/
+/-- **The term `(E/c) log n` is at most `24 T₂`** if `T₂` gates have parallel 2-error at most `δ ≤ min (1/n) (1/4)`. -/
 theorem div_mul_log_le_of_inv (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) {c T₂ : ℕ} (hc : IsMinCut G c) {δ : ℝ}
-    (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : SErrLe (iidLawW n q (reW G) T₂) 2 δ) :
+    (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (hA : AFwdLe (iidLawW n q (reW G) T₂) 2 δ) :
     (reE G : ℝ) / c * Real.log n ≤ 24 * T₂ := by
-  have hA : AFwdLe (iidLawW n q (reW G) T₂) 2 δ := aFwdLe_iidLawW_of_sErrLe (by omega) h
   have hE := reE_pos hn hconn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hc1 : (1 : ℝ) ≤ c := by exact_mod_cast (hc.bounds hconn).1
@@ -59,16 +58,15 @@ theorem div_mul_log_le_of_inv (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected
     have h4 := mul_le_mul_of_nonneg_left h2 hEc0
     linarith
 
-/-- **Constant loss at every error `δ ≤ min (1/n) (1/4)`**: if `T₂` gates have strong 2-error at most `δ`, then
+/-- **Constant loss at every error `δ ≤ min (1/n) (1/4)`**: if `T₂` gates have parallel 2-error at most `δ`, then
 `T ≥ 25 · matchedLogCascC q k · T₂` gates have strong `k`-error at most `δ`. -/
-theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 3 ≤ k) (hn : 2 ≤ n) (hconn : G.Connected) {T₂ T : ℕ} {δ : ℝ}
-    (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : SErrLe (iidLawW n q (reW G) T₂) 2 δ)
+theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hconn : G.Connected) {T₂ T : ℕ} {δ : ℝ}
+    (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : AFwdLe (iidLawW n q (reW G) T₂) 2 δ)
     (hT : 25 * matchedLogCascC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine randomEdgeMatchedLogConstCasc q k hq (by omega) n c δ G T₂ T hn hδ hδ4 hconn hc
-    (aFwdLe_iidLawW_of_sErrLe (by omega) h) (le_trans ?_ hT)
+  refine randomEdgeMatchedLogConstCasc q k hq hk n c δ G T₂ T hn hδ hδ4 hconn hc h (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left (div_mul_log_le_of_inv hq hn hconn hc hδ hδ4 hδn h)
-    (matchedLogCascC_pos hq (by omega : 2 ≤ k)).le
+    (matchedLogCascC_pos hq hk).le
   linarith
 
 /-- **Matched reduction at 2-design error `θ/n`, explicit constant.** -/
@@ -81,7 +79,7 @@ theorem randomEdgeMatchedErrDivNConst : RandomEdgeMatchedErrDivNConst := by
 
 /-- **Matched reduction at 2-design error `θ/n`, random edges of any connected graph.** -/
 theorem randomEdgeMatchedErrDivN : RandomEdgeMatchedErrDivN := fun q k hq hk =>
-  ⟨25 * matchedLogCascC q k, mul_pos (by norm_num) (matchedLogCascC_pos hq (by omega)),
+  ⟨25 * matchedLogCascC q k, mul_pos (by norm_num) (matchedLogCascC_pos hq hk),
     randomEdgeMatchedErrDivNConst q k hq hk⟩
 
 end StrongKDesign

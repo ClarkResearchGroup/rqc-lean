@@ -18,10 +18,10 @@ The hypothesis `h : EngineStmt` of the two main theorems is the statement of the
 ## Proof
 
 Let `δ = mlDelAt τ k`, `v = midTmin k δ` and `K = ⌈CK (1 + log n + log (1/v))⌉`. If `4 K ≤ n`, a constant number of
-repetitions of the `T₂` gates gives the seed (`exists_seed`), the entropy theorem with `X = 256 T₂` gives every sector with one common
-number of gates (`exists_common_fit`), and `aFwdLe_of_blocks` combines the sectors. If `4 K > n`, then
-`n = O(log (1/θ))` and the spectral gap suffices (`aFwdLe_few_sites`). The terms `(E/c) log (1/θ)` are at most
-`24 T₂` by the cut bound, and `log K ≤ const + log (1 + log n) + log (1/θ)`.
+repetitions of the `T₂` gates gives the seed (`exists_seed`), the entropy theorem with `X = 256 T₂` gives every sector
+with one common number of gates (`exists_common_fit`), and `aFwdLe_of_blocks` combines the sectors. If `4 K > n`, then
+`n = O(log (1/θ))` and the spectral gap suffices (`aFwdLe_few_sites`). The terms `(E/c) log (1/θ)` are at most `24 T₂`
+by the cut bound, and `log K ≤ const + log (1 + log n) + log (1/θ)`.
 
 The strong error `θ` comes from two halves of parallel error `τ = θ² / (2 (4k + 2)²)`, joined by the cascade lift
 (`randomEdgeStrongOfParallel`).
@@ -400,12 +400,11 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
 halves of parallel error `θ² / (2 (4k + 2)²)` in every sector give strong error `θ` (`randomEdgeStrongOfParallel`). -/
 theorem randomEdgeMatchedLogLog_of_engine (h : EngineStmt) : RandomEdgeMatchedLogLog := by
   intro q k hq hk
-  obtain ⟨C, hC, hmid⟩ := matchedLogLog_middle_of_engine h hq (by omega : 2 ≤ k) (maKCasc_nonneg k)
+  obtain ⟨C, hC, hmid⟩ := matchedLogLog_middle_of_engine h hq hk (maKCasc_nonneg k)
   refine ⟨2 * (C + 1), by positivity, ?_⟩
-  intro n θ G _ T₂ T hn hθ hθ4 hconn hS hT
+  intro n θ G _ T₂ T hn hθ hθ4 hconn hA2 hT
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
-  have hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 θ := aFwdLe_iidLawW_of_sErrLe (by omega) hS
   have hT2 : (1 : ℝ) ≤ T₂ := by
     exact_mod_cast one_le_of_parErrLe hq hn hw0 hw1 (by linarith) (hA2 2 0 (by omega))
   have hℓ : 0 ≤ Real.log (1 + Real.log n) := Real.log_nonneg (by linarith [ma_log_n_nonneg n])

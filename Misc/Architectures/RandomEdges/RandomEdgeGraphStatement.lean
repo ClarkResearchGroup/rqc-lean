@@ -1,6 +1,7 @@
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.MatchedLog.CountDefs
 import Misc.StrongDesign.RandomEdge.StrongStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from random edges of any connected graph: statements

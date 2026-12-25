@@ -1,5 +1,6 @@
 import StrongKDesign.Bridge2
 import StrongKDesign.Hyp
+import Misc.StrongKDesign.Hyp
 
 /-!
 # Strong `k`-designs: one level of the recursion
@@ -71,9 +72,6 @@ theorem cat_assoc (s t u : Seg n) : (s.cat t).cat u = s.cat (t.cat u) := by
 end Seg
 
 /-! ## Elementary monotonicity of the error predicates -/
-
-theorem sErrLe_mono {μ : Avg n q} {k : ℕ} {ε ε' : ℝ} (h : SErrLe μ k ε) (hε : ε ≤ ε') : SErrLe μ k ε' :=
-  fun r hr w α κ Ω _ _ _ _ _ c => (h r hr w α κ Ω c).trans hε
 
 theorem aFwdLe_mono_k {μ : Avg n q} {k j : ℕ} {ε : ℝ} (h : AFwdLe μ k ε) (hj : j ≤ k) : AFwdLe μ j ε :=
   fun p p' hp => h p p' (hp.trans hj)

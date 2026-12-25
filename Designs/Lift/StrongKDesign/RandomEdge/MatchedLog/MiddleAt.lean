@@ -4,19 +4,22 @@ import StrongKDesign.RandomEdge.MatchedLog.CascStatement
 /-!
 # The matched middle for random edges at a general target accuracy
 
-`matchedLog_middle` (`StrongKDesign/RandomEdge/MatchedLog/Main.lean`) runs the middle blocks at the accuracy
-`kTheta 136 θ k` of the ladder. Here the target accuracy is any `τ ≤ θ` with `log (1/τ) ≤ K log (1/θ)`; the constant
-is `mlMidCK q k Δ K` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`), which is `mlMidC q k Δ` at
-`K = maK k`. The proof is that of `matchedLog_middle` with the block accuracy `mlDelAt τ k` in place of `mlDel θ k`.
+The middle blocks bring the parallel error in every sector to any target accuracy `τ ≤ θ` with
+`log (1/τ) ≤ K log (1/θ)`. The constant is `mlMidCK q k Δ K` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`).
 
 ## Main results
 
-* `mlM_eq_mlMK`, `mlAM_eq_mlAMK`, `mlMidC_eq_mlMidCK`: the old constants are the new ones at `K = maK k` (`rfl`).
 * `mlDelAt`, `mlDelAt_spec`, `log_mlDelAt_le`: the block accuracy `δ` with `36 (3 δ)^(1/2^(k/2)) = τ`, and
   `log (1/δ) ≤ mlMK k K · log (1/θ)`.
 * **`matchedLog_middleK`**: `T ≥ mlMidCK q k Δ K · (T₂ + (E/c) (log n + log (1/θ)))` gates have parallel error at most
   `τ` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`-error at most `θ ≤ 1/4`, for every `0 < τ ≤ θ` with
   `log (1/τ) ≤ K log (1/θ)` and `K ≥ 0`. The constant is positive.
+
+## Proof
+
+A constant number of repetitions of the `T₂` gates is the seed. On inputs without global pairs, `ml_qblk` turns it
+into the bound for the mixed sectors. The ordinary sectors (`secLeW_ordinary_cut`) need no seed. `aFwdLe_of_blocks`
+combines the sectors. Systems with `n = O(log (1/θ))` are covered by the spectral gap (`aFwdLe_smallN_of_le`).
 -/
 
 open Matrix
@@ -29,14 +32,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ} {Δ θ τ K : ℝ}
-
-/-! ## The old constants -/
-
-theorem mlM_eq_mlMK (k : ℕ) : mlM k = mlMK k (maK k) := rfl
-
-theorem mlAM_eq_mlAMK (q k : ℕ) (Δ : ℝ) : mlAM q k Δ = mlAMK q k Δ (maK k) := rfl
-
-theorem mlMidC_eq_mlMidCK (q k : ℕ) (Δ : ℝ) : mlMidC q k Δ = mlMidCK q k Δ (maK k) := rfl
 
 /-! ## The accuracy of the blocks -/
 

@@ -1,6 +1,10 @@
 import Misc.Architectures.RandomEdges.RandomEdgeExp.AnyGraph
 import Misc.Architectures.RandomEdges.RandomEdgeExp.SingleQSectorW
 import Misc.Architectures.RandomEdges.RandomEdgeSingleStatement
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.Exp.IntervalW
 
 /-!
 # The single-log middle theorem and the lift, random edges of any connected graph

@@ -1,6 +1,6 @@
 import StrongKDesign.ArbStatement
 import StrongKDesign.Graph.ExpanderSingleLogStatement
-import StrongKDesign.LadderStatement
+import Mathlib.Basic.Real.Basic
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.RandomEdge.SingleStatement
 

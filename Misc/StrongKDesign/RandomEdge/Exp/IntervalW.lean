@@ -1,5 +1,9 @@
-import StrongKDesign.RandomEdge.Annealed.IidInterval
+import Misc.StrongKDesign.RandomEdge.Annealed.IidInterval
 import StrongKDesign.RandomEdge.Exp.SchedW
+import Misc.StrongKDesign.RandomEdge.Exp.SchedW
+import Misc.StrongKDesign.Recursion
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # The interval layout for random gates drawn from `w`

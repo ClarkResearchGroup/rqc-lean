@@ -1,5 +1,5 @@
 import StrongKDesign.LargeQAdaptive
-import StrongKDesign.Sandwich.Assembly2
+import Misc.StrongKDesign.Sandwich.Assembly2
 import StrongKDesign.RandomEdge.AllToAllStatement
 
 /-!

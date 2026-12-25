@@ -7,6 +7,7 @@ import Misc.StrongKDesign.ArbStatement
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.NoOS
 import Misc.StrongKDesign.Rows.Statement
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # Strong `k`-designs on arbitrary architectures in terms of the path gap

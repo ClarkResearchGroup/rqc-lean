@@ -1,4 +1,5 @@
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Single-log strong `k`-designs from random edges of a bounded-degree expander: statement

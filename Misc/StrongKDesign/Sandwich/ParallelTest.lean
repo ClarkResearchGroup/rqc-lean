@@ -1,6 +1,6 @@
 import RqcLean.Channel.EffectFactor
 import StrongKDesign.Mono
-import StrongKDesign.Sandwich.Link
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # An invariant normalization gives a parallel test (Eisert notes, Lemma 3.3)

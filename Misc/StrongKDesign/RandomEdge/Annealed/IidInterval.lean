@@ -1,10 +1,13 @@
 import Misc.StrongKDesign.RandomEdge.Annealed.Chan
-import StrongKDesign.RandomEdge.Annealed.IidInterval
+import Misc.StrongKDesign.Sandwich.Assembly3
+import StrongKDesign.ArbProof
+import StrongKDesign.RandomEdge.Annealed.Chan
+import Misc.StrongKDesign.Recursion
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # The interval layout for i.i.d. uniformly random gates
-
-This file holds the part of `StrongKDesign/RandomEdge/Annealed/IidInterval.lean` that only superseded results use.
 
 The analogue of `StrongKDesign/Interval.lean` (and of `interval_ladder_noOS`, `NoOS.lean`) for the circuit of `T`
 i.i.d. uniformly random gates, whose law is `iidLaw n q T`. A block of `ℓ` i.i.d. gates has law `iidLaw n q ℓ`, the
@@ -14,7 +17,6 @@ layout is described by block lengths alone: the blocks `L₀ M₁ L₂ … L_{2k
 `r` is the hypothesis `hlev : IidLevel n q` (`Annealed/Chan.lean`), the i.i.d. form of `sErrLe_level`.
 
 ## Main definitions
-
 
 ## Main results
 
@@ -29,6 +31,30 @@ open Matrix
 noncomputable section
 
 namespace StrongKDesign
+
+section
+
+open StrongDesign
+
+variable {n q k : ℕ}
+
+/-! ## Run lengths -/
+
+/-- The number of gates of the `j` consecutive blocks `i, …, i + j − 1` of lengths `ℓ`. -/
+def runLen (ℓ : ℕ → ℕ) (i j : ℕ) : ℕ := ∑ t ∈ Finset.range j, ℓ (i + t)
+
+theorem runLen_add (ℓ : ℕ → ℕ) (i j l : ℕ) : runLen ℓ i (j + l) = runLen ℓ i j + runLen ℓ (i + j) l := by
+  unfold runLen
+  rw [Finset.sum_range_add]
+  simp only [Nat.add_assoc]
+
+theorem runLen_one (ℓ : ℕ → ℕ) (i : ℕ) : runLen ℓ i 1 = ℓ i := by
+  simp [runLen]
+
+theorem runLen_two (ℓ : ℕ → ℕ) (i : ℕ) : runLen ℓ i 2 = ℓ i + ℓ (i + 1) := by
+  simp [runLen, Finset.sum_range_succ]
+
+end
 
 open StrongDesign
 

@@ -6,6 +6,7 @@ import Misc.StrongKDesign.RandomEdge.Annealed.IidInterval
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, annealed constants: the headline

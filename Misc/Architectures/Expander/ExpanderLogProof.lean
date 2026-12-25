@@ -8,6 +8,7 @@ import Misc.Architectures.Expander.BlockSweep
 import Misc.Architectures.Expander.WinStatement
 import Misc.StrongKDesign.Graph.Expander.Sweep
 import Misc.StrongKDesign.Rows.Statement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on expanders: proofs

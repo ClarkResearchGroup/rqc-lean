@@ -1,6 +1,9 @@
 import RqcLean.Channel.StrategyDuality
-import StrongKDesign.Sandwich.Assembly
-import StrongKDesign.Sandwich.Represent
+import Misc.StrongKDesign.Sandwich.Assembly
+import Misc.StrongKDesign.Sandwich.Represent
+import Misc.StrongKDesign.Sandwich.OuterAvg
+import Misc.StrongKDesign.Sandwich.PositiveLink
+import Misc.StrongKDesign.Sandwich.Link
 
 /-!
 # Assembly of the sandwiching bound, part (i) (Eisert notes, §3.3)

@@ -11,6 +11,8 @@ import Misc.StrongKDesign.Middle.SweepMiddle
 import Misc.StrongKDesign.Rows.Path
 import Misc.StrongKDesign.Rows.Statement
 import Misc.StrongKDesign.SweepStatement
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Cells.Ladder
 
 /-!
 # Strong `k`-designs from consecutive sweeps: proofs for the architectures

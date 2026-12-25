@@ -3,6 +3,7 @@ import StrongDesign.ExpanderDefs
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts, statements: superseded part

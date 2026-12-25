@@ -1,5 +1,4 @@
 import StrongKDesign.Hyp
-import StrongKDesign.LadderStatement
 import Misc.StrongKDesign.LadderStatement
 
 /-!

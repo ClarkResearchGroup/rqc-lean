@@ -1,4 +1,5 @@
-import StrongKDesign.Recursion
+import Misc.StrongKDesign.Recursion
+import Misc.StrongKDesign.Hyp
 
 /-!
 # Strong `k`-designs: the interval layout

@@ -8,6 +8,7 @@ import Misc.StrongKDesign.ArbProof
 import Misc.StrongKDesign.BlockMiddle.GlueChain
 import Misc.StrongKDesign.Interval
 import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Block middles as matching layers, and the assembly of seeds and middles

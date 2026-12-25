@@ -1,6 +1,8 @@
 import Misc.Architectures.Brickwork.BrickworkProof
 import Misc.StrongKDesign.LadderLemmas
 import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Hyp
+import Misc.StrongKDesign.Recursion
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork: explicit depth

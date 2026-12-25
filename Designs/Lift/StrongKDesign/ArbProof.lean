@@ -1,5 +1,8 @@
 import StrongKDesign.ArbStatement
-import StrongKDesign.LadderLemmas
+import StrongKDesign.Bridge2
+import StrongKDesign.Hyp
+import Mathlib.Basic.Real.Basic
+import StrongKDesign.MiddleConst
 
 /-!
 # Windows of a gate list

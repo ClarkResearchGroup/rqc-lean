@@ -1,4 +1,5 @@
 import Misc.Architectures.Expander.ExpanderLogStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs in single-logarithmic depth on the complete graph: statement

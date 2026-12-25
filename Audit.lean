@@ -861,9 +861,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.mErrLe_of_measErrLe
 #print axioms StrongKDesign.lawInvAvg_eq_lawAvg_rev
 #print axioms StrongKDesign.brickworkDepth_k2
-#print axioms StrongKDesign.sErrLe_level
-#print axioms StrongKDesign.ladder_step_le
-#print axioms StrongKDesign.ladder_eq
 #print axioms StrongKDesign.stair_isGSweep
 #print axioms StrongKDesign.period_isGSweep
 #print axioms StrongKDesign.hasWindows_brickwork_gSweep
@@ -875,56 +872,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.avg_rep
 #print axioms StrongKDesign.wordErrLe_of_choi_lower
 
--- StrongKDesign/Sandwich (Eisert notes section 3: link operators, Lemmas 3.3 and 3.4)
-#print axioms StrongKDesign.reindex_canonWires_wordLink
-#print axioms StrongKDesign.isStrategy_wordLink
-#print axioms StrongKDesign.abs_sub_le_of_parErrLe
-#print axioms StrongKDesign.exists_coStrategy_trace_posLink
-#print axioms StrongKDesign.trace_posLink_mul_wordLink
-#print axioms StrongKDesign.posSemidef_posLink
--- StrongKDesign/Sandwich, wave 2 (testers vs experiments, wire-order bridge, (3.21)-(3.24), tester core of A7)
-#print axioms StrongKDesign.kProb_eq_trace_kTester
-#print axioms StrongKDesign.isTester_sum_kTester
-#print axioms StrongKDesign.isCoStrategy_sum_kTester
-#print axioms StrongKDesign.exists_tester_kProb
-#print axioms StrongKDesign.exists_kComb_of_isTester
-#print axioms StrongKDesign.abs_sub_le_of_wordErrLe
-#print axioms StrongKDesign.reindex_canonWires_outerOp
-#print axioms StrongKDesign.wordLink_mul
-#print axioms StrongKDesign.abs_sub_le_of_parErrLe_wires
-#print axioms StrongKDesign.outerOp_conj_idLastOut
-#print axioms StrongKDesign.posSemidef_posLink_avgLink_sub_avgConj
-#print axioms StrongKDesign.isStrategy_avgLink
-#print axioms StrongKDesign.haarNorm_eq
-#print axioms StrongKDesign.commute_haarNorm_outerOp
-#print axioms StrongKDesign.trace_haarNorm_mul_wordLink
-#print axioms StrongKDesign.wordLink_mul_right
-#print axioms StrongKDesign.isTester_conj_innerOp
-#print axioms StrongKDesign.re_trace_mul_avgLink_sub_le
-#print axioms StrongKDesign.abs_sub_le_sandwich_core
 
 -- StrongKDesign/Middle (snake Hamiltonian path through the D-dimensional grid, tiles and blocks)
 #print axioms StrongKDesign.tileIdx_spec
 #print axioms StrongKDesign.block_size
 #print axioms StrongKDesign.exists_block_of_edge
 #print axioms StrongKDesign.card_blocks_of_edge_le
--- StrongKDesign/Sandwich, wave 3 (A7: OneSidedSandwich proved)
-#print axioms StrongKDesign.tv_le_of_sum_sub_le
-#print axioms StrongKDesign.lawAvg_sum
-#print axioms StrongKDesign.lawInvAvg_sum
-#print axioms StrongKDesign.haarLaw_sum
-#print axioms StrongKDesign.sum_integral_kProb
-#print axioms StrongKDesign.wordErrLe_of_tester
-#print axioms StrongKDesign.exists_posEnvelope_avgLink
-#print axioms StrongKDesign.numFwd_add_numBwd
-#print axioms StrongKDesign.abs_sub_le_sandwich_tester
-#print axioms StrongKDesign.lawAvg_cat3
-#print axioms StrongKDesign.wordErrLe_sandwich_fwd
-#print axioms StrongKDesign.flipQ_apply
-#print axioms StrongKDesign.wordLink_flipW
-#print axioms StrongKDesign.kProb_flipW
-#print axioms StrongKDesign.haarLaw_conjTranspose
-#print axioms StrongKDesign.wordErrLe_flip
 -- StrongKDesign/Middle, wave 3 (P1 reduction, P4 Lemma 4.3, P6 Lemma 4.2 on brickwork, P7 recursion, constants)
 #print axioms StrongKDesign.circChan_eq_chanList
 #print axioms StrongKDesign.lawAvg_parProb
@@ -1007,7 +960,6 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Wave 4: StrongKDesign/Middle/SectorInduction.lean, StrongKDesign/LadderLemmas.lean (Eisert §6)
 #print axioms StrongKDesign.Drel_chanList_le_weight
 #print axioms StrongKDesign.Drel_pinch_chanList_le
-#print axioms StrongKDesign.kTheta_pos
 -- Wave 5: StrongKDesign/Middle/RegionBridge.lean, PairCentral.lean (region bridges, Eisert (5.9))
 #print axioms StrongKDesign.regionMixedBridge_regionEquiv
 #print axioms StrongKDesign.regionMixedBridge
@@ -1138,8 +1090,6 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign/RandomEdge/Exp (random edges of a graph: edge law, cuts, recursion over the number of queries)
 #print axioms StrongKDesign.sum_reW_mul
 #print axioms StrongKDesign.reChat_cut_le
-#print axioms StrongKDesign.iidLevelW
-#print axioms StrongKDesign.sErrLe_iidLawW_of_blocks
 
 -- StrongKDesign/RandomEdge/Exp/IidK2W.lean (2-design count for random edges at bounded degree)
 #print axioms StrongKDesign.k2_iidLawW_deg
@@ -1157,7 +1107,6 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign matched reduction from k to 2 for random edges (statement in
 -- RandomEdge/MatchedLog/Statement.lean)
 #print axioms StrongKDesign.iidLawW_reW_top
-#print axioms StrongKDesign.randomEdgeMatchedLogConst
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
 #print axioms StrongKDesign.aFwdLe_of_sErrLe
 #print axioms StrongKDesign.cut_lower_of_parErrLe
