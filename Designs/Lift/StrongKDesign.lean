@@ -129,6 +129,7 @@ import StrongKDesign.MiddleArbRouteStatement
 import StrongKDesign.MiddleConst
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
+import StrongKDesign.Operational.Relative
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.Annealed.SchedDist
