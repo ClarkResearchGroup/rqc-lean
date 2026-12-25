@@ -1,6 +1,7 @@
 import Trees.Recursion.Budget
 import Trees.Design
 import StrongDesign.Core.RandomEdgeHit
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Strong 2-designs from random edges of the complete `d`-ary tree: the headline
@@ -13,8 +14,9 @@ The two statements of `Trees/DesignStatement.lean`.
   height `H`, started from any single site, is at the all-active configuration after `τ ≥ treeTau q n d H` gates with
   probability at least `2/5`.
 * `strongDesignTree : StrongDesignTree`: under the same condition, `T ≥ 100 · treeTau q n d H · log(n/ε)`
-  i.i.d. uniformly random edges with Haar-random gates give advantage at most `ε` for every two-query experiment.
-  It follows from `treeVoterFill` through the block form of the core criteria (`annAdvantage_le_of_hit`).
+  i.i.d. uniformly random edges with Haar-random gates give strong 2-error at most `ε`.
+  It follows from `treeVoterFill` through the block form of the core criteria (`annAdvantage_le_of_hit`), which bounds
+  the advantage of every two-query experiment, and `sErrLe_iidLawW_two_iff`.
 
 The closed form of the fill time is `treeDesign_tau_le` (`Trees/Design.lean`).
 -/
@@ -31,7 +33,7 @@ theorem treeVoterFill : TreeVoterFill := treeVoterFill_of_treeDesignSeed treeDes
 
 /-- **Strong 2-designs from i.i.d. uniform edges of the complete `d`-ary tree.** -/
 theorem strongDesignTree : StrongDesignTree := by
-  intro n q d H _ root par ht T hq hH hd hbig ε hε hε1 T' hT' Q₁ Q₂ α _ _ x
+  intro n q d H _ root par ht T hq hH hd hbig ε hε hε1 T' hT'
   have hS : TreeBigSize q d H := ⟨hq, hH, hd, hbig⟩
   have hn9 := T.treeDesign_n_ge hS
   have hn2 : 2 ≤ n := by omega
@@ -57,6 +59,8 @@ theorem strongDesignTree : StrongDesignTree := by
       (fun D _ => mul_nonneg (annVoter_pow_nonneg treeW_nonneg _ _ D) (by split_ifs <;> norm_num))
       (Finset.mem_univ Finset.univ)
     simpa using h
+  refine (StrongKDesign.sErrLe_iidLawW_two_iff (q := q) (w := treeW root par) treeW_nonneg (T.sum_treeW hn2)).2
+    fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_hit hq hn2 treeW_nonneg (T.sum_treeW hn2) (Nat.ceil_pos.2 hτpos)
     (by norm_num : (0 : ℝ) < 2 / 5) hhit hε (le_trans ?_ hT') Q₁ Q₂ α x
   set L := Real.log (n / ε)

@@ -6,12 +6,15 @@ import StrongDesign.Brickwork.GridDStatement
 import StrongDesign.UnifiedStatement
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Strong 2-designs, architecture by architecture: statements of the special cases
 
 The part of `Designs/Architectures/TwoDesignStatement.lean` that the main line does not use. The model and the notation
-are those of that file.
+are those of that file. `TwoDesignTypicalAllToAll`, `TwoDesignExpanderSweeps` and `TwoDesignBrickworkLine` bound the
+advantage of every two-query experiment instead of `SErrLe _ 2 ε`; the two are equivalent
+(`StrongKDesign/RandomSchedule/TwoQuery.lean`).
 
 ## Main statements
 
@@ -60,8 +63,7 @@ def TwoDesignGridRandomSites : Prop :=
   ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →
     24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D + 18 * (D : ℝ) * (L : ℝ) ^ D * log (2 * (L : ℝ) ^ D / ε) ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment (L ^ D) q α),
-      annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε
+    SErrLe (iidLawW (L ^ D) q (reW G) T) 2 ε
 
 end StrongDesign
 

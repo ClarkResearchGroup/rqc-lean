@@ -59,7 +59,7 @@ def ArbBlocksK : Prop :=
     SErrLe (lawAvg (q := q) S) k ε
 
 /-- TEX Theorem 9 in interval form, counted in windows. Every window of type `P` is a `g`-sweep, and `R₂ ε'` windows
-of type `P` give a strong 2-design with `m ≤ ε'` (`K2Windows`). Then a schedule with
+of type `P` give a strong 2-design with error `ε'` (`K2Windows`). Then a schedule with
 `R ≥ (k − 1)(R₂ ε_L + 1) + (k − 2) N θ` disjoint consecutive windows of type `P` has strong `k`-error `≤ ε`. -/
 def ArbWindowsK : Prop :=
   ∀ (n q k g : ℕ) (P : List (Edge n) → Prop) (R₂ : ℝ → ℝ) (κ ε : ℝ) (N : ℝ → ℕ) (η : ℝ → ℝ) (R M : ℕ)

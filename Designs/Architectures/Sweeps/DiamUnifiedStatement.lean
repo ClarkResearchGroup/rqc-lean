@@ -9,7 +9,7 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 `G` is a connected graph on `n` sites with maximum degree at most `Δ` and diameter `D = G.diam`; the local dimension is
 `q ≥ 2` and `0 < ε ≤ 1`. Put `α = 1` for `Δ ≤ q² + 1` and `α = log (q²) / log (Δ − 1)`, a number in `(0, 1)`, above
 that degree (`diamAlpha`). Every count below is `C (D^α n^{1−α} + log (n / ε))` (`diamCount`), and the conclusion is
-that every two-query experiment, of any query types, has advantage at most `ε`.
+that the circuit has strong `2`-error at most `ε` (`SErrLe (lawAvg S) 2 ε`, `StrongKDesign/Defs.lean`).
 
 * `DiameterDesign`, part (i), `Δ ≠ q² + 1`: every schedule of gates on edges of `G` with `R` disjoint consecutive
   windows that each fire every edge of `G`, in any order, with arbitrary further gates on edges of `G`;
@@ -40,15 +40,13 @@ def DiameterDesign : Prop :=
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
         2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → 0 < ε → ε ≤ 1 →
         (∀ i, G.Adj (S i).1.1 (S i).1.2) → HasWindows S R (CoversG G) → C * diamCount q Δ G ε ≤ R →
-        ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-          advantage S Q₁ Q₂ x ≤ ε) ∧
+        SErrLe (lawAvg (q := q) S) 2 ε) ∧
     (Δ = q ^ 2 + 1 → ∀ χ : ℕ, ∃ C : ℝ, 0 < C ∧
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (ε : ℝ) (R M : ℕ)
         (S : Fin M → Edge n),
         2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ → 0 < ε → ε ≤ 1 →
         List.ofFn S = (List.replicate R B₀).flatten → C * diamCount q Δ G ε ≤ R →
-        ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-          advantage S Q₁ Q₂ x ≤ ε)
+        SErrLe (lawAvg (q := q) S) 2 ε)
 
 /-- **One fixed layered sweep repeated, at every degree.** -/
 def RepeatedSweepDesign : Prop :=
@@ -57,8 +55,7 @@ def RepeatedSweepDesign : Prop :=
       (S : Fin M → Edge n),
       2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ → 0 < ε → ε ≤ 1 →
       List.ofFn S = (List.replicate R B₀).flatten → C * diamCount q Δ G ε ≤ R →
-      ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-        advantage S Q₁ Q₂ x ≤ ε
+      SErrLe (lawAvg (q := q) S) 2 ε
 
 end StrongKDesign
 

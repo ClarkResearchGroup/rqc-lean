@@ -1,9 +1,8 @@
 import Architectures.Sweeps.ProfileStatement
 import Architectures.TwoDesign
 import StrongDesign.Core.BlockProof
-import StrongDesign.ProofMeasurable
-import StrongKDesign.Bridge2
 import StrongKDesign.Middle.SweepMiddle
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Two copies on any connected graph: proofs from the edge boundaries
@@ -103,20 +102,18 @@ theorem profileK2 : ProfileK2 := by
     have h2 := mul_le_mul_of_nonneg_right l2.le hx
     have h3 := mul_le_mul_of_nonneg_right l2.le hL
     linarith only [h1, h2, h3, hx, hL]
-  have hmeas : MeasErrLe (q := q) S ε := by
-    refine measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => ?_
-    rw [← TwoDesign.advantage_concat_fixed S _ hflat]
-    refine sweepBoundary n q G hq hn Δ (fun s => (edgeProfile G s : ℝ)) ε _ R hdeg (admissibleF_edgeProfile hG)
-      (fun A _ => by exact_mod_cast edgeProfile_le (min_le_left _ _) (min_le_right _ _)) hε hε1 ?_ hcount Q₁ Q₂ α x
-    have hc := TwoDesign.le_countBlocks_windows
-      (P := fun B => ∀ ω : B.Ω, B.prob ω ≠ 0 → CoversG G (B.sched ω)) R Bw (fun k => W k.succ)
-      fun k _ _ => hP k
-    refine hc.trans ?_
-    classical
-    unfold countBlocks
-    rw [List.map_cons, List.countP_cons]
-    exact Nat.le_add_right _ _
-  exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
+  rw [← TwoDesign.advantage_concat_fixed S _ hflat]
+  refine sweepBoundary n q G hq hn Δ (fun s => (edgeProfile G s : ℝ)) ε _ R hdeg (admissibleF_edgeProfile hG)
+    (fun A _ => by exact_mod_cast edgeProfile_le (min_le_left _ _) (min_le_right _ _)) hε hε1 ?_ hcount Q₁ Q₂ α x
+  have hc := TwoDesign.le_countBlocks_windows
+    (P := fun B => ∀ ω : B.Ω, B.prob ω ≠ 0 → CoversG G (B.sched ω)) R Bw (fun k => W k.succ)
+    fun k _ _ => hP k
+  refine hc.trans ?_
+  classical
+  unfold countBlocks
+  rw [List.map_cons, List.countP_cons]
+  exact Nat.le_add_right _ _
 
 /-! ## The two evaluations -/
 

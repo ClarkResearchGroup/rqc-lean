@@ -9,6 +9,7 @@ import StrongKDesign.Defs
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.ArbProof
 import StrongKDesign.Middle.PathGapPos
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Strong `k`-designs for general fixed circuits in terms of the path gap
@@ -55,7 +56,7 @@ theorem windowsKDesign : WindowsKDesign := by
   obtain ⟨l₄, z, rfl, h₄, -⟩ := hasWindowsL_split _ _ _ hm₃
   have hseed : ∀ w : List (Edge n), HasWindowsL w s P →
       MErrLe (q := q) w.get (etaArbP n q k (headlineTheta ε k)) := fun w hw =>
-    (hK2 _ hη0 hη1 s _ w.get ((hasWindows_get_iff _ _ _).2 hw) (Nat.le_ceil _)).2
+    mErrLe_of_sErrLe_two (hK2 _ hη0 hη1 s _ w.get ((hasWindows_get_iff _ _ _).2 hw) (Nat.le_ceil _))
   have hwin : ∀ w : List (Edge n), HasWindowsL w N P → HasWindows w.get N (IsGSweep g) := fun w hw =>
     (hasWindows_get_iff _ _ _).2 (hasWindowsL_mono hw hP)
   have hA := (hmid _ _ l₁.get l₂.get (hseed _ h₁) (hwin _ h₂)).1

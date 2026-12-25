@@ -5,6 +5,7 @@ import StrongKDesign.Middle.MiddleWin
 import StrongKDesign.Middle.PathGapPos
 import StrongKDesign.Middle.SweepQSector
 import StrongKDesign.MiddleArbRoute
+import StrongKDesign.RandomSchedule.TwoQuery
 import Misc.Designs.StrongKDesign.Middle.OrdinaryRoute
 import Misc.Designs.StrongKDesign.ArbProof
 import Misc.Designs.StrongKDesign.Brickwork.Middle.OrdinaryLog
@@ -244,7 +245,7 @@ theorem sweepDesignK : SweepDesignK := by
   · have hw := hB (2 * i) (by omega)
     simp only [show 2 * i % 2 = 0 by omega, ↓reduceIte] at hw
     have h2 := hK2 _ hE0 hE1 _ _ (B (2 * i)).get (by rwa [List.ofFn_get]) (Nat.le_ceil _)
-    exact ⟨sErrLe_mono h2.1 (min_le_left _ _), mErrLe_mono h2.2 (min_le_right _ _)⟩
+    exact ⟨sErrLe_mono h2 (min_le_left _ _), mErrLe_mono (mErrLe_of_sErrLe_two h2) (min_le_right _ _)⟩
   · have hw := hB (2 * i + 1) (by omega)
     simp only [show (2 * i + 1) % 2 = 1 by omega, one_ne_zero, ↓reduceIte] at hw
     exact (hasWindows_get_iff _ _ _).2 (hasWindowsL_one_tiled.2 ⟨[], _, [], hw, by simp⟩)

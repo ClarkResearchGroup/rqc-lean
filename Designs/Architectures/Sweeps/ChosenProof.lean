@@ -2,13 +2,12 @@ import Architectures.Sweeps.ChosenTiles
 import Architectures.Expander.Tiles
 import Architectures.Expander.Quotient
 import StrongDesign.Core.Proof
-import StrongDesign.ProofMeasurable
-import StrongKDesign.Bridge2
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Two-copy mixing with a predetermined schedule, any bounded degree
 
-Proofs of `TwoDesignChosen` and `ChosenSchedule` (`ChosenStatement.lean`). A spanning tree of `G` is cut
+Proof of `TwoDesignChosen` (`ChosenStatement.lean`). A spanning tree of `G` is cut
 into connected tiles of between `r` and `(Δ+1) r` sites, the edges of the tile graph are coloured with `2 d + 1`
 colours, `d = Δ (Δ+1) r`, and one round runs, for each colour in turn and in parallel over its tile pairs, a fixed
 number of sweeps of all edges of `G` inside the union
@@ -23,7 +22,6 @@ The round is repeated `O (diam G + log (n / ε))` times. Two queries in the same
 * `exists_round`: a round of at most `H(q, Δ)` layers whose repetitions, in either order, take the voter model from one
   site to consensus except with probability `2 a^{diam G} ρ^t`.
 * `twoDesignChosen : TwoDesignChosen`: the strong 2-design.
-* `chosenSchedule : ChosenSchedule`: the same as bounds on the strong `2`-error and the `(1,1)` error.
 -/
 
 open Finset
@@ -712,7 +710,8 @@ private theorem haarInfluence_sub_le (hq : 2 ≤ q) (hn : 2 ≤ n) (l : List (Ed
 
 /-- **Strong 2-designs from a predetermined schedule**, at any bounded degree, in depth `O (diam G + log (n / ε))`. -/
 theorem twoDesignChosen : TwoDesignChosen := by
-  intro q Δ _ hq
+  intro q Δ hq
+  have : NeZero q := ⟨by omega⟩
   obtain ⟨H, A, ρ, hA, hρ0, hρ1, hround⟩ := exists_round q (Δ + 1) hq (by omega)
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hlρ : 0 < -Real.log ρ := neg_pos.2 (Real.log_neg hρ0 hρ1)
@@ -790,7 +789,7 @@ theorem twoDesignChosen : TwoDesignChosen := by
     rw [Nat.cast_mul]
     refine (mul_le_mul h3 h4 (Nat.cast_nonneg _) ((Nat.cast_nonneg t).trans h3)).trans_eq ?_
     ring
-  intro Q₁ Q₂ α _ _ x
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   by_cases hfw : Q₁.forward = Q₂.forward
   · -- same direction: every repetition of the round is connected
     have hcount : t ≤ countBlocks RandomSchedule.AlwaysConnected (List.replicate t (RandomSchedule.fixed B)) := by
@@ -848,16 +847,6 @@ theorem twoDesignChosen : TwoDesignChosen := by
     refine (mul_le_mul_of_nonneg_left hsum (div_nonneg (by positivity) h1.le)).trans ?_
     refine (mul_le_mul_of_nonneg_right hfac (by positivity)).trans ?_
     linarith
-
-/-- **Two-copy mixing with a predetermined schedule**, at any bounded degree, in depth `O (diam G + log (n / z))`. -/
-theorem chosenSchedule : ChosenSchedule := by
-  intro q Δ hq
-  have : NeZero q := ⟨by omega⟩
-  obtain ⟨C, hC, H⟩ := twoDesignChosen q Δ hq
-  refine ⟨C, hC, fun n G _ hn hG hdeg z hz hz1 => ?_⟩
-  obtain ⟨L, R, S, hlay, hR, hadj, hadv⟩ := H n G hn hG hdeg z hz hz1
-  have hmeas : MeasErrLe (q := q) S z := measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => hadv Q₁ Q₂ α x
-  exact ⟨L, R, S, hlay, hR, hadj, sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
 
 end StrongKDesign
 

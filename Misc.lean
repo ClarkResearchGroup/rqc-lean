@@ -110,6 +110,7 @@ import Misc.Designs.Architectures.Star.StarStatement
 import Misc.Designs.Architectures.Sweeps.ChosenDesign
 import Misc.Designs.Architectures.Sweeps.ChosenRows
 import Misc.Designs.Architectures.Sweeps.ChosenRowsStatement
+import Misc.Designs.Architectures.Sweeps.ChosenSchedule
 import Misc.Designs.Architectures.Sweeps.Headline
 import Misc.Designs.Architectures.Sweeps.HeadlineStatement
 import Misc.Designs.Architectures.Sweeps.MatchingProfile

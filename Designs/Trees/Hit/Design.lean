@@ -3,6 +3,7 @@ import Trees.Hit.Hitting
 import Trees.ModerateStatement
 import Trees.Scales.Big
 import StrongDesign.Core.RandomEdgeHit
+import StrongKDesign.RandomSchedule.TwoQuery
 import Trees.Local.PoissonFixed
 
 /-!
@@ -11,7 +12,8 @@ import Trees.Local.PoissonFixed
 * `IsDaryTree.siteRate_treeW_le`: the edges at a site have total weight at most `(d + 1)/(n - 1)`.
 * `tree_hitting_gates`: the hitting bound `tree_hitting` at a fixed number of gates (`hit_fixed_of_poisson`).
 * `strongDesignTreeModerate : StrongDesignTreeModerate`, from the certificates of `Hit/Cert.lean` and
-  `tree_hitting_gates` through the block form of the core criteria (`annAdvantage_le_of_hit`).
+  `tree_hitting_gates` through the block form of the core criteria (`annAdvantage_le_of_hit`) and
+  `sErrLe_iidLawW_two_iff`.
 -/
 
 open Finset
@@ -145,7 +147,7 @@ theorem strongDesignTreeModerate : StrongDesignTreeModerate := by
     · exact hasCert_of_lt hq h
   obtain ⟨c, hc, C, hC, a, hhit⟩ := tree_hitting_gates hq hd hcert
   refine ⟨C * (36 / c + 2), by positivity, a, ?_⟩
-  intro n H _ root par ht T hH ε hε hε1 T' hT' Q₁ Q₂ α _ _ x
+  intro n H _ root par ht T hH ε hε hε1 T' hT'
   have hn : 2 ≤ n := T.two_le_card hd hH
   obtain ⟨N, hN, hNle, hNhit⟩ := hhit n H root par ht T hH
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -169,6 +171,8 @@ theorem strongDesignTreeModerate : StrongDesignTreeModerate := by
     push_cast
     linarith only [hlogε]
   set X : ℝ := H * Real.log (H + 2) ^ a with hX
+  refine (StrongKDesign.sErrLe_iidLawW_two_iff (q := q) (w := treeW root par) (fun e => treeW_nonneg e)
+    (T.sum_treeW hn)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_hit hq hn (fun e => treeW_nonneg e) (T.sum_treeW hn) hN hc (fun x y _ => hNhit x y) hε
     (le_trans ?_ hT') Q₁ Q₂ α x
   have h1 : 18 / c * Real.log ((n : ℝ) ^ 2 / ε) + 1 ≤ (36 / c + 2) * L := by

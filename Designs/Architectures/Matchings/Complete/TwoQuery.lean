@@ -1,14 +1,18 @@
-import Architectures.TwoDesignStatement
 import StrongDesign.Core.Basic
+import StrongKDesign.Matching.Statement
 import StrongKDesign.Matching.StaticAvg
 import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Independent random matchings as a random schedule
 
-`T` independent copies of the block `matchingBlock n` (`Architectures/TwoDesignStatement.lean`) have the law
+`T` independent copies of the block `matchingBlock n`, one random matching layer, have the law
 `matchLaw n q T` (`StrongKDesign/Matching/Statement.lean`). So the strong 2-error of `matchLaw` is the largest two-query
 advantage of these blocks.
+
+## Main definitions
+
+* `StrongDesign.matchingBlock n`: one layer of gates on a uniformly random matching, as a random schedule.
 
 ## Main results
 
@@ -17,6 +21,21 @@ advantage of these blocks.
 -/
 
 noncomputable section
+
+namespace StrongDesign
+
+/-- One layer of gates on a uniformly random matching with `⌊n/2⌋` pairs (perfect when `n` is even).
+`T` independent copies have the law `matchLaw n q T` (`StrongKDesign.randLaw_concat_matchingBlock`). -/
+def matchingBlock (n : ℕ) : RandomSchedule n where
+  Ω := Equiv.Perm (Fin n)
+  prob _ := 1 / (n.factorial : ℝ)
+  prob_nonneg _ := by positivity
+  sum_prob := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+    exact mul_one_div_cancel (Nat.cast_ne_zero.2 n.factorial_ne_zero)
+  sched := matchLayer
+
+end StrongDesign
 
 namespace StrongKDesign
 

@@ -1193,7 +1193,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.boundarySumLog
 #print axioms StrongKDesign.diameterSweeps
 #print axioms StrongKDesign.pathPowerK2
-#print axioms StrongKDesign.chosenSchedule
 #print axioms StrongKDesign.twoDesignChosen
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign

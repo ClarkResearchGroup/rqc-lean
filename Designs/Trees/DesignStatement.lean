@@ -1,11 +1,12 @@
 import Trees.FillStatement
 import Architectures.Tree.GraphStatement
+import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
 # Statement: strong 2-designs from random edges of the complete `d`-ary tree
 
-This file imports only Mathlib (through `Architectures/Tree/GraphStatement.lean` and
-`Trees/FillStatement.lean`) and is an audit surface. Paper:
+This file imports only Mathlib (through `Architectures/Tree/GraphStatement.lean`, `Trees/FillStatement.lean` and
+`StrongKDesign/RandomEdge/WeakStatement.lean`) and is an audit surface. Paper:
 `Notes/13_12_tree_upper_bound_proof.tex` (Theorem 1 and Section 10 for the version in gates).
 
 Each gate is Haar-random on an independent, uniformly random edge of the complete `d`-ary tree of height `H`
@@ -16,12 +17,15 @@ Each gate is Haar-random on an independent, uniformly random edge of the complet
 * `TreeVoterFill`: if `d ≥ 200 (q² + 1) H log d`, the annealed voter chain started from any single site is at the
   all-active configuration after `τ ≥ treeTau q n d H` gates with probability at least `2/5`.
 * `StrongDesignTree`: under the same condition, `T ≥ 100 · treeTau q n d H · log(n/ε)` gates give
-  advantage at most `ε` for every two-query experiment.
+  strong 2-error at most `ε` (`SErrLe` of the law `iidLawW n q (treeW root par) T`). Equivalently, every two-query
+  experiment has advantage at most `ε` (`sErrLe_iidLawW_two_iff`, `StrongKDesign/RandomSchedule/TwoQuery.lean`).
 -/
 
 noncomputable section
 
 namespace StrongDesign
+
+open StrongKDesign
 
 /-- The fill time of the complete `d`-ary tree of height `H`, in gates:
 `100 · n · H · log(100 n) · V_H` with `V = treeV (treeD q d) (10 d) (106 (H + 2))`. -/
@@ -38,14 +42,13 @@ def TreeVoterFill : Prop :=
       (2 / 5 : ℝ) ≤ (annVoter q (treeW root par) ^ τ) {x} Finset.univ
 
 /-- Strong 2-design from i.i.d. uniform edges of the complete `d`-ary tree: for `d ≥ 200 (q² + 1) H log d`,
-`T ≥ 100 · treeTau q n d H · log(n/ε)` gates give advantage `≤ ε` for every two-query experiment. -/
+`T ≥ 100 · treeTau q n d H · log(n/ε)` gates give strong 2-error at most `ε`. -/
 def StrongDesignTree : Prop :=
   ∀ (n q d H : ℕ) [NeZero q] (root : Fin n) (par : Fin n → Fin n) (ht : Fin n → ℕ),
     IsDaryTree d H root par ht → 2 ≤ q → 1 ≤ H → 2 ≤ d →
     200 * ((q : ℝ) ^ 2 + 1) * H * Real.log d ≤ d →
     ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ T : ℕ,
     100 * treeTau q n d H * Real.log (n / ε) ≤ T →
-    ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-      annAdvantage (q := q) (treeW root par) T Q₁ Q₂ x ≤ ε
+    SErrLe (iidLawW n q (treeW root par) T) 2 ε
 
 end StrongDesign

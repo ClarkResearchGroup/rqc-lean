@@ -18,6 +18,7 @@ of outcomes. At `k = 2` the two notions have the same upper bounds, for every ra
 
 * **`sErrLe_randLaw_two_iff`**: `SErrLe (randLaw q X) 2 ε` iff `X.advantage Q₁ Q₂ x ≤ ε` for all `Q₁`, `Q₂`, `x`.
 * `sErrLe_lawAvg_two_iff`: the same for a fixed schedule and `StrongDesign.advantage`.
+* `isStrongTwoDesign_ofFn_iff`: `StrongDesign.IsStrongTwoDesign` is the strong 2-error of the schedule.
 * `sErrLe_iidLawW_two_iff`: the same for i.i.d. random edges and `StrongDesign.annAdvantage`.
 * `mErrLe_of_sErrLe_two`: `SErrLe (lawAvg S) 2 ε` implies `MErrLe S ε`.
 
@@ -166,6 +167,12 @@ theorem sErrLe_lawAvg_two_iff {L : ℕ} {S : Fin L → Edge n} {ε : ℝ} :
     SErrLe (lawAvg (q := q) S) 2 ε ↔
       ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α), advantage S Q₁ Q₂ x ≤ ε :=
   sErrLe_two_iff_of_randLaw (randLaw_fixed S)
+
+/-- The predicate `IsStrongTwoDesign` of `StrongDesign/BlockStatement.lean` is the strong 2-error of the schedule. -/
+theorem isStrongTwoDesign_ofFn_iff [NeZero q] {L : ℕ} {S : Fin L → Edge n} {ε : ℝ} :
+    IsStrongTwoDesign q (List.ofFn S) ε ↔ SErrLe (lawAvg (q := q) S) 2 ε := by
+  rw [← lawAvg_get_ofFn S]
+  exact sErrLe_lawAvg_two_iff.symm
 
 /-- **Independent random edges** drawn from a probability vector `w`. -/
 theorem sErrLe_iidLawW_two_iff [NeZero q] {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) {T : ℕ} {ε : ℝ} :
