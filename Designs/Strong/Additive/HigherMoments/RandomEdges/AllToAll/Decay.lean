@@ -7,10 +7,10 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Close
 /-!
 # Uniformly random pairs: decay of the `Q`-sector entropy
 
-The closing recursion for independent uniformly random pairs. With the averaged states `ρ_s` after a seed of `a` gates and
-`s` further gates, `x_s = D(ρ_s‖Eρ_s)`, `y_s = staticY(ρ_s)`:
-`x_s ≤ 2 y_s` (`Drel_haarCE_le_two_mul_staticY`), `y_s ≤ c k B n (x_s − x_{s+1}) + staticZ(ρ_s)` (`staticY_le_drop`), and
-`staticZ(ρ_s)` is bounded by the count `pairCount_bound`, whose weighted sums are at most
+The closing recursion for independent uniformly random pairs. With the averaged states `ρ_s` after a seed of `a` gates
+and `s` further gates, `x_s = D(ρ_s‖Eρ_s)`, `y_s = staticY(ρ_s)`:
+`x_s ≤ 2 y_s` (`Drel_haarCE_le_two_mul_staticY`), `y_s ≤ c k B n (x_s − x_{s+1}) + staticZ(ρ_s)` (`staticY_le_drop`),
+and `staticZ(ρ_s)` is bounded by the count `pairCount_bound`, whose weighted sums are at most
 `O(n b) + O(C k²) Σ (1 + μ/n)^t (B/n) y_t`. `close_rec` with rate `μ/n`, `μ = 1/mqM`, gives the decay.
 
 The constants are those of the matchings (`Matchings/Constants.lean`), at accuracy `t/n`; one matching layer corresponds
@@ -37,8 +37,8 @@ variable {n q r r' k : ℕ} {γ t : ℝ} {α : Type} [Fintype α] [DecidableEq �
 local notation "Kn" => (⊤ : SimpleGraph (Fin n))
 
 /-- The numerical part of `allToAll_qsec`: the bound of `close_rec` is at most `t` after `n · mqN` gates. -/
-theorem allToAll_final_le (hq : 2 ≤ q) (hn : 1 ≤ n) (ht : 0 < t) {x₀ β b : ℝ} (hx₀ : 0 ≤ x₀)
-    (hxX : x₀ ≤ 2 * ((n : ℝ) * k) * Real.log q) (hβ0 : 0 ≤ β) (hβ : β ≤ 1 / 6000) (hb0 : 0 ≤ b) (hb : b ≤ rsBk q k)
+theorem allToAll_final_le (hq : 2 ≤ q) (hn : 1 ≤ n) (ht : 0 < t) {x₀ β b : ℝ}
+    (hxX : x₀ ≤ 2 * ((n : ℝ) * k) * Real.log q) (hβ : β ≤ 1 / 6000) (hb0 : 0 ≤ b) (hb : b ≤ rsBk q k)
     {T : ℕ} (hT : n * mqN n q k γ (t / n) ≤ T) :
     2 * 2 * (staticC q γ * k * mqB q k γ * n * x₀ + β * ((n : ℝ) / mqB q k γ * (10 * n * b))) /
         (1 + 1 / mqM q k γ / n) ^ T +
@@ -313,7 +313,7 @@ theorem allToAll_qsec (hq : 2 ≤ q) (hk : 2 ≤ k) (hγ : 0 < γ) (hgap : PathG
     have h := Drel_haarCE_le_index_n (r + 1) (r' + 1) α hq1 (hpd 0) (htr 0)
     have h1 : ((n * ((r + 1) + (r' + 1)) : ℕ) : ℝ) ≤ (n : ℝ) * k := by exact_mod_cast Nat.mul_le_mul_left n hrk
     exact h.trans (mul_le_mul_of_nonneg_right (by linarith) hlq)
-  have hfin := allToAll_final_le (n := n) (q := q) (k := k) (γ := γ) (t := t) hq hn ht (hx0' 0) hxX hβ0 hβle hb0
+  have hfin := allToAll_final_le (n := n) (q := q) (k := k) (γ := γ) (t := t) hq hn ht hxX hβle hb0
     (seed_le_rsBk hq hrk) hT
   rw [annChanW_add]
   exact key.trans hfin

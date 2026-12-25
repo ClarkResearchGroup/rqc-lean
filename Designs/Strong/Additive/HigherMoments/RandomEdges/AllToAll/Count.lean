@@ -6,10 +6,10 @@ import Designs.Model.RandomEdgeUniform
 # Uniformly random pairs: the count of the pair defect
 
 Sector `(r + 1, r' + 1)`, one gate on a uniformly random pair of the `n` sites, `Φ = avgGateCEw .. (reW ⊤)`. The scaled
-pair defect `H_A(ρ) = bellHq` is averaged over a uniform set of `|A|` sites (`symAvg`). A gate crosses a set of `a` sites
-with probability between `2/n` and `2a/n`; a crossing gate moves the set to one of size `a ± 1` with the factor
-`λ = stepLam q (1/8) < 1`, at the price of `D(ρ‖F_U ρ)`, `|U| = a + 1`. The coefficient of that price decays like `q^{-a}`,
-so the factor `a` of the crossing probability is harmless.
+pair defect `H_A(ρ) = bellHq` is averaged over a uniform set of `|A|` sites (`symAvg`). A gate crosses a set of `a`
+sites with probability between `2/n` and `2a/n`; a crossing gate moves the set to one of size `a ± 1` with the factor
+`λ = stepLam q (1/8) < 1`, at the price of `D(ρ‖F_U ρ)`, `|U| = a + 1`. The coefficient of that price decays like
+`q^{-a}`, so the factor `a` of the crossing probability is harmless.
 
 ## Main results
 
@@ -218,8 +218,8 @@ theorem symAvg_bellHq_avgGate_le (hq : 2 ≤ q) (hrk : (r + 1) + (r' + 1) ≤ k)
   unfold symAvg
   simp only [relabAvg_add, relabAvg_const_mul, relabAvg_sum]
 
-/-- **The count for one gate.** If `H_B(ρ)`, averaged over the sets of the size of `B`, is at most `b + M` for all sets `B`
-of at most `L` sites, then the same average of `H_A(Φρ)` is at most
+/-- **The count for one gate.** If `H_B(ρ)`, averaged over the sets of the size of `B`, is at most `b + M` for all sets
+`B` of at most `L` sites, then the same average of `H_A(Φρ)` is at most
 `b + (1 − 2 (1 − λ)/n) M + (matchCountC k² / n) avg_{|E| = 2} D(ρ‖F_E ρ)` for `1 ≤ |A| < L`. -/
 theorem count_step (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hrk : (r + 1) + (r' + 1) ≤ k) (hn : 2 ≤ n)
     {ρ : LatM} (hρ : ρ.PosDef) {L : ℕ} (hLn : L ≤ n) {E : Finset (Fin n)} (hE : E.card = 2) {b M : ℝ} (hb : 0 ≤ b)
@@ -315,8 +315,8 @@ theorem pairCount_nonneg (hq : 2 ≤ q) (hn : 2 ≤ n) {b : ℝ} (hb : 0 ≤ b) 
   | zero => exact hb
   | succ s ih => exact add_nonneg (mul_nonneg h1 ih) (mul_nonneg (by positivity) (hX s))
 
-/-- **The count along the gates.** Under a cap on the Bell weights of all `ρ_s = Φ^s ρ` on sets of at most `L` sites, the
-averaged pair defect of every set of at most `L` sites is at most `b_L + pairCount .. s`. -/
+/-- **The count along the gates.** Under a cap on the Bell weights of all `ρ_s = Φ^s ρ` on sets of at most `L` sites,
+the averaged pair defect of every set of at most `L` sites is at most `b_L + pairCount .. s`. -/
 theorem pairCount_bound (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hrk : (r + 1) + (r' + 1) ≤ k) (hn : 2 ≤ n)
     {ρ : LatM} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) {L : ℕ} (hLn : L ≤ n)
     (hcap : ∀ (s : ℕ) (S : Finset (Fin n)), S.card ≤ L →
@@ -381,7 +381,8 @@ theorem pairCount_bound (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) 
     rcases hA.eq_or_lt with hAL | hAL
     · exact htop (s + 1) A hAL
     have h := count_step (α := α) hq hγ hgap hrk hn (hpd s) hLn hE hbL0 (hM0 s) ih h0 hAL
-    have e : σ (s + 1) = avgGateCEw (r + 1) (r' + 1) α (reW (⊤ : SimpleGraph (Fin n))) (σ s) := annChanW_succ _ _ α _ s ρ
+    have e : σ (s + 1) = avgGateCEw (r + 1) (r' + 1) α (reW (⊤ : SimpleGraph (Fin n))) (σ s) :=
+      annChanW_succ _ _ α _ s ρ
     change symAvg A (fun S => bellHq α sdR (stepBeta (sdB0 q k) 36) S (σ (s + 1))) ≤ _
     rw [e]
     exact h
