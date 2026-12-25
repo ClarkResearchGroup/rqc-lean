@@ -5,7 +5,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# General Weingarten calculus: the infinitesimal action of `𝔲(d)` on `(ℂ^d)^{⊗k}` (step L)
+# General Weingarten calculus: the infinitesimal action of `𝔲(d)` on `(ℂ^d)^{⊗k}`
 
 For a matrix `E`, `lieAct k E = Σ_m 1 ⊗ ⋯ ⊗ E ⊗ ⋯ ⊗ 1` (`E` in slot `m`) is the derivative of `tpow k`
 at the identity in direction `E`.  Differentiating `tpow k (γ t) * Z = Z * tpow k (γ t)` along curves of
@@ -23,7 +23,7 @@ unitaries through `1` shows that every `Z` in the commutant of `U^{⊗k}` also c
 * `diagU θ`: the diagonal unitary `diag (exp (i θ_a))`;
 * `mem_of_unitary_curves`: a complex subspace of `Matrix (Fin d) (Fin d) ℂ` that contains the velocity at `1` of every
   curve of unitaries through `1` is the whole space;
-* `InCommutant.lieAct_comm` (**step L**): `lieAct k E * Z = Z * lieAct k E` for `Z` in the commutant;
+* `InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E` for `Z` in the commutant;
 * `lieAct_single_summand`, `lieAct_single_apply_row`: the entries of `lieAct k (single a b 1)`.
 -/
 
