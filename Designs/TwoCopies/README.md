@@ -112,6 +112,13 @@ File names in a row are relative to the folder above the table.
 | `WeightRandomEdges`, `CutGain`, `CutConstants` | the Lyapunov function for i.i.d. edges, Lemma B(b), `wmin_le_cutW` |
 | `WindowDesigns` | the strong-design theorems of `Designs/Model/TwoQueries/DesignStatement.lean`, through the two criteria |
 
+`Designs/TwoCopies/FlipRatio/`, relative error for two copies on any graph:
+
+| Files | Content |
+|---|---|
+| `OneGate` | a function of the site labels whose value changes at most by a given factor when both signs of a pair are flipped; how a gate improves this factor for the pairs that share a site with it |
+| `CircuitBound` | from these ratios to `MomentBetween`, the two-sided bound on the two-copy moment. Used for one-dimensional brickwork in `Designs/Weak/Relative/SecondMoments/Brickwork/` |
+
 Other folders:
 
 | Files | Content |

@@ -351,7 +351,9 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 #print axioms StrongKDesign.middleWitDom
 #print axioms StrongKDesign.starKDesignWitness
 example : StrongKDesign.AllToAllKDesignAnnealed := StrongKDesign.allToAllKDesignAnnealed
+#print axioms StrongKDesign.randomEdgeAllToAllExplicit
 example : StrongKDesign.AllToAllKDesignWitness := StrongKDesign.allToAllKDesignWitness
+example : StrongKDesign.RandomEdgeAllToAllExplicit := StrongKDesign.randomEdgeAllToAllExplicit
 example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExpanderKGapAll
 
 -- superseded by weak relative-error designs on every architecture (`relKDesign`, `relRandomEdge`) and by consecutive sweeps

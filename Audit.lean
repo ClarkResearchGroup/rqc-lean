@@ -830,6 +830,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
+#print axioms StrongDesign.relativeDesignBrickwork1D
 #print axioms StrongDesign.relativeDesignAllToAll
 #print axioms StrongDesign.relativeDesignThinned
 #print axioms StrongDesign.twoDesignPath

@@ -252,6 +252,13 @@ import Designs.Strong.Additive.HigherMoments.Matchings.PairWeight
 import Designs.Strong.Additive.HigherMoments.Matchings.Relabel
 import Designs.Strong.Additive.HigherMoments.Matchings.SetAverages
 import Designs.Strong.Additive.HigherMoments.Matchings.SmallSystems
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Count
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Decay
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Design
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Ordinary
+import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.PairWeight
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
@@ -485,6 +492,8 @@ import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 import Designs.TwoCopies.Criteria.SameKernel
 import Designs.TwoCopies.Criteria.SameValue
 import Designs.TwoCopies.Criteria.ScheduleAverages
+import Designs.TwoCopies.FlipRatio.CircuitBound
+import Designs.TwoCopies.FlipRatio.OneGate
 import Designs.TwoCopies.MeasurableError.Proof
 import Designs.TwoCopies.MeasurableError.Statement
 import Designs.TwoCopies.VoterReduction.Coins
@@ -563,6 +572,8 @@ import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.Powers
 import Designs.Weak.Relative.HigherMoments.Sweeps.Weight.TwoCopies
 import Designs.Weak.Relative.SecondMoments.Architectures
 import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement
+import Designs.Weak.Relative.SecondMoments.Brickwork.Layers
+import Designs.Weak.Relative.SecondMoments.Brickwork.Proof
 import Designs.Weak.Relative.SecondMoments.ChannelComparison
 import Designs.Weak.Relative.SecondMoments.Converse
 import Designs.Weak.Relative.SecondMoments.CriterionProof

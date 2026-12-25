@@ -158,6 +158,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
+#print axioms StrongDesign.relativeDesignBrickwork1D
 
 /-! ### `Results/Weak/Relative/HigherMoments.lean` -/
 
@@ -248,6 +249,7 @@ example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
 example : StrongDesign.RelativeDesignEdges := StrongDesign.relativeDesignEdges
 example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
+example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignBrickwork1D
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd

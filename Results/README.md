@@ -24,7 +24,7 @@ edges of a graph still apply to it.
 | criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`; weak relative: `relativeConverse` (k = 2); strong relative: `mixedFixedBound`, `mixedRandomBound` |
 | sweeps of a graph | `diameterDesign`, `repeatedSweepDesign`, `profileK2` | `sweepSharpDesign`, `periodicDesign`, `rowDiam`, `periodicProfileDesign` | weak: `weakRelSweep` | every fixed schedule: `weakDepthNecessary`, `orderDepthLower` |
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
-| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1) | additive: `gridDBrickworkDepthLower` (k = 2); strong relative: `brickworkRelOrder` (D = 1) |
+| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1) | additive: `gridDBrickworkDepthLower` (k = 2); strong relative: `brickworkRelOrder` (D = 1) |
 | path, cycle, tree, expander: sweeps | - | `rowPathCycle`, `rowTree`, `rowDaryTree`, `rowExpander` | - | additive: `treeSlowDesign` (trees of qubits of large degree) |
 | random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
 | random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | - | additive: `randomEdgeLowerComplete` |
@@ -145,7 +145,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits: `T ≥ 700 · middleC q k · n log (n/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits. For every `q ≥ 2` there is `C > 0` such that, for `k ≥ 2`, `n ≥ 2` and `ε ≤ 1`, `T ≥ C n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design.lean` |
 | `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 350 · middleC q k · n log (n/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/Matchings.lean`
@@ -178,6 +178,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `RelativeDesignFixedSchedule` | Connected windows, on every architecture. A fixed schedule that contains `R ≥ (2/log ((q+1)²/(4q))) (log n + log (1/ε))` disjoint blocks of consecutive gates, each of which connects all sites, is a weak 2-design with relative error `ε`. | `Designs/Weak/Relative/SecondMoments/Architectures.lean` |
 | `RelativeDesignEdges` | Uniformly random edges of an `m`-edge-connected graph, `m ≥ 1`, with `E` edges: `T ≥ 20 (E/m) log(16 q n²/ε)` gates form a weak 2-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/SecondMoments/Architectures.lean` |
 | `RelativeDesignTree` | Uniformly random edges of a tree, for example a path or a star: `T ≥ 20 (n − 1) log(16 q n²/ε)` gates form a weak 2-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/SecondMoments/Architectures.lean` |
+| `RelativeDesignBrickwork1D` | One-dimensional brickwork on an open chain: `T ≥ (log n + log(1/ε)) / log((q² + 1)/(2q)) + 30` layers form a weak 2-design with relative error `ε ≤ 1`, for `n ≥ 2` and either choice of the first layer. | `Designs/Weak/Relative/SecondMoments/Brickwork/Proof.lean` |
 
 ### `Weak/Relative/HigherMoments.lean`
 
