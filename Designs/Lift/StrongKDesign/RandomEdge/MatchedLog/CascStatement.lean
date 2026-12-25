@@ -42,11 +42,11 @@ open StrongDesign
 
 /-! ## The constants of the middle at a general accuracy exponent -/
 
-/-- `mlM k` with `maK k` replaced by `K`: `log (1/δ) ≤ mlMK k K · log (1/θ)` for the block accuracy `δ` of a target
+/-- The accuracy exponent of a block: `log (1/δ) ≤ mlMK k K · log (1/θ)` for the block accuracy `δ` of a target
 `τ` with `log (1/τ) ≤ K log (1/θ)`. -/
 def mlMK (k : ℕ) (K : ℝ) : ℝ := 1 + 2 ^ midJ k * (4 + K)
 
-/-- `mlAM q k Δ` with `maK k` replaced by `K`. -/
+/-- The constant of the cutoffs and of the gates after the seed (`mlA`), times the block exponent `mlMK k K`. -/
 def mlAMK (q k : ℕ) (Δ K : ℝ) : ℝ := mlA q k Δ (mlKap q k) 9 * mlMK k K
 
 /-- **The constant of the middle blocks at accuracy exponent `K`.** The four terms count the seed, the growth step with

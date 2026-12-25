@@ -12,7 +12,7 @@ import StrongKDesign.Tools.ScaleChain.Engine
 * `matchedLogLog_middle`: `T ≥ C (1 + log (1 + log n)) T₂` gates have parallel error at most `τ` in every sector
   `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at most `θ ≤ 1/4`, for every `0 < τ ≤ θ` with
   `log (1/τ) ≤ L log (1/θ)`.
-* **`randomEdgeMatchedLogLog : RandomEdgeMatchedLogLog`**: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then
+* **`randomEdgeMatchedLogLog : RandomEdgeMatchedLogLog`**: if `T₂` gates have parallel 2-error at most `θ ≤ 1/4`, then
   `T ≥ C (1 + log (1 + log n)) T₂` gates have strong `k`-error at most `θ`, with `C` depending on `q` and `k` only.
 -/
 
