@@ -21,8 +21,8 @@ projector `Q` commuting with a self-adjoint `Y`, the positive part `X = cfc (max
   to a CE), `submatrix_mul_submatrix_equiv`, `submatrix_submatrix_symm`, `submatrix_symm_submatrix`,
   `trace_submatrix_equiv'`.
 
-The abstract Lemma 5.3 built on these (`Drel_condExp_sector_le`, `SectorDefectData`) is in the strong-design project,
-`HigherMoment/StrongKDesign/Tools/SectorDefect.lean`.
+The abstract Lemma 5.3 built on these (`Drel_condExp_sector_le`, `SectorDefectData`) is in
+`RqcLean/Entropy/Sector/CentralDefect.lean`.
 -/
 
 noncomputable section

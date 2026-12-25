@@ -15,6 +15,9 @@ points of `E` and contracts `ker E` by `c` in squared Hilbert–Schmidt norm. If
 
 The proof writes `ρ = √A C √A` with `C ⪰ 0` and identity diagonal blocks, so that `C ≤ |κ|`; Uhlmann's
 theorem is not needed.
+
+Also here: `dualOf Λ`, the adjoint of a linear map for the trace pairing (`trace_dualOf_mul`, `posSemidef_dualOf`), and
+`StrongKDesign.blockPinch_eq_blockDiagonal'`: on a direct sum the pinching keeps the diagonal blocks.
 -/
 
 open Matrix
