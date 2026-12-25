@@ -1,5 +1,5 @@
 import StrongDesign.RandomEdge.ProofStrong
-import BlockEquilibration.RandomEdge.Depth
+import Misc.BlockEquilibration.RandomEdge.Depth
 import Misc.StrongDesign.RandomEdge.Same
 import StrongDesign.RandomEdge.StrongStatement
 import StrongDesign.RandomEdge.TheoremU

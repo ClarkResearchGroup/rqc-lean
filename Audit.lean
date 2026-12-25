@@ -821,6 +821,14 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignMatchings
 #print axioms StrongDesign.twoDesignWeak
 #print axioms StrongDesign.twoDesignWeakTree
+-- weak 2-designs with relative error (statements in Architectures/RelativeTwoDesignStatement.lean)
+#print axioms StrongDesign.relativeDesignBlocks
+#print axioms StrongDesign.relativeDesignEdges
+#print axioms StrongDesign.relativeDesignTree
+#print axioms StrongDesign.relativeDesignAllToAll
+#print axioms StrongDesign.relativeDesignWindows
+#print axioms StrongDesign.relativeDesignBrickwork
+#print axioms StrongDesign.relativeDesignThinned
 #print axioms StrongDesign.twoDesignPath
 #print axioms StrongDesign.twoDesignGridRandom
 #print axioms StrongDesign.twoDesignDiam

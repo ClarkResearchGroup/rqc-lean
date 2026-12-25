@@ -149,22 +149,25 @@ step is also stated in Lean for 1D brickwork (Theorem~\ref{thm:layers}(a)). The 
 Theorems~\ref{thm:burnin} and~\ref{thm:layers}(b) satisfy its one hypothesis (every site is touched), but for them it
 has not been restated.
 
-\begin{theorem}[Random edges, relative error of the reduced chain]
-Let $w$ be a probability distribution on ordered pairs of distinct sites and $c_G>0$ a lower bound on the cut weights
-$w(\partial A)$ (the total weight of the pairs with exactly one site in $A$) over nonempty proper sets $A$. Draw the
-$M$ pairs of the schedule independently from $w$. If
-\[
-M\;\ge\;\frac{2}{c_G}\Bigl(\frac{q+1}{q-1}\Bigr)^2\log\Bigl(\frac{1.72\,A_q\,(q+1)\,n}{(q-1)\,\varepsilon}\Bigr),
-\qquad A_q=\frac{2q^2(1+q^{-n})}{q^2-1},
-\]
-then the averaged reduced chain $\mathbb E\,P_S$ is within relative error $\varepsilon$ of $\pi$ in the sense of the
-remark above. For qubits, $M\ge(18/c_G)\log(17.2\,n/\varepsilon)$ suffices. Uniform pairs have $c_G=2/n$, so this is
-$O(n\log(n/\varepsilon))$ gates.
+\begin{theorem}[Relative error from independent blocks]\label{thm:relblocks}
+For a random block $B$ of gates let $\kappa(B)$ be the largest $\kappa\in[0,1]$ such that, for all $k$ and all disjoint nonempty sets
+$A_1,\dots,A_k$ of sites that do not cover everything, the probability that no gate of $B$ has exactly one site in some $A_i$ is at
+most $(1-\kappa)^k$. Let $0<\varepsilon\le1$ and $\Lambda=\log\frac{16\,q\,n^2}{\varepsilon}$. If at least $\frac{10}{\kappa}\Lambda$ of the
+independent blocks of a circuit have $\kappa(B)\ge\kappa>0$, its two-copy channel lies between $1-\varepsilon$ and $1+\varepsilon$ times
+the Haar one in the completely positive order. In particular each of the following suffices.
+\begin{enumerate}
+\item[(a)] $20\frac Em\Lambda$ independent, uniformly random edges of an $m$-edge-connected graph with $E$ edges; for a tree this is
+  $20(n-1)\Lambda$.
+\item[(b)] $10\,n\,\Lambda$ gates on independent, uniformly random pairs of sites.
+\item[(c)] Any fixed circuit with $10\Lambda$ disjoint connected windows; for $D$-dimensional brickwork, depth $2D(10\Lambda+1)$.
+\item[(d)] $\frac{10}p\Lambda$ repetitions of a connected list of gates, each gate being present independently with probability $p$.
+\end{enumerate}
+Conversely, if $R$ independent copies of $B$ satisfy the upper bound with error $\frac14$, then $R\ge\frac1{8\kappa(B)}$.
 \end{theorem}
-\noindent Lean: \texttt{BlockEquilibration.theoremRDepth}, \texttt{theoremRQubit}
-(\texttt{BlockEquilibration/RandomEdge/Statement.lean} and, for the qubit form,
-\texttt{Misc/BlockEquilibration/RandomEdgeStatement.lean}). The completely-positive form for the averaged circuit is not
-formalized; the strong-design use of the upper half of this bound is (Theorem~\ref{thm:randomedge}).
+\noindent Lean (\texttt{StrongDesign}): \texttt{relativeCriterion}, \texttt{relativeConverse}
+(\texttt{StrongDesign/RelativeStatement.lean}), \texttt{relativeDesignBlocks}, \texttt{relativeDesignEdges},
+\texttt{relativeDesignTree}, \texttt{relativeDesignAllToAll}, \texttt{relativeDesignWindows}, \texttt{relativeDesignBrickwork},
+\texttt{relativeDesignThinned} (\texttt{Architectures/RelativeTwoDesignStatement.lean}).
 
 %======================================================================
 \section{Strong 2-designs: upper bounds}
@@ -352,14 +355,14 @@ Architecture & Relative error & Strong (upper) & Strong (lower) \\
 $D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $134D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
 Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $d\,(24\log n+26\log\frac{2n}\varepsilon+8)$ & $d$ \\
 Random matchings & $51\log\frac n\varepsilon$ (typical) & $136\log\frac{2n}\varepsilon$ & $\log_2n$ \\
-Complete graph, random pairs & $9n\log\frac{17n}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & -- \\
-Star, random edges & $18n\log\frac{17n}\varepsilon$ gates & $34\,n\log\frac{2n}\varepsilon$ gates & -- \\
+Complete graph, random pairs & $10n\log\frac{16qn^2}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & -- \\
+Star, random edges & $20n\log\frac{16qn^2}\varepsilon$ gates & $34\,n\log\frac{2n}\varepsilon$ gates & -- \\
 \hline
 \end{tabular}
 \end{center}
 Constants are rounded, lower-order terms are dropped where marked, and the conditions and exact forms are below.
-``Relative error'' for the random-pair models is in the sense of the remark after Theorem~\ref{thm:layers}, averaged
-over the pairs.
+``Relative error'' for the random-pair models is that of the two-copy channel averaged over the pairs
+(Theorem~\ref{thm:relblocks}).
 
 \paragraph{1D brickwork} ($n\ge4$ qudits on a line, layers alternating between the even and the odd bonds).
 Relative error: Theorem~\ref{thm:layers}(a). Strong: two consecutive layers form a connected block, so the connectivity-only
@@ -415,8 +418,8 @@ random perfect matching).
 \paragraph{Complete graph} (the $M$ gates act on independent, uniformly random pairs of distinct sites). The cut
 weights are $w(\partial A)=2|A|(n-|A|)/(n(n-1))$, so $c_G=2/n$.
 \begin{itemize}
-\item \emph{Relative error} (averaged reduced chain, qubits): $M\ge9n\log(17.2\,n/\varepsilon)$ gates
-  (\texttt{theoremRQubit}).
+\item \emph{Relative error} (averaged over the pairs): $M\ge10\,n\log(16\,q\,n^2/\varepsilon)$ gates
+  (\texttt{relativeDesignAllToAll}).
 \item \emph{Strong} (averaged over the pairs): $M\ge17\,n\log\frac{2n}\varepsilon$ gates (\texttt{twoDesignAllToAll}).
 \end{itemize}
 Both are $O(n\log(n/\varepsilon))$ gates. The lightcone bounds of Theorem~\ref{thm:depthlb} are stated for fixed
@@ -428,8 +431,7 @@ are the layered counterparts.
 $\{0,i\}$). Every gate acts on the centre, so depth equals the number of gates. The cut weights are smallest for a
 single leaf: $c_G=1/(n-1)$.
 \begin{itemize}
-\item \emph{Relative error} (averaged reduced chain, qubits): $M\ge18(n-1)\log(17.2\,n/\varepsilon)$
-  (\texttt{theoremRQubit}).
+\item \emph{Relative error} (averaged): $M\ge20(n-1)\log(16\,q\,n^2/\varepsilon)$ (\texttt{relativeDesignTree}).
 \item \emph{Strong} (averaged): $M\ge34(n-1)\log\frac{2n}\varepsilon$ (\texttt{twoDesignStar}).
 \end{itemize}
 This is about twice the gate count of the complete graph. If instead every block applies the $n-1$ edges in a fixed

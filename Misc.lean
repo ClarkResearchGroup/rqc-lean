@@ -106,6 +106,7 @@ import Misc.BlockEquilibration.BrickworkLowerStatement
 import Misc.BlockEquilibration.Quantum.BrickworkCircuit
 import Misc.BlockEquilibration.Quantum.BrickworkLower
 import Misc.BlockEquilibration.RandomEdge.Depth
+import Misc.BlockEquilibration.RandomEdge.Main
 import Misc.BlockEquilibration.RandomEdgeStatement
 import Misc.BlockEquilibration.WallCost.Basic
 import Misc.BlockEquilibration.WallCost.BurnIn

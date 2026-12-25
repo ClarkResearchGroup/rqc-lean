@@ -1177,3 +1177,14 @@ The main line bounds queries of the same type through the connectivity criterion
 |---|---|---|
 | `Designs/K2/StrongDesign/RandomEdge/Same` | `Misc/StrongDesign/RandomEdge/Same` | `sum_accept_le_of_posSemidef`, `mp_sub_sum`, `choi_posSemidef_of_kernel`, `toGateEquiv`, `gateW`, `avgKernel_gateW`, `cutWeight_gateW`, `sum_schedWeight_schedKernel`, `gateKernel_nonneg`, `schedKernel_nonneg`, `isConflict_singleton`, `sum_offSite`, `sum_untouched_le`, `annAdvantage_same_le` |
 | `Designs/K2/StrongDesign/RandomEdge/ProofStrong` | `Misc/StrongDesign/RandomEdge/ProofStrong` | `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut` |
+
+## Relative error of the reduced chain for random edges (25 Dec 2026)
+
+Superseded by the circuit-level theorem `StrongDesign.relativeDesignEdges` (`Designs/Architectures/RelativeTwoDesign.lean`). Names,
+namespaces and statements are unchanged.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/BlockEquilibration/RandomEdge/Statement` | `Misc/BlockEquilibration/RandomEdgeStatement` | `avgKernel`, `kappaR`, `deltaR`, `TheoremR`, `TheoremRDepth` |
+| `Designs/K2/BlockEquilibration/RandomEdge/Main` | `Misc/BlockEquilibration/RandomEdge/Main` | whole file |
+| `Designs/K2/BlockEquilibration/RandomEdge/Depth` | `Misc/BlockEquilibration/RandomEdge/Depth` | `theoremRDepth` |

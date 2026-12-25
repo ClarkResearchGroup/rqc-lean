@@ -55,6 +55,8 @@ import Architectures.TwoDesign
 import Architectures.TwoDesignStatement
 import Architectures.Sweeps.DiamUnified
 import Architectures.Sweeps.DiamUnifiedStatement
+import Architectures.RelativeTwoDesign
+import Architectures.RelativeTwoDesignStatement
 
 /-! # Architectures
 

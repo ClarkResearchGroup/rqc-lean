@@ -277,6 +277,8 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongKDesign.randomEdgeExpanderKGapS
 #print axioms StrongKDesign.randomEdgeExpanderKGapS
 example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpanderKGapS
+#print axioms BlockEquilibration.theoremR
+#print axioms BlockEquilibration.theoremRDepth
 #print axioms BlockEquilibration.theoremRQubit
 #print axioms StrongDesign.treeU_le_exp13
 

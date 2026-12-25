@@ -1,4 +1,4 @@
-import BlockEquilibration.RandomEdge.Statement
+import Misc.BlockEquilibration.RandomEdgeStatement
 import StrongDesign.RandomEdge.Same
 
 /-!
