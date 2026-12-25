@@ -1,4 +1,10 @@
+import ApproxDesign.Basic
+import ApproxDesign.Equivalence
 import ApproxDesign.EquivalenceStatement
 import ApproxDesign.LawStatement
+import ApproxDesign.MomentOrder
+import ApproxDesign.Parallel
+import ApproxDesign.ScheduleLawStatement
 import ApproxDesign.Statement
+import ApproxDesign.StrongMono
 import ApproxDesign.VariantStatement

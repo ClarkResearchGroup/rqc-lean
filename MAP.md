@@ -65,8 +65,10 @@ Projects with their own README describe their layout there.
 - **Unitary designs: `K2` ← `Lift` ← `Architectures` ← `Trees`, never the reverse.** Only `Trees`, the audit files and `Misc` import
   `Architectures`; only the audit files and `Misc` import `Trees`. `HigherMoment/` is a separate line of work; the one import from
   it is `PathGap` in `Designs/Lift/StrongKDesign/Middle/PathGapValue.lean` (`Misc` may import it too).
-- **Definitions of approximate designs.** `Designs/K2/ApproxDesign/` holds the operational definitions; `Statement.lean` and
-  `EquivalenceStatement.lean` are the same files as in the public repository and are changed only together with it. The other
+- **Definitions of approximate designs.** `Designs/K2/ApproxDesign/` holds the operational definitions; `Statement.lean`,
+  `EquivalenceStatement.lean` and the proofs of the equivalences (`Basic`, `Parallel`, `MomentOrder`, `Equivalence`, `StrongMono`)
+  are the same files as in the public repository and are changed only together with it (`LawStatement.lean` too, except for one
+  import line). The other
   notions of error (`SErrLe`, `MeasErrLe`, `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Trees/`; tree bounds that follow directly from a
   general theorem stay in `Designs/Architectures/`.

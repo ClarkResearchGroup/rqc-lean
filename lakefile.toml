@@ -53,8 +53,8 @@ srcDir = "HigherMoment"
 name = "StrongDesign"
 srcDir = "Designs/K2"
 
-# Operational definitions of approximate designs (Designs/K2/ApproxDesign/{Statement, EquivalenceStatement}.lean, the same
-# files as in the public repository) and the laws of random circuits.
+# Operational definitions of approximate designs, their equivalence with total variation distance and with the order of the
+# moment operators (the same files as in the public repository, see MAP.md), and the laws of random circuits.
 [[lean_lib]]
 name = "ApproxDesign"
 srcDir = "Designs/K2"

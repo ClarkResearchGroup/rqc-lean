@@ -4,15 +4,20 @@ import StrongDesign.Statement
 # Approximate unitary designs: operational definitions
 
 Alice flips a fair coin. On heads she draws a unitary `U` on `ℂ^ι` from the ensemble `ν`, on tails from Haar measure.
-Bob may query `U` as a black box `t` times, and then has to say which it was.
+Bob may query `U` as a black box `t` times, and then has to say which it was. Both definitions are worst-case over Bob's
+experiments.
 
-* `IsStrongDesign ν t ε`: Bob, who may query any of `U, Uᵀ, U†, Ū`, is right with probability at most `1/2 + ε/2`.
+* `IsStrongDesign ν t ε`: Bob, whose queries are each to one of `U, Uᵀ, U†, Ū`, is right with probability at most
+  `1/2 + ε/2`.
 * `IsRelativeDesign ν t ε`: if Bob queries only `U`, every outcome he can see has the same probability under `ν` as
-  under Haar up to a factor `1 ± ε`. So no outcome, however rare, tells him much.
+  under Haar up to a factor `1 ± ε`. So no outcome, however rare, is strong evidence for either.
+
+A relative-error design need not be a strong one, because it bounds only queries to `U`.
 
 These are the definitions that the theorems about circuits use (`CircuitStatement.lean`). `EquivalenceStatement.lean`
 states that they agree with the usual ones: total variation distance for adaptive experiments, and the completely
-positive order of the `t`-copy channels.
+positive order of the `t`-copy channels. The `ε` of a strong design is a total variation distance. The papers on strong
+designs (arXiv:2509.26310) bound the trace norm between Bob's final states, so their `ε` is twice the one here.
 
 An ensemble is a measure `ν` on the unitary group `UG ι`; `haar ι` is Haar measure, and `Query` lists the four query
 types (all three from `StrongDesign/Statement.lean`). This file imports only Mathlib and that Statement file.
@@ -30,8 +35,9 @@ open StrongDesign (UG haar Query)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {t : ℕ}
 
 /-- What Bob does: he prepares the state `ρ` on the system `ℂ^ι` and a memory of any finite size. Before the `k`-th
-query he applies the channel with Kraus operators `K k`, and the query is of type `query k`. At the end he performs the
-measurement `M`. -/
+query he applies the channel with Kraus operators `K k` to both, and at the end he performs the measurement `M`. The
+experiment is adaptive: the memory can hold earlier measurement results, and the channels can depend on them. Only the
+types `query k` of the queries are fixed in advance. -/
 structure Experiment (ι : Type) [Fintype ι] [DecidableEq ι] (t : ℕ) where
   {Memory Kraus Outcome : Type}
   [fintypeMemory : Fintype Memory]
@@ -65,15 +71,15 @@ def prob (x : Experiment ι t) (ν : Measure (UG ι)) (o : x.Outcome) : ℝ :=
 /-- The probability that Bob is right, when he says "`ν`" on the outcomes with `guess o = true` and "Haar" on the
 others. -/
 def successProb (x : Experiment ι t) (ν : Measure (UG ι)) (guess : x.Outcome → Bool) : ℝ :=
-  ∑ o, if guess o then 1 / 2 * x.prob ν o else 1 / 2 * x.prob (haar ι) o
+  1 / 2 * ∑ o, if guess o then x.prob ν o else x.prob (haar ι) o
 
-/-- Bob queries only `U` itself. -/
-def Forward (x : Experiment ι t) : Prop := ∀ k, x.query k = .fwd
+/-- Bob queries only `U` itself, never `Uᵀ`, `U†` or `Ū`. -/
+def QueriesOnlyU (x : Experiment ι t) : Prop := ∀ k, x.query k = .fwd
 
 end Experiment
 
-/-- **Strong `ε`-approximate `t`-design**: with `t` queries to any of `U, Uᵀ, U†, Ū`, Bob is right with probability at
-most `1/2 + ε/2`. -/
+/-- **Strong `ε`-approximate `t`-design**: with `t` queries, each to one of `U, Uᵀ, U†, Ū`, Bob is right with
+probability at most `1/2 + ε/2`. -/
 def IsStrongDesign (ν : Measure (UG ι)) (t : ℕ) (ε : ℝ) : Prop :=
   IsProbabilityMeasure ν ∧
     ∀ (x : Experiment ι t) (guess : x.Outcome → Bool), x.successProb ν guess ≤ 1 / 2 + ε / 2
@@ -82,6 +88,6 @@ def IsStrongDesign (ν : Measure (UG ι)) (t : ℕ) (ε : ℝ) : Prop :=
 probability within a factor `1 ± ε` of its probability under Haar. -/
 def IsRelativeDesign (ν : Measure (UG ι)) (t : ℕ) (ε : ℝ) : Prop :=
   IsProbabilityMeasure ν ∧
-    ∀ x : Experiment ι t, x.Forward → ∀ o, |x.prob ν o - x.prob (haar ι) o| ≤ ε * x.prob (haar ι) o
+    ∀ x : Experiment ι t, x.QueriesOnlyU → ∀ o, |x.prob ν o - x.prob (haar ι) o| ≤ ε * x.prob (haar ι) o
 
 end ApproxDesign

@@ -1,18 +1,13 @@
 import ApproxDesign.Statement
-import StrongDesign.CoreStatement
 import StrongDesign.RandomEdge.Statement
 
 /-!
-# The laws of random circuits: definitions
+# The law of a random circuit
 
-`n` qudits of dimension `q`, and independent Haar unitaries in `U(q²)` as gates. An ensemble is a measure on the unitary
-group (`ApproxDesign/Statement.lean`).
+The distributions on the unitary group to which the definitions of `Statement.lean` are applied.
 
-* `circuitLaw q S`: the gates act on the pairs of the fixed schedule `S : Fin L → Edge n`, first gate first.
-* `randomEdgeLaw q w T`: `T` gates on independent random pairs, each drawn with the probabilities `w`.
-* `scheduleLaw q X`: the schedule itself is random, `X : RandomSchedule n`.
-
-This file imports only Mathlib and Statement files. It has definitions only.
+* `circuitLaw q S`: the circuit with schedule `S` and independent Haar gates.
+* `randomEdgeLaw q w T`: `T` gates on independent random pairs of sites.
 -/
 
 open MeasureTheory
@@ -33,9 +28,5 @@ def circuitLaw (q : ℕ) {L : ℕ} (S : Fin L → Edge n) : Measure (UG (Reg n q
 /-- The law of a circuit of `T` gates on independent random pairs of sites, each drawn with the probabilities `w`. -/
 def randomEdgeLaw (q : ℕ) (w : Edge n → ℝ) (T : ℕ) : Measure (UG (Reg n q)) :=
   ∑ S : Fin T → Edge n, ENNReal.ofReal (schedWeight w S) • circuitLaw q S
-
-/-- The law of a circuit whose schedule is drawn from `X`, independently of the gates. -/
-def scheduleLaw (q : ℕ) (X : RandomSchedule n) : Measure (UG (Reg n q)) :=
-  ∑ ω, ENNReal.ofReal (X.prob ω) • circuitLaw q (X.sched ω).get
 
 end ApproxDesign

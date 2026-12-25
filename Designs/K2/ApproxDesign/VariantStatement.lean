@@ -27,7 +27,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 /-- **Weak `ε`-approximate `t`-design**: with `t` queries to `U`, Bob is right with probability at most `1/2 + ε/2`. -/
 def IsWeakDesign (ν : Measure (UG ι)) (t : ℕ) (ε : ℝ) : Prop :=
   IsProbabilityMeasure ν ∧
-    ∀ x : Experiment ι t, x.Forward → ∀ guess : x.Outcome → Bool, x.successProb ν guess ≤ 1 / 2 + ε / 2
+    ∀ x : Experiment ι t, x.QueriesOnlyU → ∀ guess : x.Outcome → Bool, x.successProb ν guess ≤ 1 / 2 + ε / 2
 
 /-- **Strong relative-error `ε`-approximate `t`-design**: with `t` queries to any of `U, Uᵀ, U†, Ū`, every outcome of
 every experiment has probability within a factor `1 ± ε` of its probability under Haar. -/
