@@ -17,11 +17,9 @@ contains `K` disjoint windows, one after the other; the gates between the window
 is no condition on the geometry, the degree, the order of the gates or the number of gates in a window, and `q ≥ 2` is
 arbitrary.
 
-`circuitLaw q S` is the law of the circuit. `IsRelativeDesign ν k ε` (`Results/Definitions/Designs.lean`) says that
-in every
-adaptive experiment with `k` queries to `U` the probability of every outcome is within a factor `1 ± ε` of its Haar
-value.
-This is the same as `WeakRelLe` (`Designs/Model/RelativeErrorStatement.lean`): for every `t ≤ k` the twirl
+`circuitLaw q S` is the law of the circuit. `IsRelativeDesign ν k ε` (`Results/Definitions/Designs.lean`) says that in
+every adaptive experiment with `k` queries to `U` the probability of every outcome is within a factor `1 ± ε` of its
+Haar value. This is the same as `WeakRelLe` (`Designs/Model/RelativeErrorStatement.lean`): for every `t ≤ k` the twirl
 `X ↦ 𝔼 U^{⊗t} X (U^{⊗t})†` lies between `1 − ε` and `1 + ε` times that of Haar in the completely positive order
 (`isRelativeDesign_circuitLaw_iff`). `lawAvg S` is the expectation functional of the circuit.
 
