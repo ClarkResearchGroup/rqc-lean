@@ -121,7 +121,6 @@ import RqcLean.Haar.Weingarten.CasimirWeights
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
-import RqcLean.Haar.Weingarten.FirstFundamental
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.FormulaIndex
 import RqcLean.Haar.Weingarten.Gluing
@@ -138,7 +137,6 @@ import RqcLean.Haar.Weingarten.LieOverlap
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
-import RqcLean.Haar.Weingarten.Torus
 import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.BlockDiagonal

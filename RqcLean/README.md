@@ -2,7 +2,7 @@
 
 Guide for a mathematician who wants to *use* the library. 60.4k lines in 205 files (204 modules plus `Audit.lean`), no `sorry`, no `axiom`, no `native_decide`; every
 `#print axioms` output of `lake build RqcLean` is `[propext, Classical.choice, Quot.sound]` or a subset
-(`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`, `Rqc.Weingarten.canonIdx_injective` prints no axioms).
+(`Rqc.Chain.chain_split` prints `[propext, Quot.sound]`).
 
 ## 1. What it is, and how to import it
 
@@ -215,9 +215,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/Basic` | conventions (`Idx`, `tpow`, `permOp`, `InCommutant`, `twirlK`, `gram`, `Wg`); algebra of `tpow` and `permOp`; closure of `InCommutant`; `twirlK_inCommutant`, `twirlK_eq_self`, `trace_mul_twirlK`; the pairing with a matrix unit and the moments `trace_conjTranspose_permOp_mul_single`, `twirlK_single_apply`; for all `d`, `k`: `gram_symm`, `Wg_symm`, `gram_mul_left`, `Wg_mul_left`, `Wg_apply_eq_Wg_one` |
 | `Weingarten/PermCycles` | cycle counts on any finite type (Mathlib-only): `σ.partition.parts.card` as the number of `SameCycle` classes (`card_quotient_sameCycle`) and as `cycleType.card + #fixed points`; `card_fun_comp_perm_eq` (`#{f : α → β // f ∘ σ = f} = |β| ^ #cycles`); invariance under `permCongr`; `card_parts_partition_removeNone` (deleting `none` from its cycle loses a cycle iff it is fixed); `card_isSwap` (`Fin t` has `t choose 2` transpositions) |
 | `Weingarten/Gram` | `linearIndependent_permOp` (`k ≤ d`); the converse for `d < k` (`sum_sign_smul_permOp_eq_zero`: the antisymmetrizer vanishes; `not_linearIndependent_permOp`, `not_isUnit_gram`), hence `linearIndependent_permOp_iff` and `isUnit_gram_iff : IsUnit (gram d k) ↔ k ≤ d`; `gram = Bᴴ B`, `posDef_gram`, `isUnit_det_gram`, `Wg_mul_gram_of_le`, `gram_mul_Wg_of_le`, `posDef_Wg`; `gram_eq_pow_numCycles` (`gram d k σ τ = d ^ numCycles (σ⁻¹ * τ)`); `numCycles` through Mathlib's `cycleType` and `partition` (`numCycles_eq_card_parts_partition`); the cases `k = 1, 2` (`gram_k1`, `Wg_k1`, `gram_k2_apply`, `Wg_k2_apply`) |
-| `Weingarten/Torus` | steps T and S of the first fundamental theorem: diagonal phases force equal value counts (`count_eq_of_inCommutant_apply_ne_zero`, `exists_perm_of_inCommutant_apply_ne_zero`), permutation unitaries force `Z (ρ ∘ i) (ρ ∘ j) = Z i j` (`inCommutant_apply_perm_comp`); multiple transitivity of `S_d` on injective index tuples (`exists_perm_comp_canonIdx`, `k ≤ d`) |
-| `Weingarten/Lie` | step L: the infinitesimal action `lieAct k E` of `𝔲(d)` on `(ℂ^d)^{⊗k}` as the derivative of `tpow k` along curves of unitaries (`hasDerivAt_tpow_apply`), and `InCommutant.lieAct_comm`; row and column formulas for `lieAct k (single a b 1)` |
-| `Weingarten/FirstFundamental` | first fundamental theorem for `k ≤ d`, the elementary stable-range proof (`exists_eq_sum_permOp_of_le`, `mem_span_permOp_of_le`, `inCommutant_iff_mem_span_of_le`): a commutant element vanishing on injective rows is zero (`inCommutant_eq_zero_of_injective_rows`, induction on `k - #range i`) |
+| `Weingarten/Lie` | step L: the infinitesimal action `lieAct k E` of `𝔲(d)` on `(ℂ^d)^{⊗k}` as the derivative of `tpow k` along curves of unitaries (`hasDerivAt_tpow_apply`), and `InCommutant.lieAct_comm`; the velocities of the curves of unitaries through `1` span all matrices (`mem_of_unitary_curves`); the entries of `lieAct k (single a b 1)` |
 | `Weingarten/Formula` | the Weingarten formula `twirlK_eq_sum_Wg` and the moment formula `integral_prod_mul_prod_star` through `Wg` (`k ≤ d`); the cases `integral_mul_star_k1`, `integral_prod_mul_prod_star_k2` |
 | `Weingarten/FormulaIndex` | the Weingarten formula for an index type `ι ≃ Fin d`, `t ≤ d` (`groupTwirl_tpowRepι_eq_sum`, for the twirl `groupTwirl (haarι ι) (tpowRepι t ι)`); the permutation operators `permOpι ι σ` on `t` copies of `ℂ^ι`, which commute with `tpowι t V` (`tpowι_mul_permOpι`) and are linearly independent for `t ≤ d` (`eq_zero_of_sum_mul_permOpι`) |
 | `Weingarten/Polarization` | `tensorProd A` (`⊗_m A_m` of `k` matrices), `permOp_mul_tensorProd_mul_permOp` (`P_σ (⊗_m A_m) P_σ⁻¹ = ⊗_m A_{σ⁻¹ m}`), the polarization identity `sum_perm_tensorProd_eq_polarization` (`Σ_S (-1)^{k-\|S\|} tpow k (Σ_{m∈S} A_m) = Σ_π ⊗_m A_{π m}`, by inclusion–exclusion over self-maps of `Fin k`: `sum_superset_neg_one_pow`, `sum_surjective_eq_sum_perm`), and `mem_span_tpow_of_commute_permOp` (an operator commuting with all `permOp d σ` is a combination of `tpow k A`; all `k`, `d`) |
@@ -489,9 +487,8 @@ Weingarten matrix `Wg d k = (gram d k)⁻¹` for `k ≤ d` and, for every `k` an
   `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten (2 ≤ d)`: the statement of `twirl2_operator`
   proved from `twirlK_eq_sum_Wg` and `Wg_k2_apply`, an independent second proof (`twirl2_operator` itself is the commutant proof of
   section 4.3). The generic reindexing lemmas are in `Matrix/Basic`.
-- Proof ingredients, reusable: step T (`count_eq_of_inCommutant_apply_ne_zero`, `exists_perm_of_inCommutant_apply_ne_zero`: `Z i j ≠ 0 → j = i ∘ π`),
-  step S (`inCommutant_apply_perm_comp`, `exists_perm_comp_canonIdx`), step L (`InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E`
-  for every `E`; `hasDerivAt_tpow_apply`, `exists_unitary_curve_rot`); for the all-degrees proof the slot operators and `commute_tpow_of_commute_lieAct`
+- Proof ingredients, reusable: the infinitesimal action (`InCommutant.lieAct_comm`: `lieAct k E * Z = Z * lieAct k E`
+  for every `E`; `hasDerivAt_tpow_apply`, `mem_of_unitary_curves`), the slot operators and `commute_tpow_of_commute_lieAct`
   (`Weingarten/Newton`), `mem_span_tpow_of_commute_permOp` (`Weingarten/Polarization`) and the bicommutant theorem (`Matrix/HilbertSchmidt/Bicommutant`).
 
 **Not covered.** The Weingarten matrix for `d < k`: the permutation operators are then linearly dependent, `gram d k` is singular and `Wg d k` is

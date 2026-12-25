@@ -1,6 +1,8 @@
-import RqcLean.Haar.Weingarten.Torus
+import RqcLean.Haar.Weingarten.Basic
+import RqcLean.Haar.Commutant
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # General Weingarten calculus: the infinitesimal action of `𝔲(d)` on `(ℂ^d)^{⊗k}` (step L)
@@ -8,8 +10,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 For a matrix `E`, `lieAct k E = Σ_m 1 ⊗ ⋯ ⊗ E ⊗ ⋯ ⊗ 1` (`E` in slot `m`) is the derivative of `tpow k`
 at the identity in direction `E`.  Differentiating `tpow k (γ t) * Z = Z * tpow k (γ t)` along curves of
 unitaries through `1` shows that every `Z` in the commutant of `U^{⊗k}` also commutes with
-`lieAct k E` for every `E : Matrix (Fin d) (Fin d) ℂ` (the curves: real rotations and
-`[[cos t, i sin t], [i sin t, cos t]]` in a coordinate plane, and diagonal phases; then linearity).
+`lieAct k E` for every `E : Matrix (Fin d) (Fin d) ℂ` (the curves `V diag (exp (i t λ)) V†` have velocity
+`i V diag λ V†`, which is `i H` for an arbitrary Hermitian `H`; then linearity).
 
 ## Main results
 
@@ -18,17 +20,11 @@ unitaries through `1` shows that every `Z` in the commutant of `U^{⊗k}` also c
 * `hasDerivAt_tpow_apply`: `d/dt (tpow k (γ t)) i j = lieAct k (γ' 0) i j` at `t = 0` for a curve with
   `γ 0 = 1`;
 * `InCommutant.lieAct_comm_of_curve`: velocity of a curve of unitaries through `1`;
-* `exists_unitary_curve_rot`, `hasDerivAt_diagU_apply`: the explicit curves of unitaries (rotation-type
-  curves `1 + (cos t - 1) P + sin t X` and diagonal phases);
+* `diagU θ`: the diagonal unitary `diag (exp (i θ_a))`;
 * `mem_of_unitary_curves`: a complex subspace of `Matrix (Fin d) (Fin d) ℂ` that contains the velocity at `1` of every
   curve of unitaries through `1` is the whole space;
 * `InCommutant.lieAct_comm` (**step L**): `lieAct k E * Z = Z * lieAct k E` for `Z` in the commutant;
-  `InCommutant.lieAct_comm_single_self`, `InCommutant.lieAct_comm_single_of_ne` are its cases of matrix units;
-* `lieAct_comm_of_smul`: the commutation relation for `c • E`, `c ≠ 0`, gives the one for `E`;
-* `lieAct_single_summand`, `lieAct_single_apply_row`, `lieAct_single_apply_col`: the entries of
-  `lieAct k (single a b 1)`;
-* `lieAct_single_mul_apply`, `mul_lieAct_single_apply`: the row and column formulas for a matrix unit
-  `E = single a b 1`, used in the proof of the first fundamental theorem.
+* `lieAct_single_summand`, `lieAct_single_apply_row`: the entries of `lieAct k (single a b 1)`.
 -/
 
 open Matrix
@@ -105,142 +101,62 @@ theorem InCommutant.lieAct_comm_of_curve {Z : Matrix (Idx d k) (Idx d k) ℂ} (h
 
 /-! ### Curves of unitaries through `1` -/
 
-/-- a rotation-type curve of unitaries through `1` with velocity `X`: for matrices `P`, `X` with
-`P` a self-adjoint idempotent, `X` skew-adjoint, `P X = X P = X` and `X² = -P`, the curve
-`1 + (cos t - 1) P + sin t X` is unitary -/
-theorem exists_unitary_curve_rot (P X : Matrix (Fin d) (Fin d) ℂ)
-    (hP : Pᴴ = P) (hPP : P * P = P) (hX : Xᴴ = -X) (hPX : P * X = X) (hXP : X * P = X)
-    (hXX : X * X = -P) :
-    ∃ γ : ℝ → UG d, γ 0 = 1 ∧
-      ∀ a b, HasDerivAt (fun t => (γ t : Matrix (Fin d) (Fin d) ℂ) a b) (X a b) 0 := by
-  have key : ∀ c s : ℂ, star c = c → star s = s → c ^ 2 + s ^ 2 = 1 →
-      (1 + (c - 1) • P + s • X) ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-    intro c s hc hs hcs
-    rw [mem_unitaryGroup_iff_mul_conjTranspose]
-    have hstar : (1 + (c - 1) • P + s • X)ᴴ = 1 + (c - 1) • P - s • X := by
-      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_add, Matrix.conjTranspose_one,
-        Matrix.conjTranspose_smul, Matrix.conjTranspose_smul, star_sub, star_one, hc, hs, hP, hX, smul_neg]
-      abel
-    rw [hstar]
-    simp only [add_mul, mul_add, sub_eq_add_neg, mul_neg, neg_mul, one_mul, mul_one, Matrix.smul_mul,
-      Matrix.mul_smul, smul_smul, hPP, hPX, hXP, hXX, smul_neg]
-    linear_combination (norm := module) hcs • P
-  have hU : ∀ t : ℝ, (1 + ((Real.cos t : ℂ) - 1) • P + (Real.sin t : ℂ) • X)
-      ∈ Matrix.unitaryGroup (Fin d) ℂ := fun t =>
-    key _ _ (Complex.conj_ofReal _) (Complex.conj_ofReal _)
-      (by exact_mod_cast Real.cos_sq_add_sin_sq t)
-  refine ⟨fun t => ⟨_, hU t⟩, ?_, ?_⟩
-  · apply Subtype.ext
-    simp
-  · intro a b
-    have hc : HasDerivAt (fun t : ℝ => ((Real.cos t : ℝ) : ℂ)) ((-Real.sin 0 : ℝ) : ℂ) 0 :=
-      (Real.hasDerivAt_cos 0).ofReal_comp
-    have hs : HasDerivAt (fun t : ℝ => ((Real.sin t : ℝ) : ℂ)) ((Real.cos 0 : ℝ) : ℂ) 0 :=
-      (Real.hasDerivAt_sin 0).ofReal_comp
-    have := (((hc.sub_const 1).mul_const (P a b)).const_add ((1 : Matrix (Fin d) (Fin d) ℂ) a b)).fun_add
-      (hs.mul_const (X a b))
-    simpa [Matrix.add_apply, Matrix.smul_apply] using this
+/-- the diagonal unitary `diag (exp (i θ_a))` -/
+def diagU (θ : Fin d → ℝ) : UG d :=
+  ⟨Matrix.diagonal fun a => Complex.exp ((θ a : ℂ) * Complex.I), by
+    rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.diagonal_conjTranspose,
+      Matrix.diagonal_mul_diagonal]
+    ext a b
+    simp only [Matrix.diagonal_apply, Matrix.one_apply]
+    by_cases hab : a = b
+    · subst hab
+      simp only [ite_true, Pi.star_apply, Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
+      simp
+    · simp [hab]⟩
 
-/-- the entries of the diagonal unitary `diag (exp (i t) at a, 1 elsewhere)` have derivative
-`i · single a a 1` at `t = 0` -/
-theorem hasDerivAt_diagU_apply (a p q : Fin d) :
-    HasDerivAt
-      (fun t : ℝ => (diagU (fun x => if x = a then t else 0) : Matrix (Fin d) (Fin d) ℂ) p q)
-      (Complex.I * Matrix.single a a (1 : ℂ) p q) 0 := by
-  by_cases hpq : p = q
-  · subst hpq
-    by_cases hpa : p = a
-    · subst hpa
-      simp only [diagU_coe, Matrix.diagonal_apply_eq, ite_true, Matrix.single_apply_same, mul_one]
-      have := ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const Complex.I).cexp
-      simpa using this
-    · have h1 : ∀ t : ℝ, (diagU (fun x => if x = a then t else 0) :
-          Matrix (Fin d) (Fin d) ℂ) p p = 1 := fun t => by
-        simp [diagU_coe, hpa]
-      have h2 : Matrix.single a a (1 : ℂ) p p = 0 :=
-        Matrix.single_apply_of_ne _ _ _ _ _ (fun h => hpa h.1.symm)
-      simp only [h1, h2, mul_zero]
-      exact hasDerivAt_const _ _
-  · have h1 : ∀ t : ℝ, (diagU (fun x => if x = a then t else 0) :
-        Matrix (Fin d) (Fin d) ℂ) p q = 0 := fun t => by
-      simp [diagU_coe, Matrix.diagonal_apply_ne _ hpq]
-    have h2 : Matrix.single a a (1 : ℂ) p q = 0 :=
-      Matrix.single_apply_of_ne _ _ _ _ _ (fun h => hpq (h.1.symm.trans h.2))
-    simp only [h1, h2, mul_zero]
-    exact hasDerivAt_const _ _
+theorem diagU_coe (θ : Fin d → ℝ) :
+    (diagU θ : Matrix (Fin d) (Fin d) ℂ)
+      = Matrix.diagonal fun a => Complex.exp ((θ a : ℂ) * Complex.I) := rfl
 
-/-- the commutation `lieAct k E * Z = Z * lieAct k E` for `c • E` with `c ≠ 0` gives it for `E` -/
-theorem lieAct_comm_of_smul {Z : Matrix (Idx d k) (Idx d k) ℂ} {c : ℂ} (hc : c ≠ 0)
-    {E : Matrix (Fin d) (Fin d) ℂ} (h : lieAct k (c • E) * Z = Z * lieAct k (c • E)) :
-    lieAct k E * Z = Z * lieAct k E := by
-  rw [lieAct_smul, Matrix.smul_mul, Matrix.mul_smul] at h
-  exact smul_right_injective _ hc h
-
+open ComplexStarModule in
 /-- **Curves of unitaries through `1` span.** A complex subspace that contains the velocity at `1` of every curve of
-unitaries through `1` is the whole matrix space. The proof uses the curves of `exists_unitary_curve_rot` in the
-coordinate planes and the diagonal phases of `hasDerivAt_diagU_apply`. -/
+unitaries through `1` is the whole matrix space. For a Hermitian `H = V diag λ V†` the curve `V diag (exp (i t λ)) V†`
+has velocity `i H`, and every matrix is `H + i K` with `H`, `K` Hermitian. -/
 theorem mem_of_unitary_curves (L : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hL : ∀ (γ : ℝ → UG d) (G : Matrix (Fin d) (Fin d) ℂ), γ 0 = 1 →
       (∀ a b, HasDerivAt (fun t => (γ t : Matrix (Fin d) (Fin d) ℂ) a b) (G a b) 0) → G ∈ L)
     (M : Matrix (Fin d) (Fin d) ℂ) : M ∈ L := by
-  have hdiag : ∀ a, Matrix.single a a (1 : ℂ) ∈ L := by
-    intro a
+  have hherm : ∀ H : Matrix (Fin d) (Fin d) ℂ, H.IsHermitian → H ∈ L := by
+    intro H hH
+    obtain ⟨V, l, hVl⟩ : ∃ (V : UG d) (l : Fin d → ℝ),
+        H = (V : Matrix (Fin d) (Fin d) ℂ) * Matrix.diagonal (fun x => (l x : ℂ))
+          * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ :=
+      ⟨hH.eigenvectorUnitary, hH.eigenvalues, by
+        conv_lhs => rw [hH.spectral_theorem, Unitary.conjStarAlgAut_apply]
+        rfl⟩
+    have hent : ∀ (f : Fin d → ℂ) (a b : Fin d),
+        ((V : Matrix (Fin d) (Fin d) ℂ) * Matrix.diagonal f * (V : Matrix (Fin d) (Fin d) ℂ)ᴴ) a b
+          = ∑ x, (V : Matrix (Fin d) (Fin d) ℂ) a x * f x * star ((V : Matrix (Fin d) (Fin d) ℂ) b x) :=
+      fun f a b => by
+        rw [Matrix.mul_apply]
+        simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply]
     refine (L.smul_mem_iff Complex.I_ne_zero).1 ?_
-    refine hL (fun t => diagU (fun x => if x = a then t else 0)) _ ?_ fun p q => ?_
-    · apply Subtype.ext
-      simp [diagU_coe]
-    · simpa using hasDerivAt_diagU_apply a p q
-  have hoff : ∀ a b, a ≠ b → Matrix.single a b (1 : ℂ) ∈ L := by
-    intro a b hab
-    have hba : b ≠ a := hab.symm
-    set P : Matrix (Fin d) (Fin d) ℂ := Matrix.single a a 1 + Matrix.single b b 1 with hPdef
-    set J : Matrix (Fin d) (Fin d) ℂ := Matrix.single b a 1 - Matrix.single a b 1 with hJdef
-    set K : Matrix (Fin d) (Fin d) ℂ := Matrix.single a b 1 + Matrix.single b a 1 with hKdef
-    have hP : Pᴴ = P := by
-      simp [hPdef]
-    have hPP : P * P = P := by
-      simp [hPdef, add_mul, mul_add, hab, hba]
-    have hJ : Jᴴ = -J := by
-      simp [hJdef]
-    have hPJ : P * J = J := by
-      simp [hPdef, hJdef, add_mul, mul_sub, hab, hba]
-    have hJP : J * P = J := by
-      simp [hPdef, hJdef, mul_add, sub_mul, hab, hba]
-      abel
-    have hJJ : J * J = -P := by
-      simp [hJdef, hPdef, sub_mul, mul_sub, hab, hba]
-      abel
-    have hK : (Complex.I • K)ᴴ = -(Complex.I • K) := by
-      have hKs : Kᴴ = K := by
-        simp [hKdef, add_comm]
-      rw [Matrix.conjTranspose_smul, hKs]
-      simp
-    have hPK : P * (Complex.I • K) = Complex.I • K := by
-      simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
-    have hKP : (Complex.I • K) * P = Complex.I • K := by
-      simp [hPdef, hKdef, add_mul, mul_add, hab, hba]
-      abel
-    have hKK : (Complex.I • K) * (Complex.I • K) = -P := by
-      simp [hKdef, hPdef, add_mul, mul_add, hab, hba, Matrix.single_neg]
-    obtain ⟨γ₁, h₁0, h₁⟩ := exists_unitary_curve_rot P J hP hPP hJ hPJ hJP hJJ
-    obtain ⟨γ₂, h₂0, h₂⟩ := exists_unitary_curve_rot P (Complex.I • K) hP hPP hK hPK hKP hKK
-    have hcJ := hL γ₁ J h₁0 h₁
-    have hcK := (L.smul_mem_iff Complex.I_ne_zero).1 (hL γ₂ _ h₂0 h₂)
-    have hsplit : (Matrix.single a b (1 : ℂ)) = (1 / 2 : ℂ) • (K + (-1 : ℂ) • J) := by
-      ext p q
-      simp [hKdef, hJdef, Matrix.add_apply]
-      ring
-    rw [hsplit]
-    exact L.smul_mem _ (L.add_mem hcK (L.smul_mem _ hcJ))
-  have hM : M = ∑ a, ∑ b, M a b • Matrix.single a b (1 : ℂ) := by
-    conv_lhs => rw [Matrix.matrix_eq_sum_single M]
-    simp [Matrix.smul_single]
-  rw [hM]
-  refine L.sum_mem fun a _ => L.sum_mem fun b _ => L.smul_mem _ ?_
-  by_cases hab : a = b
-  · subst hab
-    exact hdiag a
-  · exact hoff a b hab
+    refine hL (fun t => V * diagU (fun x => t * l x) * star V) _ ?_ fun a b => ?_
+    · have h1 : diagU (fun x => (0 : ℝ) * l x) = 1 := Subtype.ext (by simp [diagU_coe])
+      simp only [h1, mul_one]
+      exact Unitary.mul_star_self V
+    · have hγ : (fun t : ℝ => ((V * diagU (fun x => t * l x) * star V : UG d) : Matrix (Fin d) (Fin d) ℂ) a b)
+          = fun t : ℝ => ∑ x, (V : Matrix (Fin d) (Fin d) ℂ) a x * Complex.exp (((t * l x : ℝ) : ℂ) * Complex.I)
+              * star ((V : Matrix (Fin d) (Fin d) ℂ) b x) := funext fun t => hent _ a b
+      have hG : (Complex.I • H) a b = ∑ x, (V : Matrix (Fin d) (Fin d) ℂ) a x * ((l x : ℂ) * Complex.I)
+          * star ((V : Matrix (Fin d) (Fin d) ℂ) b x) := by
+        rw [Matrix.smul_apply, hVl, hent, smul_eq_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun x _ => by ring
+      rw [hγ, hG]
+      refine HasDerivAt.fun_sum fun x _ => ((HasDerivAt.const_mul _ ?_).mul_const _)
+      simpa using (((hasDerivAt_id (0 : ℝ)).mul_const (l x)).ofReal_comp.mul_const Complex.I).cexp
+  rw [← realPart_add_I_smul_imaginaryPart M]
+  exact L.add_mem (hherm _ (ℜ M).2) (L.smul_mem _ (hherm _ (ℑ M).2))
 
 /-- **Step (L).**  A matrix in the commutant of `U^{⊗k}` commutes with the infinitesimal action of every
 `E : Matrix (Fin d) (Fin d) ℂ`. -/
@@ -260,18 +176,6 @@ theorem InCommutant.lieAct_comm {Z : Matrix (Idx d k) (Idx d k) ℂ} (hZ : InCom
         rw [lieAct_smul, Matrix.smul_mul, Matrix.mul_smul, hM] }
   exact mem_of_unitary_curves L (fun _ _ h0 hγ => hZ.lieAct_comm_of_curve hγ h0) E
 
-/-- step (L) for the diagonal matrix units -/
-theorem InCommutant.lieAct_comm_single_self {Z : Matrix (Idx d k) (Idx d k) ℂ}
-    (hZ : InCommutant d k Z) (a : Fin d) :
-    lieAct k (Matrix.single a a (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a a (1 : ℂ)) :=
-  hZ.lieAct_comm _
-
-/-- step (L) for the off-diagonal matrix units -/
-theorem InCommutant.lieAct_comm_single_of_ne {Z : Matrix (Idx d k) (Idx d k) ℂ}
-    (hZ : InCommutant d k Z) {a b : Fin d} (_hab : a ≠ b) :
-    lieAct k (Matrix.single a b (1 : ℂ)) * Z = Z * lieAct k (Matrix.single a b (1 : ℂ)) :=
-  hZ.lieAct_comm _
-
 /-- the single summand of `lieAct k (single a b 1) i j` -/
 theorem lieAct_single_summand (a b : Fin d) (i j : Idx d k) (m : Fin k) :
     (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Fin d) (Fin d) ℂ) (i m') (j m')) *
@@ -282,7 +186,7 @@ theorem lieAct_single_summand (a b : Fin d) (i j : Idx d k) (m : Fin k) :
   simp only [Matrix.one_apply, Finset.prod_boole, Matrix.single_apply, e]
   split_ifs <;> simp_all
 
-/-- entries of the infinitesimal action of a matrix unit, indexed by the slot `m` and the row -/
+/-- entries of the infinitesimal action of a matrix unit -/
 theorem lieAct_single_apply_row (a b : Fin d) (i j : Idx d k) :
     lieAct k (Matrix.single a b (1 : ℂ)) i j
       = ∑ m, if i m = a ∧ j = Function.update i m b then 1 else 0 := by
@@ -299,45 +203,5 @@ theorem lieAct_single_apply_row (a b : Fin d) (i j : Idx d k) :
   · rintro ⟨h1, rfl⟩
     refine ⟨h1, by simp, fun m' hm' => ?_⟩
     simp [Function.update_of_ne (Finset.mem_erase.mp hm').1]
-
-/-- entries of the infinitesimal action of a matrix unit, indexed by the slot `m` and the column -/
-theorem lieAct_single_apply_col (a b : Fin d) (i j : Idx d k) :
-    lieAct k (Matrix.single a b (1 : ℂ)) i j
-      = ∑ m, if j m = b ∧ i = Function.update j m a then 1 else 0 := by
-  rw [lieAct_apply]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [lieAct_single_summand]
-  refine if_congr ?_ rfl rfl
-  constructor
-  · rintro ⟨h1, h2, h3⟩
-    refine ⟨h2, funext fun m' => ?_⟩
-    by_cases hm : m' = m
-    · subst hm; simp [h1]
-    · simp [Function.update_of_ne hm, h3 m' (Finset.mem_erase.mpr ⟨hm, Finset.mem_univ _⟩)]
-  · rintro ⟨h1, rfl⟩
-    refine ⟨by simp, h1, fun m' hm' => ?_⟩
-    simp [Function.update_of_ne (Finset.mem_erase.mp hm').1]
-
-/-- row formula: `(lieAct (E_ab) * Y) i l = Σ_{m : i m = a} Y (i[m ↦ b]) l` -/
-theorem lieAct_single_mul_apply (a b : Fin d) (Y : Matrix (Idx d k) (Idx d k) ℂ) (i l : Idx d k) :
-    (lieAct k (Matrix.single a b 1) * Y) i l
-      = ∑ m ∈ Finset.univ.filter (fun m => i m = a), Y (Function.update i m b) l := by
-  simp only [Matrix.mul_apply, lieAct_single_apply_row, Finset.sum_mul]
-  rw [Finset.sum_comm, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  by_cases hm : i m = a
-  · simp [hm]
-  · simp [hm]
-
-/-- column formula: `(Y * lieAct (E_ab)) i l = Σ_{m : l m = b} Y i (l[m ↦ a])` -/
-theorem mul_lieAct_single_apply (a b : Fin d) (Y : Matrix (Idx d k) (Idx d k) ℂ) (i l : Idx d k) :
-    (Y * lieAct k (Matrix.single a b 1)) i l
-      = ∑ m ∈ Finset.univ.filter (fun m => l m = b), Y i (Function.update l m a) := by
-  simp only [Matrix.mul_apply, lieAct_single_apply_col, Finset.mul_sum]
-  rw [Finset.sum_comm, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  by_cases hm : l m = b
-  · simp [hm]
-  · simp [hm]
 
 end Rqc.Weingarten

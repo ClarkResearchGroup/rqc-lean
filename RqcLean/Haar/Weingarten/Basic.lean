@@ -9,8 +9,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 
 This module fixes the objects and conventions of the degree-`k` Haar calculus (namespace
 `Rqc.Weingarten`); the later modules of `RqcLean/Haar/Weingarten/` prove the first fundamental theorem
-(the commutant of `U^{⊗k}` is spanned by the permutation operators; for all `k` and `d` in
-`Weingarten/AllDegrees`, for `k ≤ d` by the elementary argument of `Weingarten/FirstFundamental`), the
+(the commutant of `U^{⊗k}` is spanned by the permutation operators, for all `k` and `d`; `Weingarten/AllDegrees`), the
 Weingarten formula for the twirl and the resulting formula for the moments.
 
 ## Conventions (fixed once, used by all Weingarten modules)

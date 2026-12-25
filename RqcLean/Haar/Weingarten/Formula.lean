@@ -1,4 +1,5 @@
-import RqcLean.Haar.Weingarten.FirstFundamental
+import RqcLean.Haar.Weingarten.AllDegrees
+import RqcLean.Haar.Weingarten.Gram
 
 /-!
 # General Weingarten calculus: the Weingarten formula and the moments of a Haar unitary
@@ -36,7 +37,7 @@ variable {d k : ℕ}
 `Σ_τ (Σ_σ Wg d k τ σ * tr (P_σ† X)) • P_τ`. -/
 theorem twirlK_eq_sum_Wg (h : k ≤ d) (X : Matrix (Idx d k) (Idx d k) ℂ) :
     twirlK k X = ∑ τ, (∑ σ, Wg d k τ σ * trace ((permOp d σ)ᴴ * X)) • permOp d τ := by
-  obtain ⟨c, hc⟩ := exists_eq_sum_permOp_of_le h (twirlK_inCommutant (d := d) k X)
+  obtain ⟨c, hc⟩ := exists_eq_sum_permOp (twirlK_inCommutant (d := d) k X)
   set b : Equiv.Perm (Fin k) → ℂ := fun σ => trace ((permOp d σ)ᴴ * X) with hb
   have h1 : gram d k *ᵥ c = b := by
     funext σ
