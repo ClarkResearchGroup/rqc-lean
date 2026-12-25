@@ -101,7 +101,7 @@ checks live in audit files:
 
 - `RqcLean/Audit.lean` (the core), printed by `lake build RqcLean`;
 - `Audit.lean` at the root (project theorems), `lake build Audit`;
-- `HeadlineAudit.lean` at the root (a selection of headline theorems), `lake build HeadlineAudit`;
+- `HeadlineAudit.lean` at the root (all design theorems that the root `README.md` names, and the headline theorems of the other projects), `lake build HeadlineAudit`;
   its output must match `HeadlineAudit.expected`;
 - `Designs/K2/BlockEquilibrationAudit.lean`, `lake build BlockEquilibrationAudit`;
 - `MiscAudit.lean` at the root (the results in `Misc/`), `lake build MiscAudit`.
