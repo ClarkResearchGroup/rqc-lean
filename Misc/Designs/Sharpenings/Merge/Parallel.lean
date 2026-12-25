@@ -114,7 +114,8 @@ theorem half_sum_abs_le_of_effect {Ω : Type*} [Fintype Ω] (M : Ω → Matrix �
   classical
   obtain ⟨d, hd⟩ : ∃ d : Ω → ℝ, d = fun o => (M o * A).trace.re - (M o * B).trace.re := ⟨_, rfl⟩
   obtain ⟨S, hS⟩ : ∃ S : Finset Ω, S = Finset.univ.filter fun o => 0 ≤ d o := ⟨_, rfl⟩
-  have hsub : ∀ S : Finset Ω, ∑ o ∈ S, d o = ((∑ o ∈ S, M o) * A).trace.re - ((∑ o ∈ S, M o) * B).trace.re := fun S => by
+  have hsub : ∀ S : Finset Ω,
+      ∑ o ∈ S, d o = ((∑ o ∈ S, M o) * A).trace.re - ((∑ o ∈ S, M o) * B).trace.re := fun S => by
     simp only [hd, Finset.sum_sub_distrib, Finset.sum_mul, trace_sum, Complex.re_sum]
   have h0 : ∑ o, d o = 0 := by rw [hsub, hsum, Matrix.one_mul, Matrix.one_mul, hAB, sub_self]
   have h1 : (1 - ∑ o ∈ S, M o).PosSemidef := by
@@ -137,8 +138,8 @@ end Norm
 
 open StrongDesign
 
-/-- **Additive error for parallel queries from the squared norm.** If the gate twirls of a circuit bring the squared norm
-of every positive semidefinite matrix within the factor `1 + δ` of its value after the global Haar twirl, for every
+/-- **Additive error for parallel queries from the squared norm.** If the gate twirls of a circuit bring the squared
+norm of every positive semidefinite matrix within the factor `1 + δ` of its value after the global Haar twirl, for every
 number `t ≤ k` of copies and every reference system, then `WeakErrLe` holds with the error `√δ`. -/
 theorem weakErrLe_of_hsN {n q k L : ℕ} (S : Fin L → Edge n) {δ : ℝ} (hδ : 0 ≤ δ)
     (h : ∀ t ≤ k, ∀ (α : Type) [Fintype α] [DecidableEq α] (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ),
@@ -177,7 +178,7 @@ theorem brickworkWeakParallel : BrickworkWeakParallel := by
   have e1 : Real.log (n / ε) = Real.log n + Real.log (1 / ε) := by
     rw [← Real.log_mul hn0.ne' (by positivity), mul_one_div]
   have e2 : Real.log (n / ε ^ 2) = Real.log n + 2 * Real.log (1 / ε) := by
-    rw [div_eq_mul_one_div, ← one_div_pow, Real.log_mul hn0.ne' (by positivity), Real.log_pow, Nat.cast_ofNat]
+    rw [div_eq_mul_one_div, ← _root_.one_div_pow, Real.log_mul hn0.ne' (by positivity), Real.log_pow, Nat.cast_ofNat]
   have h1 : Real.log (1 + Real.log (n / ε ^ 2)) ≤ 1 + Real.log (1 + Real.log (n / ε)) := by
     rw [e1, e2]
     have h2 : Real.log 2 ≤ 1 := by linarith only [Real.log_two_lt_d9]
