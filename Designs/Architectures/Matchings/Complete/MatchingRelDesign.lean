@@ -16,6 +16,8 @@ relative error `ε` in every sector `p + p' ≤ k`, for `T ≥ (2 n k log q + lo
 Fix a sector `(p, p')`, and let `ω` be the unnormalized maximally entangled state between the register `PReg n q p p'`
 and a second copy of it (`bellOmega`).
 
+* `matchAvgC n q T` is the complex expectation of the ensemble. It gives the same Choi matrices as `matchLaw n q T`
+  (`secChoi_matchLaw`).
 * The Choi matrix of the circuit in this sector is `Φ_T ω`, with `Φ_T` the averaged channel `matchOut` of the `T`
   layers, and the one of Haar is `E ω`, with `E` the global twirl `haarCE` (`secChoi_matchAvgC`, `secChoi_haarAvgC`).
 * `‖Φ_T X − E X‖ ≤ κ^T ‖X‖` with `κ = (q + 1)² / (2 (q² + 1)) = exp (− matchRate q)`
@@ -40,6 +42,34 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+
+/-! ## The complex average -/
+
+/-- The complex expectation of `T` independent uniform maximum matchings with independent Haar gates. `matchLaw n q T`
+is the real one. -/
+def matchAvgC (n q T : ℕ) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+    ∫ g, F (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length
+
+/-- `matchLaw` and `matchAvgC` have the same Choi matrices. -/
+theorem secChoi_matchLaw (n q p p' T : ℕ) :
+    secChoi p p' (cAvg (matchLaw n q T)) = secChoi p p' (matchAvgC n q T) := by
+  rw [← randLaw_matchingSchedule, secChoi_randLaw]
+  ext s s'
+  show ∑ σ : Fin T → Equiv.Perm (Fin n), (((Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹ : ℝ) : ℂ) *
+      ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
+        star (parRep p p' (circuit (matchSched σ).get g) s'.1 s'.2) ∂gateMeasure q (matchSched σ).length =
+    ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+      ∫ g, parRep p p' (circuit (matchSched σ).get g) s.1 s.2 *
+        star (parRep p p' (circuit (matchSched σ).get g) s'.1 s'.2) ∂gateMeasure q (matchSched σ).length
+  rw [Complex.ofReal_inv, Complex.ofReal_natCast]
+
+/-- Strong relative error of `T` random matching layers, with the complex averages `matchAvgC` and `haarAvgC`. -/
+theorem strongRelLe_matchLaw_iff (n q T k : ℕ) (ε : ℝ) :
+    StrongRelLe (matchLaw n q T) k ε ↔ ∀ p p' : ℕ, p + p' ≤ k →
+      (secChoi p p' (matchAvgC n q T) - ((1 - ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q)).PosSemidef ∧
+        (((1 + ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q) - secChoi p p' (matchAvgC n q T)).PosSemidef :=
+  strongRelLe_iff_of_secChoi (fun p p' => secChoi_matchLaw n q p p' T) k ε
 
 /-! ## The Choi matrices as values of the channels -/
 
@@ -141,7 +171,8 @@ theorem layerFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 
 /-- **Strong relative-error `k`-designs from independent random matchings** in depth
 `(2 n k log q + log (1/ε)) / matchRate q`, for all `q ≥ 2`, `n ≥ 2`, `k` and `ε > 0`. -/
 theorem matchingRelDesign : MatchingRelDesign := by
-  intro q k n ε hq hn hε T hT p p' hpk
+  intro q k n ε hq hn hε T hT
+  refine (strongRelLe_matchLaw_iff n q T k ε).2 fun p p' hpk => ?_
   have hΩ := posSemidef_bellOmega (PReg n q p p')
   have hδ : (0 : ℝ) ≤ (((q : ℝ) + 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) ^ T := by positivity
   have hs := matchOut_sandwich p p' (PReg n q p p') hq hn T hΩ
@@ -197,8 +228,10 @@ value. -/
 theorem matchingRelDesignAdaptive : MatchingRelDesignAdaptive := by
   intro q k n ε hq hn hε T hT r hr w α κ Ω _ _ _ _ _ c o
   have h' : StrongRelLe (n := n) (q := q)
-      (fun F => ∫ x, F (matchA (n := n) (q := q) (T := T) x).1 ∂matchMeasure n q T) k ε := by
-    intro p p' hpk
+      (fun f => ∫ x, f (matchA (n := n) (q := q) (T := T) x).1 ∂matchMeasure n q T) k ε := by
+    refine (strongRelLe_iff_of_secChoi (fun p p' => secChoi_integral p p' (matchMeasure n q T)
+      (Ψ := fun x => (matchA (n := n) (q := q) (T := T) x).1) (continuous_subtype_val.comp continuous_matchA))
+      k ε).2 fun p p' hpk => ?_
     have e : secChoi (n := n) (q := q) p p'
         (fun F => ∫ x, F (matchA (n := n) (q := q) (T := T) x).1 ∂matchMeasure n q T) =
           secChoi p p' (matchAvgC n q T) := by
@@ -206,8 +239,9 @@ theorem matchingRelDesignAdaptive : MatchingRelDesignAdaptive := by
       have hR : Continuous fun U : Matrix (Reg n q) (Reg n q) ℂ => parRep p p' U := continuous_parRep p p' continuous_id
       exact (matchAvgC_eq_integral (T := T) (fun U => parRep p p' U s.1 s.2 * star (parRep p p' U s'.1 s'.2))
         ((hR.matrix_elem s.1 s.2).mul (hR.matrix_elem s'.1 s'.2).star)).symm
-    rw [e]
-    exact matchingRelDesign q k n ε hq hn hε T hT p p' hpk
+    have hm := (strongRelLe_matchLaw_iff n q T k ε).1 (matchingRelDesign q k n ε hq hn hε T hT) p p' hpk
+    rw [← e] at hm
+    exact hm
   have hp := strongRelProbLe_of_strongRelLe (matchMeasure n q T)
     (Ψ := fun x => (matchA (n := n) (q := q) (T := T) x).1) (continuous_subtype_val.comp continuous_matchA) h'
     r hr w α κ Ω c o

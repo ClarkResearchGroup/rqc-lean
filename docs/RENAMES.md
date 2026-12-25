@@ -1324,3 +1324,23 @@ sector. Theorem names are unchanged. The earlier definitions are equivalent to t
 
 New: `RelativeDesignFixedSchedule` (`Architectures/RelativeTwoDesignStatement`), the statement of `BlockEquilibration.DesignCorollary` for
 the common circuit and error. `BlockEquilibration.designCorollary` is unchanged; `README.md` and `HeadlineAudit.lean` cite the new one.
+
+## Strong relative error: one definition (25 Dec 2026)
+
+`StrongKDesign.secChoi` and `StrongKDesign.StrongRelLe` were declared twice, in `Designs/Lift/StrongKDesign/RelErrorStatement.lean` (`StrongRelLe`
+takes the expectation functional `μ : Avg n q`) and in `StrongRelStatement.lean` (it took a complex expectation). The first version stays.
+Theorem names are unchanged. The complex averages are tools of the proofs, connected to the laws through their Choi matrices
+(`strongRelLe_iff_of_secChoi` in `StrongRelAdaptive.lean`).
+
+| statement | earlier form | now |
+|---|---|---|
+| `MatchingRelDesign`, `MatchingRelOrder` | `StrongRelLe (matchAvgC n q T) k ε` | `StrongRelLe (matchLaw n q T) k ε` |
+| `BrickworkRelDesign`, `BrickworkRelOrder` | `StrongRelLe (circuitAvgC q (chainBrickwork n s T)) k ε` | `StrongRelLe (lawAvg (chainBrickwork n s T).get) k ε` |
+| `StrongRelDepthLower`, `StrongRelDepthHalf` (`Misc`) | `StrongRelLe (scheduleAvgC q X) k ε` | `StrongRelLe (randLaw q X) k ε` |
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/StrongRelStatement` | `Designs/Lift/StrongKDesign/StrongRelAdaptive` | `circuitAvgC`, `haarAvgC` |
+| `Designs/Lift/StrongKDesign/Matching/RelStatement` | `Designs/Architectures/Matchings/Complete/MatchingRelDesign` | `matchAvgC` |
+| `Misc/Designs/StrongKDesign/StrongRelLowerStatement` | `Misc/Designs/StrongKDesign/StrongRelTest` | `scheduleAvgC` |
+| `Designs/LowerBounds/RelativeDepth/Proof` | `Misc/Designs/LowerBounds/RelErrorForms` | `mixedRelLe_of_strongRelLe` (now for `μ : Avg n q`), `secChoi_circuitAvgC_one_one`, `secChoi_matchAvgC_one_one` |

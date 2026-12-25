@@ -1,4 +1,5 @@
 import StrongKDesign.Middle.PathGap
+import StrongKDesign.RelErrorStatement
 import StrongKDesign.StrongRelStatement
 
 /-!
@@ -9,7 +10,8 @@ in `Architectures/Brickwork/BrickworkRelDesign.lean`.
 
 The circuit is brickwork on an open chain of `n` sites: `T` layers of independent Haar gates on `U(q²)`, alternating
 between the edges `(i, i + 1)` with `i` even and those with `i` odd. The first layer may be of either kind. The schedule
-is fixed, and the error averages over the gates only. Relative error is two-sided (`StrongRelLe`).
+is fixed, and the error averages over the gates only; `lawAvg S` is the law of the circuit. Relative error is two-sided
+(`StrongRelLe`, `StrongKDesign/RelErrorStatement.lean`).
 
 ## Main definitions
 
@@ -51,7 +53,7 @@ def brickRate (q : ℕ) : ℝ := Real.log (((q : ℝ) ^ 2 + 1) / (2 * q))
 def BrickworkRelDesign : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / brickRate q ≤ T →
-      StrongRelLe (circuitAvgC q (chainBrickwork n s T)) k ε
+      StrongRelLe (lawAvg (q := q) (chainBrickwork n s T).get) k ε
 
 /-- **Adaptive experiments**: after the same number of layers every outcome probability is within a factor `1 ± ε` of
 its Haar value. -/

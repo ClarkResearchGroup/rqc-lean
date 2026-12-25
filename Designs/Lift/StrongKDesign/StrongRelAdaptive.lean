@@ -1,4 +1,5 @@
 import StrongKDesign.LargeQAdaptive
+import StrongKDesign.RelDesign.ErrorForms
 import StrongKDesign.StrongRelStatement
 
 /-!
@@ -11,6 +12,9 @@ probability measure under a continuous map into matrices; the matrices need not 
 
 ## Proof
 
+* `strongRelLe_iff_of_secChoi`, `secChoi_integral`: `StrongRelLe` is stated with the real expectation functional of the
+  ensemble. The proofs compute with complex averages (`circuitAvgC`, `haarAvgC`, or the integral over the probability
+  space), which give the same Choi matrices.
 * `foldl_parRep`, `kOutput_parRep`: along Kraus paths the output state is `∑_i A_i(U) ρ A_i(U)†` with
   `A_i(U) = ∑_t c_t(U) N_{i,t}`, where the matrices `N_{i,t}` are fixed and `c_t(U)` is an entry of
   `R_{p,p'}(U) = U^{⊗p} ⊗ Ū^{⊗p'}`. Here `p` is the number of forward letters (`U`, `Uᵀ`) of the word and `p'` the
@@ -38,6 +42,51 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
+
+/-! ## Complex averages -/
+
+/-- The complex expectation of the circuit with gate list `l` and independent Haar gates. `lawAvg l.get` is the real
+one. -/
+def circuitAvgC (q : ℕ) (l : List (Edge n)) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∫ g, F (circuit l.get g) ∂gateMeasure q l.length
+
+/-- The complex expectation of the Haar ensemble on `U(q^n)`. `haarLaw` is the real one. -/
+def haarAvgC (n q : ℕ) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∫ U, F (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q)
+
+/-- Strong relative error in terms of a complex average `avg` that gives the same Choi matrices as `μ`. -/
+theorem strongRelLe_iff_of_secChoi {μ : Avg n q} {avg : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ}
+    (h : ∀ p p' : ℕ, secChoi p p' (cAvg μ) = secChoi p p' avg) (k : ℕ) (ε : ℝ) :
+    StrongRelLe μ k ε ↔ ∀ p p' : ℕ, p + p' ≤ k →
+      (secChoi p p' avg - ((1 - ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q)).PosSemidef ∧
+        (((1 + ε : ℝ) : ℂ) • secChoi p p' (haarAvgC n q) - secChoi p p' avg).PosSemidef := by
+  have hH : ∀ p p' : ℕ, secChoi p p' (cAvg (haarLaw : Avg n q)) = secChoi p p' (haarAvgC n q) :=
+    fun p p' => secChoi_haarLaw p p'
+  refine forall_congr' fun p => forall_congr' fun p' => forall_congr' fun _ => ?_
+  rw [← h p p', ← hH p p']
+  exact Iff.rfl
+
+section ComplexAverage
+
+variable {G : Type*} [MeasurableSpace G] [TopologicalSpace G] [CompactSpace G] [OpensMeasurableSpace G]
+
+/-- For the image of a measure under a continuous map the average of a continuous function is the integral. -/
+theorem cAvg_integral (μ : Measure G) [IsFiniteMeasure μ] {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ} (hΨ : Continuous Ψ)
+    {F : Matrix (Reg n q) (Reg n q) ℂ → ℂ} (hF : Continuous F) :
+    cAvg (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) F = ∫ g, F (Ψ g) ∂μ := by
+  have hi : Integrable (fun g => F (Ψ g)) μ := Rqc.integrable_of_continuous μ (hF.comp hΨ)
+  show (⟨∫ g, (F (Ψ g)).re ∂μ, ∫ g, (F (Ψ g)).im ∂μ⟩ : ℂ) = _
+  exact Complex.ext (integral_re hi) (integral_im hi)
+
+/-- The Choi matrix of the image of a measure under a continuous map, as an integral. -/
+theorem secChoi_integral (p p' : ℕ) (μ : Measure G) [IsFiniteMeasure μ] {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ}
+    (hΨ : Continuous Ψ) :
+    secChoi p p' (cAvg (n := n) (q := q) fun f => ∫ g, f (Ψ g) ∂μ) =
+      secChoi (n := n) (q := q) p p' fun F => ∫ g, F (Ψ g) ∂μ := by
+  ext s s'
+  exact cAvg_integral μ hΨ (continuous_secChoi_entry p p' s s')
+
+end ComplexAverage
 
 /-! ## Coefficients -/
 
@@ -283,7 +332,7 @@ variable {G : Type*} [MeasurableSpace G] [TopologicalSpace G] [CompactSpace G] [
 `r ≤ k`, of any letters `U, Uᵀ, U†, Ū`: it differs from its Haar value by at most `ε` times the Haar value. -/
 theorem abs_integral_kProb_sub_le {α : Type} [Fintype α] [DecidableEq α] {κ : Type} [Fintype κ] {Ω : Type*}
     [Fintype Ω] (μ : Measure G) [IsProbabilityMeasure μ] {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ}
-    (hΨ : Continuous Ψ) {k : ℕ} {ε : ℝ} (h : StrongRelLe (n := n) (q := q) (fun F => ∫ g, F (Ψ g) ∂μ) k ε)
+    (hΨ : Continuous Ψ) {k : ℕ} {ε : ℝ} (h : StrongRelLe (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) k ε)
     {r : ℕ} (hr : r ≤ k) (w : Word r) (c : KComb n q r α κ Ω) (o : Ω) :
     |(∫ g, kProb w c (Ψ g) o ∂μ) -
         (∫ U : UG (Reg n q), kProb w c (U : Matrix (Reg n q) (Reg n q) ℂ) o ∂haar (Reg n q))| ≤
@@ -294,7 +343,8 @@ theorem abs_integral_kProb_sub_le {α : Type} [Fintype α] [DecidableEq α] {κ 
       choiProb (c.M o) c.ρ N e (secChoi p p' (haarAvgC n q)) :=
     integral_kProb_eq (haar (Reg n q)) w c N e hrep
       (Ψ := fun U : UG (Reg n q) => (U : Matrix (Reg n q) (Reg n q) ℂ)) continuous_subtype_val o
-  obtain ⟨hl, hu⟩ := h p p' (hp.trans_le hr)
+  obtain ⟨hl, hu⟩ :=
+    (strongRelLe_iff_of_secChoi (fun p p' => secChoi_integral p p' μ hΨ) k ε).1 h p p' (hp.trans_le hr)
   have tl := choiProb_nonneg (c.M_psd o) c.ρ_psd N e hl
   have tu := choiProb_nonneg (c.M_psd o) c.ρ_psd N e hu
   rw [choiProb_sub, choiProb_smul] at tl tu
@@ -306,7 +356,7 @@ theorem abs_integral_kProb_sub_le {α : Type} [Fintype α] [DecidableEq α] {κ 
 `k` queries `U, Uᵀ, U†, Ū` has a probability within a factor `1 ± ε` of its Haar value. -/
 theorem strongRelProbLe_of_strongRelLe (μ : Measure G) [IsProbabilityMeasure μ]
     {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ} (hΨ : Continuous Ψ) {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe (n := n) (q := q) (fun F => ∫ g, F (Ψ g) ∂μ) k ε) :
+    (h : StrongRelLe (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) k ε) :
     StrongRelProbLe (n := n) (q := q) (fun f => ∫ g, f (Ψ g) ∂μ) k ε := by
   intro r hr w α κ Ω _ _ _ _ _ c o
   exact abs_integral_kProb_sub_le μ hΨ h hr w c o

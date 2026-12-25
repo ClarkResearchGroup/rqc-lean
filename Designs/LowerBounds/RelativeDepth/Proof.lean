@@ -8,10 +8,11 @@ import LowerBounds.RelativeMixed.Proof
 
 The statements are in `LowerBounds/RelativeDepth/Statement.lean`.
 
-The upper half of strong relative error `ε` in the sector `p = p' = 1` is the hypothesis `MixedRelLe` with constant
-`1 + ε` (`mixedRelLe_of_strongRelLe`). By `mixedFixedBound` and `mixedRandomBound` every site then carries at least
-`mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint gates has at most
-`T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign` and `brickworkRelDesign`.
+The upper half of strong relative error `ε` in the sector `p = p' = 1` is `SecRelUpper μ 1 1 (1 + ε)`, the hypothesis
+of the lower bounds in `LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then carries
+at least `mixedGateBound n q (1 + ε)` gates, on average over the schedule. A circuit of `T` layers of disjoint gates has
+at most `T` gates at a site (`siteGates_le_of_isLayered`). The upper bounds are `matchingRelDesign` and
+`brickworkRelDesign`.
 
 ## Main results
 
@@ -79,38 +80,6 @@ theorem isLayered_matchSched {T : ℕ} (σ : Fin T → Equiv.Perm (Fin n)) : IsL
     ⟨fun e => h (Or.inl e), fun e => h (Or.inr (Or.inl e)), fun e => h (Or.inr (Or.inr (Or.inl e))),
       fun e => h (Or.inr (Or.inr (Or.inr e)))⟩
 
-/-! ## Strong relative error in the sector of one `U` and one `Ū` -/
-
-/-- **The mixed sector of strong relative error.** Let `avg` and `μ` be the complex and the real expectation of one
-ensemble, so that their Choi matrices in the sector `p = p' = 1` agree. Strong relative error `ε` at order `k ≥ 2` gives
-`MixedRelLe μ (1 + ε)`. -/
-theorem mixedRelLe_of_strongRelLe {avg : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ} {μ : Avg n q} {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe avg k ε) (hk : 2 ≤ k) (hμ : secChoi 1 1 avg = mixedChoi μ) : MixedRelLe μ (1 + ε) := by
-  have hH : secChoi 1 1 (haarAvgC n q) = mixedChoi (haarLaw : Avg n q) := by
-    ext s s'
-    exact (RelativeMixed.mixedChoi_haar s s').symm
-  have h2 := (h 1 1 hk).2
-  rw [hμ, hH] at h2
-  exact h2
-
-/-- The Choi matrix of a fixed circuit in the sector `p = p' = 1`. -/
-theorem secChoi_circuitAvgC_one_one (l : List (Edge n)) :
-    secChoi 1 1 (circuitAvgC q l) = mixedChoi (lawAvg (q := q) l.get) := by
-  ext s s'
-  exact (RelativeMixed.mk_integral (RelativeMixed.integrable_entry l.get s s')).symm
-
-/-- The Choi matrix of independent random matchings in the sector `p = p' = 1`. -/
-theorem secChoi_matchAvgC_one_one (n q T : ℕ) : secChoi 1 1 (matchAvgC n q T) = mixedChoi (matchLaw n q T) := by
-  ext s s'
-  have h := RelativeMixed.mixedChoi_rand (q := q) (matchingSchedule n T) s s'
-  rw [randLaw_matchingSchedule] at h
-  rw [h]
-  show ∑ σ : Fin T → Equiv.Perm (Fin n), (Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℂ)⁻¹ *
-      ∫ g, RelativeMixed.entryFun s s' (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length =
-    ∑ σ : Fin T → Equiv.Perm (Fin n), (((Fintype.card (Fin T → Equiv.Perm (Fin n)) : ℝ)⁻¹ : ℝ) : ℂ) *
-      ∫ g, RelativeMixed.entryFun s s' (circuit (matchSched σ).get g) ∂gateMeasure q (matchSched σ).length
-  rw [Complex.ofReal_inv, Complex.ofReal_natCast]
-
 /-! ## The depth from both sides -/
 
 /-- **Linear depth from both sides, random matchings**: strong relative error `ε` at order `k ≥ 2` needs
@@ -119,8 +88,9 @@ suffice. -/
 theorem matchingRelOrder : MatchingRelOrder := by
   intro q k n ε hq hk hn hε
   refine ⟨fun T h => ?_, matchingRelDesign q k n ε hq hn hε⟩
-  have hrel : MixedRelLe (randLaw q (matchingSchedule n T)) (1 + ε) :=
-    mixedRelLe_of_strongRelLe h hk (secChoi_matchAvgC_one_one n q T)
+  have hrel : SecRelUpper (randLaw q (matchingSchedule n T)) 1 1 (1 + ε) := by
+    rw [randLaw_matchingSchedule]
+    exact (h 1 1 hk).2
   let v : Fin n := ⟨0, by omega⟩
   refine ((mixedRandomBound n q hq hn (matchingSchedule n T) (1 + ε) hrel).1 v).trans ?_
   calc (matchingSchedule n T).mean (fun S => (siteGates v S : ℝ))
@@ -136,7 +106,7 @@ suffice. -/
 theorem brickworkRelOrder : BrickworkRelOrder := by
   intro q k n s ε hq hk hn hε
   refine ⟨fun T h => ?_, brickworkRelDesign q k n s ε hq hn hε⟩
-  have hrel := mixedRelLe_of_strongRelLe h hk (secChoi_circuitAvgC_one_one (chainBrickwork n s T))
+  have hrel : SecRelUpper (lawAvg (q := q) (chainBrickwork n s T).get) 1 1 (1 + ε) := (h 1 1 hk).2
   let v : Fin n := ⟨0, by omega⟩
   have hv := (mixedFixedBound n q _ hq hn (chainBrickwork n s T).get (1 + ε) hrel).1 v
   rw [List.ofFn_get] at hv

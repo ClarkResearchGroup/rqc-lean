@@ -1,6 +1,7 @@
 import Misc.Designs.StrongKDesign.StrongRelLowerStatement
 import StrongKDesign.Matching.Edge
 import StrongKDesign.Mono
+import StrongKDesign.StrongRelAdaptive
 
 /-!
 # Strong relative error bounds averages of squares of linear functions of the representation
@@ -11,6 +12,8 @@ Let `R(U) = U^{⊗p} ⊗ Ū^{⊗p'}` (`parRep p p' U`). The quadratic form of th
 
 ## Main results
 
+* `scheduleAvgC q X`: the complex expectation over the schedule and the gates. It gives the same Choi matrices as
+  `randLaw q X` (`secChoi_randLaw`).
 * `secChoi_scheduleAvgC_form`, `secChoi_haarAvgC_form`: the quadratic forms of the two Choi matrices.
 * `mean_sq_le_of_strongRelLe`: the bound in a sector `p + p' ≤ k`.
 * `mean_sq_le_of_strongRelLe_one_one`: the case `p = p' = 1`, for the functions `∑ c a b d e · conj(C a b) · C d e` of
@@ -27,6 +30,11 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
+
+/-- The complex expectation of a random circuit: a random schedule with independent Haar gates. `randLaw q X` is the
+real one. -/
+def scheduleAvgC (q : ℕ) (X : RandomSchedule n) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
+  fun F => ∑ ω, (X.prob ω : ℂ) * ∫ g, F (circuit (X.sched ω).get g) ∂gateMeasure q (X.sched ω).length
 
 /-! ## Quadratic forms -/
 
@@ -92,11 +100,12 @@ theorem secChoi_haarAvgC_form (p p' : ℕ) (v : PReg n q p p' × PReg n q p p' �
 
 /-- **Averages of squares under strong relative error.** If a random circuit has strong relative error `ε` at order `k`,
 the average of `|∑ₛ cₛ R(U)ₛ|²` is at most `1 + ε` times its Haar average, in every sector `p + p' ≤ k`. -/
-theorem mean_sq_le_of_strongRelLe {X : RandomSchedule n} {k : ℕ} {ε : ℝ} (h : StrongRelLe (scheduleAvgC q X) k ε)
+theorem mean_sq_le_of_strongRelLe {X : RandomSchedule n} {k : ℕ} {ε : ℝ} (h : StrongRelLe (randLaw q X) k ε)
     {p p' : ℕ} (hp : p + p' ≤ k) (c : PReg n q p p' × PReg n q p p' → ℂ) :
     X.mean (fun S => ∫ g, ‖∑ s, c s * parRep p p' (circuit S.get g) s.1 s.2‖ ^ 2 ∂gateMeasure q S.length) ≤
       (1 + ε) * ∫ U, ‖∑ s, c s * parRep p p' (U : Matrix (Reg n q) (Reg n q) ℂ) s.1 s.2‖ ^ 2 ∂haar (Reg n q) := by
-  have h2 := (h p p' hp).2.dotProduct_mulVec_nonneg fun s => star (c s)
+  have h' := (strongRelLe_iff_of_secChoi (avg := scheduleAvgC q X) (fun p p' => secChoi_randLaw p p' X) k ε).1 h
+  have h2 := (h' p p' hp).2.dotProduct_mulVec_nonneg fun s => star (c s)
   rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul, secChoi_scheduleAvgC_form,
     secChoi_haarAvgC_form, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.zero_le_real,
     sub_nonneg] at h2
@@ -131,7 +140,7 @@ theorem sum_mul_parRep_one_one (c : Reg n q → Reg n q → Reg n q → Reg n q 
 /-- **The sector `p = p' = 1`.** Under strong relative error `ε` at order `k ≥ 2`, the average of
 `|∑ c a b d e · conj(C a b) · C d e|²` over the circuit unitary `C` is at most `1 + ε` times its Haar average. -/
 theorem mean_sq_le_of_strongRelLe_one_one {X : RandomSchedule n} {k : ℕ} {ε : ℝ}
-    (h : StrongRelLe (scheduleAvgC q X) k ε) (hk : 2 ≤ k) (c : Reg n q → Reg n q → Reg n q → Reg n q → ℂ) :
+    (h : StrongRelLe (randLaw q X) k ε) (hk : 2 ≤ k) (c : Reg n q → Reg n q → Reg n q → Reg n q → ℂ) :
     X.mean (fun S => ∫ g, ‖∑ a, ∑ b, ∑ d, ∑ e, c a b d e * (star (circuit S.get g a b) * circuit S.get g d e)‖ ^ 2
         ∂gateMeasure q S.length) ≤
       (1 + ε) * ∫ U, ‖∑ a, ∑ b, ∑ d, ∑ e, c a b d e * (star ((U : Matrix (Reg n q) (Reg n q) ℂ) a b) *
