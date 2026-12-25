@@ -1,17 +1,17 @@
 import Misc.Architectures.Expander.Cells.QSector
 import Misc.Architectures.Expander.ExpanderSingleLogStatement
-import StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.Cells.Ladder
 import StrongKDesign.Graph.Cells.GraphWindow
 import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
 import StrongKDesign.MiddleArbRoute
 import StrongKDesign.Middle.CellCoherence
-import Misc.StrongKDesign.Cells.Ladder
 import Misc.StrongKDesign.Graph.Cells.GraphWindow
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.StrongKDesign.Graph.Rows.Expander
 import Misc.StrongKDesign.MiddleArbRoute
 import Misc.StrongKDesign.MiddleArbRouteStatement
 import Misc.StrongKDesign.Rows.Statement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders, given a lower bound on the path gap

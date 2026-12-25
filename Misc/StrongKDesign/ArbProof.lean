@@ -1,9 +1,9 @@
 import StrongKDesign.ArbProof
 import StrongKDesign.ArbStatement
-import StrongKDesign.LadderLemmas
-import Misc.StrongKDesign.Interval
 import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.Interval
 import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Hyp
 
 /-!
 # Strong `k`-designs on arbitrary architectures: proofs

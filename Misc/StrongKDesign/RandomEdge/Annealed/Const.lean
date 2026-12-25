@@ -1,9 +1,8 @@
 import Misc.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import StrongKDesign.Middle.MixedDischarge
 import StrongKDesign.Middle.PathGapSanity
-import StrongKDesign.LadderLemmas
-import StrongKDesign.MiddleArbConst
 import Misc.StrongKDesign.LadderLemmas
+import StrongKDesign.MiddleArbConst
 import Misc.StrongKDesign.LadderStatement
 
 /-!

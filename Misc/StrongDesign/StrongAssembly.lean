@@ -18,8 +18,8 @@ for the experiments with two forward or two backward queries) and the mixed-type
 ## Main results
 
 * `StrongDesign.strongDesignTheorem_of : SameTypeWindows → StrongDesignTheorem`. The 2D-grid case `strongDesignGrid_of` is
-  in `Misc/Architectures/Grid/StrongProof.lean`; `strongDesignBoundedDegree_of` is in
-  `Designs/K2/StrongDesign/StrongAssembly.lean`.
+  in `Misc/Architectures/Grid/StrongProof.lean`; `strongDesignBoundedDegree` is in
+  `Designs/K2/StrongDesign/ProofStrong.lean`.
 
 For a mixed pair the advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`); Theorem 2 with
 Corollary 3b bounds both by `ε` (`tau_le_3b`). Same-type pairs use `SameTypeWindows`, whose window

@@ -1,11 +1,11 @@
 import StrongKDesign.Hyp
-import StrongKDesign.LadderStatement
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Strong `k`-designs on arbitrary architectures: the `k = 2` input
 
-This file imports only Mathlib (through `StrongKDesign/Hyp.lean`, `StrongKDesign/LadderStatement.lean`,
-`StrongKDesign/Defs.lean` and the Statement files of `StrongDesign`) and is part of the audit surface.
+This file imports only Mathlib (through `StrongKDesign/Hyp.lean`, `StrongKDesign/Defs.lean` and the Statement files of
+`StrongDesign`) and is part of the audit surface.
 
 An architecture enters the strong `k`-design theorem for fixed circuits, `WindowsKDesign`
 (`StrongKDesign/ArbGapPinchStatement.lean`), only through its window type and its `k = 2` input. TEX Theorem 9

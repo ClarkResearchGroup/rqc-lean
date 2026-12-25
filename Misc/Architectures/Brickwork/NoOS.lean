@@ -4,6 +4,7 @@ import Misc.Architectures.Brickwork.BrickworkProof
 import Misc.Architectures.Brickwork.BrickworkStatement
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Recursion
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork without the one-sided sandwich hypothesis

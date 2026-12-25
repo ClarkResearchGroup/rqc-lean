@@ -1,5 +1,6 @@
 import StrongKDesign.RandomEdge.LogLog.Links
 import StrongKDesign.RandomEdge.LogLog.Statement
+import StrongKDesign.RandomEdge.MatchedLog.CascProof
 
 /-!
 # Matched reduction with a factor `log log n`: assembly from the entropy theorem
@@ -9,17 +10,21 @@ The hypothesis `h : EngineStmt` of the two main theorems is the statement of the
 
 ## Main results
 
-* `matchedLogLog_middle_of_engine`: `T ≥ C (1 + log (1 + log n)) T₂` gates have parallel error at most `kTheta 136 θ k`
-  in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at most `θ ≤ 1/4`.
+* `matchedLogLog_middle_of_engine`: `T ≥ C (1 + log (1 + log n)) T₂` gates have parallel error at most `τ` in every
+  sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at most `θ ≤ 1/4`, for every `0 < τ ≤ θ` with
+  `log (1/τ) ≤ L log (1/θ)`.
 * **`randomEdgeMatchedLogLog_of_engine : EngineStmt → RandomEdgeMatchedLogLog`**.
 
 ## Proof
 
-Let `δ = mlDel θ k`, `v = midTmin k δ` and `K = ⌈CK (1 + log n + log (1/v))⌉`. If `4 K ≤ n`, a constant number of
-repetitions of the `T₂` gates gives the seed (`exists_seed`), the entropy theorem with `X = 256 T₂` gives every sector with one common
-number of gates (`exists_common_fit`), and `aFwdLe_of_blocks` combines the sectors. If `4 K > n`, then
-`n = O(log (1/θ))` and the spectral gap suffices (`aFwdLe_few_sites`). The terms `(E/c) log (1/θ)` are at most
-`24 T₂` by the cut bound, and `log K ≤ const + log (1 + log n) + log (1/θ)`.
+Let `δ = mlDelAt τ k`, `v = midTmin k δ` and `K = ⌈CK (1 + log n + log (1/v))⌉`. If `4 K ≤ n`, a constant number of
+repetitions of the `T₂` gates gives the seed (`exists_seed`), the entropy theorem with `X = 256 T₂` gives every sector
+with one common number of gates (`exists_common_fit`), and `aFwdLe_of_blocks` combines the sectors. If `4 K > n`, then
+`n = O(log (1/θ))` and the spectral gap suffices (`aFwdLe_few_sites`). The terms `(E/c) log (1/θ)` are at most `24 T₂`
+by the cut bound, and `log K ≤ const + log (1 + log n) + log (1/θ)`.
+
+The strong error `θ` comes from two halves of parallel error `τ = θ² / (2 (4k + 2)²)`, joined by the cascade lift
+(`randomEdgeStrongOfParallel`).
 -/
 
 open Finset Matrix
@@ -77,7 +82,7 @@ theorem exists_common_pair {ι : Type*} [Fintype ι] {Φ : ι → ℝ → ℝ �
   · linarith [single_le_sum (fun j _ => (ha j).le) (mem_univ i)]
   · linarith [single_le_sum (fun j _ => (hb j).le) (mem_univ i)]
 
-/-- The error bound `3 δ` in the sector `(r + 1, r' + 1)`, on states without global pairs, with constants `CK` and `C`. -/
+/-- The error bound `3 δ` in the sector `(r + 1, r' + 1)` on states without global pairs, constants `CK` and `C`. -/
 def MixedFit (q k r r' : ℕ) (CK C : ℝ) : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c K N T₁ : ℕ) (δ X : ℝ), 0 < δ → δ ≤ 1 / 2 →
     FitHyp G c K N (midTmin k δ) X CK C →
@@ -132,17 +137,18 @@ theorem exists_common_fit (heng : EngineStmt) (hq : 2 ≤ q) (hk : 2 ≤ k) :
 
 /-! ## Counts -/
 
-/-- `log (1 / midTmin k (mlDel θ k)) ≤ (2 mlM k + midJ k · log 4) · log (1/θ)`. -/
-theorem log_midTmin_mlDel_le {θ : ℝ} (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (k : ℕ) :
-    Real.log (1 / midTmin k (mlDel θ k)) ≤ (2 * mlM k + midJ k * Real.log 4) * Real.log (1 / θ) := by
-  have hδ := mlDel_pos hθ k
-  have h1 := log_mlDel_le hθ hθ4 k
+/-- `log (1 / midTmin k (mlDelAt τ k)) ≤ (2 mlMK k K + midJ k · log 4) · log (1/θ)` if `log (1/τ) ≤ K log (1/θ)`. -/
+theorem log_midTmin_mlDelAt_le {θ τ K : ℝ} (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hτ : 0 < τ)
+    (hτK : Real.log (1 / τ) ≤ K * Real.log (1 / θ)) (k : ℕ) :
+    Real.log (1 / midTmin k (mlDelAt τ k)) ≤ (2 * mlMK k K + midJ k * Real.log 4) * Real.log (1 / θ) := by
+  have hδ := mlDelAt_pos hτ k
+  have h1 := log_mlDelAt_le hθ hθ4 hτ hτK k
   have hx : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
   have h4 : 0 ≤ (midJ k : ℝ) * Real.log 4 := by have := ma_log_four.1; positivity
   have h5 := le_mul_of_one_le_right h4 hx
   have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have e : Real.log (1 / midTmin k (mlDel θ k)) =
-      2 * Real.log (1 / mlDel θ k) + midJ k * Real.log 4 - Real.log 2 := by
+  have e : Real.log (1 / midTmin k (mlDelAt τ k)) =
+      2 * Real.log (1 / mlDelAt τ k) + midJ k * Real.log 4 - Real.log 2 := by
     unfold midTmin midT
     rw [one_div, Real.log_inv, Real.log_div (by positivity) (by positivity), Real.log_mul (by norm_num) (by positivity),
       Real.log_pow, Real.log_pow, one_div, Real.log_inv]
@@ -181,33 +187,34 @@ theorem engine_gates_le {C W x ℓ t a m lK lv : ℝ} (hC : 0 ≤ C) (hW : 0 ≤
 /-! ## The seed and the systems with few sites -/
 
 /-- Repetitions of the 2-design that give the accuracy of the seed. -/
-def llSeedC (k : ℕ) : ℝ := 2 * (mlExp k * (Real.log 64 + mlM k)) + 1
+def llSeedC (k : ℕ) (K : ℝ) : ℝ := 2 * (mlExp k * (Real.log 64 + mlMK k K)) + 1
 
-theorem llSeedC_pos (k : ℕ) : 0 < llSeedC k := by
-  have := mlM_ge_one k
+theorem llSeedC_pos (k : ℕ) {K : ℝ} (hK : 0 ≤ K) : 0 < llSeedC k K := by
+  have := mlMK_ge_one k hK
   have h : 0 ≤ Real.log 64 := Real.log_nonneg (by norm_num)
   unfold llSeedC
   positivity
 
 /-- **The seed.** A constant number of repetitions of `T₂` gates of accuracy `θ` gives the accuracy that `flat_state`
-needs at `δ = mlDel θ k`. -/
+needs at `δ = mlDelAt τ k`, if `log (1/τ) ≤ K log (1/θ)`. -/
 theorem exists_seed {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {θ : ℝ} (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
-    {T₂ : ℕ} (hS : ParErrLe (iidLawW n q w T₂) 1 1 θ) (k : ℕ) :
-    ∃ R : ℕ, (R : ℝ) ≤ llSeedC k ∧
-      ParErrLe (iidLawW n q w (R * T₂)) 1 1 ((1 / 64 : ℝ) ^ mlExp k * mlDel θ k ^ mlExp k) := by
+    {T₂ : ℕ} (hS : ParErrLe (iidLawW n q w T₂) 1 1 θ) {τ K : ℝ} (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4) (hK : 0 ≤ K)
+    (hτK : Real.log (1 / τ) ≤ K * Real.log (1 / θ)) (k : ℕ) :
+    ∃ R : ℕ, (R : ℝ) ≤ llSeedC k K ∧
+      ParErrLe (iidLawW n q w (R * T₂)) 1 1 ((1 / 64 : ℝ) ^ mlExp k * mlDelAt τ k ^ mlExp k) := by
   have hm0 : mlExp k ≠ 0 := pow_ne_zero _ two_ne_zero
-  have hδ0 := mlDel_pos hθ k
-  have hδ12 := mlDel_le hθ hθ4 k
-  have hδM := log_mlDel_le hθ hθ4 k
+  have hδ0 := mlDelAt_pos hτ k
+  have hδ12 := mlDelAt_le hτ hτ4 k
+  have hδM := log_mlDelAt_le hθ hθ4 hτ hτK k
   have hx : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
   have h64 : 0 ≤ Real.log 64 := Real.log_nonneg (by norm_num)
-  have hM1 := mlM_ge_one k
+  have hM1 := mlMK_ge_one k hK
   rw [← mul_pow]
-  set η : ℝ := 1 / 64 * mlDel θ k with hη
+  set η : ℝ := 1 / 64 * mlDelAt τ k with hη
   have hη0 : 0 < η := by positivity
   have hη1 : η ^ mlExp k < 1 := pow_lt_one₀ hη0.le (by linarith) hm0
-  have hηl : Real.log (1 / η ^ mlExp k) ≤ mlExp k * (Real.log 64 + mlM k) * Real.log (1 / θ) := by
-    have e : Real.log (1 / η ^ mlExp k) = mlExp k * (Real.log 64 + Real.log (1 / mlDel θ k)) := by
+  have hηl : Real.log (1 / η ^ mlExp k) ≤ mlExp k * (Real.log 64 + mlMK k K) * Real.log (1 / θ) := by
+    have e : Real.log (1 / η ^ mlExp k) = mlExp k * (Real.log 64 + Real.log (1 / mlDelAt τ k)) := by
       rw [one_div, Real.log_inv, Real.log_pow, hη, Real.log_mul (by norm_num) hδ0.ne', one_div, Real.log_inv, one_div,
         Real.log_inv]
       ring
@@ -217,48 +224,45 @@ theorem exists_seed {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, 
   refine ⟨maReps θ (η ^ mlExp k), ?_, parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 hS
     (one_le_maReps hθ hθ4 (pow_pos hη0 _) hη1) le_rfl) (maReps_spec hθ hθ4 (pow_pos hη0 _) le_rfl)⟩
   have h := maReps_le hθ hθ4 (by positivity) hηl
-  have e : 2 * (mlExp k * (Real.log 64 + mlM k) * Real.log (1 / θ)) / Real.log (1 / θ) =
-      2 * (mlExp k * (Real.log 64 + mlM k)) := by field_simp
+  have e : 2 * (mlExp k * (Real.log 64 + mlMK k K) * Real.log (1 / θ)) / Real.log (1 / θ) =
+      2 * (mlExp k * (Real.log 64 + mlMK k K)) := by field_simp
   rw [e] at h
   exact h
 
-/-- **Few sites.** If `n ≤ B log (1/θ)`, the spectral gap gives the accuracy after `O(T₂)` gates. -/
+/-- **Few sites.** If `n ≤ B log (1/θ)`, the spectral gap gives the accuracy `τ` after `O(T₂)` gates. -/
 theorem aFwdLe_few_sites (hq : 2 ≤ q) (hk : 1 ≤ k) {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
-    (hconn : G.Connected) {c : ℕ} (hc : G.IsEdgeConnected c) (hc1 : 1 ≤ c) {θ B S : ℝ} (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
+    (hconn : G.Connected) {c : ℕ} (hc : G.IsEdgeConnected c) (hc1 : 1 ≤ c) {θ τ K B S : ℝ} (hθ4 : θ ≤ 1 / 4)
+    (hτ : 0 < τ) (hτθ : τ ≤ θ) (hK : 0 ≤ K) (hτK : Real.log (1 / τ) ≤ K * Real.log (1 / θ))
     (hB0 : 0 ≤ B) (hB : (n : ℝ) ≤ B * Real.log (1 / θ)) (hS : (reE G : ℝ) / c * Real.log (1 / θ) ≤ 24 * S) {T : ℕ}
-    (hT : mlSmallC q k Δ * (B + 1) * (24 * maK k) * S ≤ T) :
-    AFwdLe (iidLawW n q (reW G) T) k (kTheta 136 θ k) := by
-  have hτ0 := kTheta_pos (κ := 136) (by norm_num) hθ k
-  have hτθ := kTheta_le_self hθ hθ4 k
-  have hKa := maK_ge_one k
-  have hxτ : Real.log (1 / θ) ≤ Real.log (1 / kTheta 136 θ k) :=
-    Real.log_le_log (by positivity) (one_div_le_one_div_of_le hτ0 hτθ)
-  refine aFwdLe_smallN_of_le hq hk hΔ hgap hn hconn hc hc1 hτ0 (by linarith)
+    (hT : mlSmallC q k Δ * (B + 1) * (24 * K) * S ≤ T) :
+    AFwdLe (iidLawW n q (reW G) T) k τ := by
+  have hxτ : Real.log (1 / θ) ≤ Real.log (1 / τ) :=
+    Real.log_le_log (one_div_pos.2 (hτ.trans_le hτθ)) (one_div_le_one_div_of_le hτ hτθ)
+  refine aFwdLe_smallN_of_le hq hk hΔ hgap hn hconn hc hc1 hτ (by linarith)
     (hB.trans (mul_le_mul_of_nonneg_left hxτ hB0)) (le_trans ?_ hT)
-  have h1 : (reE G : ℝ) / c * Real.log (1 / kTheta 136 θ k) ≤ 24 * maK k * S := by
-    have h2 := mul_le_mul_of_nonneg_left (log_kTheta_le hθ hθ4 k) (by positivity : 0 ≤ (reE G : ℝ) / c)
-    have h3 := mul_le_mul_of_nonneg_left hS (by linarith : 0 ≤ maK k)
+  have h1 : (reE G : ℝ) / c * Real.log (1 / τ) ≤ 24 * K * S := by
+    have h2 := mul_le_mul_of_nonneg_left hτK (by positivity : 0 ≤ (reE G : ℝ) / c)
+    have h3 := mul_le_mul_of_nonneg_left hS hK
     linarith
-  rw [mul_assoc _ (24 * maK k) S]
+  rw [mul_assoc _ (24 * K) S]
   exact mul_le_mul_of_nonneg_left h1 (mul_nonneg (mlSmallC_pos q k hΔ).le (by linarith))
 
 /-! ## The middle -/
 
-/-- **The middle at the accuracy of the ladder, from the entropy theorem.** `T ≥ C (1 + log (1 + log n)) T₂` gates have
-parallel error at most `kTheta 136 θ k` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at
-most `θ ≤ 1/4`. -/
-theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 ≤ k) : ∃ C : ℝ, 0 < C ∧
-    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-      3 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
+/-- **The middle at a general target accuracy, from the entropy theorem.** `T ≥ C (1 + log (1 + log n)) T₂` gates have
+parallel error at most `τ` in every sector `p + p' ≤ k`, if `T₂` gates have `(1, 1)`- and `(2, 0)`-error at most
+`θ ≤ 1/4`, for every `0 < τ ≤ θ` with `log (1/τ) ≤ L log (1/θ)`. The constant `C` depends on `q`, `k` and `L`. -/
+theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 ≤ k) {L : ℝ} (hL : 0 ≤ L) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (θ τ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      3 ≤ n → 0 < θ → θ ≤ 1 / 4 → 0 < τ → τ ≤ θ → Real.log (1 / τ) ≤ L * Real.log (1 / θ) → G.Connected →
       ParErrLe (iidLawW n q (reW G) T₂) 1 1 θ → ParErrLe (iidLawW n q (reW G) T₂) 2 0 θ →
-      C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T → AFwdLe (iidLawW n q (reW G) T) k (kTheta 136 θ k) := by
+      C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T → AFwdLe (iidLawW n q (reW G) T) k τ := by
   obtain ⟨CK, C, hCK, hC, hmix, hsing⟩ := exists_common_fit h hq hk
   obtain ⟨Δ, hΔ, hgap⟩ := exists_pathGapGe_pos hq k
-  have hM1 := mlM_ge_one k
-  have hKa := maK_ge_one k
+  have hM1 := mlMK_ge_one k hL
   have hsm := mlSmallC_pos q k hΔ
   have hl4 := ma_log_four.1
-  set M := mlM k
+  set M := mlMK k L
   set Mv : ℝ := 2 * M + midJ k * Real.log 4 with hMv
   have hMv0 : 0 ≤ Mv := by positivity
   set A : ℝ := (CK + 1) * (1 + Mv) with hA
@@ -268,17 +272,17 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
   have hB0 : 0 ≤ B := by
     have : 0 ≤ Real.log (2 * (4 * A)) := Real.log_nonneg (by linarith)
     positivity
-  set C1 : ℝ := llSeedC k with hC1
+  set C1 : ℝ := llSeedC k L with hC1
   set C2 : ℝ := C * (256 + 24 * (3 + Real.log A + Mv)) + 1 with hC2
   set C3 : ℝ := midJ k * (4 / Δ ^ 2 * (24 * M) + 1) with hC3
-  set C4 : ℝ := mlSmallC q k Δ * (B + 1) * (24 * maK k) with hC4
-  have hC10 : 0 < C1 := llSeedC_pos k
+  set C4 : ℝ := mlSmallC q k Δ * (B + 1) * (24 * L) with hC4
+  have hC10 : 0 < C1 := llSeedC_pos k hL
   have hC20 : 0 ≤ C2 := by positivity
   have hC30 : 0 ≤ C3 := by positivity
   have hC40 : 0 ≤ C4 := by positivity
   clear_value C1 C2 C3 C4
   refine ⟨C1 + C2 + C3 + C4, by positivity, ?_⟩
-  intro n θ G _ T₂ T hn hθ hθ4 hconn hS hS2 hT
+  intro n θ τ G _ T₂ T hn hθ hθ4 hτ hτθ hτL hconn hS hS2 hT
   have hn2 : 2 ≤ n := by omega
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn2
   obtain ⟨hc1, hcE, -⟩ := hc.bounds hconn
@@ -295,12 +299,13 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
   have hx : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4]
   have hΛ := ma_log_n_nonneg n
   have hℓ : 0 ≤ Real.log (1 + Real.log n) := Real.log_nonneg (by linarith)
-  have hδ0 := mlDel_pos hθ k
-  have hδ12 := mlDel_le hθ hθ4 k
-  have hδM := log_mlDel_le hθ hθ4 k
-  have hδs := mlDel_spec hθ k
-  have hlv := log_midTmin_mlDel_le hθ hθ4 k
-  set δ := mlDel θ k
+  have hτ4 : τ ≤ 1 / 4 := hτθ.trans hθ4
+  have hδ0 := mlDelAt_pos hτ k
+  have hδ12 := mlDelAt_le hτ hτ4 k
+  have hδM := log_mlDelAt_le hθ hθ4 hτ hτL k
+  have hδs := mlDelAt_spec hτ k
+  have hlv := log_midTmin_mlDelAt_le hθ hθ4 hτ hτL k
+  set δ := mlDelAt τ k
   have hv0 := midTmin_pos (k := k) hδ0
   have hv1 : midTmin k δ ≤ 1 := (midTmin_le_half hδ0 (by linarith)).trans (by norm_num)
   have hlv0 : 0 ≤ Real.log (1 / midTmin k δ) := Real.log_nonneg ((one_le_div hv0).2 hv1)
@@ -336,7 +341,7 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
   clear_value K
   by_cases hbig : 4 * K ≤ n
   · -- the seed
-    obtain ⟨R, hR, hseed⟩ := exists_seed hw0 hw1 hθ hθ4 hS k
+    obtain ⟨R, hR, hseed⟩ := exists_seed hw0 hw1 hθ hθ4 hS hτ hτ4 hL hτL k
     rw [← hC1] at hR
     -- the entropy theorem
     set g : ℝ := C * (256 * T₂ * (1 + ℓ) + W * (1 + Real.log K + Real.log (1 / midTmin k δ))) with hgdef
@@ -386,80 +391,53 @@ theorem matchedLogLog_middle_of_engine (h : EngineStmt) (hq : 2 ≤ q) (hk : 2 �
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     have hnK : (n : ℝ) ≤ 4 * K := by exact_mod_cast (not_le.1 hbig).le
     have hnB : (n : ℝ) ≤ B * x := ml_le_log_of_le hn0 (by linarith) hx (by linarith)
-    exact aFwdLe_few_sites hq (by omega) hΔ hgap hn2 hconn hcc hc1 hθ hθ4 hB0 hnB
+    exact aFwdLe_few_sites hq (by omega) hΔ hgap hn2 hconn hcc hc1 hθ4 hτ hτθ hL hτL hB0 hnB
       (hWx.trans (by linarith : 24 * (T₂ : ℝ) ≤ 24 * S)) (by rw [← hC4]; linarith)
 
 /-! ## The strong error -/
 
-/-- **Matched reduction with a factor `log log n`, random edges of any connected graph, from the entropy theorem.** -/
+/-- **Matched reduction with a factor `log log n`, random edges of any connected graph, from the entropy theorem.** Two
+halves of parallel error `θ² / (2 (4k + 2)²)` in every sector give strong error `θ` (`randomEdgeStrongOfParallel`). -/
 theorem randomEdgeMatchedLogLog_of_engine (h : EngineStmt) : RandomEdgeMatchedLogLog := by
   intro q k hq hk
-  obtain ⟨C, hC, hmid⟩ := matchedLogLog_middle_of_engine h hq (by omega : 2 ≤ k)
-  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
-  have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
-  refine ⟨k * (11 * 2 ^ k + (C + 1)), by positivity, ?_⟩
-  intro n θ G _ T₂ T hn hθ hθ4 hconn hS hT
+  obtain ⟨C, hC, hmid⟩ := matchedLogLog_middle_of_engine h hq hk (maKCasc_nonneg k)
+  refine ⟨2 * (C + 1), by positivity, ?_⟩
+  intro n θ G _ T₂ T hn hθ hθ4 hconn hA2 hT
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
-  have hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 θ := aFwdLe_iidLawW_of_sErrLe (by omega) hS
   have hT2 : (1 : ℝ) ≤ T₂ := by
     exact_mod_cast one_le_of_parErrLe hq hn hw0 hw1 (by linarith) (hA2 2 0 (by omega))
   have hℓ : 0 ≤ Real.log (1 + Real.log n) := Real.log_nonneg (by linarith [ma_log_n_nonneg n])
   set ℓ := Real.log (1 + Real.log n)
   set S : ℝ := (1 + ℓ) * T₂ with hSdef
-  have hTS : (T₂ : ℝ) ≤ S := by rw [hSdef]; linarith [mul_nonneg hℓ (by linarith : (0 : ℝ) ≤ T₂)]
-  have hT' : (k : ℝ) * (11 * 2 ^ k * S + (C + 1) * S) ≤ T := by
+  have hS1 : 1 ≤ S := by
+    rw [hSdef]
+    exact one_le_mul_of_one_le_of_one_le (by linarith) hT2
+  have hT' : 2 * ((C + 1) * S) ≤ T := by
     refine le_trans (le_of_eq ?_) hT
     rw [hSdef]; ring
   rcases hn.eq_or_lt with h2 | h3
   · -- two sites: one gate is Haar
     subst h2
-    have h5 : (((k - 1) * 2 + (k - 2) * 0 : ℕ) : ℝ) ≤ T := by
-      refine le_trans ?_ hT'
-      have h6 : (2 : ℝ) ≤ 11 * 2 ^ k * S + (C + 1) * S := by
-        have h7 : (11 : ℝ) * 1 ≤ 11 * 2 ^ k * S := by
-          rw [mul_assoc]
-          exact mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le h2k (by linarith)) (by norm_num)
-        have h8 : 0 ≤ (C + 1) * S := mul_nonneg (by linarith) (by linarith)
-        linarith
-      have h7 := mul_le_mul_of_nonneg_left h6 (by linarith : (0 : ℝ) ≤ k)
-      rw [Nat.mul_zero, Nat.add_zero, Nat.cast_mul, Nat.cast_sub (by omega)]
-      push_cast at h7 ⊢
+    have h5 : ((1 : ℕ) : ℝ) ≤ T := by
+      have h6 : 1 ≤ (C + 1) * S := one_le_mul_of_one_le_of_one_le (by linarith) hS1
+      rw [Nat.cast_one]
       linarith
-    refine sErrLe_iidLawW_of_blocks (iidLevelW hw0 hw1) hk (κ := 136) le_rfl hθ (by linarith)
-      (fun m hm => ?_) (fun m hm p p' hp => ?_) (by exact_mod_cast h5)
-    · refine sErrLe_mono (sErrLe_two_iidLawW_of_aFwdLe_at hw0 hw1 (aFwdLe_two hw1 1) (aFwdLe_two hw1 2) hm) ?_
-      simpa using (kEpsTwo_mem (k := k) (κ := 136) le_rfl hθ (by linarith)).1.le
-    · exact parErrLe_mono (aFwdLe_iidLawW_of_le hw0 hw1 (aFwdLe_two hw1 k) (by omega) p p' hp)
-        (kTheta_pos (by norm_num) hθ k).le
-  · have he0 := maEps1_pos hθ hθ4 k
-    have he1 : maEps1 θ k < 1 := maEps1_lt_one hθ hθ4 k
-    have hL : ∀ m, maTL k T₂ θ ≤ m → SErrLe (iidLawW n q (reW G) m) 2 (kEpsTwo 136 θ k) := by
-      intro m hm
-      have h2 : AFwdLe (iidLawW n q (reW G) (maReps θ (maEps1 θ k) * T₂)) 2 (maEps1 θ k) := fun p p' hp =>
-        parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 (hA2 p p' hp) (one_le_maReps hθ hθ4 he0 he1) le_rfl)
-          (maReps_spec hθ hθ4 he0 le_rfl)
-      exact sErrLe_mono (sErrLe_two_iidLawW_of_aFwdLe_at hw0 hw1 (aFwdLe_mono_k h2 (by omega)) h2
-        (by unfold maTL at hm; omega)) (maEps1_level hθ hθ4 k)
-    have hTL := maTL_le hk hθ hθ4 T₂
-    have hTM : (⌈C * S⌉₊ : ℝ) ≤ (C + 1) * S := by
-      have h1 := ma_ceil_le (le_refl (C * S)) (mul_nonneg hC.le (by linarith))
-      linarith
-    refine sErrLe_iidLawW_of_blocks (iidLevelW hw0 hw1) hk (κ := 136) le_rfl hθ (by linarith) hL
-      (TM := ⌈C * S⌉₊) (fun m hm => ?_) ?_
-    · refine hmid n θ G T₂ m h3 hθ hθ4 hconn (hA2 1 1 (by omega)) (hA2 2 0 (by omega)) ?_
+    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
+  · obtain ⟨hβ0, hβθ, hβlog, hβ⟩ := casc_beta_facts hθ hθ4 k
+    set β : ℝ := θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)
+    have hM : AFwdLe (iidLawW n q (reW G) ⌈C * S⌉₊) k β := by
+      refine hmid n θ β G T₂ _ h3 hθ hθ4 hβ0 hβθ hβlog hconn (hA2 1 1 (by omega)) (hA2 2 0 (by omega)) ?_
       rw [mul_assoc]
-      exact (Nat.le_ceil _).trans (by exact_mod_cast (by omega : ⌈C * S⌉₊ ≤ m))
-    · have h : (((k - 1) * maTL k T₂ θ + (k - 2) * ⌈C * S⌉₊ : ℕ) : ℝ) ≤ T := by
-        refine le_trans ?_ hT'
-        have e1 : ((k - 1 : ℕ) : ℝ) ≤ k := by exact_mod_cast Nat.sub_le k 1
-        have e2 : ((k - 2 : ℕ) : ℝ) ≤ k := by exact_mod_cast Nat.sub_le k 2
-        have h0 : (11 : ℝ) * 2 ^ k * T₂ ≤ 11 * 2 ^ k * S := mul_le_mul_of_nonneg_left hTS (by positivity)
-        have h1 := mul_le_mul e1 (hTL.trans h0) (Nat.cast_nonneg _) (by linarith : (0 : ℝ) ≤ k)
-        have h2 := mul_le_mul e2 hTM (Nat.cast_nonneg _) (by linarith : (0 : ℝ) ≤ k)
+      exact Nat.le_ceil _
+    have h2M : 2 * (1 * ⌈C * S⌉₊) ≤ T := by
+      have h1 := ma_ceil_le (le_refl (C * S)) (mul_nonneg hC.le (by linarith))
+      have h4 : ((2 * (1 * ⌈C * S⌉₊) : ℕ) : ℝ) ≤ T := by
         push_cast
         linarith
-      exact_mod_cast h
+      exact_mod_cast h4
+    have key := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl hM h2M
+    rwa [hβ] at key
 
 end StrongKDesign
 

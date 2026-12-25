@@ -3,6 +3,11 @@ import Misc.Architectures.RandomEdges.RandomEdgeExp.CutMiddle
 import StrongKDesign.Middle.PathGapPos
 import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.MatchedLog.Counts
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Arithmetic of the matched reduction for random edges

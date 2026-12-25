@@ -264,6 +264,7 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongDesign.completeK1Tau
 #print axioms StrongDesign.strongDesignRandomEdgeDeg
 #print axioms StrongDesign.strongDesignRandomEdgeDegMeas
+#print axioms StrongDesign.annAdvantage_same_le
 #print axioms StrongKDesign.pathRowK
 #print axioms StrongKDesign.pathStairK
 #print axioms StrongKDesign.pathBrickK
@@ -276,6 +277,8 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms StrongKDesign.randomEdgeExpanderKGapS
 #print axioms StrongKDesign.randomEdgeExpanderKGapS
 example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpanderKGapS
+#print axioms BlockEquilibration.theoremR
+#print axioms BlockEquilibration.theoremRDepth
 #print axioms BlockEquilibration.theoremRQubit
 #print axioms StrongDesign.treeU_le_exp13
 
@@ -373,6 +376,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.strongDesignUniversalSharp
 #print axioms StrongDesign.strongDesignUniversalSharpMeas
 #print axioms StrongDesign.connectivityPairs
+#print axioms StrongDesign.relativeDesignWindows
+#print axioms StrongDesign.relativeDesignBrickwork
 #print axioms StrongDesign.colouringCriterion
 #print axioms StrongDesign.colouringCriterionQubit
 #print axioms StrongDesign.colouringRateLe
@@ -633,3 +638,53 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.sweepBrickworkK
 #print axioms StrongKDesign.profileSweepK
 #print axioms StrongKDesign.k2_of_goodL
+
+-- k-designs from k - 1 strong 2-designs (superseded by `cascadeLift`) and the one-sided sandwiching bound
+#print axioms StrongKDesign.sErrLe_level
+#print axioms StrongKDesign.ladder_step_le
+#print axioms StrongKDesign.ladder_eq
+#print axioms StrongKDesign.reindex_canonWires_wordLink
+#print axioms StrongKDesign.isStrategy_wordLink
+#print axioms StrongKDesign.abs_sub_le_of_parErrLe
+#print axioms StrongKDesign.exists_coStrategy_trace_posLink
+#print axioms StrongKDesign.trace_posLink_mul_wordLink
+#print axioms StrongKDesign.posSemidef_posLink
+#print axioms StrongKDesign.kProb_eq_trace_kTester
+#print axioms StrongKDesign.isTester_sum_kTester
+#print axioms StrongKDesign.isCoStrategy_sum_kTester
+#print axioms StrongKDesign.exists_tester_kProb
+#print axioms StrongKDesign.exists_kComb_of_isTester
+#print axioms StrongKDesign.abs_sub_le_of_wordErrLe
+#print axioms StrongKDesign.reindex_canonWires_outerOp
+#print axioms StrongKDesign.wordLink_mul
+#print axioms StrongKDesign.abs_sub_le_of_parErrLe_wires
+#print axioms StrongKDesign.outerOp_conj_idLastOut
+#print axioms StrongKDesign.posSemidef_posLink_avgLink_sub_avgConj
+#print axioms StrongKDesign.isStrategy_avgLink
+#print axioms StrongKDesign.haarNorm_eq
+#print axioms StrongKDesign.commute_haarNorm_outerOp
+#print axioms StrongKDesign.trace_haarNorm_mul_wordLink
+#print axioms StrongKDesign.wordLink_mul_right
+#print axioms StrongKDesign.isTester_conj_innerOp
+#print axioms StrongKDesign.re_trace_mul_avgLink_sub_le
+#print axioms StrongKDesign.abs_sub_le_sandwich_core
+#print axioms StrongKDesign.tv_le_of_sum_sub_le
+#print axioms StrongKDesign.lawAvg_sum
+#print axioms StrongKDesign.lawInvAvg_sum
+#print axioms StrongKDesign.haarLaw_sum
+#print axioms StrongKDesign.sum_integral_kProb
+#print axioms StrongKDesign.wordErrLe_of_tester
+#print axioms StrongKDesign.exists_posEnvelope_avgLink
+#print axioms StrongKDesign.numFwd_add_numBwd
+#print axioms StrongKDesign.abs_sub_le_sandwich_tester
+#print axioms StrongKDesign.lawAvg_cat3
+#print axioms StrongKDesign.wordErrLe_sandwich_fwd
+#print axioms StrongKDesign.flipQ_apply
+#print axioms StrongKDesign.wordLink_flipW
+#print axioms StrongKDesign.kProb_flipW
+#print axioms StrongKDesign.haarLaw_conjTranspose
+#print axioms StrongKDesign.wordErrLe_flip
+#print axioms StrongKDesign.kTheta_pos
+#print axioms StrongKDesign.iidLevelW
+#print axioms StrongKDesign.sErrLe_iidLawW_of_blocks
+#print axioms StrongKDesign.randomEdgeMatchedLogConst

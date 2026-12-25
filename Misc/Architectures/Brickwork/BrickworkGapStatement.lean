@@ -2,6 +2,7 @@ import Misc.Architectures.Brickwork.BrickworkStatement
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Middle.PathGap
 import Misc.StrongKDesign.MiddleConstStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from `D`-dimensional brickwork in terms of the path gap: statements

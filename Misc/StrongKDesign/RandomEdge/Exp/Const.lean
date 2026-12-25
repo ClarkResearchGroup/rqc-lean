@@ -1,11 +1,13 @@
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
 import Misc.StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.Exp.Const
-import StrongKDesign.Cells.Ladder
+import Misc.StrongKDesign.Cells.Ladder
 import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.ExpanderStatement
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # Arithmetic for the random-edge constants

@@ -1,5 +1,10 @@
 import Misc.StrongKDesign.RandomEdge.Annealed.SchedDist
-import StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Sandwich.Assembly3
+import Misc.StrongKDesign.Sandwich.Assembly2
+import Misc.StrongKDesign.Sandwich.OuterAvg
+import Misc.StrongKDesign.Sandwich.PositiveLink
+import Misc.StrongKDesign.Sandwich.Link
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
 
 /-!
 # The sandwich step for i.i.d. random circuits

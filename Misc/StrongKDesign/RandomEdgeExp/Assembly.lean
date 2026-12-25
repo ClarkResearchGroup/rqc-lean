@@ -3,6 +3,10 @@ import Misc.StrongKDesign.RandomEdgeExpanderStatement
 import Misc.StrongKDesign.Graph.ExpanderSingleLogConst
 import Misc.StrongKDesign.Graph.ExpanderSingleLogStatement
 import Misc.StrongKDesign.RandomEdge.Exp.Const
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.Exp.IntervalW
 
 /-!
 # Strong `k`-designs from random edges of an expander under `SleLarge`: assembly of Theorem RE

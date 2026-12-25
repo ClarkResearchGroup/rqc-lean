@@ -65,6 +65,17 @@ theorem annAdvantage_eq_concat [NeZero q] (w : Edge n → ℝ) (h0 : ∀ e, 0 �
   congr 1
   exact (apply_get_ofFn S fun M R => ∫ g, accept Q₁ Q₂ x (circuit R g) ∂ gateMeasure q M).symm
 
+/-- The voter model over `T` i.i.d. gates is the annealed voter chain. -/
+theorem mean_ex_edgeBlock {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ) (V : Finset (Fin n))
+    (f : Finset (Fin n) → ℝ) :
+    ((concat (List.replicate T (edgeBlock w h0 h1))).mean fun S => Coins.ex q S V f) =
+      ∑ D, (annVoter q w ^ T) V D * f D := by
+  rw [mean_concat_edgeBlock, ← sum_schedWeight_voterKernel q w T]
+  simp only [Coins.ex_ofFn_eq, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun D _ => ?_
+  simp [Matrix.sum_apply, sum_mul, mul_assoc]
+
 theorem sum_inv_le {m n : ℕ} (hm : 1 ≤ m) (h : (m : ℝ) ≤ n) :
     ∑ s ∈ Icc 1 m, ((s : ℝ))⁻¹ ≤ 1 + log n := by
   have h1 := harmonic_le_one_add_log m
@@ -119,11 +130,12 @@ theorem sum_inv_min_le (hn : 2 ≤ n) :
   have h := sum_min_le (n := n) (fun s => ((s : ℝ))⁻¹) fun s _ => by positivity
   linarith only [h, hb]
 
-/-- Two queries in the same direction: `T ≥ (18/c) log (n/ε)` gates, `c` a lower bound on every cut weight. -/
-theorem same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
+/-- Two queries in the same direction: `T ≥ 2((q + 1)/(q - 1))² log (n/ε)/c` gates, `c` a lower bound on every cut
+weight. -/
+theorem same_le_rate [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
     {c ε : ℝ} (hc : 0 < c) (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → c ≤ cutW w A) (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (T : ℕ) (hT : 18 / c * log (n / ε) ≤ T) (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward)
-    {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    (T : ℕ) (hT : 2 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 * log (n / ε) / c ≤ T) (Q₁ Q₂ : Query)
+    (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hcross : (edgeBlock w h0 h1).CrossesCuts c := by
@@ -146,20 +158,45 @@ theorem same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h
   have hc1 := le_one_of_crossesCuts hn hcross
   have hb : 0 ≤ 1 - c * r := by nlinarith only [hc1, hc, r0, r1]
   have hL : 0 ≤ log (n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
-  have h18 : 18 * log (n / ε) ≤ c * T := by
-    have := mul_le_mul_of_nonneg_left hT hc.le
-    have e : c * (18 / c * log (n / ε)) = 18 * log (n / ε) := by field_simp
-    linarith only [this, e]
+  have hrT : log (n / ε) ≤ c * r * T := by
+    have hq' : (0 : ℝ) < (q : ℝ) - 1 := by
+      have : (2 : ℝ) ≤ q := by exact_mod_cast hq
+      linarith only [this]
+    have hr0 : 0 ≤ r := by linarith only [r0]
+    have h3 := mul_le_mul_of_nonneg_left ((div_le_iff₀ hc).1 hT) hr0
+    have e : r * (2 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 * log (n / ε)) = log (n / ε) := by
+      simp only [r]
+      field_simp
+    linarith only [h3, e]
   have hpow : (1 - c * r) ^ T ≤ ε / n := by
     refine (pow_le_pow_left₀ hb (one_sub_le_exp_neg (c * r)) T).trans ?_
     rw [← exp_nat_mul, ← le_log_iff_exp_le (by positivity)]
     have e : log (ε / n) = -log (n / ε) := by rw [← log_inv, inv_div]
-    have h3 : c * T * (1 / 18) ≤ c * T * r := mul_le_mul_of_nonneg_left r0 (by positivity)
     rw [e]
-    linarith only [h3, h18]
+    linarith only [hrT]
   calc ((n : ℝ) - 1) * (1 - c * r) ^ T ≤ n * (ε / n) :=
         mul_le_mul (by linarith only) hpow (pow_nonneg hb T) (by positivity)
     _ = ε := by field_simp
+
+/-- `same_le_rate` with a count that does not depend on `q`. -/
+theorem same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1)
+    {c ε : ℝ} (hc : 0 < c) (hcut : ∀ A : Finset (Fin n), ¬ Absorbed A → c ≤ cutW w A) (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (T : ℕ) (hT : 18 / c * log (n / ε) ≤ T) (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward)
+    {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
+    annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hL : 0 ≤ log (n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
+  refine same_le_rate hq hn w h0 h1 hc hcut hε hε1 T (le_trans ?_ hT) Q₁ Q₂ hQ x
+  have h3 : (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 ≤ 9 := by
+    have : ((q : ℝ) + 1) / ((q : ℝ) - 1) ≤ 3 := by
+      rw [div_le_iff₀ (by linarith only [hq'])]
+      linarith only [hq']
+    have h4 : 0 ≤ ((q : ℝ) + 1) / ((q : ℝ) - 1) := div_nonneg (by positivity) (by linarith only [hq'])
+    nlinarith only [this, h4]
+  rw [div_mul_eq_mul_div]
+  refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ hL) hc.le
+  linarith only [h3]
 
 /-- `randomEdgeBoundary` for `annAdvantage`: `T ≥ 8 ∑ 1/φ + (18/c) log (2n/ε)` random edges, for a boundary profile
 `φ ≥ c`. -/

@@ -1,19 +1,21 @@
-import StrongKDesign.LadderLemmas
 import Misc.StrongKDesign.Interval
 import StrongKDesign.Hyp
-import StrongKDesign.LadderStatement
-import StrongKDesign.MiddleConst
 import Misc.StrongKDesign.LadderStatement
+import StrongKDesign.MiddleConst
+import Misc.StrongKDesign.Recursion
 
 /-!
-# The accuracy ladder in closed form, and segments as gate lists: superseded part
+# The accuracy ladder in closed form, and segments as gate lists
 
-The part of `Designs/Lift/StrongKDesign/LadderLemmas.lean` that the main line does not use.
+The ladder `ladder κ ε j` (`Misc/StrongKDesign/Recursion.lean`) has the closed form `κ (ε/κ)^(2^j)` (`ladder_eq`), so the
+constants of `Misc/StrongKDesign/LadderStatement.lean` are `kEpsTwo κ ε k = ladder κ ε (k − 2)` and
+`kTheta κ ε k = ladder κ ε (k − 3) / 2`.
 
 ## Main declarations
 
 * `seg_eq_iff`, `ofFn_seg_cat`: segments are equal iff their gate lists are; the gate list of `s.cat t` is the
-  concatenation. `mErrLe_mono`: monotonicity of `MErrLe` in the error.
+  concatenation;
+* `ladder_eq`, `kEpsTwo_eq`, `kTheta_eq`: the closed form of the ladder;
 * `kEpsL_mem`: `ε_L ∈ (0, 1]`; `kTheta_pos`: `0 < kTheta κ ε k`.
 * `kEpsL_136`: at `κ = 136` and `η = etaMid L D q k` (`StrongKDesign/MiddleConstStatement.lean`) the block accuracy
   `min(ε_2, etaMid θ)` is `etaMid θ`.
@@ -24,6 +26,33 @@ open Matrix MeasureTheory
 noncomputable section
 
 namespace StrongKDesign
+
+section
+
+open StrongDesign
+
+/-! ## The accuracy ladder -/
+
+/-- The closed form of the accuracy ladder: `ladder κ ε j = κ (ε/κ)^(2^j)`. -/
+theorem ladder_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (j : ℕ) : ladder κ ε j = κ * (ε / κ) ^ 2 ^ j := by
+  induction j with
+  | zero => simp only [ladder_zero, pow_zero, pow_one]; field_simp
+  | succ j ih =>
+    rw [ladder_succ, ih, pow_succ 2 j, pow_mul]
+    field_simp
+
+theorem kEpsTwo_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (k : ℕ) : kEpsTwo κ ε k = ladder κ ε (k - 2) :=
+  (ladder_eq hκ ε _).symm
+
+theorem kTheta_eq {κ : ℝ} (hκ : κ ≠ 0) (ε : ℝ) (k : ℕ) : kTheta κ ε k = ladder κ ε (k - 3) / 2 := by
+  rw [kTheta, ladder_eq hκ]
+
+theorem kTheta_pos {κ ε : ℝ} (hκ : 0 < κ) (hε : 0 < ε) (k : ℕ) : 0 < kTheta κ ε k := by
+  unfold kTheta
+  have : 0 < ε / κ := div_pos hε hκ
+  positivity
+
+end
 
 open StrongDesign
 

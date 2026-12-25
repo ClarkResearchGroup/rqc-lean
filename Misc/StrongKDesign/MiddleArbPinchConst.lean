@@ -5,6 +5,7 @@ import StrongKDesign.Witness.Const
 import Misc.StrongKDesign.LadderStatement
 import Misc.StrongKDesign.MiddleArbRouteStatement
 import Misc.StrongKDesign.RandomEdge.Annealed.Const
+import Misc.StrongKDesign.LadderLemmas
 
 /-!
 # Constants of the middle theorem with pinched levels: comparison with the other counts

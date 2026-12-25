@@ -31,13 +31,7 @@ theorem voterInfluence_iid (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : �
     (concat (List.replicate T (edgeBlock w h0 h1))).voterInfluence q x y =
       ∑ D, (annVoter q w ^ T) {y} D * if x ∈ D then 1 else 0 := by
   unfold RandomSchedule.voterInfluence
-  rw [Boundary.mean_concat_edgeBlock, ← sum_schedWeight_voterKernel q w T]
-  simp only [Coins.ex_ofFn_eq, mul_sum]
-  rw [sum_comm]
-  refine sum_congr rfl fun D _ => ?_
-  by_cases hx : x ∈ D
-  · simp [hx, Matrix.sum_apply]
-  · simp [hx]
+  exact Boundary.mean_ex_edgeBlock h0 h1 T {y} _
 
 /-- Independent blocks of `τ` equal parts, `k` times, are `k τ` parts. -/
 theorem mean_concat_replicate_blocks (E : RandomSchedule n) (τ k : ℕ) (f : List (Edge n) → ℝ) :

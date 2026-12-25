@@ -1,5 +1,8 @@
 import StrongKDesign.Cascade.Proof
-import StrongKDesign.LadderLemmas
+import StrongKDesign.Bridge2
+import StrongKDesign.Hyp
+import Mathlib.Basic.Real.Basic
+import StrongKDesign.MiddleConst
 import StrongKDesign.Middle.SweepMiddle
 import StrongKDesign.SweepSharp.HeadlineStatement
 

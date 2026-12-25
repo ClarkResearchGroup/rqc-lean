@@ -221,4 +221,63 @@ theorem lemmaA : LemmaA := by
   have := lemmaA_core hp1 hgam hgp hc hm0 (kWt_pos G hl0 o i) (kWt_le_one G hl1 o i)
     (kWt_pos G hl0 o j) (kWt_le_one G hl1 o j) (kWt_le_lam_mul G hl1 hG hij o) hl0.le (massW_nonneg G hl0 o V)
   simpa only [add_assoc, ← add_sub_assoc] using this
+
+/-! ## The number of sites outside a set -/
+
+/-- `m₀ ≥ 2`. -/
+theorem two_le_m0U (q : ℕ) (lam : ℝ) (h0 : 1 ≤ lam) (h : lam < (q : ℝ) ^ 2) : 2 ≤ m0U q lam := by
+  have hg := gamU_pos q lam h
+  unfold m0U
+  rw [le_div_iff₀ hg]
+  have : gamU q lam ≤ 1 := by
+    unfold gamU
+    rw [div_le_one (by positivity)]
+    linarith only [h0]
+  linarith only [this]
+
+/-- Every site outside `V` has weight at least `λ^{-diam}`. -/
+theorem card_compl_le_defW {G : SimpleGraph (Fin n)} (hG : G.Connected) {lam : ℝ} (hl : 1 ≤ lam) (o : Fin n)
+    (V : Finset (Fin n)) : (Vᶜ.card : ℝ) ≤ lam ^ G.diam * defW G lam o V := by
+  have hl0 : 0 < lam := by linarith only [hl]
+  have hne : Nonempty (Fin n) := ⟨o⟩
+  have h : ∀ z ∈ Vᶜ, (lam ^ G.diam)⁻¹ ≤ kWt G lam o z := fun z _ => by
+    have hd : G.dist o z ≤ G.diam := SimpleGraph.dist_le_diam (SimpleGraph.connected_iff_ediam_ne_top.1 hG)
+    unfold kWt
+    rw [← inv_pow]
+    exact pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hl) hd
+  have h1 : (Vᶜ.card : ℝ) * (lam ^ G.diam)⁻¹ ≤ defW G lam o V := by
+    have := Finset.card_nsmul_le_sum _ _ _ h
+    rwa [nsmul_eq_mul] at this
+  rwa [← div_eq_mul_inv, div_le_iff₀ (by positivity), mul_comm] at h1
+
+/-- The potential `P_o(V) = (m + 1) D_o(V)/((Ω_o - 1)(m + M_o(V)))` controls the number of sites outside `V`. The factor
+`5/3` is the one of the influence criterion for qubits. -/
+theorem card_compl_le_potential {G : SimpleGraph (Fin n)} (hn : 2 ≤ n) (hG : G.Connected) {lam m Ω : ℝ}
+    (hl : 1 ≤ lam) (hm : 2 ≤ m) (o : Fin n) (hΩ : volW G lam o ≤ Ω) (V : Finset (Fin n)) :
+    5 / 3 * (Vᶜ.card : ℝ) ≤ Ω ^ 2 * lam ^ G.diam *
+      ((m + 1) * defW G lam o V / ((volW G lam o - 1) * (m + massW G lam o V))) := by
+  have hl0 : 0 < lam := by linarith only [hl]
+  have ha := one_lt_volW G hl0 hn o
+  have hM := massW_nonneg G hl0 o V
+  have hD := defW_nonneg G hl0 o V
+  have hs := massW_add_defW G lam o V
+  have hc := card_compl_le_defW hG hl o V
+  set a := volW G lam o
+  set M := massW G lam o V
+  set D := defW G lam o V
+  have hden : 0 < (a - 1) * (m + M) := mul_pos (by linarith only [ha]) (by linarith only [hm, hM])
+  have h1 : 5 / 3 * ((a - 1) * (m + M)) ≤ Ω ^ 2 * (m + 1) := by
+    have e1 : (a - 1) * (m + M) ≤ (a - 1) * (m + a) :=
+      mul_le_mul_of_nonneg_left (by linarith only [hs, hD]) (by linarith only [ha])
+    have e2 : a ^ 2 * (m + 1) ≤ Ω ^ 2 * (m + 1) :=
+      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith only [ha]) hΩ 2) (by linarith only [hm])
+    have e3 : 0 ≤ (m - 2) * (3 * a ^ 2 - 5 * a + 5) :=
+      mul_nonneg (by linarith only [hm]) (by nlinarith only [sq_nonneg (6 * a - 5)])
+    have e4 : 0 ≤ 4 * a ^ 2 - 5 * a + 10 := by nlinarith only [sq_nonneg (8 * a - 5)]
+    nlinarith only [e1, e2, e3, e4]
+  rw [← mul_div_assoc, le_div_iff₀ hden]
+  calc 5 / 3 * (Vᶜ.card : ℝ) * ((a - 1) * (m + M)) = Vᶜ.card * (5 / 3 * ((a - 1) * (m + M))) := by ring
+    _ ≤ lam ^ G.diam * D * (Ω ^ 2 * (m + 1)) := mul_le_mul hc h1 (by positivity) (by positivity)
+    _ = Ω ^ 2 * lam ^ G.diam * ((m + 1) * D) := by ring
+
 end StrongDesign

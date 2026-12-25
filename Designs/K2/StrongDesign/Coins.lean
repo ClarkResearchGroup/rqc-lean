@@ -20,6 +20,8 @@ The voter model of `Statement.lean` is rewritten as an expectation over independ
 * `ex_append` (composition), `ex_mono`, `ex_const`, `ex_add`, `ex_smul`, `ex_nonneg`.
 * `ex_eq_sum_kernel`: `ex q B V F = ∑ D, voterKernelL q B V D * F D`; `ex_ofFn_eq`; `alphaFrom_eq_ex`.
 * `exists_conflict_of_isWindow`: a window has a conflict at every non-absorbed set.
+* `StrongDesign.inactive D`: the number of sites outside `D`, set to `0` at `∅`. It is at least the indicator of the
+  non-absorbed sets (`notAbs_le_inactive`) and at most `n - 1` times it (`inactive_le_notAbs`).
 -/
 
 open Finset
@@ -361,3 +363,55 @@ def flat (Z : List (List (Edge n) × List (Edge n))) : List (Edge n) :=
   (Z.map fun p => p.1 ++ p.2).flatten
 
 end StrongDesign.Coins
+
+namespace StrongDesign
+
+variable {n : ℕ}
+
+/-! ## The number of inactive sites -/
+
+/-- Number of inactive sites, set to `0` once the chain has died. -/
+def inactive (D : Finset (Fin n)) : ℝ := if D = ∅ then 0 else (n : ℝ) - D.card
+
+theorem inactive_nonneg (D : Finset (Fin n)) : 0 ≤ inactive D := by
+  unfold inactive
+  split_ifs
+  · exact le_rfl
+  · have : (D.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ D).trans (by simp)
+    linarith
+
+theorem inactive_le (D : Finset (Fin n)) : inactive D ≤ (n : ℝ) - D.card := by
+  unfold inactive
+  split_ifs with h
+  · subst h; simp
+  · exact le_rfl
+
+theorem inactive_of_absorbed {D : Finset (Fin n)} (h : Absorbed D) : inactive D = 0 := by
+  rcases h with rfl | rfl <;> simp [inactive]
+
+theorem inactive_eq_card_compl {D : Finset (Fin n)} (h : ¬ Absorbed D) : inactive D = (Dᶜ.card : ℝ) := by
+  have hD : D ≠ ∅ := fun h' => h (Or.inl h')
+  have hc : D.card ≤ n := (card_le_univ D).trans (by simp)
+  rw [inactive, ite_eq_right hD, card_compl, Fintype.card_fin, Nat.cast_sub hc]
+
+theorem one_le_inactive {D : Finset (Fin n)} (h : ¬ Absorbed D) : 1 ≤ inactive D := by
+  rw [inactive_eq_card_compl h]
+  have hne : Dᶜ.Nonempty := nonempty_iff_ne_empty.2 fun h' => h (Or.inr (compl_eq_empty_iff _ |>.1 h'))
+  exact_mod_cast hne.card_pos
+
+theorem notAbs_le_inactive (D : Finset (Fin n)) : Coins.notAbs D ≤ inactive D := by
+  by_cases hD : Absorbed D
+  · simpa [Coins.notAbs, hD] using inactive_nonneg D
+  · simpa [Coins.notAbs, hD] using one_le_inactive hD
+
+/-- On a non-empty set at least one site is active. -/
+theorem inactive_le_notAbs (D : Finset (Fin n)) : inactive D ≤ ((n : ℝ) - 1) * Coins.notAbs D := by
+  by_cases hD : Absorbed D
+  · simp [inactive_of_absorbed hD, Coins.notAbs, hD]
+  · have h1 : (1 : ℝ) ≤ D.card := by
+      exact_mod_cast card_pos.2 (nonempty_iff_ne_empty.2 fun h' => hD (Or.inl h'))
+    have h2 := inactive_le D
+    simp only [Coins.notAbs, hD, ite_false, mul_one]
+    linarith only [h1, h2]
+
+end StrongDesign

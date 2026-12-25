@@ -3,13 +3,13 @@ import StrongDesign.TheoremW
 import StrongDesign.Coins
 
 /-!
-# Strong additive-error 2-designs: assembly for bounded-degree graphs
+# Strong additive-error 2-designs: windows of fixed schedules
 
-`strongDesignBoundedDegree_of : SameTypeWindows → StrongDesignBoundedDegree` (`StrongStatement.lean`). For a mixed pair the
-advantage is at most `τ(S)` or `τ(S^rev)` (`theorem1Mixed`), and `theoremWTau` bounds both by `ε`. Same-type pairs use
-`SameTypeWindows` (the relative-error bound for two forward or two backward queries), whose window count is bounded by
-`18 (log n + log (1/ε))` (`sameTypeCount_le`). The route through Corollary 3b (`strongDesignTheorem_of`) is in
-`Misc/StrongDesign/StrongAssembly.lean`.
+Tools for schedules with windows: monotonicity and reversal of `HasWindows` (`hasWindows_mono`, `hasWindows_rev_of`),
+the window count for two queries in the same direction (`sameTypeCount_le`: at most `18 (log n + log (1/ε))`), and
+`isWindow_of_coversG`: a block that fires every edge of a connected graph is a window. `mixed_le` bounds a mixed pair by
+`τ(S)` and `τ(S^rev)`; it serves the results with sharper constants in `Misc/`. The theorem for graphs of bounded degree
+is in `ProofStrong.lean`.
 -/
 
 open Real
@@ -84,37 +84,5 @@ theorem isWindow_of_coversG {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G.Connecte
   rw [SimpleGraph.fromEdgeSet_adj]
   obtain ⟨e, he, hs⟩ := h x y hxy
   exact ⟨⟨e, he, hs.symm⟩, hxy.ne⟩
-
-theorem strongDesignBoundedDegree_of (h : SameTypeWindows) : StrongDesignBoundedDegree := by
-  intro n q _ G _ Δ lam ε L R S hq hn hG hdeg hl hlt hlq hε hε1 hSadj hW hR hcnt Q₁ Q₂ α _ _ x
-  by_cases hfw : Q₁.forward = Q₂.forward
-  · exact h n q L R S ε hn hq hε hε1 (hasWindows_mono (fun B hB => isWindow_of_coversG hG hB) hW) hcnt Q₁ Q₂ hfw α x
-  · open WProof in
-    have hR1 : 1 ≤ R := by
-      set Ω := omegaDeg lam Δ with hΩdef
-      have hl0 : 0 < lam := by linarith
-      have hΩ : ∀ o, volW G lam o ≤ Ω := fun o => omegaDegree n G Δ lam o hG hdeg hlt hl
-      have hΔ := one_le_Δ hn hG hdeg
-      have hΩ1 : 1 < Ω := (one_lt_volW G hl0 hn ⟨0, by omega⟩).trans_le (hΩ _)
-      have hρ0 : 0 < rhoW q lam Δ Ω := by
-        have := cU_pos q lam hlq
-        have := m0U_pos q lam hlq
-        have : (0 : ℝ) < Δ := by exact_mod_cast hΔ
-        unfold rhoW
-        have : (0 : ℝ) < Ω := by linarith
-        positivity
-      have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-      have hnε : 1 < (n : ℝ) / ε := by
-        rw [lt_div_iff₀ hε]; linarith
-      have hnum0 : 0 < G.diam * Real.log lam + 2 * Real.log Ω + Real.log (n / ε) := by
-        have a1 : 0 ≤ (G.diam : ℝ) * Real.log lam := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hl)
-        have a2 : 0 < Real.log Ω := Real.log_pos hΩ1
-        have a3 : 0 < Real.log (n / ε) := Real.log_pos hnε
-        linarith
-      have : (0 : ℝ) < R := (div_pos hnum0 hρ0).trans_le hR
-      exact_mod_cast this
-    have hT := WProof.everyTouched_of hn hG S hR1 hW
-    obtain ⟨h1, h2⟩ := theoremWTau n q G Δ lam ε L R S hq hn hG hdeg hl hlt hlq hε hε1 hSadj hW hR
-    exact mixed_le hq S hT ε h1 h2 Q₁ Q₂ hfw α x
 
 end StrongDesign

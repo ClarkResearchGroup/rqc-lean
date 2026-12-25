@@ -1,4 +1,5 @@
 import Misc.StrongKDesign.RandomEdge.AllToAllWitnessStatement
+import Misc.StrongKDesign.LadderStatement
 
 /-!
 # Strong `k`-designs from all-to-all random circuits, single logarithm in `n`: statements

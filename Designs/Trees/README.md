@@ -2,8 +2,8 @@
 
 This library is separate from the main line: only the audit files and `Misc` import it. The tree itself is defined in
 `Designs/Architectures/Tree/GraphStatement.lean`. Tree bounds that follow from the general theorems are on the main line:
-`twoDesignWeakTree` (`Designs/Architectures/TwoDesignStatement.lean`), `rowTree`, `rowDaryTree` and `treeSlowDesign`
-(`Designs/Architectures/Sweeps/`).
+`twoDesignWeakTree` (`Designs/Architectures/TwoDesignStatement.lean`), `rowTree` and `rowDaryTree`
+(`Designs/Architectures/Sweeps/`). The lower bound `treeSlowDesign` for repeated sweeps is in `Designs/LowerBounds/TreeSlow/`.
 
 Five theorems, on the tree of degree `d` and height `H` with `n` sites (paper proof:
 `Notes/13_12_tree_upper_bound_proof.tex`; lower bound: `Notes/13_12_crossing_lower_bound.tex`, Theorem 7).

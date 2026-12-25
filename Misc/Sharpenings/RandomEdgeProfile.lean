@@ -1,4 +1,5 @@
 import StrongDesign.RandomEdge.ProofStrong
+import Misc.StrongDesign.RandomEdge.ProofStrong
 import StrongDesign.RandomEdge.AnnealedLyap
 import Misc.Sharpenings.RandomEdgeProfileStatement
 import Misc.StrongDesign.RandomEdge.AnnealedLyap

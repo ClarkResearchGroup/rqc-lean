@@ -28,7 +28,7 @@ The map is positive, not just Hermiticity preserving: for `X = Mᴴ M` it is the
 * sum-reordering helpers `sum_comm_pairs`, `sum_comm_out`, `sum_comm_perm4`.
 
 The physical form, with the word's wire permutation and the co-strategy property of the normalizer, is
-`StrongKDesign/Sandwich/PositiveLink.lean`.
+`Misc/StrongKDesign/Sandwich/PositiveLink.lean`.
 -/
 
 open Matrix

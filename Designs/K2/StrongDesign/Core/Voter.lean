@@ -11,7 +11,7 @@ connectivity criteria. Throughout, `Q = q²`, `p = Q/(Q+1)` and `w = 1/Q`.
 
 * `voter_deficit`: `(Q-1)/(Q+1) · P[D_end is not absorbed | D_0 = {y}] ≤ ∑_x (haarInfluence - influence(x, y))`.
   It uses the martingale `E w^|D| = w` and the concavity of `d ↦ n (1 - w^d)/(1 - w^n) - d`.
-* `voter_deficit_le_notAbs`: conversely the deficit is at most `(n - 1) · P[D_end is not absorbed | D_0 = {y}]`.
+* `voter_deficit_le_inactive`: conversely the deficit is at most the expected number of inactive sites.
 * `ex_mem_reverse`, `voterInfluence_rev`: reversing the schedule exchanges the two sites. It follows from the one-gate
   self-duality of the voter with respect to the symmetric function `(D, B) ↦ w^|D ∩ B|`.
 * `mean_concat_inactive_le`: after `R` independent blocks, each with all pair influences at least `c`, the expected
@@ -543,7 +543,7 @@ private theorem concat_contract (hq : 1 ≤ q) {r : ℝ} (hr : 0 ≤ r) (P : Ran
         ((B.mean_mono fun S => ex_inactive_le hq S V).trans_eq (mean_const _ _)) (pow_nonneg hr _)
 
 /-- The total deficit of the influences on the start site is at most the expected number of inactive sites. -/
-private theorem voter_deficit_le_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (y : Fin n) :
+theorem voter_deficit_le_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (y : Fin n) :
     ∑ x, (haarInfluence n q - X.voterInfluence q x y) ≤ X.mean fun S => ex q S {y} inactive := by
   have hw0 : 0 ≤ wq q := (wq_pos hq).le
   have hw1 : wq q < 1 := by
@@ -569,24 +569,6 @@ private theorem voter_deficit_le_inactive (hq : 2 ≤ q) (hn : 2 ≤ n) (X : Ran
   refine le_of_eq_of_le (sum_congr rfl fun x _ => ?_) h
   rw [mean_sub, mean_const]
   rfl
-
-/-- The total deficit is at most `n - 1` times the probability of not being absorbed. -/
-theorem voter_deficit_le_notAbs (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (y : Fin n) :
-    ∑ x, (haarInfluence n q - X.voterInfluence q x y) ≤
-      ((n : ℝ) - 1) * X.mean fun S => ex q S {y} notAbs := by
-  refine (voter_deficit_le_inactive hq hn X y).trans ?_
-  rw [← mean_const_mul]
-  refine X.mean_mono fun S => ?_
-  rw [← ex_smul]
-  refine ex_mono q S _ fun D => ?_
-  by_cases hD : D = ∅
-  · simp [hD, inactive, notAbs, Absorbed]
-  by_cases hU : D = univ
-  · simp [hU, inactive, notAbs, Absorbed]
-  have h1 : (1 : ℝ) ≤ D.card := by exact_mod_cast card_pos.2 (nonempty_iff_ne_empty.2 hD)
-  have h2 : notAbs D = 1 := by simp [notAbs, Absorbed, hD, hU]
-  rw [h2, mul_one, inactive, ite_eq_right hD]
-  linarith only [h1]
 
 /-- **Block contraction** for the number of inactive sites: `R` independent blocks with all pair influences at least
 `c`. -/

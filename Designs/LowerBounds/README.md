@@ -1,0 +1,31 @@
+# Lower bounds for unitary designs
+
+Lower bounds on the number of gates or layers a circuit needs to be a design. A result belongs here if no proof of an upper
+bound uses it. Only the audit files and `Misc` import this library. Namespaces are those of the definitions (`StrongKDesign`,
+`StrongDesign`).
+
+Notation: `n` sites of local dimension `q`; two-site Haar gates; errors are half norms. *Weak* means queries to `U` only, *strong*
+means queries to `U`, `Uᵀ`, `U†` and `Ū`.
+
+| Folder | Bound | Main theorems |
+|---|---|---|
+| `GateCount/` | Growth with `n`, weak additive error at most 1/4: every fixed or random circuit on any geometry needs at least `n (log n − 9) / (4 log(q² + 1))` gates, and random matchings need `(log n − 9) / (2 log(q² + 1))` layers | `gateCountLower`, `matchingDepthLower` |
+| `Order/` | Growth with `k`, weak additive error: a rank count for any fixed or random schedule. Fixed schedules need depth of order `k / log(2k)`, random edges of a graph order `n k / log(kE)` gates, random matchings order `k / log(kn)` layers | `OrderLower.orderGateLower`, `orderDepthLower`, `orderIidLower`, `orderGraphLower`, `orderMatchingLower` |
+| `RelativeOrder/` | Growth with `k`, weak relative error (upper half only): random edges of a graph with `E` edges, `m` of them across a cut, need order `(E/m) k` gates, for `k ≤ q^n` | `RelativeOrder.relIidDesignOrderLower`, `relRandomEdgeOrderLower` |
+| `RelativeMixed/` | Relative error with one copy of `U` and one of `Ū` (upper half only): every circuit needs order `n` gates at every site, on average for random schedules | `mixedCutBound`, `mixedFixedBound`, `mixedRandomBound`, `mixedIidBound` |
+| `RandomEdge/` | Growth with `n` for random edges of a graph, error at most 1/4: bounds from the least cut, from low-degree sites, from many disjoint cuts and, for strong error, from the diameter. All pairs and the star need order `n log n` gates, the path order `n²` (strong error) | `randomEdgeLower`, `randomEdgeLowerComplete`, `randomEdgeLowerStar`, `randomEdgeLowerPath` |
+| `NestedCuts/` | Strong error, random edges of a graph with bottlenecks: `(E/10) Σ 1/B_i` gates, where `B_i` is the number of edges between levels `i` and `i + 1` of a function that changes by at most 1 along every edge | `nestedCuts_design`, `nestedCuts_sum` |
+| `TreeSlow/` | Repeating one sweep of the `b`-ary qubit tree, `b ≥ 17`, needs at least `exp(c √(log n))` sweeps | `TreeSlow.treeSlowDesign` |
+
+## Lower bounds that are elsewhere
+
+They stay with the proofs that use them or share their files.
+
+| Bound | File |
+|---|---|
+| influence and connectivity are necessary (`k = 2`) | `Designs/K2/StrongDesign/CoreStatement.lean`, `RelativeStatement.lean` |
+| lightcone bounds on depth | `Designs/K2/StrongDesign/LightconeStatement.lean` |
+| brickwork on a `D`-dimensional grid | `Designs/Architectures/Grid/GridDBrickworkStatement.lean` |
+| weak designs, depth of order `log n` for fixed schedules | `Designs/Lift/StrongKDesign/WeakLowerStatement.lean` |
+| proofs behind `RandomEdge/`: least cut, low-degree sites, distance, many disjoint cuts | `Designs/Lift/StrongKDesign/RandomEdge/Matched/{CutLower,CouponLower,ConeLower}.lean`, `RandomEdge/LogLog/ManyCuts.lean` |
+| random edges of the `d`-ary tree of large degree | `Designs/Trees/DesignLowerStatement.lean` |

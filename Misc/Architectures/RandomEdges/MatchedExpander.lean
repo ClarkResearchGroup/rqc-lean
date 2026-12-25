@@ -9,6 +9,16 @@ import Architectures.RandomEdges.Depth
 import StrongKDesign.RandomEdge.Matched.CouponLower
 import Misc.Architectures.RandomEdges.Depth
 import Misc.Architectures.RandomEdges.DepthStatement
+import Architectures.RandomEdges.DepthStatement
+import Misc.StrongKDesign.RandomEdge.Matched.Convert
+import Misc.StrongKDesign.Recursion
+import Misc.StrongKDesign.RandomEdge.Exp.SandwichW
+import Misc.StrongKDesign.LadderStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.Counts
+import Misc.StrongKDesign.LadderLemmas
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import Misc.StrongKDesign.RandomEdge.Exp.IntervalW
 
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
@@ -39,6 +49,79 @@ edges, `h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
 noncomputable section
 
 namespace StrongKDesign
+
+section
+
+open StrongDesign
+
+variable {n q k d : ℕ} {Δ θ h A : ℝ}
+
+/-! ## Assembly -/
+
+theorem me_maEps1_reps (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hk : 3 ≤ k) :
+    (maReps (1 / 4) (maEps1 θ k) : ℝ) ≤ 15 * 2 ^ (k - 1) * Real.log (1 / θ) := by
+  obtain ⟨l1, -⟩ := ma_log_four
+  have hL := ma_log_four_le hθ hθ4
+  have hb := log_maEps1_le hθ hθ4 hk
+  have h2 : (1 : ℝ) ≤ 2 ^ (k - 1) := one_le_pow₀ (by norm_num)
+  have h3 : 1 ≤ 2 ^ (k - 1) * Real.log (1 / θ) := one_le_mul_of_one_le_of_one_le h2 (by linarith)
+  have h := maReps_le (θ := 1 / 4) (by norm_num) le_rfl (by linarith) hb
+  rw [me_log_quarter] at h
+  have h4 : 2 * (5 * 2 ^ (k - 1) * Real.log (1 / θ)) / Real.log 4 ≤ 2 * (5 * 2 ^ (k - 1) * Real.log (1 / θ)) :=
+    div_le_self (by linarith) (by linarith)
+  linarith
+
+/-- The assembly from a forward `k`-error `1/4` after `T₁ ≤ M T₂` gates and a strong 2-error `1/4` after `T₂`. -/
+theorem me_assemble {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hk : 3 ≤ k) (hθ : 0 < θ)
+    (hθ4 : θ ≤ 1 / 4) {T₁ T₂ T : ℕ} {M : ℝ} (hA : AFwdLe (iidLawW n q w T₁) k (1 / 4))
+    (hA2 : AFwdLe (iidLawW n q w T₂) 2 (1 / 4)) (hM : (T₁ : ℝ) ≤ M * T₂)
+    (hT : (((k : ℝ) - 1) * (15 * 2 ^ k) + ((k : ℝ) - 2) * (3 * maK k * M)) * Real.log (1 / θ) * T₂ ≤ T) :
+    SErrLe (iidLawW n q w T) k θ := by
+  have hk0 := kTheta_pos (κ := 136) (by norm_num) hθ k
+  have hk1 : kTheta 136 θ k ≤ 1 / 4 := (kTheta_le_self hθ hθ4 k).trans hθ4
+  obtain ⟨TM, hTM, hAM⟩ := mc_amplify hw0 hw1 (by norm_num) le_rfl hk0 hk1 hA
+  have he0 := maEps1_pos hθ hθ4 k
+  have he1 : maEps1 θ k < 1 := maEps1_lt_one hθ hθ4 k
+  have h2 : AFwdLe (iidLawW n q w (maReps (1 / 4) (maEps1 θ k) * T₂)) 2 (maEps1 θ k) := fun p p' hp =>
+    parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 (hA2 p p' hp)
+      (one_le_maReps (by norm_num) le_rfl he0 he1) le_rfl) (maReps_spec (by norm_num) le_rfl he0 le_rfl)
+  obtain ⟨l1, -⟩ := ma_log_four
+  have hL := ma_log_four_le hθ hθ4
+  have hL0 : 0 < Real.log (1 / θ) := by linarith
+  have hT0 : (0 : ℝ) ≤ T₂ := Nat.cast_nonneg _
+  have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
+  refine sErrLe_iidLawW_of_blocks (iidLevelW hw0 hw1) hk (κ := 136) le_rfl hθ (by linarith)
+    (TL := 2 * (maReps (1 / 4) (maEps1 θ k) * T₂)) (TM := TM) (fun m hm => ?_) (fun m hm => ?_) ?_
+  · exact sErrLe_mono (sErrLe_two_iidLawW_of_aFwdLe_at hw0 hw1 (aFwdLe_mono_k h2 (by omega)) h2 (by omega))
+      (maEps1_level hθ hθ4 k)
+  · exact aFwdLe_iidLawW_of_le hw0 hw1 hAM (by omega)
+  · have c1 : ((2 * (maReps (1 / 4) (maEps1 θ k) * T₂) : ℕ) : ℝ) ≤ 15 * 2 ^ k * (Real.log (1 / θ) * T₂) := by
+      have e2 : (2 : ℝ) ^ k = 2 * 2 ^ (k - 1) := by rw [← pow_succ', Nat.sub_add_cancel (by omega)]
+      have := mul_le_mul_of_nonneg_right (me_maEps1_reps hθ hθ4 hk) hT0
+      rw [e2]
+      push_cast
+      linarith
+    have c2 : (TM : ℝ) ≤ 3 * maK k * M * (Real.log (1 / θ) * T₂) := by
+      have hK := maK_ge_one k
+      have a1 : Real.log (1 / kTheta 136 θ k) / Real.log (1 / (1 / 4 : ℝ)) ≤ maK k * Real.log (1 / θ) := by
+        rw [me_log_quarter]
+        refine (div_le_self ?_ (by linarith)).trans (log_kTheta_le hθ hθ4 k)
+        linarith [le_log_kTheta hθ hθ4 k]
+      calc (TM : ℝ) ≤ _ := hTM
+        _ ≤ 3 * (maK k * Real.log (1 / θ)) * T₁ :=
+            mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)
+        _ ≤ 3 * (maK k * Real.log (1 / θ)) * (M * T₂) := mul_le_mul_of_nonneg_left hM (by positivity)
+        _ = _ := by ring
+    have c3 := mul_le_mul_of_nonneg_left c1 (by linarith : 0 ≤ (k : ℝ) - 1)
+    have c4 := mul_le_mul_of_nonneg_left c2 (by linarith : 0 ≤ (k : ℝ) - 2)
+    have c5 : (((k - 1) * (2 * (maReps (1 / 4) (maEps1 θ k) * T₂)) + (k - 2) * TM : ℕ) : ℝ) ≤ T := by
+      rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul (k - 2), Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+      refine le_trans ?_ hT
+      push_cast at c3 ⊢
+      linarith
+    exact_mod_cast c5
+
+end
 
 open StrongDesign
 

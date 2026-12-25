@@ -4,7 +4,7 @@ import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import StrongKDesign.RandomEdge.WeakStatement
 
 /-!
-# Matched strong additive reduction from `k` to `2` with an additive `log n`: statements
+# Matched strong additive reduction from `k` to `2` for random edges: the model
 
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
 
@@ -12,19 +12,14 @@ This file imports only Mathlib (through the Statement files it imports) and is p
 
 `G` is a connected graph on `n` sites with `E = reE G` edges and edge connectivity `c` (`IsMinCut G c`), and each of
 `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of adjacent sites drawn uniformly
-(`iidLawW n q (reW G) T`). Errors are strong additive errors in the half norm (`SErrLe`), at the same accuracy `θ` on
-both sides. No path-gap hypothesis is needed (`pathGap_pos`).
+(`iidLawW n q (reW G) T`).
 
-## Main statements
+## Main definition
 
 * `IsMinCut G c`: the smallest cut of `G` has `c` edges.
-* `RandomEdgeMatchedLogConst`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
-  `T ≥ matchedLogC q k · (T₂ + (E/c) log n)` has strong `k`-error at most `θ`. The constant `matchedLogC q k` is
-  defined in `StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean`.
 
-The proof is in `StrongKDesign/RandomEdge/MatchedLog/Main.lean`. The version with an existential constant,
-`RandomEdgeMatchedLog`, is in `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement.lean`. For graphs of bounded degree
-see `RandomEdgeMatchedDegAnyConstCasc` (`StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`).
+The theorems are stated in `StrongKDesign/RandomEdge/MatchedLog/CascStatement.lean`,
+`StrongKDesign/RandomEdge/MatchedLog/ErrDivNStatement.lean` and `StrongKDesign/RandomEdge/LogLog/Statement.lean`.
 -/
 
 noncomputable section
@@ -38,17 +33,6 @@ proper set `A` of sites has exactly `c` edges leaving it. -/
 def IsMinCut {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c : ℕ) : Prop :=
   G.IsEdgeConnected c ∧ ∃ A : Finset (Fin n), A.Nonempty ∧ A ≠ Finset.univ ∧
     ((A ×ˢ Aᶜ).filter fun p => G.Adj p.1 p.2).card = c
-
-/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** Let `c` be the edge
-connectivity of `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` have strong 2-error at most `θ`, then
-`T ≥ matchedLogC q k (T₂ + (E/c) log n)` of them have strong `k`-error at most `θ`. -/
-def RandomEdgeMatchedLogConst : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
-    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
-      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
-      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
-      matchedLogC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
-      SErrLe (iidLawW n q (reW G) T) k θ
 
 end StrongKDesign
 

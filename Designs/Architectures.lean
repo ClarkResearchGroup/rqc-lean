@@ -48,16 +48,14 @@ import Architectures.Sweeps.ProfileStatement
 import Architectures.Sweeps.RowsSharp
 import Architectures.Sweeps.RowsSharpStatement
 import Architectures.Sweeps.SweepRows
-import Architectures.Sweeps.TreeSlowProof
-import Architectures.Sweeps.TreeSlowRecursion
-import Architectures.Sweeps.TreeSlowStatement
-import Architectures.Sweeps.TreeSlowSupport
 import Architectures.Tree.Graph
 import Architectures.Tree.GraphStatement
 import Architectures.TwoDesign
 import Architectures.TwoDesignStatement
 import Architectures.Sweeps.DiamUnified
 import Architectures.Sweeps.DiamUnifiedStatement
+import Architectures.RelativeTwoDesign
+import Architectures.RelativeTwoDesignStatement
 
 /-! # Architectures
 

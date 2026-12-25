@@ -13,6 +13,8 @@ is that of the main-line file.
 
 ## Main statements
 
+* `RandomEdgeMatchedLogConst`: if `T₂` gates have strong 2-error at most `θ ≤ 1/4`, then every
+  `T ≥ matchedLogC q k · (T₂ + (E/c) log n)` has strong `k`-error at most `θ`.
 * `RandomEdgeMatchedLog`: on every connected graph with `E` edges and edge connectivity `c`, if `T₂` gates have strong
   2-error at most `θ ≤ 1/4`, then every `T ≥ C (T₂ + (E/c) log n)` has strong `k`-error at most `θ`. The constant `C` is
   chosen after `q, k` and before `n, c, θ, G, T₂, T`, so it depends on `q` and `k` only.
@@ -24,6 +26,23 @@ is that of the main-line file.
 noncomputable section
 
 namespace StrongKDesign
+
+section
+
+open StrongDesign
+
+/-- **Matched reduction with an additive `log n`, random edges of any connected graph.** Let `c` be the edge
+connectivity of `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` have strong 2-error at most `θ`, then
+`T ≥ matchedLogC q k (T₂ + (E/c) log n)` of them have strong `k`-error at most `θ`. -/
+def RandomEdgeMatchedLogConst : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 3 ≤ k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      SErrLe (iidLawW n q (reW G) T₂) 2 θ →
+      matchedLogC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
+      SErrLe (iidLawW n q (reW G) T) k θ
+
+end
 
 open StrongDesign
 

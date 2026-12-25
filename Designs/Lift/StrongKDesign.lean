@@ -24,7 +24,6 @@ import StrongKDesign.Cascade.Hybrid
 import StrongKDesign.Cascade.Proof
 import StrongKDesign.Cascade.Sectors
 import StrongKDesign.Cascade.Statement
-import StrongKDesign.Cells.Ladder
 import StrongKDesign.Chosen.Geometry
 import StrongKDesign.Chosen.GlueBlocks
 import StrongKDesign.Chosen.HeadlineStatement
@@ -53,8 +52,6 @@ import StrongKDesign.IntervalProj.SweepContraction
 import StrongKDesign.IntervalProj.SweepSmoothing
 import StrongKDesign.IntervalProj.Weight
 import StrongKDesign.IntervalProj.WeightPow
-import StrongKDesign.LadderLemmas
-import StrongKDesign.LadderStatement
 import StrongKDesign.LargeQAdaptive
 import StrongKDesign.LargeQStatement
 import StrongKDesign.LayeredSweep
@@ -140,12 +137,8 @@ import StrongKDesign.MiddleArbRouteStatement
 import StrongKDesign.MiddleConst
 import StrongKDesign.MiddleConstStatement
 import StrongKDesign.Mono
-import StrongKDesign.OrderLower.Haar
-import StrongKDesign.OrderLower.Proof
-import StrongKDesign.OrderLower.Statement
 import StrongKDesign.RandomEdge.AllToAllStatement
 import StrongKDesign.RandomEdge.Annealed.Chan
-import StrongKDesign.RandomEdge.Annealed.IidInterval
 import StrongKDesign.RandomEdge.Annealed.SchedDist
 import StrongKDesign.RandomEdge.Assembly
 import StrongKDesign.RandomEdge.CascadeProof
@@ -158,8 +151,6 @@ import StrongKDesign.RandomEdge.Exp.Const
 import StrongKDesign.RandomEdge.Exp.CutStatic
 import StrongKDesign.RandomEdge.Exp.Graph
 import StrongKDesign.RandomEdge.Exp.IidK2W
-import StrongKDesign.RandomEdge.Exp.IntervalW
-import StrongKDesign.RandomEdge.Exp.SandwichW
 import StrongKDesign.RandomEdge.Exp.SchedW
 import StrongKDesign.RandomEdge.ExpanderStatement
 import StrongKDesign.RandomEdge.GraphPacking
@@ -211,7 +202,8 @@ import StrongKDesign.RandomEdge.Window.Defs
 import StrongKDesign.RandomEdge.Window.GateMix
 import StrongKDesign.RandomEdge.Window.MapErr
 import StrongKDesign.RandomEdge.Window.Sector
-import StrongKDesign.Recursion
+import StrongKDesign.RandomSchedule.Law
+import StrongKDesign.RandomSchedule.LawStatement
 import StrongKDesign.RelDesign.CellAverage
 import StrongKDesign.RelDesign.CellDep
 import StrongKDesign.RelDesign.ChoiBridge
@@ -238,15 +230,6 @@ import StrongKDesign.RelDesignRandomStatement
 import StrongKDesign.RelDesignStatement
 import StrongKDesign.Rows.Path
 import StrongKDesign.Rows.Statement
-import StrongKDesign.Sandwich.Assembly
-import StrongKDesign.Sandwich.Assembly2
-import StrongKDesign.Sandwich.Assembly3
-import StrongKDesign.Sandwich.Link
-import StrongKDesign.Sandwich.OuterAvg
-import StrongKDesign.Sandwich.ParallelTest
-import StrongKDesign.Sandwich.PositiveLink
-import StrongKDesign.Sandwich.Realize
-import StrongKDesign.Sandwich.Represent
 import StrongKDesign.Sanity
 import StrongKDesign.Segment
 import StrongKDesign.StrongRelAdaptive

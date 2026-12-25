@@ -1135,3 +1135,65 @@ namespaces are unchanged. `Architectures/Tree/Graph` and `Architectures/Tree/Gra
 | `StrongDesign.RandomEdge.Local.X` | `Trees.Local.X` |
 | `StrongDesign.RandomEdge.QuietBranch` | `Trees.QuietBranch` |
 | `StrongDesign.RandomEdge.FirstMoment` | `Trees.FirstMoment`; `coefP_ge_half` is in `StrongDesign.RandomEdge.AnnealedLyap` |
+
+## k-designs from `k − 1` strong 2-designs (24 Dec 2026)
+
+`randomEdgeMatchedLogLog` and `randomEdgeMatchedErrDivN(Const)` are now proved with `cascadeLift`. They hold for `k ≥ 2` and need only the
+parallel 2-error of the `T₂` gates (`AFwdLe` in place of `SErrLe`). The constant of `RandomEdgeMatchedErrDivNConst` is
+`25 * matchedLogCascC q k` (it was `25 * matchedLogC q k`). `matchedLogLog_middle` and `matchedLogLog_middle_of_engine` have a general target
+accuracy `τ` in place of `kTheta 136 θ k`; `log_midTmin_mlDel_le` is `log_midTmin_mlDelAt_le`. The recursion over the number of queries has no
+use on the main line any more and is in `Misc/`. `sErrLe_mono` (from `Recursion`) and `mErrLe_mono` (from `LadderLemmas`) are in
+`StrongKDesign.Mono`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/Sandwich/` | `Misc/StrongKDesign/Sandwich/` | whole folder |
+| `Designs/Architectures/RandomEdges/MatchedExpander` | `Misc/Architectures/RandomEdges/MatchedExpander` | `me_assemble`, `me_maEps1_reps` |
+| `Designs/Lift/StrongKDesign/Cells/Ladder` | `Misc/StrongKDesign/Cells/Ladder` | whole file |
+| `Designs/Lift/StrongKDesign/Hyp` | `Misc/StrongKDesign/Hyp` | `OneSidedSandwich` |
+| `Designs/Lift/StrongKDesign/LadderLemmas` | `Misc/StrongKDesign/LadderLemmas` | whole file |
+| `Designs/Lift/StrongKDesign/LadderStatement` | `Misc/StrongKDesign/LadderStatement` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Annealed/IidInterval` | `Misc/StrongKDesign/RandomEdge/Annealed/IidInterval` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/IntervalW` | `Misc/StrongKDesign/RandomEdge/Exp/IntervalW` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/SandwichW` | `Misc/StrongKDesign/RandomEdge/Exp/SandwichW` | whole file |
+| `Designs/Lift/StrongKDesign/RandomEdge/Exp/SchedW` | `Misc/StrongKDesign/RandomEdge/Exp/SchedW` | `IidLevelW` |
+| `Designs/Lift/StrongKDesign/RandomEdge/Matched/Convert` | `Misc/StrongKDesign/RandomEdge/Matched/Convert` | `sErrLe_one_iff_aFwdLe_one_iidLawW`, `sErrLe_one_iidLawW_of_aFwdLe`, `sErrLe_two_iidLawW_of_aFwdLe`, `sErrLe_two_iidLawW_of_aFwdLe_at`, `sErrLe_zero_iidLawW` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Arith` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Arith` | `log_mlDel_le`, `mlDel`, `mlDel_le`, `mlDel_pos`, `mlDel_spec`, `mlM_ge_one`, `one_le_log_mlDel`, `three_mlDel` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` | `maK`, `matchedLogC`, `mlAM`, `mlM`, `mlMidC` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Counts` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Counts` | `kTheta_le_self`, `le_log_kTheta`, `log_kTheta_le`, `log_maEps1_le`, `maEps1`, `maEps1_level`, `maEps1_lt_one`, `maEps1_pos`, `maK_ge_one`, `maTL`, `maTL_le`, `ma_log_ladder` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Main` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Main` | `matchedLogC_pos`, `matchedLog_middle`, `randomEdgeMatchedLogConst` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/MiddleAt` | `Misc/StrongKDesign/RandomEdge/MatchedLog/MiddleAt` | `mlAM_eq_mlAMK`, `mlM_eq_mlMK`, `mlMidC_eq_mlMidCK` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/SeedLower` | `Misc/StrongKDesign/RandomEdge/MatchedLog/SeedLower` | `mc_amplify` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/Statement` | `Misc/StrongKDesign/RandomEdge/MatchedLog/Statement` | `RandomEdgeMatchedLogConst` |
+| `Designs/Lift/StrongKDesign/RandomEdge/MatchedLog/TwoSites` | `Misc/StrongKDesign/RandomEdge/MatchedLog/TwoSites` | `aFwdLe_two` |
+| `Designs/Lift/StrongKDesign/Recursion` | `Misc/StrongKDesign/Recursion` | whole file |
+
+## Same-type bound for random edges through Theorem R (24 Dec 2026)
+
+The main line bounds queries of the same type through the connectivity criterion, so the route through the averaged kernel of
+`BlockEquilibration` is only used in `Misc/`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/StrongDesign/RandomEdge/Same` | `Misc/StrongDesign/RandomEdge/Same` | `sum_accept_le_of_posSemidef`, `mp_sub_sum`, `choi_posSemidef_of_kernel`, `toGateEquiv`, `gateW`, `avgKernel_gateW`, `cutWeight_gateW`, `sum_schedWeight_schedKernel`, `gateKernel_nonneg`, `schedKernel_nonneg`, `isConflict_singleton`, `sum_offSite`, `sum_untouched_le`, `annAdvantage_same_le` |
+| `Designs/K2/StrongDesign/RandomEdge/ProofStrong` | `Misc/StrongDesign/RandomEdge/ProofStrong` | `isCutBound_gateW_of_le`, `theoremR_threshold_le_cut`, `sum_offSite_pow_le_cut` |
+
+## Relative error of the reduced chain for random edges (25 Dec 2026)
+
+Superseded by the circuit-level theorem `StrongDesign.relativeDesignEdges` (`Designs/Architectures/RelativeTwoDesign.lean`). Names,
+namespaces and statements are unchanged.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/K2/BlockEquilibration/RandomEdge/Statement` | `Misc/BlockEquilibration/RandomEdgeStatement` | `avgKernel`, `kappaR`, `deltaR`, `TheoremR`, `TheoremRDepth` |
+| `Designs/K2/BlockEquilibration/RandomEdge/Main` | `Misc/BlockEquilibration/RandomEdge/Main` | whole file |
+| `Designs/K2/BlockEquilibration/RandomEdge/Depth` | `Misc/BlockEquilibration/RandomEdge/Depth` | `theoremRDepth` |
+
+## Library of lower bounds (24 Dec 2026)
+
+Lower bounds that no upper-bound proof uses are in the new library `LowerBounds` (`Designs/LowerBounds/`). Namespaces are unchanged.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/OrderLower/{Haar,Proof,Statement}` | `Designs/LowerBounds/Order/{Haar,Proof,Statement}` | whole files; `OrderRankBound` and `OrderGateLower` now cover random schedules, `finrank_outSpan_le` is replaced by `finrank_setSpan_le` |
+| `Designs/Architectures/Sweeps/TreeSlow{Statement,Support,Recursion,Proof}` | `Designs/LowerBounds/TreeSlow/{Statement,Support,Recursion,Proof}` | whole files |

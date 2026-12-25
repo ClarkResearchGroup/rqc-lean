@@ -42,20 +42,7 @@ theorem advantage_le_of_consensus [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R 
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   by_cases hQ : Q₁.forward = Q₂.forward
-  · obtain ⟨W, Bw, hP, hS⟩ := hW
-    have hflat : List.ofFn S = (W 0 :: (List.ofFn fun k : Fin R => [Bw k, W k.succ]).flatten).flatten := by
-      rw [hS, List.flatten_cons, List.flatten_flatten, List.map_ofFn]
-      congr 2
-      exact congrArg List.ofFn (funext fun k => by simp)
-    rw [← FixedSchedule.advantage_concat_fixed S _ hflat]
-    refine (connectivityWindows n q hq hn _ R ?_ Q₁ Q₂ hQ α x).trans ?_
-    · have hc := FixedSchedule.le_countBlocks_windows (P := RandomSchedule.AlwaysConnected) R Bw (fun k => W k.succ)
-        fun k _ _ => hP k
-      refine hc.trans ?_
-      classical
-      unfold countBlocks
-      rw [List.map_cons, List.countP_cons]
-      exact Nat.le_add_right _ _
+  · refine (FixedSchedule.advantage_same_le_of_windows hq hn S hW Q₁ Q₂ hQ x).trans ?_
     have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have hθ : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ Real.exp (-(1 / 9)) := by
       have h89 : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 8 / 9 := by
@@ -72,11 +59,7 @@ theorem advantage_le_of_consensus [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R 
     refine (mul_le_mul_of_nonneg_left hpow (by linarith)).trans ?_
     rw [← mul_div_assoc, div_le_iff₀ hn0, mul_comm ε]
     exact mul_le_mul_of_nonneg_right (by linarith) hε.le
-  · have e : (RandomSchedule.fixed (List.ofFn S)).advantage Q₁ Q₂ x = StrongDesign.advantage S Q₁ Q₂ x := by
-      unfold RandomSchedule.advantage
-      rw [RandomSchedule.mean_fixed]
-      exact Boundary.apply_get_ofFn S fun _ T => StrongDesign.advantage T Q₁ Q₂ x
-    rw [← e]
+  · rw [← FixedSchedule.advantage_fixed]
     refine (RandomSchedule.advantage_mixed_le_voter hq hn _ Q₁ Q₂ hQ x).trans ?_
     simp only [RandomSchedule.mean_fixed]
     have h2 : ∑ y, ex q (List.ofFn S) {y} notAbs ≤ ε / (2 * n) := by

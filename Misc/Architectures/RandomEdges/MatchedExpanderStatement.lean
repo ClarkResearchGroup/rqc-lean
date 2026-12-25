@@ -1,6 +1,7 @@
 import Misc.Architectures.RandomEdges.MatchedStatement
 import Architectures.RandomEdges.DepthStatement
 import Misc.Architectures.RandomEdges.DepthStatement
+import Misc.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Matched strong additive reduction from `k` to `2` on expanders and the complete graph: statements
