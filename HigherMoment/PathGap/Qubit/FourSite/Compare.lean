@@ -184,6 +184,7 @@ variable (S)
 
 variable {c₀ c₁ : ℕ} {α β r c α' β' r' κ' : ℝ} {rt : PairCertificate n α' β' r' κ'}
 
+omit [FiniteDimensional ℂ V] in
 /-- The sign condition: the form is at most `0` at `(T z₀, T z₁)`, where `R u` is a unit vector. -/
 lemma cut_value_nonpos (hn : 2 ≤ n) (D : CutData n c₀ c₁ α β r rt) {u : V} (hu : u ∈ S.cliffAll)
     (hv : ‖S.pairDefect u‖ = 1) (hR : r * ‖u‖ ^ 2 ≤ (inner ℂ u (S.pairDefect u)).re) (hG : GramIneq S rt u) :
@@ -207,12 +208,12 @@ lemma cut_value_nonpos (hn : 2 ≤ n) (D : CutData n c₀ c₁ α β r rt) {u : 
   have hm : (0 : ℝ) < (pairs n).card := by
     exact_mod_cast Finset.card_pos.2 ⟨rt.base, mem_pairs.2 rt.base_isPair⟩
   -- the positive form
-  have h1 := form_nonneg hn rt D.pos hK fun f => by
+  have h0 := form_nonneg hn rt D.pos hK fun f => by
     have h := S.re_inner_pairT u f f
     rw [← h, hsq]
     exact sq_nonneg _
-  rw [rt.sum_sum_kernel hn hK, rt.sum_s] at h1
-  have h1 := nonneg_of_mul_nonneg_right h1 hm
+  rw [rt.sum_sum_kernel hn hK, rt.sum_s] at h0
+  have h1 := nonneg_of_mul_nonneg_right h0 hm
   change 0 ≤ ∑ i, (rt.s i : ℝ) * (D.b i * G i) at h1
   -- the sum of all entries
   have h2 : (pairs n).card * ∑ i, (rt.s i : ℝ) * G i = 1 := by
