@@ -35,7 +35,8 @@ part to the one of the product, and the Choi matrix of Haar to itself.
   error `q^(nk) η`;
 * `hsN_measChoi_le_of_isRelativeDesign`: `tr J² ≤ 2 k!` after the burn-in;
 * **`isStrongRelativeDesign_of_burnIn`**: the two together;
-* `isStrongRelativeDesign_of_burnIn_count`: the same as a count of layers, for every `k ≥ 1`.
+* `isStrongRelativeDesign_of_burnIn_count`: the same as a count of layers, for every `k ≥ 1`. `Product.lean` has the
+  version for the law of a product of two independent unitaries.
 -/
 
 open Matrix MeasureTheory
