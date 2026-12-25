@@ -2408,7 +2408,7 @@ Statements in `Results/` that changed under the same name, and what became of th
 
 | statement | now | earlier version |
 |---|---|---|
-| `RandomEdgeAllToAllConstCasc` | `C(q) n k log(2k) log(2nk/ε)` gates, proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design` | `RandomEdgeAllToAllExplicit` (`Misc/Designs/Architectures/RandomEdges/AllToAllExplicit`) |
+| `RandomEdgeAllToAllConstCasc` | `10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates, proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design` | `RandomEdgeAllToAllExplicit` (`Misc/Designs/Architectures/RandomEdges/AllToAllExplicit`) |
 | `MatchingRelDesign` | rate `log(1/r)` with `r > 2/(q² + 1)`, for many sites, proof in `Designs/Strong/Relative/Matchings/Design` | `MatchingRelDesignAll`, proof `matchingRelDesign_all` (`Designs/Strong/Relative/MatchingDesign`) |
 | `BrickworkRelDesign` | `(n + 2) k log q + ((n − 2)/2) log m_k` in place of `2 n k log q`, for `k ≥ 2` and `ε ≤ 1` | `BrickworkRelDesignAll`, proof `brickworkRelDesign_all` (`Designs/Strong/Relative/BrickworkDesign`) |
 

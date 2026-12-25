@@ -146,7 +146,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits. For every `q ≥ 2` there is `C > 0` such that, for `k ≥ 2`, `n ≥ 2` and `ε ≤ 1`, `T ≥ C n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design.lean` |
+| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits. For `q ≥ 2`, `k ≥ 2`, `n ≥ 2` and `ε ≤ 1`, `T ≥ 10¹⁴ (1 + log q)² n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design.lean` |
 | `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 350 · middleC q k · n log (n/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/Matchings.lean`

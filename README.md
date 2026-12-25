@@ -90,7 +90,7 @@ The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows wi
 
 ### Total cost k log(2k)
 
-Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in the row for uniformly random pairs, where the constant is explicit. They do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist and do not de
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
-| Gates on uniformly random pairs of sites | C n A gates | q | `randomEdgeAllToAllConstCasc` |
+| Gates on uniformly random pairs of sites | 10¹⁴ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:
