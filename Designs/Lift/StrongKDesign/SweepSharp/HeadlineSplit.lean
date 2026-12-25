@@ -4,6 +4,7 @@ import StrongKDesign.Hyp
 import Mathlib.Basic.Real.Basic
 import StrongKDesign.MiddleConst
 import StrongKDesign.Middle.SweepMiddle
+import StrongKDesign.RandomSchedule.TwoQuery
 import StrongKDesign.SweepSharp.HeadlineStatement
 
 /-!
@@ -129,7 +130,7 @@ theorem sErrLe_of_middleWinAt {Pw : List (Edge n) → Prop} {R₂ : ℝ → ℝ}
   obtain ⟨l₃, m₃, rfl, h₃, hm₃⟩ := tiled_split hm₂
   obtain ⟨l₄, z, rfl, h₄, -⟩ := tiled_split hm₃
   have hseed : ∀ w : List (Edge n), Tiled s Pw w → MErrLe (q := q) w.get η := fun w hw =>
-    mErrLe_mono (hK ε' h0 h1 s _ w.get (by rwa [List.ofFn_get]) (Nat.le_ceil _)).2 hη
+    mErrLe_mono (mErrLe_of_sErrLe_two (hK ε' h0 h1 s _ w.get (by rwa [List.ofFn_get]) (Nat.le_ceil _))) hη
   have hwin : ∀ t : List (Edge n), Tiled N Pw t → HasWindows t.get 1 (Tiled N Pw) := fun t ht =>
     (hasWindows_get_iff _ _ _).2 (hasWindowsL_one_tiled.2 ⟨[], t, [], ht, by simp⟩)
   have hA := (hmid _ _ l₁.get l₂.get (hseed _ h₁) (hwin _ h₂)).1

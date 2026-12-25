@@ -23,7 +23,7 @@ file imports only Mathlib (through the Statement and Defs files it imports) and 
 A window is a gate list that fires every edge of `G` (`CoversG G`); it may contain other gates, and there may be
 arbitrary gates between windows. The local dimension is any `q ≥ 2`.
 
-* `ProfileK2`: `boundaryR₂` windows give strong 2-error and mixed `(1,1)` error at most `ε`.
+* `ProfileK2`: `boundaryR₂` windows give strong 2-error at most `ε`.
 * `BoundarySumHalf`: `boundarySum G ≤ n/2` on every connected graph.
 * `BoundarySumLog`: edge expansion `≥ h` gives `boundarySum G ≤ (1 + log n) / h`.
 -/

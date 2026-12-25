@@ -4,6 +4,7 @@ import Architectures.Sweeps.DiamUnifiedStatement
 import Architectures.TwoDesign
 import StrongDesign.Core.Proof
 import StrongDesign.Core.Windows
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Repeated sweeps of a bounded-degree graph: proofs
@@ -18,7 +19,7 @@ bound is `twoDesignDiamSweeps` (`Architectures/TwoDesign.lean`).
 
 ## Main results
 
-* `advantage_le_of_consensus`: connected windows and consensus give a strong 2-design.
+* `advantage_le_of_consensus`: connected windows and consensus bound the advantage of every two-query experiment.
 * **`diameterDesign : DiameterDesign`**, **`repeatedSweepDesign : RepeatedSweepDesign`**.
 * `diameterSweeps : DiameterSweeps`, `pathPowerK2 : PathPowerK2`.
 -/
@@ -33,7 +34,7 @@ open StrongDesign StrongDesign.Coins
 
 variable {n q : ℕ}
 
-/-- **Connected windows and consensus give a strong 2-design.** -/
+/-- **Connected windows and consensus give a strong 2-design**, stated for the advantage of two-query experiments. -/
 theorem advantage_le_of_consensus [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : ℕ} (S : Fin M → Edge n) {ε : ℝ}
     (hε : 0 < ε) (hW : HasWindows S R IsWindow) (hR : 9 * Real.log ((n : ℝ) / ε) ≤ R)
     (h1 : ∀ y, ex q (List.ofFn S) {y} notAbs ≤ ε / (2 * n) / n)
@@ -118,9 +119,8 @@ theorem log_div_pos (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
 theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ) {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {ε : ℝ} (hε : 0 < ε)
     (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n) (hadj : ∀ i, G.Adj (S i).1.1 (S i).1.2)
-    (hW : HasWindows S R (CoversG G)) (hR : 3 * pathC q Δ * diamCount q Δ G ε ≤ R)
-    (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    StrongDesign.advantage S Q₁ Q₂ x ≤ ε := by
+    (hW : HasWindows S R (CoversG G)) (hR : 3 * pathC q Δ * diamCount q Δ G ε ≤ R) :
+    SErrLe (lawAvg (q := q) S) 2 ε := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
   have hD : 1 ≤ G.diam :=
     Nat.one_le_iff_ne_zero.2 (SimpleGraph.diam_ne_zero_of_ediam_ne_top
@@ -138,6 +138,7 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
     exact mul_le_mul (by linarith only [hC]) (le_add_of_nonneg_left (by linarith)) hl.le (by linarith only [hC])
   obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
   have hR' := count_refine hn hε hε1 (by linarith only [hC]) (zero_le_one.trans hM) hR
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   exact advantage_le_of_consensus hq hn S hε (StrongDesign.hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
     (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε0' hε1' hR' hW hadjl y) Q₁ Q₂ x
 
@@ -145,9 +146,8 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
 theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)}
     (hB : LayeredSweep G χ B₀) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n)
-    (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : 3 * diamC q Δ χ * diamCount q Δ G ε ≤ R)
-    (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    StrongDesign.advantage S Q₁ Q₂ x ≤ ε := by
+    (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : 3 * diamC q Δ χ * diamCount q Δ G ε ≤ R) :
+    SErrLe (lawAvg (q := q) S) 2 ε := by
   rw [diamCount_of_le hΔ] at hR
   have hl := log_div_pos hn hε hε1
   have hwindow : IsWindow B₀ :=
@@ -162,6 +162,7 @@ theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^
       (by linarith only [hC])
   obtain ⟨hε0', hε1'⟩ := refine_bounds hn hε hε1
   have hR' := count_refine hn hε hε1 (by linarith only [hC]) (Nat.cast_nonneg _) hR
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine advantage_le_of_consensus hq hn S hε hW h9 (fun y => ?_) Q₁ Q₂ x
   rw [hlist]
   exact alpha_le hq hΔ hn hG hdeg hB hε0' hε1' hR' y
@@ -178,9 +179,9 @@ theorem diameterDesign : DiameterDesign := by
   refine ⟨fun hne => ?_, fun hΔ χ => ?_⟩
   · by_cases hΔ : Δ ≤ q ^ 2
     · refine ⟨max (diamSweepsC q) 1, lt_max_of_lt_right one_pos, ?_⟩
-      intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR Q₁ Q₂ α _ _ x
+      intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR
       rw [diamCount_of_le (by omega)] at hR
-      refine twoDesignDiamSweeps n q G ε M R S hq hn hG (fun v => (hdeg v).trans hΔ) hε hε1 hadj hW ?_ Q₁ Q₂ α x
+      refine twoDesignDiamSweeps n q G ε M R S hq hn hG (fun v => (hdeg v).trans hΔ) hε hε1 hadj hW ?_
       have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
       have h0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
       have h1 : Real.log (1 / ε) ≤ Real.log ((n : ℝ) / ε) :=
@@ -190,11 +191,11 @@ theorem diameterDesign : DiameterDesign := by
         (le_trans zero_le_one (le_max_right _ _))
     · have hgt : q ^ 2 + 1 < Δ := by omega
       refine ⟨3 * pathC q Δ, by linarith only [pathC_ge hq hgt], ?_⟩
-      intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR Q₁ Q₂ α _ _ x
-      exact windows_above hq hgt hn hG hdeg hε hε1 S hadj hW hR Q₁ Q₂ x
+      intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR
+      exact windows_above hq hgt hn hG hdeg hε hε1 S hadj hW hR
   · refine ⟨3 * diamC q Δ χ, by linarith only [diamC_bound hq Δ χ], ?_⟩
-    intro n G _ B₀ ε R M S hn hG hdeg hB hε hε1 hlist hR Q₁ Q₂ α _ _ x
-    exact repeated_below hq hΔ.le hn hG hdeg hB hε hε1 S hlist hR Q₁ Q₂ x
+    intro n G _ B₀ ε R M S hn hG hdeg hB hε hε1 hlist hR
+    exact repeated_below hq hΔ.le hn hG hdeg hB hε hε1 S hlist hR
 
 /-- **One fixed layered sweep repeated, at every degree.** -/
 theorem repeatedSweepDesign : RepeatedSweepDesign := by
@@ -211,13 +212,6 @@ theorem repeatedSweepDesign : RepeatedSweepDesign := by
       (fun B h u v huv => h ▸ List.mem_map.1 (hB.2.1 u v huv)) R (fun _ => B₀) fun _ => rfl
     rwa [List.ofFn_const, ← hlist] at h
 
-/-- A strong 2-design for every experiment gives the two error bounds that the `k`-design lift takes as input. -/
-theorem sErrLe_and_mErrLe {n q M : ℕ} [NeZero q] {S : Fin M → Edge n} {ε : ℝ}
-    (h : ∀ (Q₁ Q₂ : Query) (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-      StrongDesign.advantage S Q₁ Q₂ x ≤ ε) : SErrLe (lawAvg (q := q) S) 2 ε ∧ MErrLe (q := q) S ε := by
-  have hmeas : MeasErrLe (q := q) S ε := measErrLe_of_advantage fun Q₁ Q₂ α _ _ x => h Q₁ Q₂ α x
-  exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
-
 /-- **Strong `2`-designs from repetitions of one sweep, in depth `O (D + log (n / ε))`.** -/
 theorem diameterSweeps : DiameterSweeps := by
   intro q Δ χ hq hΔ
@@ -229,7 +223,7 @@ theorem diameterSweeps : DiameterSweeps := by
     obtain ⟨Bw, hBw, h⟩ := hS
     have : Bw = fun _ => B₀ := funext hBw
     rw [h, this, List.ofFn_const]
-  refine sErrLe_and_mErrLe (H n G B₀ ε R M S hn hG hdeg hB hε hε1 hlist ?_)
+  refine H n G B₀ ε R M S hn hG hdeg hB hε hε1 hlist ?_
   rw [diamCount_of_le hΔ]
   exact hR
 
@@ -250,7 +244,7 @@ theorem pathPowerK2 : PathPowerK2 := by
     obtain ⟨Bw, hBw, hlist⟩ := hS
     have h := hw_flatten (Pw := EdgeSweep G) (Q := CoversG G) (fun _ h => h.1) R Bw hBw
     rwa [← hlist] at h
-  refine sErrLe_and_mErrLe (H n G ε R M S hn hG hdeg hε hε1 hadj hW ?_)
+  refine H n G ε R M S hn hG hdeg hε hε1 hadj hW ?_
   rw [diamCount_of_gt (by omega)]
   exact hR
 

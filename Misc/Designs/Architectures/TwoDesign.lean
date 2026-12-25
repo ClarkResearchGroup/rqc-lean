@@ -219,7 +219,7 @@ theorem twoDesignBrickworkLine : TwoDesignBrickworkLine := by
 
 /-- **Uniformly random edges of a `D`-dimensional grid**, in terms of the number of sites. -/
 theorem twoDesignGridRandomSites : TwoDesignGridRandomSites := by
-  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT Q₁ Q₂ α _ _ x
+  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT
   have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
   have hE : (reE G : ℝ) ≤ (D : ℝ) * (L : ℝ) ^ D := by exact_mod_cast reE_grid_le G hG
   have hL0 : 0 ≤ log (2 * (L : ℝ) ^ D / ε) := by
@@ -227,7 +227,7 @@ theorem twoDesignGridRandomSites : TwoDesignGridRandomSites := by
     rw [le_div_iff₀ hε]
     have : (2 : ℝ) ≤ (L : ℝ) ^ D := by exact_mod_cast hn
     linarith only [this, hε1]
-  refine twoDesignGridRandom L D q G ε T hD hL hq hG hε hε1 (le_trans ?_ hT) Q₁ Q₂ α x
+  refine twoDesignGridRandom L D q G ε T hD hL hq hG hε hε1 (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left hE (show (0 : ℝ) ≤ 24 * (D : ℝ) ^ 2 * L by positivity)
   have h2 := mul_le_mul_of_nonneg_right hE hL0
   have e : 24 * (D : ℝ) ^ 2 * L * ((D : ℝ) * (L : ℝ) ^ D) = 24 * (D : ℝ) ^ 3 * L * (L : ℝ) ^ D := by ring

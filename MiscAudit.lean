@@ -423,6 +423,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.profileWHalf
 #print axioms StrongKDesign.profileWLog
 #print axioms StrongKDesign.rowExpanderW
+-- `twoDesignChosen` together with the bound on the `(1,1)` error, which it implies
+#print axioms StrongKDesign.chosenSchedule
 -- constants that may depend on `k`; superseded by the theorems without the suffix, whose constants do not
 #print axioms StrongKDesign.periodicDesignFixedK
 #print axioms StrongKDesign.rowDiamFixedK

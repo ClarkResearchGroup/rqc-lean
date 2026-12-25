@@ -1,12 +1,13 @@
 import Architectures.Sweeps.ChosenDesignSweep
 import Architectures.Sweeps.ChosenProof
 import StrongKDesign.Chosen.MixedBlocks
+import StrongKDesign.RandomSchedule.TwoQuery
 import RqcLean.Matrix.PowersStormer
 
 /-!
 # One half of the designed schedule: forward parallel error
 
-The schedule is a seed of two-copy accuracy `θ² / (64 n k²)` (`chosenSchedule`), the block schedule
+The schedule is a seed of two-copy accuracy `θ² / (64 n k²)` (`twoDesignChosen`), the block schedule
 (`exists_blockSchedule`) and `O(log (k / θ))` sweeps of all edges. In every harmonic sector the seed followed by the
 blocks is within `θ² / 8` of Haar in effects; the harmonic sectors are reassembled with the Powers–Størmer
 inequality and
@@ -401,7 +402,7 @@ theorem exists_half (q Δ : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
           (layers.length : ℝ) ≤ C * ((G.diam : ℝ) + (k : ℝ) * Real.log (2 * n * k / θ)) ∧
           AFwdLe (lawAvg (q := q) layers.flatten.get) k θ := by
   have hq1 : 1 ≤ q := by omega
-  obtain ⟨Cs, hCs, Hs⟩ := chosenSchedule q Δ hq
+  obtain ⟨Cs, hCs, Hs⟩ := twoDesignChosen q Δ hq
   obtain ⟨Cb, hCb, Hb⟩ := exists_blockSchedule q Δ γ hq hγ
   set D := max Δ 1 with hD
   have hD1 : 1 ≤ D := le_max_right _ _
@@ -439,7 +440,8 @@ theorem exists_half (q Δ : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
     half_params (M := 0) hk hn hq hθ hθ2 hz hδ hℓ (by exact_mod_cast hn)
   rw [← hΛ] at hℓup hnz hδlog
   -- the seed
-  obtain ⟨L, R0, S0, ⟨lay0, hlen0, hpw0, hfl0⟩, hR0, hadj0, -, hm0⟩ := Hs n G hn hconn hΔ z hz0 hz1
+  obtain ⟨L, R0, S0, ⟨lay0, hlen0, hpw0, hfl0⟩, hR0, hadj0, hs0⟩ := Hs n G hn hconn hΔ z hz0 hz1
+  have hm0 : MErrLe (q := q) S0 z := mErrLe_of_sErrLe_two hs0
   have hlen0' : (lay0.length : ℝ) ≤ Cs * ((G.diam : ℝ) + 4 * Λ) := by
     rw [hlen0]
     exact hR0.trans (mul_le_mul_of_nonneg_left (by linarith) hCs.le)

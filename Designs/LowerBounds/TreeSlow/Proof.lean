@@ -1,6 +1,6 @@
 import LowerBounds.TreeSlow.Recursion
 import StrongDesign.LightconeProof
-import StrongKDesign.Bridge2
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Fixed sweeps of the `b`-ary qubit tree are slow for `b ≥ 17`
@@ -249,71 +249,6 @@ theorem treeSlowWitness : TreeSlowWitness := by
   linarith
 
 /-! ## From the witness to the design error -/
-
-theorem advantage_le_of_sErrLe {L : ℕ} {S : Fin L → Edge n} {ε : ℝ} [NeZero q]
-    (h : SErrLe (lawAvg (q := q) S) 2 ε) (Q₁ Q₂ : Query) (x : Experiment n q (Reg n q)) :
-    advantage S Q₁ Q₂ x ≤ ε := by
-  let c : KComb n q 2 (Reg n q) Unit Bool :=
-    { ρ := x.ρ
-      ρ_psd := x.ρ_psd
-      ρ_trace := x.ρ_trace
-      K := fun j _ => if j = 0 then 1 else x.V
-      K_tp := fun j => by
-        rw [Fintype.sum_unique]
-        split_ifs
-        · simp
-        · exact Unitary.star_mul_self_of_mem x.V_unitary
-      M := fun o => if o then x.E else 1 - x.E
-      M_psd := fun o => by
-        cases o
-        exacts [x.E_le_one, x.E_psd]
-      M_sum := by simp }
-  set w : Word 2 := ![Q₁, Q₂] with hw
-  have hout : ∀ U, kOutput w c U = output Q₁ Q₂ x U := by
-    intro U
-    simp [kOutput, Fin.foldl_succ, queryStep, krausApply, output, c, hw, conjTranspose_mul, Matrix.mul_assoc]
-  have hacc : ∀ U, kProb w c U true = accept Q₁ Q₂ x U := by
-    intro U
-    simp [kProb, accept, hout, c]
-  have hfalse : ∀ U ∈ unitaryGroup (Reg n q) ℂ, kProb w c U false = 1 - kProb w c U true := by
-    intro U hU
-    have htr : (output Q₁ Q₂ x U).trace = 1 := by
-      have hY : ((Q₂.apply U ⊗ₖ (1 : Matrix (Reg n q) (Reg n q) ℂ)) * x.V *
-          (Q₁.apply U ⊗ₖ (1 : Matrix (Reg n q) (Reg n q) ℂ))) ∈ unitaryGroup (Reg n q × Reg n q) ℂ :=
-        mul_mem (mul_mem (kronecker_mem_unitary (query_apply_mem Q₂ hU) (one_mem _)) x.V_unitary)
-          (kronecker_mem_unitary (query_apply_mem Q₁ hU) (one_mem _))
-      unfold output
-      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, Rqc.conjTranspose_mul_self_of_mem_unitaryGroup hY,
-        Matrix.one_mul, x.ρ_trace]
-    simp only [kProb, hout, c, Bool.false_eq_true, ↓reduceIte, Matrix.sub_mul, Matrix.one_mul, trace_sub, htr,
-      Complex.sub_re, Complex.one_re]
-  have h1 := h 2 le_rfl w (Reg n q) Unit Bool c
-  have hcont : Continuous fun g : Fin L → UG (Fin q × Fin q) => kProb w c (circuit S g) true :=
-    continuous_kProb w c (continuous_circuit S) true
-  have hcontH : Continuous fun U : UG (Reg n q) => kProb w c (U : Matrix (Reg n q) (Reg n q) ℂ) true :=
-    continuous_kProb w c continuous_subtype_val true
-  have hμ : lawAvg (q := q) S (fun U => kProb w c U false) = 1 - lawAvg (q := q) S (fun U => kProb w c U true) := by
-    rw [unitarySupp_lawAvg S _ _ hfalse]
-    unfold lawAvg
-    rw [integral_sub (integrable_const _) (integrable_gate_of_continuous hcont), integral_const]
-    simp
-  have hH : haarLaw (n := n) (q := q) (fun U => kProb w c U false) =
-      1 - haarLaw (n := n) (q := q) (fun U => kProb w c U true) := by
-    rw [unitarySupp_haarLaw _ _ hfalse]
-    unfold haarLaw
-    rw [integral_sub (integrable_const _) (integrable_haar_of_continuous hcontH), integral_const]
-    simp [haar_eq_haarι]
-  unfold wordErr tv at h1
-  simp only [Fintype.sum_bool, hμ, hH] at h1
-  unfold advantage
-  have e1 : lawAvg (q := q) S (fun U => kProb w c U true) =
-      ∫ g, accept Q₁ Q₂ x (circuit S g) ∂ gateMeasure q L := by simp only [lawAvg, hacc]
-  have e2 : haarLaw (n := n) (q := q) (fun U => kProb w c U true) =
-      ∫ U, accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ) ∂ haar (Reg n q) := by simp only [haarLaw, hacc]
-  rw [e1, e2] at h1
-  rw [sub_sub_sub_cancel_left, abs_sub_comm (∫ U, accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ) ∂ haar (Reg n q))]
-    at h1
-  linarith
 
 theorem everyTouched_sweeps (T : IsDaryTree b H root par ht) (hb : 1 ≤ b) (hH : 1 ≤ H)
     (hB : IsTreeSweep root par B) {N L : ℕ} (hN : 1 ≤ N) {S : Fin L → Edge n}

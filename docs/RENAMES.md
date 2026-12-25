@@ -1265,3 +1265,29 @@ equal (`pathGap_eq`). The hypothesis `PathGapGe q k Δ` of the middle theorems i
 - `hsN_chanList_le`, `annK_singlesP_le`, `hsN_annChanW_le`, `relIidDesignLe_of_scales` and `relIidDesignLe_of_classes` no longer have the
   hypothesis `1 ≤ k`; their weight for small blocks is `18/100` in place of `min (pathGap q k) (18/100)`.
 - New: `pathGapAt_value`, `pathGapGe_value_pos`, `one_fifth_le_pathGapGe_value`.
+
+## One error for strong 2-designs (25 Dec 2026)
+
+Statement files changed, with the owner's approval. The strong 2-design theorems outside `Designs/K2` now conclude `SErrLe μ 2 ε`, where `μ` is the law of the circuit. Before, they bounded the advantage of every two-query experiment by `ε`. The two forms are equivalent (`Designs/Lift/StrongKDesign/RandomSchedule/TwoQuery.lean`, `Designs/Architectures/Matchings/Complete/TwoQuery.lean`). Theorem names, hypotheses and constants are unchanged.
+
+| statement | law `μ` |
+|---|---|
+| `TwoDesignRandomEdges`, `TwoDesignStar`, `TwoDesignPath`, `TwoDesignGridRandom`, `TwoDesignDiam` | `iidLawW n q (reW G) T` |
+| `TwoDesignAllToAll` | `iidLawW n q (unifW n) T` |
+| `StrongDesignTree`, `StrongDesignTreeModerate` | `iidLawW n q (treeW root par) T` |
+| `TwoDesignBrickworkWindows`, `TwoDesignBrickwork`, `TwoDesignDiamSweeps`, `DiameterDesign`, `RepeatedSweepDesign`, `TwoDesignChosen` | `lawAvg S` |
+| `TwoDesignTypical` (the event inside the probability; was `IsStrongTwoDesign q (List.ofFn S) ε`) | `lawAvg S` |
+| `TwoDesignHypercube` | `randLaw q (RandomSchedule.concat Bs)` |
+| `TwoDesignMatchings` | `matchLaw n q R` |
+| `TwoDesignGridRandomSites` (`Misc`) | `iidLawW (L ^ D) q (reW G) T` |
+
+`TwoDesignWeak`, `TwoDesignWeakTree` (queries in the same direction) and `TreeDesignLower` (queries in opposite directions) still bound advantages.
+
+The conjunct `MErrLe S ε'` is gone from `K2Windows`, `K2Tiled` and `brickworkDepth_k2`: it follows from the strong 2-error (`mErrLe_of_sErrLe_two`). So `ProfileK2`, `DiameterSweeps`, `PathPowerK2`, `MatchingProfileK2`, `k2Windows_path`, `k2Windows_expander` and `k2Windows_graphWin` conclude the strong 2-error only. `TwoDesignChosen` no longer takes the instance `[NeZero q]`, which follows from `2 ≤ q`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Architectures/Sweeps/{ChosenStatement,ChosenProof}` | `Misc/Designs/Architectures/Sweeps/ChosenSchedule` | `ChosenSchedule`, `chosenSchedule` (use `twoDesignChosen`) |
+| `Designs/Architectures/Sweeps/DiamUnified` | `Misc/Designs/Architectures/Sweeps/ChosenSchedule` | `sErrLe_and_mErrLe` (use `sErrLe_lawAvg_two_iff`) |
+| `Designs/Architectures/TwoDesignStatement` | `Designs/Architectures/Matchings/Complete/TwoQuery` | `StrongDesign.matchingBlock` |
+| `Designs/LowerBounds/TreeSlow/Proof` | `Designs/Lift/StrongKDesign/RandomSchedule/TwoQuery` | `StrongDesign.TreeSlow.advantage_le_of_sErrLe`, now `StrongKDesign.advantage_le_of_sErrLe` (any ancilla) |

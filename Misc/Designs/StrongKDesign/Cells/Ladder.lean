@@ -1,4 +1,5 @@
 import StrongKDesign.Middle.MiddleWin
+import StrongKDesign.RandomSchedule.TwoQuery
 import Misc.Designs.StrongKDesign.NoOS
 import StrongKDesign.ArbProof
 import Misc.Designs.StrongKDesign.ArbProof
@@ -121,7 +122,7 @@ theorem arbWindowsK_win (n q k : ℕ) (Pw : List (Edge n) → Prop) (R₂ : ℝ 
   · have hw := hB (2 * i) (by omega)
     simp only [show 2 * i % 2 = 0 by omega, ↓reduceIte] at hw
     have h2 := hK2 _ hE0 hE1 _ _ (B (2 * i)).get ((hasWindows_get_iff _ _ _).2 hw) (Nat.le_ceil _)
-    exact ⟨sErrLe_mono h2.1 (min_le_left _ _), mErrLe_mono h2.2 (min_le_right _ _)⟩
+    exact ⟨sErrLe_mono h2 (min_le_left _ _), mErrLe_mono (mErrLe_of_sErrLe_two h2) (min_le_right _ _)⟩
   · have hw := hB (2 * i + 1) (by omega)
     simp only [show (2 * i + 1) % 2 = 1 by omega, one_ne_zero, ↓reduceIte] at hw
     exact (hasWindows_get_iff _ _ _).2 hw

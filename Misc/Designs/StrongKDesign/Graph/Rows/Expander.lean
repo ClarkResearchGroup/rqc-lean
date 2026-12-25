@@ -70,6 +70,6 @@ theorem k2Windows_expander {n q g : ℕ} {h : ℝ} (hn : 2 ≤ n) (hq : 2 ≤ q)
       have : (0 : ℝ) < wallCost B A := lt_of_lt_of_le (mul_pos h0 (by exact_mod_cast hs)) h2
       exact_mod_cast this
     exact max_le (by exact_mod_cast h3) h2
-  exact ⟨sErrLe_two_of_measErrLe hm, mErrLe_of_measErrLe hm⟩
+  exact sErrLe_two_of_measErrLe hm
 
 end StrongKDesign

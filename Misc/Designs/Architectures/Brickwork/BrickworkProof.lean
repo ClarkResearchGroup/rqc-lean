@@ -2,6 +2,7 @@ import Misc.Designs.StrongKDesign.Interval
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.Architectures.Brickwork.BrickworkStatement
 import Architectures.Brickwork.BrickworkK2
+import StrongKDesign.RandomSchedule.TwoQuery
 import Misc.Designs.StrongKDesign.Hyp
 import Misc.Designs.StrongKDesign.Recursion
 
@@ -12,7 +13,8 @@ Brickwork of depth `T` is cut into the interval layout of `StrongKDesign/Interva
 order (`IsBrickOrder`) every block that starts at a multiple of `2D` layers is again brickwork in the same order
 (`brickwork_add`, `brickwork_shift`), so all `L` blocks are `brickwork L D (2D s_L) σ` and all `M` blocks are
 `brickwork L D (2D s_M) σ`. The `L` blocks get `s_2 ≤ ε_L` and `m ≤ ε_L` from `brickworkDepth_k2`
-(`StrongKDesign/Bridge2.lean`), and the pairs `L M`, `M L` get `a→_k ≤ θ` from the hypothesis `MiddleBrickwork`.
+(`Architectures/Brickwork/BrickworkK2.lean`) and `mErrLe_of_sErrLe_two`,
+and the pairs `L M`, `M L` get `a→_k ≤ θ` from the hypothesis `MiddleBrickwork`.
 
 ## Main definitions
 
@@ -110,10 +112,12 @@ theorem brickSeg_k2 (hD : 1 ≤ D) (hL : 2 ≤ L) (hq : 2 ≤ q) {σ : ℕ → F
     SErrLe (lawAvg (q := q) (brickSeg L D (2 * D * sL) σ).2) 2 ε' ∧
       MErrLe (q := q) (brickSeg L D (2 * D * sL) σ).2 ε' := by
   have : NeZero q := ⟨by omega⟩
-  refine brickworkDepth_k2 L D q (2 * D * sL) _ σ _ ε' hD hL hq hε hε1 hσ (ofFn_brickSeg _ σ) ?_
-  have hD' : (0 : ℝ) ≤ D := by positivity
-  push_cast
-  nlinarith only [hsL, hD']
+  have h : SErrLe (lawAvg (q := q) (brickSeg L D (2 * D * sL) σ).2) 2 ε' := by
+    refine brickworkDepth_k2 L D q (2 * D * sL) _ σ _ ε' hD hL hq hε hε1 hσ (ofFn_brickSeg _ σ) ?_
+    have hD' : (0 : ℝ) ≤ D := by positivity
+    push_cast
+    nlinarith only [hsL, hD']
+  exact ⟨h, mErrLe_of_sErrLe_two h⟩
 
 /-- Strong `k`-designs from brickwork with explicit block sizes. With `θ = ladder κ ε (k − 3) / 2` and
 `ε_L = min(ladder κ ε (k − 2), η θ)`: if `s_L ≥ 78 D² L + 97 log(L^(2D)/ε_L) + 511`, `s_M ≥ N θ` and the depth is

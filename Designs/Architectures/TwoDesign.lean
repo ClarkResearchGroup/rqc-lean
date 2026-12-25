@@ -2,6 +2,7 @@ import Architectures.TwoDesignStatement
 import Architectures.Grid.GridDProof
 import Architectures.Hypercube.HypercubeWall
 import Architectures.Matchings.Complete.RandomMatchings
+import Architectures.Matchings.Complete.TwoQuery
 import Architectures.RandomEdges.Depth
 import StrongDesign.Brickwork.GridDAdj
 import StrongDesign.Brickwork.GridDBrick
@@ -14,12 +15,14 @@ import StrongDesign.DepthStatement
 import StrongDesign.Theorem3bRun
 import StrongKDesign.RandomEdge.Annealed.Chan
 import StrongKDesign.RandomEdge.MatchedLog.SeedLower
+import StrongKDesign.RandomSchedule.TwoQuery
 
 /-!
 # Strong 2-designs, architecture by architecture: proofs
 
 Proofs of the propositions of `Architectures/TwoDesignStatement.lean`, as corollaries of the criteria for independent
-random blocks and of the annealed voter bound.
+random blocks and of the annealed voter bound. The criteria bound the advantage of every two-query experiment; the
+equivalences of `StrongKDesign/RandomSchedule/TwoQuery.lean` turn that into the strong 2-error `SErrLe`.
 
 ## Main results
 
@@ -394,9 +397,8 @@ theorem boundary_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (F
     (b : ℕ → ℝ) (hb : ∀ k, 1 ≤ k → k < n → 1 ≤ b k)
     (hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → b A.card ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card)
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
-    (hT : 8 * (reE G : ℝ) * ∑ k ∈ Ico 1 n, 1 / b k + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T)
-    (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+    (hT : 8 * (reE G : ℝ) * ∑ k ∈ Ico 1 n, 1 / b k + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) :
+    SErrLe (iidLawW n q (reW G) T) 2 ε := by
   have hE : 0 < reE G := by
     have y : Fin n := ⟨0, by omega⟩
     have hy := not_absorbed_singleton hn y
@@ -412,6 +414,7 @@ theorem boundary_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (F
     · exact ⟨⟨(p.1, p.2), hadj.ne⟩, mem_filter.2 ⟨mem_univ _, h, hadj⟩⟩
     · exact ⟨⟨(p.2, p.1), hadj.ne'⟩, mem_filter.2 ⟨mem_univ _, h, hadj.symm⟩⟩
   have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
+  refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   rw [annAdvantage_eq_concat _ (reW_nonneg G) (sum_reW hE)]
   refine randomEdgeBoundary n q hq hn (reW G) (reW_nonneg G) (sum_reW hE) (fun k => b k / reE G) (1 / reE G) ε T
     (div_pos one_pos hEr) (fun k a c => div_le_div_of_nonneg_right (hb k a c) hEr.le) (fun A hA => ?_) hε hε1 ?_
@@ -483,9 +486,9 @@ theorem edgeConnected_cutW (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRe
 /-- `(34 E/h) log (2n/ε)` random edges of a graph with edge expansion at least `h`. -/
 theorem expansion_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {h : ℝ}
     (hh : 0 < h) (hexp : EdgeExpansionGe G h) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
-    (hT : 34 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T) (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α]
-    (x : Experiment n q α) : annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+    (hT : 34 * ((reE G : ℝ) / h) * log (2 * n / ε) ≤ T) : SErrLe (iidLawW n q (reW G) T) 2 ε := by
   have hE := reE_pos hn (me_connected hn hh hexp)
+  refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_cutW_min hq hn (reW G) (reW_nonneg G) (sum_reW hE)
     (div_pos hh (by exact_mod_cast hE)) (me_cutW_min hexp) hε hε1 T ?_ Q₁ Q₂ x
   rwa [div_div_eq_mul_div, mul_div_assoc]
@@ -493,8 +496,8 @@ theorem expansion_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (
 /-- `8 (n − 1) E + 18 E log (2n/ε)` random edges of a connected graph. -/
 theorem connected_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hG : G.Connected) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (T : ℕ)
-    (hT : 8 * ((n : ℝ) - 1) * reE G + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) (Q₁ Q₂ : Query) {α : Type}
-    [Fintype α] [DecidableEq α] (x : Experiment n q α) : annAdvantage (q := q) (reW G) T Q₁ Q₂ x ≤ ε := by
+    (hT : 8 * ((n : ℝ) - 1) * reE G + 18 * (reE G : ℝ) * log (2 * n / ε) ≤ T) :
+    SErrLe (iidLawW n q (reW G) T) 2 ε := by
   have hbd : ∀ A : Finset (Fin n), ¬ Absorbed A → (1 : ℝ) ≤ ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card := by
     intro A hA
     obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.2 fun h => hA (Or.inl h)
@@ -507,7 +510,7 @@ theorem connected_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {G : SimpleGraph (
     have : (d.fst, d.snd) ∈ (A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2 :=
       mem_filter.2 ⟨mem_product.2 ⟨by simpa using d1, mem_compl.2 (by simpa using d2)⟩, d.adj⟩
     exact_mod_cast card_pos.2 ⟨_, this⟩
-  refine boundary_le hq hn G (fun _ => 1) (fun _ _ _ => le_rfl) hbd hε hε1 T (le_of_eq_of_le ?_ hT) Q₁ Q₂ x
+  refine boundary_le hq hn G (fun _ => 1) (fun _ _ _ => le_rfl) hbd hε hε1 T (le_of_eq_of_le ?_ hT)
   rw [sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub (by omega)]
   push_cast
   ring
@@ -520,7 +523,7 @@ open TwoDesign
 
 /-- **Random edges of a graph with edge expansion at least `h` and at least `c` edges across every cut.** -/
 theorem twoDesignRandomEdges : TwoDesignRandomEdges := by
-  intro n q _ G _ h c ε T hq hn hh hexp hc hconn hε hε1 hT Q₁ Q₂ α _ _ x
+  intro n q _ G _ h c ε T hq hn hh hexp hc hconn hε hε1 hT
   obtain ⟨hE, hcutc⟩ := edgeConnected_cutW hn hc hconn
   obtain ⟨-, -, -, hcuth, -⟩ := expansion_data hn hh hexp
   have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
@@ -551,6 +554,7 @@ theorem twoDesignRandomEdges : TwoDesignRandomEdges := by
         field_simp
     have h3 := mul_le_mul_of_nonneg_left h2 (div_pos hEr hh).le
     linarith only [h1, h3]
+  refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   refine annAdvantage_le_of_profile hq hn (reW G) (reW_nonneg G) (sum_reW hE)
     (fun s => max (c : ℝ) (h * (min s (n - s) : ℕ)) / reE G) (div_pos hcr hEr)
     (fun s _ _ => div_le_div_of_nonneg_right (le_max_left _ _) hEr.le) (fun A hA => ?_) hε hε1 T ?_ Q₁ Q₂ x
@@ -562,30 +566,37 @@ theorem twoDesignRandomEdges : TwoDesignRandomEdges := by
 
 /-- **All-to-all random circuits.** -/
 theorem twoDesignAllToAll : TwoDesignAllToAll := by
-  intro n q _ ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
+  intro n q _ ε T hq hn hε hε1 hT
   obtain ⟨hc, hφ, hcut, hS⟩ := complete_data hn
-  refine annAdvantage_le_of_profile_log hq hn (unifW n) (fun e => ?_) (sum_unifW hn) _ hc
-    (fun s a b => hφ s a b) hcut hS hε hε1 T ?_ Q₁ Q₂ x
-  · have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have h0 : ∀ e : Edge n, 0 ≤ unifW n e := by
+    intro e
+    have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     unfold unifW
     exact div_nonneg zero_le_one (mul_nonneg (by positivity) (by linarith only [hn']))
-  · have e : (34 : ℝ) / (2 / n) = 17 * n := by
-      rw [div_div_eq_mul_div]
-      ring
-    rwa [e]
+  refine (sErrLe_iidLawW_two_iff (q := q) h0 (sum_unifW hn)).2 fun Q₁ Q₂ α _ _ x => ?_
+  refine annAdvantage_le_of_profile_log hq hn (unifW n) h0 (sum_unifW hn) _ hc
+    (fun s a b => hφ s a b) hcut hS hε hε1 T ?_ Q₁ Q₂ x
+  have e : (34 : ℝ) / (2 / n) = 17 * n := by
+    rw [div_div_eq_mul_div]
+    ring
+  rwa [e]
 
 /-- **Uniformly random edges of a star.** -/
 theorem twoDesignStar : TwoDesignStar := by
-  intro n q _ c ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
-  refine expansion_le hq hn one_pos (starGraph_expansion c) hε hε1 T ?_ Q₁ Q₂ x
+  intro n q _ c ε T hq hn hε hε1 hT
+  refine expansion_le hq hn one_pos (starGraph_expansion c) hε hε1 T ?_
   rwa [div_one, reE_starGraph, Nat.cast_sub (by omega), Nat.cast_one]
 
+open Classical in
 /-- **Typical circuits of random edges of an expander.** -/
 theorem twoDesignTypical : TwoDesignTypical := by
   intro n q _ G _ h ε δ T hq hn hh hexp hε hε1 hδ hδ1 hT
   obtain ⟨hE, hc, hφ, hcut, hS⟩ := expansion_data hn hh hexp
-  refine typical_le hq hn (reW G) (reW_nonneg G) (sum_reW hE) _ hc hφ hcut hS hε hε1 hδ hδ1 T ?_
-  rwa [div_div_eq_mul_div, mul_div_assoc]
+  have h := typical_le (q := q) hq hn (reW G) (reW_nonneg G) (sum_reW hE) _ hc hφ hcut hS hε hε1 hδ hδ1 T
+    (by rwa [div_div_eq_mul_div, mul_div_assoc])
+  refine Eq.trans_le ?_ h
+  exact sum_congr rfl fun S _ => congrArg (fun r : ℝ => schedWeight (reW G) S * r)
+    (if_congr isStrongTwoDesign_ofFn_iff.symm rfl rfl)
 
 /-- **Weak designs on edge-connected graphs.** -/
 theorem twoDesignWeak : TwoDesignWeak := by
@@ -611,13 +622,14 @@ theorem twoDesignWeakTree : TwoDesignWeakTree := by
 
 /-- **Grid windows in `D` dimensions.** -/
 theorem twoDesignBrickworkWindows : TwoDesignBrickworkWindows := by
-  intro L D q M R _ S ε hD hL hq hε hε1 hW hR Q₁ Q₂ α _ _ x
+  intro L D q M R _ S ε hD hL hq hε hε1 hW hR
   have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
   set f : ℕ → ℝ := fun s => max 1 (GridD.fD D s / 2) with hfdef
   have hfD := GridD.admissible_fD (D := D) (L ^ D) hD
   have hf : AdmissibleF (L ^ D) f :=
     ⟨fun _ _ _ => le_max_left _ _, fun s t a b c =>
       max_le_max le_rfl (div_le_div_of_nonneg_right (hfD.2 s t a b c) zero_le_two)⟩
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine advantage_le_of_windows hq hn S f hf hε hε1 (hasWindows_mono (fun B hB A hA => ?_) hW) ?_ Q₁ Q₂ x
   · obtain ⟨Mt, m1, m2, m3, m4⟩ := GridD.matchingBound_gridD hD hL B hB A hA
     obtain ⟨a1, a2⟩ := not_absorbed_card hA
@@ -670,9 +682,9 @@ theorem twoDesignBrickworkWindows : TwoDesignBrickworkWindows := by
 
 /-- **`D`-dimensional brickwork, in depth.** -/
 theorem twoDesignBrickwork : TwoDesignBrickwork := by
-  intro L D q T M _ σ S ε hD hL hq hε hε1 hσ hS hT Q₁ Q₂ α _ _ x
+  intro L D q T M _ σ S ε hD hL hq hε hε1 hσ hS hT
   refine twoDesignBrickworkWindows L D q M (T / (2 * D)) S ε hD hL hq hε hε1
-    (GridDBrick.hasWindows_brickwork hσ hS) ?_ Q₁ Q₂ α x
+    (GridDBrick.hasWindows_brickwork hσ hS) ?_
   have h1 : T < 2 * D * (T / (2 * D) + 1) := Nat.lt_mul_div_succ T (by omega)
   have h2 : (T : ℝ) < 2 * D * (((T / (2 * D) : ℕ) : ℝ) + 1) := by exact_mod_cast h1
   have hD' : (0 : ℝ) < 2 * D := by exact_mod_cast (by omega : 0 < 2 * D)
@@ -681,10 +693,11 @@ theorem twoDesignBrickwork : TwoDesignBrickwork := by
 
 /-- **Hypercube blocks.** -/
 theorem twoDesignHypercube : TwoDesignHypercube := by
-  intro d q _ ε Bs R hd hq hε hε1 hR hT Q₁ Q₂ α _ _ x
+  intro d q _ ε Bs R hd hq hε hε1 hR hT
   have hn : 2 ≤ 2 ^ d := le_self_pow (by omega) (by omega)
   have hf : AdmissibleF (2 ^ d) fun s => (s : ℝ) :=
     ⟨fun _ hs _ => Nat.one_le_cast.2 hs, fun _ _ _ hst _ => Nat.cast_le.2 hst⟩
+  refine sErrLe_randLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine wallBlocks (2 ^ d) q hq hn _ ε Bs R hf hε hε1
     (hR.trans (countBlocks_mono (fun B hB ω hω A _ => ?_) Bs)) ?_ Q₁ Q₂ α x
   · obtain ⟨σ, hσ⟩ := hB ω hω
@@ -712,13 +725,14 @@ theorem twoDesignHypercube : TwoDesignHypercube := by
 
 /-- **Random matching layers.** -/
 theorem twoDesignMatchings : TwoDesignMatchings := by
-  intro n q _ ε R hq hn hε hε1 hR Q₁ Q₂ α _ _ x
+  intro n q _ ε R hq hn hε hε1 hR
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hcount : R ≤ countBlocks (RandomSchedule.Charges (fun k => ((min k (n - k) : ℕ) : ℝ)) (1 / 4))
       (List.replicate R (matchingBlock n)) := by
     classical
     unfold countBlocks
     rw [List.countP_replicate, ite_eq_left (by simpa using matchingBlock_charges hn)]
+  refine sErrLe_matchLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine blockCriterion n q hq hn _ (1 / 4) ε _ R
     (fun k a b => by exact_mod_cast (by omega : 1 ≤ min k (n - k))) (by norm_num) hε hε1 hcount ?_ Q₁ Q₂ α x
   have hsum := sum_inv_min_le hn
@@ -735,7 +749,7 @@ theorem twoDesignMatchings : TwoDesignMatchings := by
 
 /-- **Uniformly random edges of a path.** -/
 theorem twoDesignPath : TwoDesignPath := by
-  intro n q _ _ ε T hq hn hε hε1 hT Q₁ Q₂ α _ _ x
+  intro n q _ _ ε T hq hn hε hε1 hT
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hG : (SimpleGraph.pathGraph n).Connected := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -762,14 +776,14 @@ theorem twoDesignPath : TwoDesignPath := by
     have : (reE (SimpleGraph.pathGraph n) : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hE
     rwa [Nat.cast_sub (by omega), Nat.cast_one] at this
   have hL : 0 ≤ log (2 * n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
-  refine connected_le hq hn hG hε hε1 T (le_trans ?_ hT) Q₁ Q₂ x
+  refine connected_le hq hn hG hε hε1 T (le_trans ?_ hT)
   have h1 := mul_le_mul_of_nonneg_left hEr (show (0 : ℝ) ≤ 8 * ((n : ℝ) - 1) by linarith only [hn'])
   have h2 := mul_le_mul_of_nonneg_right hEr hL
   linarith only [h1, h2]
 
 /-- **Uniformly random edges of a `D`-dimensional grid.** -/
 theorem twoDesignGridRandom : TwoDesignGridRandom := by
-  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT Q₁ Q₂ α _ _ x
+  intro L D q _ G _ ε T hD hL hq hG hε hε1 hT
   have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
   have hfD := GridD.admissible_fD (D := D) (L ^ D) hD
   set b : ℕ → ℝ := fun k => GridD.fD D (min k (L ^ D - k)) with hbdef
@@ -793,7 +807,7 @@ theorem twoDesignGridRandom : TwoDesignGridRandom := by
     have h0 : (0 : ℝ) < (M.card : ℝ) :=
       lt_of_lt_of_le (mul_pos hr (pow_pos (rpow_pos_of_pos hm' _) _)) hMc
     exact_mod_cast (Nat.cast_pos.1 h0 : 0 < M.card)
-  refine boundary_le hq hn G b hb hbd hε hε1 T (le_trans ?_ hT) Q₁ Q₂ x
+  refine boundary_le hq hn G b hb hbd hε hε1 T (le_trans ?_ hT)
   have hsum : ∑ k ∈ Ico 1 (L ^ D), 1 / b k ≤ 2 * sigmaF (L ^ D) (GridD.fD D) :=
     sum_min_le (n := L ^ D) (fun s => 1 / GridD.fD D s) fun s hs =>
       one_div_nonneg.2 (zero_le_one.trans (hfD.1 s (mem_Icc.1 hs).1 (mem_Icc.1 hs).2))
@@ -816,7 +830,7 @@ theorem twoDesignGridRandom : TwoDesignGridRandom := by
 
 /-- **Uniformly random edges of a connected graph of maximum degree at most `q²`.** -/
 theorem twoDesignDiam : TwoDesignDiam := by
-  intro n q _ G _ ε T hq hn hconn hdeg hε hε1 hT Q₁ Q₂ α _ _ x
+  intro n q _ G _ ε T hq hn hconn hdeg hε hε1 hT
   have hE := reE_pos hn hconn
   have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
   have hD1 := mc_one_le_diam hn hconn
@@ -835,6 +849,7 @@ theorem twoDesignDiam : TwoDesignDiam := by
       b.trans (b2.trans (le_of_eq_of_le (by ring) hT))
     exact_mod_cast this
   have hce := (Nat.le_ceil _).trans (Nat.cast_le (α := ℝ).2 hT')
+  refine (sErrLe_iidLawW_two_iff (q := q) (reW_nonneg G) (sum_reW hE)).2 fun Q₁ Q₂ α _ _ x => ?_
   exact strongDesignRandomEdgeVol n q G (reW G) (mcLm q) (omegaDeg (mcLm q) (q ^ 2)) (1 / (reE G : ℝ)) ε hq hn
     hconn (reW_isSampling hn hconn) h1 h3 (fun o => omegaDegree n G _ _ o hconn hdeg h2 h1) (div_pos one_pos hEr)
     (fun _ he => (reW_add_swap he).ge) hε hε1 T ((le_max_left _ _).trans hce) ((le_max_right _ _).trans hce)
@@ -842,7 +857,7 @@ theorem twoDesignDiam : TwoDesignDiam := by
 
 /-- **Windows that fire every edge of a graph of maximum degree at most `q²`**, in any order. -/
 theorem twoDesignDiamSweeps : TwoDesignDiamSweeps := by
-  intro n q _ G _ ε L R S hq hn hconn hdeg hε hε1 hSadj hW hR Q₁ Q₂ α _ _ x
+  intro n q _ G _ ε L R S hq hn hconn hdeg hε hε1 hSadj hW hR
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hD1 := mc_one_le_diam hn hconn
   have hD : (1 : ℝ) ≤ G.diam := by exact_mod_cast hD1
@@ -875,6 +890,7 @@ theorem twoDesignDiamSweeps : TwoDesignDiamSweeps := by
   have hQ := mul_nonneg h18 hDX
   have hsplit : log ((n : ℝ) / ε) = log n + log (1 / ε) := by
     rw [← log_mul hn0.ne' (one_div_pos.2 hε).ne', mul_one_div]
+  refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine strongDesignBoundedDegree n q G (q ^ 2) (mcLm q) ε L R S hq hn hconn hdeg h1 h2 h3 hε hε1 hSadj hW
     ?_ ?_ Q₁ Q₂ α x
   · refine le_trans ?_ ((le_add_of_nonneg_right hQ).trans hR)

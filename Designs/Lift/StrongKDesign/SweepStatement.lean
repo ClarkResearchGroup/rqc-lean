@@ -19,8 +19,8 @@ The sweep parameter `g` bounds the number of gates that share a site with a give
 
 ## The input for `k = 2`
 
-* `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, have strong 2-error and
-  mixed `(1,1)` error at most `ε'`.
+* `K2Tiled n q Pw R₂`: `R ≥ R₂ ε'` consecutive sweeps of the class `Pw`, with no other gates, have strong 2-error
+  at most `ε'`.
 
 ## Constants
 
@@ -60,10 +60,10 @@ def gsM (q k g : ℕ) (Δ : ℝ) : ℕ := max (32 * pfW q k) ⌈Real.logb 2 (gsP
 /-! ## The input for `k = 2` -/
 
 /-- The `k = 2` input for consecutive sweeps: a schedule of `R ≥ R₂ ε'` sweeps of the class `Pw`, with no other gates,
-has strong 2-error at most `ε'` and mixed `(1,1)` error at most `ε'`. It follows from `K2Windows n q Pw R₂`. -/
+has strong 2-error at most `ε'`. It follows from `K2Windows n q Pw R₂`. -/
 def K2Tiled (n q : ℕ) (Pw : List (Edge n) → Prop) (R₂ : ℝ → ℝ) : Prop :=
   ∀ ε' : ℝ, 0 < ε' → ε' ≤ 1 → ∀ (R M : ℕ) (S : Fin M → Edge n), Tiled R Pw (List.ofFn S) → R₂ ε' ≤ R →
-    SErrLe (lawAvg (q := q) S) 2 ε' ∧ MErrLe (q := q) S ε'
+    SErrLe (lawAvg (q := q) S) 2 ε'
 
 end StrongKDesign
 

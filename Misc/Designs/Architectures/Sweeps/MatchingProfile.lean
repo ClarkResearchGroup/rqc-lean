@@ -626,7 +626,7 @@ theorem matchingProfileK2 : MatchingProfileK2 := by
     · exact sameTypeWindows n q M R S ε hn hq hε hε1 (hasWindows_mono hS hwin) hcount Q₁ Q₂ hfw α x
     · exact mixed_le hq S (Grid.everyTouched_of hn S hR1 (hasWindows_mono hS hwin)) ε (htau S hS)
         (htau (rev S) (hasWindows_rev_of hcov hS)) Q₁ Q₂ hfw α x
-  exact ⟨sErrLe_two_of_measErrLe hmeas, mErrLe_of_measErrLe hmeas⟩
+  exact sErrLe_two_of_measErrLe hmeas
 
 /-- **`MatchingProfileSweepK` holds.** -/
 theorem matchingProfileSweepK : MatchingProfileSweepK := by

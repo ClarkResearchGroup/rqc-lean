@@ -41,7 +41,7 @@ path and `O((k + log(n/θ) + log log q)/h)` windows on an expander of expansion 
   with `s_2 ≤ ε_2` and `m ≤ etaArb n q k θ`, and whose `k − 2` blocks `M = B_{2i+1}` each contain
   `Narb n q k g (pathGap q k) θ` disjoint consecutive `g`-sweeps, has strong `k`-error `≤ ε`.
 * `ArbWindowsKGap`: if every window of type `P` is a `g`-sweep and `R₂ ε'` windows of type `P` give a strong
-  2-design with `m ≤ ε'` (`K2Windows`), a schedule with `R ≥ (k − 1)(R₂(etaArb θ) + 1) + (k − 2) Narb θ` disjoint
+  2-design with error `ε'` (`K2Windows`), a schedule with `R ≥ (k − 1)(R₂(etaArb θ) + 1) + (k − 2) Narb θ` disjoint
   consecutive windows of type `P` has strong `k`-error `≤ ε`.
 * `PathRowKGap`: a schedule with `R ≥ (k − 1)(pathR₂ n q (etaArb θ) + 1) + (k − 2) Narb θ` disjoint consecutive
   `g`-sweeps (any architecture; on a path a brickwork sweep is a `2`-sweep) has strong `k`-error `≤ ε`.
