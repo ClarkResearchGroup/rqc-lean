@@ -1,5 +1,12 @@
 import ApproxDesign.Basic
 import ApproxDesign.CircuitStatement
+import ApproxDesign.Circuits
+import ApproxDesign.Equivalence
 import ApproxDesign.EquivalenceStatement
+import ApproxDesign.LawStatement
+import ApproxDesign.LowerBounds
+import ApproxDesign.MomentOrder
 import ApproxDesign.Parallel
 import ApproxDesign.Statement
+import ApproxDesign.StrongMono
+import ApproxDesign.TwoQuery

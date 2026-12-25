@@ -9,7 +9,7 @@ Libraries are grouped by line of work. Each group folder is a Lake `srcDir`, so 
 |---|---|
 | `RqcLean/` | the core (below) |
 | `Monitored/` | `ExactEntropy`, `EntropyRates`, `Noisy` |
-| `SecondMoment/` | `PcgLean`, `BlockEquilibration`, `StrongDesign` |
+| `SecondMoment/` | `PcgLean`, `BlockEquilibration`, `StrongDesign`, `ApproxDesign` |
 | `HigherMoment/` | `BrauerLevels`, `PathGap` |
 | `Misc/` | `BrickworkGap`, `NewEigenvalues` (older and side projects) |
 
@@ -28,6 +28,7 @@ Projects with their own README describe their layout there.
 | `PcgLean` | `SecondMoment/PcgLean/` | The perfect-matching (PCG) ensemble on a ring: Theorem 1.1 (`thm11`) and its unconditional `q = 2` case (`thm11_q2`) | `RqcLean` |
 | `BlockEquilibration` | `SecondMoment/BlockEquilibration/` | Relative-error 2-designs from `O(log n)` connected blocks of any architecture. Guide: its `README.md` | `RqcLean`, `Monitored/ExactEntropy/Statement.lean` |
 | `StrongDesign` | `SecondMoment/StrongDesign/` | Strong additive-error 2-designs: exact reduction to a classical process and depth bounds (general, bounded degree, grids, i.i.d. random edges). Guide: its `README.md` | `RqcLean`, `BlockEquilibration` |
+| `ApproxDesign` | `SecondMoment/ApproxDesign/` | **Start here for designs.** The operational definitions of strong and relative-error approximate `t`-designs (`Statement.lean`), their equivalence with the usual definitions (`EquivalenceStatement.lean`), and the main 2-design theorems of `BlockEquilibration` and `StrongDesign`, stated with them (`CircuitStatement.lean`) | `RqcLean`, `BlockEquilibration`, `StrongDesign` |
 | `BrickworkGap` | `Misc/BrickworkGap/` | Parts of arXiv 2411.13739: the co-deranged characterization of the Weingarten matrix and supporting lemmas. The spectral gap itself is in `PathGap`. Guide: its `README.md` | `RqcLean` |
 | `BrauerLevels` | `HigherMoment/BrauerLevels/` | Brauer levels of moment operators: new eigenvalues live on the top level; block-adapted bases. Guide: its `README.md` | `RqcLean`, `BrickworkGap` |
 | `NewEigenvalues` | `Misc/NewEigenvalues/` | New eigenvalues of the 3-site, `q = 2` brickwork moment operator. Guide: its `README.md` | `RqcLean` |

@@ -1,4 +1,4 @@
-import ApproxDesign.Statement
+import ApproxDesign.LawStatement
 import BlockEquilibration.BrickworkCircuitStatement
 import BlockEquilibration.BrickworkLowerStatement
 import StrongDesign.GridDStatement
@@ -7,15 +7,16 @@ import StrongDesign.GridDStatement
 # Random circuits as approximate 2-designs: statements
 
 The main theorems on 2-designs from random circuits, stated with the operational definitions of `Statement.lean`. The
-proofs are in `Circuits.lean`; they convert theorems of `StrongDesign` and `BlockEquilibration`. The hypotheses and the
-constants are those of the theorems converted.
+proofs are in `Circuits.lean` and `LowerBounds.lean`; they convert theorems of `StrongDesign` and `BlockEquilibration`,
+with the same constants.
 
 ## Setting
 
 `n` qudits of dimension `q`. A schedule `S : Fin L → Edge n` lists the pairs of sites on which the gates act, first gate
 first; the gates are independent Haar unitaries in `U(q²)`. `circuitLaw q S` is the law of the resulting unitary, and
-`randomEdgeLaw q w T` that of `T` gates on independent random pairs drawn from `w`. A *window* is a stretch of gates
-that connects all sites, and `HasWindows S R P` says that `S` contains `R` disjoint stretches with the property `P`.
+`randomEdgeLaw q w T` that of `T` gates on independent random pairs drawn from `w` (`LawStatement.lean`). A *window* (a
+"connected block" in `docs/theorems/designs.tex`) is a stretch of gates that connects all sites, and `HasWindows S R P`
+says that `S` contains `R` disjoint stretches with the property `P`.
 
 ## Main statements
 
@@ -45,17 +46,6 @@ open BlockEquilibration (theta brickDelta wallRate)
 
 variable {n : ℕ}
 
-/-! ## The law of a random circuit -/
-
-/-- The law of the circuit `S` with independent Haar gates: the probability of a set `A` of unitaries is the probability
-that `circuit S g` lies in `A`. -/
-def circuitLaw (q : ℕ) {L : ℕ} (S : Fin L → Edge n) : Measure (UG (Reg n q)) :=
-  ((gateMeasure q L).map (circuit S)).comap Subtype.val
-
-/-- The law of a circuit of `T` gates on independent random pairs of sites, each drawn with the probabilities `w`. -/
-def randomEdgeLaw (q : ℕ) (w : Edge n → ℝ) (T : ℕ) : Measure (UG (Reg n q)) :=
-  ∑ S : Fin T → Edge n, ENNReal.ofReal (schedWeight w S) • circuitLaw q S
-
 /-- `S` as a list of gates of `BlockEquilibration`, where the last gate to act comes first. -/
 def gateList {L : ℕ} (S : Fin L → Edge n) : List (BlockEquilibration.Gate n) :=
   (List.ofFn fun k => (⟨(S k).1.1, (S k).1.2, (S k).2⟩ : BlockEquilibration.Gate n)).reverse
@@ -72,7 +62,7 @@ def RelativeWindows : Prop :=
 `1 - δ` of each other, `δ = (n - 2) θ^K` with `θ = 4q/(q+1)²`. -/
 def RelativeWindowsBound : Prop :=
   ∀ (n q L K : ℕ) (S : Fin L → Edge n), 2 ≤ n → 2 ≤ q → 1 ≤ K → HasWindows S K IsWindow →
-    ((n : ℝ) - 2) * theta q ^ K < 1 → ∀ x : Experiment (Reg n q) 2, x.Forward → ∀ o,
+    ((n : ℝ) - 2) * theta q ^ K < 1 → ∀ x : Experiment (Reg n q) 2, x.QueriesOnlyU → ∀ o,
       (1 - ((n : ℝ) - 2) * theta q ^ K) * x.prob (haar (Reg n q)) o ≤ x.prob (circuitLaw q S) o ∧
       (1 - ((n : ℝ) - 2) * theta q ^ K) * x.prob (circuitLaw q S) o ≤ x.prob (haar (Reg n q)) o
 
@@ -83,7 +73,7 @@ def RelativeBrickwork : Prop :=
     gateList S = BlockEquilibration.brickwork n (2 * P) → brickDelta n q P K ≤ ε / (1 + ε) →
     IsRelativeDesign (circuitLaw q S) 2 ε
 
-/-- 1D brickwork with `T` layers has relative error `ε` only if `T` is of order `log(n/ε)`. -/
+/-- 1D brickwork with `T` layers has relative error `ε` only if `T` is at least of order `log(n/ε)`, for even `n`. -/
 def RelativeBrickworkLower : Prop :=
   ∀ (n q L T : ℕ) (S : Fin L → Edge n) (ε : ℝ), Even n → 4 ≤ n → 2 ≤ q → 1 ≤ T → 0 < ε →
     gateList S = BlockEquilibration.brickwork n T → IsRelativeDesign (circuitLaw q S) 2 ε →
@@ -92,7 +82,8 @@ def RelativeBrickworkLower : Prop :=
 
 /-! ## Strong designs: upper bounds -/
 
-/-- `O(n + log(1/ε))` windows give a strong 2-design, for every architecture. -/
+/-- `O(n + log(1/ε))` windows give a strong 2-design, for every architecture. The second hypothesis on `R` is that of
+`RelativeWindows`. -/
 def StrongWindows : Prop :=
   ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 → HasWindows S R IsWindow →
     3.11 * (n - 2 : ℝ) + 4.49 * Real.log (n / ε) ≤ R → sameTypeCount n q ε ≤ R →
@@ -113,7 +104,8 @@ def StrongGridBrickwork : Prop :=
     156 * (D : ℝ) ^ 3 * ℓ + 194 * D * Real.log ((ℓ : ℝ) ^ (2 * D) / ε) + 1022 * D ≤ T →
     IsStrongDesign (circuitLaw q S) 2 ε
 
-/-- Hypercube on `2^d` sites; a block has one layer in each of the `d` directions. -/
+/-- On the hypercube with `n = 2^d` sites, `O(log(n/ε))` blocks give a strong 2-design. A block has one layer in each of
+the `d` directions, in any order. -/
 def StrongHypercube : Prop :=
   ∀ (d q L R : ℕ) (S : Fin L → Edge (2 ^ d)) (ε : ℝ), 1 ≤ d → 2 ≤ q → 0 < ε → ε ≤ 1 →
     HasWindows S R (fun B => ∃ σ : Equiv.Perm (Fin d), B = hcBlock d σ) →
@@ -121,7 +113,8 @@ def StrongHypercube : Prop :=
     sameTypeCount (2 ^ d) q ε ≤ R →
     IsStrongDesign (circuitLaw q S) 2 ε
 
-/-- Gates on independent random pairs, where every set `A` of sites is cut with probability at least `c |A| (n - |A|)`. -/
+/-- `O(log(n/ε)/(c n))` gates on independent random pairs give a strong 2-design, if for every set `A` of sites, neither
+empty nor everything, a random pair has exactly one site in `A` with probability at least `c |A| (n - |A|)`. -/
 def StrongRandomEdges : Prop :=
   ∀ (n q : ℕ) (w : Edge n → ℝ) (c ε : ℝ), 2 ≤ q → 2 ≤ n → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → 0 < c →
     (∀ A : Finset (Fin n), ¬ Absorbed A → c * (A.card * (n - A.card : ℝ)) ≤ cutW w A) → 0 < ε → ε ≤ 1 →
@@ -132,17 +125,17 @@ def StrongRandomEdges : Prop :=
 
 /-- If the backward lightcone of some site misses a site, the circuit is not a strong 2-design for `ε < 1 - 1/q²`. -/
 def StrongLightconeLower : Prop :=
-  ∀ (n q L : ℕ) (S : Fin L → Edge n) (y : Fin n) (ε : ℝ), 2 ≤ q → EveryTouched S → lightcone S {y} ≠ Finset.univ →
+  ∀ (n q L : ℕ) (S : Fin L → Edge n) (y : Fin n) (ε : ℝ), 2 ≤ q → lightcone S {y} ≠ Finset.univ →
     ε < 1 - 1 / (q : ℝ) ^ 2 → ¬ IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- No architecture of depth `R` with `2^R < n` is a strong 2-design for `ε < 1 - 1/q²`. -/
 def StrongLogDepthLower : Prop :=
-  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → EveryTouched S → IsLayered S R → 2 ^ R < n →
+  ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → IsLayered S R → 2 ^ R < n →
     ε < 1 - 1 / (q : ℝ) ^ 2 → ¬ IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- Brickwork of depth `T < D (ℓ - 1)` on the grid is not a strong 2-design for `ε < 1 - 1/q²`. -/
 def StrongGridBrickworkLower : Prop :=
-  ∀ (ℓ D q T L : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin L → Edge (ℓ ^ D)) (ε : ℝ), 2 ≤ q → EveryTouched S →
+  ∀ (ℓ D q T L : ℕ) (σ : ℕ → Fin D × Fin 2) (S : Fin L → Edge (ℓ ^ D)) (ε : ℝ), 2 ≤ q →
     List.ofFn S = brickwork ℓ D T σ → T < D * (ℓ - 1) → ε < 1 - 1 / (q : ℝ) ^ 2 →
     ¬ IsStrongDesign (circuitLaw q S) 2 ε
 

@@ -14,6 +14,7 @@ import BrauerLevels.SmallQ.Generic
 import NewEigenvalues
 import PathGap
 import StrongDesign
+import ApproxDesign
 
 /-!
 # Axiom audit (projects)
@@ -994,3 +995,24 @@ carry a `#print axioms` line in its own file, plus the PcgLean headline theorems
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
 #print axioms PathGap.Qubit.qubitGapTheorem
 #print axioms PathGap.Qubit.qubitPathGapTheorem
+-- ApproxDesign: operational definitions of designs, equivalences and circuit theorems
+#print axioms ApproxDesign.strongIffTV
+#print axioms ApproxDesign.relativeIffMomentOrder
+#print axioms ApproxDesign.relativeIffPosterior
+#print axioms ApproxDesign.relativeSuccess
+#print axioms ApproxDesign.relativeWindows
+#print axioms ApproxDesign.relativeWindowsBound
+#print axioms ApproxDesign.relativeBrickwork
+#print axioms ApproxDesign.relativeBrickworkLower
+#print axioms ApproxDesign.strongWindows
+#print axioms ApproxDesign.strongWall
+#print axioms ApproxDesign.strongGridBrickwork
+#print axioms ApproxDesign.strongHypercube
+#print axioms ApproxDesign.strongRandomEdges
+#print axioms ApproxDesign.strongLightconeLower
+#print axioms ApproxDesign.strongLogDepthLower
+#print axioms ApproxDesign.strongGridBrickworkLower
+#print axioms ApproxDesign.IsStrongDesign.of_le
+#print axioms ApproxDesign.IsRelativeDesign.of_le
+#print axioms ApproxDesign.isStrongDesign_circuitLaw_iff
+#print axioms ApproxDesign.isRelativeDesign_circuitLaw_iff
