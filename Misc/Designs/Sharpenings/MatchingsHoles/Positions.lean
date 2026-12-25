@@ -39,8 +39,8 @@ theorem gateS_map (τ : Equiv.Perm (Fin n)) (e : Edge n) (mk : Mark) (V : Finset
   have hb : bits (relabelEdge τ e) (V.map τ.toEmbedding) = bits e V := by
     simp [bits, relabelEdge]
   ext y
-  rw [mem_map_equiv]
-  simp only [gateS, hb, setPair, mem_filter, mem_univ, true_and, pairBit, relabelEdge, Equiv.symm_apply_eq, mem_map_equiv]
+  rw [mem_map_equiv, gateS, gateS, hb, setPair, setPair, mem_filter, mem_filter]
+  simp only [mem_univ, true_and, pairBit, relabelEdge, Equiv.symm_apply_eq, mem_map_equiv]
 
 theorem suppEx_map (q : ℕ) (τ : Equiv.Perm (Fin n)) (S : List (Edge n)) (F : Finset (Fin n) → ℝ) (V : Finset (Fin n)) :
     suppEx q (S.map (relabelEdge τ)) (fun φ => F (φ (V.map τ.toEmbedding))) =
@@ -85,7 +85,6 @@ theorem layerOp_relabelMean (F : Finset (Fin n) → ℝ) : layerOp q (relabelMea
   unfold permAvg
   simp only [mul_sum]
   rw [sum_comm]
-  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
 
 theorem iterate_relabelMean (F : Finset (Fin n) → ℝ) (T : ℕ) :
     (layerOp q)^[T] (relabelMean F) = relabelMean ((layerOp q)^[T] F) := by
@@ -369,7 +368,7 @@ theorem permAvg_suppEx_mem_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {V : F
   have h7 : ∑ z ∈ V, permAvg n (fun σ => if half (σ.symm y) = half (σ.symm z) then (1 : ℝ) else 0) ≤
       V.card * (2 / n) := by
     refine (sum_le_card_nsmul _ _ (2 / (n : ℝ)) fun z hz => ?_).trans_eq (nsmul_eq_mul _ _)
-    refine (permAvg_matched_le h2 fun h => hy (h ▸ hz)).trans ?_
+    refine (permAvg_matched_le h2 (x := y) (y := z) fun h => hy (h ▸ hz)).trans ?_
     rw [div_le_div_iff₀ (by linarith only [hn']) (by linarith only [hn'])]
     linarith only [hn']
   refine (mul_le_mul_of_nonneg_left h7 (by positivity)).trans_eq ?_
@@ -453,8 +452,11 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ
   have hpsi : 1 / √(n : ℝ) ≤ psi V.card := (one_div_le_one_div_of_le hv' hVn).trans (inv_le_psi hv)
   have hsmall : 18 / (n : ℝ) ≤ 1 / ((q : ℝ) ^ 2 + 1) * (layerRate n q * psi V.card) := by
     have h7 : 18 / (n : ℝ) ≤ 1 / ((q : ℝ) ^ 2 + 1) * (1 / 2 * (1 / √(n : ℝ))) := by
-      rw [← hss, one_div_mul_one_div, one_div_mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith only [mul_le_mul_of_nonneg_right hn0 hs0.le]
+      have h10 : ∀ s A N : ℝ, s * s = N → 0 < s → 0 < A → 36 * A ≤ s → 18 / N ≤ 1 / A * (1 / 2 * (1 / s)) := by
+        rintro s A N rfl hs hA h
+        rw [one_div_mul_one_div, one_div_mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+        linarith only [mul_le_mul_of_nonneg_right h hs.le]
+      exact h10 _ _ _ hss hs0 (by positivity) hn0
     exact h7.trans (mul_le_mul_of_nonneg_left (mul_le_mul hrate hpsi (by positivity) (by linarith only [hrate]))
       (by positivity))
   have h8 : coefP q * (6 / (n : ℝ)) ≤ 6 / n := mul_le_of_le_one_left (by positivity) hP1
