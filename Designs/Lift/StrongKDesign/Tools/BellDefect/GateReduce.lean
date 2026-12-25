@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.BellDefect.Mixed11Op
+import RqcLean.Haar.Mixed.Twirl11Operator
 import StrongKDesign.Witness.Support
 
 /-!

@@ -1,4 +1,4 @@
-import RqcLean.Entropy.WeightedKlein
+import RqcLean.Entropy.Weighted.Klein
 
 /-!
 # Transport of a pair-free block to the paired block

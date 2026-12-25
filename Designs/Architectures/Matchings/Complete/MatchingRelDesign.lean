@@ -1,7 +1,7 @@
 import StrongKDesign.Matching.LawSpace
 import StrongKDesign.Matching.LayerNorm
 import StrongKDesign.Matching.RelStatement
-import StrongKDesign.RelDesign.RelSandwich
+import RqcLean.Channel.HSToRelativeError
 import StrongKDesign.StrongRelAdaptive
 import StrongKDesign.StrongRelChannel
 

@@ -1,6 +1,6 @@
-import RqcLean.Entropy.JSBounds
-import RqcLean.Entropy.JSLog
-import RqcLean.Entropy.JSMetric
+import RqcLean.Entropy.JensenShannon.Bounds
+import RqcLean.Entropy.JensenShannon.LogBound
+import RqcLean.Entropy.JensenShannon.Metric
 import StrongKDesign.Tools.SweepProduction
 
 /-!

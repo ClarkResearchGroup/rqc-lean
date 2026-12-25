@@ -1,6 +1,6 @@
 import StrongKDesign.Middle.ArbQSector
 import StrongKDesign.MiddleArbPinchStatement
-import RqcLean.Entropy.PinchCoherence
+import RqcLean.Entropy.Pinching.Coherence
 import RqcLean.Analysis.RelaxRec
 
 /-!

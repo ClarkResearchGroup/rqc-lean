@@ -1,6 +1,6 @@
 import StrongKDesign.Middle.LawCE
 import StrongKDesign.Middle.PathGap
-import RqcLean.Entropy.GapFactor
+import RqcLean.Entropy.Factorization.GapFactor
 import RqcLean.Haar.TensorPower
 
 /-!

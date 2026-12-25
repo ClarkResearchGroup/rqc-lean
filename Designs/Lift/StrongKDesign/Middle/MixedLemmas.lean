@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.MixedDefect
+import RqcLean.Entropy.Sector.MixedTwirl
 import StrongKDesign.Middle.LawCERegion
 
 /-!

@@ -1,8 +1,8 @@
 import StrongKDesign.BlockMiddle.HsSweep
 import StrongKDesign.SweepSharp.FiltrationDecomp
-import StrongKDesign.SweepSharp.ReassembleAbstract
+import RqcLean.Entropy.Pinching.Reassembly
 import StrongKDesign.Tools.BellDefect.HellDefect
-import StrongKDesign.Tools.BellDefect.OpTools
+import RqcLean.Matrix.OperatorJensen
 
 /-!
 # Reassembly of a sector from its harmonic parts (PDF Lemmas 9.1 and 9.2)

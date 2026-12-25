@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.SetChain.Resolvent
+import RqcLean.Graph.WalkResolvent
 
 /-!
 # The one-step inequality for `κ^|A| ∑_{x ∈ A} r x`

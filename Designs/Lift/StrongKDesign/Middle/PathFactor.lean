@@ -3,7 +3,7 @@ import StrongKDesign.Middle.ArbStatic
 import StrongKDesign.Middle.ArbGluing
 import StrongKDesign.Middle.VPathExists
 import StrongKDesign.Middle.PathFactorStatement
-import RqcLean.Entropy.QuasiFactor
+import RqcLean.Entropy.Factorization.QuasiFactor
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!

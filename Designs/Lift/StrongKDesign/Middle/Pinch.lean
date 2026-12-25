@@ -1,4 +1,4 @@
-import RqcLean.Entropy.Pinching
+import RqcLean.Entropy.Pinching.Binary
 import StrongKDesign.Middle.LawCE
 
 /-!

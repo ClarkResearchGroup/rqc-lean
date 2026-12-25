@@ -1,5 +1,5 @@
-import RqcLean.Entropy.CornerJS
-import RqcLean.Entropy.WeightedKlein
+import RqcLean.Entropy.JensenShannon.Corner
+import RqcLean.Entropy.Weighted.Klein
 import Misc.Designs.StrongKDesign.Graph.Cells.Transport
 import Misc.Designs.StrongKDesign.Graph.Cells.LeafCE
 import Misc.Designs.StrongKDesign.Graph.Cells.Defs

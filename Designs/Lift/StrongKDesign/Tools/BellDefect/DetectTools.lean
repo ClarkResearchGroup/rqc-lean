@@ -1,4 +1,4 @@
-import RqcLean.Entropy.WeightedKlein
+import RqcLean.Entropy.Weighted.Klein
 
 /-!
 # Generic tools for the defect-detection lemma

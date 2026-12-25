@@ -1,7 +1,7 @@
 import StrongKDesign.Brickwork.Middle.Snake
 import StrongKDesign.Middle.PathGap
 import StrongKDesign.Mono
-import StrongKDesign.Tools.GapSlices
+import RqcLean.Entropy.Factorization.GapSlices
 
 /-!
 # A path block of the `n`-site register as a `b`-site path register

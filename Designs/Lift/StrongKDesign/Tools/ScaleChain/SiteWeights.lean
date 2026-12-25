@@ -1,4 +1,4 @@
-import StrongKDesign.Tools.SetChain.Basic
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # Site weights: products over a set, and the minimal function of a set of sites

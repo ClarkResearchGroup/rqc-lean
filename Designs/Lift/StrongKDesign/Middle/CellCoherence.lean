@@ -1,4 +1,4 @@
-import RqcLean.Entropy.PinchCoherence
+import RqcLean.Entropy.Pinching.Coherence
 import StrongKDesign.Middle.ArbLevels
 import StrongKDesign.Middle.CellCost
 import StrongKDesign.MiddleArbPinchConst

@@ -1,6 +1,6 @@
 import RqcLean.Haar.Weingarten.GluingRegion
 import StrongKDesign.BlockMiddle.LocalTv
-import StrongKDesign.BlockMiddle.LocalTvBound
+import RqcLean.Channel.HSToTotalVariation
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.IntervalProj.Operator
 import StrongKDesign.Middle.PathBlockReg

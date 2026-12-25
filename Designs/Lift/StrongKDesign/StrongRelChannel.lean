@@ -1,7 +1,7 @@
 import StrongKDesign.BlockMiddle.HsSweep
 import StrongKDesign.BlockMiddle.LocalTv
 import StrongKDesign.Middle.LawCE
-import StrongKDesign.RelDesign.RelSandwich
+import RqcLean.Channel.HSToRelativeError
 import StrongKDesign.StrongRelAdaptive
 
 /-!

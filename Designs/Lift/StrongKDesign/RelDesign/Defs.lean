@@ -1,5 +1,5 @@
 import StrongKDesign.ArbProof
-import StrongKDesign.BlockMiddle.HsSweepDefs
+import RqcLean.Matrix.HSNorm
 import StrongKDesign.BlockMiddle.Tv
 import StrongKDesign.Middle.LawCERegion
 

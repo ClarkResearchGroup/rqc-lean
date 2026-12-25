@@ -1,4 +1,4 @@
-import RqcLean.Entropy.JSRoute
+import RqcLean.Entropy.JensenShannon.Route
 import StrongKDesign.Middle.SweepBrickwork
 import StrongKDesign.Middle.PathBlockReg
 

@@ -1,4 +1,4 @@
-import RqcLean.Entropy.BlockCE
+import RqcLean.Entropy.Pinching.BlockCE
 import StrongKDesign.Witness.Commutant
 import StrongKDesign.Middle.IndepGlue
 

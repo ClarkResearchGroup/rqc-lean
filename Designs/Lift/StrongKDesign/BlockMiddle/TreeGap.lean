@@ -1,4 +1,4 @@
-import StrongKDesign.BlockMiddle.HsSweepDefs
+import RqcLean.Matrix.HSNorm
 import StrongKDesign.Middle.VPathExists
 import StrongKDesign.Middle.ArbBlock
 

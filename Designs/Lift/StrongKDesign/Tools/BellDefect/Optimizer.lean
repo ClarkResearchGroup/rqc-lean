@@ -1,7 +1,7 @@
 import StrongKDesign.Tools.BellDefect.Defect
 import StrongKDesign.Tools.BellDefect.CrossTransfer
-import StrongKDesign.Tools.BellDefect.OpTools
-import StrongKDesign.Tools.BellDefect.SkewMid
+import RqcLean.Matrix.OperatorJensen
+import RqcLean.Entropy.JensenShannon.Skew
 import StrongKDesign.Witness.K1
 
 /-!

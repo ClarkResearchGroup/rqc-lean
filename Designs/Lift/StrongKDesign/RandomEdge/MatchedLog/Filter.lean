@@ -1,7 +1,7 @@
 import StrongKDesign.RandomEdge.MatchedLog.ConstStatement
-import StrongKDesign.RandomEdge.MatchedLog.FilterDamage
+import RqcLean.Entropy.Pinching.PatternDamage
 import StrongKDesign.RandomEdge.MatchedLog.PatternLaw
-import StrongKDesign.Tools.BellDefect.OpTools
+import RqcLean.Matrix.OperatorJensen
 
 /-!
 # A nearby state with small Bell weight on every region and for every label

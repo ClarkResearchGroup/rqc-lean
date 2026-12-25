@@ -1,4 +1,4 @@
-import RqcLean.Entropy.SectorDefect
+import RqcLean.Entropy.Sector.PositiveLift
 import RqcLean.Haar.Weingarten.GluingSpectator
 
 /-!

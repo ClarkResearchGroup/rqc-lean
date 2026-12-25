@@ -1,5 +1,5 @@
 import StrongKDesign.Middle.Lemma52
-import RqcLean.Haar.MixedTwirl11
+import RqcLean.Haar.Mixed.Twirl11
 import StrongKDesign.Middle.QSector
 import StrongKDesign.Middle.SectorInduction
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45

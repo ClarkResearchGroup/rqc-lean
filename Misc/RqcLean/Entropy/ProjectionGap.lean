@@ -1,4 +1,4 @@
-import RqcLean.Entropy.GapFactor
+import RqcLean.Entropy.Factorization.GapFactor
 import RqcLean.Matrix.ProjectionChain
 
 /-!

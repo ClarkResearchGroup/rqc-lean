@@ -1,4 +1,4 @@
-import RqcLean.Entropy.BlockSum
+import RqcLean.Entropy.Pinching.BlockSum
 import StrongKDesign.Brickwork.Middle.Cor45
 import StrongKDesign.Middle.Iso
 import StrongKDesign.Middle.Pinch

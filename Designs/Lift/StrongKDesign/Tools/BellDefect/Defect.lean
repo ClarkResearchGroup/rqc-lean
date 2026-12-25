@@ -1,5 +1,5 @@
 import StrongKDesign.Tools.BellDefect.Commute
-import StrongKDesign.Tools.BellDefect.WeightedDiv
+import RqcLean.Entropy.Weighted.Divergence
 import StrongKDesign.Middle.LawCERegion
 import StrongKDesign.Witness.Support
 import RqcLean.Channel.TwirlCommute

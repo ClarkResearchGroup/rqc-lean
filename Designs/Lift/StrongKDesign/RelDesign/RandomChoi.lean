@@ -4,7 +4,7 @@ import StrongKDesign.RandomEdge.Exp.SchedW
 import StrongKDesign.RandomEdge.MatchedLog.HsGap
 import StrongKDesign.RelDesign.ChoiBridge
 import StrongKDesign.RelDesign.ChoiForms
-import StrongKDesign.RelDesign.RelSandwich
+import RqcLean.Channel.HSToRelativeError
 import StrongKDesign.RelDesign.SiteTwirls
 
 /-!

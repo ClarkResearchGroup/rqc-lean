@@ -1,7 +1,7 @@
 import StrongKDesign.Tools.BellDefect.HellDefect
 import StrongKDesign.Tools.BellDefect.Optimizer
-import StrongKDesign.Tools.BellDefect.FrenkelHell
-import RqcLean.Entropy.CornerJS
+import RqcLean.Entropy.JensenShannon.Hellinger
+import RqcLean.Entropy.JensenShannon.Corner
 
 /-!
 # The uniform crossing estimate (Lemma 6 of the sweep note)

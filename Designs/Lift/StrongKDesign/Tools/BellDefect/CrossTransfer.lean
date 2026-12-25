@@ -1,5 +1,5 @@
 import StrongKDesign.Tools.BellDefect.Defect
-import StrongKDesign.Tools.BellDefect.WeightedHell
+import RqcLean.Entropy.Weighted.Hellinger
 import RqcLean.Matrix.Factorization
 
 /-!

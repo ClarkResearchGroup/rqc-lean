@@ -2,7 +2,7 @@ import StrongKDesign.RandomEdge.CutStatement
 import StrongKDesign.RandomEdge.TreePacking
 import StrongKDesign.RandomEdge.Exp.Graph
 import StrongKDesign.Graph.Cells.GraphWindow
-import StrongKDesign.Tools.SetChain.Basic
+import RqcLean.Graph.EdgeBoundary
 
 /-!
 # Spanning-tree packings of a graph from its edge connectivity

@@ -1,4 +1,4 @@
-import RqcLean.Entropy.BlockFactor
+import RqcLean.Entropy.Factorization.BlockFactor
 import StrongKDesign.BlockMiddle.TreeGap
 import StrongKDesign.RandomEdge.GraphPacking
 import StrongKDesign.Tools.BellDefect.DefectStep

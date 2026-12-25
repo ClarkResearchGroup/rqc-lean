@@ -1,5 +1,5 @@
 import StrongKDesign.Tools.BellDefect.Crossing
-import StrongKDesign.Tools.MixedDefect
+import RqcLean.Entropy.Sector.MixedTwirl
 import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Polarization
 

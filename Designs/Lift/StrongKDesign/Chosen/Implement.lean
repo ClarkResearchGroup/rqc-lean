@@ -1,4 +1,4 @@
-import StrongKDesign.Chosen.Geometry
+import RqcLean.Graph.TreeBlockCover
 import StrongKDesign.Chosen.GlueBlocks
 import StrongKDesign.BlockMiddle.LocalTv
 import StrongKDesign.BlockMiddle.Parallel

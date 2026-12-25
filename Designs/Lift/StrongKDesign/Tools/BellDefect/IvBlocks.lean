@@ -1,7 +1,7 @@
 import StrongKDesign.Middle.ArbBase
 import StrongKDesign.Middle.PathBlockReg
 import StrongKDesign.Graph.Expander.Coloring
-import StrongKDesign.Tools.SetChain.Basic
+import RqcLean.Graph.EdgeBoundary
 import StrongKDesign.Tools.BellDefect.EdgeSet
 import StrongKDesign.Tools.BellDefect.BlockGlue
 

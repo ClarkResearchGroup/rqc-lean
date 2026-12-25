@@ -3,7 +3,7 @@ import StrongKDesign.Tools.BellDefect.DetectTools
 import StrongKDesign.BlockMiddle.MixedIndep
 import StrongKDesign.Graph.Cells.CellTwirl
 import StrongKDesign.Middle.Lemma52Bridge
-import RqcLean.Entropy.JSLog
+import RqcLean.Entropy.JensenShannon.LogBound
 
 /-!
 # Defect detection: the shared twirl against the independent twirl, controlled by `h_A`
