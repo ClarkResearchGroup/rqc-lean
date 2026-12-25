@@ -8,14 +8,14 @@ import StrongDesign.LightconeStatement
 This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. The proofs are
 in `StrongRelLower.lean`.
 
-The ensemble is a random circuit of two-site Haar gates: the schedule is random (`RandomSchedule`), and every schedule
-of the sample space consists of `T` layers of disjoint gates (`IsLayered`). The geometry is arbitrary, and the layers may be
-correlated. Relative error is two-sided (`StrongRelLe`).
+The ensemble is a random circuit of two-site Haar gates. The schedule is random (`RandomSchedule`), and every schedule
+of the sample space consists of `T` layers of disjoint gates (`IsLayered`). The geometry is arbitrary, and the layers
+may be correlated. Relative error is two-sided (`StrongRelLe`).
 
-The bound already holds in the sector `p = p' = 1`, so it applies to every order `k ≥ 2`. Start from a traceless operator on
-one site. After `T` layers at least the fraction `(2 / (q² + 1))^T` of its weight is still on single sites. Under a Haar
-unitary this fraction is `n (q² − 1) / (q^(2n) − 1)`. Relative error `ε` allows the first number to be at most `1 + ε` times
-the second.
+The bound already holds in the sector `p = p' = 1`, so it applies to every order `k ≥ 2`. Start from a traceless
+operator on one site. After `T` layers at least the fraction `(2 / (q² + 1))^T` of its weight is still on single sites.
+Under a Haar unitary this fraction is `n (q² − 1) / (q^(2n) − 1)`. Relative error `ε` allows the first number to be at
+most `1 + ε` times the second.
 
 ## Main definitions
 
@@ -42,8 +42,9 @@ variable {n : ℕ}
 def scheduleAvgC (q : ℕ) (X : RandomSchedule n) : (Matrix (Reg n q) (Reg n q) ℂ → ℂ) → ℂ :=
   fun F => ∑ ω, (X.prob ω : ℂ) * ∫ g, F (circuit (X.sched ω).get g) ∂gateMeasure q (X.sched ω).length
 
-/-- **Depth lower bound for strong relative error.** If a random circuit of `T` layers of disjoint two-site Haar gates is
-a strong `k`-design with relative error `ε`, `k ≥ 2`, then `(2 / (q² + 1))^T ≤ (1 + ε) n (q² − 1) / (q^(2n) − 1)`. -/
+/-- **Depth lower bound for strong relative error.** If a random circuit of `T` layers of disjoint two-site Haar gates
+is a strong `k`-design with relative error `ε`, `k ≥ 2`, then
+`(2 / (q² + 1))^T ≤ (1 + ε) n (q² − 1) / (q^(2n) − 1)`. -/
 def StrongRelDepthLower : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ) (X : RandomSchedule n), 1 ≤ n → 2 ≤ q → 2 ≤ k → (∀ ω, IsLayered (X.sched ω).get T) →
     StrongRelLe (scheduleAvgC q X) k ε →
