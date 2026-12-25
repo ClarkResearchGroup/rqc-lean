@@ -71,8 +71,8 @@ def RelativeDesignFixedSchedule : Prop :=
     2 / log (((q : ℝ) + 1) ^ 2 / (4 * q)) * (log n + log (1 / ε)) ≤ R → IsRelativeDesign (circuitLaw q S) 2 ε
 
 /-- **One-dimensional brickwork** in depth `(log n + log (1/ε)) / log ((q² + 1)/(2q)) + 30`, for either first layer `s`.
-The coefficient of `log n` cannot be improved: it is the one of the lower bound for the depth of brickwork
-(`BlockEquilibration.BrickworkDepthLower` in `Misc/`). -/
+The coefficient of `log (n/ε)` cannot be improved: the lower bound for brickwork on an even number of sites,
+`BlockEquilibration.BrickworkDepthLower` in `Misc/`, has the same one as `n → ∞`. -/
 def RelativeDesignBrickwork1D : Prop :=
   ∀ (n q s T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     (log n + log (1 / ε)) / log (((q : ℝ) ^ 2 + 1) / (2 * q)) + 30 ≤ T →
