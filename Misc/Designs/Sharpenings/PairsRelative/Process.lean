@@ -1,3 +1,4 @@
+import Designs.TwoCopies.VoterReduction.ConnectedBlocksWindows
 import Misc.Designs.Sharpenings.PairsRelative.Step
 
 /-!
@@ -98,14 +99,14 @@ private theorem crossing_ge (hn : 2 ≤ n) (X : SLab n) :
   have hD : (0 : ℝ) < n * (n - 1) := mul_pos hn0 (by linarith only [hn'])
   have h1 : ∀ i, (X.parts : ℝ) - 1 ≤ ∑ j, if X.l i = X.l j then (0 : ℝ) else 1 := by
     intro i
-    have h : (univ.image X.l).erase (X.l i) ⊆ (univ.filter fun j => X.l i ≠ X.l j).image X.l := by
+    have h : (univ.image X.l).erase (X.l i) ⊆ (univ.filter fun j => ¬ X.l i = X.l j).image X.l := by
       intro k hk
       obtain ⟨h1, h2⟩ := mem_erase.1 hk
       obtain ⟨j, -, rfl⟩ := mem_image.1 h2
       exact mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, Ne.symm h1⟩)
     have h2 := (card_le_card h).trans card_image_le
     have h3 := card_erase_add_one (mem_image_of_mem X.l (mem_univ i))
-    have h4 : (∑ j, if X.l i = X.l j then (0 : ℝ) else 1) = (#{j | X.l i ≠ X.l j} : ℝ) := by
+    have h4 : (∑ j, if X.l i = X.l j then (0 : ℝ) else 1) = (#{j | ¬ X.l i = X.l j} : ℝ) := by
       rw [card_filter]
       push_cast
       exact sum_congr rfl fun j _ => by by_cases h : X.l i = X.l j <;> simp [h]
