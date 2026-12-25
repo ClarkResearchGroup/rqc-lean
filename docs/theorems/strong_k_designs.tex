@@ -35,10 +35,11 @@ An \emph{adaptive $k$-query experiment} on a random unitary $U$ prepares a state
 most $k$ queries with arbitrary channels between them, and measures. Each query applies $U$, $U^T$, $U^\dagger$ or
 $\bar U$ to the system; which one is fixed in advance. $U$ is a \emph{strong $k$-design with error $\varepsilon$} if the
 outcome distribution of every such experiment is within $\varepsilon$ in total variation distance of the one for a
-Haar-random unitary. It is a \emph{weak $k$-design with error $\varepsilon$} if this holds for experiments that apply
-$U^{\otimes r}$, $r\le k$, once. It has \emph{parallel $k$-error $\varepsilon$} if this holds for experiments that apply
+Haar-random unitary. It is a \emph{weak $k$-design with error $\varepsilon$} if this holds for experiments that query only $U$.
+It has \emph{parallel $k$-error $\varepsilon$} if this holds for experiments that apply
 $U^{\otimes p}\otimes\bar U^{\otimes p'}$, $p+p'\le k$, once; strong error $\varepsilon$ implies parallel error $\varepsilon$.
-(Lean: \lean{SErrLe}, \lean{WeakErrLe}, \lean{AFwdLe}, as half trace norms.)
+(Lean: \lean{ApproxDesign.IsStrongDesign} and \lean{ApproxDesign.IsWeakDesign}, in terms of the success probability
+$\frac12+\frac\varepsilon2$ of telling the two cases apart; \lean{AFwdLe} for the parallel error, as a half trace norm.)
 \end{definition}
 
 \begin{definition}[Path gap]
@@ -323,7 +324,7 @@ relative error $\varepsilon$.
 In both cases every adaptive experiment with $k$ queries that are all to $U$ or $U^T$, or all to $U^\dagger$ or $\bar U$, also has error
 at most $\varepsilon$. In particular the circuit is a weak $k$-design with error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{relKDesign}, \lean{relKDesignAdaptive}, \lean{relKDesignWeak}
+{\raggedright\noindent Lean: \lean{relKDesign}, \lean{relKDesignAdaptive}
 (\lean{Lift/StrongKDesign/RelDesignStatement.lean}); \lean{relRandomEdge}, \lean{relRandomEdgeAdaptive}
 (\lean{Lift/StrongKDesign/RelDesignRandomStatement.lean}). Theorems for the additive weak error with explicit constants are in
 \lean{Misc/} (\lean{weakBrickworkSweepsLogGap}, \lean{weakGSweepLogGapR}, \lean{weakRandomEdgeCutGap}).\par}

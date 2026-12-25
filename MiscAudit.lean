@@ -441,6 +441,10 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.IntervalProj.weakRelSweepGap
 #print axioms StrongKDesign.intervalProj_weakRelLe_iff_weakRelLe
 #print axioms StrongKDesign.matchingDesignGap
+-- error notions replaced by the definitions of ApproxDesign/VariantStatement.lean
+#print axioms StrongKDesign.matchingRelDesignAdaptive
+#print axioms StrongKDesign.brickworkRelDesignAdaptive
+#print axioms StrongKDesign.relKDesignWeak
 -- earlier hypotheses of the relative-error lower bounds (Misc/Designs/LowerBounds/RelErrorForms.lean)
 #print axioms StrongKDesign.iidChoiLe_iff_secRelUpper
 #print axioms StrongKDesign.mixedRelLe_iff_secRelUpper

@@ -4,8 +4,12 @@ Lower bounds on the number of gates or layers a circuit needs to be a design. A 
 bound uses it. Only the audit files and `Misc` import this library. Namespaces are those of the definitions (`StrongKDesign`,
 `StrongDesign`).
 
-Notation: `n` sites of local dimension `q`; two-site Haar gates; errors are half norms. *Weak* means queries to `U` only, *strong*
-means queries to `U`, `Uᵀ`, `U†` and `Ū`.
+Notation: `n` sites of local dimension `q`; two-site Haar gates. *Weak* means queries to `U` only, *strong*
+means queries to `U`, `Uᵀ`, `U†` and `Ū`. Bounds for designs are stated with `ApproxDesign.IsWeakDesign`, `IsStrongDesign`,
+`IsRelativeDesign` and `IsStrongRelativeDesign`. Bounds that need less are stated with what they need: the upper half of the relative
+error in one sector (`SecRelUpper`, in `RelativeOrder/` and `RelativeMixed/`) or the parallel error in the sector `(1, 1)` (`ParErrLe`, in
+`NestedCuts/`). The bounds for weak designs use only parallel queries; the proof files have versions with this hypothesis
+(names ending in `_of_weakErrLe`).
 
 | Folder | Bound | Main theorems |
 |---|---|---|

@@ -1344,3 +1344,48 @@ Theorem names are unchanged. The complex averages are tools of the proofs, conne
 | `Designs/Lift/StrongKDesign/Matching/RelStatement` | `Designs/Architectures/Matchings/Complete/MatchingRelDesign` | `matchAvgC` |
 | `Misc/Designs/StrongKDesign/StrongRelLowerStatement` | `Misc/Designs/StrongKDesign/StrongRelTest` | `scheduleAvgC` |
 | `Designs/LowerBounds/RelativeDepth/Proof` | `Misc/Designs/LowerBounds/RelErrorForms` | `mixedRelLe_of_strongRelLe` (now for `μ : Avg n q`), `secChoi_circuitAvgC_one_one`, `secChoi_matchAvgC_one_one` |
+
+## Operational definitions in the design theorems (25 Dec 2026)
+
+The design theorems outside `Designs/K2` are stated with the definitions of `Designs/K2/ApproxDesign/`, applied to the law of the random
+unitary. Theorem names are unchanged. The earlier forms are equivalent (`Designs/Lift/StrongKDesign/Operational/`), except that
+`IsWeakDesign` allows adaptive queries to `U` and only implies `WeakErrLe`.
+
+| earlier form | now |
+|---|---|
+| `SErrLe μ k ε` | `IsStrongDesign ν k ε` |
+| `WeakRelLe μ k ε` | `IsRelativeDesign ν k ε` |
+| `StrongRelLe μ k ε` | `IsStrongRelativeDesign ν k ε` |
+| `WeakErrLe μ k ε` | `IsWeakDesign ν k ε` |
+| `μ = lawAvg S` | `ν = circuitLaw q S` |
+| `μ = iidLawW n q w T` | `ν = randomEdgeLaw q w T` |
+| `μ = iidLaw n q T` | `ν = randomEdgeLaw q (unifW n) T` |
+| `μ = matchLaw n q T` | `ν = scheduleLaw q (matchingSchedule n T)` |
+| `μ = randLaw q X` | `ν = scheduleLaw q X` |
+
+| statement | change |
+|---|---|
+| `TwoDesign*`, `StrongDesignTree`, `StrongDesignTreeModerate`, `K2Windows`, `K2Tiled`, `WindowsKDesign`, `SweepSharpDesign`, `SweepSharpDesignPoly`, `PeriodicDesign`, `PeriodicProfileDesign`, `DiameterDesign`, `RepeatedSweepDesign`, `Row*`, `Chosen.ChosenDesign`, `Chosen.ChosenRow*`, `MatchingDesign`, `RandomEdge*ConstCasc` without a hypothesis on a 2-design, `NestedCutsDesign`, `TreeSlowSegment`, `TreeSlowDesign`, `RandomEdgeLowerPath` | `SErrLe` → `IsStrongDesign` |
+| `RandomEdgeMatched{LogConstCasc, DegAnyConstCasc, ExpanderExConstCasc, AllToAllExConstCasc, ErrDivN, ErrDivNConst, LogLog}` | conclusion `SErrLe` → `IsStrongDesign`; hypothesis `AFwdLe _ 2 _` → `IsStrongDesign _ 2 _` |
+| `RelativeDesign*`, `IntervalProj.WeakRelSweep`, `RelKDesign`, `RelRandomEdge`, `RelRandomEdgeMatched`, `RelIidDesignOrderLower` | `WeakRelLe` → `IsRelativeDesign` |
+| `RelRandomEdgeMatchedAdd` | conclusion `WeakRelLe` → `IsRelativeDesign`; hypothesis `ParErrLe _ 2 0 ε` → `IsWeakDesign _ 2 ε` |
+| `MatchingRelDesign`, `BrickworkRelDesign`, `MatchingRelOrder`, `BrickworkRelOrder` | `StrongRelLe` → `IsStrongRelativeDesign` |
+| `WeakDepthLowerErr`, `WeakDepthLowerQubit`, `WeakDepthNecessary`, `Order{RankBound, GateLower, DepthLower, IidLower, GraphLower, MatchingLower}`, `GateCountLower`, `MatchingDepthLower`, `RandomEdgeLowerComplete`, `RandomEdgeLowerStar` | `WeakErrLe` → `IsWeakDesign` |
+| `RandomEdgeLower` | weak half `WeakErrLe` → `IsWeakDesign`, strong half `SErrLe` → `IsStrongDesign` |
+
+The versions with the weaker hypothesis are kept as lemmas in the proof files: `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`,
+`matchedLog_of_le_inv`, `matchedLogLog_of_aFwdLe`, `matchedExpander_of_aFwdLe`, `matchedAllToAll_of_aFwdLe`,
+`weakRelLe_of_parErrLe_two`, `OrderLower.rankBound_of_weakErrLe`, `OrderLower.gateLower_of_weakErrLe`, `gateCount_of_weakErrLe`,
+`randomEdgeForwardBounds_of_weakErrLe`. `randomEdgeMatchedLogLog_of_engine` is now `matchedLogLog_of_engine`.
+
+| from | to | declarations |
+|---|---|---|
+| `Designs/Lift/StrongKDesign/RandomSchedule/Law` | `Designs/Lift/StrongKDesign/Matching/Statement` | `matchingSchedule` |
+| `Designs/Lift/StrongKDesign/StrongRelStatement` | `Misc/Designs/StrongKDesign/StrongRelStatement` | `StrongRelProbLe` |
+| `Designs/Lift/StrongKDesign/StrongRelAdaptive` | `Misc/Designs/StrongKDesign/StrongRelAdaptive` | `strongRelProbLe_of_strongRelLe`, `strongRelProbLe_of_circuitAvgC` |
+| `Designs/Lift/StrongKDesign/Matching/RelStatement` | `Misc/Designs/StrongKDesign/Matching/RelStatement` | `MatchingRelDesignAdaptive` (use `MatchingRelDesign`) |
+| `Designs/Lift/StrongKDesign/Brickwork/RelStatement` | `Misc/Designs/StrongKDesign/Brickwork/RelStatement` | `BrickworkRelDesignAdaptive` (use `BrickworkRelDesign`) |
+| `Designs/Lift/StrongKDesign/RelDesignStatement` | `Misc/Designs/StrongKDesign/RelDesignStatement` | `RelKDesignWeak` (use `RelKDesign` and `ApproxDesign.IsRelativeDesign.isWeakDesign`) |
+| `Designs/Lift/StrongKDesign/RelDesign/Proof` | `Misc/Designs/StrongKDesign/RelDesign/Proof` | `relKDesignWeak` |
+| `Designs/Architectures/Matchings/Complete/MatchingRelDesign` | `Misc/Designs/Architectures/Matchings/Complete/MatchingRelDesign` | `matchAvgC_eq_integral`, `matchingRelDesignAdaptive` |
+| `Designs/Architectures/Brickwork/BrickworkRelDesign` | `Misc/Designs/Architectures/Brickwork/BrickworkRelDesign` | `brickworkRelDesignAdaptive` |

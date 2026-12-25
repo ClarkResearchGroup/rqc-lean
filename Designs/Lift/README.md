@@ -5,6 +5,22 @@ of a strong 2-design, two middle parts and another strong 2-design is a strong `
 statements for specific architectures are in `Designs/Architectures/`; the results are listed in
 [docs/theorems/strong_k_designs.tex](../../docs/theorems/strong_k_designs.tex).
 
+## Definitions and intermediate errors
+
+The headline statements use the operational definitions of `Designs/K2/ApproxDesign/`: `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign`
+and `IsStrongRelativeDesign`, applied to the law of a fixed circuit (`circuitLaw`), of random edges (`randomEdgeLaw`) or of a random
+schedule (`scheduleLaw`). The proofs use error bounds for expectation functionals (`Avg n q`, `Defs`), which are stated for each word of queries or
+each sector. `Operational/` connects the two:
+
+| Definition | Error in the proofs | File |
+|---|---|---|
+| `IsStrongDesign _ k ε` | equivalent to `SErrLe _ k ε` | `Operational/Strong`, `Operational/Graph` (random edges of a graph) |
+| `IsWeakDesign _ k ε` | implies `WeakErrLe _ k ε` (parallel queries) | `Operational/Strong` |
+| `IsRelativeDesign _ k ε` | equivalent to `WeakRelLe _ k ε` | `Operational/Relative` |
+| `IsStrongRelativeDesign _ k ε` | equivalent to `StrongRelLe _ k ε` | `Operational/Relative` |
+
+The middle theorems, the seeds, the lift and the lower bounds in one sector are stated with the errors of the second column.
+
 ## The argument
 
 Notation: a strong `k`-design error bounds every adaptive experiment with at most `k` queries to `U`, `Uᵀ`, `U†`, `Ū`. A *sector*
@@ -55,7 +71,7 @@ theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second facto
 `MiddleArbRoute*` hold constants and lemmas that `MiddleArbPinch*` uses.
 
 **Random edges.** `randomEdgeMatchedLogConstCasc` (`RandomEdge/MatchedLog/CascStatement`) turns a 2-design count `T₂` into a strong
-`k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; for `T₂` it needs only the parallel error of two copies. The proof uses the
+`k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; the proof needs only the parallel error of two copies for `T₂` (`matchedLog_of_aFwdLe`). It uses the
 lower bounds on `T₂` in `RandomEdge/Matched/`. At maximum degree `D` the second term is absorbed, at the price of a constant that depends on
 `D` (`randomEdgeMatchedDegAnyConstCasc`). The gate counts for all-to-all circuits, stars, expanders and graphs of degree at most `q²`
 (`Architectures/RandomEdges/DepthCasc{Statement,Proof}`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
@@ -65,14 +81,14 @@ lower bounds on `T₂` in `RandomEdge/Matched/`. At maximum degree `D` the secon
 term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph.
 
 `randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
-additive error on both sides and no term `(E/c) log n`. For `T₂` it, too, needs only the parallel error of two copies. The proof runs through the cut levels `κ = 2^j c` from large to small
+additive error on both sides and no term `(E/c) log n`. Its proof, too, needs only the parallel error of two copies for `T₂` (`matchedLogLog_of_aFwdLe`). The proof runs through the cut levels `κ = 2^j c` from large to small
 (`Tools/ScaleChain/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`RandomEdge/LogLog/ManyCuts`). The
 constant is existential.
 
 ## Strong relative-error designs
 
-`RelErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`), and `StrongRelStatement` its form for
-adaptive experiments (`StrongRelProbLe`); `StrongRelAdaptive` derives the second from the first for any ensemble. A Hilbert–Schmidt contraction by `δ` gives
+`RelErrorStatement` defines two-sided relative error in every sector `p + p' ≤ k` (`StrongRelLe`). It is equivalent to
+`IsStrongRelativeDesign` (`Operational/Relative`, with the lemmas on adaptive experiments in `StrongRelAdaptive`). A Hilbert–Schmidt contraction by `δ` gives
 relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RelDesign/RelSandwich`). For random matchings one layer contracts by
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Matching/LayerNorm`, from the brickwork norm on the path), which gives `matchingRelDesign`
 (`Architectures/Matchings/Complete/MatchingRelDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
@@ -86,8 +102,8 @@ Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `bri
 ## Weak relative-error designs
 
 Relative error of any ensemble is defined in `RelErrorStatement`: `WeakRelLe μ k ε` (copies of `U` only) and `StrongRelLe μ k ε` (copies of
-`U` and `Ū`), both through the Choi matrices `secChoi`. The theorems here and in `Architectures/` are stated with `WeakRelLe`, those in
-`LowerBounds/` with its upper half in one sector, `SecRelUpper`. The proofs use the `t`-fold Choi matrices (`RelDesignLe`, `RelIidDesignLe`,
+`U` and `Ū`), both through the Choi matrices `secChoi`. The theorems on designs are stated with the equivalent `IsRelativeDesign` and
+`IsStrongRelativeDesign`, the lower bounds that need only the upper half in one sector with `SecRelUpper`. The proofs use the `t`-fold Choi matrices (`RelDesignLe`, `RelIidDesignLe`,
 in `RelDesign/ChoiForms`), and the criteria in `Designs/K2` the two-copy forms `MomentLe`, `MomentGe`, `RelErr` and `MomentBetween`;
 `RelDesign/ErrorForms` proves that all of them are the same condition.
 

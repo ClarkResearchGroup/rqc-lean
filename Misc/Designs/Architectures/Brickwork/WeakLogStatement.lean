@@ -9,7 +9,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`,
 `StrongKDesign/RandomEdge/WeakStatement.lean` and the Statement files they import). The proof is in
 `Misc/Designs/Architectures/Brickwork/WeakLogProof.lean`. The `g`-sweep statement with one logarithm is `WeakGSweepLogGapR`
-(`Misc/Designs/StrongKDesign/WeakLogRouteStatement.lean`). `RelKDesignWeak` (`StrongKDesign/RelDesignStatement.lean`) has the
+(`Misc/Designs/StrongKDesign/WeakLogRouteStatement.lean`). `RelKDesignWeak` (`Misc/Designs/StrongKDesign/RelDesignStatement.lean`) has the
 same order in `n` and `ε` for every circuit, with a constant that does not depend on `D`; that constant is existential,
 the one here is explicit.
 

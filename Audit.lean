@@ -1131,7 +1131,6 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign weak relative-error k-designs on every architecture (statements in StrongKDesign/RelDesignStatement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
-#print axioms StrongKDesign.relKDesignWeak
 -- The same for random edges (statements in StrongKDesign/RelDesignRandomStatement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
@@ -1204,12 +1203,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.middleMatching
 #print axioms StrongKDesign.matchingDesign
 -- Strong relative error for independent random matchings (statements in StrongKDesign/Matching/RelStatement.lean,
--- definitions in StrongKDesign/RelErrorStatement.lean and StrongKDesign/StrongRelStatement.lean)
+-- definition in ApproxDesign/VariantStatement.lean)
 #print axioms StrongKDesign.matchingRelDesign
-#print axioms StrongKDesign.matchingRelDesignAdaptive
 -- Strong relative error for one-dimensional brickwork (statements in StrongKDesign/Brickwork/RelStatement.lean)
 #print axioms StrongKDesign.brickworkRelDesign
-#print axioms StrongKDesign.brickworkRelDesignAdaptive
 -- Relative error: the operational definitions and the order of the Choi matrices
 -- (StrongKDesign/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff
@@ -1218,6 +1215,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.isStrongRelativeDesign_circuitLaw_iff
 #print axioms StrongKDesign.isStrongRelativeDesign_randomEdgeLaw_iff
 #print axioms StrongKDesign.isStrongRelativeDesign_scheduleLaw_iff
+#print axioms StrongKDesign.isStrongRelativeDesign_matchingSchedule_iff
 -- Lower bounds that no upper-bound proof uses (`Designs/LowerBounds/`)
 #print axioms StrongKDesign.OrderLower.orderRankBound
 #print axioms StrongKDesign.OrderLower.orderGateLower
@@ -1256,5 +1254,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe
 #print axioms ApproxDesign.isStrongDesign_randomEdgeLaw_iff
 #print axioms ApproxDesign.isStrongDesign_matchingSchedule_iff
+#print axioms ApproxDesign.isStrongDesign_reW_iff
+#print axioms ApproxDesign.isStrongDesign_unifW_iff
 #print axioms ApproxDesign.isWeakDesign_iff_wordErrLe
 #print axioms ApproxDesign.weakErrLe_of_isWeakDesign

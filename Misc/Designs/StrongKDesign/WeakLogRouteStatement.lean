@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 
 This file imports only Mathlib (through `StrongKDesign/WeakStatement.lean`,
 `StrongKDesign/RandomEdge/WeakStatement.lean` and the Statement files they import). The proof is in `Misc/Designs/StrongKDesign/WeakLogRouteProof.lean`.
-`RelKDesignWeak` (`StrongKDesign/RelDesignStatement.lean`) needs `C(q, k) log(n/ε)` windows for every overlap `g`, while
+`RelKDesignWeak` (`Misc/Designs/StrongKDesign/RelDesignStatement.lean`) needs `C(q, k) log(n/ε)` windows for every overlap `g`, while
 the count here grows like `g²`.
 
 The per-window bound compares a virtual pair of a spanning tree of each window with the gates of the window. The

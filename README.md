@@ -12,6 +12,12 @@ A few of the results were found by humans, but most came from Claude making subs
 
 Natural-language theorem statements are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; constants depend on the other parameters.
 
+**Definitions of designs.** The design theorems outside `Designs/K2` are stated with definitions in terms of experiments ([`Designs/K2/ApproxDesign/`](Designs/K2/ApproxDesign/), `Statement.lean` and `VariantStatement.lean`). An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
+- *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
+- *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
+- *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
+- *Strong k-design with relative error ε* (`IsStrongRelativeDesign`): the same for queries to U, Uᵀ, U† or Ū.
+
 ## 2-designs in arbitrary geometries
 
 Most architectures form a relative-error weak 2-design in depth O(log n). Measurable-error strong 2-design depths are controlled by lightcone size; generally nonlocal architectures need depth O(log n) and d-dimensional architectures need depth O(n^(1/d)).
@@ -39,7 +45,7 @@ For a connected graph G on n sites, further strong 2-design counts are in `Stron
 | Sweeps, maximum degree at most Δ ≠ q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = min(1, log q² / log(Δ − 1)); so α = 1 for Δ ≤ q² | `diameterDesign` |
 | One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
-| Independent random maximum matchings of the complete graph | C(q) log(2n/ε) layers | `matchingSeed` |
+| Independent random maximum matchings of the complete graph | 136 log(2n/ε) layers | `StrongDesign.twoDesignMatchings` |
 
 ### Random edges of a complete d-ary tree
 
@@ -53,8 +59,7 @@ These are in a separate library, [`Designs/Trees/`](Designs/Trees/README.md). H 
 
 ## k-designs for k ≥ 3
 
-A strong k-design is indistinguishable from Haar by any adaptive experiment with k queries, each to U, Uᵀ, U† or Ū. In
-the proofs of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
+In the proofs of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
 `cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
 2-design count T₂ is multiplied by a constant that depends on q and k.
 
@@ -73,7 +78,7 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, except f
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the theorems need the error bound for T₂ gates only for two copies applied in parallel (`AFwdLe` in Lean). The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
+The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, all-to-all, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 
@@ -106,19 +111,19 @@ Lower bounds:
 
 ### Strong k-designs with relative error
 
-**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with two-sided relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε). After the same number of layers, every outcome of every adaptive experiment with at most k queries to U, Uᵀ, U† and Ū, in any order, has a probability within a factor 1 ± ε of its Haar value (`matchingRelDesignAdaptive`).
+**Independent random matchings** (`matchingRelDesign`). T ≥ (2nk log q + log(1/ε)) / log(2(q² + 1)/(q + 1)²) layers, each a uniformly random maximum matching of the complete graph with independent Haar gates, form a strong k-design with relative error ε, for every q ≥ 2, n ≥ 2, k and ε > 0. For qubits this is 13.2 nk + 9.5 log(1/ε).
 
-**One-dimensional brickwork** (`brickworkRelDesign`, `brickworkRelDesignAdaptive`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with two-sided relative error ε, for every q ≥ 2, k and ε > 0, and the same adaptive bound holds. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
+**One-dimensional brickwork** (`brickworkRelDesign`). T ≥ 1 + (2nk log q + log(1/ε)) / log((q² + 1)/(2q)) alternating layers on an open chain of n ≥ 2 sites form a strong k-design with relative error ε, for every q ≥ 2, k and ε > 0. For qubits this is 1 + 6.3 nk + 4.5 log(1/ε).
 
 **Both depths have order n for every constant k ≥ 2** (`matchingRelOrder`, `brickworkRelOrder`). For k ≥ 2 and ε > 0, T ≥ ((n − 1) log q² − log(1 + ε)) / log(q² + 1) layers are necessary, for random matchings and for brickwork; for ε ≤ 1 and n ≥ 4 this is at least n/2. It follows from `mixedRandomBound` (Lower bounds).
 
 ### Weak k-designs
 
-**Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`), hence also additive weak error at most ε (`relKDesignWeak`). The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
+**Weak k-designs with relative error on every architecture** (`relKDesign`). Any fixed circuit of two-site Haar gates that contains C(q, k) log(n/ε) disjoint connected blocks is a weak k-design with relative error ε, for every q ≥ 2, k ≥ 1 and 0 < ε ≤ 1. A connected block is a run of consecutive gates that connects all n sites; its size, the order of its gates, the geometry and the gates between blocks are arbitrary. The same circuits have error at most ε in every adaptive experiment with k queries that are all to U or Uᵀ, or all to U† or Ū (`relKDesignAdaptive`). In particular they are weak k-designs with (additive) error ε. The constant C(q, k) is existential, and the value from the proof is astronomically large. Mixed experiments, with queries to both U and U†, are not covered.
 
 **The same for random edges** (`relRandomEdge`, `relRandomEdgeAdaptive`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (C(q, k)/c) log(n/ε) gates give relative error ε and the same adaptive bound. For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E. The constant is again existential.
 
-**From 2 to k with relative error** (`relRandomEdgeMatched`). If T₂ uniformly random edges of a connected graph are a weak 2-design with relative error ε ≤ 1/4, then C(q, k) (1 + log(1 + log n)) T₂ of them are a weak k-design with relative error ε, for every q ≥ 2 and k ≥ 1. There is no condition on the graph. The 2-design needs only additive error ε (`relRandomEdgeMatchedAdd`). The constant is existential.
+**From 2 to k with relative error** (`relRandomEdgeMatched`). If T₂ uniformly random edges of a connected graph are a weak 2-design with relative error ε ≤ 1/4, then C(q, k) (1 + log(1 + log n)) T₂ of them are a weak k-design with relative error ε, for every q ≥ 2 and k ≥ 1. There is no condition on the graph. A weak 2-design with additive error ε is enough (`relRandomEdgeMatchedAdd`). The constant is existential.
 
 **Repeated sweeps, with explicit dependence on k** (`IntervalProj.weakRelSweep`). For a fixed sweep of a connected graph of any maximum degree Δ, C (k L log(1 + n/L) + log(1/ε)) repetitions give a weak k-design with relative error ε, where L = log(2k) and C = C(q, Δ, χ) does not depend on k (χ as in the previous subsection).
 

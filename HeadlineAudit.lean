@@ -79,7 +79,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.diameterDesign
 #print axioms StrongKDesign.repeatedSweepDesign
 #print axioms StrongKDesign.twoDesignChosen
-#print axioms StrongKDesign.matchingSeed
+#print axioms StrongDesign.twoDesignMatchings
 
 /-! ### Random edges of a complete d-ary tree -/
 
@@ -130,11 +130,17 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.nestedCuts_design
 #print axioms StrongDesign.TreeSlow.treeSlowDesign
 
+/-! ### Strong k-designs with relative error -/
+
+#print axioms StrongKDesign.matchingRelDesign
+#print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.matchingRelOrder
+#print axioms StrongKDesign.brickworkRelOrder
+
 /-! ### Weak k-designs -/
 
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
-#print axioms StrongKDesign.relKDesignWeak
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
 #print axioms StrongKDesign.relRandomEdgeMatched
@@ -166,7 +172,7 @@ example : StrongKDesign.ProfileK2 := StrongKDesign.profileK2
 example : StrongKDesign.DiameterDesign := StrongKDesign.diameterDesign
 example : StrongKDesign.RepeatedSweepDesign := StrongKDesign.repeatedSweepDesign
 example : StrongKDesign.TwoDesignChosen := StrongKDesign.twoDesignChosen
-example : StrongKDesign.MatchingSeed := StrongKDesign.matchingSeed
+example : StrongDesign.TwoDesignMatchings := StrongDesign.twoDesignMatchings
 example : StrongDesign.StrongDesignTreeModerate := StrongDesign.strongDesignTreeModerate
 example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower
@@ -206,9 +212,12 @@ example : StrongKDesign.RandomEdgeLowerStar := StrongKDesign.randomEdgeLowerStar
 example : StrongKDesign.RandomEdgeLowerPath := StrongKDesign.randomEdgeLowerPath
 example : StrongKDesign.NestedCutsDesign := StrongKDesign.nestedCuts_design
 example : StrongKDesign.TreeSlowDesign := StrongDesign.TreeSlow.treeSlowDesign
+example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
+example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
+example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
+example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelKDesignAdaptive := StrongKDesign.relKDesignAdaptive
-example : StrongKDesign.RelKDesignWeak := StrongKDesign.relKDesignWeak
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelRandomEdgeAdaptive := StrongKDesign.relRandomEdgeAdaptive
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
