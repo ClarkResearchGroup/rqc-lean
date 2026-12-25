@@ -18,7 +18,8 @@ gates (`harmonicReassembly`).
 ## Main results
 
 * `parErrLe_iidLawW_of_harm`: harmonic sectors and a contraction give the parallel error, for any edge weights;
-* `aFwdLe_allToAll_small`, `allToAll_seed`, `aFwdLe_allToAll_large`: small systems, the seed, the blocks of a large system;
+* `aFwdLe_allToAll_small`, `allToAll_seed`, `aFwdLe_allToAll_large`: small systems, the seed, the blocks of a large
+  system;
 * **`middleAllToAll`**.
 -/
 
