@@ -7,8 +7,8 @@ import Results.ConstantsInternal
 # Numbers in the bounds for the pair defect
 
 The constants that several files of the entropy bound for the pair defect share, and their signs. No operators appear
-in this file. The constants `lcC`, `lcE`, `lcF` are defined in the Statement file
-`Designs/Constants/PairDefectStatement.lean`, `bellK0` and `stepCS` in
+in this file. The constants `lcC`, `lcE`, `lcF` are defined in
+`Results/ConstantsInternal.lean`, `bellK0` and `stepCS` in
 `Designs/Constants/GateStep.lean`.
 
 ## Main definitions

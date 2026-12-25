@@ -28,7 +28,7 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **`ArbBlocksKGapP`** (`Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean`): `arbBlocksK` at `κ = 136`
+/-- **`ArbBlocksKGapP`** (`Misc/Designs/StrongKDesign/ArbGapPinchStatement.lean`): `arbBlocksK` at `κ = 136`
 with `middleGSweep_explicitP`. -/
 theorem arbBlocksKGapP : ArbBlocksKGapP := by
   intro n q k g ε B X Y M S hn hq hg hk hε0 hε1 hL hM hS

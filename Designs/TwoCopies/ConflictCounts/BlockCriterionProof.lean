@@ -8,7 +8,8 @@ import Results.Strong.Additive.SecondMoments.Criteria
 /-!
 # Strong 2-designs from independent random blocks: proofs
 
-Proofs of the statements of `Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`.
+Proofs of the statements of `Designs/TwoCopies/ConflictCounts/BlockCriterionStatement.lean`, and of `BlockCriterion` and
+`InfluenceTime` (`Results/Strong/Additive/SecondMoments/Criteria.lean`).
 
 ## Main results
 

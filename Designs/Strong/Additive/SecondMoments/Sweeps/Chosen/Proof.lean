@@ -9,15 +9,15 @@ import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 /-!
 # Two-copy mixing with a predetermined schedule, any bounded degree
 
-Proof of `TwoDesignChosen` (`Statement.lean`). A spanning tree of `G` is cut
+Proof of `TwoDesignChosen` (`Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`). A spanning tree of `G` is cut
 into connected tiles of between `r` and `(Δ+1) r` sites, the edges of the tile graph are coloured with `2 d + 1`
 colours, `d = Δ (Δ+1) r`, and one round runs, for each colour in turn and in parallel over its tile pairs, a fixed
 number of sweeps of all edges of `G` inside the union
 of the two tiles. If `n ≤ 2 (Δ+1) r`, one block of all sites is used instead. `r` depends only on `q` and `Δ`.
 
 The round is repeated `O (diam G + log (n / ε))` times. Two queries in the same direction are covered by
-`connectivityWindows` (each repetition is connected), mixed queries by `influenceUpper` and the voter estimate of
-`exists_round` (both from `Designs/Model/TwoQueries/CriteriaStatement.lean`).
+`connectivityWindows` (each repetition is connected), mixed queries by `influenceUpper` (both from
+`Designs/TwoCopies/Criteria/CriteriaProof.lean`) and the voter estimate of `exists_round`.
 
 ## Main results
 

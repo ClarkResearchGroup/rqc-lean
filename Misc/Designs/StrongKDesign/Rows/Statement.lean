@@ -17,7 +17,7 @@ measurable error. The count is in windows; `k − 1` blocks `L` of `⌈R₂ ε_L
 
 These rows are special cases of `ArbWindowsK` combined with the `k = 2` inputs `k2Windows_path`
 (`Misc/Designs/StrongKDesign/Rows/Path.lean`) and `k2Windows_expander` (`Misc/Designs/StrongKDesign/Graph/Rows/Expander.lean`). They are
-superseded by `WindowsKDesign` (`Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean`), which has no
+superseded by `WindowsKDesign` (`Results/Strong/Additive/HigherMoments/Criteria.lean`), which has no
 hypothesis on the middle.
 
 ## Main definitions

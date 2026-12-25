@@ -7,7 +7,7 @@ This file imports only Mathlib (through the Statement files of `StrongDesign`) a
 are in `MatchingIsoperimetry.lean` and `DepthLower.lean`. The sites, the
 adjacency `gridDAdj`, the windows `IsGridDWindow` and the brickwork `brickwork L D T σ`, `IsBrickOrder` are defined in
 `Designs/Graphs/GridDStatement.lean`. The matching upper bound is `TwoDesignBrickwork`
-(`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`); an earlier one (`GridDBrickwork`,
+(`Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`); an earlier one (`GridDBrickwork`,
 `GridDBrickworkDepthMeas`) is in `Misc/Designs/Architectures/Grid/GridDBrickworkStatement.lean`.
 
 ## Main statements

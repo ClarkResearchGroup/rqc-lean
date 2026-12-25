@@ -5,7 +5,7 @@ import Misc.Designs.StrongDesign.RandomEdge.StrongStatement
 # All-to-all random circuits, annealed constants: gate counts
 
 This file imports only Mathlib, through `Misc/Designs/StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the
-Statement files it imports (`Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
+Statement files it imports (`Results/ConstantsInternal.lean`: `arbEll`, `arbKblk`, `arbLam`, `etaArb`;
 `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`; `Misc/Designs/StrongDesign/RandomStrongStatement.lean`:
 `randMixedTime`, `randSameTime`; `Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. It
 defines the gate counts of the annealed all-to-all theorem. The headline itself (`annDepth`, `AllToAllKDesignAnnealed`)

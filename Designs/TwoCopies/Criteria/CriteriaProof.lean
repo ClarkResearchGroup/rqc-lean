@@ -10,7 +10,8 @@ import Results.Strong.Additive.SecondMoments.Criteria
 # The influence and connectivity criteria: proofs
 
 Proofs of the statements of `Designs/Model/TwoQueries/CriteriaStatement.lean` (`influenceIndependent` is in
-`OperatorInfluence.lean`).
+`OperatorInfluence.lean`), and of `InfluenceUpper`, `InfluenceLower` and `ConnectivityTheorem`
+(`Results/Strong/Additive/SecondMoments/Criteria.lean`).
 
 ## Main results
 

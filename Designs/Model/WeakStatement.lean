@@ -3,23 +3,18 @@ import Designs.Constants.AnyGraphStatement
 import Designs.Model.PathGapStatement
 
 /-!
-# Weak additive-error `k`-designs: the error notion
+# Weak `k`-designs: error for parallel queries
 
-Plan `Notes/plans/WEAK_K_DESIGN_PLAN.md`, milestone M0. This file imports only Mathlib (through
-`MiddleStatement.lean`, `Designs/Constants/AnyGraphStatement.lean`, `Designs/Model/PathGapStatement.lean` and the
-Statement files they import). The imports of `Designs/Constants/AnyGraphStatement.lean` and
-`Designs/Model/PathGapStatement.lean` are kept for the Statement files that build on this one (`arbPsweep`, `arbK4`,
-`PathGapGe`).
+`WeakErrLe μ k ε`: for every `p ≤ k`, the channel `X ↦ E[U^{⊗p} X U^{†⊗p}]` of the ensemble is within `ε` of the Haar
+one in half the diamond norm (the sectors `(p, 0)` of `ParErrLe`). It covers experiments that make all queries to `U`
+in parallel. The definition of a weak design in the theorems, `ApproxDesign.IsWeakDesign`
+(`Results/Definitions/DesignVariants.lean`), also allows adaptive experiments and is stronger.
 
-A weak `k`-design is about the forward moments only: for every `p ≤ k`, the `p`-fold channel
-`X ↦ E[U^{⊗p} X U^{†⊗p}]` of the ensemble is within `ε` of the Haar one in half diamond norm, with an arbitrary
-reference system (`WeakErrLe`, the sectors `(p, 0)` of `ParErrLe`). It allows no adaptivity, no inverse and no
-conjugate queries; those are the strong errors `SErrLe` and `AFwdLe`.
+This file imports only Mathlib, through Statement files. Its imports of `Designs/Constants/AnyGraphStatement.lean` and
+`Designs/Model/PathGapStatement.lean` are kept for the Statement files that build on this one.
 
-The weak-design statements are in `Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`,
-`Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean`
-(upper bounds) and `Designs/LowerBounds/WeakDepth/Statement.lean`. Earlier additive statements with explicit constants
-are in `Misc/Designs/StrongKDesign/Weak*Statement.lean` and
+The theorems on weak designs are in `Results/Weak/Relative/` (upper bounds) and `Results/LowerBounds/GateCount.lean`.
+Additive statements with explicit constants are in `Misc/Designs/StrongKDesign/Weak*Statement.lean` and
 `Misc/Designs/Architectures/Brickwork/WeakLogStatement.lean`.
 
 ## Main definitions

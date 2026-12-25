@@ -9,9 +9,8 @@ This file imports only Mathlib (through `MiddleStatement.lean`, `ErrorStatement.
 `StrongDesign`) and is part of the audit surface.
 
 An architecture enters the strong `k`-design theorem for fixed circuits, `WindowsKDesign`
-(`Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean`), only through its window type and its `k = 2` input.
-TEX Theorem 9
-(`Notes/02_12_strong_designs_brickwork_arbitrary.tex`) in its interval form is in
+(`Results/Strong/Additive/HigherMoments/Criteria.lean`), only through its window type and its `k = 2` input. Theorem 9
+of `Notes/02_12_strong_designs_brickwork_arbitrary.tex` in its interval form is in
 `Misc/Designs/StrongKDesign/ArbStatement.lean`.
 
 ## Main definitions
@@ -19,8 +18,7 @@ TEX Theorem 9
 * `K2Windows n q P R₂`: the `k = 2` input of an architecture, as a guarantee per block: every schedule containing
   `R ≥ R₂ ε'` disjoint consecutive windows satisfying `P` is a strong `ε'`-approximate 2-design
   (`ApproxDesign.IsStrongDesign`, `Results/Definitions/Designs.lean`).
-  An example is `ProfileK2` (`Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean`), for any connected
-  graph.
+  An example is `ProfileK2` (`Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`), for any connected graph.
 -/
 
 noncomputable section

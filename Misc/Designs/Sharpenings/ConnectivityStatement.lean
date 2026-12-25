@@ -7,7 +7,8 @@ This file imports only Mathlib (through the Statement files of `StrongDesign`).
 
 ## Main statements
 
-* `ConnectivityPairs`: the hypotheses of `ConnectivityTheorem` (`Designs/Model/TwoQueries/CriteriaStatement.lean`) give
+* `ConnectivityPairs`: the hypotheses of `ConnectivityTheorem` (`Results/Strong/Additive/SecondMoments/Criteria.lean`)
+  give
   advantage at most `n(n - 1)/2 · (1 - c γ (1 - γ/4))^R` with `γ = ((q - 1)/(q + 1))²`. The main-line bound is
   `(n - 1)(1 - c
   γ/2)^R`. For qubits the number of blocks changes from `(18/c) log (n/ε)` to `(9.3/c) log (n²/(2ε))`: the coefficient

@@ -8,8 +8,8 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 This file imports only Mathlib, through `StrongKDesign/AllToAllWitnessStatement.lean` (`witLarge`, `Nwit`,
 `etaWit` and the other `wit*` constants) and the Statement files it imports
 (`StrongKDesign/AllToAllAnnealedStatement.lean`: `annT2`, `annNq`; `Misc/Designs/StrongKDesign/AllToAllStatement.lean`:
-`iidLaw`; `Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbLam`, `etaArb`;
-`Designs/Constants/BasicStatement.lean`: `midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
+`iidLaw`; `Results/ConstantsInternal.lean`: `arbEll`, `arbLam`, `etaArb`,
+`midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
 `Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. The proofs are in
 `Misc/Designs/Architectures/AllToAll/Witness/Assembly.lean`.
 

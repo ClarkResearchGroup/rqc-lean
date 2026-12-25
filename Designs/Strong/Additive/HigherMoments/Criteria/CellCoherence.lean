@@ -133,7 +133,7 @@ theorem cohStep_of_winCell {m s : ℕ} {a η τ t : ℝ} (hq : 2 ≤ q) (hn : 1 
   rw [← chanList_append] at h2
   linarith
 
-/-- **The cell step with the constants of `Designs/Model/MiddleWinStatement.lean`.** If `lvlS k θ` cells of `lvlM q k`
+/-- **The cell step with the constants of `Results/ConstantsInternal.lean`.** If `lvlS k θ` cells of `lvlM q k`
 sites fit (`lvlS k θ · lvlM q k ≤ n`), then after a seed `W` with `m(ν_W) ≤ etaLvl k θ` and any list `l`, every
 `g`-sweep `B` satisfies the coherence step with rate `lvlAc q k g Δ` and slack `midTmin k θ`. -/
 theorem cohStep_cells (hq : 2 ≤ q) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)

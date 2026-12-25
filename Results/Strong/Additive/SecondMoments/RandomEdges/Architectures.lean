@@ -11,9 +11,15 @@ import Results.Definitions.ScheduleLaw
 /-!
 # Strong 2-designs from random edges: specific graphs
 
-Explicit gate counts for the complete graph (`TwoDesignAllToAll`), the star (`TwoDesignStar`), the path
-(`TwoDesignPath`) and the grid (`TwoDesignGridRandom`), with uniformly random edges. `TwoDesignHypercube` is for the
-hypercube with one layer per dimension, the dimensions in an order that may be random.
+Number of gates, each on a uniformly random edge, for a strong `ε`-approximate 2-design:
+
+* `TwoDesignAllToAll`: complete graph, `17 n log (2n/ε)`.
+* `TwoDesignStar`: star, `34 (n - 1) log (2n/ε)`.
+* `TwoDesignPath`: path, `8 (n - 1)² + 18 (n - 1) log (2n/ε)`.
+* `TwoDesignGridRandom`: `D`-dimensional grid of side `L` with `E` edges, `24 D² L E + 18 E log (2n/ε)`.
+
+`TwoDesignHypercube` is not about random edges. It is for the hypercube with whole layers of gates, one layer for each
+dimension, where the order of the dimensions may be random or fixed.
 -/
 
 noncomputable section
@@ -24,13 +30,17 @@ open StrongKDesign
 open Real
 open ApproxDesign (IsStrongDesign randomEdgeLaw scheduleLaw)
 
-/-- All-to-all: each gate acts on a uniformly random pair of sites. -/
+/-- **All-to-all.** `T ≥ 17 n log (2n/ε)` gates, each on a uniformly random pair of sites, form a strong
+`ε`-approximate 2-design. -/
 def TwoDesignAllToAll : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     17 * n * log (2 * n / ε) ≤ T →
     IsStrongDesign (randomEdgeLaw q (unifW n) T) 2 ε
 
-/-- Hypercube on `n = 2^d` sites: independent blocks, each one layer per dimension in some (possibly random) order. -/
+/-- **Hypercube on `n = 2^d` sites.** A block has `d` layers, one for each dimension, in an order that may be fixed or
+random; the layer of a dimension has a gate on every edge in that dimension. If at least
+`R ≥ 24 (1 + log (n/2)) + 26 log (2n/ε)` of the independent blocks `Bs` are of this kind, the circuit is a strong
+`ε`-approximate 2-design. The other blocks are arbitrary. The depth is `d R`, of order `log n · log (n/ε)`. -/
 def TwoDesignHypercube : Prop :=
   ∀ (d q : ℕ) [NeZero q] (ε : ℝ) (Bs : List (RandomSchedule (2 ^ d))) (R : ℕ),
     1 ≤ d → 2 ≤ q → 0 < ε → ε ≤ 1 →
@@ -38,20 +48,22 @@ def TwoDesignHypercube : Prop :=
     24 * (1 + log ((2 : ℝ) ^ d / 2)) + 26 * log (2 * (2 : ℝ) ^ d / ε) ≤ R →
     IsStrongDesign (scheduleLaw q (RandomSchedule.concat Bs)) 2 ε
 
-/-- Uniformly random edges of a star. -/
+/-- **Star.** `T ≥ 34 (n - 1) log (2n/ε)` uniformly random edges of a star form a strong `ε`-approximate 2-design. -/
 def TwoDesignStar : Prop :=
   ∀ (n q : ℕ) [NeZero q] (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     34 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
     IsStrongDesign (randomEdgeLaw q (reW (starGraph c)) T) 2 ε
 
-/-- Uniformly random edges of the path on `n` sites. -/
+/-- **Path.** `T ≥ 8 (n - 1)² + 18 (n - 1) log (2n/ε)` uniformly random edges of the path on `n` sites form a strong
+`ε`-approximate 2-design. -/
 def TwoDesignPath : Prop :=
   ∀ (n q : ℕ) [NeZero q] [DecidableRel (SimpleGraph.pathGraph n).Adj] (ε : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     8 * ((n : ℝ) - 1) ^ 2 + 18 * ((n : ℝ) - 1) * log (2 * n / ε) ≤ T →
     IsStrongDesign (randomEdgeLaw q (reW (SimpleGraph.pathGraph n)) T) 2 ε
 
-/-- Uniformly random edges of the `D`-dimensional grid of side `L` (`n = L^D` sites, `E` grid edges). -/
+/-- **Grid.** `T ≥ 24 D² L E + 18 E log (2n/ε)` uniformly random edges of the `D`-dimensional grid of side `L` form a
+strong `ε`-approximate 2-design; `n = L^D` is the number of sites and `E` the number of edges. -/
 def TwoDesignGridRandom : Prop :=
   ∀ (L D q : ℕ) [NeZero q] (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → (∀ x y, G.Adj x y ↔ gridDAdj L D x y) → 0 < ε → ε ≤ 1 →

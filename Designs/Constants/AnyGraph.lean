@@ -4,7 +4,7 @@ import Designs.Constants.AnyGraphStatement
 /-!
 # Explicit constants of the middle theorem for arbitrary `g`-sweeps
 
-The definitions are in the audit-surface file `AnyGraphStatement.lean`. They are the brickwork
+The definitions are in `Results/ConstantsInternal.lean` and `AnyGraphStatement.lean`. They are the brickwork
 constants of `BasicStatement.lean` at `L = n`, `D = 1`, except for the sweep factor
 `arbPsweep q k g` (overlap `g` in place of `4D − 2`) and the extra comparison factor `2 arbK4` in the rates.
 

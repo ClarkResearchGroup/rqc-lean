@@ -28,7 +28,7 @@ finite cubature for both factors and for Haar (`TwoWeak/Background/Cubature.lean
 
 * `sErrLe_of_measure`: if the law of `A` and the inverse law of `B` have parallel errors at most `η₁` and `η₂` in
   every sector `p + p' ≤ k`, then `B y · A x` has strong `k`-error at most `(2k + 1)(√(2η₁) + √(2η₂))`.
-* `cascadeLift`: the two-block lift `CascadeLift` of `Statement.lean`.
+* `cascadeLift`: the statement `CascadeLift` of `Results/Strong/Additive/HigherMoments/Criteria.lean`.
 * `kProb_smul`: `kProb w c (ζ • U) = kProb w c U` for `|ζ| = 1`.
 -/
 

@@ -3,9 +3,10 @@ import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement
 /-!
 # Weak 2-designs with relative error: the crossing rate of a random block
 
-This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. It is the
-relative-error counterpart of the connectivity criterion (`ConnectivityTheorem` in
-`Designs/Model/TwoQueries/CriteriaStatement.lean`).
+This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. It is
+the relative-error counterpart of the connectivity criterion (`ConnectivityTheorem` in
+`Results/Strong/Additive/SecondMoments/Criteria.lean`). The criterion itself (`RelativeCriterion`) and its converse
+are in `Results/Weak/Relative/SecondMoments.lean`.
 
 ## Main definitions
 

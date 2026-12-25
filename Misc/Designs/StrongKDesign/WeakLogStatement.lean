@@ -32,7 +32,7 @@ namespace StrongKDesign
 open StrongDesign
 
 /-- Windows for weak `k`-designs from `g`-sweeps: `⌈(1 + randTreeC · arbPsweep) log(k n log q / ε²)⌉₊`, with
-`randTreeC q k Δ = 3 arbK4 q k Δ · randEdgeCpath q k Δ` (`Designs/Model/RandomEdgeStatement.lean`) and
+`randTreeC q k Δ = 3 arbK4 q k Δ · randEdgeCpath q k Δ` (`Results/ConstantsInternal.lean`) and
 `arbPsweep q k g = 4 (5 + (104/5) k log q) g²`. -/
 def weakLogNarb (n q k g : ℕ) (Δ ε : ℝ) : ℕ :=
   ⌈(1 + randTreeC q k Δ * arbPsweep q k g) * Real.log ((k : ℝ) * n * Real.log q / ε ^ 2)⌉₊

@@ -12,7 +12,7 @@ import Results.Definitions.ScheduleLaw
 /-!
 # The order of the strong relative-error depth of random matchings and of brickwork: proofs
 
-The statements are in `Statement.lean`.
+The statements are in `Results/Strong/Relative.lean`.
 
 The upper half of strong relative error `ε` in the sector `p = p' = 1` is `SecRelUpper μ 1 1 (1 + ε)`, the hypothesis
 of the lower bounds in `Designs/LowerBounds/RelativeMixed/`. By `mixedFixedBound` and `mixedRandomBound` every site then

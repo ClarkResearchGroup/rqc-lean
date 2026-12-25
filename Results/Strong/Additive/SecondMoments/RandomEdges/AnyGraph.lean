@@ -21,8 +21,11 @@ open StrongKDesign
 open Real
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
-/-- Uniformly random edges of a graph with edge expansion at least `h` and at least `c` edges across every cut. For the
-exact values `h n / (2c) ≥ 1`; the maximum with `1` is there because `h` and `c` may be any lower bounds. -/
+/-- **Random edges of a graph, count from the edge expansion.** Let every set of at most `n/2` sites `A` have at least
+`h |A|` edges leaving it, and let every cut have at least `c` edges. Then
+`16 (E/h) (1 + log (max 1 (h n/(2c)))) + 18 (E/c) log (2n/ε)` uniformly random edges form a strong `ε`-approximate
+2-design. `h` and `c` may be any lower bounds; for the exact values `h n/(2c) ≥ 1`, so that the maximum has no effect.
+-/
 def TwoDesignRandomEdges : Prop :=
   ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (h : ℝ) (c : ℕ) (ε : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → 0 < h → EdgeExpansionGe G h → 1 ≤ c → G.IsEdgeConnected c → 0 < ε → ε ≤ 1 →
@@ -30,8 +33,9 @@ def TwoDesignRandomEdges : Prop :=
       18 * ((reE G : ℝ) / c) * log (2 * n / ε) ≤ T →
     IsStrongDesign (randomEdgeLaw q (reW G) T) 2 ε
 
-/-- Uniformly random edges of a connected graph of maximum degree at most `q²`: `O(E (diam G + log (1/ε)))` gates,
-with a constant that depends on `q` only. -/
+/-- **Random edges of a graph, count from the diameter.** Let the connected graph have maximum degree at most `q²`.
+Then `T ≥ C E (diam G + log (1/ε))` uniformly random edges form a strong `ε`-approximate 2-design, with
+`C = (q² + 1) mcS q`. -/
 def TwoDesignDiam : Prop :=
   ∀ (n q : ℕ) [NeZero q] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ) (T : ℕ),
     2 ≤ q → 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ q ^ 2) → 0 < ε → ε ≤ 1 →

@@ -6,8 +6,8 @@ import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
 
 This file imports only Mathlib, through `StrongKDesign/AllToAllAnnealedStatement.lean` (`annT2`, `annNq`) and the
 Statement files it imports (`Misc/Designs/StrongKDesign/AllToAllStatement.lean`: `iidLaw`;
-`Designs/Constants/AnyGraphStatement.lean`: `arbEll`, `arbLam`, `etaArb`;
-`Designs/Constants/BasicStatement.lean`: `midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
+`Results/ConstantsInternal.lean`: `arbEll`, `arbLam`, `etaArb`,
+`midJ`, `midTmin`; `Misc/Designs/StrongKDesign/LadderStatement.lean`: `kTheta`;
 `Designs/Model/PathGapStatement.lean`: `pathGap`), and is part of the audit surface. It defines the constants, gate
 counts and large-system hypothesis of the single-log all-to-all theorem. The headline itself (`witDepth`,
 `AllToAllKDesignWitness`) is stated in `Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`; the general witness

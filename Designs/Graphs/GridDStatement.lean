@@ -5,9 +5,9 @@ import Designs.Model.TwoQueries.LightConeStatement
 # Brickwork on a `D`-dimensional grid: definitions
 
 This file imports only Mathlib (through the other Statement files of `StrongDesign`) and is an audit surface. The
-headline statements about it are `TwoDesignBrickwork`
-(`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`) and the lower bounds
-`GridDLightcone`, `GridDBrickworkDepthLower`
+statements about brickwork are `TwoDesignBrickwork`
+(`Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`) and the lower bounds `GridDBrickworkDepthLower`
+(`Results/LowerBounds/Geometry.lean`) and `GridDLightcone`
 (`Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean`); the brickwork `k`-design statements of
 `StrongKDesign` use the definitions here.
 

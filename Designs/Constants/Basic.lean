@@ -12,7 +12,7 @@ constants of the middle theorem for arbitrary `g`-sweeps are the case `L = n`, `
 `AFwdLe`, and `Δ > 0` a lower bound on the path gap `PathGapGe q k Δ` (for paths of ALL lengths `b ≥ 2`, short paths
 included). All logarithms are natural.
 
-## Definitions (in `BasicStatement.lean`)
+## Definitions (in `Results/ConstantsInternal.lean` and `BasicStatement.lean`)
 
 * `midJ k = k / 2` (pair-removal levels);
 * `midT θ = 2θ²` (entropy target, Pinsker), `midTmin k θ = midT θ / 4^{midJ k}`;

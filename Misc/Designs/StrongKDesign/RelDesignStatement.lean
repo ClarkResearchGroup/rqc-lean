@@ -10,7 +10,7 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 * `RelKDesignWeak`: under the hypotheses of `RelKDesign` the additive weak error `WeakErrLe` is at most `ε`.
 
 Superseded: a relative-error design is a weak design (`ApproxDesign.IsRelativeDesign.isWeakDesign`), so `RelKDesign`
-(`Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean`) says more.
+(`Results/Weak/Relative/HigherMoments.lean`) says more.
 -/
 
 noncomputable section

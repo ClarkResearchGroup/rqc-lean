@@ -20,8 +20,8 @@ see `Drel_latIndepCE_le_connOn` in `Designs/KCopies/Step3RegionsToAll/Independen
 
 * `edgeDE p p' α ρ z = D(ρ‖E_e ρ)` for an orientation `e` of `z` (0 on a loop), `edgeDF p p' α ρ z = D(ρ‖F_z ρ)`;
 * the constants `lcC q k Δ M = (2 log 4 + 4 M k log q)/Δ + 4`, `lcE q k Δ b = 2 arbK4 · lcC q k Δ b`,
-  `lcF q k Δ = 2 e^{33/32} lcE q k Δ (32 pfW q k)` are defined in the Statement file
-  `Designs/Constants/PairDefectStatement.lean`;
+  `lcF q k Δ = 2 e^{33/32} lcE q k Δ (32 pfW q k)` are defined in
+  `Results/ConstantsInternal.lean`;
 * `segSum P f j`: the sum of `f` over the edges of the path of the pair `j` of the listing `P`.
 
 ## Main results

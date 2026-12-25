@@ -5,7 +5,26 @@ import Mathlib
 
 `Results/Constants.lean` defines `middleC`, `mcS`, `NarbP` and `etaArbP` from the functions in this file. No theorem
 in `Results/` mentions them directly. They are the constants of the single steps of the proofs, kept explicit so that
-every bound can be evaluated.
+every bound can be evaluated. They are not optimized.
+
+Symbols and words used below:
+
+* `q` is the dimension of a site, `n` the number of sites, `k` the number of queries.
+* `Δ` is a positive lower bound on the spectral gap of the path; the theorems use `(q − 1)²/(q² + 1)`. Only in
+  `omegaDeg` it is the maximum degree.
+* `θ` is the error allowed for experiments that apply `p` copies of `U` and `p'` copies of `Ū` in parallel,
+  `p + p' ≤ k`, as a total variation distance. Such a pair `(p, p')` is called a sector. It is ordinary if `p = 0` or
+  `p' = 0`.
+* The seed is the part of the circuit that is used as a 2-design; its accuracy is its error.
+* A level is the step from the sector `(p, p')` to `(p − 1, p' − 1)`. A label is a pair of one copy of `U` and one of
+  `Ū`.
+* The shared twirl on a set of sites averages over one Haar unitary for all copies, the independent twirl over one for
+  the copies of `U` and another for the copies of `Ū`.
+* A window is a list of consecutive gates that connects all sites. `g` bounds the number of later, and of earlier,
+  gates of the window that share a site with a given gate.
+* A cell is a set of `lvlM` sites; the proofs use `lvlS` disjoint cells for each level.
+
+To find the proofs that use a constant, search for its name in `Designs/`.
 
 The sections: behind `mcS`, shared by `middleC` and `NarbP`, behind `middleC`, behind `NarbP` and `etaArbP`.
 -/
@@ -22,7 +41,8 @@ def gamU (q : ℕ) (lam : ℝ) : ℝ := ((q : ℝ) ^ 2 - lam) / ((q : ℝ) ^ 2 +
 /-- `m₀ = 2/γ`. -/
 def m0U (q : ℕ) (lam : ℝ) : ℝ := 2 / gamU q lam
 
-/-- The bound of Lemma B(b), `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`. -/
+/-- `κ = (w_min/Ω) min(1, λ/(m₀ + 1))`: the lower bound on the isoperimetric ratio in `LemmaBb`
+(`Designs/Model/TwoQueries/RandomEdgeStatement.lean`). -/
 def kappaB (q : ℕ) (lam wmin Ω : ℝ) : ℝ := wmin / Ω * min 1 (lam / (m0U q lam + 1))
 
 /-- `c = γ/(2 + γ)`. -/
@@ -35,7 +55,7 @@ end StrongDesign
 
 namespace StrongKDesign
 
-/-- The rate parameter of the bounded-degree seed for maximum degree `q²`. -/
+/-- The value `λ = q² − 1/2` used for maximum degree `q²`; a site at distance `r` has the weight `λ^(−r)`. -/
 def mcLm (q : ℕ) : ℝ := (q : ℝ) ^ 2 - 1 / 2
 
 end StrongKDesign
@@ -44,13 +64,14 @@ end StrongKDesign
 
 namespace StrongKDesign
 
-/-- Entropy target `2θ²` corresponding to the half-norm target `θ` (Pinsker). -/
+/-- The bound `2θ²` on a relative entropy that gives total variation distance at most `θ` (Pinsker's inequality). -/
 def midT (θ : ℝ) : ℝ := 2 * θ ^ 2
 
-/-- Number of pair-removal levels of the induction on `min(p, p')`. -/
+/-- The largest number of levels, `⌊k/2⌋`. -/
 def midJ (k : ℕ) : ℕ := k / 2
 
-/-- Entropy target at the deepest level: `2θ² / 4^{k/2}` (the target shrinks by 4 per level). -/
+/-- `tmin = 2θ² / 4^⌊k/2⌋`: the bound on the relative entropy at the last level; it shrinks by a factor `4` per level.
+-/
 def midTmin (k : ℕ) (θ : ℝ) : ℝ := midT θ / 4 ^ midJ k
 
 /-- `Λ = log(4 k n log q / tmin)`. -/
@@ -62,10 +83,11 @@ end StrongKDesign
 
 namespace StrongKDesign
 
-/-- Comparison coefficient (Lemma 4.3 on tree paths of at most 4 sites). -/
+/-- `lcC` for `M = 4` sites. -/
 def arbK4 (q k : ℕ) (Δ : ℝ) : ℝ := (2 * Real.log 4 + 16 * (k : ℝ) * Real.log q) / Δ + 4
 
-/-- The coefficient of Lemma 4.3 on at most `M` sites, `(2 log 4 + 4 M k log q)/Δ + 4`. -/
+/-- `(2 log 4 + 4 M k log q)/Δ + 4`: the factor in the bound of the relative entropy to the shared twirl on at most
+`M` consecutive sites by the sum over the neighbouring pairs of these sites. -/
 def lcC (q k : ℕ) (Δ : ℝ) (M : ℕ) : ℝ := (2 * Real.log 4 + 4 * (M : ℝ) * (k : ℝ) * Real.log q) / Δ + 4
 
 /-- The constant of the local comparison for the shared twirl on `b` sites. -/
@@ -80,13 +102,13 @@ def pfW (q k : ℕ) : ℕ := max 5 (Nat.clog q (896 * k ^ 2))
 /-- The constant of the local comparison for the independent twirl; it does not depend on the size of the set. -/
 def lcF (q k : ℕ) (Δ : ℝ) : ℝ := 2 * pfGamma * lcE q k Δ (32 * pfW q k)
 
-/-- The ratio parameter of the one-gate inequality, `2^97 − 1`. -/
+/-- The ratio parameter `2^97 − 1` of the inequality for one gate (`Designs/Constants/GateStep.lean`). -/
 def rsR : ℝ := 2 ^ 97 - 1
 
-/-- The entropy scale of the one-gate inequality, `128 k log q`. -/
+/-- The entropy scale `128 k log q` of the inequality for one gate. -/
 def rsB0 (q k : ℕ) : ℝ := 128 * k * Real.log q
 
-/-- Upper bound on the constant of the one-gate inequality. -/
+/-- Upper bound on the constant of the inequality for one gate. -/
 def rsCSk (q k : ℕ) : ℝ := 2 ^ 97 * (3 + 8 * k * Real.log q) + rsB0 q k * 36 * 66 * (131 / 65)
 
 /-- Upper bound on the coefficient of the static bound on blocks of at most `9 M + 1` sites. -/
@@ -114,7 +136,7 @@ def rsMuInv (q k : ℕ) (Δ : ℝ) : ℝ := 4 * rsAS q k Δ * rsC0 q k Δ + 40
 def rsZ0 (n q k : ℕ) (Δ : ℝ) : ℝ :=
   2 * rsC0 q k Δ * (n : ℝ) ^ 4 * (2 * rsAS q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)
 
-/-- The quantity whose base-`q` logarithm sets the cutoff `rsL`. -/
+/-- The quantity whose base-`q` logarithm sets the cutoff `rsL` (`Designs/Constants/PairDefectStatement.lean`). -/
 def rsY (n q k : ℕ) (Δ θ : ℝ) : ℝ :=
   80 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ * rsBk q k / midTmin k θ
 
@@ -127,13 +149,15 @@ def randEdgeCpath (q k : ℕ) (Δ : ℝ) : ℝ :=
 /-- The constant of the static inequality for a spanning tree: `3 arbK4 q k Δ · C_path`. -/
 def randTreeC (q k : ℕ) (Δ : ℝ) : ℝ := 3 * arbK4 q k Δ * randEdgeCpath q k Δ
 
-/-- Coefficient of the logarithm in `rcNQ`. -/
+/-- Coefficient of `log n + log (1/θ)` in the bound of the logarithm in `rcNQ` (`Designs/Model/MinCutStatement.lean`).
+-/
 def maCQ (q k : ℕ) (Δ : ℝ) : ℝ := |Real.log (2 * rsZ0 1 q k Δ / midTmin k 1)| + 4
 
-/-- Coefficient of `arbLam`. -/
+/-- Coefficient of `log n + log (1/θ)` in the bound of `arbLam`. -/
 def maCL (q k : ℕ) : ℝ := |arbLam 1 q k 1| + 2
 
-/-- Coefficient of `rsL`. -/
+/-- Coefficient of `log n + log (1/θ)` in the bound of the cutoff `rsL`
+(`Designs/Constants/PairDefectStatement.lean`). -/
 def maCY (q k : ℕ) (Δ : ℝ) : ℝ := 2 * |Real.logb q (rsY 1 q k Δ 1)| + 10 * rsM q k Δ + 20
 
 /-- The constant of the count on small systems. -/
@@ -149,13 +173,16 @@ def filRate (p : ℝ) : ℕ → ℝ
   | 0 => 0
   | l + 1 => max ((1 + filRate p l) / 2) √(filBit p ((1 - filRate p l) / 2))
 
-/-- The rate `κ = filRate (1/q²) (k²/4)²` at which the Bell weights decay after the filters of all labels. -/
+/-- `κ = (filRate (1/q²) ⌊k²/4⌋)²`: the rate at which the weight of maximally entangled pairs of copies decays with
+the number of sites, after the filters of all labels. -/
 def mlKap (q k : ℕ) : ℝ := filRate ((q : ℝ) ^ 2)⁻¹ (k * k / 4) ^ 2
 
 /-- The accuracy exponent: the seed needs accuracy `(δ/64) ^ mlExp k`. -/
 def mlExp (k : ℕ) : ℕ := 2 ^ (k * k / 4 + 1)
 
-/-- The part of `mlA` that comes from the pattern size `mlK`. -/
+/-- Coefficient of `log n + log (1/θ)` in the bound of `mlK`
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/Arith.lean`), the number `K` of sites from which on
+`C₀ κ^K ≤ q^(−2 rsL)`. -/
 def mlAK (q k : ℕ) (Δ κ C₀ : ℝ) : ℝ := (Real.log C₀ + 2 * maCY q k Δ * Real.log q) / Real.log (1 / κ) + 1
 
 /-- The constant of the cutoffs and of the gates after the seed. -/
@@ -189,15 +216,14 @@ namespace StrongKDesign
 /-- Tile length `ℓ = ⌈log_q (64 k² n / tmin)⌉₊`. -/
 def arbEll (n q k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb q (64 * (k : ℝ) ^ 2 * (n : ℝ) / midTmin k θ)⌉₊
 
-/-- Block coefficient (Lemma 4.3 on `v`-intervals of at most `3ℓ` sites). -/
+/-- The factor `lcC` for at most `3ℓ` consecutive sites, `ℓ = arbEll`, with `2 log 4` rounded up to `3`. -/
 def arbKblk (n q k : ℕ) (Δ θ : ℝ) : ℝ := (12 * (k : ℝ) * (arbEll n q k θ : ℝ) * Real.log q + 3) / Δ + 4
 
-/-- Entropy produced per sweep, `4 (5 + (104/5) k ln q) g²` (Eisert Lemma 4.2 via the quantum Jensen–Shannon
-divergence, Virosztek's metric theorem and the logarithmic comparison `D ≤ (10 + (52/5) ln c) JS` for `ρ ≤ c σ`,
-`Rqc.Drel_le_log_mul_qjs`, at the index constant `c = q^{4k}`, `ln c = 4 k ln q`). -/
+/-- `P = 4 (5 + (104/5) k log q) g²`. In one window the sum of the relative entropies to the twirls on the
+neighbouring pairs of a path is at most `66 P` times the entropy gained in the window. -/
 def arbPsweep (q k g : ℕ) : ℝ := 4 * (5 + 104 / 5 * (k : ℝ) * Real.log q) * (g : ℝ) ^ 2
 
-/-- The bound `η(θ) = θ⁴ / (64 · 4^k k³ n log q)` on `m(ν_W)`. -/
+/-- `θ⁴ / (64 · 4^k k³ n log q)`: a bound on the error of the seed, for one copy of `U` and one of `Ū` in parallel. -/
 def etaArb (n q k : ℕ) (θ : ℝ) : ℝ := θ ^ 4 / (64 * 4 ^ k * (k : ℝ) ^ 3 * (n : ℝ) * Real.log q)
 
 /-- Rate without gluing, routed comparison: `2 Kblk · 33 · Psweep` (congestion 2). -/
@@ -232,7 +258,7 @@ def lvlN (a : ℝ) (k : ℕ) (θ : ℝ) : ℕ := ⌈(1 + a) * Real.log (2 / midT
 /-- Windows per pair-removal level. -/
 def arbNlvlP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := lvlN (lvlA n q k g Δ θ) k θ
 
-/-- Seed accuracy of the cell pinching: `tmin² / (8 (2P)^lvlS)`, `P = ⌊k²/4⌋`. -/
+/-- The second bound on the error of the seed, which does not depend on `n`: `tmin² / (8 (2P)^lvlS)`, `P = ⌊k²/4⌋`. -/
 def etaLvl (k : ℕ) (θ : ℝ) : ℝ := midTmin k θ ^ 2 / (8 * (2 * ((k ^ 2 / 4 : ℕ) : ℝ)) ^ lvlS k θ)
 
 end StrongKDesign

@@ -17,7 +17,8 @@ open StrongKDesign
 open Real
 open ApproxDesign (IsStrongDesign scheduleLaw)
 
-/-- Independent uniformly random matching layers. -/
+/-- **Random matchings.** `R ≥ 136 log (2n/ε)` layers form a strong `ε`-approximate 2-design. Each layer is an
+independent, uniformly random maximum matching of the `n` sites, with an independent Haar random gate on each pair. -/
 def TwoDesignMatchings : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (R : ℕ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
     136 * log (2 * n / ε) ≤ R →

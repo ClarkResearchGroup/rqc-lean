@@ -32,7 +32,11 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (IsStrongDesign circuitLaw)
 
-/-- **The diameter bound for repeated sweeps, at every degree.** -/
+/-- **Sweeps of a graph, count from the diameter.** Let `G` be connected with maximum degree at most `Δ`. A circuit
+whose gates are all on edges of `G` is a strong `ε`-approximate 2-design if it contains `R ≥ C · diamCount q Δ G ε`
+disjoint windows of consecutive gates, each with every edge of `G` at least once. The windows may differ from each
+other, and `C` depends only on `q` and `Δ`. In the case `Δ = q² + 1` the statement is only for `R` repetitions of one
+sweep that has every edge once, in at most `χ` layers of disjoint gates, and `C` depends also on `χ`. -/
 def DiameterDesign : Prop :=
   ∀ (q Δ : ℕ) [NeZero q], 2 ≤ q →
     (Δ ≠ q ^ 2 + 1 → ∃ C : ℝ, 0 < C ∧
@@ -47,7 +51,9 @@ def DiameterDesign : Prop :=
         List.ofFn S = (List.replicate R B₀).flatten → C * diamCount q Δ G ε ≤ R →
         IsStrongDesign (circuitLaw q S) 2 ε)
 
-/-- **One fixed layered sweep repeated, at every degree.** -/
+/-- **One fixed sweep repeated, count from the diameter** (corollary of `DiameterDesign`). `B₀` has every edge of `G`
+once, in at most `χ` layers of disjoint gates. `R ≥ C · diamCount q Δ G ε` repetitions of `B₀` form a strong
+`ε`-approximate 2-design. `Δ` is any bound on the degree, and `C` depends only on `q`, `Δ` and `χ`. -/
 def RepeatedSweepDesign : Prop :=
   ∀ (q Δ χ : ℕ) [NeZero q], 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (ε : ℝ) (R M : ℕ)
@@ -57,14 +63,16 @@ def RepeatedSweepDesign : Prop :=
       IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- **Sweeps of a graph, count from the edge boundaries.** In a connected graph of maximum degree at most `Δ`,
-`boundaryR₂ Δ G ε = 24 Δ ∑_{s ≤ n/2} 1/b(s) + 26 log (2n/ε)` windows that each fire every edge of `G` at least once
-give a strong `ε`-approximate 2-design; `b(s)` is the least number of edges between two sets of at least `s` sites
-that together are all sites (`edgeProfile`). The windows need not be equal. -/
+`boundaryR₂ Δ G ε = 24 Δ ∑_{s ≤ n/2} 1/b(s) + 26 log (2n/ε)` windows that each have every edge of `G` at least once
+give a strong `ε`-approximate 2-design; `b(s)` is the least number of edges between a set and its complement when both
+have at least `s` sites (`edgeProfile`). The windows need not be equal, and other gates may fire between them. -/
 def ProfileK2 : Prop :=
   ∀ (n q Δ : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → 2 ≤ q → G.Connected →
     (∀ v, G.degree v ≤ Δ) → K2Windows n q (CoversG G) (boundaryR₂ Δ G)
 
-/-- **Strong 2-designs from a predetermined schedule** at any bounded degree: depth `O (diam G + log (n / ε))`. -/
+/-- **A schedule chosen for the graph.** For every connected graph of maximum degree at most `Δ` and every `ε` there
+is a schedule of depth at most `C (diam G + log (n/ε))` on the edges of the graph that gives a strong `ε`-approximate
+2-design. `C` depends only on `q` and `Δ`. -/
 def TwoDesignChosen : Prop :=
   ∀ q Δ : ℕ, 2 ≤ q →
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],

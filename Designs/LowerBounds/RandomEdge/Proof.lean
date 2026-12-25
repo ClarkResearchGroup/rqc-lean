@@ -18,7 +18,7 @@ import Results.LowerBounds.Geometry
 /-!
 # Lower bounds on the number of gates for circuits on random edges of a graph: proofs
 
-The statements are in `Statement.lean`. Errors are half norms, logarithms natural, `T` is the
+The statements are in `Results/LowerBounds/Geometry.lean`. Errors are half norms, logarithms natural, `T` is the
 number of Haar gates on uniformly random edges of the graph, `q ≥ 2` the local dimension and `k ≥ 2` the design order.
 
 ## Main results

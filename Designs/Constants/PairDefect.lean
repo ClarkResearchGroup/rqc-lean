@@ -4,10 +4,10 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Block
 /-!
 # Explicit constants of the single-sector Bell-defect bound
 
-The real-arithmetic inequalities that show that the explicit closed-form constants `rsR`, `rsB0`, `rsCSk`,
-`rsC7k`, `rsBk`, `rsP1`, `rsM`, `rsAS`, `rsC0`, `rsMuInv`, `rsZ0`, `rsY`, `rsL`, `rsEta`, `rsNQ` (defined in the
-Statement file `Designs/Constants/PairDefectStatement.lean`) dominate the quantities of the single-sector
-argument.
+The real-arithmetic inequalities that show that the explicit closed-form constants `rsR`, `rsB0`, `rsCSk`, `rsC7k`,
+`rsBk`, `rsP1`, `rsM`, `rsAS`, `rsC0`, `rsMuInv`, `rsZ0`, `rsY`, `rsL`, `rsEta`, `rsNQ` (defined in
+`Results/ConstantsInternal.lean` and `Designs/Constants/PairDefectStatement.lean`) dominate the quantities of the
+single-sector argument.
 
 ## Main results
 

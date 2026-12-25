@@ -5,10 +5,14 @@ import Results.Definitions.Designs
 /-!
 # Weak designs with additive error
 
-Bob queries only `U`.
+Bob queries only `U`, and the probability of telling the circuit from a Haar random unitary is bounded
+(`ApproxDesign.IsWeakDesign`). The experiments may be adaptive. Many papers call the diamond norm between the `t`-copy
+channels the additive error; that notion covers only experiments that make all queries in parallel, so (up to a factor
+2 in the normalization) it is implied by the one here.
 
-* `RelativeImpliesWeak`: relative error `ε` implies `ApproxDesign.IsWeakDesign` with error `ε/2`, so every theorem in
-  `Results/Weak/Relative/` gives a weak design with additive error. By definition a strong design is also a weak one.
+* `RelativeImpliesWeak`: relative error `ε` implies `IsWeakDesign` with error `ε/2`, so every upper bound in
+  `Results/Weak/Relative/` also gives a weak design with additive error. A strong design is also a weak one, by
+  definition.
 -/
 
 noncomputable section

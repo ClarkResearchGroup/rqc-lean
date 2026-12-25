@@ -4,10 +4,11 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 /-!
 # Weak designs from random-edge circuits, cut and spanning-tree forms: statements
 
-The definitions (`iidLawW`, `IsCutBoundE`, `randTreeC`) are in `Designs/Model/RandomEdgeStatement.lean`. This file
-imports only Mathlib (through that file and the Statement files it imports). The proofs are in
+The definitions `iidLawW` and `IsCutBoundE` are in `Designs/Model/RandomEdgeStatement.lean`, and `randTreeC` is in
+`Results/ConstantsInternal.lean`. This file imports only Mathlib (through these files and the Statement files they
+import). The proofs are in
 `Misc/Designs/StrongKDesign/RandomEdge/Assembly.lean` (`weakRandomEdgeTreeGap`) and `Misc/Designs/StrongKDesign/RandomEdge/WeakCut.lean`
-(`weakRandomEdgeCutGap`). `RelRandomEdge` (`Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean`) has the
+(`weakRandomEdgeCutGap`). `RelRandomEdge` (`Results/Weak/Relative/HigherMoments.lean`) has the
 same order in `n`, `ε` and `c` for the relative error, with an existential constant; the constants here are explicit.
 
 Every cut crosses an edge of a connected `B`, so the cut weight is at least `b`, and the cut form needs at most twice as

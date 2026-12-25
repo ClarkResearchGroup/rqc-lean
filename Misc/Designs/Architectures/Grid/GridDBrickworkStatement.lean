@@ -4,8 +4,9 @@ import Designs.Graphs.GridDStatement
 /-!
 # Explicit depth bound for brickwork on a `D`-dimensional grid: statements (part not on the main line)
 
-Split off from `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean`, which keeps what the main
-line uses. The lower bounds `GridDLightcone` and `GridDBrickworkDepthLower` are stated there.
+The lower bounds of the main line are `GridDLightcone`
+(`Designs/Strong/Additive/SecondMoments/Sweeps/Grid/DepthLowerStatement.lean`) and `GridDBrickworkDepthLower`
+(`Results/LowerBounds/Geometry.lean`).
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`); the proofs
 are in `Misc/Designs/Architectures/Grid/GridDProof.lean` and `Misc/Designs/Architectures/Grid/GridDBrickworkProof.lean`. The sites, the

@@ -10,8 +10,8 @@ import Results.LowerBounds.RelativeError
 # Strong `k`-designs with relative error
 
 Bob queries any of `U`, `Uᵀ`, `U†`, `Ū`, and every outcome of every experiment has the right probability up to a
-factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `k` and `ε` the depth is of order `n`, for upper and
-lower bounds.
+factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `q`, `k ≥ 2` and `ε` the depth is of order `n`, for
+upper and lower bounds.
 
 * `MatchingRelDesign`, `BrickworkRelDesign`: independent random matchings and one-dimensional brickwork, order
   `n k + log (1/ε)` layers for fixed `q`.
@@ -39,7 +39,7 @@ def chainLayer (n r : ℕ) : List (Edge n) :=
   ((List.finRange (n - 1)).filter fun i => i.1 % 2 = r).map (pathEdge n)
 
 /-- Brickwork on the open chain: `T` layers in firing order; layer `t` consists of the edges `(i, i + 1)` with
-`i % 2 = (s + t) % 2`. -/
+`i % 2 = (s + t) % 2`. `s` decides whether the first layer has the even or the odd edges. -/
 def chainBrickwork (n s T : ℕ) : List (Edge n) :=
   (List.range T).flatMap fun t => chainLayer n ((s + t) % 2)
 

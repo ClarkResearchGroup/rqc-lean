@@ -5,8 +5,8 @@ import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 /-!
 # Strong `k`-designs from strong 2-designs at accuracy `c ε⁴ / k⁶`
 
-`SweepSharpDesign` (`Statement.lean`) from the middle theorem with a seed of constant accuracy.
-`DesignPoly.lean` has the version with seed accuracy `(ε / (2nk))^A`.
+`SweepSharpDesign` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) from the middle theorem with a seed
+of constant accuracy. `DesignPoly.lean` has the version with seed accuracy `(ε / (2nk))^A`.
 
 ## Main results
 

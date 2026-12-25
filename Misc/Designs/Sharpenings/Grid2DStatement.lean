@@ -4,8 +4,9 @@ import Designs.Graphs.GridDStatement
 # Strong 2-designs on the two-dimensional grid with a smaller constant: statements
 
 This file imports only Mathlib (through the Statement files of `StrongDesign`). It sharpens, for `D = 2`, the
-theorems `TwoDesignBrickworkWindows` and `TwoDesignBrickwork` of
-`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`: the number of windows drops from
+theorems `TwoDesignBrickworkWindows` (`Designs/Strong/Additive/SecondMoments/ArchitecturesStatement.lean`) and
+`TwoDesignBrickwork` (`Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`): the number of windows drops
+from
 `268 L + 26 log (2n/ε)` to `9 L + 9 log (n/ε)`, where `n = L²`.
 
 ## Main statements

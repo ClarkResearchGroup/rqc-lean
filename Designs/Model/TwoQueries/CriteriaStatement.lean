@@ -3,8 +3,10 @@ import Designs.Model.TwoQueries.WindowStatement
 /-!
 # Two criteria for approximate 2-designs: influence and connectivity
 
-This file imports only Mathlib (through `Designs.Model.TwoQueries.WindowStatement`) and is an audit surface. It states
-two theorems about circuits of Haar two-site gates whose schedule is fixed or random, for experiments with two queries.
+This file imports only Mathlib (through `Designs.Model.TwoQueries.WindowStatement`) and is an audit surface. It has
+the definitions behind two criteria for circuits of Haar two-site gates with a fixed or random schedule, for
+experiments with two queries, and some variants of them. The criteria are `InfluenceUpper`, `InfluenceLower` and
+`ConnectivityTheorem` in `Results/Strong/Additive/SecondMoments/Criteria.lean`.
 
 ## Main definitions
 

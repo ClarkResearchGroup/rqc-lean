@@ -12,7 +12,8 @@ the Props `AllToAllKDesign`, `AllToAllKDesignGap`. `AllToAllKDesignAnnealed`
 (`Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`, `O(n log n)` gates) beat the gate count below in `n`.
 This file imports only Mathlib, through the main-line
 `Misc/Designs/StrongKDesign/AllToAllStatement.lean` (`unifW`, `iidLaw`) and the Statement files it imports
-(`Designs/Model/WindowsStatement.lean`, `Designs/Constants/AnyGraphStatement.lean`: `Narb`, `etaArb`;
+(`Designs/Model/WindowsStatement.lean`, `Designs/Constants/AnyGraphStatement.lean`: `Narb`;
+`Results/ConstantsInternal.lean`: `etaArb`;
 `Designs/Model/PathGapStatement.lean`: `pathGap`; the Statement files of `StrongDesign`). The proofs are in
 `Misc/Designs/StrongKDesign/RandomLayer/Assembly.lean`.
 
@@ -58,7 +59,7 @@ So `a2aDepth = O(k⁵ log² q · n log³ n · (log n + 2^k log(κ/ε))² / Δ²)
 * `AllToAllKDesign`: the theorem with the middle theorem as a hypothesis (`MiddleGSweep n q k (a2aG n) N η`, any
   sweep count `N` and target `η` with `0 < η θ`).
 * `AllToAllKDesignGap`: the theorem with `N = Narb n q k (a2aG n) (pathGap q k)`, `η = etaArb n q k`
-  (`Designs/Constants/AnyGraphStatement.lean`).
+  (`Designs/Constants/AnyGraphStatement.lean`, `Results/ConstantsInternal.lean`).
 -/
 
 noncomputable section

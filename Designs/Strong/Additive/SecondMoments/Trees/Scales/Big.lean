@@ -5,7 +5,7 @@ import Designs.Strong.Additive.SecondMoments.Trees.Scales.TimeV
 /-!
 # Numerical consequences of the size condition of the tree headline
 
-The headline `StrongDesignTree` (`Designs/Strong/Additive/SecondMoments/Trees/DesignStatement.lean`) assumes
+The headline `StrongDesignTree` (`Results/Strong/Additive/SecondMoments/Trees.lean`) assumes
 `2 ≤ q`, `1 ≤ H`, `2 ≤ d` and `200 (q² + 1) H log d ≤ d` (bundled here as `TreeBigSize q d H`). This file derives,
 once, the numerical side conditions that the probabilistic lemmas of the tree proof need. Throughout `L = log d`.
 
