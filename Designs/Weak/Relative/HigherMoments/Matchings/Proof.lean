@@ -46,8 +46,7 @@ variable {n q : ℕ}
 
 /-- `log(q) relCount k n ε` is at least `1/6`. -/
 theorem one_le_six_mul_log_mul_relCount {k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n) {ε : ℝ}
-    (hε : 0 < ε)
-    (hε1 : ε ≤ 1) : 1 ≤ 6 * (Real.log q * relCount k n ε) := by
+    (hε : 0 < ε) (hε1 : ε ≤ 1) : 1 ≤ 6 * (Real.log q * relCount k n ε) := by
   have h1 := one_le_three_mul_relCount hk hn hε hε1
   have h2 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have h3 := mul_le_mul_of_nonneg_right (half_le_log_q hq)
@@ -76,8 +75,7 @@ theorem pow_div_pow_le_third {k m : ℕ} (hq : 1 ≤ q) (hn : 2 ≤ n) {ε : ℝ
   have h1 : (q : ℝ) ^ (2 * k) * (3 * (1 / ε)) ≤ (2 : ℝ) ^ m := by
     refine (Real.log_le_log_iff (mul_pos hQ (mul_pos three_pos hε')) (pow_pos two_pos m)).1 ?_
     rw [Real.log_mul hQ.ne' (mul_pos three_pos hε').ne', Real.log_mul three_ne_zero hε'.ne',
-        Real.log_pow,
-      Real.log_pow]
+      Real.log_pow, Real.log_pow]
     push_cast
     linarith only [hm]
   have h2 : (2 : ℝ) ^ m ≤ (n : ℝ) ^ m := pow_le_pow_left₀ two_pos.le hn2 m
@@ -148,8 +146,9 @@ theorem hsN_partCE_singlesP_matchOut_le {k s : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k
 `t ≤ k` and every PSD matrix, the squared norm is at most `1 + ε` times the squared norm after the
 global Haar twirl. -/
 theorem hsN_matchOut_le {k a : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε)
-    (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a) {t : ℕ} (ht : t ≤ k) (α : Type*)
-    [Fintype α] [DecidableEq α] {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hY : Y.PosSemidef) :
+    (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a) {t : ℕ} (ht : t ≤ k)
+    (α : Type*) [Fintype α] [DecidableEq α] {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hY : Y.PosSemidef) :
     hsN (matchOut t 0 α n a Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y) := by
   have hu := one_le_six_mul_log_mul_relCount hq hk (by omega : 1 ≤ n) hε hε1
   -- the number of layers for the twirls of the single sites
