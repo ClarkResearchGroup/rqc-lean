@@ -75,7 +75,7 @@ theorem strongDesignBoundedDegree : StrongDesignBoundedDegree := by
     refine (FixedSchedule.advantage_mixed_le_inactive hq hn S Q₁ Q₂ hQ x).trans ?_
     rw [Finset.mul_sum]
     refine (Finset.sum_le_sum fun y _ =>
-      WProof.ex_inactive_windows S {y} hq hn hG hdeg hl hlq hΩ hSadj hW).trans ?_
+      WProof.ex_inactive_windows S {y} hn hG hdeg hl hlq hΩ hSadj hW).trans ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact tail_le hn0 hΩ0 hl0 G.diam hρ0 (WProof.rhoW_le_one hl hlq hΩ1 hΔ) hε R (by
       rwa [div_le_iff₀ hρ0, mul_comm (R : ℝ)] at hR)

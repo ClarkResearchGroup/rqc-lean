@@ -1,4 +1,5 @@
 import Designs.TwoCopies.MeasurableError.Statement
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 
 /-!
 # The wall profile of an architecture: statements

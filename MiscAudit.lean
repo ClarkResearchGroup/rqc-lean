@@ -483,6 +483,9 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.strongDesignRandomEdge
 #print axioms StrongDesign.strongDesignRandomEdgeFill
 #print axioms StrongDesign.strongDesignRandomEdgeHit
+#print axioms StrongDesign.lemmaA
+#print axioms StrongDesign.lemmaBb
+#print axioms StrongDesign.theoremVAvg
 #print axioms StrongDesign.theoremV
 #print axioms StrongDesign.matchingLayerMean
 #print axioms StrongDesign.randomMatchings

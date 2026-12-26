@@ -1,4 +1,5 @@
 import Designs.Model.MiddleStatement
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 
 /-!
 # Wall cost from a crossing matching

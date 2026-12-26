@@ -7,8 +7,7 @@ exhaustively on small cases (Section 6 of the full note, in `Notes/second_moment
 Proved in Lean, in the form of Section 4c: Theorem V for fixed blocks (`TheoremV`,
 `Misc/Designs/StrongDesign/TheoremVStatement.lean`), and the averaged form for independent, identically distributed
 blocks from a finite family with no gates between them (`TheoremVAvg`,
-`Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean`; `RandomMatchings`, in the first file, is the case of
-random perfect matchings). Both use `wallWt`, the smaller value over the two orientations of a block, in place of w_o(W, A). The
+same file; `RandomMatchings`, also there, is the case of random perfect matchings). The main line does not use them. Both use `wallWt`, the smaller value over the two orientations of a block, in place of w_o(W, A). The
 numbers for the five architectures in Section 4b have not been checked independently.
 
 Theorem 3c, Lemma M and the star counterexample ("Section 6" of `strong_additive.md`), cited below, are not in this folder.

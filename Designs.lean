@@ -23,7 +23,6 @@ import Designs.CutBounds.OneCut
 import Designs.CutBounds.OneCutNorm
 import Designs.CutBounds.SignChain
 import Designs.CutBounds.SwapOperators
-import Designs.Graphs.BfsMatch
 import Designs.Graphs.BfsTree
 import Designs.Graphs.BlockFamily
 import Designs.Graphs.Brickwork
@@ -173,6 +172,7 @@ import Designs.Model.GraphWeightStatement
 import Designs.Model.GraphWindowStatement
 import Designs.Model.LayeredSweep
 import Designs.Model.LayeredSweepStatement
+import Designs.Model.MatchingLayerStatement
 import Designs.Model.MatchingStatement
 import Designs.Model.MiddleStatement
 import Designs.Model.MiddleWinStatement
@@ -552,16 +552,11 @@ import Designs.TwoCopies.VoterReduction.SupportChainDefs
 import Designs.TwoCopies.VoterReduction.VoterBounds
 import Designs.TwoCopies.VoterReduction.VoterCoupling
 import Designs.TwoCopies.WeightFunction.CutConstants
-import Designs.TwoCopies.WeightFunction.CutGain
+import Designs.TwoCopies.WeightFunction.MovingWeights
 import Designs.TwoCopies.WeightFunction.VolumeFromDegree
 import Designs.TwoCopies.WeightFunction.WeightOneGate
-import Designs.TwoCopies.WeightFunction.WeightRandomBlockStep
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
 import Designs.TwoCopies.WeightFunction.WeightRandomEdges
 import Designs.TwoCopies.WeightFunction.WeightWindows
-import Designs.TwoCopies.WeightFunction.WeightWindowsCharge
 import Designs.TwoCopies.WeightFunction.WindowDesigns
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement

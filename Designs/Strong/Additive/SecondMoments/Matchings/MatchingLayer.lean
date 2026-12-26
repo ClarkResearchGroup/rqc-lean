@@ -1,4 +1,5 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 
 /-!
 # The wall cost of a matching layer

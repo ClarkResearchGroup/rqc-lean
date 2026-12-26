@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
 import Misc.Designs.StrongDesign.TheoremVStatement
 
 /-!

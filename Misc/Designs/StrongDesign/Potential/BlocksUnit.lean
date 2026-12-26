@@ -1,4 +1,4 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocks
+import Misc.Designs.StrongDesign.Potential.Blocks
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.TwoCopies.ConflictCounts.WallCost
@@ -10,7 +10,7 @@ Note: `Designs/TwoCopies/note/theorem_v.md`, Section 4c (Corollary E, averaged f
 
 At `λ = 1` every weight `k_o` is `1`, so `M_o(A) = |A|`, `D_o(A) = n − |A|`, `Ω_o = n`, `λ^{diam} = 1`, and
 `wallWt` is the wall cost (`minOuterWt_one`). These facts are used to apply Theorem V with the complete graph to random
-matchings (`Designs/Strong/Additive/SecondMoments/Matchings/RandomMatchings.lean`); the version for even `n`
+matchings (`Misc/Designs/Architectures/Matchings/RandomMatchings.lean`); the version for even `n`
 (`randomMatchings_of`) is in `Misc/Designs/StrongDesign/TheoremVCor.lean`.
 
 ## Main results

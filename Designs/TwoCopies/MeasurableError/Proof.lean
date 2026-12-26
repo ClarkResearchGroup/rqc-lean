@@ -2,7 +2,6 @@ import RqcLean.Channel.Dilation
 import Designs.TwoCopies.MeasurableError.Statement
 import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 import Designs.TwoCopies.WeightFunction.WindowDesigns
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
 import Designs.TwoCopies.WeightFunction.CutConstants
 
 /-!

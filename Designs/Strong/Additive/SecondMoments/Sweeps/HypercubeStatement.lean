@@ -1,3 +1,4 @@
+import Designs.TwoCopies.ConflictCounts.WallCostStatement
 import Designs.TwoCopies.MeasurableError.Statement
 
 /-!
@@ -5,7 +6,7 @@ import Designs.TwoCopies.MeasurableError.Statement
 
 Note: `Designs/TwoCopies/note/theorem_v.md` (2026-11-24), Section 4c (Lemma C(d)). This file imports only Mathlib
 (through
-the Statement files `Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement.lean` and
+the Statement files `Designs/TwoCopies/ConflictCounts/WallCostStatement.lean` and
 `Designs/TwoCopies/MeasurableError/Statement.lean`) and is an audit surface; the proofs are in `HypercubeWall.lean`.
 
 ## Main statements

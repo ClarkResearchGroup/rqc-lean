@@ -1,5 +1,6 @@
 import Designs.Model.TwoQueries.RandomEdgeStatement
 import Designs.Model.TwoQueries.WeightStatement
+import Misc.Designs.StrongDesign.Potential.Statement
 
 /-!
 # Gates on independently sampled edges: statements (part not on the main line)
@@ -9,7 +10,7 @@ Split off from `Designs/Model/TwoQueries/RandomEdgeStatement.lean`, which keeps 
 ## Main results
 
 * `LemmaBa` (`λ = 1`): the sparsest cut `ĉ` gives `κ = ĉ (n + m₀)/(1 + m₀)` (`kappaA`). `LemmaBb` is in
-  `Designs/Model/TwoQueries/RandomEdgeStatement.lean`.
+  `Misc/Designs/StrongDesign/Potential/Statement.lean`.
 * `TheoremUTau` (maximum degree `Δ`, `Δ − 1 < λ < q²`) and `TheoremUSparsestTau` (`λ = 1`): the advantage of every
   mixed-type experiment is at most `ε` once `T` exceeds an explicit threshold.
 * `TheoremU`: for `w` supported on the edges of a connected `G`, `1 ≤ λ < q²`, `Ω ≥ volW o` for every `o`, and `κ`

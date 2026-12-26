@@ -6,17 +6,17 @@ import Results.ConstantsInternal
 
 Note: `Designs/TwoCopies/note/unified.md` (2026-11-22), Sections 1, 2 and 4. This file imports only Mathlib (through
 `Designs.Model.TwoQueries.WindowStatement`) and is an audit surface. The i.i.d.-edge results of the same note are in
-`Designs/Model/TwoQueries/RandomEdgeStatement.lean` (Lemma B(b)) and
+`Misc/Designs/StrongDesign/Potential/Statement.lean` (Lemma B(b)) and
 `Misc/Designs/StrongDesign/RandomEdge/Statement.lean` (Theorem U, Lemma B(a)).
 
 For a connected graph `G`, a parameter `1 ≤ λ < q²` and a centre `o`, the weight of a site is
 `k_o(z) = λ^{−dist(o, z)}`; `massW`, `defW`, `volW` are the weight inside `V`, outside `V`, and in total.
-With `γ = (q² − λ)/(q² + 1)`, `m₀ = 2/γ`, `c = γ/(2 + γ)`, the function `ψ(M) = 1/(m₀ + M)` of the mass decreases in
-expectation by at least `c k_o(j)/(m₀ + M)²` at every conflict on an edge of `G` (Lemma A).
+The rate is expressed through `γ = (q² − λ)/(q² + 1)`, `m₀ = 2/γ`, `c = γ/(2 + γ)`. The function `1/(m₀ + M)` of the
+mass, for which these constants were chosen, and Lemma A about it are in
+`Misc/Designs/StrongDesign/Potential/Statement.lean`.
 
 ## Main statements
 
-* `LemmaA`: the one-conflict inequality, for every centre `o` (also `o ∉ V`).
 * `OmegaDegree`: for maximum degree `≤ Δ` and `λ > Δ − 1`, `volW o ≤ 1 + Δ/(λ − Δ + 1)` for every centre.
 * `TheoremW`: if every gate of `S` is an edge of `G` and `S` contains `R` blocks, each firing every edge of `G` at
   least once, then `alpha(S, V) ≤ Ω² λ^{diam} (1 − ρ)^R`, `ρ = c(m₀ + 1)/(4 λ Δ Ω² (m₀ + Ω))`, where `Ω` bounds every
@@ -52,15 +52,6 @@ def rhoW (q : ℕ) (lam : ℝ) (Δ : ℕ) (Ω : ℝ) : ℝ :=
 /-- A block fires every edge of `G` at least once. -/
 def CoversG (G : SimpleGraph (Fin n)) (B : List (Edge n)) : Prop :=
   ∀ x y, G.Adj x y → ∃ e ∈ B, edgeSym e = s(x, y)
-
-/-- Lemma A: at a conflict on the edge `{i, j}` of `G` (`i ∈ V`, `j ∉ V`), for every centre `o`,
-`p ψ(M_o(V + j)) + (1 − p) ψ(M_o(V − i)) ≤ ψ(M_o(V)) − c k_o(j)/(m₀ + M_o(V))²`, `ψ(M) = 1/(m₀ + M)`. -/
-def LemmaA : Prop :=
-  ∀ (n q : ℕ) (G : SimpleGraph (Fin n)) (lam : ℝ) (o i j : Fin n) (V : Finset (Fin n)),
-    2 ≤ q → G.Connected → 1 ≤ lam → lam < (q : ℝ) ^ 2 → G.Adj i j → i ∈ V → j ∉ V →
-    coefP q / (m0U q lam + massW G lam o (insert j V)) +
-        (1 - coefP q) / (m0U q lam + massW G lam o (V.erase i)) ≤
-      1 / (m0U q lam + massW G lam o V) - cU q lam * kWt G lam o j / (m0U q lam + massW G lam o V) ^ 2
 
 /-- Volume bound for maximum degree `Δ`: `Ω_o ≤ 1 + Δ/(λ − Δ + 1)` when `Δ − 1 < λ`. -/
 def OmegaDegree : Prop :=

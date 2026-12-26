@@ -9,8 +9,9 @@ Proves the Props of `VolumeStatement.lean` through the core criteria.
 
 ## Main results
 
-* `theoremUVolTau : TheoremUVolTau`: the influence criterion for a mixed pair. The potential of Theorem U, with
-  Lemma B(b) (`lemmaBb`), bounds the expected number of inactive sites (`theoremU_inactive`).
+* `theoremUVolTau : TheoremUVolTau`: the influence criterion for a mixed pair. The weights of
+  `Designs/TwoCopies/WeightFunction/MovingWeights.lean` bound the expected number of inactive sites
+  (`randomEdge_inactive`).
 * `strongDesignRandomEdgeVol : StrongDesignRandomEdgeVol`: `theoremUVolTau` for a mixed pair, and the connectivity
   criterion with the cut constant `w_min` (`wmin_le_cutW`, `Boundary.same_le_rate`) for two queries in the same
   direction.
@@ -27,8 +28,6 @@ theorem theoremUVolTau : TheoremUVolTau := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hΩ1 : 1 ≤ Ω := (one_le_volW G hl0 ⟨0, by omega⟩).trans (hΩ _)
   have hΩpos : 0 < Ω := by linarith
-  have hκB := lemmaBb n q G w lam Ω wmin hq hn hG hs hl1 hl2 hΩ hwmin.le hwe
-  have hr := Fw_rate_nonneg hq hn hG hs hl1 hl2 hκB
   have hm0 := m0U_pos q lam hl2
   have hc := cU_pos q lam hl2
   have hκpos : 0 < kappaB q lam wmin Ω := by
@@ -37,7 +36,7 @@ theorem theoremUVolTau : TheoremUVolTau := by
     positivity
   set x' := cU q lam * kappaB q lam wmin Ω with hx'
   have hx0 : 0 < x' := mul_pos hc hκpos
-  have hx1 : x' ≤ 1 := by linarith
+  have hx1 : x' ≤ 1 := edgeRate_le_one hn hG hs hl1 hl2 hΩ1 hwmin.le hwe
   have hT' : (G.diam : ℝ) * Real.log lam + 2 * Real.log Ω + Real.log (n / ε) ≤ x' * T := by
     have := (div_le_iff₀ hx0).1 hT
     linarith
@@ -46,7 +45,7 @@ theorem theoremUVolTau : TheoremUVolTau := by
   rw [Finset.mul_sum]
   refine (Finset.sum_le_sum (g := fun _ => Ω ^ 2 * lam ^ G.diam * (1 - x') ^ T) fun y _ => ?_).trans ?_
   · rw [Boundary.mean_ex_edgeBlock hs.1 hs.2.1]
-    exact theoremU_inactive hq hn hG hs hl1 hl2 hΩ hκB T {y}
+    exact randomEdge_inactive hn hG hs hl1 hl2 hΩ hwmin hwe T {y}
   · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact tail_le hn0 hΩpos hl0 G.diam hx0 hx1 hε T hT'
 

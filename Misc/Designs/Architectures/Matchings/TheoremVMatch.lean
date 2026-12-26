@@ -1,4 +1,4 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksUnit
+import Misc.Designs.StrongDesign.Potential.BlocksUnit
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
 import Misc.Designs.Architectures.Matchings.MatchingLayer
 import Misc.Designs.StrongDesign.TheoremVCor

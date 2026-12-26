@@ -1,13 +1,14 @@
-import Designs.TwoCopies.WeightFunction.WeightRandomBlockStep
+import Designs.TwoCopies.VoterReduction.ReductionProof
+import Misc.Designs.StrongDesign.Potential.BlockStep
 
 /-!
 # Theorem V: blocks in general
 
 Note: `Designs/TwoCopies/note/theorem_v.md`, Section 4c.
 
-The Lyapunov function `F = min_o P_o` of Theorem W (`WeightWindows.lean`) is multiplied by at most `1 − ρ` in
+The Lyapunov function `F = min_o P_o` (`Defs.lean`) is multiplied by at most `1 − ρ` in
 expectation by
-one random block (`sum_ex_FW_block`, `WeightRandomBlockStep.lean`; the expectation over the block index is taken before
+one random block (`sum_ex_FW_block`, `BlockStep.lean`; the expectation over the block index is taken before
 the bound on `F`). Chaining `R` independent blocks (`sum_ex_iid`), with `F ≤ 1` and `Ω² λ^{diam} F` at least `5/3` times
 the number of inactive sites, bounds the expected number of inactive sites and `E alpha(S, V)` by
 `Ω² λ^{diam} (1 − ρ)^R`.

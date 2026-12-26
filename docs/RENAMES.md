@@ -2402,6 +2402,33 @@ Declarations by old file. "Deleted" means that nothing was left in the old file.
 | `Designs/Weak/Relative/SecondMoments/ArchitecturesStatement` | `RelativeDesignFixedSchedule`, `RelativeDesignEdges`, `RelativeDesignTree` | `Results/Weak/Relative/SecondMoments` |
 | `Designs/Weak/Relative/SecondMoments/CriterionStatement` | `RelativeCriterion`, `RelativeConverse` | `Results/Weak/Relative/SecondMoments` |
 
+## One moving-weight lemma for the diameter bounds (25 Dec 2026)
+
+`Designs/TwoCopies/WeightFunction/MovingWeights` replaces the potential `1/(m₀ + M_o)` in the proofs for windows, random edges and
+tile rounds. The potential and what is proved with it moved to `Misc`.
+
+| old module | new module |
+|---|---|
+| `Designs/TwoCopies/WeightFunction/CutGain` | `Misc/Designs/StrongDesign/Potential/CutGain` |
+| `Designs/TwoCopies/WeightFunction/WeightRandomBlockStep` | `Misc/Designs/StrongDesign/Potential/BlockStep` |
+| `Designs/TwoCopies/WeightFunction/WeightRandomBlocks` | `Misc/Designs/StrongDesign/Potential/Blocks` |
+| `Designs/TwoCopies/WeightFunction/WeightRandomBlocksUnit` | `Misc/Designs/StrongDesign/Potential/BlocksUnit` |
+| `Designs/TwoCopies/WeightFunction/WeightRandomBlocksStatement` | `Designs/Model/MatchingLayerStatement` (`matchLayer`); the rest is in `Misc/Designs/StrongDesign/TheoremVStatement` |
+| `Designs/TwoCopies/WeightFunction/WeightWindowsCharge`, `Designs/Graphs/BfsMatch` | deleted; `outerPt`, `psiW` are in `Misc/Designs/StrongDesign/Potential/Defs` |
+
+| name | place now |
+|---|---|
+| `LemmaA`, `LemmaBb`, `KappaBound`, `boundaryW`, `outer` | `Misc/Designs/StrongDesign/Potential/Statement` |
+| `lemmaA`, `P_eq`, `massW_insert`, `massW_erase`, `card_compl_le_potential` | `Misc/Designs/StrongDesign/Potential/OneGate` |
+| `WProof.{Pc, aW, FW}` and their lemmas | `Misc/Designs/StrongDesign/Potential/Defs` |
+| `TU.*`, `theoremU_inactive`, `theoremU_aux` | `Misc/Designs/StrongDesign/Potential/RandomEdges` |
+| `bfsTops`, `bfsEntries`, `bfsMiss` and their lemmas | `Misc/Designs/StrongDesign/Potential/CutGain` |
+| `randomMatchings_inactive`, `randomMatchingsAll` | `Misc/Designs/Architectures/Matchings/RandomMatchings` |
+
+On the main line `randomEdge_inactive` replaces `theoremU_inactive`, and `WProof.siteF` replaces `WProof.FW`. `tileRho` is a number and no
+longer a function of `d`. `matchingSeed` follows from `twoDesignMatchings`; deleted with its old proof: `matchAvg_noCross_sq_le`,
+`matchAvg_noWindow_eight`, `matchAvg_fail_le`, `tv_matchAvg_le`, `parErrLe_matchLaw_of_forall`, `sErrLe_matchLaw_of_forall`.
+
 ## Better constants (25 Dec 2026)
 
 Statements in `Results/` that changed under the same name, and what became of the earlier version:

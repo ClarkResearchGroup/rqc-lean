@@ -1,5 +1,5 @@
 import Designs.Model.TwoQueries.DesignStatement
-import Designs.TwoCopies.WeightFunction.WeightRandomBlocksStatement
+import Designs.Model.MatchingLayerStatement
 import Designs.Model.TwoQueries.SameTypeTimeStatement
 
 /-!
