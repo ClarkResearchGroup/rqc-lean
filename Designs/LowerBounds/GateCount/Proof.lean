@@ -1,4 +1,4 @@
-import Designs.CutBounds.ManyCuts
+import Designs.CutBounds.SiteTest
 import Designs.LowerBounds.GateCount.Sign
 import Designs.Model.MatchingStatement
 import Designs.Model.RandomSchedule
@@ -16,8 +16,9 @@ The test: input `|0…0⟩` on two copies, measure the swap of the two copies of
 `n` signs is at least `n/q + g/2`. Here `g = n (1 − 1/q) e^{−x/2}`, and `x` is any number with
 `4 L log((q²+1)/2) ≤ n x`, `L` the number of gates.
 
-* A list of `L` gates has `𝔼X ≥ n/q + g` and `𝔼 e^{θX} ≤ exp(θ 𝔼X + θ² V)` with `V = n (q²+1)/(q (q−1))`
-  (`Sign.lean`), so it is rejected with probability at most `e^{−g²/(16V)}`.
+* A list of `L` gates has `𝔼X ≥ n/q + g` (`Sign.lean`) and `𝔼 e^{θX} ≤ exp(θ 𝔼X + θ² V)` with
+  `V = n (q²+1)/(q (q−1))` (`Designs/CutBounds/{SignChain, SiteTest}.lean`), so it is rejected with probability at most
+  `e^{−g²/(16V)}`.
 * Under Haar `𝔼 e^{θX} ≤ 2 exp(n (θ/q + θ²/2))` for `θ ≥ 0`, so the test accepts with probability at most
   `2 e^{−g²/(16V)}`.
 
@@ -26,7 +27,6 @@ does not depend on the schedule.
 
 ## Main results
 
-* `tv_siteTest_le`: the error against parallel queries bounds the distance of the outcome laws of the site swap test.
 * `le_sum_accept`, `sum_accept_haar_le`: the two acceptance probabilities.
 * `one_sub_le_of_parErrLe`: `1 − ε ≤ 3 exp(−n (q−1)³ e^{−x} / (16 q (q²+1)))`.
 * `gateCount_general`: `log n − log(16 q (q²+1) (q−1)⁻³ log(3/(1−ε))) ≤ (4L/n) log((q²+1)/2)`, for every error `ε < 1`
@@ -49,83 +49,7 @@ variable {n q : ℕ}
 
 namespace GateCount
 
-/-! ## Three facts about finite laws -/
-
-/-- Chebyshev's inequality for a finite law. -/
-theorem sum_filter_le_of_variance {Ω : Type*} [Fintype Ω] {P : Ω → ℝ} (hP : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1)
-    (f : Ω → ℝ) {m V t : ℝ} (hm : ∑ x, f x * P x = m) (hV : ∑ x, f x ^ 2 * P x - m ^ 2 ≤ V) (ht : 0 < t)
-    (A : Finset Ω) (hA : ∀ x ∈ A, t ≤ |f x - m|) : ∑ x ∈ A, P x ≤ V / t ^ 2 := by
-  have h1 : ∑ x, (f x - m) ^ 2 * P x = ∑ x, f x ^ 2 * P x - m ^ 2 := by
-    have h : ∀ x, (f x - m) ^ 2 * P x = f x ^ 2 * P x - 2 * m * (f x * P x) + m ^ 2 * P x := fun x => by ring
-    rw [sum_congr rfl fun x _ => h x, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← mul_sum, hm, hP1]
-    ring
-  have h2 : t ^ 2 * ∑ x ∈ A, P x ≤ ∑ x, (f x - m) ^ 2 * P x := by
-    rw [mul_sum]
-    refine le_trans (sum_le_sum fun x hx => mul_le_mul_of_nonneg_right ?_ (hP x))
-      (sum_le_sum_of_subset_of_nonneg (subset_univ A) fun x _ _ => mul_nonneg (sq_nonneg _) (hP x))
-    rw [← sq_abs (f x - m)]
-    exact pow_le_pow_left₀ ht.le (hA x hx) 2
-  rw [le_div_iff₀ (by positivity), mul_comm]
-  linarith
-
-/-- The probabilities of an event differ by at most the total variation distance. -/
-theorem sum_sub_le_tv {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {P Q : Ω → ℝ} (hP1 : ∑ x, P x = 1)
-    (hQ1 : ∑ x, Q x = 1) (A : Finset Ω) : ∑ x ∈ A, P x - ∑ x ∈ A, Q x ≤ tv P Q := by
-  have h1 : ∑ x ∈ A, (P x - Q x) + ∑ x ∈ Aᶜ, (P x - Q x) = 0 := by
-    rw [sum_add_sum_compl, sum_sub_distrib, hP1, hQ1, sub_self]
-  have h2 : ∑ x ∈ A, (P x - Q x) ≤ ∑ x ∈ A, |P x - Q x| := sum_le_sum fun x _ => le_abs_self _
-  have h3 : -∑ x ∈ Aᶜ, (P x - Q x) ≤ ∑ x ∈ Aᶜ, |P x - Q x| := by
-    rw [← sum_neg_distrib]
-    exact sum_le_sum fun x _ => neg_le_abs _
-  have h4 := sum_add_sum_compl A fun x => |P x - Q x|
-  rw [← sum_sub_distrib]
-  unfold tv
-  linarith
-
-/-- The exponential Markov inequality for a finite law. -/
-theorem sum_filter_le_exp {Ω : Type*} [Fintype Ω] {P : Ω → ℝ} (hP : ∀ x, 0 ≤ P x) (f : Ω → ℝ) {θ u : ℝ}
-    (A : Finset Ω) (hA : ∀ x ∈ A, u ≤ θ * f x) :
-    ∑ x ∈ A, P x ≤ Real.exp (-u) * ∑ x, Real.exp (θ * f x) * P x := by
-  rw [mul_sum]
-  refine le_trans (sum_le_sum fun x hx => ?_) (sum_le_sum_of_subset_of_nonneg (subset_univ A) fun x _ _ =>
-    mul_nonneg (Real.exp_pos _).le (mul_nonneg (Real.exp_pos _).le (hP x)))
-  have h0 : 0 ≤ -u + θ * f x := by linarith only [hA x hx]
-  have h := mul_le_mul_of_nonneg_right (Real.one_le_exp h0) (hP x)
-  rwa [one_mul, Real.exp_add, mul_assoc] at h
-
-/-! ## The outcome law of a fixed list of gates -/
-
 variable [NeZero q]
-
-/-- The averaged two-copy state after the gates of `l`, from `|0…0⟩`. -/
-def listState (q : ℕ) [NeZero q] (l : List (Edge n)) : Matrix (Two n q) (Two n q) ℂ :=
-  chanList 2 0 Unit l (pure (zeroTwo n q))
-
-theorem posSemidef_listState (l : List (Edge n)) : (listState q l).PosSemidef :=
-  posSemidef_chanList 2 0 Unit l (posSemidef_pure _)
-
-theorem trace_listState (l : List (Edge n)) : (listState q l).trace = 1 := by
-  rw [listState, trace_chanList, trace_pure]
-
-theorem trace_wallOp_listState (hq : 2 ≤ q) (r : List (Edge n)) (B : Finset (Fin n)) :
-    (wallOp Bᶜ * listState q r.reverse).trace.re = pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r B := by
-  induction r generalizing B with
-  | nil =>
-    show (wallOp Bᶜ * pure (zeroTwo n q)).trace.re = 1
-    rw [trace_wallOp_zero, Complex.one_re]
-  | cons e r ih =>
-    have h : listState q (e :: r).reverse = gateCE 2 0 Unit e (listState q r.reverse) := by
-      rw [listState, List.reverse_cons, chanList_append]
-      rfl
-    rw [h, trace_mul_gateCE_wallOp hq, pull, gateOp]
-    simp only [ih]
-
-theorem sum_chiB_listState (hq : 2 ≤ q) (l : List (Edge n)) (B : Finset (Fin n)) :
-    ∑ s, chiB B (patSet s) * signLaw (listState q l) s = pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse B := by
-  have h := trace_wallOp_listState hq l.reverse B
-  rw [List.reverse_reverse] at h
-  rw [sum_chiB_signLaw]
-  exact h
 
 /-- The exponential moment of the sum of the signs is a combination of the means of the products of signs. -/
 theorem sum_exp_siteSum (P : (Fin n → Bool) → ℝ) (θ : ℝ) :
@@ -134,27 +58,6 @@ theorem sum_exp_siteSum (P : (Fin n → Bool) → ℝ) (θ : ℝ) :
   simp only [exp_siteSum, sum_mul, mul_sum]
   rw [sum_comm]
   exact sum_congr rfl fun A _ => sum_congr rfl fun s _ => mul_assoc _ _ _
-
-/-- **The site swap test.** If the two-copy error of the circuit with random schedule `X` against parallel queries is at
-most `ε`, then the outcome law of the test, averaged over the schedule, is within `ε` of its law under Haar in total
-variation distance. -/
-theorem tv_siteTest_le (X : RandomSchedule n) {ε : ℝ} (herr : ParErrLe (randLaw q X) 2 0 ε) :
-    tv (fun s => X.mean fun l => signLaw (listState q l) s)
-      (signLaw (haarCE 2 0 Unit (pure (zeroTwo n q)))) ≤ ε := by
-  have hlaw : ∀ s, randLaw q X (fun U => parProb (siteTest n q) U s) =
-      X.mean fun l => signLaw (listState q l) s := by
-    intro s
-    have h : ∀ l : List (Edge n), lawAvg (q := q) l.get (fun U => parProb (siteTest n q) U s) =
-        signLaw (listState q l) s := by
-      intro l
-      rw [lawAvg_parProb, circChan_eq_chanList, List.ofFn_get]
-      rfl
-    unfold randLaw
-    simp only [h]
-  have h := herr Unit (Fin n → Bool) (siteTest n q)
-  unfold parErr at h
-  simp only [hlaw, haarLaw_parProb] at h
-  exact h
 
 /-! ## The exponential moment under Haar -/
 
@@ -264,43 +167,19 @@ theorem le_sum_accept (hq : 2 ≤ q) (l : List (Edge n)) {g V : ℝ} (hg : 0 ≤
     (hm : n / q + g ≤ evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum)
     (hW : n - evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum ≤ V * (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1)))) :
     1 - Real.exp (-(g ^ 2 / (16 * V))) ≤ ∑ s ∈ accept n q g, signLaw (listState q l) s := by
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  set a : ℝ := (q : ℝ) / ((q : ℝ) ^ 2 + 1) with ha
-  have ha0 : 0 ≤ a := by positivity
-  have ha1 : a < 1 / 2 := by
-    rw [ha, div_lt_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith only [hqr]
-  set m := evL a l.reverse siteSum with hmdef
-  set θ : ℝ := g / (4 * V) with hθdef
-  have hθ : 0 ≤ θ := div_nonneg hg (by linarith only [hV])
-  -- the exponential moment
-  have hmgf : ∑ s, Real.exp (-θ * siteSum (patSet s)) * signLaw (listState q l) s ≤
-      Real.exp (-θ * m + θ ^ 2 * V) := by
-    rw [sum_exp_siteSum]
-    simp only [sum_chiB_listState hq]
-    rw [← ha, ← evL_exp_siteSum_eq]
-    refine (evL_exp_siteSum_le ha0 ha1 (-θ) l.reverse).trans (Real.exp_le_exp.2 ?_)
-    have h1 : (n - m) / (1 - 2 * a) ≤ V := (div_le_iff₀ (by linarith only [ha1])).2 hW
-    have h2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg θ)
-    rw [neg_sq, ← hmdef]
-    linarith only [h2]
-  -- Markov's inequality for the rejected outcomes
-  have h3 := sum_filter_le_exp (P := signLaw (listState q l)) (signLaw_nonneg (posSemidef_listState _))
-    (fun s => siteSum (patSet s)) (θ := -θ) (u := -θ * (n / q + g / 2)) (accept n q g)ᶜ fun s hs => by
-      have h : siteSum (patSet s) < n / q + g / 2 := by simpa [accept] using hs
-      exact mul_le_mul_of_nonpos_left h.le (neg_nonpos.2 hθ)
-  have h4 := h3.trans (mul_le_mul_of_nonneg_left hmgf (Real.exp_pos _).le)
-  rw [← Real.exp_add] at h4
-  have h5 : -(-θ * (n / q + g / 2)) + (-θ * m + θ ^ 2 * V) ≤ -(g ^ 2 / (16 * V)) := by
-    have h6 := mul_le_mul_of_nonneg_left hm hθ
-    have h7 : θ * g / 2 - θ ^ 2 * V = g ^ 2 / (16 * V) := by
-      rw [hθdef]
-      linear_combination (-(g ^ 2 * V⁻¹ / 16)) * mul_inv_cancel₀ hV.ne'
-    linarith only [h6, h7]
-  have h8 := h4.trans (Real.exp_le_exp.2 h5)
-  have h9 := sum_add_sum_compl (accept n q g) (signLaw (listState q l))
-  rw [sum_signLaw (trace_listState l)] at h9
-  linarith only [h8, h9]
+  have h1 : ∑ s ∈ (accept n q g)ᶜ, signLaw (listState q l) s ≤ Real.exp (-((g / 2) ^ 2 / (4 * V))) := by
+    refine sum_signLaw_le_exp hq (B := fun i : Fin n => {i}) (fun i j hij => Finset.disjoint_singleton.2 hij) l
+      (div_nonneg hg zero_le_two) hV ?_ _ fun s hs => ?_
+    · rw [Fintype.card_fin]
+      exact hW
+    · have h : siteSum (patSet s) < n / q + g / 2 := by simpa [accept] using hs
+      show siteSum (patSet s) ≤ evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum - g / 2
+      linarith only [h, hm]
+  have h2 : (g / 2) ^ 2 / (4 * V) = g ^ 2 / (16 * V) := by ring
+  have h3 := sum_add_sum_compl (accept n q g) (signLaw (listState q l))
+  rw [sum_signLaw (trace_listState l)] at h3
+  rw [h2] at h1
+  linarith only [h1, h3]
 
 /-! ## Few gates -/
 
@@ -364,19 +243,8 @@ theorem one_sub_le_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule
     (hlen : ∀ ω, X.prob ω ≠ 0 → 4 * (X.sched ω).length * Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ n * x)
     (herr : ParErrLe (randLaw q X) 2 0 ε) : 1 - ε ≤ 3 * Real.exp (-gateExp n q x) := by
   obtain ⟨A, hA1, hA2⟩ := exists_accept (n := n) (q := q) hq hn x
-  set P : (Fin n → Bool) → ℝ := fun s => X.mean fun l => signLaw (listState q l) s with hP
-  set Q := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) with hQ
-  have htv : tv P Q ≤ ε := tv_siteTest_le X herr
-  have hsumP : ∀ A : Finset (Fin n → Bool), ∑ s ∈ A, P s = X.mean fun l => ∑ s ∈ A, signLaw (listState q l) s := by
-    intro A
-    simp only [hP, StrongDesign.RandomSchedule.mean, mul_sum]
-    rw [sum_comm]
-  have hP1 : ∑ s, P s = 1 := by
-    rw [hsumP]
-    exact RandomSchedule.mean_eq_const X fun _ _ => sum_signLaw (trace_listState _)
-  have hQ1 : ∑ s, Q s = 1 := sum_signLaw (by rw [(isCondExp_haarCE 2 0 Unit).trace, trace_pure])
-  have hPacc : 1 - Real.exp (-gateExp n q x) ≤ ∑ s ∈ A, P s := by
-    rw [hsumP]
+  have h1 := mean_accept_sub_le X herr A
+  have hPacc : 1 - Real.exp (-gateExp n q x) ≤ X.mean fun l => ∑ s ∈ A, signLaw (listState q l) s := by
     have h : ∀ ω, X.prob ω * (1 - Real.exp (-gateExp n q x)) ≤
         X.prob ω * ∑ s ∈ A, signLaw (listState q (X.sched ω)) s := by
       intro ω
@@ -385,8 +253,7 @@ theorem one_sub_le_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule
       · exact mul_le_mul_of_nonneg_left (hA2 _ (hlen ω h0)) (X.prob_nonneg ω)
     refine le_trans (le_of_eq ?_) (sum_le_sum fun ω _ => h ω)
     rw [← sum_mul, X.sum_prob, one_mul]
-  have h1 := sum_sub_le_tv hP1 hQ1 A
-  linarith only [h1, htv, hPacc, hA1]
+  linarith only [h1, hPacc, hA1]
 
 end GateCount
 

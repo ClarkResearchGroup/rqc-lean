@@ -83,7 +83,7 @@ The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle
 | Sweeps of a connected graph, brickwork in any dimension (`sweepSharpDesign`, `periodicDesign`, `rowGrid`, `rowExpander`) | `Designs/Strong/Additive/HigherMoments/Sweeps/` | `O(log n)` sweeps |
 | Independent random maximum matchings of the complete graph (`matchingDesign`) | `Designs/Strong/Additive/HigherMoments/Matchings/` | `O(log n)` layers |
 | Random edges of any connected graph, polynomial in `k` with minimum cut `c` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, and the theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
-| Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/`, `Designs/CutBounds/{ManyCuts, SignChain}` | `O(1 + log(1 + log n))` times the 2-design count |
+| Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/`, `Designs/CutBounds/{ManyCuts, SiteTest, SignChain}` | `O(1 + log(1 + log n))` times the 2-design count |
 
 Parts that several of these proofs share have their own folders: `Designs/Constants/` (polynomial bounds on the constants; the constants that occur in the
 theorems are defined in `Results/Constants.lean` and `Results/ConstantsInternal.lean`),
