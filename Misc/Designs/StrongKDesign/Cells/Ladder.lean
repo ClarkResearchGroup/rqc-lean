@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
+import Misc.Designs.StrongKDesign.PairLevels.FromLevels
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
 import Misc.Designs.StrongKDesign.NoOS

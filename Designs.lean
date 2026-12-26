@@ -237,15 +237,9 @@ import Designs.Operational.RelativeForms
 import Designs.Operational.Strong
 import Designs.Operational.TwoQuery
 import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
-import Designs.Strong.Additive.HigherMoments.Criteria.CellCoherence
-import Designs.Strong.Additive.HigherMoments.Criteria.CellCost
-import Designs.Strong.Additive.HigherMoments.Criteria.Coherence
-import Designs.Strong.Additive.HigherMoments.Criteria.Constants
 import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
 import Designs.Strong.Additive.HigherMoments.Criteria.Design
-import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
 import Designs.Strong.Additive.HigherMoments.Criteria.LargeRegions
-import Designs.Strong.Additive.HigherMoments.Criteria.Levels
 import Designs.Strong.Additive.HigherMoments.Criteria.Middle
 import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
 import Designs.Strong.Additive.HigherMoments.Criteria.OneState
@@ -257,9 +251,6 @@ import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
 import Designs.Strong.Additive.HigherMoments.Criteria.Statement
 import Designs.Strong.Additive.HigherMoments.Criteria.SwapRouting
 import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessBlocks
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 import Designs.Strong.Additive.HigherMoments.Matchings.Constants
 import Designs.Strong.Additive.HigherMoments.Matchings.Count
 import Designs.Strong.Additive.HigherMoments.Matchings.CountOneState

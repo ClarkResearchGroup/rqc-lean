@@ -3,7 +3,7 @@ import Designs.Strong.Additive.HigherMoments.Criteria.OneState
 import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
 import Misc.Designs.StrongKDesign.Middle.ArbSectors
 import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
-import Designs.Strong.Additive.HigherMoments.Criteria.Coherence
+import Misc.Designs.StrongKDesign.PairLevels.Coherence
 import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.Middle.ArbOrdinary
 import Misc.Designs.StrongKDesign.Middle.ArbStatic

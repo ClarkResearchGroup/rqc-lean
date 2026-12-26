@@ -293,7 +293,7 @@ theorem rsEtaMid_lt_one (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < 
     unfold etaArb
     ring
   have h2 : rsEtaMid n q k Δ θ ≤ etaArb n q k θ := by
-    refine le_trans ?_ etaArbP_le_etaArb
+    refine le_trans ?_ etaArbLvl_le_etaArb
     by_cases hL : RsLarge n q k Δ θ
     · rw [rsEtaMid_of_large hL]
       exact min_le_right _ _

@@ -1,5 +1,6 @@
 import Designs.Graphs.GridDBrick
 import Designs.Model.MiddleStatement
+import Designs.Model.MiddleWinStatement
 import Designs.KCopies.Averages.EntropyToError
 import Designs.KCopies.Averages.GateRules
 import Designs.Graphs.ReverseSweeps
@@ -9,13 +10,15 @@ import Designs.Graphs.ReverseSweeps
 
 The law of the reversed gate list `rev W` is the inverse law of `W`, and `MErrLe` bounds the `(1,1)` error for the law
 and for its inverse. So a bound for `W` is a bound for `rev W`. This gives the mirror half (`W` reversed, then the
-schedule reversed) of the middle statements from the forward half; see `Designs/Graphs/ReverseSweeps.lean` and
-`Designs/Strong/Additive/HigherMoments/Criteria/FromLevels.lean`. The corresponding reduction for brickwork,
-`middleBrickwork_of_entropy`, is in `Misc/Designs/StrongKDesign/Brickwork/Middle/Reduction.lean`.
+schedule reversed) of the middle statements from the forward half; see `Designs/Graphs/ReverseSweeps.lean`. The corresponding
+reduction for brickwork, `middleBrickwork_of_entropy`, is in
+`Misc/Designs/StrongKDesign/Brickwork/Middle/Reduction.lean`.
 
 ## Main results
 
 * `mErrLe_rev`: `MErrLe W ε → MErrLe (rev W) ε`.
+* `middleWinAt_of_entropy`: `MiddleWinAt` from the forward entropy bound `EntropyLe`, for a window class closed under
+  reversal.
 * `middleGSweep_of_entropy`: `MiddleGSweep` from the forward entropy bound `EntropyLe` for every schedule with
   `N θ` windows that are `g`-sweeps.
 -/
@@ -42,6 +45,23 @@ theorem mErrLe_rev {L : ℕ} {W : Fin L → Edge n} {ε : ℝ} (h : MErrLe (q :=
 section Mirror
 
 variable {k g : ℕ}
+
+/-- **`MiddleWinAt` from the forward entropy bound.** For a reversal-closed window class `Pw`: if for every gate
+list `l` with `N` windows in `Pw`, every seed `W` with `m(ν_W) ≤ η` and every sector `p + p' ≤ k`, the channel
+"the gates of `W`, then `l`" satisfies `D(Φρ‖E Φρ) ≤ 2θ²`, then `MiddleWinAt n q k Pw θ N η`. The mirror half is
+the forward bound for `rev W` and the reversed schedule. -/
+theorem middleWinAt_of_entropy {Pw : List (Edge n) → Prop} (hrev : ∀ B, Pw B → Pw B.reverse) {θ : ℝ}
+    (hθ : 0 ≤ θ) {N : ℕ} {η : ℝ}
+    (h : ∀ l : List (Edge n), HasWindowsL l N Pw → ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W η →
+      ∀ p p', p + p' ≤ k → EntropyLe n q p p' (List.ofFn W ++ l) θ) :
+    MiddleWinAt n q k Pw θ N η := by
+  intro a b W T hW hT
+  have hT' : HasWindowsL (List.ofFn T) N Pw := (hasWindows_iff T N Pw).1 hT
+  refine middle_of_Drel W T k hθ (fun p p' hpp => ?_) (fun p p' hpp => ?_)
+  · exact h _ hT' a W hW p p' hpp
+  · have hW' : (List.ofFn W).reverse = List.ofFn (rev W) := (ofFn_comp_rev' W).symm
+    rw [hW']
+    exact h _ (hasWindowsL_reverse hrev hT') a (rev W) (mErrLe_rev hW) p p' hpp
 
 /-- **`MiddleGSweep` from the forward entropy bound.** Suppose that for `2 ≤ n`, `2 ≤ q`, `1 ≤ g`, `0 < θ ≤ 1/2`,
 every gate list `l` with `N θ` windows that are `g`-sweeps, every `W` with `m(ν_W) ≤ η θ` and every sector

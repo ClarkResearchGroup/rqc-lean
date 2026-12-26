@@ -1,5 +1,6 @@
 import RqcLean.Entropy.Pinching.Family
 import Designs.KCopies.Pairs.NoPair
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Lemma W: the bad witness patterns have small weight

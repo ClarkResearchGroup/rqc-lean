@@ -1,6 +1,6 @@
 import RqcLean.Entropy.Pinching.Family
 import Designs.KCopies.Averages.RandomEdge
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Designs.KCopies.Pairs.NoPair
 import Designs.KCopies.Step4PairsAreRare.TwoDesign
 
 /-!

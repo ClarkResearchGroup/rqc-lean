@@ -17,7 +17,7 @@ gates of `B` (`VPath`). Tiles, blocks and the coherence region are taken along `
 * `VPath B`: a virtual order of the window `B` with paths of 2–4 sites and congestion at most 2;
 * `SweepSeq n g`: a sequence of `g`-sweeps with extra gates, and `SweepSeq.list`.
 
-The per-window bounds `WinBound`, `WinBlk`, `WinCoh` and the coherence bound `CohLeR` are in
+The per-window bounds `WinBound`, `WinBlk`, `WinCoh` are in
 `Designs/Strong/Additive/HigherMoments/Criteria/Definitions.lean`.
 
 ## Main results

@@ -7,6 +7,7 @@ import Misc.Designs.StrongKDesign.Middle.Lemma52
 import Misc.Designs.StrongKDesign.Middle.LocalProj
 import Misc.Designs.StrongKDesign.Middle.SectorInduction
 import Misc.Designs.StrongKDesign.MiddleConstStatement
+import Misc.Designs.StrongKDesign.PairLevels.Coherence
 
 /-!
 # Lemma 5.2 for the local pairing projections of the region bridge: superseded part

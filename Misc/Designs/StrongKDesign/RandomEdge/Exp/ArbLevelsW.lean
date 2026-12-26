@@ -22,7 +22,7 @@ sites routed along the edges of `G` (`vPath_exists`), and `vEdgeSum_v ≤ 33 κ_
 * `secLeW_small_reW`: every sector on a small system, after `a + s` gates, `s ≥ reNarbQ`, is within `tmin / 2`;
 * `lvlStepW_region`: the level step at rate `reAreg` on a large system (seed accuracy `etaArb`);
 * **`lvlStepW_reAlvlArb`**: the level step at rate `reAlvlArb` (the better of Lemma C, when the cells fit, and
-  the region step), seed accuracy `etaArbP`.
+  the region step), seed accuracy `etaArbLvl`.
 -/
 
 open Matrix
@@ -133,19 +133,19 @@ theorem lvlStepW_region (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 <
   linarith only [hdec, hreg, hc]
 
 /-- **The level step at rate `reAlvlArb`** (`2ℓ ≤ n`): if the first `a` gates drawn from `reW G` have `(1,1)`
-error `etaArbP`, the level step holds after `a + s` gates at rate `reAlvlArb n q k (reE G) Δ θ` (Lemma C when the
+error `etaArbLvl`, the level step holds after `a + s` gates at rate `reAlvlArb n q k (reE G) Δ θ` (Lemma C when the
 cells fit and its rate is smaller, the region step otherwise) with slack `midTmin k θ`. -/
 theorem lvlStepW_reAlvlArb (hq : 2 ≤ q) (hk : 1 ≤ k) (hn2 : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) (hΔ : 0 < Δ)
     (hgap : PathGapGe q k Δ) (hn : 2 * arbEll n q k θ ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hconn : G.Connected) (hrk : r + r' + 2 ≤ k) {a : ℕ}
-    (hW : ParErrLe (iidLawW n q (reW G) a) 1 1 (etaArbP n q k θ)) (s : ℕ) :
+    (hW : ParErrLe (iidLawW n q (reW G) a) 1 1 (etaArbLvl n q k θ)) (s : ℕ) :
     LvlStepW n q (reW G) r r' (reAlvlArb n q k (reE G) Δ θ) (a + s) (midTmin k θ) := by
-  have hreg := lvlStepW_region hq hk hn2 hθ hθ2 hΔ hgap hn hconn hrk (parErrLe_mono hW etaArbP_le_etaArb) s
+  have hreg := lvlStepW_region hq hk hn2 hθ hθ2 hΔ hgap hn hconn hrk (parErrLe_mono hW etaArbLvl_le_etaArb) s
   by_cases hsm : lvlS k θ * lvlM q k ≤ n
   · rw [reAlvlArb_of_fit hsm]
     rcases min_choice (reAlvl n q k (reE G) Δ θ) (reAreg n q k (reE G) Δ θ) with h | h
     · rw [h]
-      exact lvlStepW_cells hq hn2 hθ hθ2 hΔ hgap hsm hconn hrk (parErrLe_mono hW etaArbP_le_etaLvl) s
+      exact lvlStepW_cells hq hn2 hθ hθ2 hΔ hgap hsm hconn hrk (parErrLe_mono hW etaArbLvl_le_etaLvl) s
     · rw [h]
       exact hreg
   · rw [reAlvlArb_of_not_fit hsm]

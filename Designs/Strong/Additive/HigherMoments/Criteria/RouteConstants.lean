@@ -4,7 +4,6 @@ import Designs.Strong.Additive.HigherMoments.Criteria.OneState
 import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
 import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
 import Designs.Strong.Additive.HigherMoments.Criteria.AdditiveGluing
-import Designs.Strong.Additive.HigherMoments.Criteria.Coherence
 import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 
 /-!

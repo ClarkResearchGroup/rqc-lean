@@ -32,7 +32,7 @@ With `Δ` the lower bound on the path gap and `θ` the half-norm target of the m
 * `RsLarge n q k Δ θ`: `rsL ≤ n` and `2 arbEll ≤ n`, the system sizes on which the single-log count applies;
 * `rsN0 = max rsNQ ⌈(1 + reAord) arbLam⌉`: gates for the `Q` sectors and the ordinary sectors;
 * `rsNstar = rsN0 + midJ k · lvlN (reAlvlArb) k θ`: the single-log middle count, with seed accuracy
-  `rsEtaStar = min rsEta etaArbP`;
+  `rsEtaStar = min rsEta etaArbLvl`;
 * `rsNmid`, `rsEtaMid`: the middle on every system size (`min rsNstar reNarb` under `RsLarge`, else `reNarb`);
 * `rsSeedEta n q k Δ ε = min (kEpsTwo 136 ε k) (rsEtaMid …)` with `θ = kTheta 136 ε k`: accuracy of the `k = 2` seed;
 * `rsDepthLift n q k E T₂ Δ ε = (k − 1) T₂ + (k − 2) rsNmid`.
@@ -62,7 +62,7 @@ def rsN0 (n q k E : ℕ) (Δ θ : ℝ) : ℕ := max (rsNQ n q k E Δ θ) ⌈(1 +
 def rsNstar (n q k E : ℕ) (Δ θ : ℝ) : ℕ := rsN0 n q k E Δ θ + midJ k * lvlN (reAlvlArb n q k E Δ θ) k θ
 
 /-- The seed accuracy of the single-log middle. -/
-def rsEtaStar (n q k : ℕ) (Δ θ : ℝ) : ℝ := min (rsEta n q k Δ θ) (etaArbP n q k θ)
+def rsEtaStar (n q k : ℕ) (Δ θ : ℝ) : ℝ := min (rsEta n q k Δ θ) (etaArbLvl n q k θ)
 
 /-- Gates of the middle for every `n`: `min rsNstar reNarb` under `RsLarge`, else `reNarb`. -/
 def rsNmid (n q k E : ℕ) (Δ θ : ℝ) : ℕ := by
@@ -70,7 +70,7 @@ def rsNmid (n q k E : ℕ) (Δ θ : ℝ) : ℕ := by
 
 /-- Seed accuracy of the middle for every `n`. -/
 def rsEtaMid (n q k : ℕ) (Δ θ : ℝ) : ℝ := by
-  classical exact if RsLarge n q k Δ θ then min (rsEtaStar n q k Δ θ) (etaArbP n q k θ) else etaArbP n q k θ
+  classical exact if RsLarge n q k Δ θ then min (rsEtaStar n q k Δ θ) (etaArbLvl n q k θ) else etaArbLvl n q k θ
 
 /-- Seed accuracy of the lift. -/
 def rsSeedEta (n q k : ℕ) (Δ ε : ℝ) : ℝ := min (kEpsTwo 136 ε k) (rsEtaMid n q k Δ (kTheta 136 ε k))

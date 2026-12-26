@@ -7,7 +7,7 @@ Notes: `Notes/02_12_strong_designs_brickwork_arbitrary.tex` (TEX), Theorem 7 (mi
 `Notes/plans/ANALYSIS.md` §4(a). This file imports only Mathlib (through `ErrorStatement.lean` and the Statement
 files of `StrongDesign`). Nothing is proved in this file: it holds propositions that other files take as hypotheses or
 prove. Each is stated so that it is implied by the corresponding statement of the notes; the docstrings say how.
-`MiddleGSweep` is proved for every `q ≥ 2`, `k ≥ 1` with the count `NarbP` and the seed accuracy `etaArbP`
+`MiddleGSweep` is proved for every `q ≥ 2`, `k ≥ 2` with the count `NarbP` and the seed accuracy `etaArbP`
 (`middleGSweepGapP`, `Designs/Strong/Additive/HigherMoments/Criteria/Design.lean`).
 
 ## Main definitions

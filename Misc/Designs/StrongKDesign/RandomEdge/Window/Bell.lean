@@ -1,6 +1,6 @@
 import Designs.KCopies.Pairs.PairWeightOperator
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.Mixtures
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Misc.Designs.StrongKDesign.PairLevels.WitnessWeight
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.Witness.K1
 

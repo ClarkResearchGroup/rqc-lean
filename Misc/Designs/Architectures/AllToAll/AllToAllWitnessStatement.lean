@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 
 The constants `witLarge`, `Nwit`, `etaWit` and the others whose names start with `wit` are defined in
 `Misc/Designs/StrongKDesign/RandomEdge/AllToAllWitnessStatement.lean` (`witM1` in
-`Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean`), `annT2` and `annNq` in
+`Misc/Designs/StrongKDesign/PairLevels/WitnessLength.lean`), `annT2` and `annNq` in
 `Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`, `iidLaw` in
 `Designs/Model/AllToAllStatement.lean`, `arbEll`, `arbLam`, `etaArb`, `midJ` and `midTmin` in
 `Results/ConstantsInternal.lean`, `kTheta` in `Misc/Designs/StrongKDesign/LadderStatement.lean` and `pathGap` in

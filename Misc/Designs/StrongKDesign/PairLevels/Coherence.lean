@@ -1,16 +1,14 @@
-import Designs.Graphs.VirtualPath
-import Designs.KCopies.Pairs.PairBridge
 import Designs.Strong.Additive.HigherMoments.Criteria.Definitions
 import Designs.Strong.Additive.HigherMoments.Criteria.PairConstants
 import Designs.KCopies.Step4PairsAreRare.TwoDesign
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Coherence (Eisert Lemma 6.2) for an arbitrary region
 
 Brief `Notes/plans/ARB_BRIEF.md`, track T5. Lemma 6.2 bounds the coherence, between the paired sector and its
 complement, of a state twirled over a region `B`. The proof uses only that `B` is a `Finset` of sites, so `B` is a
-parameter (`CohLeR`, `Designs/Strong/Additive/HigherMoments/Criteria/Definitions.lean`) and may change from window to
-window. Eisert Lemma 5.2
+parameter (`CohLeR`) and may change from window to window. Eisert Lemma 5.2
 (`pairWeightLe_of_parErrLe`) holds after every list that starts with the prefix `W`, which gives the bound for
 every region of `2 arbEll` sites after `List.ofFn W ++ l`, for any `l`. The versions for the snake region of the
 brickwork (`cohLe_of_localProj`, `cohLe_of_pairWeightLe`) are in `Misc/Designs/StrongKDesign/Middle/`.
@@ -34,11 +32,85 @@ namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick Rqc Rqc.Weingarten
 
+/-! ## The constant -/
+
+section Const
+
+variable {L D q k : ℕ} {θ : ℝ}
+
+/-- **The coherence weight constant** (Eisert, Step 2 of Theorem 2.2): with `η = etaMid L D q k θ` the weight bound
+`(k²/2)(q^{-4ℓ} + η)`, `ℓ = midEll L D q k θ`, is at most `midTmin k θ² / 4`, the `τ` of
+`cohLeR_of_pairWeightLe` (`Misc/Designs/StrongKDesign/PairLevels/Coherence.lean`, `h(τ) ≤ 2√τ = midTmin`). -/
+theorem coh_const_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) (hD : 1 ≤ D) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    (k : ℝ) ^ 2 / 2 * (1 / ((q : ℝ) ^ midEll L D q k θ) ^ 4 + etaMid L D q k θ) ≤ midTmin k θ ^ 2 / 4 := by
+  set X := (q : ℝ) ^ midEll L D q k θ with hXdef
+  set t := midTmin k θ with htdef
+  have ht0 : 0 < t := midTmin_pos hθ
+  have h64 : 64 * (k : ℝ) ^ 2 * (L : ℝ) ^ D ≤ t * X := mul_le_midTmin_mul_pow_midEll hq hk hL hθ
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn2 : (2 : ℝ) ≤ (L : ℝ) ^ D := two_le_pow_sites hL hD
+  have hlog : 1 / 2 ≤ Real.log q := half_le_log_q hq
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
+  have hX1 : 1 ≤ X := one_le_pow₀ hq1
+  have hX0 : 0 < X := by linarith
+  -- `t² / 4 ≥ θ⁴ / 4^k`
+  have hj : (4 : ℝ) ^ midJ k * 4 ^ midJ k ≤ 4 ^ k := by
+    rw [← pow_add]; exact pow_le_pow_right₀ (by norm_num) (by unfold midJ; omega)
+  have hj0 : (0 : ℝ) < 4 ^ midJ k := by positivity
+  have ht2 : θ ^ 4 / 4 ^ k ≤ t ^ 2 / 4 := by
+    have e : t ^ 2 / 4 = θ ^ 4 / (4 ^ midJ k * 4 ^ midJ k) := by
+      rw [htdef, midTmin, midT]; field_simp; ring
+    rw [e]
+    exact div_le_div_of_nonneg_left (by positivity) (by positivity) hj
+  -- the Haar part: `(k²/2)/X⁴ ≤ t²/8`
+  have hA : (k : ℝ) ^ 2 / 2 * (1 / X ^ 4) ≤ t ^ 2 / 8 := by
+    have h1 : 128 * (k : ℝ) ^ 2 ≤ t * X := by nlinarith
+    have h1' : 2 * (k : ℝ) ≤ t * X := by nlinarith
+    have h2 : 4 * (k : ℝ) ^ 2 ≤ (t * X) ^ 2 := by
+      have := pow_le_pow_left₀ (by positivity) h1' 2
+      nlinarith
+    have h3 : (t * X) ^ 2 ≤ t ^ 2 * X ^ 4 := by
+      have : X ^ 2 ≤ X ^ 4 := pow_le_pow_right₀ hX1 (by norm_num)
+      nlinarith [mul_le_mul_of_nonneg_left this (sq_nonneg t)]
+    rw [div_mul_div_comm, mul_one, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  -- the prefix part: `(k²/2) etaMid ≤ θ⁴/(2 · 4^k) ≤ t²/8`
+  have hB : (k : ℝ) ^ 2 / 2 * etaMid L D q k θ ≤ t ^ 2 / 8 := by
+    have hkn : 2 ≤ (k : ℝ) * (L : ℝ) ^ D := by nlinarith
+    have hknl : 1 ≤ (k : ℝ) * (L : ℝ) ^ D * Real.log q := by nlinarith
+    have hK : 1 ≤ 64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q := by nlinarith
+    have e : (k : ℝ) ^ 2 / 2 * etaMid L D q k θ =
+        θ ^ 4 / 4 ^ k / (2 * (64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q)) := by
+      unfold etaMid
+      have : (0 : ℝ) < k := by linarith
+      field_simp
+    rw [e]
+    have hθ4 : 0 ≤ θ ^ 4 / 4 ^ k := by positivity
+    calc θ ^ 4 / 4 ^ k / (2 * (64 * (k : ℝ) * (L : ℝ) ^ D * Real.log q)) ≤ θ ^ 4 / 4 ^ k / 2 :=
+          div_le_div_of_nonneg_left hθ4 (by norm_num) (by linarith)
+      _ ≤ t ^ 2 / 8 := by linarith
+  have e : (k : ℝ) ^ 2 / 2 * (1 / X ^ 4 + etaMid L D q k θ) =
+      (k : ℝ) ^ 2 / 2 * (1 / X ^ 4) + (k : ℝ) ^ 2 / 2 * etaMid L D q k θ := by ring
+  rw [e]
+  linarith
+
+end Const
+
 /-! ## Lemma 6.2 for an arbitrary region -/
 
 section Coherence
 
 variable {n q : ℕ}
+
+/-- Lemma 6.2 hypothesis form with the region `B` as a parameter: after the gate list `l`, the coherence of the
+region-twirled state between the paired sector and its complement is at most `t`. -/
+def CohLeR (n q r r' : ℕ) (B : Finset (Fin n)) (l : List (Edge n)) (t : ℝ) : Prop :=
+  ∀ (α : Type) [Fintype α] [DecidableEq α]
+    (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
+    ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → ρ.PosDef →
+      Rqc.Drel (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))
+        (Rqc.pinch (pairProj r r' α)
+          (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))) ≤ t
 
 /-- **Lemma 6.2 for the region `B`**: a projection `R` with `P R = P` commuting with
 the region twirl, whose weight above `P` after `l` is at most `τ ≤ 1/2`, gives `CohLeR … t` for `h(τ) ≤ t`. -/

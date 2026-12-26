@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.Criteria.WindowBounds
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessBlocks
+import Misc.Designs.StrongKDesign.PairLevels.WitnessBlocks
 
 /-!
 # The cost of pinching by disjoint cells of a virtual order

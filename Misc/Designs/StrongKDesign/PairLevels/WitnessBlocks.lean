@@ -1,5 +1,6 @@
 import RqcLean.Entropy.Pinching.Family
 import Designs.KCopies.Pairs.NoPair
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Witness blocks of an order

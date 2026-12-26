@@ -1,25 +1,24 @@
-import Designs.Model.MiddleWinStatement
 import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
+import Misc.Designs.StrongKDesign.PairLevels.WitnessLength
 import Results.Constants
+import Misc.Designs.StrongKDesign.PairLevels.ConstantsStatement
 
 /-!
-# Constants of the middle theorem with pinched levels
+# Constants of the middle theorem with pair-removal levels
 
-Arithmetic facts about the constants `lvlM`, `lvlS`, `lvlK`, `lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `etaLvl`
-(`Results/ConstantsInternal.lean`) and `NarbP`, `etaArbP` (`Results/Constants.lean`). No operators appear in this
-file.
+Arithmetic facts about the constants `lvlM`, `lvlS`, `lvlK`, `lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `etaLvl`,
+`NarbLvl`, `etaArbLvl` (`ConstantsStatement.lean`). No operators appear in this file.
 
 ## Main results
 
 * `two_le_lvlM`, `lvlM_spec_pairs : (32 π)^π ≤ q^(2 lvlM)` and `two_mul_pairs_le_pow_lvlM : 2 (p + p') ≤ q^lvlM` for a
   sector `(p, p') = (r + 1, r' + 1)` with `p + p' ≤ k`;
-* `lvlK_nonneg`, `lvlAc_nonneg`, `lvlA_nonneg`, `lvlA_le_arbA0R`, `lvlA_cases`;
+* `lvlK_nonneg`, `lvlAc_nonneg`, `lvlA_le_arbA0R`, `lvlA_cases`;
 * `log_two_div_tmin_nonneg`, `log_two_div_tmin_le_arbLam : log (2 / tmin) ≤ Λ`;
-* `lvlN_mono`, `arbNordR_le_NarbP`;
+* `lvlN_mono`;
 * `le_sixteen_pow_lvlS : 8 / tmin² ≤ 16^lvlS`; `etaLvl_nonneg`, `etaLvl_pos`;
 * **`lvl_weight_le`**: the budget of the cell weight, `16^{-s} + (2 π)^s etaLvl ≤ tmin²/4` with `s = lvlS`;
-* `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_pos`, `etaArbP_le_one`.
+* `etaArbLvl_le_etaArb`, `etaArbLvl_le_etaLvl`, `etaArbLvl_pos`.
 -/
 
 noncomputable section
@@ -68,13 +67,6 @@ theorem lvlA_cases : (lvlS k θ * lvlM q k ≤ n ∧ lvlA n q k g Δ θ = lvlAc 
     · exact Or.inr (min_eq_right h')
   · exact Or.inr rfl
 
-theorem lvlA_nonneg (hq : 2 ≤ q) (hΔ : 0 < Δ) : 0 ≤ lvlA n q k g Δ θ := by
-  rcases lvlA_cases (n := n) (q := q) (k := k) (g := g) (Δ := Δ) (θ := θ) with ⟨_, h⟩ | h
-  · rw [h]
-    exact lvlAc_nonneg hΔ
-  · rw [h]
-    exact arbA0R_nonneg hq hΔ
-
 theorem lvlA_le_arbA0R : lvlA n q k g Δ θ ≤ arbA0R n q k g Δ θ := by
   unfold lvlA
   split_ifs
@@ -109,10 +101,6 @@ theorem log_two_div_tmin_le_arbLam (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) 
 theorem lvlN_mono {a a' : ℝ} (h : a ≤ a') (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) : lvlN a k θ ≤ lvlN a' k θ := by
   unfold lvlN
   exact Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) (log_two_div_tmin_nonneg hθ hθ2))
-
-/-! ## The count `NarbP` -/
-
-theorem arbNordR_le_NarbP : arbNordR n q k g Δ θ ≤ NarbP n q k g Δ θ := Nat.le_add_right _ _
 
 /-! ## The number of cells `lvlS` and the accuracy `etaLvl` -/
 
@@ -176,24 +164,14 @@ theorem lvl_weight_le (hθ : 0 < θ) {r r' : ℕ} (h : r + 1 + (r' + 1) ≤ k) :
     exact mul_le_mul_of_nonneg_right hbase etaLvl_nonneg
   linarith
 
-/-! ## The seed accuracy `etaArbP` -/
+/-! ## The seed accuracy `etaArbLvl` -/
 
-theorem etaArbP_le_etaArb : etaArbP n q k θ ≤ etaArb n q k θ := min_le_left _ _
+theorem etaArbLvl_le_etaArb : etaArbLvl n q k θ ≤ etaArb n q k θ := min_le_left _ _
 
-theorem etaArbP_le_etaLvl : etaArbP n q k θ ≤ etaLvl k θ := min_le_right _ _
+theorem etaArbLvl_le_etaLvl : etaArbLvl n q k θ ≤ etaLvl k θ := min_le_right _ _
 
-theorem etaArbP_pos (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) : 0 < etaArbP n q k θ :=
+theorem etaArbLvl_pos (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) : 0 < etaArbLvl n q k θ :=
   lt_min (etaArb_pos hq (by omega) hn hθ) (etaLvl_pos hk hθ)
-
-theorem etaArbP_le_one (hk : 2 ≤ k) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) : etaArbP n q k θ ≤ 1 := by
-  refine etaArbP_le_etaLvl.trans ?_
-  have hP : (1 : ℝ) ≤ ((k ^ 2 / 4 : ℕ) : ℝ) := Nat.one_le_cast.mpr (one_le_pairsMax hk)
-  have hD : (1 : ℝ) ≤ (2 * ((k ^ 2 / 4 : ℕ) : ℝ)) ^ lvlS k θ := one_le_pow₀ (by linarith only [hP])
-  have ht : midTmin k θ ^ 2 ≤ 1 :=
-    pow_le_one₀ (midTmin_pos hθ).le ((midTmin_le_half hθ hθ2).trans (by norm_num))
-  unfold etaLvl
-  rw [div_le_one (by linarith only [hD])]
-  linarith only [hD, ht]
 
 end StrongKDesign
 
