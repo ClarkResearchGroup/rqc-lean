@@ -199,7 +199,7 @@ theorem rho_spec {q : ℝ} (hq : 1 < q) :
     0 < Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ∧ Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ≤ 1 ∧
       Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ^ 2 = 1 - ((q - 1) / (q + 1)) ^ 4 := by
   have h0 : 0 ≤ (q - 1) / (q + 1) := div_nonneg (by linarith only [hq]) (by linarith only [hq])
-  have h1 : (q - 1) / (q + 1) < 1 := (div_lt_one (by linarith only [hq])).2 (by linarith only)
+  have h1 : (q - 1) / (q + 1) < 1 := (div_lt_one (by linarith only [hq])).2 (by linarith only [hq])
   have h2 : ((q - 1) / (q + 1)) ^ 4 < 1 := pow_lt_one₀ h0 h1 (by norm_num)
   have h3 : 0 ≤ ((q - 1) / (q + 1)) ^ 4 := pow_nonneg h0 4
   exact ⟨Real.sqrt_pos.2 (by linarith only [h2]), Real.sqrt_le_one.2 (by linarith only [h3]),

@@ -14,11 +14,12 @@ The statements are in `Results/LowerBounds/WeakRelativeError.lean`; random pairs
 ## Proof
 
 Let `P` be the sign kernel of the circuit and `+` the all-true configuration. A relative error `ε` gives
-`E P(+, +) ≤ (1 + ε) Π(+, +)` for the kernel `Π` of Haar. In the basis of characters `2^n P(+, +)` is a sum of nonnegative
-terms, one for each set `A` of sites. The term of `A` is at least `∏_{i ∈ A} y_i` and at least `∏_{i ∉ A} y_i`, where the
-numbers `y_i ∈ [1/q, 1]` start at `1` and a gate on `i`, `j` replaces both by `β (1 + y_i y_j)`, `β = q/(q² + 1)`. The
-product of the `y_i - 1/q` shrinks by at most `(2/(q² + 1))²` per gate, so their sum is at least
-`n (1 - 1/q) (2/(q² + 1))^(2L/n)` after `L` gates. This sum is, up to a factor, a lower bound for the relative error.
+`E P(+, +) ≤ (1 + ε) Π(+, +)` for the kernel `Π` of Haar. In the basis of characters `2^n P(+, +)` is a sum of
+nonnegative terms, one for each set `A` of sites. The term of `A` is at least `∏_{i ∈ A} y_i` and at least
+`∏_{i ∉ A} y_i`, where the numbers `y_i ∈ [1/q, 1]` start at `1` and a gate on `i`, `j` replaces both by
+`β (1 + y_i y_j)`, `β = q/(q² + 1)`. The product of the `y_i − 1/q` shrinks by at most `(2/(q² + 1))²` per gate, so
+their sum is at least `n (1 − 1/q) (2/(q² + 1))^(2L/n)` after `L` gates. This sum is, up to a factor, a lower bound for
+the relative error.
 
 ## Main results
 
