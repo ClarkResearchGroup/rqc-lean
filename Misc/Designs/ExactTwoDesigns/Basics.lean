@@ -130,9 +130,6 @@ def gateConj (e : Edge n) (g : UG (Fin q × Fin q)) (X : TwoMat n q) : TwoMat n 
 def layerGate (r : ℕ) (i : Fin (n - 1)) (u : UG (Fin q × Fin q)) : Matrix (Reg n q) (Reg n q) ℂ :=
   if i.1 % 2 = r then embedGate (pathEdge n i) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1
 
-theorem chainGates_eq (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
-    chainGates r h = (List.ofFn fun i => layerGate r i (h i)).prod := rfl
-
 theorem continuous_layerGate (r : ℕ) (i : Fin (n - 1)) : Continuous (layerGate (q := q) r i) :=
   Continuous.if_const _ ((continuous_embedGate (pathEdge n i)).comp continuous_subtype_val) continuous_const
 

@@ -125,6 +125,16 @@ private theorem pairBits_symm_apply (y : Reg (2 * m) 2) {K : Fin m} {a b : Fin (
   rw [e1, e2]
   rfl
 
+private theorem pairBits_symm_eq_iff {y y' : Reg (2 * m) 2} {K : Fin m} :
+    (pairBits m).symm y K = (pairBits m).symm y' K ↔ ∀ k : Fin (2 * m), k.1 / 2 = K.1 → y k = y' k := by
+  obtain ⟨a, ha⟩ : ∃ a : Fin (2 * m), a.1 = 2 * K.1 := ⟨⟨2 * K.1, by omega⟩, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b : Fin (2 * m), b.1 = 2 * K.1 + 1 := ⟨⟨2 * K.1 + 1, by omega⟩, rfl⟩
+  rw [pairBits_symm_apply y ha hb, pairBits_symm_apply y' ha hb, fourBits.symm.injective.eq_iff, Prod.mk.injEq]
+  refine ⟨fun h k hk => ?_, fun h => ⟨h a (by omega), h b (by omega)⟩⟩
+  rcases (show k.1 = a.1 ∨ k.1 = b.1 by omega) with e | e
+  · rw [Fin.ext e, h.1]
+  · rw [Fin.ext e, h.2]
+
 /-- An operator on the pairs as an operator on the qubits. -/
 private def pairHom (m : ℕ) : Matrix (Reg m 4) (Reg m 4) ℂ →* Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ where
   toFun := Matrix.reindex (pairBits m) (pairBits m)
@@ -498,45 +508,17 @@ private theorem reindex_local {j : Fin (m - 1)} {i₀ i₂ : Fin (2 * m - 1)} (h
     pairBits_symm_apply z (K := (pathEdge m j).1.2) (a := (pathEdge (2 * m) i₂).1.1) (b := (pathEdge (2 * m) i₂).1.2)
       (show i₂.1 = 2 * (j.1 + 1) by omega) (show i₂.1 + 1 = 2 * (j.1 + 1) + 1 by omega)
   refine if_congr ⟨fun h k k1 k2 k3 k4 => ?_, fun h K K1 K2 => ?_⟩ ?_ rfl
-  · have k1' : k.1 ≠ i₀.1 := fun e => k1 (Fin.ext e)
-    have k2' : k.1 ≠ i₀.1 + 1 := fun e => k2 (Fin.ext e)
-    have k3' : k.1 ≠ i₂.1 := fun e => k3 (Fin.ext e)
-    have k4' : k.1 ≠ i₂.1 + 1 := fun e => k4 (Fin.ext e)
-    have hk := k.2
-    obtain ⟨K, hK⟩ : ∃ K : Fin m, K.1 = k.1 / 2 := ⟨⟨k.1 / 2, by omega⟩, rfl⟩
-    obtain ⟨a, ha⟩ : ∃ a : Fin (2 * m), a.1 = 2 * K.1 := ⟨⟨2 * K.1, by omega⟩, rfl⟩
-    obtain ⟨b, hb⟩ : ∃ b : Fin (2 * m), b.1 = 2 * K.1 + 1 := ⟨⟨2 * K.1 + 1, by omega⟩, rfl⟩
-    have h5 := h K
-      (fun e => by
-        have e' : K.1 = j.1 := congrArg Fin.val e
-        omega)
-      (fun e => by
-        have e' : K.1 = j.1 + 1 := congrArg Fin.val e
-        omega)
-    rw [pairBits_symm_apply y ha hb, pairBits_symm_apply y' ha hb] at h5
-    have h6 := Prod.ext_iff.1 (fourBits.symm.injective h5)
-    rcases (show k.1 = a.1 ∨ k.1 = b.1 by omega) with e | e
-    · rw [Fin.ext e]
-      exact h6.1
-    · rw [Fin.ext e]
-      exact h6.2
-  · have K1' : K.1 ≠ j.1 := fun e => K1 (Fin.ext e)
-    have K2' : K.1 ≠ j.1 + 1 := fun e => K2 (Fin.ext e)
-    have hK := K.2
-    have off : ∀ k : Fin (2 * m), k.1 / 2 = K.1 → y k = y' k := by
-      intro k hk
-      refine h k (fun e => ?_) (fun e => ?_) (fun e => ?_) (fun e => ?_)
-      · have e' : k.1 = i₀.1 := congrArg Fin.val e
-        omega
-      · have e' : k.1 = i₀.1 + 1 := congrArg Fin.val e
-        omega
-      · have e' : k.1 = i₂.1 := congrArg Fin.val e
-        omega
-      · have e' : k.1 = i₂.1 + 1 := congrArg Fin.val e
-        omega
-    obtain ⟨a, ha⟩ : ∃ a : Fin (2 * m), a.1 = 2 * K.1 := ⟨⟨2 * K.1, by omega⟩, rfl⟩
-    obtain ⟨b, hb⟩ : ∃ b : Fin (2 * m), b.1 = 2 * K.1 + 1 := ⟨⟨2 * K.1 + 1, by omega⟩, rfl⟩
-    rw [pairBits_symm_apply y ha hb, pairBits_symm_apply y' ha hb, off a (by omega), off b (by omega)]
+  · have k1' : k.1 ≠ i₀.1 := Fin.val_ne_of_ne k1
+    have k2' : k.1 ≠ i₀.1 + 1 := Fin.val_ne_of_ne k2
+    have k3' : k.1 ≠ i₂.1 := Fin.val_ne_of_ne k3
+    have k4' : k.1 ≠ i₂.1 + 1 := Fin.val_ne_of_ne k4
+    exact pairBits_symm_eq_iff.1 (h ⟨k.1 / 2, by omega⟩ (Fin.ne_of_val_ne (show k.1 / 2 ≠ j.1 by omega))
+      (Fin.ne_of_val_ne (show k.1 / 2 ≠ j.1 + 1 by omega))) k rfl
+  · have K1' : K.1 ≠ j.1 := Fin.val_ne_of_ne K1
+    have K2' : K.1 ≠ j.1 + 1 := Fin.val_ne_of_ne K2
+    exact pairBits_symm_eq_iff.2 fun k hk => h k (Fin.ne_of_val_ne (show k.1 ≠ i₀.1 by omega))
+      (Fin.ne_of_val_ne (show k.1 ≠ i₀.1 + 1 by omega)) (Fin.ne_of_val_ne (show k.1 ≠ i₂.1 by omega))
+      (Fin.ne_of_val_ne (show k.1 ≠ i₂.1 + 1 by omega))
   · rw [s1 y, s1 y', s2 y, s2 y']
     rfl
 
@@ -811,7 +793,7 @@ private theorem isProbabilityMeasure_choiceLaw {b : ℝ} (h0 : 0 ≤ b) (h1 : ((
     IsProbabilityMeasure (choiceLaw b) := by
   have h2 := isProbabilityMeasure_gateMix (q := 4) (by norm_num) (swapTwo 4) h0 h1
   rw [← map_choiceLaw] at h2
-  exact Measure.isProbabilityMeasure_of_map (measurable_of_finite _).aemeasurable
+  exact Measure.isProbabilityMeasure_of_map (measurable_of_finite ![1, swapTwo 4, swapTwo 4]).aemeasurable
 
 private theorem isProbabilityMeasure_dataLaw {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     IsProbabilityMeasure (dataLaw b) := by
@@ -827,7 +809,7 @@ private theorem measurable_factors (W : UG (Fin 4 × Fin 4)) : Measurable
   exact measurable_id.prodMap (hG.prodMap measurable_id)
 
 private theorem measurable_ofData (W : UG (Fin 4 × Fin 4)) : Measurable (ofData W) :=
-  continuous_dressed.measurable.comp (measurable_factors W)
+  (continuous_dressed.measurable.comp (measurable_factors W) :)
 
 private theorem map_ofData (W : UG (Fin 4 × Fin 4)) {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     (dataLaw b).map (ofData W) = dressedGate W b := by
