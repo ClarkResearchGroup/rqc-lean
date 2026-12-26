@@ -285,7 +285,6 @@ theorem exists_layerErr_le {T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hn : 2 ≤ n) (h
   rw [hL] at h2
   generalize log (n / ε) = E at h1 h2 hE hδ
   have hE0 : 0 < E := by linarith only [hE]
-  have hQ0 : 0 < q ^ 2 := by linarith only [hQ]
   have hP : 4 * E ≤ q ^ 2 * E := mul_le_mul_of_nonneg_right hQ hE0.le
   have hN : 40000 * (q ^ 2 * E) ≤ n := by linarith only [h1]
   -- `L ≥ 3/5`
