@@ -2,12 +2,14 @@ import ExactEntropy.Variance.Pointwise
 import RqcLean.Analysis.Entropy
 
 /-!
-# Log-free variance: Rényi sandwich and the pointwise bound `d G ≤ K₁ a + K₂ m̃₃/a + K₃ a^{3/2} m̃_{1/2}`
+# Log-free variance: Rényi sandwich and the pointwise bound on `d G`
 
 `mh l = (1/d) ∑ √(d l i)`.  With `c = log d - Sent l`:
 * `renyi_lower : -2 log (mh l) ≤ c`, `renyi_upper : c ≤ log (Variance.Pointwise.mt l 2)`;
-* `dG_le_P : d G ≤ 1.065 a + 10.81 m̃₃/a + 8.67 a^{3/2} m̃_{1/2}` (note constants `8/e²`, `80/e²`, `64/e²`
-  are implied; the `a`-coefficient is sharper, using `Pointwise.ysq_logsq_le`).
+* `dG_le_P : d G ≤ 1.065 a + 14.605 m̃₃/a + 13.54 a (0.7 s + 0.35 r⁴)` for every factorisation
+  `√a · mh l = s r` with `s, r > 0`.  In the application `s = √a (1/d) tr X^{1/2}` and `r = (tr X/d)^{-1/2}`,
+  so that the right side is linear in quantities whose expectations are known.  The factorisation is separated by
+  `pow_four_le_of_pow_five`: `v⁴ ≤ 0.7 s + 0.35 r⁴` for `v⁵ = s r`.
 -/
 
 open Rqc
@@ -89,13 +91,21 @@ end
 
 /-! ### Scalar pieces -/
 
-/-- `log² v ≤ 16 e⁻² √v` for `v ≥ 1`. -/
-theorem log_sq_le_sqrt (v : ℝ) (hv : 1 ≤ v) :
-    Real.log v ^ 2 ≤ 16 * exp (-2) * Real.sqrt v := by
-  have h1 : 1 ≤ Real.sqrt v := by rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt hv
-  have h := log_sq_le (Real.sqrt v) h1
-  rw [Real.log_sqrt (by linarith)] at h
-  nlinarith [h]
+/-- weighted AM-GM: `v⁴ ≤ 0.7 s + 0.35 r⁴` for `v⁵ = s r` -/
+theorem pow_four_le_of_pow_five {v s r : ℝ} (hv : 0 ≤ v) (hr : 0 < r) (h : v ^ 5 = s * r) :
+    v ^ 4 ≤ 7 / 10 * s + 7 / 20 * r ^ 4 := by
+  -- `(z - z₀)² (4z³ + 3z₀z² + 2z₀²z + z₀³) = 4z⁵ - 5z₀z⁴ + z₀⁵` at `z = v/r`, `z₀ = 8/7`
+  have h1 : 0 ≤ (v - 8 / 7 * r) ^ 2 * (4 * v ^ 3 + 3 * (8 / 7 * r) * v ^ 2 + 2 * (8 / 7 * r) ^ 2 * v
+      + (8 / 7 * r) ^ 3) := by positivity
+  have h2 : (v - 8 / 7 * r) ^ 2 * (4 * v ^ 3 + 3 * (8 / 7 * r) * v ^ 2 + 2 * (8 / 7 * r) ^ 2 * v
+      + (8 / 7 * r) ^ 3) = 4 * v ^ 5 - 40 / 7 * (r * v ^ 4) + (8 / 7) ^ 5 * r ^ 5 := by ring
+  have h3 : 0 ≤ r ^ 5 := by positivity
+  rw [h2, h] at h1
+  have h4 : r * v ^ 4 ≤ r * (7 / 10 * s + 7 / 20 * r ^ 4) := by
+    have e : r * (7 / 10 * s + 7 / 20 * r ^ 4) = 7 / 10 * (s * r) + 7 / 20 * r ^ 5 := by ring
+    rw [e]
+    linarith
+  exact le_of_mul_le_mul_left h4 hr
 
 theorem exp_neg_two_le' : exp (-2) ≤ (1 / 7.389 : ℝ) := by
   have h1 : (2718281828 / 1000000000 : ℝ) < exp 1 := by
@@ -107,15 +117,15 @@ theorem exp_neg_two_le' : exp (-2) ≤ (1 / 7.389 : ℝ) := by
   norm_num; linarith
 
 /-- centring term, both sides. -/
-theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
-    (h23 : m2 ^ 2 ≤ m3) (hlo : -2 * Real.log mh ≤ c) (hhi : c ≤ Real.log m2) :
-    2 * m2 * (Real.log a - c) ^ 2
-      ≤ 72 * exp (-2) * (m3 / a) + 64 * exp (-2) * (a * (Real.sqrt a * mh)) := by
+theorem centring (m2 m3 mh a c s r : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh) (hs : 0 < s) (hr : 0 < r)
+    (h23 : m2 ^ 2 ≤ m3) (hlo : -2 * Real.log mh ≤ c) (hhi : c ≤ Real.log m2) (hsr : √a * mh = s * r) :
+    2 * m2 * (Real.log a - c) ^ 2 ≤ 100 * exp (-2) * (m3 / a + a * (7 / 10 * s + 7 / 20 * r ^ 4)) := by
   have hE : 0 < exp (-2) := exp_pos _
   have hm3 : 0 ≤ m3 := le_trans (sq_nonneg _) h23
-  have hdiv : 0 ≤ m3 / a := by positivity
-  have hw0 : 0 < Real.sqrt a * mh := by have := Real.sqrt_pos.2 ha; positivity
-  have hnn2 : 0 ≤ 64 * exp (-2) * (a * (Real.sqrt a * mh)) := by positivity
+  have hdiv : 0 ≤ exp (-2) * (m3 / a) := by positivity
+  have hnn2 : 0 ≤ exp (-2) * (a * (7 / 10 * s + 7 / 20 * r ^ 4)) := by positivity
+  have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
+  have h5' : exp (-2) * (m2 ^ 2 / a) ≤ exp (-2) * (m3 / a) := mul_le_mul_of_nonneg_left h5 hE.le
   rcases le_or_gt (Real.log a) c with h | h
   · -- c ≥ log a
     have hw : 1 ≤ m2 / a := by
@@ -126,28 +136,43 @@ theorem centring (m2 m3 mh a c : ℝ) (ha : 0 < a) (hm2 : 0 < m2) (hmh : 0 < mh)
     have h1 : (Real.log a - c) ^ 2 ≤ Real.log (m2 / a) ^ 2 := by
       have : (Real.log a - c) ^ 2 = (c - Real.log a) ^ 2 := by ring
       rw [this]; apply pow_le_pow_left₀ (by linarith); rw [hlw]; linarith
-    have h3 := h1.trans (log_sq_le _ hw)
-    have e : 2 * m2 * (4 * exp (-2) * (m2 / a)) = 8 * exp (-2) * (m2 ^ 2 / a) := by field_simp; ring
-    have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
-    nlinarith
-  · set w := Real.sqrt a * mh with hwdef
-    have hlw : Real.log w = Real.log a / 2 + Real.log mh := by
-      rw [hwdef, Real.log_mul (Real.sqrt_pos.2 ha).ne' hmh.ne', Real.log_sqrt ha.le]
-    have hw1 : 1 < w := by
-      have : 0 < Real.log w := by linarith
-      exact (Real.log_pos_iff hw0.le).1 this
-    have h2 := log_sq_le_sqrt w hw1.le
-    have h3 : (Real.log a - c) ^ 2 ≤ 64 * exp (-2) * Real.sqrt w := by nlinarith
-    set v := Real.sqrt w with hv
-    have hv2 : v ^ 2 = w := Real.sq_sqrt hw0.le
-    -- m2 v ≤ (m2²/a + a w)/2
-    have key : m2 * v ≤ (m2 ^ 2 / a + a * w) / 2 := by
-      have e : m2 ^ 2 / a + a * w - 2 * (m2 * v) = a * (m2 / a - v) ^ 2 := by
-        rw [← hv2]; field_simp; ring
-      have : 0 ≤ a * (m2 / a - v) ^ 2 := by positivity
+    have h3 := mul_le_mul_of_nonneg_left (h1.trans (log_sq_le _ hw)) (by linarith : 0 ≤ 2 * m2)
+    have e : 2 * m2 * (4 * exp (-2) * (m2 / a)) = 8 * (exp (-2) * (m2 ^ 2 / a)) := by ring
+    rw [e] at h3
+    linarith
+  · -- c < log a: `log a - c ≤ 2 log u` for `u = √a mh`, and `v = u^{1/5}`
+    have hu0 : 0 < √a * mh := mul_pos (Real.sqrt_pos.2 ha) hmh
+    have hlu : Real.log (√a * mh) = Real.log a / 2 + Real.log mh := by
+      rw [Real.log_mul (Real.sqrt_pos.2 ha).ne' hmh.ne', Real.log_sqrt ha.le]
+    have hu1 : 1 < √a * mh := (Real.log_pos_iff hu0.le).1 (by linarith)
+    obtain ⟨v, hv1, hv5⟩ : ∃ v : ℝ, 1 ≤ v ∧ v ^ 5 = √a * mh :=
+      ⟨(√a * mh) ^ (((5 : ℕ) : ℝ)⁻¹), Real.one_le_rpow hu1.le (by positivity),
+        Real.rpow_inv_natCast_pow hu0.le (by norm_num)⟩
+    have hl5 : Real.log (√a * mh) = 5 * Real.log v := by rw [← hv5, Real.log_pow]; norm_num
+    have hl2 : Real.log (v ^ 2) = 2 * Real.log v := by rw [Real.log_pow]; norm_num
+    have h2 := log_sq_le (v ^ 2) (one_le_pow₀ hv1)
+    rw [hl2] at h2
+    have h3 : (Real.log a - c) ^ 2 ≤ (10 * Real.log v) ^ 2 :=
+      pow_le_pow_left₀ (by linarith) (by linarith) 2
+    have h4 : (Real.log a - c) ^ 2 ≤ 100 * (exp (-2) * v ^ 2) := by
+      have e : (10 * Real.log v) ^ 2 = 25 * (2 * Real.log v) ^ 2 := by ring
+      rw [e] at h3
       linarith
-    have h5 : m2 ^ 2 / a ≤ m3 / a := div_le_div_of_nonneg_right h23 ha.le
-    nlinarith
+    -- `m2 v² ≤ (m2²/a + a v⁴)/2`
+    have key : 2 * (m2 * v ^ 2) ≤ m2 ^ 2 / a + a * v ^ 4 := by
+      have e : m2 ^ 2 / a + a * v ^ 4 - 2 * (m2 * v ^ 2) = a * (m2 / a - v ^ 2) ^ 2 := by
+        linear_combination (m2 / a - 2 * v ^ 2) * (mul_div_cancel₀ m2 ha.ne').symm
+      have : 0 ≤ a * (m2 / a - v ^ 2) ^ 2 := by positivity
+      linarith
+    have h6 : v ^ 4 ≤ 7 / 10 * s + 7 / 20 * r ^ 4 :=
+      pow_four_le_of_pow_five (by linarith) hr (hv5.trans hsr)
+    have h7 : 2 * (m2 * v ^ 2) ≤ m3 / a + a * (7 / 10 * s + 7 / 20 * r ^ 4) :=
+      key.trans (add_le_add h5 (mul_le_mul_of_nonneg_left h6 ha.le))
+    calc 2 * m2 * (Real.log a - c) ^ 2 ≤ 2 * m2 * (100 * (exp (-2) * v ^ 2)) :=
+          mul_le_mul_of_nonneg_left h4 (by linarith)
+      _ = 100 * exp (-2) * (2 * (m2 * v ^ 2)) := by ring
+      _ ≤ 100 * exp (-2) * (m3 / a + a * (7 / 10 * s + 7 / 20 * r ^ 4)) :=
+          mul_le_mul_of_nonneg_left h7 (by linarith)
 
 section
 variable {d : ℕ} {l : Fin d → ℝ}
@@ -201,29 +226,22 @@ theorem dG_centred (a : ℝ) (ha : 0 < a) :
   rw [e5] at hbb
   exact hbb
 
-/-- **Lemma P**: for `a > 0`,
-`d G ≤ 1.065 a + 10.81 m̃₃/a + 8.67 a^{3/2} m̃_{1/2}`. -/
-theorem dG_le_P (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Rqc.sqLogVar l ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * Variance.Pointwise.mt l 3 / a
-      + (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * mh l := by
+/-- **Lemma P**: for `a > 0` and `√a m̃_{1/2} = s r`,
+`d G ≤ 1.065 a + 14.605 m̃₃/a + 13.54 a (0.7 s + 0.35 r⁴)`. -/
+theorem dG_le_P (a : ℝ) (ha : 0 < a) {s r : ℝ} (hs : 0 < s) (hr : 0 < r) (hsr : √a * mh l = s * r) :
+    (d : ℝ) * Rqc.sqLogVar l ≤ (1065 / 1000 : ℝ) * a + (14605 / 1000 : ℝ) * (Variance.Pointwise.mt l 3 / a)
+      + (1354 / 100 : ℝ) * (a * (7 / 10 * s + 7 / 20 * r ^ 4)) := by
   have h0 := dG_centred hpos hsum a ha
-  have hlo := renyi_lower hpos hsum
-  have hhi := renyi_upper hpos hsum
-  have hcen := centring (Variance.Pointwise.mt l 2) (Variance.Pointwise.mt l 3) (mh l) a (Real.log d - Sent l) ha (mt_pos hpos hsum 2)
-    (mh_pos hpos hsum) (mt_two_sq_le hpos hsum) hlo hhi
+  have hcen := centring (Variance.Pointwise.mt l 2) (Variance.Pointwise.mt l 3) (mh l) a (Real.log d - Sent l) s r
+    ha (mt_pos hpos hsum 2) (mh_pos hpos hsum) hs hr (mt_two_sq_le hpos hsum) (renyi_lower hpos hsum)
+    (renyi_upper hpos hsum) hsr
   have hm3 := mt_pos hpos hsum 3
-  have hmh := mh_pos hpos hsum
-  have hE := exp_neg_two_le'
-  have hrp : a ^ (3 / 2 : ℝ) = a * Real.sqrt a := by
-    rw [Real.sqrt_eq_rpow, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add ha, Real.rpow_one]
   have hdiv : 0 ≤ Variance.Pointwise.mt l 3 / a := by positivity
-  have hT : 0 ≤ a * (Real.sqrt a * mh l) := by have := Real.sqrt_nonneg a; positivity
-  have e1 : a ^ (3 / 2 : ℝ) * mh l = a * (Real.sqrt a * mh l) := by rw [hrp]; ring
-  have e2 : (1081 / 100 : ℝ) * Variance.Pointwise.mt l 3 / a = (1081 / 100 : ℝ) * (Variance.Pointwise.mt l 3 / a) := by ring
-  have a1 := mul_le_mul_of_nonneg_right (by linarith : 72 * exp (-2) ≤ (9745 / 1000 : ℝ)) hdiv
-  have a2 := mul_le_mul_of_nonneg_right (by linarith : 64 * exp (-2) ≤ (867 / 100 : ℝ)) hT
-  rw [e2, mul_assoc, e1]
-  nlinarith [h0, hcen, a1, a2]
+  have hT : 0 ≤ a * (7 / 10 * s + 7 / 20 * r ^ 4) := by positivity
+  have hE : 100 * exp (-2) ≤ (1354 / 100 : ℝ) :=
+    (mul_le_mul_of_nonneg_left exp_neg_two_le' (by norm_num)).trans (by norm_num)
+  have h1 := mul_le_mul_of_nonneg_right hE (add_nonneg hdiv hT)
+  linarith
 
 end
 end LogFree

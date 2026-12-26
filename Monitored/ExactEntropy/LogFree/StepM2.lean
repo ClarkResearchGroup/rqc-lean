@@ -6,7 +6,6 @@ import RqcLean.Haar.Twirl2Real
 import ExactEntropy.Tools.IncrementTraces
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Basic
-import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 import RqcLean.Spectral.PowerSums
 
@@ -24,7 +23,6 @@ Throughout, `C` is Hermitian and traceless with `−ε ⪯ C ⪯ ε`, `C′ = cj
 * **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)`, `τ = κ t`.
 -/
 
-open SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 

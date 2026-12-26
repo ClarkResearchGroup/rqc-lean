@@ -1,6 +1,5 @@
 import ExactEntropy.LogFree.StepM2
 import RqcLean.Matrix.HilbertSchmidt.Norm
-import ExactEntropy.Tools.SqrtResolvent
 import RqcLean.Spectral.PowerSums
 
 /-!
@@ -16,7 +15,6 @@ Conventions as in `LogFree/StepM2` (`C′ = cj u C`, `k = re tr C²/(d²−1)`, 
 * **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
 -/
 
-open SqrtResolvent
 open Matrix MeasureTheory Rqc
 open scoped ComplexOrder
 

@@ -16,7 +16,7 @@ API for chains driven by i.i.d. gates, Kraus maps and effect chains (including t
 matrix logarithm, Klein's inequality, von Neumann entropy, trace powers, the finite-dimensional bicommutant theorem) and scalar analysis (entropy, relative entropy,
 Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
-Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
+Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the pivot
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
 in `Monitored/Noisy/TheoremA/Tools/`.
 
@@ -109,7 +109,7 @@ acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` t
 
 ## 3. Module map
 
-Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly`, ...) are not core modules; see section 1.
+Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `Poly`, ...) are not core modules; see section 1.
 
 ### Analysis (Mathlib and other Analysis modules only; scalar real analysis)
 | Module | Provides |
@@ -615,7 +615,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `Monitored/EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
-  `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
+  `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/HalfMoment` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in

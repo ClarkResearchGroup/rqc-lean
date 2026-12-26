@@ -2805,3 +2805,18 @@ The statements `TheoremVar1` and `TheoremVar1Final` in `Misc/ExactEntropy` keep 
 `Rqc.Weingarten.casimir_weight_ge` is about `∑ a, lam a ^ 2 + ½ ∑ a, ∑ b, |lam a - lam b|` (written with both sides doubled) for any weight `lam`; it
 was about `∑ a, lam a ^ 2 + ∑ a < b, (lam a - lam b)` for an antitone `lam` on a linear order, where the two expressions agree. Deleted:
 `Rqc.Weingarten.{genAct_genAct_of_highest, weight_le_of_highest, casimir_eigenvalue_eq}`.
+
+## The half moment of the log-free variance bound from the exact formula (26 Dec 2026)
+
+`LogFree.EdG_le` and `LogFree.Gam3` are unchanged. The input on `tr X^{1/2}` is `LogFree.sqrt_mul_E_halfTr_le` with `LogFree.E_invZSq_le`
+(`Monitored/ExactEntropy/LogFree/HalfMoment.lean`).
+
+| old | new |
+|---|---|
+| module `ExactEntropy/LogFree/StepMh` (`Emhn_le`, `P1_mhn_le`, ...) | deleted; `ExactEntropy/LogFree/HalfMoment` |
+| module `ExactEntropy/Tools/SqrtResolvent` (namespace `SqrtResolvent`) | deleted |
+| `LogFree.mhn` and its lemmas (`LogFree/Normalised`) | deleted; `LogFree.halfTr`, not normalised by the trace, and `LogFree.invZSq` |
+
+Changed statements, same names: `LogFree.centring`, `LogFree.dG_le_P`, `LogFree.dGm_le_P_mat`, `LogFree.gam_scalar`. Deleted as unused:
+`LogFree.log_sq_le_sqrt`, `LogFree.specSum_spectral`, and from `LogFree/Scalar` `ylog_sq_le`, `w`, `w_half_ge`, `mhalf`, `muhalf`, `nash_half`,
+`bern_step`, `ode_step`, `betaH`, `inv_sqrt_taylor`, `gammaH`, `c1H`, `betaH_le`, `gamma_le`, `c1_ge`, `lam_le`, `ch_ge`, `bracket_le`.

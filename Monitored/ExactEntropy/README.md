@@ -1,14 +1,13 @@
 # `ExactEntropy` — entropy of the random walk `W_t = U_t B ⋯ U_1 B`
 
-`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../../RqcLean/README.md`): 76 files,
-17.7k lines, of which `Tools/` is 10 files and 2.7k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
+`ExactEntropy` is a project library on top of the core `RqcLean` (namespace `Rqc`; `../../RqcLean/README.md`): 75 files,
+16.2k lines, of which `Tools/` is 9 files and 2.1k lines. `U_i` are i.i.d. Haar on `U(d)`, `B` is a fixed `d × d` matrix with `tr B†B = d`, `X_t = W_t†W_t`, and the entropy
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the log-free variance bound (the conditional variance bounds are in `Misc/`), the mean for all `τ`, the log-free concentration bound and the qualitative Theorem 1 (`theorem1Lim`). The proofs of the `O(1/d)` mean (Theorems 1 and 2, `Main.main_clean`, `Main.main_explicit`), of the unconditional and θ-free variance bounds and of the concentration bounds `theoremConc`, `theoremConc2` are in `Misc/` (`../../Misc/README.md`): the log-free results are asymptotically better. The second-order mean
 (Theorem 4) and the rate notes behind it are in the leaf library `EntropyRates`
 (`../EntropyRates/README.md`), which imports this one; its Theorem 3 and 3′ proofs are in `Misc/`. Everything generic (Haar twirls,
 Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
 library keeps the walk, the one-step pivot algebra, the Brownian comparison, the variance towers and, in `Tools/`, the
-analysis that serves only this paper (Euler–Maclaurin kernel, determinant floor, Chebyshev split, Schur test, square-root
-resolvent, ...; full list in the section "Tools" below).
+analysis that serves only this paper (Euler–Maclaurin kernel, determinant floor, Chebyshev split, Schur test, ...; full list in the section "Tools" below).
 
 `Main.main_explicit` and `Main.main_clean` (`Misc/ExactEntropy/Main.lean`) have **no classical hypotheses**: Harish-Chandra's formula is the core theorem
 `Rqc.HC.harishChandra` and the degree-four spherical values (AX5) are the theorem `OneStep.zeta4Facts`. Section names
@@ -41,7 +40,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 
 ## Dependencies: the spine and the leaf
 
-- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 134 modules (72 here, 62 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
+- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 146 modules (71 here, 75 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
   the `Tools/` files, `Variance/`, `ThetaFree/`, all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
 - **Not on the spine, still here:** `OneStep/Pivots`, `Fluct/EntropyBounds` and `Analysis/DBounds`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
@@ -139,7 +138,7 @@ The determinant floor, log-ratio bound and Chebyshev split are in `Tools/` (`Det
 - `Tools/FracLe.lean` — `Main.Main_frac_le`: `η/(1−η) ≤ η + 1.1 η²` for `η ≤ 1/11` (used by `EntropyRates/AllTau/Main.lean` and `LogFree/MeanAllTau.lean`).
 
 ## Tools (`Tools/`)
-Ten files, 2.7k lines; each serves one argument of this library (`RqcLean/*` has the generic
+Nine files, 2.1k lines; each serves one argument of this library (`RqcLean/*` has the generic
 parts). They import only Mathlib and the core, so they could move again; the namespaces are the file names unless noted (`IncrementTraces` declares its names in the root namespace).
 `Tools/DiagMomentClosedForms.lean`, used by the rate notes only, is `EntropyRates/Tools/DiagMomentClosedForms.lean`.
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
@@ -152,13 +151,11 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 - `Tools/DetFloor.lean` — `DetFloor.*` (determinant floor) and `LogRatioBound.*` (used by `Fluct/Scalar`, `Fluct/Process`).
 - `Tools/ChebSplit.lean` — `ChebSplit.*`, the Chebyshev split of the fluctuation channel, including `fluct` (used by `Fluct/Process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (used by
-  `ThetaFree/IncrTwirl`, `LogFree/StepM2`, `LogFree/StepMh`).
+  `ThetaFree/IncrTwirl`, `LogFree/StepM2`, `LogFree/HalfMoment`).
 - `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
   `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `OneStep/PivotAlgebra.lean`).
 - `Tools/SchurTest.lean` — the Schur test for the logarithm term `hs(M†(log(M(1+C)M†) − log MM†)M) ≤ (1−ε)⁻¹ √re tr(ΓCΓC)`
   (used by `ThetaFree/Increment.lean`, `ThetaFree/StepVar.lean`).
-- `Tools/SqrtResolvent.lean` — `√y` as an integral of resolvents and Lemma R at `α = ½` (used by `LogFree/StepM2.lean`, `StepM3.lean`,
-  `StepMh.lean`).
 
 ## Variance of `S_t`
 
@@ -173,7 +170,8 @@ is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no
   `StepVar` (one martingale step, uses `Rqc.poincareU`), `Scalar`, `Assembly`, and `Misc/ExactEntropy/ThetaFree/VarianceBound` (the moment inputs and the main theorem `var_S_thetaFree`; it uses
   `Misc/ExactEntropy/Variance/MomentBound`).
 - **Log-free** (`LogFree/`, `VarianceLogFreeStatement.lean`, `VarianceLogFreeProof.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
-  `Normalised`, `StepM2`, `StepM3`, `StepMh` (normalised moments `m̃₂`, `m̃₃`, `m̃_{1/2}` along the walk), `Moments`
+  `Normalised`, `StepM2`, `StepM3` (normalised moments `m̃₂`, `m̃₃` along the walk), `HalfMoment` (`E tr X_t^{1/2}` from the exact formula
+  `Walk.E_trace_rpow`, and `E Z⁻²`), `Moments`
   (`E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`), `VarianceBound` (the variance bound `var_S_logFree`), `MeanIdentity`, `MeanAllTau` (the mean for all `τ`).
   `TheoremVar2'Final` (θ-free) is better for `τ ≲ 20`, `TheoremVar3Final` (log-free) beyond; they are incomparable.
 - **Concentration** (`ConcLogFreeProof.lean` here; `Misc/EntropyRates/ConcProof.lean`, `Misc/EntropyRates/ConcThetaFreeProof.lean`): Chebyshev's inequality with the three variance bounds, through the core's

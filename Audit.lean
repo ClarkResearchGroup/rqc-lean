@@ -101,6 +101,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.mean_offset_le
 #print axioms LogFree.mean_offset_le'
 
+-- ExactEntropy/LogFree/HalfMoment.lean
+#print axioms LogFree.cm_half
+#print axioms LogFree.sum_halfP_pow_sq_le
+#print axioms LogFree.psi_half_le
+#print axioms LogFree.sqrt_mul_E_halfTr_le
+#print axioms LogFree.E_invZSq_le
+
 -- ExactEntropy/LogFree/Moments.lean
 #print axioms LogFree.gam_scalar
 #print axioms LogFree.EdG_le
@@ -108,13 +115,10 @@ carry a `#print axioms` line in its own file. Every report should read
 -- ExactEntropy/LogFree/Normalised.lean
 #print axioms LogFree.m2n_eq_mt
 #print axioms LogFree.m3n_eq_mt
-#print axioms LogFree.mhn_eq_normEig
 #print axioms LogFree.m2n_walk
 #print axioms LogFree.m2n_sq_le_m3n
-#print axioms LogFree.mhn_le_one
 #print axioms LogFree.WinReg_m2n
 #print axioms LogFree.WinReg_m3n
-#print axioms LogFree.WinReg_mhn
 #print axioms LogFree.m2n_step
 #print axioms LogFree.m3n_step
 #print axioms LogFree.m2n_step_centred
@@ -123,7 +127,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.P1_frame
 #print axioms LogFree.m3n_frame
 #print axioms LogFree.re_trace_GMGM_nonneg
-#print axioms LogFree.mhn_spectral
 #print axioms LogFree.one_le_m2n
 #print axioms LogFree.m3n_le
 
@@ -133,13 +136,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.dG_le_P
 
 -- ExactEntropy/LogFree/Scalar.lean
-#print axioms LogFree.nash_half
-#print axioms LogFree.ode_step
-#print axioms LogFree.inv_sqrt_taylor
 #print axioms LogFree.kappa0_le
-#print axioms LogFree.bracket_le
 #print axioms LogFree.b1_le
-#print axioms LogFree.w_half_ge
 
 -- ExactEntropy/LogFree/StepM2.lean
 #print axioms LogFree.m2n_path_le
@@ -153,12 +151,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.P1_m3n_le
 #print axioms LogFree.Em3n_le_prod
 #print axioms LogFree.Em3n_le
-
--- ExactEntropy/LogFree/StepMh.lean
-#print axioms LogFree.int_mhn_frame_le
-#print axioms LogFree.P1_mhn_le
-#print axioms LogFree.Emhn_le_abs
-#print axioms LogFree.Emhn_le
 
 -- ExactEntropy/LogFree/VarianceBound.lean
 #print axioms LogFree.var_S_logFree
@@ -277,13 +269,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms SchurTest.schur_weight_le
 #print axioms SchurTest.schur_bound
 #print axioms SchurTest.logterm_hs_le
-
--- ExactEntropy/Tools/SqrtResolvent.lean
-#print axioms SqrtResolvent.weight_integral
-#print axioms SqrtResolvent.sqrt_sub_sqrt_eq_integral
-#print axioms SqrtResolvent.whalf_mul_ge
-#print axioms SqrtResolvent.lemmaR_half_delta
-#print axioms SqrtResolvent.lemmaR_half
 
 -- ExactEntropy/VarZBound.lean
 #print axioms VarZBound.varZ_bound
