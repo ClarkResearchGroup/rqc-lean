@@ -106,24 +106,26 @@ theorem chainCircuit_mem_unitary {T : ℕ} (s : ℕ) (g : GateArray n q T) :
   exact chainGates_mem_unitary _ (g t)
 
 theorem continuous_chainGates (r : ℕ) : Continuous (chainGates (n := n) (q := q) r) := by
-  have h1 : chainGates (n := n) (q := q) r = fun h : Fin (n - 1) → UG (Fin q × Fin q) =>
+  have h1 : ∀ h : Fin (n - 1) → UG (Fin q × Fin q), chainGates r h =
       ((List.finRange (n - 1)).map fun i => if i.1 % 2 = r then
         embedGate (pathEdge n i) (h i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1).prod := by
-    funext h
+    intro h
     unfold chainGates
     rw [List.ofFn_eq_map]
-  rw [h1]
+  rw [show chainGates (n := n) (q := q) r = _ from funext h1]
   refine continuous_list_prod _ fun i _ => ?_
+  show Continuous fun h : Fin (n - 1) → UG (Fin q × Fin q) => if i.1 % 2 = r then
+    embedGate (pathEdge n i) (h i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1
   exact Continuous.if_const _
     ((continuous_embedGate (pathEdge n i)).comp (continuous_subtype_val.comp (continuous_apply i))) continuous_const
 
 theorem continuous_chainCircuit {T : ℕ} (s : ℕ) : Continuous (chainCircuit (n := n) (q := q) (T := T) s) := by
-  have h1 : chainCircuit (n := n) (q := q) (T := T) s = fun g : GateArray n q T =>
+  have h1 : ∀ g : GateArray n q T, chainCircuit s g =
       ((List.finRange T).reverse.map fun t => chainGates ((s + t.1) % 2) (g t)).prod := by
-    funext g
+    intro g
     unfold chainCircuit
     rw [List.ofFn_eq_map, List.map_reverse]
-  rw [h1]
+  rw [show chainCircuit (n := n) (q := q) (T := T) s = _ from funext h1]
   refine continuous_list_prod _ fun t _ => ?_
   exact (continuous_chainGates ((s + t.1) % 2)).comp (continuous_apply t)
 
@@ -140,7 +142,7 @@ theorem chainLaw_eq_map {T : ℕ} (s : ℕ) (P : Measure (GateArray n q T)) :
     MeasurableEmbedding.subtype_coe (isClosed_unitary (R := Matrix (Reg n q) (Reg n q) ℂ)).measurableSet
   have h : P.map (chainCircuit s) =
       (P.map fun g => (⟨chainCircuit s g, chainCircuit_mem_unitary s g⟩ : UG (Reg n q))).map Subtype.val := by
-    rw [Measure.map_map measurable_subtype_coe (continuous_chainCircuit_ug s).measurable]
+    refine Eq.trans ?_ (Measure.map_map measurable_subtype_coe (continuous_chainCircuit_ug s).measurable).symm
     rfl
   rw [chainLaw, h, he.comap_map]
 
