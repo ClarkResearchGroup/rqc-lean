@@ -7,7 +7,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 * `R4_le` (Corollary 1.1, Lean form): `R₄(τ) ≤ 150(1+τ)³log(2+τ)` for `τ ≥ 0`, termwise: `y ≤ 4.0895(1+τ)²`,
   `1.66τ + 17.7√(τ(1+τ)) ≤ 19.36(1+τ)`. (Numerically `sup R₄/((1+τ)³log(2+τ)) < 34`.)
-* `d4_coeff_le`: `(P(τ)(1+L) + τ/2)²/2 + K̃(τ) ≤ 9(1+τ)⁴(1+L)²` for `L ≥ 0` (`τ(16 + 0.51τ) ≤ 4.2(1+τ)²`,
+* `d4_coeff_le`: `P(τ)²(1+L)²/2 + K̃(τ) ≤ 9(1+τ)⁴(1+L)²` for `L ≥ 0` (`P(τ) ≤ 4.2(1+τ)²`,
   `K̃ ≤ τ⁴/1440 + τ³/540 ≤ 0.0026(1+τ)⁴`).
 * `alltau_scalar` (Prop. 7.1, the case `τ > d/8`, Lean form): for `d ≥ 16`, `d < 8τ`,
   `log(8τ) + 1/165 + (11/24)(1+τ)²/d² ≤ 1300(1+τ)³log(2+τ)/d³` (split `1300 = 1290 + 10`: `d³ < 512τ³`,
@@ -48,24 +48,13 @@ theorem R4_le (τ : ℝ) (hτ : 0 ≤ τ) : R4 τ ≤ 150 * (1 + τ) ^ 3 * Real.
   nlinarith only [h2, h3, h4, hc]
 
 theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
-    (FirstOrderTerm.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
-  have h1L_nonneg : (0:ℝ) ≤ 1 + L := by linarith
-  have hstep1 : FirstOrderTerm.Pt τ * (1 + L) + τ / 2 ≤ τ * (16 + 0.51 * τ) * (1 + L) := by
-    unfold FirstOrderTerm.Pt
-    nlinarith [mul_nonneg hτ hL]
-  have hstep2 : τ * (16 + 0.51 * τ) ≤ 4.2 * (1 + τ) ^ 2 := by
-    nlinarith [sq_nonneg (369 * τ - 380)]
-  have hstep3 : τ * (16 + 0.51 * τ) * (1 + L) ≤ 4.2 * (1 + τ) ^ 2 * (1 + L) :=
-    mul_le_mul_of_nonneg_right hstep2 h1L_nonneg
-  have hXY : FirstOrderTerm.Pt τ * (1 + L) + τ / 2 ≤ 4.2 * (1 + τ) ^ 2 * (1 + L) := hstep1.trans hstep3
-  have hX_nonneg : (0:ℝ) ≤ FirstOrderTerm.Pt τ * (1 + L) + τ / 2 := by
-    have : (0:ℝ) ≤ FirstOrderTerm.Pt τ := by unfold FirstOrderTerm.Pt; positivity
-    positivity
-  have hXsq : (FirstOrderTerm.Pt τ * (1 + L) + τ / 2) ^ 2 ≤ (4.2 * (1 + τ) ^ 2 * (1 + L)) ^ 2 := by
-    gcongr
-  have hexpand : (4.2 * (1 + τ) ^ 2 * (1 + L)) ^ 2 = 17.64 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by ring
-  have hfinal1 : (FirstOrderTerm.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 ≤ 8.82 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
-    nlinarith [hXsq, hexpand]
+    FirstOrderTerm.Pt τ ^ 2 * (1 + L) ^ 2 / 2 + EulerMaclaurin.Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
+  have hP0 : 0 ≤ FirstOrderTerm.Pt τ := by unfold FirstOrderTerm.Pt; positivity
+  have hP : FirstOrderTerm.Pt τ ≤ 4.2 * (1 + τ) ^ 2 := by
+    unfold FirstOrderTerm.Pt; nlinarith only [sq_nonneg (τ - 1), hτ]
+  have hfinal1 : FirstOrderTerm.Pt τ ^ 2 * (1 + L) ^ 2 ≤ 17.64 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by
+    rw [show 17.64 * (1 + τ) ^ 4 = (4.2 * (1 + τ) ^ 2) ^ 2 by ring]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hP0 hP 2) (sq_nonneg _)
   have hKtilde_le : EulerMaclaurin.Ktilde τ ≤ τ ^ 4 / 1440 + τ ^ 3 / 540 := EulerMaclaurin.Ktilde_le τ hτ
   have hL2_ge1 : (1:ℝ) ≤ (1 + L) ^ 2 := by nlinarith [sq_nonneg L]
   have hpoly : τ ^ 4 / 1440 + τ ^ 3 / 540 ≤ 0.0026 * (1 + τ) ^ 4 := by

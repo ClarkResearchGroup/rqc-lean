@@ -7,7 +7,7 @@
 (the root file `EntropyRates.lean` is not counted); the import closure is `RqcLean`, `ExactEntropy` and these files (module counts of the closure were not recomputed after the move of `Misc/`).
 
 It holds everything that goes beyond the `O(1/d)` mean of `ExactEntropy`: the refinement of `Main.main_clean` to second order in `1/d`, the closed-form profiles `φ(τ)` and `g(τ)`, and the proof of Theorem 4. The proofs of Theorems 3 and 3′ and of the two concentration bounds `theoremConc` and `theoremConc2` that need Theorem 4 are in `Misc/EntropyRates/` (they are superseded by Theorem 4, resp. by `theoremConc3`). The
-walk, the one-step pivot algebra, the Brownian comparison, the log-free variance bound and the log-free
+walk, the one-step pivot algebra, the comparison with the limit profile, the log-free variance bound and the log-free
 concentration bound `theoremConc3` are in `ExactEntropy`, the first-order theorems 1 and 2 and the other variance bounds in `Misc/ExactEntropy/`; its spine (`theorem1Lim → theoremConc3 → {theoremMeanAllTau,
 theoremVar3_final}`) uses no module of this library.
 

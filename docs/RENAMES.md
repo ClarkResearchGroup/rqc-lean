@@ -2977,3 +2977,21 @@ Deleted from the namespace `EulerMaclaurin`: `EDbound_of_integral_bound`, `itera
 `integral_abs_g4_le`, `iteratedDeriv_four_g_bound`, `g4_bound`, `g_one`, `iteratedDeriv_g_zero`, `iteratedDeriv_{one, two, three, four}_g`,
 `hasDerivAt_iteratedDeriv_g`, `continuous_iteratedDeriv_g`, `g2`, `g3`, `g4`, `hasDerivAt_g1`, `hasDerivAt_g2`, `hasDerivAt_g3`, `R`,
 `hasDerivAt_R`, `R_nonneg`, `R_le`.
+
+## Finite-`d` against limiting first-order profile with a cruder constant (26 Dec 2026)
+
+`Main.main_eps4`, `main_eps4_all`, `main_eps2`, `main_eps2_all` and the propositions `Theorem3`, `Theorem3'`, `Theorem4` are unchanged.
+The proof of the profile comparison bounds `|f''|` and the correction sum termwise, without the sign change of `f''`.
+
+| statement | now | earlier version |
+|---|---|---|
+| `Profiles.abs_Phi_add_phiC_le` | `|φ_d − φ| ≤ τ(2.6 + τ/4)/d²` | `≤ τ/(2d²)` |
+| `Profiles.PhiGap.trap_bounds` | `|S − φ/τ| ≤ (1/2 + τ/4)/D²` | `−1/4 ≤ D²(S − φ/τ) ≤ 1/8` |
+| `AllTau.absorb4` | `16 ≤ d`, `c ≤ τ(2.6 + τ/4)`; `c` does not occur on the right | `1 ≤ d`, any `c ≥ 0`; `(P(1+log d) + c)²/(2d⁴)` on the right |
+| `AllTau.d4_coeff_le` | `P²(1+L)²/2 + K̃ ≤ 9(1+τ)⁴(1+L)²` | `(P(1+L) + τ/2)²/2 + K̃ ≤` the same |
+| `Main.main_eps4_phi` | the right-hand side of `main_eps4` | `(P(1+log d) + τ/2)²/2` in place of `P²(1+log d)²/2` |
+| `Main.main_eps2_phi` (`Misc`) | `≤ 15.4ε² + R′(τ)/d³`, from `main_eps4_phi` | the same plus `τε/(2d²)`, from `main_eps2` |
+
+New: `PhiGap.abs_f2_le`, `abs_cell_le`, `abs_Q_le`; `FirstOrderTerm.eps4_rhs_le` (`Misc/EntropyRates/FifthPowerRemainder`, a step of the proof of
+`main_eps2`). Deleted from `Profiles.PhiGap`: `integral_f2`, `f1_zero`, `f1_one`, `cell_upper`, `cell_lower`, `neg_f1_le`, `f2_nonpos_of_le_one`,
+`xi`, `xi_facts`, `integral_pos_neg_parts`, `sum_Icc_sq`, `Sw_nonneg`, `sumB_sub_Sw_ge`.
