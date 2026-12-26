@@ -11,8 +11,8 @@ acts on the pairs of sites `(i, i + 1)` with `i % 2 = (s + t) % 2` (`chainCircui
   on the position, are an exact strong 2-design: error `0`, additive and relative, for two queries to any of
   `U, Uᵀ, U†, Ū`.
 * `PerfectTensorOdd`, `PerfectTensorFour`: perfect tensors exist for all odd `q` and for `q = 4`.
-* `ExactBrickworkLower`: `n - 1` layers are never enough, for `n ≥ 3`. For every joint law of the gates, correlated or
-  not, the error is at least `1/(q² + 1) - 1/q⁴`.
+* `ExactBrickworkLower`: `n - 2` layers are never enough. For every joint law of the gates, correlated or not, the
+  error is then at least `1 - 1/q`. So the leading term `n` of the depth is optimal for every gate law.
 * `ExactQubitChain`: for qubits, where no perfect tensor exists, `2 n + 1` layers are enough if `n` is even. Here the
   gates are not all independent.
 
@@ -111,11 +111,11 @@ def PerfectTensorOdd : Prop := ∀ q : ℕ, Odd q → ∃ W : UG (Fin q × Fin q
 /-- A perfect tensor exists for `q = 4`. -/
 def PerfectTensorFour : Prop := ∃ W : UG (Fin 4 × Fin 4), IsPerfectTensor W
 
-/-- **`n - 1` layers are not enough.** For `n ≥ 3`, brickwork with fewer than `n` layers and any joint law `P` of the
-gates has strong 2-design error at least `1/(q² + 1) - 1/q⁴ > 0`. For `n = 2` one Haar random gate is exact. -/
+/-- **`n - 2` layers are not enough.** Brickwork with `T ≤ n - 2` layers and any joint law `P` of the gates has strong
+2-design error at least `1 - 1/q`, because one end of the chain cannot influence the other end. -/
 def ExactBrickworkLower : Prop :=
-  ∀ (n q s T : ℕ) (P : Measure (GateArray n q T)) (ε : ℝ), 3 ≤ n → 2 ≤ q → T < n → IsProbabilityMeasure P →
-    IsStrongDesign (chainLaw s P) 2 ε → 1 / ((q : ℝ) ^ 2 + 1) - 1 / (q : ℝ) ^ 4 ≤ ε
+  ∀ (n q s T : ℕ) (P : Measure (GateArray n q T)) (ε : ℝ), 2 ≤ q → T + 2 ≤ n → IsProbabilityMeasure P →
+    IsStrongDesign (chainLaw s P) 2 ε → 1 - 1 / (q : ℝ) ≤ ε
 
 /-- **Qubits: an exact strong 2-design in `2 n + 1` layers**, for even `n ≥ 4`. The joint law `P` of the gates is not a
 product: the gates of one block of four sites and three layers are chosen together. -/
