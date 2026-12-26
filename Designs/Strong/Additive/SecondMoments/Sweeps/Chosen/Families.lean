@@ -560,6 +560,8 @@ def ofParity (dep : Fin n → ℕ) (b : ℕ) : List (Fin n) := (univ.filter fun 
 
 theorem mem_ofParity {b : ℕ} {u : Fin n} : u ∈ ofParity dep b ↔ dep u % 2 = b := by simp [ofParity]
 
+theorem nodup_ofParity (b : ℕ) : (ofParity dep b).Nodup := nodup_toList _
+
 theorem disjoint_ofParity (ht : RootedTree r par dep) (b : ℕ) :
     ∀ u ∈ ofParity dep b, ∀ v ∈ ofParity dep b, u ≠ v → Disjoint (fam r par u) (fam r par v) := fun _ hu _ hv =>
   fam_disjoint ht ((mem_ofParity.1 hu).trans (mem_ofParity.1 hv).symm)
@@ -590,7 +592,7 @@ theorem families_tail (ht : RootedTree r par dep) (hq : 2 ≤ q) {Δ : ℕ} (hΔ
         (fam_loss ht hq hdeg hδ0 hδ.le o u hs)
   have hcontr := Phi_contract (q := q) ht (R := (ofParity dep 0).flatMap W ++ (ofParity dep 1).flatMap W)
     fun o D => by
-      have h1 := two_groups_drop hin hhalf (famWt_nonneg o) (hdrop o) (nodup_toList _) (nodup_toList _)
+      have h1 := two_groups_drop hin hhalf (famWt_nonneg o) (hdrop o) (nodup_ofParity 0) (nodup_ofParity 1)
         (disjoint_ofParity ht 0) (disjoint_ofParity ht 1) D
       have h2 : (ofParity dep 0).toFinset = univ.filter fun u => dep u % 2 = 0 := by
         ext u

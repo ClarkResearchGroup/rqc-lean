@@ -10,8 +10,8 @@ the one of its parent. Two families whose top sites have depths of equal parity 
 
 Fix a centre `o`. `entry u o` is the member of the family of `u` that is closest to `o` in the tree. The weight
 `famWt o x` is the product, over the families that the tree path from `o` to `x` crosses, of `1/(2 c)`, `c` the number
-of children in the family. So all members of a family except the entry have the same weight, and together half of the weight
-of the entry (`famWt_of_ne`, `sum_fam_le`).
+of children in the family. So all members of a family except the entry have the same weight, and together half of the
+weight of the entry (`famWt_of_ne`, `sum_fam_le`).
 
 ## Main results
 
