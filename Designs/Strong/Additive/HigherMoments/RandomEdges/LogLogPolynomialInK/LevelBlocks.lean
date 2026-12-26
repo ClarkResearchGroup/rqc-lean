@@ -629,12 +629,14 @@ private theorem famSum_toW (B : Blocks G a mult)
         sum_congr rfl fun i _ => one_mul _
     _ = ∑ f ∈ G.edgeFinset, g (B.A f) (B.Γ f) := h.symm
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_treeSum_zero (W : ℕ → WBlocks G a 8)
     (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) :
     famSum (treeSum W 0) g = famSum (W 0) g := by
   have h : treeSum W 0 = (W 0).mono (by norm_num) := rfl
   rw [h, famSum_mono]
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_treeSum_succ (W : ℕ → WBlocks G a 8) (l : ℕ)
     (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) :
     famSum (treeSum W (l + 1)) g = 1 / 2 * famSum (treeSum W l) g + famSum (W (l + 1)) g := by
@@ -648,6 +650,7 @@ private theorem famSum_levFam (B : Blocks G a mult) (W : ℕ → WBlocks G a 8) 
   unfold levFam
   exact famSum_sum B.toW (treeSum W l) g
 
+omit [DecidableRel G.Adj] in
 /-- The family `treeSum W l` contains `W l`. -/
 private theorem famSum_le_treeSum (W : ℕ → WBlocks G a 8) (l : ℕ)
     {g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ} (hg : ∀ A Γ, 0 ≤ g A Γ) :

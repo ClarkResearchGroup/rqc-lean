@@ -66,6 +66,7 @@ private theorem ld_hit (W : WBlocks G a ℓ) {τ : Type*} (T : Finset τ) (f : �
     _ ≤ ∑ _t ∈ T, ℓ := sum_le_sum fun t _ => W.load (f t)
     _ = ℓ * T.card := by rw [sum_const, nsmul_eq_mul, mul_comm]
 
+omit [DecidableRel G.Adj] in
 /-- The blocks inside a set of `s` sites have total weight at most `ℓ s²`. -/
 theorem WBlocks.weight_in_le (W : WBlocks G a ℓ) (S : Finset (Fin n)) :
     ∑ i ∈ univ.filter (fun i => W.A i ⊆ S), W.w i ≤ ℓ * (S.card : ℝ) ^ 2 := by
@@ -253,6 +254,7 @@ private theorem ld_wls_le (W : WBlocks G a ℓ) {σ : State (Fin n) → ℝ} {T 
     (h : ∀ i, Act G κ K (W.A i) →
       gLev G κ K d.lam G.edgeFinset.card mu σ m (wstart W i) ≤ T i) (hT : ∀ i, 0 ≤ T i) :
     WLS d W κ K mu σ m ≤ ∑ i, W.w i * T i := by
+  classical
   unfold WLS
   have h2 : ∀ I : Finset W.ι, ∑ i ∈ I, W.w i * T i ≤ ∑ i, W.w i * T i := fun I =>
     sum_le_sum_of_subset_of_nonneg (subset_univ I) fun i _ _ => mul_nonneg (W.w_nonneg i) (hT i)
