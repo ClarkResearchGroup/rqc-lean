@@ -1,7 +1,7 @@
 # rqc-lean
 
 This repository contains
-- Lean primitives for moments of Haar-random unitary circuits, incl. Weingarten calculus, Harish-Chandra's formula and the Poincaré inequality on U(d) (`RqcLean` library)
+- Lean primitives for moments of Haar-random unitary circuits, incl. Weingarten calculus and Harish-Chandra's formula (`RqcLean` library)
 - Formalizations of a few results of interest
 
 A few of the results were found by humans, but most came from Claude making substantial progress beyond the research notes I gave it. I may write up some of it eventually; you can contact me if you'd like something citable for a particular result. None of the Lean code is human-verified.

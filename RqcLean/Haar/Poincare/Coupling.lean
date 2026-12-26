@@ -1,5 +1,4 @@
 import RqcLean.Haar.Basic
-import RqcLean.Haar.Poincare.Mollifier
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Haar.Twirl2Real
@@ -14,7 +13,7 @@ degree-two twirl `Rqc.integral_trace_conj_sq_real` (`RqcLean.Haar.Twirl2Real`). 
 Hermitian traceless gradient of `f` along all paths `θ ↦ U exp(iθK)`; the main result is
 `Rqc.Poincare.var_le_of_pathGrad`.
 
-Part 4 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
+`varU f` is the Haar variance of `f`.  All declarations are in the namespace `Rqc.Poincare`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
@@ -36,6 +35,15 @@ structure PathGrad (f : UG d → ℝ) (Φ : UG d → 𝕄) : Prop where
     HasDerivAt (fun θ => f (pathUG U hK θ)) ((Φ U * K).trace.re) 0
 
 /-! ## Generalities -/
+
+/-- `Var f = ∫ (f − ∫ f)²` with respect to `haarU` -/
+noncomputable def varU (f : UG d → ℝ) : ℝ := ∫ U, (f U - ∫ V, f V ∂haarU) ^ 2 ∂haarU
+
+theorem exists_bound {g : UG d → ℝ} (hg : Continuous g) : ∃ M, 0 ≤ M ∧ ∀ x, |g x| ≤ M := by
+  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hg.continuousOn
+  exact ⟨|C|, abs_nonneg _, fun x => by
+    have := hC x (mem_univ x); rw [Real.norm_eq_abs] at this
+    exact this.trans (le_abs_self C)⟩
 
 theorem cont_param {X : Type*} [TopologicalSpace X] [FirstCountableTopology X]
     [LocallyCompactSpace X] {F : X → UG d → ℝ} (hF : Continuous (Function.uncurry F)) :

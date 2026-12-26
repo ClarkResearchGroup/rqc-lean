@@ -1,9 +1,12 @@
-import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.Pointwise
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Entropy.Klein
+import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Positive.AffineInvariantForm
+import RqcLean.Matrix.Eigenvalues.Diagonalization
+import RqcLean.Matrix.Positive.Loewner
 
 /-!
 # The two-sided Klein bound and `G = |∇_aff S|²`

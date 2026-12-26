@@ -1,5 +1,4 @@
 import RqcLean.Analysis.Entropy
-import RqcLean.Analysis.EulerMaclaurin
 import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
 import RqcLean.Analysis.Harmonic
@@ -98,12 +97,8 @@ import RqcLean.Haar.Mixed.Twirl11
 import RqcLean.Haar.Mixed.Twirl11Operator
 import RqcLean.Haar.PauliTwirl
 import RqcLean.Haar.Poincare.Coupling
-import RqcLean.Haar.Poincare.Defs
-import RqcLean.Haar.Poincare.Main
-import RqcLean.Haar.Poincare.Mollifier
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
-import RqcLean.Haar.Poincare.Smooth
 import RqcLean.Haar.RowDirichlet
 import RqcLean.Haar.TensorPower
 import RqcLean.Haar.Twirl1

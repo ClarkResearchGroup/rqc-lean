@@ -2,7 +2,7 @@ import ExactEntropy.ThetaFree.Increment
 import RqcLean.Entropy.Gradient
 import RqcLean.Haar.Conj
 import RqcLean.Haar.Poincare.Coupling
-import RqcLean.Haar.Poincare.Smooth
+import RqcLean.Haar.Poincare.Path
 import RqcLean.Matrix.Positive.AffineInvariantForm
 
 /-!

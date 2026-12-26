@@ -249,13 +249,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- ExactEntropy/VarZBound.lean
 #print axioms VarZBound.varZ_bound
 
--- ExactEntropy/Variance/AffSq.lean
-#print axioms Variance.affSq_step
-#print axioms Variance.affSq_step_uv
-
--- ExactEntropy/Variance/ExpectedGradient.lean
-#print axioms Variance.propA_S
-#print axioms Variance.cvar_le
+-- ExactEntropy/Variance/SpectralWindows.lean
 #print axioms Variance.tower_W
 #print axioms Variance.var_telescope_W
 
@@ -264,16 +258,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms Variance.mt_normEig
 #print axioms Variance.Gbar_nonneg
 
--- ExactEntropy/Variance/LipschitzStep.lean
-#print axioms Variance.quad_comm_bound
-#print axioms Variance.step_loewner
 #print axioms Variance.step_swap
-#print axioms Variance.g_lipschitz
-#print axioms Variance.g_phase
-
--- ExactEntropy/Variance/LogSqBound.lean
-#print axioms Variance.modulus_P1
-#print axioms Variance.var_S_logSq
 
 -- ExactEntropy/Variance/Pointwise.lean
 #print axioms Variance.Pointwise.G_le_Gbar
@@ -287,11 +272,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms Variance.var_telescope
 #print axioms Variance.tower
 #print axioms Variance.pvar_eq
-
--- ExactEntropy/Variance/UpperGrad.lean
-#print axioms Variance.g_upperGrad
-#print axioms Variance.continuous_Gamma_g
-#print axioms Variance.continuous_g
 
 -- ExactEntropy/VarianceLogFreeProof.lean
 #print axioms ExactEntropyStatement.theoremVar3_final
@@ -807,7 +787,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.foldl_rep
 #print axioms StrongKDesign.avg_rep
 #print axioms StrongKDesign.wordErrLe_of_choi_lower
-
 
 -- StrongKDesign (snake Hamiltonian path through the D-dimensional grid, tiles and blocks)
 #print axioms StrongKDesign.tileIdx_spec

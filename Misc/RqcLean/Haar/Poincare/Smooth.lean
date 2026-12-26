@@ -1,6 +1,7 @@
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Poincare.Coupling
-import RqcLean.Haar.Poincare.Mollifier
+import Misc.RqcLean.Haar.Poincare.Mollifier
+import Misc.RqcLean.Haar.Poincare.UpperGradientPath
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
 import RqcLean.Matrix.HilbertSchmidt.Norm
@@ -20,7 +21,7 @@ For continuous `g, Γ` with `g` phase invariant and `Γ` an upper gradient of `g
 
 Consequence: `Rqc.Poincare.var_le_of_upperGrad`: `Var g ≤ (2/d) ∫ Γ²` for `2 ≤ d`.
 
-Part 5 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.
+All declarations are in the namespace `Rqc.Poincare`.
 -/
 
 open MeasureTheory Matrix Set Filter Topology
@@ -34,15 +35,6 @@ variable {d : ℕ}
 local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
 
 /-! ## Algebraic preliminaries -/
-
-theorem conjTranspose_exp_path {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    (NormedSpace.exp ((θ : ℂ) • (Complex.I • K)))ᴴ =
-      NormedSpace.exp (((-θ : ℝ) : ℂ) • (Complex.I • K)) := by
-  have hs : ((θ : ℂ) • (Complex.I • K))ᴴ = ((-θ : ℝ) : ℂ) • (Complex.I • K) := by
-    have : Kᴴ = K := hK
-    simp [this, smul_neg]
-  rw [← hs]
-  exact (Matrix.exp_conjTranspose _).symm
 
 /-- `V (U e^{iθK})⁻¹ = (V e^{−iθK}) Uᴴ` -/
 theorem mul_inv_pathUG (V U : UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
@@ -93,11 +85,6 @@ theorem continuous_trP' (U : UG d) (K : 𝕄) :
 section deriv
 
 open scoped Matrix.Norms.Operator
-
-/-- `X ↦ Re tr X` as a continuous `ℝ`-linear map -/
-def reTrCLM : 𝕄 →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-    (Complex.reLm.comp ((Matrix.traceLinearMap (Fin d) ℂ ℂ).restrictScalars ℝ))
 
 theorem hasDerivAt_trP (U V : UG d) (K : 𝕄) (θ : ℝ) :
     HasDerivAt (trP U V K) (trP' U V K θ) θ := by

@@ -6,7 +6,7 @@ import RqcLean.Matrix.HilbertSchmidt.Norm
 
 `Rqc.PoincareU d` is the Poincaré inequality for the Haar measure `Rqc.haarU` on `Rqc.UG d = unitaryGroup (Fin d) ℂ`,
 in upper-gradient form with the chordal Hilbert–Schmidt distance; `Rqc.PoincareU_lip` is its corollary for globally
-Lipschitz functions.  It is proved for every `d` as `Rqc.poincareU` (`RqcLean.Haar.Poincare.Main`).  Downstream statement files compare
+Lipschitz functions.  It is proved for every `d` as `Rqc.poincareU` (`Misc.RqcLean.Haar.Poincare.Main`).  Downstream statement files compare
 this body with their own Mathlib-only copy by `Iff.rfl`: do not change it.
 
 `PoincareU d`: for continuous `g Γ : UG d → ℝ` with `g` invariant under multiplication by scalars
@@ -24,7 +24,7 @@ Justification (Meckes, *The random matrix theory of the classical compact groups
 * `U(d) → SU(d)`: `g` is phase invariant, so for each phase `φ` the function `V ↦ g(e^{iφ}V)`
   on `SU(d)` equals `g` there, with gradient `≤ Γ(e^{iφ}V)`; averaging over `φ` gives the `U(d)`
   statement (`Γ` need not be phase invariant).
-For `d = 0, 1` it is trivial.  (The proof in `RqcLean.Haar.Poincare.*` does not use this route: it is a geodesic
+For `d = 0, 1` it is trivial.  (The proof, in `RqcLean.Haar.Poincare.*` and `Misc.RqcLean.Haar.Poincare.*`, does not use this route: it is a geodesic
 coupling that needs only the degree-two twirl formula.)
 
 `PoincareU_lip` is the special case `Γ ≡ L` (global Lipschitz constant in `hs`).

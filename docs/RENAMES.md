@@ -3066,3 +3066,17 @@ earlier one use.
 | `potential_step`, `change_of_scale` | `LogLogPolynomialInK/LevelStep`: `level_step`, `level_change` |
 | `scale_static` | `LogLogPolynomialInK/LevelBlocks`: `exists_levelBlocks`, `static_c` |
 | `decayData_single` | `LogLogPolynomialInK/Instances`: `exists_treeData_oneKind` |
+
+## Poincaré inequality for upper gradients, Euler–Maclaurin formula: moved to `Misc` (26 December 2026)
+
+No main-line result uses them. Namespaces and declaration names are unchanged, and so is the body of `Rqc.PoincareU`.
+
+| old | new |
+|---|---|
+| `RqcLean/Analysis/EulerMaclaurin` | `Misc/RqcLean/Analysis/EulerMaclaurin` |
+| `RqcLean/Haar/Poincare/{Defs, Main, Mollifier, Smooth}` | `Misc/RqcLean/Haar/Poincare/` (same names) |
+| `RqcLean/Haar/Poincare/Path`: `frobSq_diagonal`, `hs_exp_sub_one_le`, `hs_pathU_sub_le`, `hs_pathU_mul_IK`, `ug_path_slope`, `ug_path` | `Misc/RqcLean/Haar/Poincare/UpperGradientPath` |
+| `varU`, `exists_bound` (`Poincare/Mollifier`) | `RqcLean/Haar/Poincare/Coupling` |
+| `conjTranspose_exp_path`, `reTrCLM` (`Poincare/Smooth`) | `RqcLean/Haar/Poincare/Path` |
+| `Monitored/ExactEntropy/Variance/{AffSq, LipschitzStep, LogSqBound, UpperGrad, ExpectedGradient}` | `Misc/ExactEntropy/Variance/` (same names) |
+| the lemmas in these files that the main line uses: `step_swap`, `walk_setup`, `isUnit_det_of_BB`, `step_posDef`, `integrable_comp_step`, `WinReg` and its lemmas, `tower_W`, `var_telescope_W`, `IsSpectral.Pk`, `Pk_nonneg`, ... | `Monitored/ExactEntropy/Variance/SpectralWindows` |

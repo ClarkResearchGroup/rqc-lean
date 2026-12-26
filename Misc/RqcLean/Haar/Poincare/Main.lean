@@ -1,7 +1,7 @@
 import RqcLean.Haar.Basic
-import RqcLean.Haar.Poincare.Mollifier
-import RqcLean.Haar.Poincare.Smooth
-import RqcLean.Haar.Poincare.Defs
+import Misc.RqcLean.Haar.Poincare.Mollifier
+import Misc.RqcLean.Haar.Poincare.Smooth
+import Misc.RqcLean.Haar.Poincare.Defs
 
 /-!
 # The Poincaré inequality `Rqc.PoincareU d`, proved

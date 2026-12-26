@@ -5,7 +5,7 @@
 `S_t` is that of the normalised spectrum of `X_t`. The library proves the log-free variance bound (the conditional variance bounds are in `Misc/`), the mean for all `τ`, the log-free concentration bound and the qualitative Theorem 1 (`theorem1Lim`). The proofs of the `O(1/d)` mean (Theorems 1 and 2, `Main.main_clean`, `Main.main_explicit`), of the unconditional and θ-free variance bounds and of the concentration bounds `theoremConc`, `theoremConc2` are in `Misc/` (`../../Misc/README.md`): the log-free results are asymptotically better. The second-order mean
 (Theorem 4) and the rate notes behind it are in the leaf library `EntropyRates`
 (`../EntropyRates/README.md`), which imports this one; its Theorem 3 and 3′ proofs are in `Misc/`. Everything generic (Haar twirls,
-Harish-Chandra's formula, the Poincaré inequality, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
+Harish-Chandra's formula, the coupling bound for variances on `U(d)`, matrix analysis, i.i.d. chains, scalar analysis) is in the core; this
 library keeps the walk, the one-step pivot algebra, the comparison with the limit profile, the variance towers and, in `Tools/`, the
 analysis that serves only this paper (the exponential kernel, determinant floor, Chebyshev split, Schur test, ...; full list in the section "Tools" below).
 
@@ -24,7 +24,7 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 | `theorem2` — explicit form, with the `τ ≤ d/8` simplification `RHSsimple` | `Misc/ExactEntropy/Statement.lean` | `Misc/ExactEntropy/Proof.lean` (from `Main.main_explicit`) |
 | `theorem3`, `theorem3'`, `theorem4` — second order: exact `g(τ)/d²` coefficient and `(p₃/p₂) φ(τ)` term; explicit remainder for `τ ≤ d/8` (3′); all `τ` (4) | `theorem4`: `Statement.lean`; `theorem3`, `theorem3'`: `Misc/ExactEntropy/Statement.lean` | `theorem4`: **`EntropyRates/Proof.lean`**; `theorem3`, `theorem3'`: `Misc/EntropyRates/Theorem3Proof.lean` |
 | `theoremMeanAllTau` — mean for all `τ`, log-free offset `betaOd` | `MeanAllTauStatement.lean` | `MeanAllTauProof.lean` (`LogFree/`) |
-| `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `Misc/ExactEntropy/VarianceConditionalStatement.lean` | `Misc/ExactEntropy/VarianceConditionalProof.lean` (`Variance/`) |
+| `theoremVar1`, `theoremVar2` — variance, conditional on `PoincareU'` | `Misc/ExactEntropy/VarianceConditionalStatement.lean` | `Misc/ExactEntropy/VarianceConditionalProof.lean` (`Misc/ExactEntropy/Variance/`) |
 | `theoremVar1_final`, `theoremVar2_final` — the same without the hypothesis | `Misc/ExactEntropy/VarianceUnconditionalStatement.lean` | `Misc/ExactEntropy/VarianceUnconditionalProof.lean`, `Misc/ExactEntropy/PoincareBridge.lean` |
 | `theoremVar2'_final` — θ-free variance bound | `Misc/ExactEntropy/VarianceThetaFreeStatement.lean` | `Misc/ExactEntropy/VarianceThetaFreeProof.lean` (`ThetaFree/`) |
 | `theoremVar3_final` — log-free variance bound | `VarianceLogFreeStatement.lean` | `VarianceLogFreeProof.lean` (`LogFree/`) |
@@ -32,25 +32,25 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 | `theoremConc3` — the same with the log-free variance bound | `ConcLogFreeStatement.lean` | `ConcLogFreeProof.lean` |
 | `theorem1Lim` — `S_{t_n} − (log d_n − D(τ_n)) → 0` in probability if `d_n → ∞`, `ε_n → 0`, `τ_n/d_n → 0` | `Theorem1LimStatement.lean` | `Theorem1Lim.lean` |
 
-`ExactEntropyStatement.poincareU'` (`Misc/ExactEntropy/PoincareBridge.lean`) proves the Statement-side hypothesis `PoincareU'` from the core
-theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`Misc/ExactEntropy/VarianceConditionalProof.lean`).
+`ExactEntropyStatement.poincareU'` (`Misc/ExactEntropy/PoincareBridge.lean`) proves the Statement-side hypothesis `PoincareU'` from the
+theorem `Rqc.poincareU` (`Misc/RqcLean/Haar/Poincare/Main.lean`); `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`Misc/ExactEntropy/VarianceConditionalProof.lean`).
 On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Misc/ExactEntropy/Main.lean`; Theorem 1 and Theorem 2 with the
 `O(1/d)` error term) and `Main.main_clean_all` (`Misc/ExactEntropy/MainCleanAll.lean`; Theorem 1 for all `τ`). The second-order assemblies
 `Main.main_eps4`, `Main.main_eps4_envelope` are in `EntropyRates`; `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` in `Misc/EntropyRates/FifthPowerRemainder.lean`.
 
 ## Dependencies: the spine and the leaf
 
-- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 144 modules (70 here, 74 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
+- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 135 modules (65 here, 70 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
   the `Tools/` files, `Variance/`, `ThetaFree/`, all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
 - **Not on the spine, still here:** `OneStep/Pivots`, `Fluct/EntropyBounds` and `Analysis/DBounds`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
 - **Moved to `Misc/ExactEntropy/`:** the proofs of Theorems 1 and 2 (`Proof`, `Main`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
-  unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
-  (`Misc/ExactEntropy/Variance/{Moments, MomentsScalar, MomentBound}`, `Misc/ExactEntropy/ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
+  unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the `log²` and moment variance bounds
+  (`Misc/ExactEntropy/Variance/`, `Misc/ExactEntropy/ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
 - **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (37 files) are the library
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need are here:
   `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `Fluct/EntropyBounds`, `Analysis/DBounds`; the label identities behind the split are the core module `RqcLean/Spectral/PartitionPivots`.
-- Generations of variance bounds: the `log²` and moment bounds (`Variance/`, conditional on Poincaré; the unconditional proof and the moment bounds are in `Misc/`), the θ-free bound (`ThetaFree/`; the final assembly is in `Misc/`), the log-free bound
+- Generations of variance bounds: the `log²` and moment bounds (all in `Misc/`), the θ-free bound (`ThetaFree/`; the final assembly is in `Misc/`), the log-free bound
   (`LogFree/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../../INVENTORY.md`
   for open follow-up work.
 
@@ -158,10 +158,11 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 ## Variance of `S_t`
 
 Three generations, each stated in its own Statement file (see the table above). The Poincaré inequality on `U(d)` with constant `2/d`
-is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no hypotheses). The first generation uses it; the other two use
-only the coupling bound `Rqc.Poincare.var_le_of_pathGrad`, for functions with an explicit gradient.
-- **Conditional on a Poincaré hypothesis: the `log²` and moment bounds** (`Variance/`, `Misc/ExactEntropy/VarianceConditionalStatement.lean`, `Misc/ExactEntropy/VarianceConditionalProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
-  `Variance.var_telescope`), `Spectral`, `AffSq`, `Klein2`, `Pointwise` (pointwise bounds on the entropy gradient), `LipschitzStep`
+is `Rqc.poincareU` (`Misc/RqcLean/Haar/Poincare/`, no hypotheses). Only the first generation uses it, and its proofs are in `Misc/` too; the other two use
+the coupling bound `Rqc.Poincare.var_le_of_pathGrad` of the core (`RqcLean/Haar/Poincare/Coupling`), for functions with an explicit gradient.
+`Variance/` here holds what all three share: `Telescope` (the walk is an `Rqc.Chain`; one `Variance.var_telescope`), `Spectral`, `Klein2`, `Pointwise`
+(pointwise bounds on the entropy gradient) and `SpectralWindows` (observables that are regular on spectral windows, along the walk; set-up of the per-step bounds).
+- **Conditional on a Poincaré hypothesis: the `log²` and moment bounds** (`Misc/ExactEntropy/Variance/`, `Misc/ExactEntropy/VarianceConditionalStatement.lean`, `Misc/ExactEntropy/VarianceConditionalProof.lean`): `AffSq`, `LipschitzStep`
   (one-step Loewner comparison), `UpperGrad` (upper gradient of `u ↦ P^s S (step B u Y)`), `ExpectedGradient` (`Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`),
   `LogSqBound` (`Var S_t ≤ 35 t ε² log² d / d`; the Statement files in `Misc/` have the constant 138); `Misc/ExactEntropy/Variance/{MomentBound, Moments, MomentsScalar}` and `Misc/ExactEntropy/VarianceUnconditionalProof.lean` (which removes the Poincaré hypothesis
   using `Misc/ExactEntropy/PoincareBridge.lean`). `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.

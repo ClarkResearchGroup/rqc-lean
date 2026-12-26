@@ -1,8 +1,8 @@
-import ExactEntropy.Variance.UpperGrad
+import Misc.ExactEntropy.Variance.UpperGrad
 import RqcLean.Probability.Integrable
 import RqcLean.Channel.HaarStep
 import RqcLean.Entropy.Klein
-import RqcLean.Haar.Poincare.Defs
+import Misc.RqcLean.Haar.Poincare.Defs
 
 /-!
 # Proposition A for `f = S`: `Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`
@@ -27,49 +27,6 @@ namespace Variance
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-! ## Window-regular observables along the walk -/
-
-theorem WinReg.sq {f : Mat → ℝ} (hf : WinReg f) : WinReg (fun X => f X ^ 2) := by
-  intro a b ha
-  obtain ⟨hc, M, hM⟩ := hf a b ha
-  refine ⟨hc.pow 2, M ^ 2, fun X hX => ?_⟩
-  show |f X ^ 2| ≤ M ^ 2
-  rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]
-  exact pow_le_pow_left₀ (abs_nonneg _) (hM X hX) 2
-
-theorem WinReg.const_mul {f : Mat → ℝ} (hf : WinReg f) (c : ℝ) : WinReg (fun X => c * f X) := by
-  intro a b ha
-  obtain ⟨hc, M, hM⟩ := hf a b ha
-  refine ⟨continuousOn_const.mul hc, |c| * M, fun X hX => ?_⟩
-  rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hM X hX) (abs_nonneg c)
-
-theorem WinReg.sub {f g : Mat → ℝ} (hf : WinReg f) (hg : WinReg g) :
-    WinReg (fun X => f X - g X) := by
-  intro a b ha
-  obtain ⟨hc, M, hM⟩ := hf a b ha
-  obtain ⟨hc', M', hM'⟩ := hg a b ha
-  refine ⟨hc.sub hc', M + M', fun X hX => ?_⟩
-  exact (abs_sub _ _).trans (add_le_add (hM X hX) (hM' X hX))
-
-theorem WinReg_Gm : WinReg (Rqc.vnGradSq (d := d)) := by
-  have h := (WinReg_sqrtGm (d := d)).sq
-  have e : (fun X : Mat => Real.sqrt (Rqc.vnGradSq X) ^ 2) = Rqc.vnGradSq := funext fun X => Real.sq_sqrt (vnGradSq_nonneg X)
-  rwa [e] at h
-
-theorem integral_X_succ_W {g : Mat → ℝ} (hg : WinReg g) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
-    ∫ V, g (Walk.X B (t + 1) V) ∂Walk.P (t + 1)
-      = ∫ V, ∫ u, g (HaarStep.step B u (Walk.X B t V)) ∂Rqc.haarU ∂Walk.P t :=
-  integral_X_succ (hg.continuous_X hB) t
-
-theorem tower_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (s j : ℕ) :
-    ∫ V, f (Walk.X B (j + s) V) ∂Walk.P (j + s) = ∫ V, Pk B f s (Walk.X B j V) ∂Walk.P j :=
-  tower (hf.continuous_X hB) s j
-
-theorem var_telescope_W {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
-    pvar t (f ∘ Walk.X B t)
-      = ∑ j ∈ Finset.range t, ∫ V, cvar B (Pk B f (t - 1 - j)) (Walk.X B j V) ∂Walk.P j :=
-  var_telescope (hf.continuous_X hB) t
 
 /-! ## Jensen along `P^k` -/
 
