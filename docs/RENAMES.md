@@ -2881,3 +2881,7 @@ Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_
 | `Designs/Strong/Relative/Matchings/Windows` (`matchAvg_fail_le`, `matchAvg_noWindow_le`, `permAvg_noCross_sq_le`, `failInd`, ...) | deleted |
 
 Deleted from `Designs/Strong/Relative/Matchings/Design`: `formAvg_scheduleLaw`, `formAvg_matching_le`.
+
+`aFwdLe_matchLaw_small` (few sites, additive error) is unchanged. It follows from `matchingRelDesign_all` and
+`ApproxDesign.IsStrongRelativeDesign.isStrongDesign`: relative error `ε` implies additive error `ε / 2`. Deleted with its old proof:
+`tv_matchOut_le`, `matchOut_natural` (`Matchings/SmallSystems`), `trace_matchOut` (`Matchings/SetAverages`).

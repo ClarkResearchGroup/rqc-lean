@@ -36,6 +36,7 @@ the laws of random circuits (`Results/Definitions/Laws.lean`).
 * `isStrongDesign_iff_sErrLe`: `IsStrongDesign ν k ε ↔ SErrLe (measureLaw ν) k ε`, for every probability measure `ν` and
   every `k`, with the same `ε`. `isStrongDesign_scheduleLaw_iff`, `isStrongDesign_circuitLaw_iff_sErrLe`,
   `isStrongDesign_randomEdgeLaw_iff`, `isStrongDesign_matchingSchedule_iff` are the cases of random circuits.
+* `IsStrongRelativeDesign.isStrongDesign`: strong relative error `ε` implies additive error `ε / 2`.
 
 ## Weak designs
 
@@ -286,6 +287,18 @@ theorem isStrongDesign_randomEdgeLaw_iff {w : Edge n → ℝ} (hw : ∀ e, 0 ≤
 theorem isStrongDesign_matchingSchedule_iff (T k : ℕ) (ε : ℝ) :
     IsStrongDesign (scheduleLaw q (matchingSchedule n T)) k ε ↔ SErrLe (matchLaw n q T) k ε :=
   isStrongDesign_scheduleLaw_iff (matchingSchedule n T) k ε
+
+/-- A strong design with relative error `ε` is a strong design with additive error `ε / 2`, for every ensemble. -/
+theorem IsStrongRelativeDesign.isStrongDesign {ι : Type} [Fintype ι] [DecidableEq ι] {t : ℕ} {ν : Measure (UG ι)} {ε : ℝ}
+    (h : IsStrongRelativeDesign ν t ε) : IsStrongDesign ν t (ε / 2) := by
+  have := h.1
+  refine (strongIffTV ι ν t (ε / 2)).2 fun x => ?_
+  have hsum : ∑ o, |x.prob ν o - x.prob (haar ι) o| ≤ ε * ∑ o, x.prob (haar ι) o := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun o _ => h.2 x o
+  rw [x.sum_prob (haar ι), mul_one] at hsum
+  rw [tv]
+  linarith only [hsum]
 
 /-! ## Weak designs -/
 
