@@ -2555,3 +2555,14 @@ These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN
 in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
+
+## 26 December: relative error with `k + log n`
+
+`relCount` in `Results/Weak/Relative/HigherMoments` is now `k * min (log (2k)) n + log (2k) * log n + log (1/ε)`; the theorems that use it
+keep their names. The old count is `mergeCount` in `Misc/Designs/Sharpenings/Merge/EveryCircuitStatement`.
+
+The start of the merging proof is new (`Merging/LowerCopy`, `CopyRecursion` and `CopyChannels`, which use
+`RqcLean/Haar/Weingarten/FirstCopyTwirl`), and `singlesP_le_of_start` replaces `singlesP_le_of_scales`, `singlesP_le_of_steps` and
+`singlesP_le_of_windows`. Deleted with the old start: `StartConst` and its lemmas, `exists_startConst`, `startConst_relKappa`,
+`iter_start_le`, `iter_phase_one`, `iter_phase_one_step`, `iter_phase_one_scales`, `iter_log_le`, `natCast_le_three_mul_count`,
+`LawScales.unit_third_le`.
