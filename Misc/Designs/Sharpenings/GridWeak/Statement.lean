@@ -25,14 +25,14 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 /-- **Weak relative-error 2-designs from brickwork on a `D`-dimensional grid, with the sharp coefficient of `log n`.**
 `T` layers of brickwork on the grid of side `L` in `D ≥ 2` dimensions with independent Haar gates on `U(q²)`, `q ≥ 2`,
 form a weak 2-design with relative error `ε ≤ 1` if
-`T ≥ log (L^D) / (2 log ((q² + 1)/(2 q))) + 10 D log (1/ε) + 10⁸ 9^D (log q)² (1 + log (1 + log (L^D/ε)))`
-and `L ≥ 10⁶ 9^D (1 + log (L^D/ε))³`. -/
+`T ≥ log (L^D) / (2 log ((q² + 1)/(2 q))) + 10 D log (1/ε) + 500 D³ (1 + log (1 + log (L^D/ε)))`
+and `L ≥ 1000 D (1 + log (L^D/ε))²`. -/
 def GridWeakRelSharp : Prop :=
   ∀ (q D L T : ℕ) (σ : ℕ → Fin D × Fin 2) (ε : ℝ), 2 ≤ q → 2 ≤ D → 0 < ε → ε ≤ 1 →
     IsBrickOrder D σ → (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
-    10 ^ 6 * 9 ^ D * (1 + log ((L : ℝ) ^ D / ε)) ^ 3 ≤ L →
+    1000 * D * (1 + log ((L : ℝ) ^ D / ε)) ^ 2 ≤ L →
     log ((L : ℝ) ^ D) / (2 * log (((q : ℝ) ^ 2 + 1) / (2 * q))) + 10 * D * log (1 / ε) +
-        10 ^ 8 * 9 ^ D * log q ^ 2 * (1 + log (1 + log ((L : ℝ) ^ D / ε))) ≤ T →
+        500 * D ^ 3 * (1 + log (1 + log ((L : ℝ) ^ D / ε))) ≤ T →
       IsRelativeDesign (circuitLaw q (brickwork L D T σ).get) 2 ε
 
 end StrongKDesign
