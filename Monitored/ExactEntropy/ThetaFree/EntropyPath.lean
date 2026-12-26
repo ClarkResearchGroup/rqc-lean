@@ -233,7 +233,7 @@ theorem Dinc_herm {F C' : Mat} (hC : C'ᴴ = C') : (Dinc F C')ᴴ = Dinc F C' :=
       Matrix.mul_assoc]
   unfold Dinc
   rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_sub,
-    gradS_isHermitian _ h1, gradS_isHermitian _ (isHermitian_conjTranspose_mul_self F), Matrix.mul_assoc]
+    gradS_isHermitian _ h1, gradS_isHermitian _ (isHermitian_conjTranspose_mul_self F), Matrix.mul_assoc F]
 
 section rem
 
