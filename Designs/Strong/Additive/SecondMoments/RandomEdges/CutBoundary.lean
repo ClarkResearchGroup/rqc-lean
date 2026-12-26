@@ -154,7 +154,8 @@ theorem same_le_rate [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → �
   rw [annAdvantage_eq_concat w h0 h1]
   refine (connectivityTheorem n q hq hn _ T c hc.le hcount Q₁ Q₂ hQ α x).trans ?_
   obtain ⟨r0, r1⟩ := same_rate hq
-  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
+  have hrr := mergeRate_le q
+  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))
   have hc1 := le_one_of_crossesCuts hn hcross
   have hb : 0 ≤ 1 - c * r := by nlinarith only [hc1, hc, r0, r1]
   have hL : 0 ≤ log (n / ε) := log_nonneg (by rw [le_div_iff₀ hε]; linarith only [hε1, hn'])
@@ -162,10 +163,10 @@ theorem same_le_rate [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (w : Edge n → �
     have hq' : (0 : ℝ) < (q : ℝ) - 1 := by
       have : (2 : ℝ) ≤ q := by exact_mod_cast hq
       linarith only [this]
-    have hr0 : 0 ≤ r := by linarith only [r0]
-    have h3 := mul_le_mul_of_nonneg_left ((div_le_iff₀ hc).1 hT) hr0
-    have e : r * (2 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 * log (n / ε)) = log (n / ε) := by
-      simp only [r]
+    have h3 := (mul_le_mul_of_nonneg_left ((div_le_iff₀ hc).1 hT) (by positivity)).trans
+      (mul_le_mul_of_nonneg_right hrr (mul_nonneg (Nat.cast_nonneg T) hc.le))
+    have e : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) *
+        (2 * (((q : ℝ) + 1) / ((q : ℝ) - 1)) ^ 2 * log (n / ε)) = log (n / ε) := by
       field_simp
     linarith only [h3, e]
   have hpow : (1 - c * r) ^ T ≤ ε / n := by

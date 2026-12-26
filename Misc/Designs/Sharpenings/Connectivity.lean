@@ -362,13 +362,38 @@ private theorem one_sub_theta (q : ℕ) :
   field_simp
   ring
 
+/-- The rate with `1 - 2q/(q² + 1)` in place of `γ` is at least as good. -/
+private theorem pairs_rate_le (hq : 2 ≤ q) (hn : 2 ≤ n) {c : ℝ} (hc : 0 ≤ c) {Bs : List (RandomSchedule n)} {R : ℕ}
+    (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts c) Bs) :
+    (1 - c * ((1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) * (1 - (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) / 4))) ^ R ≤
+      (1 - c * ((((q : ℝ) - 1) / ((q : ℝ) + 1)) ^ 2 * (1 - (((q : ℝ) - 1) / ((q : ℝ) + 1)) ^ 2 / 4))) ^ R := by
+  rcases Nat.eq_zero_or_pos R with rfl | hpos
+  · simp
+  obtain ⟨B, hB⟩ := exists_of_countBlocks_pos (hpos.trans_le hR)
+  have hc1 := le_one_of_crossesCuts hn hB
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
+  have hle := sameVal_rate_le q
+  rw [← one_sub_theta]
+  generalize 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) = x at h0 h1 hle ⊢
+  generalize 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 = y at hle ⊢
+  have hf : (1 - y) * (1 - (1 - y) / 4) ≤ (1 - x) * (1 - (1 - x) / 4) := by
+    nlinarith only [mul_nonneg (sub_nonneg.2 hle) (by linarith only [h0, hle] : 0 ≤ 2 + x + y)]
+  have hf0 : 0 ≤ (1 - x) * (1 - (1 - x) / 4) := mul_nonneg (by linarith only [h1]) (by linarith only [h0])
+  have hf1 : (1 - x) * (1 - (1 - x) / 4) ≤ 1 := by nlinarith only [sq_nonneg (1 - (1 - x) / 2)]
+  have h2 := mul_le_mul_of_nonneg_left hf hc
+  have h3 := (mul_le_mul hc1 hf1 hf0 zero_le_one).trans_eq (one_mul 1)
+  exact pow_le_pow_left₀ (by linarith only [h3]) (by linarith only [h2]) R
+
 /-- Proof of `ConnectivityPairs`. -/
 theorem connectivityPairs : ConnectivityPairs := by
   intro n q _ hq hn Bs R c hc hR Q₁ Q₂ hQ α _ _ x
-  obtain ⟨h0, h1⟩ := theta_bounds hq
-  have hf := mean_concat_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR
-  have hb := mean_concat_rev_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR
-  rw [one_sub_theta] at hf hb
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hr := mul_le_mul_of_nonneg_left (pairs_rate_le hq hn hc hR)
+    (div_nonneg (mul_nonneg (by linarith only [hn2]) (by linarith only [hn2])) zero_le_two :
+      0 ≤ (n : ℝ) * ((n : ℝ) - 1) / 2)
+  have hf := (mean_concat_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR).trans hr
+  have hb := (mean_concat_rev_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR).trans hr
   cases Q₂
   · exact (RandomSchedule.advantage_fwd_le hq hn _ Q₁ _ hQ (.inl rfl) x).trans hb
   · exact (RandomSchedule.advantage_bwd_le hq hn _ Q₁ _ hQ (.inr rfl) x).trans hf

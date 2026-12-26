@@ -32,7 +32,7 @@ satisfies `(1-δ) M_Haar ≼ M_C ≼ (1/(1-δ)) M_Haar` in the completely positi
 | Step 1, characters | `GateOnCharacters.lean` |
 | Step 2, voter genealogy | `VoterGenealogy.lean` (`voter_identity`) |
 | Step 3, random clusters | `RandomCluster.lean` (`fk_expansion`); parity observation in `Equilibration.lean` |
-| Step 4, percolation comparison | `Domination.lean`, from Mathlib's FKG inequality rather than a sequential coupling |
+| Step 4, percolation comparison | `Domination.lean`, by induction on the number of bonds rather than a sequential coupling |
 | Step 5, cluster process | `SetPartitions.lean`, `ClusterProcess.lean` (`Fval_core`, `Fval_bot_le`) |
 | Step 6 and Corollary 2 | `Equilibration.lean` |
 

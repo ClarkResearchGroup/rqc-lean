@@ -22,7 +22,7 @@ experiments with two queries, and some variants of them. The criteria are `Influ
 
 * `InfluenceIndependent`: the influence is the same for every `a` that is not a multiple of the identity.
 * `InfluenceLowerSet`: the same for a set of target sites.
-* `ConnectivityWindows`: if the blocks are connected with probability one, the bound is `(n - 1)(4q/(q + 1)²)^R`.
+* `ConnectivityWindows`: if the blocks are connected with probability one, the bound is `(n - 1)(2q/(q² + 1))^R`.
 * `InfluenceBlocks`: if every pair influence of each of `R` independent blocks is at least `c`, every two-query
   experiment has advantage at most `n² (1 - c/18)^R`.
 -/
@@ -157,7 +157,7 @@ def ConnectivityWindows : Prop :=
     R ≤ countBlocks RandomSchedule.AlwaysConnected Bs →
     ∀ Q₁ Q₂ : Query, Q₁.forward = Q₂.forward →
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
-        (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ ((n : ℝ) - 1) * (4 * q / ((q : ℝ) + 1) ^ 2) ^ R
+        (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ ((n : ℝ) - 1) * (2 * q / ((q : ℝ) ^ 2 + 1)) ^ R
 
 /-- **Block form** of the two criteria. If every pair influence of each of `R` independent blocks is at least `c`, every
 two-query experiment has advantage at most `n² (1 - c/18)^R`. The other blocks of `Bs` are arbitrary. -/
