@@ -39,34 +39,33 @@ theorem QuarticBounds.variance_le {Q L tS tA : ℝ} (hQ : 4 ≤ Q) (hL : 8 * Q ^
     rw [div_add_div _ _ (by positivity) h3.ne', div_eq_div_iff (by positivity) h9.ne']
     ring
   have e2 : Q ^ 2 * (tS + tA) + 3 * (tA - tS)
-      ≤ Q ^ 2 * boundOne Q (Q ^ 2) L + 3 * boundTwo Q (Q ^ 2) L := by
-    have := mul_le_mul_of_nonneg_left h.one (by positivity : 0 ≤ Q ^ 2 / 4)
-    linarith [h.two]
-  have e3 : Q ^ 2 * boundOne Q (Q ^ 2) L + 3 * boundTwo Q (Q ^ 2) L
-      = L * (L * (Q ^ 4 * (Q ^ 4 - 2) - 3) + (Q ^ 4 - 1) * (3 / 2 * Q ^ 7 - Q ^ 5 / 2 - 5 * Q ^ 3))
-        / (Q ^ 2 * (Q ^ 4 - 1)) := by
-    have h4' : (Q ^ 2) ^ 2 - 1 ≠ 0 := by rw [← pow_mul]; exact h4.ne'
-    have h4'' := h4.ne'
-    unfold boundOne boundTwo kappa gammaC
-    field_simp
-    ring
-  have e4 : L * (Q ^ 4 * (Q ^ 4 - 2) - 3) + (Q ^ 4 - 1) * (3 / 2 * Q ^ 7 - Q ^ 5 / 2 - 5 * Q ^ 3)
-      ≤ 5 / 4 * Q ^ 4 * L * (Q ^ 4 - 9) := by
-    have hp : (Q ^ 4 - 1) * (6 * Q ^ 3 - 2 * Q) ≤ (8 * Q ^ 3 - 24) * (Q ^ 4 - 37) := by
+      ≤ L * (Q ^ 2 * L + 3 / 2 * Q ^ 5 - 3 * Q) := by
+    have k1 := h.one
+    have k2 := h.two
+    rw [boundOne] at k1 k2
+    have k3 := mul_le_mul_of_nonneg_left k1 (by positivity : 0 ≤ Q ^ 2 / 4)
+    linarith
+  have e3 : (Q ^ 4 - 1) * (Q ^ 4 * L + 3 / 2 * Q ^ 7 - 3 * Q ^ 3) ≤ 5 / 4 * Q ^ 4 * L * (Q ^ 4 - 9) := by
+    have hp : 6 * Q ^ 8 - 18 * Q ^ 4 + 12 ≤ (8 * Q ^ 3 - 24) * (Q * (Q ^ 4 - 41)) := by
       obtain ⟨t, ht, rfl⟩ : ∃ t : ℝ, 0 ≤ t ∧ Q = t + 4 := ⟨Q - 4, by linarith, by ring⟩
       rw [← sub_nonneg]
       ring_nf
       positivity
-    have hp2 := hp.trans (mul_le_mul_of_nonneg_right hL (by linarith : 0 ≤ Q ^ 4 - 37))
-    have hp3 := mul_le_mul_of_nonneg_left hp2 (by positivity : 0 ≤ Q ^ 4 / 4)
-    have hp4 : 0 ≤ (Q ^ 4 - 1) * (5 * Q ^ 3) := by positivity
+    have hp2 := hp.trans (mul_le_mul_of_nonneg_right hL (mul_nonneg hQ0.le (by linarith : 0 ≤ Q ^ 4 - 41)))
+    have hp3 := mul_le_mul_of_nonneg_left hp2 (by positivity : 0 ≤ Q ^ 3 / 4)
+    linarith
+  have e4 : Q ^ 2 * (tS + tA) + 3 * (tA - tS)
+      ≤ L * (5 / 4 * Q ^ 4 * L * (Q ^ 4 - 9)) / (Q ^ 2 * (Q ^ 4 - 1)) := by
+    have hd : 0 < Q ^ 2 * (Q ^ 4 - 1) := mul_pos (by positivity) h4
+    rw [le_div_iff₀ hd]
+    refine (mul_le_mul_of_nonneg_right e2 hd.le).trans ?_
+    have k := mul_le_mul_of_nonneg_left e3 hL0.le
     linarith
   calc varConst Q * (tS / (Q ^ 2 + 3) + tA / (Q ^ 2 - 3))
       ≤ varConst Q * (L * (5 / 4 * Q ^ 4 * L * (Q ^ 4 - 9)) / (Q ^ 2 * (Q ^ 4 - 1)) / (Q ^ 4 - 9)) := by
         rw [e1]
         refine mul_le_mul_of_nonneg_left ?_ hK
-        refine div_le_div_of_nonneg_right ((e2.trans e3.le).trans ?_) h9.le
-        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left e4 hL0.le) (by positivity)
+        exact div_le_div_of_nonneg_right e4 h9.le
     _ = 5 / (2 * Q ^ 2) * (theta Q * L) ^ 2 := by
         have h4f : Q ^ 4 - 1 = (Q ^ 2 - 1) * (Q ^ 2 + 1) := by ring
         have h1' := h1.ne'

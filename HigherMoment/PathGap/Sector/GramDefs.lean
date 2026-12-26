@@ -15,24 +15,13 @@ noncomputable section
 
 namespace PathGap
 
-/-- `κ` in the fourth-order bound, for legs of dimension `a` and `n`. -/
-def kappa (a n : ℝ) : ℝ := 2 * a * (n ^ 2 - 1) / n - 2 * a / n - 2 * n / a - a * (n ^ 2 - 4) / (2 * n)
-
-/-- `γ` in the fourth-order bound, for legs of dimension `a` and `n`. -/
-def gammaC (a n : ℝ) : ℝ := a * (n ^ 2 - 4) ^ 2 / (8 * n ^ 2) - n ^ 2 * (a ^ 2 - 4) / (8 * a) - 2 * a / n ^ 2
-
 /-- The bound on `tS + tA`. -/
-def boundOne (a n L : ℝ) : ℝ := L ^ 2 * (1 - 1 / (n ^ 2 - 1)) + kappa a n * L
-
-/-- The remaining term in the bound on `(n/4 − 1) tS + (n/4 + 1) tA`. -/
-def boundTwo (a n L : ℝ) : ℝ := gammaC a n * L - L ^ 2 / (n * (n ^ 2 - 1))
+def boundOne (a n L : ℝ) : ℝ := L ^ 2 + 3 / 2 * (a * n) * L
 
 /-- The two fourth-order bounds on the weights `tS` (symmetric) and `tA` (antisymmetric). -/
 structure QuarticBounds (a n L tS tA : ℝ) : Prop where
-  nonneg_S : 0 ≤ tS
-  nonneg_A : 0 ≤ tA
   one : tS + tA ≤ boundOne a n L
-  two : (n / 4 - 1) * tS + (n / 4 + 1) * tA ≤ n / 4 * boundOne a n L + boundTwo a n L
+  two : (n / 4 - 1) * tS + (n / 4 + 1) * tA ≤ n / 4 * boundOne a n L - a * L
 
 /-- `θ = 1 / (q² + 1)`. -/
 def theta (q : ℝ) : ℝ := 1 / (q ^ 2 + 1)
