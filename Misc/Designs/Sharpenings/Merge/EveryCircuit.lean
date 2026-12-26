@@ -1,4 +1,5 @@
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
+import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Misc.Designs.Sharpenings.Merge.Count
 import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
 
@@ -8,7 +9,7 @@ import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
 ## Main results
 
 * `procK_le_exp`: the start bound `exp (Λ (m - 1))` for `m` blocks, `Λ = (34 + 4 log₂ q) k log (2 k)`.
-* `hsN_chanList_le_explicit`: `(2400 c + 120) relCount k n ε` windows, `c = 34 + 4 log₂ q`, bring the squared norm of
+* `hsN_chanList_le_explicit`: `(2400 c + 120) mergeCount k n ε` windows, `c = 34 + 4 log₂ q`, bring the squared norm of
   every PSD matrix within the factor `1 + ε` of its value after the global Haar twirl.
 * **`relKDesignSharp`**: the proof of `RelKDesignSharp`.
 
@@ -50,11 +51,22 @@ theorem procK_le_exp {q k n t : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n
   rw [← Real.exp_log (one_pos.trans_le hκ1)]
   exact Real.exp_le_exp.2 (by linarith only [relKappa_log_le hq hk])
 
+/-- `1 + log n ≤ 3 mergeCount k n ε`. In particular `mergeCount k n ε` is at least `1/3`. -/
+theorem one_le_three_mul_mergeCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    1 + Real.log n ≤ 3 * mergeCount k n ε := by
+  have h1 := one_add_log_le hk hn
+  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  have h3 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
+  have h4 : (0 : ℝ) ≤ k - 1 := sub_nonneg.2 (by exact_mod_cast hk)
+  rw [mergeCount, mul_assoc (k : ℝ)]
+  generalize Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) = z at *
+  linarith only [h1, h2, mul_nonneg h4 (by linarith only [h1, h3] : 0 ≤ z)]
+
 /-- **Norm bound after an explicit number of windows.** For every `t ≤ k` and every PSD matrix the squared norm after
 the gate twirls is at most `1 + ε` times the squared norm after the global Haar twirl. -/
 theorem hsN_chanList_le_explicit {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
     {l : List (Edge n)} {N : ℕ} (hl : HasWindowsL l N IsWindow)
-    (hN : (2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * relCount k n ε ≤ N) {t : ℕ} (ht : t ≤ k)
+    (hN : (2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * mergeCount k n ε ≤ N) {t : ℕ} (ht : t ≤ k)
     {Y : Matrix (PReg n q t 0 × (Fin t → Reg n q)) (PReg n q t 0 × (Fin t → Reg n q)) ℂ} (hY : Y.PosSemidef) :
     hsN (chanList t 0 _ l Y) ≤ (1 + ε) * hsN (haarCE t 0 _ Y) := by
   -- the constants
@@ -76,7 +88,7 @@ theorem hsN_chanList_le_explicit {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn
   have hL2 := log_two_le_log_two_mul hk
   have hle : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
   rw [← hc] at hκ hN
-  rw [relCount] at hN
+  rw [mergeCount] at hN
   generalize hLdef : Real.log (2 * k) = L at *
   have hL : 0 < L := by linarith only [hL2, hlog2]
   obtain ⟨Λ, hΛdef⟩ : ∃ Λ, Λ = c * (k * L) := ⟨_, rfl⟩
@@ -168,19 +180,19 @@ theorem relKDesignSharp : RelKDesignSharp := by
   intro q k n L K S ε hq hk hn hε hε1 hS hK
   refine (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2
     ((forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_)
-  have hunit := one_le_three_mul_relCount hk (by omega : 1 ≤ n) hε hε1
+  have hunit := one_le_three_mul_mergeCount hk (by omega : 1 ≤ n) hε hε1
   have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have hlog : 1 ≤ Real.log q / Real.log 2 := by
     rw [one_le_div (Real.log_pos one_lt_two)]
     exact Real.log_le_log two_pos (by exact_mod_cast hq)
   rw [Real.logb] at hK
   obtain ⟨a, ha⟩ : ∃ a : ℕ,
-    a = ⌈(2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * relCount k n ε⌉₊ := ⟨_, rfl⟩
-  have ha1 := Nat.le_ceil ((2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * relCount k n ε)
-  have hu0 : 0 ≤ relCount k n ε := by linarith only [hunit, hlogn]
+    a = ⌈(2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * mergeCount k n ε⌉₊ := ⟨_, rfl⟩
+  have ha1 := Nat.le_ceil ((2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * mergeCount k n ε)
+  have hu0 : 0 ≤ mergeCount k n ε := by linarith only [hunit, hlogn]
   have haK : a + a ≤ K := by
     have h1 := (Nat.ceil_lt_add_one (mul_nonneg (by linarith only [hlog]) hu0 :
-      0 ≤ (2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * relCount k n ε)).le
+      0 ≤ (2400 * (34 + 4 * (Real.log q / Real.log 2)) + 120) * mergeCount k n ε)).le
     have h2 := mul_le_mul_of_nonneg_right hlog hu0
     have : ((a + a : ℕ) : ℝ) ≤ K := by
       push_cast

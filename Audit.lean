@@ -1131,6 +1131,11 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Results/Weak/Relative/HigherMoments.lean and Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
+-- The recursion in the number of copies behind them (Designs/Weak/Relative/HigherMoments/Merging/{LowerCopy,
+-- CopyRecursion, CopyChannels}.lean)
+#print axioms StrongKDesign.hsN_partCE_succ_le
+#print axioms StrongKDesign.CopyFamily.singlesP_le
+#print axioms StrongKDesign.hsN_partCE_singlesP_le
 -- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge

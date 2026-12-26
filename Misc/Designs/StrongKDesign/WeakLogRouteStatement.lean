@@ -9,7 +9,7 @@ This file imports only Mathlib (through `Designs/Model/WeakStatement.lean`,
 `Designs/Model/RandomEdgeStatement.lean` and the Statement files they import). The proof is in
 `Misc/Designs/StrongKDesign/WeakLogRouteProof.lean`.
 `RelKDesignWeak` (`Misc/Designs/StrongKDesign/RelDesignStatement.lean`) needs
-`C(q) (k L log(1 + n/L) + log(1/ε))` windows, `L = log(2k)`, for every overlap `g`, while the count here grows like
+`C(q) (k min(L, n) + L log n + log(1/ε))` windows, `L = log(2k)`, for every overlap `g`, while the count here grows like
 `g²`.
 
 The per-window bound compares a virtual pair of a spanning tree of each window with the gates of the window. The

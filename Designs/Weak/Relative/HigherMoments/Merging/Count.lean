@@ -1,84 +1,132 @@
-import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
+import Results.Weak.Relative.HigherMoments
 
 /-!
-# Relative-error `k`-designs: the constants of the iteration
+# Relative-error `k`-designs: inequalities for the counts
 
-The iteration (`Merging/Iterate.lean`) needs start bounds of the form `κ ^ (blocks − 1)` and `κ ^ (2 N₁)` and takes
-about `(1 + log κ) (1 + log N₁) + log n` windows. This file chooses `κ` and `N₁` such that this number is at most
-`173 log(q) k L log (1 + n / L)` with `L = log (2 k)`.
+The theorems on weak relative-error `k`-designs have counts in terms of
+`relCount k n ε = k min(L, n) + L log n + log (1 / ε)` with `L = log (2 k)`. This file collects the elementary
+inequalities that turn the number of steps of the iteration into this form.
 
-* `StartConst`: the conditions on `κ` and `N₁`; `StartConst.hsN_partCE_le` and `StartConst.hsN_partCE_le_total` are the
-  start bounds that follow.
-* `startConst_relKappa`: the choice `κ = relKappa q k`, `N₁ = n`.
-* **`exists_startConst`**: the choice with the number of windows above.
-* `one_add_log_le`: `1 + log n ≤ 3 L log (1 + n / L)`.
+## Main results
 
-**Proof idea.** Two bounds on the squared norm are available, `relKappa q k ^ (blocks − 1)` and `q ^ (2 n k)`. Let
-`n ≥ L`. Then `κ = exp (c k L − 1)`, where `c` depends on `q` only, and `N₁` is of the order `n / L`, because
-`κ ^ (2 N₁) ≥ q ^ (2 n k)` is enough. For `n < L` the choice `κ = q ^ (2 n k)`, `N₁ = 1` suffices, and
-`log κ` is of the order `n k`.
+* `mul_min_log_nonneg`, `log_two_mul_mul_log_nonneg`, `relCount_nonneg`: the summands and the count are nonnegative.
+* `log_two_mul_le_mul_min`, `natCast_le_two_mul_mul_min`: `L ≤ k min(L, n)` and `k ≤ 2 k min(L, n)`.
+* `mul_min_le_relCount`, `log_mul_one_add_log_le_relCount`: `k min(L, n)` and `L (1 + log n)` are at most the count.
+* **`singleScale_count_le`**: the number of steps `log q · k min(L, n) / r + L (1 + log n) / r + log (1 / ε) / r` for a
+  single rate `r` is at most `3 log(q) relCount k n ε / r`.
+* `le_two_mul_log`, `one_add_log_le`: `n ≤ 2 L log (1 + n / L)` for `n ≤ L`, and `1 + log n ≤ 3 L log (1 + n / L)`.
+
+**Proof idea.** All of them follow from `L ≥ log 2`, `log q ≥ log 2` and `log x ≤ x - 1`; for instance
+`L = log 2 + log k ≤ k`, which gives `L ≤ k n`.
 -/
-
-open Matrix
-open scoped ComplexOrder
 
 noncomputable section
 
 namespace StrongKDesign
 
-open StrongDesign
-
-/-- The numbers `κ` and `N₁` are large enough for the start bounds `κ ^ (blocks − 1)` and `κ ^ (2 N₁)` of the iteration
-on `n` sites. -/
-structure StartConst (q k n : ℕ) (κ : ℝ) (N₁ : ℕ) : Prop where
-  one_le : 1 ≤ κ
-  step : relKappa q k ≤ κ ∨ (q : ℝ) ^ (2 * n * k) ≤ κ
-  total : n ≤ 2 * N₁ ∨ (q : ℝ) ^ (2 * n * k) ≤ κ ^ (2 * N₁)
-
-/-- The index `κ = relKappa q k` with `N₁ = n`. -/
-theorem startConst_relKappa {q : ℕ} (hq : 1 ≤ q) (k n : ℕ) : StartConst q k n (relKappa q k) n where
-  one_le := one_le_relKappa hq
-  step := Or.inl le_rfl
-  total := Or.inl (by omega)
-
-section Bounds
-
-variable {n q k t : ℕ} {κ : ℝ} {N₁ : ℕ} (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- The start bound `κ ^ (blocks − 1)`. -/
-theorem StartConst.hsN_partCE_le (h : StartConst q k n κ N₁) (hq : 2 ≤ q) (ht : t ≤ k) {P : List (Finset (Fin n))}
-    (hP : ValidP P) {Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hZ : Z.PosSemidef) :
-    hsN (partCE t α P Z) ≤ κ ^ (nBlocks P - 1) * hsN (haarCE t 0 α Z) := by
-  have h0 := hsN_nonneg (haarCE t 0 α Z)
-  have h1 := StrongKDesign.hsN_partCE_le α hq ht hP hZ
-  rcases h.step with hκ | hκ
-  · exact h1.trans (mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (zero_le_one.trans (one_le_relKappa (by omega))) hκ _) h0)
-  · by_cases hb : nBlocks P - 1 = 0
-    · rw [hb, pow_zero] at h1 ⊢
-      exact h1
-    · exact (hsN_partCE_le_pow α (by omega) ht hP hZ).trans
-        (mul_le_mul_of_nonneg_right (hκ.trans (le_self_pow₀ h.one_le hb)) h0)
-
-/-- The start bound `κ ^ (2 N₁)`. -/
-theorem StartConst.hsN_partCE_le_total (h : StartConst q k n κ N₁) (hq : 2 ≤ q) (ht : t ≤ k)
-    {P : List (Finset (Fin n))} (hP : ValidP P) {Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
-    (hZ : Z.PosSemidef) : hsN (partCE t α P Z) ≤ κ ^ (2 * N₁) * hsN (haarCE t 0 α Z) := by
-  have h0 := hsN_nonneg (haarCE t 0 α Z)
-  rcases h.total with hn | hκ
-  · refine (h.hsN_partCE_le α hq ht hP hZ).trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h.one_le ?_) h0)
-    have := hP.nBlocks_le
-    omega
-  · exact (hsN_partCE_le_pow α (by omega) ht hP hZ).trans (mul_le_mul_of_nonneg_right hκ h0)
-
-end Bounds
-
-/-! ## The number of windows -/
+/-! ## The number `log (2 k)` -/
 
 /-- For `k ≥ 1` the number `L = log (2 k)` is at least `log 2`. -/
 theorem log_two_le_log_two_mul {k : ℕ} (hk : 1 ≤ k) : Real.log 2 ≤ Real.log (2 * k) := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   exact Real.log_le_log two_pos (by linarith only [hk1])
+
+/-- For `k ≥ 1` the number `L = log (2 k)` is positive. -/
+theorem log_two_mul_pos {k : ℕ} (hk : 1 ≤ k) : 0 < Real.log (2 * k) :=
+  (Real.log_pos one_lt_two).trans_le (log_two_le_log_two_mul hk)
+
+/-- For `k ≥ 1` the number `L = log (2 k)` is at most `k`. -/
+theorem log_two_mul_le_natCast {k : ℕ} (hk : 1 ≤ k) : Real.log (2 * k) ≤ k := by
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have h := Real.log_le_sub_one_of_pos hk0
+  rw [Real.log_mul two_ne_zero hk0.ne']
+  linarith only [h, Real.log_two_lt_d9]
+
+/-! ## The summands of `relCount` -/
+
+/-- The first summand of `relCount k n ε` is nonnegative. -/
+theorem mul_min_log_nonneg (k n : ℕ) : (0 : ℝ) ≤ k * min (Real.log (2 * k)) n := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  · exact mul_nonneg (Nat.cast_nonneg k) (le_min (log_two_mul_pos hk).le (Nat.cast_nonneg n))
+
+/-- The second summand of `relCount k n ε` is nonnegative. -/
+theorem log_two_mul_mul_log_nonneg (k n : ℕ) : 0 ≤ Real.log (2 * k) * Real.log n := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  · exact mul_nonneg (log_two_mul_pos hk).le (Real.log_natCast_nonneg n)
+
+/-- `L ≤ k min(L, n)` for `L = log (2 k)`. -/
+theorem log_two_mul_le_mul_min {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    Real.log (2 * k) ≤ k * min (Real.log (2 * k)) n := by
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rcases le_total (Real.log (2 * k)) n with h | h
+  · rw [min_eq_left h]
+    exact le_mul_of_one_le_left (log_two_mul_pos hk).le hk1
+  · rw [min_eq_right h]
+    exact (log_two_mul_le_natCast hk).trans (le_mul_of_one_le_right (Nat.cast_nonneg k) hn1)
+
+/-- `k ≤ 2 k min(L, n)` for `L = log (2 k)`. -/
+theorem natCast_le_two_mul_mul_min {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    (k : ℝ) ≤ 2 * (k * min (Real.log (2 * k)) n) := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hL := log_two_le_log_two_mul hk
+  have h1 : 1 / 2 ≤ min (Real.log (2 * k)) (n : ℝ) :=
+    le_min (by linarith only [hL, Real.log_two_gt_d9]) (by linarith only [hn1])
+  have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) k)
+  linarith only [h2]
+
+/-- The first summand is at most `relCount k n ε`. -/
+theorem mul_min_le_relCount (k n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    k * min (Real.log (2 * k)) n ≤ relCount k n ε := by
+  have h1 := log_two_mul_mul_log_nonneg k n
+  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  rw [relCount]
+  linarith only [h1, h2]
+
+/-- The count `relCount k n ε` is nonnegative. -/
+theorem relCount_nonneg (k n : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) : 0 ≤ relCount k n ε :=
+  (mul_min_log_nonneg k n).trans (mul_min_le_relCount k n hε hε1)
+
+/-- `L (1 + log n) ≤ relCount k n ε` for `L = log (2 k)`. -/
+theorem log_mul_one_add_log_le_relCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log (2 * k) * (1 + Real.log n) ≤ relCount k n ε := by
+  have h1 := log_two_mul_le_mul_min hk hn
+  have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  rw [relCount, mul_add, mul_one]
+  linarith only [h1, h2]
+
+/-- **The number of steps for a single rate `r`.** The time bound of a single scale is `(1 + log n) / r`
+(`RateScales.single`), and the number of steps in this case is at most `3 log(q) relCount k n ε / r`. -/
+theorem singleScale_count_le {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n) {ε r : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hr : 0 < r) :
+    Real.log q * (k * min (Real.log (2 * k)) n) / r +
+      Real.log (2 * k) * ((((0 : ℕ) : ℝ) + 1) * ((1 + Real.log n) / r)) + Real.log (1 / ε) / r ≤
+      3 * (Real.log q * relCount k n ε) / r := by
+  have h1 := log_two_mul_le_mul_min hk hn
+  have h2 := mul_min_log_nonneg k n
+  have h3 := log_two_mul_mul_log_nonneg k n
+  have h4 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
+  have hlq : 1 / 2 ≤ Real.log q := by
+    have h : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
+    linarith only [h, Real.log_two_gt_d9]
+  rw [relCount]
+  generalize (k : ℝ) * min (Real.log (2 * k)) n = M at *
+  generalize Real.log (1 / ε) = E at *
+  have e : Real.log q * M / r + Real.log (2 * k) * ((((0 : ℕ) : ℝ) + 1) * ((1 + Real.log n) / r)) + E / r =
+      (Real.log q * M + (Real.log (2 * k) + Real.log (2 * k) * Real.log n) + E) / r := by
+    rw [Nat.cast_zero]
+    ring
+  rw [e]
+  refine div_le_div_of_nonneg_right ?_ hr.le
+  generalize Real.log (2 * k) * Real.log n = B at *
+  have h5 := mul_le_mul_of_nonneg_right hlq h2
+  have h6 := mul_le_mul_of_nonneg_right hlq h3
+  have h7 := mul_le_mul_of_nonneg_right hlq h4
+  linarith only [h1, h2, h3, h4, h5, h6, h7]
+
+/-! ## The number `L log (1 + n / L)` -/
 
 /-- `n ≤ 2 L log (1 + n / L)` for `n ≤ L`. -/
 theorem le_two_mul_log {L x : ℝ} (hL : 0 < L) (hx : 0 ≤ x) (hxL : x ≤ L) : x ≤ 2 * (L * Real.log (1 + x / L)) := by
@@ -112,103 +160,6 @@ theorem one_add_log_le {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     have h5 := Real.log_le_sub_one_of_pos hL
     generalize Real.log (1 + n / L) = M at *
     nlinarith only [h3, h4, h5, hL2, hlog2, mul_nonneg (sub_nonneg.2 hL2) (sub_nonneg.2 h3)]
-
-/-- **The constants of the iteration.** For all `k ≥ 1` and `n ≥ 2` there are `κ` and `N₁` with the start bounds and
-`(1 + log κ) (1 + log N₁) + log n ≤ 173 log(q) k L log (1 + n / L)`, where `L = log (2 k)`. -/
-theorem exists_startConst {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) :
-    ∃ (κ : ℝ) (N₁ : ℕ), 1 ≤ N₁ ∧ StartConst q k n κ N₁ ∧ (1 + Real.log κ) * (1 + Real.log N₁) + Real.log n ≤
-      173 * Real.log q * (k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hlog2 := Real.log_two_gt_d9
-  have hlog2' := Real.log_two_lt_d9
-  have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast (by omega : 1 < q))
-  obtain ⟨c, hc⟩ : ∃ c, c = 34 + 4 * (Real.log q / Real.log 2) := ⟨_, rfl⟩
-  have hcq : 4 * Real.log q ≤ c := by
-    have h : Real.log q ≤ Real.log q / Real.log 2 := by
-      rw [le_div_iff₀ (by linarith only [hlog2])]
-      exact mul_le_of_le_one_right hlq.le (by linarith only [hlog2'])
-    linarith only [hc, h]
-  have hc34 : 34 ≤ c := by
-    have : 0 ≤ Real.log q / Real.log 2 := div_nonneg hlq.le (by linarith only [hlog2])
-    linarith only [hc, this]
-  have hcD : 3 * c + 3 + 4 * Real.log q ≤ 173 * Real.log q := by
-    have h1 : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
-    have h2 : Real.log q / Real.log 2 ≤ 1.4427 * Real.log q := by
-      rw [div_le_iff₀ (by linarith only [hlog2])]
-      nlinarith only [hlq, hlog2]
-    linarith only [hc, h1, h2, hlog2]
-  have hL2 := log_two_le_log_two_mul hk
-  have hκ := relKappa_log_le hq hk
-  rw [← hc] at hκ
-  have hκ1 : 1 ≤ relKappa q k := one_le_relKappa (by omega)
-  have hlogn := one_add_log_le hk (by omega : 1 ≤ n)
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  generalize Real.log (2 * k) = L at *
-  have hL : 0 < L := by linarith only [hL2, hlog2]
-  have hM : 0 < Real.log (1 + n / L) := Real.log_pos (by
-    have : 0 < (n : ℝ) / L := by positivity
-    linarith only [this])
-  have hpow : (q : ℝ) ^ (2 * n * k) = Real.exp (2 * n * k * Real.log q) := by
-    rw [← Real.exp_log (pow_pos hq0 _), Real.log_pow]
-    push_cast
-    rfl
-  -- `log n` is small enough in both cases
-  have hD : 0 ≤ (k - 1) * (L * Real.log (1 + n / L)) := by
-    have : 0 ≤ (k : ℝ) - 1 := sub_nonneg.2 hk1
-    positivity
-  have hZ := mul_le_mul_of_nonneg_right hcD (by positivity : 0 ≤ k * L * Real.log (1 + n / L))
-  rcases le_total L (n : ℝ) with h | h
-  · -- `n ≥ L`
-    obtain ⟨U, hU⟩ : ∃ U, U = c * (k * L) := ⟨_, rfl⟩
-    rw [← hU] at hκ
-    have hU2 : 2 ≤ U := by
-      have h1 : 1 / 2 ≤ k * L := by nlinarith only [hk1, hL2, hlog2]
-      nlinarith only [hU, h1, hc34]
-    obtain ⟨N₁, hN₁⟩ : ∃ N₁ : ℕ, N₁ = ⌈2 * n * k * Real.log q / (2 * (U - 1))⌉₊ := ⟨_, rfl⟩
-    have hU1 : 0 < 2 * (U - 1) := by linarith only [hU2]
-    have hpos : 0 < 2 * n * k * Real.log q / (2 * (U - 1)) := by positivity
-    have hN1 : 1 ≤ N₁ := by rw [hN₁]; exact Nat.ceil_pos.2 hpos
-    have hNl : 2 * n * k * Real.log q ≤ N₁ * (2 * (U - 1)) := by
-      rw [← div_le_iff₀ hU1, hN₁]
-      exact Nat.le_ceil _
-    have hNu : (N₁ : ℝ) ≤ 1 + n / L := by
-      have h1 : (N₁ : ℝ) ≤ 2 * n * k * Real.log q / (2 * (U - 1)) + 1 := by
-        rw [hN₁]; exact (Nat.ceil_lt_add_one hpos.le).le
-      have h2 : 2 * n * k * Real.log q / (2 * (U - 1)) ≤ n / L := by
-        rw [div_le_div_iff₀ hU1 hL]
-        have h3 := mul_le_mul_of_nonneg_left hcq (by positivity : 0 ≤ (n : ℝ) * (k * L))
-        have h4 := mul_le_mul_of_nonneg_left hU2 (by positivity : (0 : ℝ) ≤ n)
-        rw [hU] at h4 ⊢
-        linarith only [h3, h4]
-      linarith only [h1, h2]
-    refine ⟨Real.exp (U - 1), N₁, hN1, ⟨Real.one_le_exp (by linarith only [hU2]), Or.inl ?_, Or.inr ?_⟩, ?_⟩
-    · rw [← Real.exp_log (one_pos.trans_le hκ1)]
-      exact Real.exp_le_exp.2 (by linarith only [hκ])
-    · rw [hpow, ← Real.exp_nat_mul]
-      refine Real.exp_le_exp.2 (hNl.trans_eq ?_)
-      push_cast
-      ring
-    · rw [Real.log_exp, add_sub_cancel]
-      have h1 : Real.log N₁ ≤ Real.log (1 + n / L) := Real.log_le_log (by exact_mod_cast hN1) hNu
-      have h2 : Real.log 2 ≤ Real.log (1 + n / L) := by
-        have : 1 ≤ n / L := (one_le_div hL).2 h
-        exact Real.log_le_log two_pos (by linarith only [this])
-      generalize Real.log (1 + n / L) = M at *
-      have h3 : 1 + Real.log N₁ ≤ 3 * M := by linarith only [h1, h2, hlog2]
-      have h4 := mul_le_mul_of_nonneg_left h3 (by linarith only [hU2] : 0 ≤ U)
-      have h5 : U * (3 * M) = 3 * c * (k * L * M) := by rw [hU]; ring
-      have h6 : 0 ≤ 4 * Real.log q * (k * L * M) := by positivity
-      linarith only [h4, h5, h6, hlogn, hD, hZ]
-  · -- `n < L`
-    refine ⟨(q : ℝ) ^ (2 * n * k), 1, le_rfl, ⟨one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q)), Or.inr le_rfl,
-      Or.inr (le_self_pow₀ (one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q))) (by norm_num))⟩, ?_⟩
-    have h1 := mul_le_mul_of_nonneg_left (le_two_mul_log hL (by linarith only [hn2]) h)
-      (by positivity : 0 ≤ 2 * k * Real.log q)
-    rw [hpow, Real.log_exp, Nat.cast_one, Real.log_one, add_zero, mul_one]
-    generalize Real.log (1 + n / L) = M at *
-    have h2 : 0 ≤ 3 * c * (k * L * M) := by positivity
-    linarith only [h1, h2, hlogn, hD, hZ]
 
 end StrongKDesign
 
