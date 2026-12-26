@@ -16,17 +16,11 @@ at `X_0 = 1` (`Emt`).
   `NF B K ε η`, `ε + η ≤ 1/6`, `X ⪰ 0`, `tr X > 0`:
   `E_u m̃_k(Φ*(u†Xu)) ≤ (1 − γk + C_k Δ) m̃_k(X) + (v k(k−1)/2 + γk) m̃_{k−1}(X)`
   (Lemma 5 = `OneStep.oneStep`, `hA_mt_le`, `𝖡_k = −k(m̃_k − m̃_{k−1})`).
-* `Emt_succ_le`, `chain_step`: `u_k(t+1) ≤ (1 − γk + C_k Δ) u_k(t) + (v k(k−1)/2 + γk) u_{k−1}(t)`.
-* `apriori_a_of` (**Lemma 8(a)**): if `Δ ≤ v + γ` then `u_k(t) ≤ boundA C T k` whenever `(v + γ) t ≤ T`, with
-  `boundA C T 1 = 1`, `boundA C T k = e^{C_k T} (1 + k² T · boundA C T (k−1))`.
-* `apriori_b_of` (**Lemma 8(b)**): if `θ₀ v ≤ 2γ`, `γ k ≤ 2` and `2 C_j Δ ≤ γ j` for `2 ≤ j ≤ k`, then
-  `u_k(t) ≤ boundB θ₀ k` for all `t`, with `boundB θ₀ 1 = 1`, `boundB θ₀ k = (2(k−1)/θ₀ + 2) · boundB θ₀ (k−1)`.
-* `apriori`: one constant sequence `C` for which all three hold. Threshold forms for the limit theorem:
-  `apriori_a'` (`∃ M`, hypothesis `Δ ≤ v + γ`) and `apriori_b'` (`∃ c > 0`, hypotheses `η ≤ c`, `Δ ≤ c γ`;
-  `γ ≤ η` by `Rates.gRate_le_eta1`).
-
-Under (H) and `d → ∞`, `Δ/(v + γ) = (ε³ + εη + η²)/(v + γ) + 1/d → 0`; under `θ₀ v ≤ 2γ` also
-`v + γ ≤ (1 + 2/θ₀) γ`, so `Δ/γ → 0`; and `η → 0`. Hence the hypotheses on `Δ`, `η` hold eventually.
+* `Emt_succ_le`: `u_k(t+1) ≤ (1 − γk + C_k Δ) u_k(t) + (v k(k−1)/2 + γk) u_{k−1}(t)`.
+* `SmallErr c B K ε η`: the hypotheses on one system (`d ≥ 2`, `NF`, `ε + η ≤ 1/6`, `v + γ > 0`) with
+  `errScale = (Δ + Δ₂)/(v + γ) + (v + γ) ≤ c`. In Theorem A it holds eventually for every `c > 0`.
+* `Emt_le_of_budget` (**Lemma 8**, both cases): for `k ≥ 1` and `H ≥ 0` there are `M` and `c > 0` such that `u_k(t) ≤ M` for
+  every system with `SmallErr c` and every `t` with `(v + γ) ∑_{s<t} (1 − γ)^s ≤ H` (`Rqc.rec_budget`, induction on `k`).
 -/
 
 open Matrix MeasureTheory Rqc Finset
@@ -38,7 +32,7 @@ namespace NoisyA.Apriori
 
 open ExactEntropyStatement (pathMeasure)
 open NoisyStatement (chain effStep chain_posSemidef)
-open NoisyA.Rates (Delta)
+open NoisyA.Rates (Delta errScale)
 
 universe u
 
@@ -46,24 +40,14 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 
 /-! ## Log-convexity bound on `𝖠_k` -/
 
-theorem pos_of_trace {X : Mat d} (hT : 0 < X.trace.re) : 0 < d := by
-  rcases Nat.eq_zero_or_pos d with h | h
-  · subst h; simp at hT
-  · exact h
-
 /-- `𝖠_k(m̃) ≤ k(k−1)/2 · m̃_{k−1}` (anchored log-convexity, tex Lemma 3(ii)) -/
 theorem hA_mt_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ} (hk : 2 ≤ k) :
     hA (fun j => mt j X) k ≤ (k : ℝ) * ((k : ℝ) - 1) / 2 * mt (k - 1) X := by
-  have hd := pos_of_trace hT
   have key : ∀ i ∈ range (k - 1), mt (i + 1) X * mt (k - 1 - i) X ≤ mt (k - 1) X := by
     intro i hi
     rw [mem_range] at hi
-    have h := Rqc.LogConvex.momentMean_mul_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT)
-      (by omega : 1 ≤ i + 1) (by omega : 1 ≤ k - 1 - i)
-    have e : i + 1 + (k - 1 - i) - 1 = k - 1 := by omega
-    rw [e] at h
-    rwa [mt_eq_logConvex hX hT (by omega : 1 ≤ i + 1), mt_eq_logConvex hX hT (by omega : 1 ≤ k - 1 - i),
-      mt_eq_logConvex hX hT (by omega : 1 ≤ k - 1)]
+    have h := mt_mul_le hX hT (by omega : 1 ≤ i + 1) (by omega : 1 ≤ k - 1 - i)
+    rwa [show i + 1 + (k - 1 - i) - 1 = k - 1 by omega] at h
   have hs := Finset.sum_le_sum key
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hs
   have hk1 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
@@ -160,314 +144,147 @@ theorem Emt_succ_le {k : ℕ} (hk : 2 ≤ k) {C : ℝ} (hC : StepLe.{u} k C) {d 
   rw [integral_add (hi1.const_mul a) (hi2.const_mul b), integral_const_mul, integral_const_mul] at hmono
   exact hmono
 
-/-- **Chain version**, with the constant existential. -/
-theorem chain_step (k : ℕ) (hk : 2 ≤ k) : ∃ C : ℝ, 0 ≤ C ∧
-    ∀ {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ},
-      2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 → ∀ t : ℕ,
-      Emt (kraus B K) k (t + 1)
-        ≤ (1 - gRate (kraus B K) * k + C * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η)
-            * Emt (kraus B K) k t
-          + (vRate (kraus B K) * (k * (k - 1) / 2) + gRate (kraus B K) * k) * Emt (kraus B K) (k - 1) t := by
-  obtain ⟨C, hC0, hC⟩ := oneStep_le.{u} k hk
-  refine ⟨C, hC0, ?_⟩
-  intro d ι _ B K ε η hd h hs t
-  exact Emt_succ_le hk hC B K hd h hs t
+/-! ## Systems with small errors -/
 
-/-! ## Scalar recursions -/
+/-- the hypotheses on one system used in the proof of Theorem A: `d ≥ 2`, the normal form, `ε + η ≤ 1/6`, `v + γ > 0`, and
+`errScale = (Δ + Δ₂)/(v + γ) + (v + γ) ≤ c` -/
+structure SmallErr (c : ℝ) (B : Mat d) (K : ι → Mat d) (ε η : ℝ) : Prop where
+  two_le : 2 ≤ d
+  nf : NF B K ε η
+  sum_le : ε + η ≤ 1 / 6
+  pos : 0 < vRate (kraus B K) + gRate (kraus B K)
+  scale_le : errScale d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c
 
-/-! ## Lemma 8(a): bounded windows -/
+namespace SmallErr
 
-/-- the explicit bound of Lemma 8(a): `boundA C T 1 = 1`,
-`boundA C T k = e^{C_k T} (1 + k² T · boundA C T (k−1))` -/
-def boundA (C : ℕ → ℝ) (T : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | 1 => 1
-  | k + 2 => Real.exp (C (k + 2) * T) * (1 + ((k : ℝ) + 2) ^ 2 * T * boundA C T (k + 1))
+variable {c : ℝ} {B : Mat d} {K : ι → Mat d} {ε η : ℝ}
 
-theorem one_le_boundA {C : ℕ → ℝ} (hC0 : ∀ k, 0 ≤ C k) {T : ℝ} (hT : 0 ≤ T) : ∀ k, 1 ≤ boundA C T k
-  | 0 => le_rfl
-  | 1 => le_rfl
-  | k + 2 => by
-    have ih := one_le_boundA hC0 hT (k + 1)
-    have he : 1 ≤ Real.exp (C (k + 2) * T) := Real.one_le_exp (mul_nonneg (hC0 _) hT)
-    have h2 : 1 ≤ 1 + ((k : ℝ) + 2) ^ 2 * T * boundA C T (k + 1) := by
-      have : 0 ≤ ((k : ℝ) + 2) ^ 2 * T * boundA C T (k + 1) := by positivity
+theorem mono (h : SmallErr c B K ε η) {c' : ℝ} (hc : c ≤ c') : SmallErr c' B K ε η :=
+  ⟨h.two_le, h.nf, h.sum_le, h.pos, h.scale_le.trans hc⟩
+
+theorem v_nonneg (h : SmallErr c B K ε η) : 0 ≤ vRate (kraus B K) := Rates.vRate_nonneg _ h.two_le
+
+theorem g_nonneg (h : SmallErr c B K ε η) : 0 ≤ gRate (kraus B K) := Rates.gRate_nonneg h.nf h.two_le
+
+theorem eps_nonneg (h : SmallErr c B K ε η) : 0 ≤ ε :=
+  Rates.eps_nonneg h.nf (lt_of_lt_of_le two_pos h.two_le)
+
+theorem eta_nonneg (h : SmallErr c B K ε η) : 0 ≤ η :=
+  Rates.eta_nonneg h.nf (lt_of_lt_of_le two_pos h.two_le)
+
+theorem rate_le (h : SmallErr c B K ε η) : vRate (kraus B K) + gRate (kraus B K) ≤ c :=
+  (Rates.vg_le_errScale h.v_nonneg h.g_nonneg h.eps_nonneg h.eta_nonneg).trans h.scale_le
+
+theorem Delta_nonneg (h : SmallErr c B K ε η) :
+    0 ≤ Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η :=
+  Rates.Delta_nonneg h.v_nonneg h.g_nonneg h.eps_nonneg h.eta_nonneg
+
+theorem Delta_add_le (h : SmallErr c B K ε η) :
+    Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η + Rates.Delta2 d (vRate (kraus B K)) ε η
+      ≤ c * (vRate (kraus B K) + gRate (kraus B K)) :=
+  (Rates.Delta_le_errScale h.v_nonneg h.eps_nonneg h.eta_nonneg h.pos).trans
+    (mul_le_mul_of_nonneg_right h.scale_le h.pos.le)
+
+theorem Delta_le (h : SmallErr c B K ε η) :
+    Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * (vRate (kraus B K) + gRate (kraus B K)) := by
+  have h1 := h.Delta_add_le
+  have h2 := Rates.Delta2_nonneg (d := d) h.v_nonneg h.eps_nonneg h.eta_nonneg
+  linarith
+
+theorem Delta2_le (h : SmallErr c B K ε η) :
+    Rates.Delta2 d (vRate (kraus B K)) ε η ≤ c * (vRate (kraus B K) + gRate (kraus B K)) := by
+  have h1 := h.Delta_add_le
+  have h2 := h.Delta_nonneg
+  linarith
+
+/-- `γ k ≤ 1` when `c ≤ 1/k` -/
+theorem g_mul_le (h : SmallErr c B K ε η) {k : ℕ} (hk : 1 ≤ k) (hc : c ≤ 1 / k) :
+    gRate (kraus B K) * k ≤ 1 := by
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have h1 : gRate (kraus B K) ≤ 1 / k := by linarith [h.rate_le, h.v_nonneg]
+  rwa [le_div_iff₀ hk0] at h1
+
+end SmallErr
+
+/-! ## Lemma 8: a priori bounds under a budget -/
+
+/-- **Lemma 8.** For `k ≥ 1` and `H ≥ 0` there are `M ≥ 1` and `c > 0` such that `u_k(t) ≤ M` for every system with
+`SmallErr c` and every `t` with `(v + γ) S_t ≤ H`, `S_t = ∑_{s<t} (1 − γ)^s`. -/
+theorem Emt_le_of_budget {H : ℝ} (hH : 0 ≤ H) (k : ℕ) (hk : 1 ≤ k) : ∃ M c : ℝ, 1 ≤ M ∧ 0 < c ∧
+    ∀ {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ}, SmallErr c B K ε η →
+      ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * geoSum (gRate (kraus B K)) t ≤ H →
+        Emt (kraus B K) k t ≤ M := by
+  induction k, hk using Nat.le_induction with
+  | base =>
+    refine ⟨1, 1, le_rfl, one_pos, ?_⟩
+    intro d ι _ B K ε η _ t _
+    exact Emt_one_le (kraus B K) t
+  | succ k hk ih =>
+    obtain ⟨M, c, hM, hc, hbd⟩ := ih
+    obtain ⟨C, hC0, hC⟩ := oneStep_le.{u} (k + 1) (by omega)
+    have hk0 : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+    have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+    have hM0 : 0 ≤ M := zero_le_one.trans hM
+    have hCH : 0 ≤ C * H := mul_nonneg hC0 hH
+    refine ⟨2 + 2 * (((k + 1 : ℕ) : ℝ) ^ 2 * M) * H,
+      min c (min (1 / ((k + 1 : ℕ) : ℝ)) (1 / (2 * (C * H + 1)))), ?_,
+      lt_min hc (lt_min (one_div_pos.2 hk0) (by positivity)), ?_⟩
+    · have : 0 ≤ 2 * (((k + 1 : ℕ) : ℝ) ^ 2 * M) * H := by positivity
       linarith
-    show 1 ≤ Real.exp (C (k + 2) * T) * (1 + ((k : ℝ) + 2) ^ 2 * T * boundA C T (k + 1))
-    nlinarith
-
-/-- **Lemma 8(a).** If `Δ ≤ v + γ`, then `u_k(t) ≤ boundA C T k` for `k ≥ 1` and `(v + γ) t ≤ T`. -/
-theorem apriori_a_of {C : ℕ → ℝ} (hC0 : ∀ k, 0 ≤ C k) (hC : ∀ k, 2 ≤ k → StepLe.{u} k (C k))
-    {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η T : ℝ} (hd : 2 ≤ d)
-    (h : NF B K ε η) (hs : ε + η ≤ 1 / 6) (hT : 0 ≤ T)
-    (hΔ : Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K)) :
-    ∀ k, 1 ≤ k → ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T →
-      Emt (kraus B K) k t ≤ boundA C T k := by
-  set v := vRate (kraus B K)
-  set γ := gRate (kraus B K)
-  set Δ := Delta d v γ ε η
-  have hv : 0 ≤ v := Rates.vRate_nonneg _ hd
-  have hγ : 0 ≤ γ := Rates.gRate_nonneg h hd
-  have hd0 : 0 < d := by omega
-  suffices H : ∀ n : ℕ, ∀ t : ℕ, (v + γ) * t ≤ T → Emt (kraus B K) (n + 1) t ≤ boundA C T (n + 1) by
-    intro k hk t ht
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
-    exact H n t ht
-  intro n
-  induction n with
-  | zero => intro t _; exact Emt_one_le _ t
-  | succ n ih =>
-    intro t ht
-    set U := boundA C T (n + 1)
-    have hU1 : 1 ≤ U := one_le_boundA hC0 hT (n + 1)
-    have hJ : ((n + 2 : ℕ) : ℝ) = (n : ℝ) + 2 := by push_cast; ring
-    have hC2 : StepLe.{u} (n + 2) (C (n + 2)) := hC (n + 2) (by omega)
-    set A := 1 + C (n + 2) * (v + γ) with hA
-    set b := ((n : ℝ) + 2) ^ 2 * (v + γ) * U with hb
-    have hA1 : 1 ≤ A := by
-      have : 0 ≤ C (n + 2) * (v + γ) := mul_nonneg (hC0 _) (by linarith)
-      linarith
-    have hb0 : 0 ≤ b := by rw [hb]; positivity
-    have hcoef2 : v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ)
-        ≤ ((n : ℝ) + 2) ^ 2 * (v + γ) := by
-      rw [hJ]
-      have e1 : ((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2 ≤ ((n : ℝ) + 2) ^ 2 := by nlinarith
-      have e2 : ((n : ℝ) + 2) ≤ ((n : ℝ) + 2) ^ 2 := by nlinarith
-      calc v * (((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2) + γ * ((n : ℝ) + 2)
-          ≤ v * ((n : ℝ) + 2) ^ 2 + γ * ((n : ℝ) + 2) ^ 2 :=
-            add_le_add (mul_le_mul_of_nonneg_left e1 hv) (mul_le_mul_of_nonneg_left e2 hγ)
-        _ = ((n : ℝ) + 2) ^ 2 * (v + γ) := by ring
-    have hcoef2' : 0 ≤ v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ) := by
-      rw [hJ]
-      have : 0 ≤ ((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2 := by nlinarith
-      positivity
-    have hrec : ∀ s < t, Emt (kraus B K) (n + 2) (s + 1) ≤ A * Emt (kraus B K) (n + 2) s + b := by
-      intro s hst
-      have h1 := Emt_succ_le (by omega) hC2 B K hd h hs s
-      have hsT : (v + γ) * s ≤ T := by
-        have : (s : ℝ) ≤ t := by exact_mod_cast hst.le
-        nlinarith
-      have hU := ih s hsT
-      have hx := Emt_nonneg (kraus B K) (n + 2) s
-      have hcoef1 : (1 - γ * ((n + 2 : ℕ) : ℝ) + C (n + 2) * Δ) ≤ A := by
-        have : C (n + 2) * Δ ≤ C (n + 2) * (v + γ) := mul_le_mul_of_nonneg_left hΔ (hC0 _)
-        have : 0 ≤ γ * ((n + 2 : ℕ) : ℝ) := by positivity
-        rw [hA]; linarith
-      calc Emt (kraus B K) (n + 2) (s + 1)
-          ≤ (1 - γ * ((n + 2 : ℕ) : ℝ) + C (n + 2) * Δ) * Emt (kraus B K) (n + 2) s
-            + (v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ))
-              * Emt (kraus B K) (n + 1) s := h1
-        _ ≤ A * Emt (kraus B K) (n + 2) s + b :=
-            add_le_add (mul_le_mul_of_nonneg_right hcoef1 hx)
-              ((mul_le_mul_of_nonneg_left hU hcoef2').trans
-                (mul_le_mul_of_nonneg_right hcoef2 (by linarith)))
-    have hg := Rqc.rec_growth hA1 hb0 t hrec
-    rw [Emt_zero hd0 _ (by omega)] at hg
-    have hpow : A ^ t ≤ Real.exp (C (n + 2) * T) := by
-      have h1 : A ≤ Real.exp (C (n + 2) * (v + γ)) := by
-        have := Real.add_one_le_exp (C (n + 2) * (v + γ)); rw [hA]; linarith
-      calc A ^ t ≤ Real.exp (C (n + 2) * (v + γ)) ^ t := pow_le_pow_left₀ (by linarith) h1 t
-        _ = Real.exp (t * (C (n + 2) * (v + γ))) := (Real.exp_nat_mul _ t).symm
-        _ ≤ Real.exp (C (n + 2) * T) := by
-            apply Real.exp_le_exp.2
-            have : t * (C (n + 2) * (v + γ)) = C (n + 2) * ((v + γ) * t) := by ring
-            rw [this]
-            exact mul_le_mul_of_nonneg_left ht (hC0 _)
-    have htb : 1 + t * b ≤ 1 + ((n : ℝ) + 2) ^ 2 * T * U := by
-      have : t * b = ((n : ℝ) + 2) ^ 2 * ((v + γ) * t) * U := by rw [hb]; ring
-      rw [this]
-      gcongr
-    have hboundA : boundA C T (n + 1 + 1) = Real.exp (C (n + 2) * T) * (1 + ((n : ℝ) + 2) ^ 2 * T * U) := rfl
-    rw [hboundA]
-    calc Emt (kraus B K) (n + 1 + 1) t ≤ A ^ t * (1 + t * b) := hg
-      _ ≤ Real.exp (C (n + 2) * T) * (1 + ((n : ℝ) + 2) ^ 2 * T * U) :=
-          mul_le_mul hpow htb (by positivity) (Real.exp_pos _).le
-
-/-! ## Lemma 8(b): uniform in time for `θ ≥ θ₀` -/
-
-/-- the explicit bound of Lemma 8(b): `boundB θ₀ 1 = 1`, `boundB θ₀ k = (2(k−1)/θ₀ + 2) · boundB θ₀ (k−1)` -/
-def boundB (θ₀ : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | 1 => 1
-  | k + 2 => (2 * ((k : ℝ) + 1) / θ₀ + 2) * boundB θ₀ (k + 1)
-
-theorem one_le_boundB {θ₀ : ℝ} (hθ : 0 < θ₀) : ∀ k, 1 ≤ boundB θ₀ k
-  | 0 => le_rfl
-  | 1 => le_rfl
-  | k + 2 => by
-    have ih := one_le_boundB hθ (k + 1)
-    have h2 : 2 ≤ 2 * ((k : ℝ) + 1) / θ₀ + 2 := by
-      have : 0 ≤ 2 * ((k : ℝ) + 1) / θ₀ := by positivity
-      linarith
-    show 1 ≤ (2 * ((k : ℝ) + 1) / θ₀ + 2) * boundB θ₀ (k + 1)
-    nlinarith
-
-/-- **Lemma 8(b).** If `θ₀ v ≤ 2γ` (i.e. `θ = 2γ/v ≥ θ₀`), `γ k ≤ 2` and `2 C_j Δ ≤ γ j` for `2 ≤ j ≤ k`, then
-`u_k(t) ≤ boundB θ₀ k` for all `t` (`k ≥ 1`). -/
-theorem apriori_b_of {C : ℕ → ℝ} (hC : ∀ k, 2 ≤ k → StepLe.{u} k (C k))
-    {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η θ₀ : ℝ} (hd : 2 ≤ d)
-    (h : NF B K ε η) (hs : ε + η ≤ 1 / 6) (hθ : 0 < θ₀)
-    (hvγ : θ₀ * vRate (kraus B K) ≤ 2 * gRate (kraus B K)) (k : ℕ) (hk : 1 ≤ k)
-    (hγk : gRate (kraus B K) * k ≤ 2)
-    (hΔ : ∀ j : ℕ, 2 ≤ j → j ≤ k →
-      2 * C j * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ gRate (kraus B K) * j) :
-    ∀ t : ℕ, Emt (kraus B K) k t ≤ boundB θ₀ k := by
-  set v := vRate (kraus B K)
-  set γ := gRate (kraus B K)
-  set Δ := Delta d v γ ε η
-  have hv : 0 ≤ v := Rates.vRate_nonneg _ hd
-  have hγ : 0 ≤ γ := Rates.gRate_nonneg h hd
-  have hd0 : 0 < d := by omega
-  suffices H : ∀ n : ℕ, n + 1 ≤ k → ∀ t : ℕ, Emt (kraus B K) (n + 1) t ≤ boundB θ₀ (n + 1) by
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
-    exact H n le_rfl
-  intro n
-  induction n with
-  | zero => intro _ t; exact Emt_one_le _ t
-  | succ n ih =>
-    intro hnk
-    have ih' := ih (by omega)
-    set U := boundB θ₀ (n + 1)
-    have hU1 : 1 ≤ U := one_le_boundB hθ (n + 1)
-    have hC2 : StepLe.{u} (n + 2) (C (n + 2)) := hC (n + 2) (by omega)
-    have hJ : ((n + 2 : ℕ) : ℝ) = (n : ℝ) + 2 := by push_cast; ring
-    have hjk : γ * ((n + 2 : ℕ) : ℝ) ≤ 2 := by
-      have : ((n + 2 : ℕ) : ℝ) ≤ k := by exact_mod_cast hnk
-      nlinarith
-    have hΔj : 2 * C (n + 2) * Δ ≤ γ * ((n + 2 : ℕ) : ℝ) := hΔ (n + 2) (by omega) hnk
-    set A := 1 - γ * ((n + 2 : ℕ) : ℝ) / 2 with hA
-    set M := (2 * ((n : ℝ) + 1) / θ₀ + 2) * U with hM
-    have hA0 : 0 ≤ A := by rw [hA]; linarith
-    have hMdef : boundB θ₀ (n + 1 + 1) = M := rfl
-    rw [hMdef]
-    have hcoef2' : 0 ≤ v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ) := by
-      rw [hJ]
-      have : 0 ≤ ((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2 := by nlinarith
-      positivity
-    have hrec : ∀ s, Emt (kraus B K) (n + 2) (s + 1) ≤ A * Emt (kraus B K) (n + 2) s
-        + (v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ)) * U := by
-      intro s
-      have h1 := Emt_succ_le (by omega) hC2 B K hd h hs s
-      have hx := Emt_nonneg (kraus B K) (n + 2) s
-      have hcoef1 : (1 - γ * ((n + 2 : ℕ) : ℝ) + C (n + 2) * Δ) ≤ A := by rw [hA]; linarith
-      calc Emt (kraus B K) (n + 2) (s + 1)
-          ≤ (1 - γ * ((n + 2 : ℕ) : ℝ) + C (n + 2) * Δ) * Emt (kraus B K) (n + 2) s
-            + (v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ))
-              * Emt (kraus B K) (n + 1) s := h1
-        _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right hcoef1 hx)
-              (mul_le_mul_of_nonneg_left (ih' s) hcoef2')
-    have h0 : Emt (kraus B K) (n + 2) 0 ≤ M := by
-      rw [Emt_zero hd0 _ (by omega), hM]
-      have : 2 ≤ 2 * ((n : ℝ) + 1) / θ₀ + 2 := by
-        have : 0 ≤ 2 * ((n : ℝ) + 1) / θ₀ := by positivity
+    intro d ι _ B K ε η hs t ht
+    have hs1 := hs.mono (min_le_left _ _)
+    have hs2 := hs.mono ((min_le_right _ _).trans (min_le_left _ _))
+    have hs3 := hs.mono ((min_le_right _ _).trans (min_le_right _ _))
+    have hv := hs.v_nonneg
+    have hγ := hs.g_nonneg
+    have hγ1 : gRate (kraus B K) ≤ 1 := Rates.gRate_le_one _
+    have hgk := hs2.g_mul_le (by omega : 1 ≤ k + 1) le_rfl
+    have hΔ0 := hs.Delta_nonneg
+    have hΔ := hs3.Delta_le
+    have ha := hs.pos
+    have hd0 : 0 < d := lt_of_lt_of_le two_pos hs.two_le
+    have hstep := fun s => Emt_succ_le (by omega : 2 ≤ k + 1) hC B K hs.two_le hs.nf hs.sum_le s
+    set v := vRate (kraus B K)
+    set γ := gRate (kraus B K)
+    set Δ := Delta d v γ ε η
+    set κ : ℝ := ((k + 1 : ℕ) : ℝ) with hκ
+    have hαH : C * Δ * H ≤ (v + γ) / 2 := by
+      have h1 : C * H * (1 / (2 * (C * H + 1))) ≤ 1 / 2 := by
+        rw [mul_one_div, div_le_iff₀ (by positivity)]
         linarith
-      nlinarith
-    have hb : (v * (((n + 2 : ℕ) : ℝ) * (((n + 2 : ℕ) : ℝ) - 1) / 2) + γ * ((n + 2 : ℕ) : ℝ)) * U
-        ≤ (1 - A) * M := by
-      rw [hA, hM, hJ]
-      have hvθ : v * (((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2) ≤ γ * ((n : ℝ) + 2) * ((n : ℝ) + 1) / θ₀ := by
-        rw [le_div_iff₀ hθ]
-        have e : v * (((n : ℝ) + 2) * ((n : ℝ) + 2 - 1) / 2) * θ₀
-            = (θ₀ * v) * (((n : ℝ) + 2) * ((n : ℝ) + 1) / 2) := by ring
-        rw [e]
-        have : 0 ≤ ((n : ℝ) + 2) * ((n : ℝ) + 1) / 2 := by positivity
-        calc (θ₀ * v) * (((n : ℝ) + 2) * ((n : ℝ) + 1) / 2)
-            ≤ (2 * γ) * (((n : ℝ) + 2) * ((n : ℝ) + 1) / 2) := mul_le_mul_of_nonneg_right hvγ this
-          _ = γ * ((n : ℝ) + 2) * ((n : ℝ) + 1) := by ring
-      have e : (1 - (1 - γ * ((n : ℝ) + 2) / 2)) * ((2 * ((n : ℝ) + 1) / θ₀ + 2) * U)
-          = (γ * ((n : ℝ) + 2) * ((n : ℝ) + 1) / θ₀ + γ * ((n : ℝ) + 2)) * U := by
-        field_simp; ring
-      rw [e]
-      exact mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    exact Rqc.rec_stat hA0 h0 hb hrec
-
-/-! ## Lemma 8 with one constant sequence, and threshold forms -/
-
-/-- **Lemma 8** (and the chain inequality) with one sequence of constants `C_k ≥ 0`. -/
-theorem apriori : ∃ C : ℕ → ℝ, (∀ k, 0 ≤ C k) ∧
-    ∀ {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ},
-      2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 →
-      -- chain inequality
-      (∀ k t : ℕ, 2 ≤ k →
-        Emt (kraus B K) k (t + 1)
-          ≤ (1 - gRate (kraus B K) * k + C k * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η)
-              * Emt (kraus B K) k t
-            + (vRate (kraus B K) * (k * (k - 1) / 2) + gRate (kraus B K) * k) * Emt (kraus B K) (k - 1) t) ∧
-      -- (a)
-      (∀ T : ℝ, 0 ≤ T →
-        Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
-        ∀ k t : ℕ, 1 ≤ k → (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T →
-          Emt (kraus B K) k t ≤ boundA C T k) ∧
-      -- (b)
-      (∀ θ₀ : ℝ, 0 < θ₀ → θ₀ * vRate (kraus B K) ≤ 2 * gRate (kraus B K) →
-        ∀ k : ℕ, 1 ≤ k → gRate (kraus B K) * k ≤ 2 →
-        (∀ j : ℕ, 2 ≤ j → j ≤ k →
-          2 * C j * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ gRate (kraus B K) * j) →
-        ∀ t : ℕ, Emt (kraus B K) k t ≤ boundB θ₀ k) := by
-  have hex : ∀ k : ℕ, ∃ C : ℝ, 0 ≤ C ∧ (2 ≤ k → StepLe.{u} k C) := by
-    intro k
-    by_cases hk : 2 ≤ k
-    · obtain ⟨C, hC0, hC⟩ := oneStep_le.{u} k hk
-      exact ⟨C, hC0, fun _ => hC⟩
-    · exact ⟨0, le_rfl, fun h => absurd h hk⟩
-  choose C hC0 hC using hex
-  refine ⟨C, hC0, ?_⟩
-  intro d ι _ B K ε η hd h hs
-  exact ⟨fun k t hk => Emt_succ_le hk (hC k hk) B K hd h hs t,
-    fun T hT hΔ k t hk ht => apriori_a_of hC0 hC B K hd h hs hT hΔ k hk t ht,
-    fun θ₀ hθ hvγ k hk hγk hΔ t => apriori_b_of hC B K hd h hs hθ hvγ k hk hγk hΔ t⟩
-
-/-- **Lemma 8(a), threshold form**: for `k ≥ 1`, `T ≥ 0` there is `M` with `u_k(t) ≤ M` whenever `Δ ≤ v + γ`
-and `(v + γ) t ≤ T`. -/
-theorem apriori_a' (k : ℕ) (hk : 1 ≤ k) (T : ℝ) (hT : 0 ≤ T) : ∃ M : ℝ,
-    ∀ {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ},
-      2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 →
-      Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ vRate (kraus B K) + gRate (kraus B K) →
-      ∀ t : ℕ, (vRate (kraus B K) + gRate (kraus B K)) * t ≤ T → Emt (kraus B K) k t ≤ M := by
-  obtain ⟨C, -, hC⟩ := apriori.{u}
-  refine ⟨boundA C T k, ?_⟩
-  intro d ι _ B K ε η hd h hs hΔ t ht
-  exact (hC B K hd h hs).2.1 T hT hΔ k t hk ht
-
-/-- **Lemma 8(b), threshold form**: for `k ≥ 1`, `θ₀ > 0` there is `c > 0` such that `u_k(t) ≤ boundB θ₀ k` for
-all `t` whenever `θ₀ v ≤ 2γ`, `η ≤ c` and `Δ ≤ c γ`. -/
-theorem apriori_b' (k : ℕ) (hk : 1 ≤ k) (θ₀ : ℝ) (hθ : 0 < θ₀) : ∃ c : ℝ, 0 < c ∧
-    ∀ {d : ℕ} {ι : Type u} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ},
-      2 ≤ d → NF B K ε η → ε + η ≤ 1 / 6 → θ₀ * vRate (kraus B K) ≤ 2 * gRate (kraus B K) → η ≤ c →
-      Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η ≤ c * gRate (kraus B K) →
-      ∀ t : ℕ, Emt (kraus B K) k t ≤ boundB θ₀ k := by
-  obtain ⟨C, hC0, hC⟩ := apriori.{u}
-  set S := ∑ j ∈ range (k + 1), C j
-  have hS : 0 ≤ S := Finset.sum_nonneg fun j _ => hC0 j
-  have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  refine ⟨1 / ((S + 1) * k), by positivity, ?_⟩
-  intro d ι _ B K ε η hd h hs hvγ hη hΔ t
-  have hd0 : 0 < d := by omega
-  have hγ : 0 ≤ gRate (kraus B K) := Rates.gRate_nonneg h hd
-  have hγη : gRate (kraus B K) ≤ η := (Rates.gRate_le_eta1 h hd0).trans (Rates.eta1_le h hd0)
-  have hc1 : 1 / ((S + 1) * k) ≤ 1 / k := by
-    apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
-  have hc2 : 1 / ((S + 1) * k) ≤ 1 / (S + 1) := by
-    apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
-  refine (hC B K hd h hs).2.2 θ₀ hθ hvγ k hk ?_ ?_ t
-  · have : gRate (kraus B K) ≤ 1 / k := (hγη.trans hη).trans hc1
-    rw [le_div_iff₀ (by positivity)] at this
-    linarith
-  · intro j hj hjk
-    have hCj : C j ≤ S := Finset.single_le_sum (fun i _ => hC0 i) (mem_range.2 (by omega))
-    have hj' : (2 : ℝ) ≤ j := by exact_mod_cast hj
-    have h1 : 2 * C j * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
-        ≤ 2 * C j * (1 / (S + 1) * gRate (kraus B K)) :=
-      mul_le_mul_of_nonneg_left (hΔ.trans (mul_le_mul_of_nonneg_right hc2 hγ)) (by linarith [hC0 j])
-    have h2 : 2 * C j * (1 / (S + 1)) ≤ 2 := by
-      rw [mul_one_div, div_le_iff₀ (by linarith)]
+      calc C * Δ * H = C * H * Δ := by ring
+        _ ≤ C * H * (1 / (2 * (C * H + 1)) * (v + γ)) := mul_le_mul_of_nonneg_left hΔ hCH
+        _ = C * H * (1 / (2 * (C * H + 1))) * (v + γ) := by ring
+        _ ≤ 1 / 2 * (v + γ) := mul_le_mul_of_nonneg_right h1 ha.le
+        _ = (v + γ) / 2 := by ring
+    -- the coefficient of `u_{k}` is at most `(k+1)² (v + γ)`
+    have hcoef0 : 0 ≤ v * (κ * (κ - 1) / 2) + γ * κ := by
+      have : 0 ≤ κ * (κ - 1) / 2 := div_nonneg (mul_nonneg hk0.le (by linarith)) zero_le_two
+      exact add_nonneg (mul_nonneg hv this) (mul_nonneg hγ hk0.le)
+    have hcoef : v * (κ * (κ - 1) / 2) + γ * κ ≤ κ ^ 2 * (v + γ) := by
+      have e1 : κ * (κ - 1) / 2 ≤ κ ^ 2 := by nlinarith [sq_nonneg κ]
+      have e2 : κ ≤ κ ^ 2 := by nlinarith
+      have h1 := mul_le_mul_of_nonneg_left e1 hv
+      have h2 := mul_le_mul_of_nonneg_left e2 hγ
       linarith
-    calc 2 * C j * Delta d (vRate (kraus B K)) (gRate (kraus B K)) ε η
-        ≤ 2 * C j * (1 / (S + 1)) * gRate (kraus B K) := by linarith
-      _ ≤ 2 * gRate (kraus B K) := mul_le_mul_of_nonneg_right h2 hγ
-      _ ≤ gRate (kraus B K) * j := by nlinarith
+    have h := rec_budget (u := fun s => Emt (kraus B K) (k + 1) s) (g := γ) (c := γ * κ) (α := C * Δ)
+      (b := κ ^ 2 * (v + γ) * M) (r := v + γ) (H := H) hγ (le_mul_of_one_le_right hγ hk1) hgk
+      (mul_nonneg hC0 hΔ0) (by positivity) ha (fun s => Emt_nonneg _ _ s) ht hαH
+      (fun s hst => by
+        show Emt (kraus B K) (k + 1) (s + 1)
+          ≤ (1 - γ * κ + C * Δ) * Emt (kraus B K) (k + 1) s + κ ^ 2 * (v + γ) * M
+        have hU : Emt (kraus B K) k s ≤ M :=
+          hbd B K hs1 s ((mul_le_mul_of_nonneg_left (geoSum_mono hγ1 hst.le) ha.le).trans ht)
+        have h1 := hstep s
+        rw [Nat.add_sub_cancel] at h1
+        have h2 := mul_le_mul_of_nonneg_left hU hcoef0
+        have h3 := mul_le_mul_of_nonneg_right hcoef hM0
+        linarith) t le_rfl
+    refine h.trans (le_of_eq ?_)
+    have e0 : Emt (kraus B K) (k + 1) 0 = 1 := Emt_zero hd0 _ (by omega)
+    have e1 : 2 * (κ ^ 2 * (v + γ) * M) * H / (v + γ) = 2 * (κ ^ 2 * M) * H := by
+      rw [div_eq_iff ha.ne']; ring
+    simp only [e0, e1, mul_one]
 
 end NoisyA.Apriori
 
