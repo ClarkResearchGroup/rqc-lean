@@ -1,4 +1,4 @@
-import RqcLean.Haar.Weingarten.LieAction
+import RqcLean.Haar.Weingarten.LieActionCopies
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Matrix.Projections.AlmostOrthogonal
 
@@ -1121,6 +1121,48 @@ theorem hsRe_rowProj_threeBlock_sub_le_nestEquiv (e : ι ≃ (α × (β × γ)) 
     (embFst_kronecker_nestEquiv e) hNb hNab hNbc r X
 
 end ThreeBlock
+
+/-! ## Upper bound, conjugation and relabelling for the Casimir operator of a region -/
+
+section RegionCasimir
+
+variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] {t : ℕ}
+
+/-- The Casimir operator of a region is at most `2 t N + 2 t (t - 1)`. -/
+theorem hsRe_regionCas_le (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    hsRe X (regionCas e X) ≤ (2 * t * Fintype.card κ + 2 * t * ((t : ℝ) - 1)) * hsRe X X := by
+  sorry
+
+/-- The Casimir operator of a region commutes with conjugation by a unitary that maps the matrices on the region to
+themselves by conjugation with a unitary of the region. -/
+theorem regionCas_conj (e : ι ≃ κ × σ) {g : Matrix ι ι ℂ} (hg : g ∈ Matrix.unitaryGroup ι ℂ) {u : Matrix κ κ ℂ}
+    (hu : u ∈ Matrix.unitaryGroup κ ℂ) (h : ∀ M, g * embFst e M * gᴴ = embFst e (u * M * uᴴ))
+    (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    regionCas e (tpowι t g * X * (tpowι t g)ᴴ) = tpowι t g * regionCas e X * (tpowι t g)ᴴ := by
+  sorry
+
+/-- The Casimir operator of a region commutes with the Haar average over the region. -/
+theorem regionCas_regionCopiesTwirl_comm (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    regionCas e (regionCopiesTwirl e X) = regionCopiesTwirl e (regionCas e X) := by
+  sorry
+
+/-- The matrix form of the operator `casOn` of the action on `t` copies. -/
+theorem copiesAction_casOn_vecE_eq_regionCas (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    (copiesAction ι t).casOn e (vecE X) = vecE (regionCas e X) := by
+  sorry
+
+/-- Eigenvectors of the normalised Casimir operator of a region, for operators on Hilbert space and for matrices. -/
+theorem copiesAction_V_vecE_eq_smul_iff [Nonempty κ] (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) (v : ℝ) :
+    (copiesAction ι t).V e (vecE X) = (v : ℂ) • vecE X ↔
+      regionCas e X = ((Fintype.card κ * v : ℝ) : ℂ) • X := by
+  sorry
+
+/-- The Casimir operator of a region maps traceless operators to traceless operators. -/
+theorem IsTraceless.regionCas {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : IsTraceless X) (e : ι ≃ κ × σ) :
+    IsTraceless (Weingarten.regionCas e X) := by
+  sorry
+
+end RegionCasimir
 
 end Rqc.Weingarten
 

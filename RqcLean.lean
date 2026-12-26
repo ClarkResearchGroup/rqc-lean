@@ -128,6 +128,7 @@ import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Haar.Weingarten.FirstCopyTwirl
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.FormulaIndex
+import RqcLean.Haar.Weingarten.GateAverage
 import RqcLean.Haar.Weingarten.Gluing
 import RqcLean.Haar.Weingarten.GluingForms
 import RqcLean.Haar.Weingarten.GluingLower
@@ -145,6 +146,7 @@ import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
 import RqcLean.Haar.Weingarten.SiteCasimir
+import RqcLean.Haar.Weingarten.SiteRegions
 import RqcLean.Haar.Weingarten.TracelessTwirl
 import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.Basic

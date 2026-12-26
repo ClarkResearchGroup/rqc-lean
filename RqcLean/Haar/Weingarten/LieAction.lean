@@ -1438,6 +1438,44 @@ theorem sum_quadQ_traceless [Nonempty δ] {υ : Type*} [Fintype υ] [DecidableEq
 
 end Quad
 
+/-! ## Relabelling the region, and the kernel of the Casimir operator -/
+
+section Relabel
+
+variable {ι κ σ κ' σ' H : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ]
+  [Fintype κ'] [DecidableEq κ'] [Fintype σ'] [DecidableEq σ']
+  [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H]
+
+/-- The Casimir operator of a region does not depend on how the region is labelled. -/
+theorem casOn_congr (P : LieAction ι H) {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'} (f : κ ≃ κ')
+    (h : ∀ M : Matrix κ' κ' ℂ, embFst e (M.submatrix f f) = embFst e' M) : P.casOn e = P.casOn e' := by
+  sorry
+
+/-- The normalised Casimir operator of a region does not depend on how the region is labelled. -/
+theorem V_congr (P : LieAction ι H) {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'} (f : κ ≃ κ')
+    (h : ∀ M : Matrix κ' κ' ℂ, embFst e (M.submatrix f f) = embFst e' M) : P.V e = P.V e' := by
+  sorry
+
+/-- The Casimir operator of a region with one configuration vanishes. -/
+theorem V_eq_zero_of_unique [Unique κ] (P : LieAction ι H) (e : ι ≃ κ × σ) : P.V e = 0 := by
+  sorry
+
+/-- An eigenvector of the normalised Casimir operator is one of the Casimir operator. -/
+theorem casOn_apply_of_V_eigenvector [Nonempty κ] (P : LieAction ι H) (e : ι ≃ κ × σ) {ψ : H} {v : ℝ}
+    (h : P.V e ψ = (v : ℂ) • ψ) : P.casOn e ψ = ((Fintype.card κ * v : ℝ) : ℂ) • ψ := by
+  sorry
+
+/-- A vector in the kernel of the Casimir operator is killed by the whole Lie algebra. -/
+theorem rho_apply_eq_zero_of_cas (P : LieAction ι H) {ψ : H} (h : P.cas ψ = 0) (M : Matrix ι ι ℂ) :
+    P.rho M ψ = 0 := by
+  sorry
+
+/-- A vector in the kernel of the Casimir operator is in the kernel of the Casimir operator of every region. -/
+theorem V_apply_eq_zero_of_cas (P : LieAction ι H) (e : ι ≃ κ × σ) {ψ : H} (h : P.cas ψ = 0) : P.V e ψ = 0 := by
+  sorry
+
+end Relabel
+
 end LieAction
 
 end Rqc.Weingarten

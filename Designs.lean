@@ -513,9 +513,14 @@ import Designs.Strong.Relative.BrickworkNorm
 import Designs.Strong.Relative.BurnIn
 import Designs.Strong.Relative.Contraction
 import Designs.Strong.Relative.DegreeDecay.Arithmetic
+import Designs.Strong.Relative.DegreeDecay.BlockBound
+import Designs.Strong.Relative.DegreeDecay.BlockForm
 import Designs.Strong.Relative.DegreeDecay.Blocks
 import Designs.Strong.Relative.DegreeDecay.Proof
+import Designs.Strong.Relative.DegreeDecay.Regions
+import Designs.Strong.Relative.DegreeDecay.ShortChain
 import Designs.Strong.Relative.DegreeDecay.Statement
+import Designs.Strong.Relative.DegreeDecay.Theorem19
 import Designs.Strong.Relative.EveryArchitecture
 import Designs.Strong.Relative.FromWeak
 import Designs.Strong.Relative.MatchingDesign

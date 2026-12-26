@@ -1039,7 +1039,8 @@ import RqcLean
 #print axioms StrongKDesign.SetChain.helm_res
 #print axioms StrongKDesign.SetChain.sum_deg_mul_res
 -- Matrix/NearJointEigenvector.lean, Matrix/Projections/{AlmostOrthogonal, DeleteGates}.lean, Haar/{DegreeFiltration,
--- NegativeMoment}.lean, Haar/Weingarten/{LieAction, CasimirBound}.lean
+-- NegativeMoment, GateRoot}.lean, Matrix/Projections/WeightedChain.lean, Haar/Weingarten/{LieAction, LieActionCopies,
+-- SiteCasimir, GateAverage, CasimirRows, SiteRegions, TracelessTwirl, CasimirBound}.lean
 #print axioms Rqc.exists_near_joint_eigenvector
 #print axioms Rqc.norm_commutator_cfc_rpow_neg_le
 #print axioms Rqc.exists_hsProj_threeBlock
@@ -1049,3 +1050,12 @@ import RqcLean
 #print axioms Rqc.lintegral_add_mul_gateXi_rpow_neg_512
 #print axioms Rqc.Weingarten.LieAction.norm_commutator_quadQ_le
 #print axioms Rqc.Weingarten.casimir_ge_card_mul_of_isTraceless
+#print axioms Rqc.exists_gate_root_const
+#print axioms Rqc.WeightedChain.norm_sq_layers_le_rpow_dim
+#print axioms Rqc.Weingarten.mul_norm_sq_le_re_inner_V
+#print axioms Rqc.Weingarten.LieAction.conj_V_qubit
+#print axioms Rqc.Weingarten.LieAction.exists_integral_conj_le
+#print axioms Rqc.Weingarten.sum_hsRe_sub_rowProj_le
+#print axioms Rqc.Weingarten.exists_rowProj_threeBlock
+#print axioms Rqc.Weingarten.hsRe_rowProj_sites_sub_le
+#print axioms Rqc.Weingarten.IsTraceless.groupTwirl_haar_eq_zero
