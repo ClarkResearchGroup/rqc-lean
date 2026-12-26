@@ -1,10 +1,5 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.Levels
+import Misc.Designs.StrongKDesign.PairLevels.Levels
 import Designs.Strong.Additive.HigherMoments.Criteria.Ordinary
-import Designs.Graphs.Brickwork
-import Designs.Model.TwoCopies
-import Designs.Model.MiddleStatement
-import Mathlib.Basic.Real.Basic
-import Designs.Constants.Basic
 import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 
 /-!
@@ -21,7 +16,6 @@ coherence step `CohStep` of rate `a` (`Levels.lean`). The pair-removal levels th
 
 * `exists_sweepSeq_of`: a list with `R ≥ 1` windows in `Pw` is `x ++ S.list R` for a `SweepSeq` whose windows are
   all in `Pw`;
-* `middleWinAt_of_entropy`: `MiddleWinAt` from the forward entropy bound (the mirror half by reversal);
 * `MiddleWinAt.mono`: monotone in the window count and the seed accuracy;
 * `MiddleGSweep.middleWinAt`: `MiddleGSweep` gives `MiddleWinAt` for every class of `g`-sweeps;
 * **`middleWinAt_of_levels`**: `MiddleWinAt n q k Pw θ (N₀ + midJ k · lvlN a k θ) η` from the ordinary and `Q`
@@ -66,23 +60,6 @@ theorem exists_sweepSeq_of {Pw : List (Edge n) → Prop} (hPw : ∀ B, Pw B → 
     simp only [Wn, hj, dite_true]
     rfl
   rw [e1, e2]
-
-/-- **`MiddleWinAt` from the forward entropy bound.** For a reversal-closed window class `Pw`: if for every gate
-list `l` with `N` windows in `Pw`, every seed `W` with `m(ν_W) ≤ η` and every sector `p + p' ≤ k`, the channel
-"the gates of `W`, then `l`" satisfies `D(Φρ‖E Φρ) ≤ 2θ²`, then `MiddleWinAt n q k Pw θ N η`. The mirror half is
-the forward bound for `rev W` and the reversed schedule. -/
-theorem middleWinAt_of_entropy {Pw : List (Edge n) → Prop} (hrev : ∀ B, Pw B → Pw B.reverse) {θ : ℝ}
-    (hθ : 0 ≤ θ) {N : ℕ} {η : ℝ}
-    (h : ∀ l : List (Edge n), HasWindowsL l N Pw → ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W η →
-      ∀ p p', p + p' ≤ k → EntropyLe n q p p' (List.ofFn W ++ l) θ) :
-    MiddleWinAt n q k Pw θ N η := by
-  intro a b W T hW hT
-  have hT' : HasWindowsL (List.ofFn T) N Pw := (hasWindows_iff T N Pw).1 hT
-  refine middle_of_Drel W T k hθ (fun p p' hpp => ?_) (fun p p' hpp => ?_)
-  · exact h _ hT' a W hW p p' hpp
-  · have hW' : (List.ofFn W).reverse = List.ofFn (rev W) := (ofFn_comp_rev' W).symm
-    rw [hW']
-    exact h _ (hasWindowsL_reverse hrev hT') a (rev W) (mErrLe_rev hW) p p' hpp
 
 /-- `MiddleWinAt` is monotone: more windows and a more accurate seed. -/
 theorem MiddleWinAt.mono {Pw : List (Edge n) → Prop} {θ : ℝ} {N N' : ℕ} {η η' : ℝ}

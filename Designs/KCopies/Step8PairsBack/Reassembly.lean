@@ -1,4 +1,5 @@
 import Designs.KCopies.HilbertSchmidt.Sweep
+import Designs.Model.Windows
 import Designs.KCopies.Step8PairsBack.Decomposition
 import RqcLean.Entropy.Pinching.Reassembly
 import Designs.KCopies.Step6DefectShrinks.HellingerDefect
@@ -29,7 +30,7 @@ Three pieces, each usable alone:
 * **`parErrLe_cat_of_harm`**: the same as a parallel error of the circuit `S` then `T`;
 * `harmLe_of_qsecLe`, `harmLe_of_secLe`: the harmonic hypothesis from `QSecLe` (mixed sectors) and `SecLe`
   (one-sided sectors);
-* `hsContr_sweeps`: the contraction hypothesis for consecutive sweeps.
+* `hsContr_sweeps`: the contraction hypothesis for a gate list that contains many sweeps, with any gates in between.
 
 The general facts used here are in `RqcLean/Matrix/BlockDiagonal.lean` (matrices on a direct sum),
 `RqcLean/Entropy/Weighted/HellingerDrel.lean` (`tr (√ρ − √(E ρ))² ≤ D(ρ‖E ρ)`) and
@@ -766,22 +767,27 @@ theorem parErrLe_cat_of_harm (hq : 1 ≤ q) {p r a b : ℕ} (S : Fin a → Edge 
   simp only [e1, e2]
   linarith
 
-/-- **Contraction of consecutive sweeps**: any `g`-sweeps, one after the other. -/
-theorem hsContr_sweeps {p p' k g : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hr : 1 ≤ p + p')
-    (hpk : p + p' ≤ k) (hg : 1 ≤ g) (hn : 2 ≤ n) (Ts : List (List (Edge n))) (hT : ∀ T ∈ Ts, IsGSweep g T) :
-    HsContr n q p p' (fun _ : Unit => 1) (fun _ => Ts.flatten) (sweepRate g Δ ^ Ts.length) := by
+/-- **Contraction of a block that contains many sweeps.** If `l` contains `N` disjoint consecutive `g`-sweeps, with any
+gates before, between and after them, then the channel of `l` multiplies the squared Hilbert–Schmidt norm of a matrix
+with Haar average zero by at most `sweepRate g Δ ^ N`. Gates outside the sweeps do not increase the norm. -/
+theorem hsContr_sweeps {p p' k g N : ℕ} {Δ : ℝ} (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hr : 1 ≤ p + p')
+    (hpk : p + p' ≤ k) (hg : 1 ≤ g) (hn : 2 ≤ n) {l : List (Edge n)} (hl : HasWindowsL l N (IsGSweep g)) :
+    HsContr n q p p' (fun _ : Unit => 1) (fun _ => l) (sweepRate g Δ ^ N) := by
   intro α _ _ X hX
   rw [mixChan_unit]
-  induction Ts generalizing X with
-  | nil => simp
-  | cons T Ts ih =>
+  induction N generalizing l X with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact hsN_chanList_le_hsN α l X
+  | succ N ih =>
+    obtain ⟨x, B, y, hB, hy, rfl⟩ := hasWindowsL_succ.1 hl
     have hr0 : 0 ≤ sweepRate g Δ := by unfold sweepRate; positivity
-    rw [List.flatten_cons, chanList_append, List.length_cons, pow_succ, mul_assoc]
-    refine (ih (fun T' hT' => hT T' (List.mem_cons_of_mem _ hT')) _ ?_).trans ?_
-    · rw [haarCE_chanList, hX]
-    · exact mul_le_mul_of_nonneg_left
-        (hsN_chanList_le_of_haarCE_eq_zero p p' α hΔ hgap hr hpk hg hn (hT T (List.mem_cons_self ..)) hX)
-        (pow_nonneg hr0 _)
+    have hx : haarCE p p' α (chanList p p' α x X) = 0 := by rw [haarCE_chanList, hX]
+    have hBx : haarCE p p' α (chanList p p' α B (chanList p p' α x X)) = 0 := by rw [haarCE_chanList, hx]
+    rw [chanList_append, chanList_append, pow_succ, mul_assoc]
+    refine (ih hy _ hBx).trans (mul_le_mul_of_nonneg_left ?_ (pow_nonneg hr0 N))
+    exact (hsN_chanList_le_of_haarCE_eq_zero p p' α hΔ hgap hr hpk hg hn hB hx).trans
+      (mul_le_mul_of_nonneg_left (hsN_chanList_le_hsN α x X) hr0)
 
 end StrongKDesign
 

@@ -102,7 +102,7 @@ def reNmid (n q k d E : ℕ) (h Δ θ : ℝ) : ℕ := by
 /-- Seed accuracy of the middle for every `n`, matching `reNmid`. -/
 def reEtaMid (n q k d : ℕ) (Δ θ : ℝ) : ℝ := by
   classical
-  exact if SleLarge n q k d Δ θ then min (sleEta n q k d Δ θ) (etaArbP n q k θ) else etaArbP n q k θ
+  exact if SleLarge n q k d Δ θ then min (sleEta n q k d Δ θ) (etaArbLvl n q k θ) else etaArbLvl n q k θ
 
 end StrongKDesign
 

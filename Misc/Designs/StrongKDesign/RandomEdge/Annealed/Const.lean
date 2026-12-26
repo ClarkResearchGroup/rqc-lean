@@ -69,20 +69,6 @@ theorem le_annNq : (1 + annA0 n q k Δ θ) * arbLam n q k θ ≤ annNq n q k Δ 
 
 theorem annNord_le_Nann : annNord n q k Δ θ ≤ Nann n q k Δ θ := Nat.le_add_right _ _
 
-theorem etaArb_le_one (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    etaArb n q k θ ≤ 1 := by
-  unfold etaArb
-  have h4 : (1 : ℝ) ≤ 4 ^ k := one_le_pow₀ (by norm_num)
-  have hk3 : (1 : ℝ) ≤ (k : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hk)
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlq := half_le_log_q hq
-  have hden : (1 : ℝ) ≤ 64 * 4 ^ k * (k : ℝ) ^ 3 * (n : ℝ) * Real.log q := by
-    calc (1 : ℝ) ≤ 64 * 1 * 1 * 2 * (1 / 2) := by norm_num
-      _ ≤ 64 * 4 ^ k * (k : ℝ) ^ 3 * (n : ℝ) * Real.log q := by gcongr
-  have hθ4 : θ ^ 4 ≤ 1 := pow_le_one₀ hθ.le (by linarith)
-  rw [div_le_one (by linarith)]
-  linarith
-
 /-- `kTheta 136 ε k = 68 (ε/136)^(2^(k−3)) ≤ 1/2`. -/
 theorem kTheta_136_le_half (hk : 3 ≤ k) (hε0 : 0 < ε) (hε1 : ε ≤ 1) : kTheta 136 ε k ≤ 1 / 2 := by
   unfold kTheta

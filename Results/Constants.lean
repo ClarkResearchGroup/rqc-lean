@@ -49,13 +49,13 @@ namespace StrongKDesign
 /-- The number of windows that one half of the circuit in `WindowsKDesign` needs in addition to its 2-design, if
 experiments with all queries in parallel are to have error at most `θ`. Here `Δ` is a lower bound on the spectral gap
 of the path (the theorem uses `(q − 1)²/(q² + 1)`), not a degree, and each gate of a window shares a site with at most
-`g` earlier and at most `g` later gates of the window. For fixed `q`, `k`, `g`, `θ` it grows like `(log n)²`. -/
-def NarbP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := arbNordR n q k g Δ θ + midJ k * arbNlvlP n q k g Δ θ
+`g` earlier and at most `g` later gates of the window. For fixed `q`, `k`, `g`, `θ` it grows like `(log n)²`; the second
+summand does not depend on `n`. -/
+def NarbP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := arbNordR n q k g Δ θ + arbNcon k g Δ θ
 
 /-- The error that the 2-design in each half of the circuit in `WindowsKDesign` must have, for the error `θ` of that
-half. It is the smaller of two numbers: `etaArb`, of order `θ⁴/n` for fixed `q` and `k`, and `etaLvl`, which does not
-depend on `n`. -/
-def etaArbP (n q k : ℕ) (θ : ℝ) : ℝ := min (etaArb n q k θ) (etaLvl k θ)
+half. It is of order `θ⁴/n` for fixed `q` and `k`. -/
+def etaArbP (n q k : ℕ) (θ : ℝ) : ℝ := etaArb n q k θ
 
 end StrongKDesign
 

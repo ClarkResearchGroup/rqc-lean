@@ -5,6 +5,7 @@ import Designs.KCopies.Pairs.Sectors
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Cor45
 import Misc.Designs.StrongKDesign.Brickwork.Middle.Snake
 import Designs.Strong.Additive.HigherMoments.Criteria.PairConstants
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Eisert's Lemma 5.2: pairing weights after a two-design prefix: superseded part

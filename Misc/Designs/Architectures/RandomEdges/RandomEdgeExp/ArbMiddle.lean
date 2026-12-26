@@ -7,14 +7,14 @@ import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement
 # The middle theorem for random edges on every system size
 
 Gates are Haar on `U(q²)` on an ordered edge of a connected graph `G`, drawn uniformly (`reW G`). After a seed of
-`a` gates whose `(1,1)` parallel error is at most `etaArbP`, a further `b ≥ reNarb` gates give the forward middle
+`a` gates whose `(1,1)` parallel error is at most `etaArbLvl`, a further `b ≥ reNarb` gates give the forward middle
 bound `AFwdLe` at accuracy `θ`, for every `n ≥ 2` (no largeness condition on `n`).
 
 * Small systems (`n < 2ℓ`): every sector from `secLeW_small_reW`
   (`Misc/Designs/StrongKDesign/RandomEdge/Exp/ArbLevelsW.lean`), with `tmin / 2 ≤ 2θ²`.
 * Large systems (`2ℓ ≤ n`): `aFwdLe_iidLawW_of_levels` (`Misc/Designs/StrongKDesign/RandomEdge/Exp/SectorsW.lean`) with
   `N₀ = reNarbQ` and level rate `reAlvlArb`; ordinary sectors from `secLeW_ordinary_reW` with `A = reAarb`, `Q` sectors
-  from `qsecLeW_arb` (seed accuracy `etaArbP ≤ etaArb`), levels from `lvlStepW_reAlvlArb`.
+  from `qsecLeW_arb` (seed accuracy `etaArbLvl ≤ etaArb`), levels from `lvlStepW_reAlvlArb`.
 
 The Theorem RE′ middle takes the better of this and `middleRE_explicit` when `SleLarge` holds.
 
@@ -33,10 +33,10 @@ open StrongDesign Rqc
 variable {n q k : ℕ} {Δ θ : ℝ}
 
 /-- **Middle theorem for random edges on every system size**: if the first `a` gates have `(1,1)` parallel
-error at most `etaArbP`, then after `b ≥ reNarb` further gates the forward middle bound `AFwdLe … k θ` holds. -/
+error at most `etaArbLvl`, then after `b ≥ reNarb` further gates the forward middle bound `AFwdLe … k θ` holds. -/
 theorem middleRE_arb (hq : 2 ≤ q) (hk : 2 ≤ k) (hn2 : 2 ≤ n) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
     (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected)
-    {a b : ℕ} (hW : ParErrLe (iidLawW n q (reW G) a) 1 1 (etaArbP n q k θ))
+    {a b : ℕ} (hW : ParErrLe (iidLawW n q (reW G) a) 1 1 (etaArbLvl n q k θ))
     (hb : reNarb n q k (reE G) Δ θ ≤ b) : AFwdLe (iidLawW n q (reW G) (a + b)) k θ := by
   have hw0 : ∀ e, 0 ≤ reW G e := reW_nonneg G
   have hw1 : ∑ e, reW G e = 1 := sum_reW (reE_pos hn2 hconn)
@@ -56,7 +56,7 @@ theorem middleRE_arb (hq : 2 ≤ q) (hk : 2 ≤ k) (hn2 : 2 ≤ n) (hΔ : 0 < Δ
       exact secLeW_ordinary_reW hq (by omega) hn2 hθ hθ2 hΔ hgap hconn hs0 hpk reAord_le_reAarb a
         (le_reNarbQ.trans (by exact_mod_cast hs))
     · intro r r' hrk s hs
-      exact qsecLeW_arb hq (by omega) hn2 hθ hθ2 hΔ hgap hn hconn hrk (parErrLe_mono hW etaArbP_le_etaArb) hs
+      exact qsecLeW_arb hq (by omega) hn2 hθ hθ2 hΔ hgap hn hconn hrk (parErrLe_mono hW etaArbLvl_le_etaArb) hs
     · intro r r' hrk s _
       exact lvlStepW_reAlvlArb hq (by omega) hn2 hθ hθ2 hΔ hgap hn hconn hrk hW s
 

@@ -413,9 +413,8 @@ theorem middleWinAt_of_blockDecay (hq : 2 ≤ q) (hg : 1 ≤ g) {γ θ : ℝ} (h
   have hcontr : ∀ p r : ℕ, 1 ≤ p + r → p + r ≤ k →
       HsContr n q p r (fun _ : Unit => 1) (fun _ => B₂) (sweepRate g γ ^ M) := by
     intro p r h1 h2
-    obtain ⟨Ts, hlen, hTs, rfl⟩ := tiled_iff.1 hB₂
-    have h := hsContr_sweeps (q := q) (k := k) hγ hgap h1 h2 hg hn Ts fun T hT => (hTs T hT).1.1
-    rwa [hlen] at h
+    exact hsContr_sweeps (q := q) (k := k) hγ hgap h1 h2 hg hn
+      (hasWindowsL_mono (hasWindowsL_of_tiled hB₂) fun T hT => hT.1.1)
   have hr0 : 0 ≤ sweepRate g γ := sweepRate_nonneg g γ
   have hc0 : 0 ≤ sweepRate g γ ^ M := pow_nonneg hr0 _
   have hsqt : Real.sqrt t = θ / 4 := by

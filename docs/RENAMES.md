@@ -2593,3 +2593,36 @@ The exact formula for the two weights and the trace corrections are replaced by 
 Deleted, with the module `PathGap.Sector.QuarticDefect`: `kappa`, `gammaC`, `slPart`, `sum_slPart`, `quadA`, `quadB`, `sum_quadA`, `sum_quadB`,
 `UnitFamily.sum_partial_ge`, `UnitFamily.trace_left`, `UnitFamily.sum_quad_left`, `UnitFamily.sum_quad_right`, `UnitFamily.sum_sq_quad_left`,
 `UnitFamily.sum_sq_quad_right`, the fields `nonneg_S`, `nonneg_A` of `QuarticBounds`, and the lemmas that only these used.
+## One contracting block for general windows (26 Dec 2026)
+
+The middle part of `WindowsKDesign` has a new proof. The form of the statement is the same; its constants are different.
+
+| constant | new definition | old definition |
+|---|---|---|
+| `NarbP` | `arbNordR + arbNcon` | `NarbLvl = arbNordR + midJ k * arbNlvlP` (Misc) |
+| `etaArbP` | `etaArb` | `etaArbLvl = min etaArb etaLvl` (Misc) |
+
+New in `Results/ConstantsInternal`: `arbNcon`. The definitions `lvlM`, `lvlS`, `lvlK`, `lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `etaLvl` moved from there to
+`Misc/Designs/StrongKDesign/PairLevels/ConstantsStatement`, next to `NarbLvl` and `etaArbLvl`. Theorems of `Misc` that used the old values name
+`NarbLvl` and `etaArbLvl`, except `ArbBlocksKGapP` and `ArbWindowsKGapP`, which hold with the new `NarbP` and `etaArbP`.
+
+| old module | new module |
+|---|---|
+| `Designs/Strong/Additive/HigherMoments/Criteria/{Levels, CellCoherence, CellCost, Coherence, WitnessBlocks, WitnessLength, WitnessWeight, Constants, FromLevels}` | the same names in `Misc/Designs/StrongKDesign/PairLevels/` |
+| `Designs/KCopies/Pairs/{LocalPairs, NoPair, PairInsertion, PairSupport, Pinching, Sectors}`, `Designs/KCopies/Averages/RegionSplit` (lemmas that only the removal of pairs uses) | `Misc/Designs/StrongKDesign/PairLevels/SectorLemmas` |
+
+| moved declaration | new file |
+|---|---|
+| `middleWinAt_of_entropy` | `Designs/Strong/Additive/HigherMoments/Criteria/ReversedCircuit` |
+| `etaArb_le_one` | `Designs/Constants/AnyGraph` |
+| `hsN_chanList_le_hsN` | `Designs/KCopies/HilbertSchmidt/Sweep` |
+| `CohLeR`, `coh_const_le` | `Misc/Designs/StrongKDesign/PairLevels/Coherence` |
+
+| old name | new name |
+|---|---|
+| `NarbP_le_NarbR`, `NarbP_pathGap_le_NarbR` | `NarbLvl_le_NarbR`, `NarbLvl_pathGap_le_NarbR` |
+| `etaArbP_eq_etaArb`, `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_pos` | `etaArbLvl_eq_etaArb`, `etaArbLvl_le_etaArb`, `etaArbLvl_le_etaLvl`, `etaArbLvl_pos` |
+| `reEtaMid_le_etaArbP`, `mc_log_inv_etaArbP`, `mc_etaArbP_le_one` | `reEtaMid_le_etaArbLvl`, `mc_log_inv_etaArbLvl`, `mc_etaArbLvl_le_one` |
+
+`hsContr_sweeps` allows any gates between the sweeps. `middleWinAt_largeP`, `middleGSweep_explicitP` and `middleGSweep_pathGapP` assume `2 ≤ k`.
+Deleted: `cohStep_of_condExp`, `cohStep_of_winCoh`, `lvlA_nonneg`, `arbNordR_le_NarbP`, `etaArbP_le_one`.

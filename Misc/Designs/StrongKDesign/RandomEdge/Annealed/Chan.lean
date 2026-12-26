@@ -2,6 +2,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import Designs.KCopies.Pairs.PairInsertion
 import Designs.KCopies.Pairs.Pinching
 import Designs.Model.RandomEdgeUniform
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # The averaged channel of i.i.d. uniformly random gates

@@ -36,9 +36,10 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
      (`Designs/KCopies/Step1EntropyGrows/SweepStates`, `Designs/KCopies/Step1EntropyGrows/Production`).
    - *Ordinary sectors* (`p = 0` or `p' = 0`). The path gap bounds the entropy of a block of sites by the gate defects in it
      (`Designs/KCopies/Step3RegionsToAll/Bisection`, `Designs/KCopies/Step2GatesToRegion/VirtualPairs`), and blocks are joined with a gluing inequality (`Designs/Strong/Additive/HigherMoments/Criteria/AdditiveGluing`, `Designs/KCopies/Step3RegionsToAll/Chain`).
-   - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
-     sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
-     such pairs small (`RqcLean/Haar/Mixed/Pairing`, `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`, `Designs/KCopies/Pairs/Pinching`, `Designs/Strong/Additive/HigherMoments/Criteria/Levels`).
+   - *Mixed sectors.* The part of the state in which no forward copy is maximally entangled with a conjugate copy is handled like the
+     ordinary sectors, using that the 2-design block made the weight of such pairs small (`RqcLean/Haar/Mixed/Pairing`,
+     `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`). The parts with such pairs are put back together with further gates
+     that contract the Hilbert–Schmidt distance to Haar (`Designs/KCopies/Step8PairsBack/Reassembly`).
 3. **Lift.** `cascadeLift` (stated in `Results/Strong/Additive/HigherMoments/Criteria.lean`, proved in `Designs/KCopies/TwoHalves/Proof`): if a circuit `S` has error at most `η₁` in every sector with
    `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
    `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent

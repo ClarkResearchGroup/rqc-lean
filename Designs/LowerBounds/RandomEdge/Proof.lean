@@ -7,7 +7,6 @@ import Designs.Model.GraphWeightStatement
 import Designs.Model.RandomEdgeErrors
 import Designs.Model.RandomEdgeStatement
 import Designs.Operational.Graph
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Results.Definitions.DesignVariants

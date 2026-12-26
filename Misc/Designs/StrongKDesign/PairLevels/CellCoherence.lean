@@ -1,8 +1,7 @@
-import RqcLean.Entropy.Pinching.Coherence
-import Designs.Strong.Additive.HigherMoments.Criteria.Levels
-import Designs.Strong.Additive.HigherMoments.Criteria.CellCost
-import Designs.Strong.Additive.HigherMoments.Criteria.Constants
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Misc.Designs.StrongKDesign.PairLevels.Levels
+import Misc.Designs.StrongKDesign.PairLevels.CellCost
+import Misc.Designs.StrongKDesign.PairLevels.Constants
+import Misc.Designs.StrongKDesign.PairLevels.WitnessWeight
 
 /-!
 # The coherence step by pinching over disjoint cells

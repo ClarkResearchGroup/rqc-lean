@@ -22,7 +22,6 @@ Symbols and words used below:
   the copies of `U` and another for the copies of `Ū`.
 * A window is a list of consecutive gates that connects all sites. `g` bounds the number of later, and of earlier,
   gates of the window that share a site with a given gate.
-* A cell is a set of `lvlM` sites; the proofs use `lvlS` disjoint cells for each level.
 
 To find the proofs that use a constant, search for its name in `Designs/`.
 
@@ -235,31 +234,12 @@ def arbAR (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 2 * arbA0R n q k g Δ θ
 /-- Sweeps for the ordinary sector: `⌈(1 + a) Λ⌉₊`. -/
 def arbNordR (n q k g : ℕ) (Δ θ : ℝ) : ℕ := ⌈(1 + arbAR n q k g Δ θ) * arbLam n q k θ⌉₊
 
-/-- Sites per cell of a pair-removal level: the least `m ≥ 2` with `(32 P)^P ≤ q^(2m)`, `P = ⌊k²/4⌋`. -/
-def lvlM (q k : ℕ) : ℕ := max 2 ((Nat.clog q ((32 * (k ^ 2 / 4)) ^ (k ^ 2 / 4)) + 1) / 2)
-
-/-- Cells per level: `⌈log₁₆ (8 / tmin²)⌉₊`. -/
-def lvlS (k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb 16 (8 / midTmin k θ ^ 2)⌉₊
-
-/-- Block-lemma constant of one cell: `(2 log 4 + 4 m k log q)/Δ + 4/(m − 1)`, `m = lvlM q k`. -/
-def lvlK (q k : ℕ) (Δ : ℝ) : ℝ :=
-  (2 * Real.log 4 + 4 * ((lvlM q k * k : ℕ) : ℝ) * Real.log q) / Δ + 4 / ((lvlM q k - 1 : ℕ) : ℝ)
-
-/-- Level rate with cell pinching: `66 K P_g`; independent of `n` and `θ`. -/
-def lvlAc (q k g : ℕ) (Δ : ℝ) : ℝ := 66 * lvlK q k Δ * arbPsweep q k g
-
-/-- Level rate: the smaller of the cell rate and the region-twirl rate when the cells fit, else the latter. -/
-def lvlA (n q k g : ℕ) (Δ θ : ℝ) : ℝ :=
-  if lvlS k θ * lvlM q k ≤ n then min (lvlAc q k g Δ) (arbA0R n q k g Δ θ) else arbA0R n q k g Δ θ
-
-/-- Windows of one level at rate `a`: `⌈(1 + a) log (2 / tmin)⌉₊`. -/
-def lvlN (a : ℝ) (k : ℕ) (θ : ℝ) : ℕ := ⌈(1 + a) * Real.log (2 / midTmin k θ)⌉₊
-
-/-- Windows per pair-removal level. -/
-def arbNlvlP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := lvlN (lvlA n q k g Δ θ) k θ
-
-/-- The second bound on the error of the seed, which does not depend on `n`: `tmin² / (8 (2P)^lvlS)`, `P = ⌊k²/4⌋`. -/
-def etaLvl (k : ℕ) (θ : ℝ) : ℝ := midTmin k θ ^ 2 / (8 * (2 * ((k ^ 2 / 4 : ℕ) : ℝ)) ^ lvlS k θ)
+/-- Windows of the contracting block: `⌈log (3k/θ²) / log (1 + Δ²/(2g²))⌉₊`. One window multiplies the squared
+Hilbert–Schmidt distance to the Haar average by at most `1/(1 + Δ²/(2g²))`, for every matrix with any reference system.
+After this many windows the factor is at most `θ²/(3k)`. It does not depend on `n`, and for fixed `Δ` and `g` it grows
+like `log (k/θ)`. -/
+def arbNcon (k g : ℕ) (Δ θ : ℝ) : ℕ :=
+  ⌈Real.log (3 * (k : ℝ) / θ ^ 2) / Real.log (1 + Δ ^ 2 / (2 * (g : ℝ) ^ 2))⌉₊
 
 end StrongKDesign
 

@@ -415,6 +415,17 @@ import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.MiddleConst
 import Misc.Designs.StrongKDesign.MiddleConstStatement
 import Misc.Designs.StrongKDesign.NoOS
+import Misc.Designs.StrongKDesign.PairLevels.CellCoherence
+import Misc.Designs.StrongKDesign.PairLevels.CellCost
+import Misc.Designs.StrongKDesign.PairLevels.Coherence
+import Misc.Designs.StrongKDesign.PairLevels.Constants
+import Misc.Designs.StrongKDesign.PairLevels.ConstantsStatement
+import Misc.Designs.StrongKDesign.PairLevels.FromLevels
+import Misc.Designs.StrongKDesign.PairLevels.Levels
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
+import Misc.Designs.StrongKDesign.PairLevels.WitnessBlocks
+import Misc.Designs.StrongKDesign.PairLevels.WitnessLength
+import Misc.Designs.StrongKDesign.PairLevels.WitnessWeight
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllWitnessStatement
 import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Base

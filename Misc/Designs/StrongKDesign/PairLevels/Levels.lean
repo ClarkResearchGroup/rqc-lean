@@ -1,7 +1,7 @@
 import Designs.Strong.Additive.HigherMoments.Criteria.MixedSectors
-import Designs.Model.MiddleWinStatement
 import RqcLean.Entropy.Pinching.Coherence
-import RqcLean.Analysis.RelaxRec
+import Misc.Designs.StrongKDesign.PairLevels.ConstantsStatement
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Pair-removal levels with an abstract coherence step and start value `log 2 + t/4`
@@ -22,8 +22,6 @@ a `log n`.
 ## Main results
 
 * `CohStep`, `CohStep.mono`: the abstract coherence step;
-* `cohStep_of_condExp`: the step from a conditional expectation `F` with `Z F = F Z`;
-* `cohStep_of_winCoh`: the step from the region twirl of the first `b` sites of a window (`WinCoh`, `CohLeR`);
 * `lvlRec_le`: relaxation of one level in `lvlN a k θ` rounds;
 * `secLe_step_of_cohStep`: one level;
 * `secLe_level_of_cohStep`: level `m = min(p, p')` is within `4^m · midTmin` after `N₀ + m · lvlN a k θ` windows;
@@ -58,46 +56,6 @@ variable {n q k g : ℕ} {θ : ℝ}
 theorem CohStep.mono {r r' : ℕ} {a t t' : ℝ} {l B : List (Edge n)} (h : CohStep n q r r' a l B t)
     (ht : t ≤ t') : CohStep n q r r' a l B t' :=
   fun α _ _ ρ0 hρ0 hpd0 => (h α ρ0 hρ0 hpd0).trans (by linarith)
-
-/-- `CohStep` from a conditional expectation that commutes with the pinching. -/
-theorem cohStep_of_condExp {r r' : ℕ} {a t : ℝ} {l B : List (Edge n)}
-    (h : ∀ (α : Type) [Fintype α] [DecidableEq α]
-      (ρ0 : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
-      ρ0 ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → ρ0.PosDef →
-      ∃ F : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ →ₗ[ℂ]
-          Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ,
-        Rqc.IsCondExp F ∧ (∀ X, Rqc.pinch (pairProj r r' α) (F X) = F (Rqc.pinch (pairProj r r' α) X)) ∧
-        Rqc.Drel (chanList (r + 1) (r' + 1) α (l ++ B) ρ0) (F (chanList (r + 1) (r' + 1) α (l ++ B) ρ0)) ≤
-          a * (Rqc.vnEntropy (chanList (r + 1) (r' + 1) α (l ++ B) ρ0) -
-            Rqc.vnEntropy (chanList (r + 1) (r' + 1) α l ρ0)) ∧
-        Rqc.Drel (F (chanList (r + 1) (r' + 1) α (l ++ B) ρ0))
-          (Rqc.pinch (pairProj r r' α) (F (chanList (r + 1) (r' + 1) α (l ++ B) ρ0))) ≤ t) :
-    CohStep n q r r' a l B t := by
-  intro α _ _ ρ0 hρ0 hpd0
-  obtain ⟨F, hF, hFZ, hcost, hcoh⟩ := h α ρ0 hρ0 hpd0
-  have hPh := conjTranspose_pairProj (n := n) (q := q) (r := r) (r' := r') α
-  have hPP := pairProj_mul_self (n := n) (q := q) (r := r) (r' := r') α
-  have hZ := Rqc.isCondExp_pinch hPh hPP
-  have hpd : (chanList (r + 1) (r' + 1) α (l ++ B) ρ0).PosDef := posDef_chanList _ _ α _ hpd0
-  have htr : (chanList (r + 1) (r' + 1) α (l ++ B) ρ0).trace.re = 1 := by
-    rw [trace_chanList]; exact hρ0.2
-  have h1 := Rqc.Drel_pinch_le_add_pinch hF hZ hFZ hpd htr
-  linarith
-
-/-- The region-twirl step (M7): `WinCoh` (cost) and `CohLeR` (coherence) for regions of `b` sites. -/
-theorem cohStep_of_winCoh {r r' b : ℕ} {a t : ℝ} (hbn : b ≤ n)
-    (hcohw : WinCoh n q g (r + 1) (r' + 1) b a) {l B : List (Edge n)} (hB : IsGSweep g B)
-    (hcoh : ∀ R : Finset (Fin n), R.card = b → CohLeR n q r r' R (l ++ B) t) :
-    CohStep n q r r' a l B t := by
-  obtain ⟨v, hv⟩ := hcohw B hB
-  refine cohStep_of_condExp fun α _ _ ρ0 hρ0 hpd0 => ?_
-  have hF : Rqc.IsCondExp (regionCE (q := q) (r + 1) (r' + 1) α (pathSitesV v 0 b)) :=
-    isCondExp_regionCE (r + 1) (r' + 1) α _
-  refine ⟨regionCE (q := q) (r + 1) (r' + 1) α (pathSitesV v 0 b), hF,
-    fun X => Rqc.pinch_map_of_fixed hF (regionCE_pairProj α _) X, ?_, ?_⟩
-  · rw [chanList_append]
-    exact hv α _ (posDef_chanList _ _ α l hpd0) (by rw [trace_chanList]; exact hρ0.2)
-  · exact hcoh _ (by rw [card_pathSitesV v hbn]; omega) α ρ0 hρ0 hpd0
 
 /-- Relaxation of one level: start value `≤ log 2 + t/4`, target `t ≥ tmin`, `lvlN a k θ` rounds. -/
 theorem lvlRec_le {x : ℕ → ℝ} {a t : ℝ} (ha : 0 ≤ a) (hθ : 0 < θ) (ht : midTmin k θ ≤ t) (ht1 : t ≤ 1)

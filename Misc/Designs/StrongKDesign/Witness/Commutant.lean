@@ -2,6 +2,7 @@ import Designs.KCopies.Pairs.Diagrams
 import Designs.KCopies.Averages.Support
 import Designs.KCopies.Pairs.LocalPairs
 import Misc.Designs.StrongKDesign.Witness.Support
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # The range of a region twirl as a sum over walled-Brauer diagrams: superseded part
