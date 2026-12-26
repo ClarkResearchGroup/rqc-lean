@@ -18,6 +18,7 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
+open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 open private tilt tilt_add tilt_const_mul from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
@@ -91,13 +92,13 @@ private lemma DepOn.mono {h : Config n → ℝ} {A B : Finset (Fin n)} (hA : Dep
   fun x y hxy => hA x y fun i hi => hxy i (hAB hi)
 
 private lemma cone_eq_self {A : Finset (Fin n)} (W : List (Edge n)) (h : ∀ e ∈ W, e.1.1 ∈ A ↔ e.1.2 ∈ A) :
-    cone A W = A := by
+    cone W A = A := by
   induction W with
   | nil => rfl
   | cons e W ih =>
     have he := h e List.mem_cons_self
     have hW := ih fun e' he' => h e' (List.mem_cons_of_mem _ he')
-    simp only [cone]
+    simp only [cone_cons, StrongDesign.lcStep]
     split_ifs with hm
     · rwa [insert_eq_of_mem (show e.1.2 ∈ A by tauto), insert_eq_of_mem (show e.1.1 ∈ A by tauto)]
     · exact hW
@@ -131,13 +132,13 @@ private lemma gate_dep {q : ℝ} (hq : 1 < q) {f : Config n → ℝ} {A : Finset
   rw [gate_mulVec hq, gate_mulVec hq, h1, h2, hA x y h3, h4]
 
 private lemma app_dep {q : ℝ} (hq : 1 < q) (R : List (Edge n)) : ∀ {f : Config n → ℝ} {A : Finset (Fin n)},
-    DepOn f A → DepOn (app q R f) (cone A R) := by
+    DepOn f A → DepOn (app q R f) (cone R A) := by
   induction R with
   | nil => intro f A hf; rwa [app_nil]
   | cons e R ih =>
     intro f A hf
     rw [app_cons]
-    simp only [cone]
+    simp only [cone_cons, StrongDesign.lcStep]
     split_ifs with h
     · exact ih (gate_dep hq hf e)
     · push Not at h
@@ -146,14 +147,14 @@ private lemma app_dep {q : ℝ} (hq : 1 < q) (R : List (Edge n)) : ∀ {f : Conf
 
 /-- Functions of sites that the gates do not connect are averaged independently. -/
 private lemma app_mul {q : ℝ} (hq : 1 < q) (R : List (Edge n)) : ∀ {f g : Config n → ℝ} {A B : Finset (Fin n)},
-    DepOn f A → DepOn g B → Disjoint (cone A R) (cone B R) →
+    DepOn f A → DepOn g B → Disjoint (cone R A) (cone R B) →
       app q R (fun x => f x * g x) = fun x => app q R f x * app q R g x := by
   induction R with
   | nil => intro f g A B _ _ _; simp only [app_nil]
   | cons e R ih =>
     intro f g A B hf hg hd
     simp only [app_cons]
-    simp only [cone] at hd
+    simp only [cone_cons, StrongDesign.lcStep] at hd
     by_cases hB : e.1.1 ∈ B ∨ e.1.2 ∈ B
     · by_cases hA : e.1.1 ∈ A ∨ e.1.2 ∈ A
       · rw [ite_eq_left hA, ite_eq_left hB] at hd
@@ -272,7 +273,7 @@ theorem near_of_shell {q κ : ℝ} (hq : 1 < q) (hκ : κ ≤ 1 / 2) {I S O : Fi
     (hcov : I ∪ S ∪ O = univ) (hIS : Disjoint I S) (hIO : Disjoint I O)
     {d : Gate n} (hd1 : d.fst ∈ I) (hd2 : d.snd ∈ I) {R₁ R₂ : List (Edge n)}
     (h₁ : ∀ e ∈ R₁, (e.1.1 ∈ I ∧ e.1.2 ∈ I) ∨ (e.1.1 ∈ O ∧ e.1.2 ∈ O))
-    (h₂ : Disjoint (cone I R₂) (cone O R₂))
+    (h₂ : Disjoint (cone R₂ I) (cone R₂ O))
     (hloc : ∀ h : Config n → ℝ, (∀ y, 0 ≤ h y) → DepOn h I → ∀ σ, |app q R₂ h σ - avg q σ h| ≤ κ * avg q σ h)
     {X : SLab n} (hX : Single d X) (hl : ∀ x ∈ S, ∀ y ∈ S, X.l x = X.l y) (σ : Config n) :
     Near q σ d (2 * κ) (R₁ ++ R₂) X := by
@@ -327,7 +328,7 @@ theorem near_of_shell {q κ : ℝ} (hq : 1 < q) (hκ : κ ≤ 1 / 2) {I S O : Fi
     · simp [h]
     · simp only [h, ite_false]
       exact hxy i ((mem_union.1 hi).resolve_left h)
-  have hc : Disjoint (cone I (R₁ ++ R₂)) (cone O (R₁ ++ R₂)) := by
+  have hc : Disjoint (cone (R₁ ++ R₂) I) (cone (R₁ ++ R₂) O) := by
     have h3 : ∀ x, x ∈ I → x ∉ O := fun x hx => disjoint_left.1 hIO hx
     rw [cone_append, cone_append, cone_eq_self R₁ fun e he => ?_, cone_eq_self R₁ fun e he => ?_]
     · exact h₂

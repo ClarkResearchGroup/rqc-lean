@@ -19,6 +19,7 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
+open StrongKDesign.WeakLower (cone)
 
 variable {n L D : ℕ}
 
@@ -114,7 +115,7 @@ private theorem near_good {q B : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ �
   have htail : slab L D σ (2 * D * w₁) (2 * D * (w₂ + (P + 1))) =
       Bs.flatten ++ slab L D σ (2 * D * (w₁ + w₂)) (2 * D * (P + 1)) := by
     rw [hflat, Nat.mul_add, slab_append, ← Nat.mul_add]
-  have hcone : cone I Bs.flatten ⊆ box x ρ := by
+  have hcone : cone Bs.flatten I ⊆ box x ρ := by
     rw [hflat]
     exact (cone_box x _ _ _).trans (box_mono x (by omega))
   obtain ⟨x₀, hx₀⟩ := exists_notMem_box (by omega) x (ρ := ρ) (by omega)
@@ -135,7 +136,7 @@ private theorem near_good {q B : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ �
       (fun A _ hAb => ?_) ?_ h0 hh ς'
     · obtain ⟨k, -, rfl⟩ := List.mem_map.1 hA
       exact GridD.isWindow_of_gridD (by omega) (GridDBrick.isGridDWindow_period hσ k)
-    · exact (wt_grid_le (eta_nonneg hq1) (eta_le_one hq1) hD hσ hpair x (by omega) (hAb.trans hcone)).trans hθ
+    · exact (wt_grid_le hq1 hD hσ hpair x (by omega) (hAb.trans hcone)).trans hθ
     · have hc : (I.card : ℝ) + 1 ≤ B ^ D := by
         have h1 := (card_box_le x (a + 2 * D * w₁)).trans_lt
           (Nat.pow_lt_pow_left (Nat.lt_succ_self _) (by omega : D ≠ 0))

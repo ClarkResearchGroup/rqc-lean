@@ -20,7 +20,6 @@ noncomputable section
 namespace StrongDesign.GridWeak
 
 open BlockEquilibration
-open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
 open private Coarser coarser_step move_cases tilt tilt_append tilt_mono tilt_const_mul tilt_add schedKernel_mulVec
   pPrime_nonneg from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 open private mergeList_eq_comp from Designs.Weak.Relative.SecondMoments.CrossingRate

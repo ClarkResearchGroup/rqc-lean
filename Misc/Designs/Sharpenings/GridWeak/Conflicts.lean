@@ -3,7 +3,7 @@ import Misc.Designs.Sharpenings.GridWeak.Boxes
 /-!
 # Conflicts of a set of sites with the layers of the brickwork
 
-* `wt_layer_le`: a layer of disjoint gates gives the factor `r ^ conf G A`.
+* `wt_layer_le`: a layer of disjoint gates gives the factor `eta q ^ conf G A`.
 * `block_free`, `block_any`: conflicts in one block, the two layers of one direction.
 * `wt_grid_le`: `P + 1` periods of the brickwork give at least `4 (D - c) P` conflicts if `c < D` directions are cut by
   a side near `z`, and `D P` if `c = D`.
@@ -17,6 +17,7 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
+open StrongDesign.WeakRelativeLower (gateAct)
 
 variable {n L D : ℕ}
 
@@ -78,50 +79,47 @@ theorem succ_cons {e : Edge n} {G : List (Edge n)} (hG : ∀ f ∈ G, GateDisjoi
   · have he := hx e List.mem_cons_self
     rw [h.2.2 x fun f hf => hx f (List.mem_cons_of_mem _ hf), hB x he.1 he.2]
 
-theorem wt_conf_le {r b : ℝ} (hr0 : 0 ≤ r) {W : List (Edge n)} : ∀ {G : List (Edge n)}, G.Pairwise GateDisjoint →
-    ∀ {A : Finset (Fin n)}, (∀ A', Succ G A A' → wt r W A' ≤ b) → wt r (G ++ W) A ≤ r ^ conf G A * b
+theorem wt_conf_le {q b : ℝ} (hq : 1 < q) {W : List (Edge n)} : ∀ {G : List (Edge n)}, G.Pairwise GateDisjoint →
+    ∀ {A : Finset (Fin n)}, (∀ A', Succ G A A' → wt q W A' ≤ b) → wt q (G ++ W) A ≤ eta q ^ conf G A * b
   | [], _, A, h => by simpa [conf] using h A ⟨by simp, by simp, by simp⟩
   | e :: G, hG, A, h => by
     obtain ⟨hG1, hG2⟩ := List.pairwise_cons.1 hG
     have key : ∀ B : Finset (Fin n), (∀ x, x ≠ e.1.1 → x ≠ e.1.2 → (x ∈ B ↔ x ∈ A)) → (e.1.1 ∈ B ↔ e.1.2 ∈ B) →
-        ((e.1.1 ∈ A ↔ e.1.2 ∈ A) → (e.1.1 ∈ B ↔ e.1.1 ∈ A)) → wt r (G ++ W) B ≤ r ^ conf G A * b := by
+        ((e.1.1 ∈ A ↔ e.1.2 ∈ A) → (e.1.1 ∈ B ↔ e.1.1 ∈ A)) → wt q (G ++ W) B ≤ eta q ^ conf G A * b := by
       intro B h1 h2 h3
       obtain ⟨hc, hs⟩ := succ_cons hG1 h1 h2 h3
       rw [← hc]
-      exact wt_conf_le hr0 hG2 fun A' hA' => h A' (hs A' hA')
+      exact wt_conf_le hq hG2 fun A' hA' => h A' (hs A' hA')
+    have hm : ∀ u v x, x ∈ pullback A u v ↔ (if x = u then v else x) ∈ A := fun u v x => by
+      simp [pullback, relabel, Function.update_apply]
+    have h1 := key (pullback A e.1.1 e.1.2) (fun x h1 _ => by simp [hm, h1]) (by simp [hm]) fun h => by simp [hm, h]
+    have h2 := key (pullback A e.1.2 e.1.1) (fun x _ h2 => by simp [hm, h2]) (by simp [hm]) fun _ => by simp [hm]
+    rw [List.cons_append, wt_cons, gateAct, conf, List.countP_cons, ← conf]
     by_cases hc : e.1.1 ∈ A ↔ e.1.2 ∈ A
-    · have hcf : conf (e :: G) A = conf G A := by simp [conf, hc]
-      rw [List.cons_append, wt, ite_eq_left hc, hcf]
-      exact key A (fun _ _ _ => Iff.rfl) hc fun _ => Iff.rfl
-    · have hcf : conf (e :: G) A = conf G A + 1 := by
-        unfold conf
-        rw [List.countP_cons_of_pos (by simpa using hc)]
-      have h1 := key ((A.erase e.1.1).erase e.1.2) (fun x h1 h2 => by simp [h1, h2]) (by simp) (absurd · hc)
-      have h2 := key (insert e.1.1 (insert e.1.2 A)) (fun x h1 h2 => by simp [h1, h2]) (by simp) (absurd · hc)
-      rw [List.cons_append, wt, ite_eq_right hc, hcf]
-      calc _ ≤ r / 2 * (r ^ conf G A * b + r ^ conf G A * b) :=
-            mul_le_mul_of_nonneg_left (add_le_add h1 h2) (by positivity)
-        _ = _ := by ring
+    · simp only [Crosses, hc, not_true_eq_false, decide_false, ite_false, Bool.false_eq_true, one_mul, add_zero]
+      linarith
+    · simp only [Crosses, hc, not_false_eq_true, decide_true, ite_true, pow_succ]
+      linarith [mul_le_mul_of_nonneg_left (add_le_add h1 h2) (zero_lt_eta hq).le]
 
-theorem wt_layer_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) {G W : List (Edge n)} (hG : G.Pairwise GateDisjoint)
-    {A : Finset (Fin n)} (M : ℕ) (h : ∀ A', Succ G A A' → A'.Nonempty → wt r W A' ≤ r ^ (M - conf G A)) :
-    wt r (G ++ W) A ≤ r ^ M := by
-  refine (wt_conf_le hr0 hG (b := r ^ (M - conf G A)) fun A' hA' => ?_).trans ?_
+theorem wt_layer_le {q : ℝ} (hq : 1 < q) {G W : List (Edge n)} (hG : G.Pairwise GateDisjoint)
+    {A : Finset (Fin n)} (M : ℕ) (h : ∀ A', Succ G A A' → A'.Nonempty → wt q W A' ≤ eta q ^ (M - conf G A)) :
+    wt q (G ++ W) A ≤ eta q ^ M := by
+  refine (wt_conf_le hq hG (b := eta q ^ (M - conf G A)) fun A' hA' => ?_).trans ?_
   · rcases A'.eq_empty_or_nonempty with rfl | hne
     · rw [wt_empty]
-      positivity
+      exact pow_nonneg (zero_lt_eta hq).le _
     · exact h A' hA' hne
   · rw [← pow_add]
-    exact pow_le_pow_of_le_one hr0 hr1 (by omega)
+    exact pow_le_pow_of_le_one (zero_lt_eta hq).le (eta_le_one hq) (by omega)
 
 /-- The two layers of a block. -/
-theorem wt_block_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) {j : Fin D} {p p' : Fin 2} {W : List (Edge (L ^ D))}
+theorem wt_block_le {q : ℝ} (hq : 1 < q) {j : Fin D} {p p' : Fin 2} {W : List (Edge (L ^ D))}
     {A : Finset (Fin (L ^ D))} (M : ℕ)
     (h : ∀ A₁ A₂, Succ (brickLayer L D j p) A A₁ → Succ (brickLayer L D j p') A₁ A₂ → A₂.Nonempty →
-      wt r W A₂ ≤ r ^ (M - (conf (brickLayer L D j p) A + conf (brickLayer L D j p') A₁))) :
-    wt r (brickLayer L D j p ++ (brickLayer L D j p' ++ W)) A ≤ r ^ M := by
-  refine wt_layer_le hr0 hr1 (GridDBrick.brickLayer_pairwise j p) M fun A₁ h₁ _ => ?_
-  refine wt_layer_le hr0 hr1 (GridDBrick.brickLayer_pairwise j p') _ fun A₂ h₂ hne => ?_
+      wt q W A₂ ≤ eta q ^ (M - (conf (brickLayer L D j p) A + conf (brickLayer L D j p') A₁))) :
+    wt q (brickLayer L D j p ++ (brickLayer L D j p' ++ W)) A ≤ eta q ^ M := by
+  refine wt_layer_le hq (GridDBrick.brickLayer_pairwise j p) M fun A₁ h₁ _ => ?_
+  refine wt_layer_le hq (GridDBrick.brickLayer_pairwise j p') _ fun A₂ h₂ hne => ?_
   rw [Nat.sub_sub]
   exact h A₁ A₂ h₁ h₂ hne
 
@@ -543,30 +541,30 @@ theorem exists_dg_ne (z : Fin (L ^ D)) {R : ℕ} (hL : 2 * R + 2 ≤ L) (j : Fin
     omega
 
 /-- At least one conflict for each block. -/
-theorem wt_blocks_any {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2}
+theorem wt_blocks_any {q : ℝ} (hq : 1 < q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (z : Fin (L ^ D)) {R : ℕ} (hL5 : 5 ≤ L)
     (hL : 2 * R + 2 ≤ L) : ∀ (N s b : ℕ) (A : Finset (Fin (L ^ D))), A ⊆ box z b → b + 2 * N ≤ R →
-      wt r (slab L D σ (2 * s) (2 * N)) A ≤ r ^ N
+      wt q (slab L D σ (2 * s) (2 * N)) A ≤ eta q ^ N
   | 0, s, b, A, _, _ => by
     change (if A = ∅ then (0 : ℝ) else 1) ≤ 1
     split_ifs <;> norm_num
   | N + 1, s, b, A, hA, hb => by
     rw [slab_block hpair]
-    refine wt_block_le hr0 hr1 _ fun A₁ A₂ h₁ h₂ hne => ?_
+    refine wt_block_le hq _ fun A₁ A₂ h₁ h₂ hne => ?_
     have hA₁ := h₁.subset_box hA
     obtain ⟨u, hu, hu'⟩ := exists_dg_ne z hL (σ (2 * s)).1
     have := (block_any hL5 (order_block hD hσ hpair s).1 h₁ h₂ hne hu fun x hx => hu' x
       (hx.elim (fun h => box_mono z (by omega) (hA h)) fun h => box_mono z (by omega) (hA₁ h))).1
-    exact (wt_blocks_any hr0 hr1 hD hσ hpair z hL5 hL N (s + 1) (b + 2) A₂ (h₂.subset_box hA₁) (by omega)).trans
-      (pow_le_pow_of_le_one hr0 hr1 (by omega))
+    exact (wt_blocks_any hq hD hσ hpair z hL5 hL N (s + 1) (b + 2) A₂ (h₂.subset_box hA₁) (by omega)).trans
+      (pow_le_pow_of_le_one (zero_lt_eta hq).le (eta_le_one hq) (by omega))
 
 /-- Four conflicts for each block whose direction is not cut, less the credit `idle` of the start set. -/
-theorem wt_blocks_free {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2}
+theorem wt_blocks_free {q : ℝ} (hq : 1 < q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (z : Fin (L ^ D)) {R : ℕ} (hL5 : 5 ≤ L)
     (hL : 2 * R + 2 ≤ L) : ∀ (N s b : ℕ) (A : Finset (Fin (L ^ D))), A ⊆ box z b → b + 2 * N ≤ R →
       (∀ e ∈ brickLayer L D (σ (2 * s)).1 (σ (2 * s + 1)).2, (e.1.1 ∈ A ↔ e.1.2 ∈ A)) →
-      wt r (slab L D σ (2 * (s + 1)) (2 * N)) A ≤
-        r ^ (4 * fr σ (cuts z R) (s + 1) (s + 1 + N) - idle (σ (2 * s)).1 (σ (2 * s + 1)).2 A)
+      wt q (slab L D σ (2 * (s + 1)) (2 * N)) A ≤
+        eta q ^ (4 * fr σ (cuts z R) (s + 1) (s + 1 + N) - idle (σ (2 * s)).1 (σ (2 * s + 1)).2 A)
   | 0, s, b, A, _, _, _ => by
     have h0 : fr σ (cuts z R) (s + 1) (s + 1 + 0) = 0 := by simp [fr]
     rw [h0, Nat.mul_zero, Nat.zero_sub, pow_zero]
@@ -574,14 +572,14 @@ theorem wt_blocks_free {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) 
     split_ifs <;> norm_num
   | N + 1, s, b, A, hA, hb, hcl => by
     rw [slab_block hpair]
-    refine wt_block_le hr0 hr1 _ fun A₁ A₂ h₁ h₂ hne => ?_
+    refine wt_block_le hq _ fun A₁ A₂ h₁ h₂ hne => ?_
     have hA₁ := h₁.subset_box hA
     have hA₂ := h₂.subset_box hA₁
     have ho := (order_block hD hσ hpair (s + 1)).1
     have hR : A ⊆ box z R ∧ A₁ ⊆ box z R ∧ A₂ ⊆ box z R :=
       ⟨hA.trans (box_mono z (by omega)), hA₁.trans (box_mono z (by omega)), hA₂.trans (box_mono z (by omega))⟩
-    refine (wt_blocks_free hr0 hr1 hD hσ hpair z hL5 hL N (s + 1) (b + 2) A₂ hA₂ (by omega) h₂.1).trans
-      (pow_le_pow_of_le_one hr0 hr1 ?_)
+    refine (wt_blocks_free hq hD hσ hpair z hL5 hL N (s + 1) (b + 2) A₂ hA₂ (by omega) h₂.1).trans
+      (pow_le_pow_of_le_one (zero_lt_eta hq).le (eta_le_one hq) ?_)
     have hf : fr σ (cuts z R) (s + 1) (s + 1 + (N + 1)) = (if (σ (2 * (s + 1))).1 ∉ cuts z R then 1 else 0) +
         fr σ (cuts z R) (s + 1 + 1) (s + 1 + 1 + N) := by
       unfold fr
@@ -601,19 +599,19 @@ theorem wt_blocks_free {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) 
       rw [ite_eq_left hc]
       omega
 
-theorem wt_grid_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+theorem wt_grid_le {q : ℝ} (hq : 1 < q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (z : Fin (L ^ D)) {ρ P a : ℕ}
     (hL : 2 * (ρ + 2 * D * (P + 1)) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (hAb : A ⊆ box z ρ) :
-    wt r (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤
-      r ^ (if (cuts z (ρ + 2 * D * (P + 1))).card = D then D * P
+    wt q (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤
+      eta q ^ (if (cuts z (ρ + 2 * D * (P + 1))).card = D then D * P
         else 4 * (D - (cuts z (ρ + 2 * D * (P + 1))).card) * P) := by
   have hDP : 2 * D ≤ 2 * D * (P + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos P)
   have hL5 : 5 ≤ L := by omega
   rw [show 2 * D * a = 2 * (D * a) by ring, show slab L D σ (2 * (D * a)) (2 * D * (P + 1)) =
     slab L D σ (2 * (D * a)) (2 * (D * (P + 1))) by rw [mul_assoc]]
   split_ifs with hc
-  · refine (wt_blocks_any hr0 hr1 hD hσ hpair z hL5 hL (D * (P + 1)) (D * a) ρ A hAb (by rw [mul_assoc])).trans
-      (pow_le_pow_of_le_one hr0 hr1 ?_)
+  · refine (wt_blocks_any hq hD hσ hpair z hL5 hL (D * (P + 1)) (D * a) ρ A hAb (by rw [mul_assoc])).trans
+      (pow_le_pow_of_le_one (zero_lt_eta hq).le (eta_le_one hq) ?_)
     exact Nat.mul_le_mul_left D (Nat.le_succ P)
   · set R := ρ + 2 * D * (P + 1) with hR
     obtain ⟨N, hN⟩ : ∃ N, D * (P + 1) = N + 1 := ⟨D * (P + 1) - 1, by
@@ -626,13 +624,13 @@ theorem wt_grid_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ 
       rw [mul_add] at hN ⊢
       omega
     rw [hN, slab_block hpair]
-    refine wt_block_le hr0 hr1 _ fun A₁ A₂ h₁ h₂ hne => ?_
+    refine wt_block_le hq _ fun A₁ A₂ h₁ h₂ hne => ?_
     have hA₁ := h₁.subset_box hAb
     obtain ⟨u, hu, hu'⟩ := exists_dg_ne z hL (σ (2 * (D * a))).1
     have := (block_any hL5 (order_block hD hσ hpair (D * a)).1 h₁ h₂ hne hu fun x hx => hu' x
       (hx.elim (fun h => box_mono z (by omega) (hAb h)) fun h => box_mono z (by omega) (hA₁ h))).2
-    refine (wt_blocks_free hr0 hr1 hD hσ hpair z hL5 hL N (D * a) (ρ + 2) A₂ (h₂.subset_box hA₁) (by omega)
-      h₂.1).trans (pow_le_pow_of_le_one hr0 hr1 ?_)
+    refine (wt_blocks_free hq hD hσ hpair z hL5 hL N (D * a) (ρ + 2) A₂ (h₂.subset_box hA₁) (by omega)
+      h₂.1).trans (pow_le_pow_of_le_one (zero_lt_eta hq).le (eta_le_one hq) ?_)
     rw [mul_assoc]
     omega
 

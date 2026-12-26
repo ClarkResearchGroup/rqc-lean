@@ -32,27 +32,14 @@ theorem ratio_of_compare_col {q c : ℝ} (hq : 1 < q) (hc : 0 < c) {S : List (Ga
       c * (schedKernel q S σ τ / piWeight q τ) ≤ schedKernel q S σ τ' / piWeight q τ')
     (τ : Config n) (hτ : parity σ = parity τ) :
     c ≤ schedKernel q S σ τ / sectorWeight q τ ∧ schedKernel q S σ τ / sectorWeight q τ ≤ 1 / c := by
-  have hsum : ∑ y : Config n with parity y = parity τ, schedKernel q S σ y = 1 := by
-    rw [← sum_schedKernel hq S σ, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    split_ifs with h'
-    · rfl
-    · exact (sched_parity hq S fun he => h' (he.symm.trans hτ)).symm
-  have hf : ∀ y, schedKernel q S σ y = schedKernel q S σ y / piWeight q y * piWeight q y := fun y =>
-    (div_mul_cancel₀ _ (piWeight_pos hq y).ne').symm
-  have e : schedKernel q S σ τ / sectorWeight q τ =
-      schedKernel q S σ τ / piWeight q τ * ∑ y : Config n with parity y = parity τ, piWeight q y := by
-    rw [sectorWeight, div_div_eq_mul_div, mul_div_right_comm]
-  rw [e]
-  constructor
-  · rw [← mul_one c, ← hsum, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun y hy => ?_
-    rw [hf y, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (h y τ ((mem_filter.1 hy).2.trans hτ.symm) hτ.symm) (piWeight_pos hq y).le
-  · rw [le_div_iff₀' hc, ← hsum, ← mul_assoc, Finset.mul_sum]
-    refine Finset.sum_le_sum fun y hy => ?_
-    rw [hf y]
-    exact mul_le_mul_of_nonneg_right (h τ y hτ.symm ((mem_filter.1 hy).2.trans hτ.symm)) (piWeight_pos hq y).le
+  have e : ∀ y, schedKernel q S.reverse y σ / piWeight q σ = schedKernel q S σ y / piWeight q y := fun y => by
+    rw [div_eq_div_iff (piWeight_pos hq σ).ne' (piWeight_pos hq y).ne']
+    linarith only [sched_balance (r := q) S σ y]
+  have h1 := ratio_of_compare hq hc (S := S.reverse) (τ := σ) (fun y y' hy hy' => by
+    have := h y y' hy hy'
+    rwa [← e, ← e, ← mul_div_assoc, div_le_div_iff_of_pos_right (piWeight_pos hq σ)] at this) τ hτ.symm
+  rwa [sectorWeight, div_div_eq_mul_div, mul_div_right_comm, e, hτ, ← mul_div_right_comm, ← div_div_eq_mul_div,
+    ← sectorWeight] at h1
 
 /-- Two labels of equal parity that agree on all sites but `0` are equal. -/
 private theorem eq_of_parity {x y : Config n} (hxy : parity x = parity y) (h : ∀ i : Fin n, 1 ≤ i.1 → x i = y i) :

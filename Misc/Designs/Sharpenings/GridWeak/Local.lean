@@ -22,81 +22,38 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
+open StrongDesign.WeakRelativeLower (gateAct schedAct schedAct_cons mulVec_charF)
+open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 open private tilt tilt_const_mul tilt_add pot mean_tilt_pot_le from
   Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 open private blockRate from Designs.Weak.Relative.SecondMoments.CriterionProof
-open private charF_mul_self sum_pi_charF pullback_eq parity_eq from Designs.Weak.Relative.SecondMoments.Converse
+open private charF_mul_self sum_pi_charF parity_eq from Designs.Weak.Relative.SecondMoments.Converse
 
 variable {n L D : ℕ}
 
 /-! ## Characters -/
 
-private lemma pullback_out {A : Finset (Fin n)} (u : Fin n) {v : Fin n} (hv : v ∉ A) :
-    pullback A u v = (A.erase u).erase v := by
-  ext i
-  simp only [pullback, mem_filter, mem_univ, true_and, relabel, Function.update_apply, mem_erase, id]
-  by_cases h1 : i = u <;> by_cases h2 : i = v <;> simp_all
-
-private lemma pullback_in {A : Finset (Fin n)} (u : Fin n) {v : Fin n} (hv : v ∈ A) :
-    pullback A u v = insert u (insert v A) := by
-  ext i
-  simp only [pullback, mem_filter, mem_univ, true_and, relabel, Function.update_apply, mem_insert, id]
-  by_cases h1 : i = u <;> by_cases h2 : i = v <;> simp_all
-
-private lemma gate_agree {q : ℝ} (hq : 1 < q) (e : Gate n) {A : Finset (Fin n)} (h : e.fst ∈ A ↔ e.snd ∈ A) :
-    (BlockEquilibration.gateKernel q e).mulVec (charF A) = charF A := by
-  funext x
-  rw [gate_char hq, ite_eq_right (show ¬ Crosses A (e.fst, e.snd) from not_not.2 h), pullback_eq h, pullback_eq h.symm]
-  ring
-
-private lemma gate_conflict {q : ℝ} (hq : 1 < q) (e : Gate n) {A : Finset (Fin n)} (h : ¬(e.fst ∈ A ↔ e.snd ∈ A)) :
-    (BlockEquilibration.gateKernel q e).mulVec (charF A) =
-      (eta q / 2) • (charF ((A.erase e.fst).erase e.snd) + charF (insert e.fst (insert e.snd A))) := by
-  funext x
-  rw [gate_char hq, ite_eq_left (show Crosses A (e.fst, e.snd) from h)]
-  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-  by_cases h1 : e.fst ∈ A
-  · have h2 : e.snd ∉ A := fun h2 => h ⟨fun _ => h2, fun _ => h1⟩
-    rw [pullback_out _ h2, pullback_in _ h1, Finset.insert_comm]
-    ring
-  · have h2 : e.snd ∈ A := by tauto
-    rw [pullback_in _ h2, pullback_out _ h1, Finset.erase_right_comm]
-    ring
-
-/-- The gates `R` leave at most the fraction `wt (eta q) R A` of the variation of `χ_A`. -/
+/-- The gates `R` leave at most the fraction `wt q R A` of the variation of `χ_A`. -/
 theorem app_charF_sub_le {q : ℝ} (hq : 1 < q) (R : List (Edge n)) (A : Finset (Fin n)) (σ σ' : Config n) :
-    |app q R (charF A) σ - app q R (charF A) σ'| ≤ 2 * wt (eta q) R A := by
+    |app q R (charF A) σ - app q R (charF A) σ'| ≤ 2 * wt q R A := by
+  have h : ∀ x, app q R (charF A) x = schedAct q R (fun B => charF B x) A := fun x => by
+    rw [← mulVec_charF hq, toGateList_get, app]
+  rw [h, h]
+  clear h
   induction R generalizing A with
   | nil =>
-    simp only [app, schedKernel, List.map_nil, List.reverse_nil, List.prod_nil, Matrix.one_mulVec, wt]
+    change |charF A σ - charF A σ'| ≤ 2 * if A = ∅ then 0 else 1
     split_ifs with hA
     · simp [hA, charF]
     · rcases charF_cases A σ with h | h <;> rcases charF_cases A σ' with h' | h' <;> rw [h, h'] <;> norm_num
   | cons e R ih =>
-    rw [app_cons, wt]
-    split_ifs with h
-    · rw [gate_agree hq (toGate e) h]
-      exact ih A
-    · have hc : 0 ≤ eta q / 2 := by linarith [zero_lt_eta hq]
-      have h1 := abs_le.1 (ih ((A.erase e.1.1).erase e.1.2))
-      have h2 := abs_le.1 (ih (insert e.1.1 (insert e.1.2 A)))
-      rw [gate_conflict hq (toGate e) h]
-      simp only [app, toGate, Matrix.mulVec_smul, Matrix.mulVec_add, Pi.smul_apply, Pi.add_apply,
-        smul_eq_mul] at h1 h2 ⊢
-      rw [← mul_sub, abs_mul, abs_of_nonneg hc, mul_left_comm]
-      refine mul_le_mul_of_nonneg_left (abs_le.2 ⟨?_, ?_⟩) hc
-      · linarith only [h1.1, h2.1]
-      · linarith only [h1.2, h2.2]
-
-private lemma wt_nonneg {r : ℝ} (hr : 0 ≤ r) (R : List (Edge n)) : ∀ A, 0 ≤ wt r R A := by
-  induction R with
-  | nil => intro A; simp only [wt]; split_ifs <;> norm_num
-  | cons e R ih =>
-    intro A
-    simp only [wt]
-    split_ifs
-    · exact ih A
-    · exact mul_nonneg (by linarith) (add_nonneg (ih _) (ih _))
+    have hc : 0 ≤ if Crosses A (e.1.1, e.1.2) then eta q else 1 := by
+      split_ifs <;> linarith [zero_lt_eta hq]
+    have h1 := abs_le.1 (ih (pullback A e.1.1 e.1.2))
+    have h2 := abs_le.1 (ih (pullback A e.1.2 e.1.1))
+    rw [schedAct_cons, schedAct_cons, wt_cons, gateAct, gateAct, gateAct, ← mul_sub, abs_mul, abs_of_nonneg hc,
+      mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (abs_le.2 ⟨by linarith, by linarith⟩) hc
 
 /-! ## Linear functions of `h` -/
 
@@ -119,11 +76,6 @@ private lemma app_parity {q : ℝ} (hq : 1 < q) (W : List (Edge n)) (f : Config 
     app q W (fun y => parity y * f y) σ = parity σ * app q W f σ := by
   rw [app_eq_sector hq, app_eq_sector hq, Finset.mul_sum]
   exact sum_congr rfl fun y hy => by rw [(mem_filter.1 hy).2]; ring
-
-private lemma avg_eq_div (q : ℝ) (σ : Config n) (f : Config n → ℝ) :
-    avg q σ f = (∑ y : Config n with parity y = parity σ, piWeight q y * f y) / sectorMass n q (parity σ) := by
-  rw [avg, Finset.sum_div]
-  exact sum_congr rfl fun y hy => by rw [sectorWeight_eq, (mem_filter.1 hy).2]; ring
 
 private lemma sectorMass_pos {q : ℝ} (hq : 1 < q) (σ : Config n) : 0 < sectorMass n q (parity σ) :=
   Finset.sum_pos (fun y _ => piWeight_pos hq y) ⟨σ, by simp⟩
@@ -218,7 +170,7 @@ private lemma two_pow_le {q : ℝ} (hq : 2 ≤ q) (Z : SLab n) (hZ : ∀ k, Z.fi
 
 /-- The variation over a sector for a state in which all sites outside `C` have one label. -/
 private lemma val_sub_le {q : ℝ} (hq : 2 ≤ q) {C : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ C) {R : List (Edge n)}
-    {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ C → wt (eta q) R A ≤ θ) {Z : SLab n}
+    {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ C → wt q R A ≤ θ) {Z : SLab n}
     (hZ : ∀ x y, x ∉ C → y ∉ C → Z.l x = Z.l y) {σ σ' : Config n} (h : parity σ = parity σ') :
     val q σ R Z - val q σ' R Z ≤ 32 / 9 * θ * (pot 3 Z.parts * Z.h q) := by
   have hq1 : 1 < q := by linarith
@@ -311,31 +263,32 @@ private lemma tilt_pot_blocks_le {q : ℝ} (hq : 2 ≤ q) (hn : 2 ≤ n) {Bs : L
 /-- The variation over a sector of the value of a state that is constant outside `I`. -/
 private lemma state_sub_le {q : ℝ} (hq : 2 ≤ q) {I : Finset (Fin n)} (hIne : I.Nonempty)
     {Bs : List (List (Edge n))} (hB : ∀ B ∈ Bs, IsWindow B) {R : List (Edge n)} {x₀ : Fin n}
-    (hx : x₀ ∉ cone I Bs.flatten) {θ : ℝ}
-    (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ cone I Bs.flatten → wt (eta q) R A ≤ θ)
+    (hx : x₀ ∉ cone Bs.flatten I) {θ : ℝ}
+    (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ cone Bs.flatten I → wt q R A ≤ θ)
     (hδ : 3 * ((I.card : ℝ) + 1) * (1 - pPrime q / 2) ^ Bs.length ≤ 1) {X : SLab n}
     (hX : ∀ x y, x ∉ I → y ∉ I → X.l x = X.l y) (hp : X.parts ≤ I.card + 1) {σ σ' : Config n}
     (h : parity σ = parity σ') :
     val q σ (Bs.flatten ++ R) X - val q σ' (Bs.flatten ++ R) X ≤ 3 * θ * X.h q := by
   have hq1 : 1 < q := by linarith
-  have hθ0 : 0 ≤ θ := (wt_nonneg (zero_lt_eta hq1).le R I).trans (hθ I hIne (subset_cone _ _))
+  have hθ0 : 0 ≤ θ := by
+    linarith [(abs_nonneg _).trans (app_charF_sub_le hq1 R I σ σ), hθ I hIne (subset_cone _ _)]
   have hn : 2 ≤ n := by
     obtain ⟨i, hi⟩ := hIne
     have : Nontrivial (Fin n) := ⟨i, x₀, fun h => hx (subset_cone _ _ (h ▸ hi))⟩
     exact Fin.nontrivial_iff_two_le.1 this
-  set C := cone I Bs.flatten with hC
+  set C := cone Bs.flatten I with hC
   -- the sites outside the part of the light cone that is still ahead have one label
   have h1 : tilt q (val q σ R) Bs.flatten X ≤
       tilt q (fun Y => val q σ' R Y + 32 / 9 * θ * (pot 3 Y.parts * Y.h q)) Bs.flatten X := by
-    refine tilt_mono_inv hq1 (fun S Y => ∃ C', cone C' S = C ∧ ∀ x y, x ∉ C' → y ∉ C' → Y.l x = Y.l y)
+    refine tilt_mono_inv hq1 (fun S Y => ∃ C', cone S C' = C ∧ ∀ x y, x ∉ C' → y ∉ C' → Y.l x = Y.l y)
       ?_ ?_ ?_ Bs.flatten X ⟨I, rfl, hX⟩
     · rintro e S Y ⟨C', h1, h2⟩ -
-      simp only [cone] at h1
+      rw [cone_cons, StrongDesign.lcStep] at h1
       split_ifs at h1
       · exact ⟨_, h1, fun x y hx hy => h2 x y (fun h => hx (by simp [h])) fun h => hy (by simp [h])⟩
       · exact ⟨C', h1, h2⟩
     · rintro e S Y ⟨C', h1, h2⟩ hab
-      simp only [cone] at h1
+      rw [cone_cons, StrongDesign.lcStep] at h1
       split_ifs at h1 with ht
       · have h3 : ∀ x, x ∉ insert e.1.1 (insert e.1.2 C') → x ≠ e.1.1 ∧ x ≠ e.1.2 ∧ x ∉ C' := fun x hx => by
           simpa only [mem_insert, not_or] using hx
@@ -426,13 +379,14 @@ private lemma state_g {I : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ I) (η 
 /-- **Local bound.** A nonnegative function of the signs on `I`, run through connected blocks and then through `R`, is
 within the fraction `3 θ` of its mean over the sector, if `R` damps every character in the light cone of `I` to `θ`. -/
 theorem local_bound {q : ℝ} (hq : 2 ≤ q) {I : Finset (Fin n)} (hIne : I.Nonempty) {Bs : List (List (Edge n))}
-    (hB : ∀ B ∈ Bs, IsWindow B) {R : List (Edge n)} {x₀ : Fin n} (hx : x₀ ∉ cone I Bs.flatten) {θ : ℝ}
-    (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ cone I Bs.flatten → wt (eta q) R A ≤ θ)
+    (hB : ∀ B ∈ Bs, IsWindow B) {R : List (Edge n)} {x₀ : Fin n} (hx : x₀ ∉ cone Bs.flatten I) {θ : ℝ}
+    (hθ : ∀ A : Finset (Fin n), A.Nonempty → A ⊆ cone Bs.flatten I → wt q R A ≤ θ)
     (hδ : 3 * ((I.card : ℝ) + 1) * (1 - pPrime q / 2) ^ Bs.length ≤ 1)
     {h : Config n → ℝ} (h0 : ∀ y, 0 ≤ h y) (hI : DepOn h I) (σ : Config n) :
     |app q (Bs.flatten ++ R) h σ - avg q σ h| ≤ 3 * θ * avg q σ h := by
   have hq1 : 1 < q := by linarith
-  have hθ0 : 0 ≤ θ := (wt_nonneg (zero_lt_eta hq1).le R I).trans (hθ I hIne (subset_cone _ _))
+  have hθ0 : 0 ≤ θ := by
+    linarith [(abs_nonneg _).trans (app_charF_sub_le hq1 R I σ σ), hθ I hIne (subset_cone _ _)]
   have hxI : x₀ ∉ I := fun h => hx (subset_cone _ _ h)
   set W := Bs.flatten ++ R
   -- the indicator functions of the signs on `I`, as states

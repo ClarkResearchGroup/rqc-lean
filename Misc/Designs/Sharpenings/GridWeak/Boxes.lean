@@ -12,6 +12,7 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
+open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 
 variable {n L D : ℕ}
 
@@ -69,13 +70,13 @@ theorem exists_notMem_box (hD : 1 ≤ D) (z : Fin (L ^ D)) {ρ : ℕ} (h : 2 * �
 
 /-- Disjoint gates add only the partners of the sites of `A`. -/
 theorem mem_cone_layer {G : List (Edge n)} (hG : G.Pairwise GateDisjoint) {A : Finset (Fin n)} {x : Fin n}
-    (hx : x ∈ cone A G) :
+    (hx : x ∈ cone G A) :
     x ∈ A ∨ ∃ e ∈ G, (e.1.1 ∈ A ∧ x = e.1.2) ∨ (e.1.2 ∈ A ∧ x = e.1.1) := by
   induction G generalizing A with
   | nil => exact Or.inl hx
   | cons e G ih =>
     rw [List.pairwise_cons] at hG
-    rw [cone] at hx
+    rw [cone_cons, StrongDesign.lcStep] at hx
     split at hx
     · next he =>
       have key : ∀ y, y ∈ insert e.1.1 (insert e.1.2 A) → y ≠ e.1.1 → y ≠ e.1.2 → y ∈ A := fun y hy h1 h2 =>
@@ -95,7 +96,7 @@ theorem mem_cone_layer {G : List (Edge n)} (hG : G.Pairwise GateDisjoint) {A : F
 /-- Sets that grow by at least the neighbours in each layer contain the cone. -/
 theorem cone_slab_subset {σ : ℕ → Fin D × Fin 2} (B : ℕ → Finset (Fin (L ^ D))) (a s : ℕ)
     (h0 : ∀ t < s, B t ⊆ B (t + 1)) (h1 : ∀ t < s, ∀ x ∈ B t, ∀ y, gridDAdj L D x y → y ∈ B (t + 1)) :
-    cone (B 0) (slab L D σ a s) ⊆ B s := by
+    cone (slab L D σ a s) (B 0) ⊆ B s := by
   induction s with
   | zero => exact subset_rfl
   | succ s ih =>
@@ -108,12 +109,12 @@ theorem cone_slab_subset {σ : ℕ → Fin D × Fin 2} (B : ℕ → Finset (Fin 
     · exact h1 s (by omega) _ (ih' h) _ (GridD.gridDAdj_symm (GridDBrick.gridDAdj_of_mem_brickLayer he))
 
 theorem cone_box {σ : ℕ → Fin D × Fin 2} (z : Fin (L ^ D)) (ρ a s : ℕ) :
-    cone (box z ρ) (slab L D σ a s) ⊆ box z (ρ + s) :=
+    cone (slab L D σ a s) (box z ρ) ⊆ box z (ρ + s) :=
   cone_slab_subset (fun t => box z (ρ + t)) a s (fun t _ => box_mono z (by omega))
     fun _ _ _ hx _ h => mem_box_of_adj h hx
 
 theorem cone_compl_box {σ : ℕ → Fin D × Fin 2} (z : Fin (L ^ D)) (ρ a s : ℕ) :
-    Disjoint (cone (univ \ box z (ρ + s)) (slab L D σ a s)) (box z ρ) := by
+    Disjoint (cone (slab L D σ a s) (univ \ box z (ρ + s))) (box z ρ) := by
   have h := cone_slab_subset (σ := σ) (fun t => univ \ box z (ρ + s - t)) a s
     (fun t _ => sdiff_subset_sdiff subset_rfl (box_mono z (by omega))) fun t ht x hx y hxy => by
       rw [mem_sdiff] at hx ⊢
