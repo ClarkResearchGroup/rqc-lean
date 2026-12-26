@@ -1,4 +1,4 @@
-import Designs.Graphs.ConnectedTilesDefs
+import Misc.Designs.Architectures.Expander.TileDefs
 import RqcLean.Graph.TreeListing
 
 /-!
