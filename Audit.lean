@@ -962,21 +962,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.regionPairWeight_nonneg
 #print axioms StrongKDesign.pullMap_mixedCE_regionIndepCE
 #print axioms StrongKDesign.Drel_regionCE_le_explicit
--- Wave 4: Designs/KCopies/Pairs/PairInsertion.lean, Designs/KCopies/Pairs/Pinching.lean (Eisert Lemmas 6.1, 6.2)
+-- Wave 4: Designs/KCopies/Pairs/PairInsertion.lean (Eisert §6.1)
 #print axioms StrongKDesign.entropyLe_psd
-#print axioms StrongKDesign.Drel_chanList_le_of_intertwiner
 #print axioms StrongKDesign.isSectorIntertwiner_eprIso
 #print axioms StrongKDesign.eprIso_mul_conjTranspose
-#print axioms StrongKDesign.Drel_chanList_le_of_paired
-#print axioms StrongKDesign.pinch_chanList
-#print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
-#print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
 -- Wave 4: Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean
 #print axioms StrongKDesign.PathGapGe.le_one
 #print axioms StrongKDesign.PathGapGe.mono
--- Wave 4: Designs/KCopies/Pairs/Sectors.lean, Misc/Designs/StrongKDesign/LadderLemmas.lean (Eisert §6)
-#print axioms StrongKDesign.Drel_chanList_le_weight
-#print axioms StrongKDesign.Drel_pinch_chanList_le
 -- Wave 5: Designs/KCopies/Averages/RegionSplit.lean, Designs/KCopies/Pairs/GlobalPairsCentral.lean (region bridges,
 -- Eisert (5.9))
 #print axioms StrongKDesign.regionMixedBridge_regionEquiv
@@ -990,14 +982,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.pullMap_regionEquiv_conjCE
 #print axioms StrongKDesign.indepBridge_regionMixedEquiv
 -- Wave 5: Designs/KCopies/Pairs/LocalPairs.lean (Eisert Lemma 6.2, local pairing projection)
-#print axioms StrongKDesign.pairProj_mul_localPairProj
 #print axioms StrongKDesign.regionCE_mul_localPairProj
 -- Wave 5: Designs/KCopies/Step4PairsAreRare/TwoDesign.lean, Designs/KCopies/Pairs/PairBridge.lean (Eisert Lemma 5.2)
 #print axioms StrongKDesign.latPair_weight_le
 #print axioms StrongKDesign.latPair_weight_le_of_Q
 #print axioms StrongKDesign.proj_weight_le_of_Q
 #print axioms StrongKDesign.weight_const_le_midTmin
-#print axioms StrongKDesign.coh_const_le
 #print axioms StrongKDesign.pairDominated_localPairProj
 -- Wave 5: Designs/Strong/Additive/HigherMoments/Criteria/StartValues.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
@@ -1007,13 +997,11 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- Designs/Graphs/VirtualPathExists.lean, Designs/KCopies/Step2GatesToRegion/VirtualPairs.lean,
 -- Designs/Strong/Additive/HigherMoments/Criteria/AdditiveGluing.lean,
--- Designs/Strong/Additive/HigherMoments/Criteria/Coherence.lean,
 -- Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean (arbitrary g-sweeps,
 -- Notes/plans/ARB_BRIEF.md)
 #print axioms StrongKDesign.vPath_exists
 #print axioms StrongKDesign.sum_Drel_vEdge_le
 #print axioms StrongKDesign.Drel_latIndepCE_le_sum_blocksV
-#print axioms StrongKDesign.cohLeR_arb
 #print axioms StrongKDesign.qsecLe_arb
 
 -- StrongKDesign routed comparison of virtual pairs with gates (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md;
@@ -1029,16 +1017,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.winBound_largeR
 #print axioms StrongKDesign.winBound_smallR
 
--- StrongKDesign pair-removal levels without `log n` (NarbP, defined in Results/Constants.lean;
+-- StrongKDesign middle theorem for g-sweeps (NarbP, defined in Results/Constants.lean;
 -- statements in Designs/Model/MiddleWinStatement.lean, Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
-#print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
-#print axioms StrongKDesign.cells_weight_le_of_Q
-#print axioms StrongKDesign.winCell_route
-#print axioms StrongKDesign.cohStep_of_winCoh
-#print axioms StrongKDesign.cohStep_cells
-#print axioms StrongKDesign.secLe_level_of_cohStep
-#print axioms StrongKDesign.entropyLe_mixed_of_cohStep
-#print axioms StrongKDesign.middleWinAt_of_levels
 #print axioms StrongKDesign.middleGSweep_explicitP
 #print axioms StrongKDesign.middleGSweep_pathGapP
 #print axioms StrongKDesign.middleGSweepGapP

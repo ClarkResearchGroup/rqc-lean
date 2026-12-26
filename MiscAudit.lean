@@ -640,7 +640,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.middleGSweep_explicitR
 #print axioms StrongKDesign.middleGSweep_pathGapR
 #print axioms StrongKDesign.winBound_treeR
-#print axioms StrongKDesign.NarbP_le_NarbR
+#print axioms StrongKDesign.NarbLvl_le_NarbR
 #print axioms StrongKDesign.arbBlocksKGapP
 #print axioms StrongKDesign.arbWindowsKGapP
 #print axioms StrongKDesign.Drel_witness_le
@@ -852,3 +852,22 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 -- (Misc/Designs/StrongKDesign/RandomEdge/Matched/UntouchedSites.lean)
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongKDesign.Coupon.couponLower
+
+-- the pairs removed one level at a time, moved 2026-12-26 (Misc/Designs/StrongKDesign/PairLevels/)
+#print axioms StrongKDesign.Drel_chanList_le_of_intertwiner
+#print axioms StrongKDesign.Drel_chanList_le_of_paired
+#print axioms StrongKDesign.pinch_chanList
+#print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
+#print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
+#print axioms StrongKDesign.Drel_chanList_le_weight
+#print axioms StrongKDesign.Drel_pinch_chanList_le
+#print axioms StrongKDesign.pairProj_mul_localPairProj
+#print axioms StrongKDesign.coh_const_le
+#print axioms StrongKDesign.cohLeR_arb
+#print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
+#print axioms StrongKDesign.cells_weight_le_of_Q
+#print axioms StrongKDesign.winCell_route
+#print axioms StrongKDesign.cohStep_cells
+#print axioms StrongKDesign.secLe_level_of_cohStep
+#print axioms StrongKDesign.entropyLe_mixed_of_cohStep
+#print axioms StrongKDesign.middleWinAt_of_levels
