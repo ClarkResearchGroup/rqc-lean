@@ -21,22 +21,22 @@ edges of a graph still apply to it.
 
 | Circuit | Strong, additive, k = 2 | Strong, additive, every k | Relative error | Lower bounds |
 |---|---|---|---|---|
-| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`; strong relative: `mixedFixedBound`, `mixedRandomBound` |
+| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign`; strong: `weakToStrongRelative`, `strongRelKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`, `siteGatesErrorLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`, `relSiteOrderLower`, `relativeGatesLowerSharp`, `relativeDepthLowerSharp`; strong relative: `mixedFixedBound`, `mixedRandomBound`, `strongRelFixedOrder`, `strongRelDepthOrder` |
 | sweeps of a graph | `diameterDesign`, `repeatedSweepDesign`, `profileK2` | `sweepSharpDesign`, `periodicDesign`, `rowDiam`, `periodicProfileDesign` | weak: `weakRelSweep` | every fixed schedule: `weakDepthNecessary`, `orderDepthLower` |
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
-| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1) | additive: `gridDBrickworkDepthLower` (k = 2); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder` (D = 1) |
+| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1), `gridBrickworkRelDesign` (every D) | additive: `gridDBrickworkDepthLower` (k = 2), `brickworkDepthLower` (D = 1); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder`, `brickworkRelDepthLower` (D = 1), `strongRelDepthOrder` (every D) |
 | path, cycle, tree, expander: sweeps | - | `rowPathCycle`, `rowTree`, `rowDaryTree`, `rowExpander` | - | additive: `treeSlowDesign` (trees of qubits of large degree) |
-| random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
-| random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | strong: `randomPairsRelDesign` | additive: `randomEdgeLowerComplete` |
+| random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched`; strong: `strongRelRandomEdge`, `strongRelRandomEdgeGraph` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
+| random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | strong: `randomPairsRelDesign`, `strongRelRandomPairs` (every n) | additive: `randomEdgeLowerComplete`, `twoDesignPairsLower` (strong); weak relative: `relativeDesignPairsLowerCount`; strong relative: `strongRelRandomPairsOrder` |
 | star, path, grid: random edges | `twoDesignStar`, `twoDesignPath`, `twoDesignGridRandom` | `randomEdgeStarConstCasc` | weak: `relativeDesignTree` (k = 2; star and path) | additive: `randomEdgeLowerStar`, `randomEdgeLowerPath` |
 | complete trees: random edges | `strongDesignTreeModerate`, `strongDesignTree` | - | weak: `relativeDesignTree` (k = 2; every tree) | additive: `treeDesignLower` (k = 2) |
 | hypercube, one layer per dimension | `twoDesignHypercube` | - | - | - |
-| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | strong: `matchingRelDesign`, `matchingRelOrder` | additive: `matchingDepthLower`, `orderMatchingLower`; strong relative: `matchingRelOrder` |
+| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`; strong: `matchingRelDesign`, `matchingRelOrder` | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
 
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean`, and
 `randomEdgeLower`, `randomEdgeLowerComplete` and `randomEdgeLowerStar` in `LowerBounds/Geometry.lean`, hold already for weak designs with
-additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_design` and the diameter bound in `randomEdgeLower` need strong
-designs.
+additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_design` the diameter bound in `randomEdgeLower`, and
+`LowerBounds/ChainDepth.lean`, `LowerBounds/StrongRelativeOrder.lean` and `LowerBounds/TwoDesignsSharp.lean` need strong designs.
 
 ## All statements
 
@@ -162,6 +162,12 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `MatchingRelDesign` | Strong relative-error `k`-designs from independent random matchings, for every `r > 2 / (q² + 1)`, `k ≥ 1`, `ε ≤ 1` and `n ≥ n₀(q, r)`, in depth `(n k log q + log (1/ε)) / log (1/r) + 10¹³ log(q) k L log(1 + n/L)`, where `L = log(2k)`. | `Designs/Strong/Relative/Matchings/Design.lean` |
 | `RandomPairsRelDesign` | Strong relative-error `k`-designs from uniformly random pairs of sites, for every `γ < (q² − 1) / (q² + 1)`, `k ≥ 1`, `ε ≤ 1` and `n ≥ n₀(q, γ)`: `n ((n k log q + log (1/ε)) / (2 γ) + 2 · 10¹² log(q) k L log(1 + n/L))` gates. | `Designs/Strong/Relative/RandomPairsDesign.lean` |
 | `BrickworkRelDesign` | Strong relative-error `k`-designs from one-dimensional brickwork, for `k ≥ 1`, `n ≥ 2` and `ε ≤ 1`, in depth `(n k log q + log (1/ε)) / log ((q² + 1) / (2 q)) + 10¹² log(q) k L log(1 + n/L)`, where `L = log(2k)`. | `Designs/Strong/Relative/BrickworkDesign.lean` |
+| `WeakToStrongRelative` | Weak relative error implies strong relative error, for every ensemble of unitaries on `n` sites: a weak `k`-design with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. | `Designs/Strong/Relative/FromWeak.lean` |
+| `StrongRelKDesign` | Strong relative-error `k`-designs on every architecture. For `q ≥ 2` and `k ≥ 1`, every fixed schedule on `n ≥ 2` sites that contains `K ≥ 2 · 10¹² log(q) (n k log q + log (1/ε))` disjoint windows is a strong `k`-design with relative error `ε ≤ 1`. | `Designs/Strong/Relative/EveryArchitecture.lean` |
+| `StrongRelRandomEdge` | Strong relative-error `k`-designs from random edges with any distribution of the pairs: `T ≥ (10¹³ log(q) / c) (n k log q + log (1/ε))` gates, where every cut has weight at least `c > 0`. | `Designs/Strong/Relative/EveryArchitecture.lean` |
+| `GridBrickworkRelDesign` | Strong relative-error `k`-designs from brickwork in `D` dimensions, side `L`, `n = L^D` sites: `2 D s` layers with `s ≥ 2 · 10¹² log(q) (n k log q + log (1/ε))`. | `Designs/Strong/Relative/EveryArchitecture.lean` |
+| `StrongRelRandomEdgeGraph` | Strong relative-error `k`-designs from uniformly random edges of a connected graph with `E` edges and edge connectivity at least `m ≥ 1`: `T ≥ 10¹³ log(q) (E/m) (n k log q + log (1/ε))` gates. | `Designs/Strong/Relative/EveryArchitecture.lean` |
+| `StrongRelRandomPairs` | Strong relative-error `k`-designs from uniformly random pairs of sites, for all `n ≥ 2`: `T ≥ 5 · 10¹² log(q) n (n k log q + log (1/ε))` gates. | `Designs/Strong/Relative/EveryArchitecture.lean` |
 | `MatchingRelOrder` | Linear depth from both sides, random matchings. For `k ≥ 2` and `ε > 0`, `T` independent random matching layers form a strong `k`-design with relative error `ε` only if `T ≥ ((n − 1) log q² − log (1 + ε)) / log (q² + 1)`, and always if `T ≥ (2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. | `Designs/LowerBounds/RelativeDepth/Proof.lean` |
 | `BrickworkRelOrder` | Linear depth from both sides, one-dimensional brickwork. For `k ≥ 2` and `ε > 0`, `T` layers of brickwork form a strong `k`-design with relative error `ε` only if `T ≥ ((n − 1) log q² − log (1 + ε)) / log (q² + 1)`, and always if `T ≥ 1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. | `Designs/LowerBounds/RelativeDepth/Proof.lean` |
 
@@ -188,9 +194,21 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `RelKDesign` | Weak relative-error `k`-designs on every architecture. For `q ≥ 2` and `k ≥ 1`, every fixed schedule on `n ≥ 2` sites that contains `K ≥ 4 · 10¹¹ log(q) (k L log(1 + n/L) + log(1/ε))` disjoint windows, where `L = log(2k)`, is a weak `k`-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
 | `RelRandomEdge` | Weak relative-error `k`-designs from random edges. | `Designs/Weak/Relative/HigherMoments/RandomEdges/Proof.lean` |
+| `RelMatching` | Weak relative-error `k`-designs from independent random matchings. For `q ≥ 2`, `k ≥ 1` and `n ≥ 2`, `T ≥ 3 · 10¹² log(q) (k L log(1 + n/L) + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/HigherMoments/Matchings/Proof.lean` |
+| `RelMatchingRate` | The dependence on `ε` for random matchings. For every `r > 2 / (q² + 1)` and all large `n`, `4 · 10¹² log(q) k L log(1 + n/L) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/HigherMoments/Matchings/Proof.lean` |
 | `RelRandomEdgeMatchedAdd` | From a weak 2-design with additive error to a weak `k`-design with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
 | `RelRandomEdgeMatched` | From a weak 2-design to a weak `k`-design, both with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
 | `WeakRelSweep` | Weak `k`-designs with relative error from a repeated sweep, a special case of `RelKDesign`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
+
+### `LowerBounds/ChainDepth.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `ChainDepthLower` | Depth of strong designs on the open chain, additive error. If a circuit of `T` layers of disjoint nearest-neighbour gates, with a fixed or random schedule, is a strong `k`-design with additive error `ε < 3/4`, `k ≥ 2`, then `v T ≥ (n − 1) − √(2 (n − 1) log (1/(3/4 − ε)) / v)`, where `v = (q² − 1)/(q² + 1)`. | `Designs/LowerBounds/ChainDepth/Additive.lean` |
+| `BrickworkDepthLower` | One-dimensional brickwork, strong additive error `ε < 3/4`, `k ≥ 2`: the case of `ChainDepthLower` for this circuit; depth `((q² + 1)/(q² − 1)) n − O(√n)`. | `Designs/LowerBounds/ChainDepth/Additive.lean` |
+| `ChainRelLower` | Relative error on the open chain, finite form with a free parameter `N`. | `Designs/LowerBounds/ChainDepth/Relative.lean` |
+| `ChainRelDepthLower` | Depth of strong designs on the open chain, relative error. For every `δ > 0` and all large `n`, a strong `k`-design with relative error `ε ≤ 1`, `k ≥ 2`, has `T ≥ (1 − δ) 2 n log q / log ((q² + 1)/(2q))`. | `Designs/LowerBounds/ChainDepth/Relative.lean` |
+| `BrickworkRelDepthLower` | One-dimensional brickwork, strong relative error `ε ≤ 1`, `k ≥ 2`: the case of `ChainRelDepthLower` for this circuit. | `Designs/LowerBounds/ChainDepth/Relative.lean` |
 
 ### `LowerBounds/GateCount.lean`
 
@@ -202,6 +220,10 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `OrderDepthLower` | Depth needed by a fixed schedule: growth with `k`, order `k / log(2k)` for fixed `q`. | `Designs/LowerBounds/AdditiveInK/Proof.lean` |
 | `OrderGraphLower` | Random edges of a graph: growth with `k`, order `n k / log(k E)` gates for fixed `q` and `ε`, where `E ≥ 1` is the number of edges. | `Designs/LowerBounds/AdditiveInK/Proof.lean` |
 | `OrderMatchingLower` | Random matchings: growth with `k`, order `k / log(k n)` layers for fixed `q` and `ε`. | `Designs/LowerBounds/AdditiveInK/Proof.lean` |
+| `SiteGatesErrorLower` | Gates at every site: growth with `log (1/ε)`, for every fixed or random schedule. In a weak `k`-design, `k ≥ 2`, on `n ≥ 3` sites with additive error `ε` the expected number of gates at every site is at least `log(1/(6ε)) / (2 log(q + 1/q))`, and the expected number of all gates at least `n/2` times this. | `Designs/LowerBounds/ErrorDependence/Proof.lean` |
+| `SiteGatesErrorLowerFixed` | Gates at every site, fixed schedules: every site carries at least `log(1/(6ε)) / (2 log(q + 1/q))` gates. | `Designs/LowerBounds/ErrorDependence/Proof.lean` |
+| `WeakDepthErrorLower` | Depth: growth with `n` and `ε`, order `log (n/ε)` layers for fixed `q`, for fixed and random layered schedules, including random matchings. | `Designs/LowerBounds/ErrorDependence/Proof.lean` |
+| `GateCountErrorLower` | Gate count: growth with `n` and `ε`, order `n log (n/ε)` gates for fixed `q`, for every fixed or random schedule. | `Designs/LowerBounds/ErrorDependence/Proof.lean` |
 
 ### `LowerBounds/Geometry.lean`
 
@@ -222,9 +244,37 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `MixedFixedBound` | Fixed schedules. | `Designs/LowerBounds/RelativeMixed/Proof.lean` |
 | `RelRandomEdgeOrderLower` | Random edges of a graph: the number of gates grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/Proof.lean` |
 | `RelCutOrderLower` | Fixed circuits: the number of gates across a cut grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/CutProof.lean` |
+| `RelSiteOrderLower` | Gates at every site: growth with `k`, order `k / log k` for fixed `q`, for every fixed or random schedule. | `Designs/LowerBounds/RelativeInK/SiteProof.lean` |
+| `RelMatchingOrderLower` | Random matchings: growth with `k`, order `k / log k` layers for fixed `q`. | `Designs/LowerBounds/RelativeInK/SiteProof.lean` |
 
 ### `LowerBounds/RelativeErrorBrickwork.lean`
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `RelBrickworkOrderLower` | One-dimensional brickwork: the depth grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/CutProof.lean` |
+
+### `LowerBounds/StrongRelativeOrder.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `StrongRelFixedOrder` | Fixed circuits. Let the circuit with the fixed schedule `S` of `L` gates be a strong `t`-design with relative error `ε`, and let `1 ≤ k`, `2k ≤ t`. Then every site carries at least `strongOrderBound n q k (1 + ε)` gates, and `L` is at least `n/2` times this number. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
+| `StrongRelDepthOrder` | Depth. Let every schedule that the random schedule `X` takes with nonzero probability consist of `T` layers of disjoint gates. If the circuit is a strong `t`-design with relative error `ε`, and `1 ≤ k`, `2k ≤ t`, then `T ≥ strongOrderBound n q k (1 + ε)`. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
+| `StrongRelRandomPairsOrder` | Random pairs of sites. If `T` gates on independent uniformly random pairs of `n ≥ 2` sites form a strong `t`-design with relative error `ε`, and `1 ≤ k`, `2k ≤ t`, then `(n − 2) (k (2 (n−1) log q − log (4k)) − log (1 + ε)) ≤ 2 T`. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
+
+### `LowerBounds/TwoDesignsSharp.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `TwoDesignPerfectMatchingsLower` | Random perfect matchings, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Matchings.lean` |
+| `TwoDesignPairsLower` | Random pairs of sites, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Pairs.lean` |
+
+### `LowerBounds/WeakRelativeError.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `RelativeGatesLowerSharp` | Every circuit, number of gates. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
+| `RelativeDepthLowerSharp` | Every circuit, depth. `T ≥ (log (n/ε) − log (3 (q + 1)/(q − 1))) / log ((q² + 1)/2)`; for qubits this is `1.09 log (n/ε) − 2.4`. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
+| `RelativeDepthLowerCircuit` | Fixed circuits. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
+| `RelativeDepthLowerMatchings` | Random perfect matchings. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
+| `RelativeDesignPairsLower` | Uniformly random pairs of sites. | `Designs/LowerBounds/WeakRelative/Pairs.lean` |
+| `RelativeDesignPairsLowerCount` | Uniformly random pairs of sites, number of gates. The leading term for qubits is `(5/6) n log (n/ε)`. | `Designs/LowerBounds/WeakRelative/Pairs.lean` |

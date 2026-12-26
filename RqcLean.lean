@@ -186,6 +186,7 @@ import RqcLean.Probability.IIDWord
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path
+import RqcLean.Probability.RandomPairing
 import RqcLean.Probability.Tail
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.CharFormula

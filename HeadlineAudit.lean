@@ -146,6 +146,12 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.weakToStrongRelative
+#print axioms StrongKDesign.strongRelKDesign
+#print axioms StrongKDesign.strongRelRandomEdge
+#print axioms StrongKDesign.gridBrickworkRelDesign
+#print axioms StrongKDesign.strongRelRandomEdgeGraph
+#print axioms StrongKDesign.strongRelRandomPairs
 #print axioms StrongKDesign.matchingRelOrder
 #print axioms StrongKDesign.brickworkRelOrder
 
@@ -166,9 +172,19 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relRandomEdge
+#print axioms StrongKDesign.relMatching
+#print axioms StrongKDesign.relMatchingRate
 #print axioms StrongKDesign.relRandomEdgeMatchedAdd
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
+
+/-! ### `Results/LowerBounds/ChainDepth.lean` -/
+
+#print axioms StrongKDesign.chainDepthLower
+#print axioms StrongKDesign.brickworkDepthLower
+#print axioms StrongKDesign.chainRelLower
+#print axioms StrongKDesign.chainRelDepthLower
+#print axioms StrongKDesign.brickworkRelDepthLower
 
 /-! ### `Results/LowerBounds/GateCount.lean` -/
 
@@ -178,6 +194,10 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.OrderLower.orderDepthLower
 #print axioms StrongKDesign.OrderLower.orderGraphLower
 #print axioms StrongKDesign.OrderLower.orderMatchingLower
+#print axioms StrongKDesign.siteGatesErrorLower
+#print axioms StrongKDesign.siteGatesErrorLowerFixed
+#print axioms StrongKDesign.weakDepthErrorLower
+#print axioms StrongKDesign.gateCountErrorLower
 
 /-! ### `Results/LowerBounds/Geometry.lean` -/
 
@@ -194,10 +214,32 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower
+#print axioms StrongKDesign.RelativeOrder.relSiteOrderLower
+#print axioms StrongKDesign.RelativeOrder.relMatchingOrderLower
 
 /-! ### `Results/LowerBounds/RelativeErrorBrickwork.lean` -/
 
 #print axioms StrongKDesign.RelativeOrder.relBrickworkOrderLower
+
+/-! ### `Results/LowerBounds/StrongRelativeOrder.lean` -/
+
+#print axioms StrongKDesign.strongRelFixedOrder
+#print axioms StrongKDesign.strongRelDepthOrder
+#print axioms StrongKDesign.strongRelRandomPairsOrder
+
+/-! ### `Results/LowerBounds/TwoDesignsSharp.lean` -/
+
+#print axioms StrongDesign.twoDesignPerfectMatchingsLower
+#print axioms StrongDesign.twoDesignPairsLower
+
+/-! ### `Results/LowerBounds/WeakRelativeError.lean` -/
+
+#print axioms StrongKDesign.relativeGatesLowerSharp
+#print axioms StrongKDesign.relativeDepthLowerSharp
+#print axioms StrongKDesign.relativeDepthLowerCircuit
+#print axioms StrongKDesign.relativeDepthLowerMatchings
+#print axioms StrongKDesign.relativeDesignPairsLower
+#print axioms StrongKDesign.relativeDesignPairsLowerCount
 
 /-! ### The design theorems prove the statements in `Results/` -/
 
@@ -250,6 +292,12 @@ example : StrongKDesign.MatchingDesign := StrongKDesign.matchingDesign
 example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
 example : StrongKDesign.RandomPairsRelDesign := StrongKDesign.randomPairsRelDesign
 example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
+example : StrongKDesign.WeakToStrongRelative := StrongKDesign.weakToStrongRelative
+example : StrongKDesign.StrongRelKDesign := StrongKDesign.strongRelKDesign
+example : StrongKDesign.StrongRelRandomEdge := StrongKDesign.strongRelRandomEdge
+example : StrongKDesign.GridBrickworkRelDesign := StrongKDesign.gridBrickworkRelDesign
+example : StrongKDesign.StrongRelRandomEdgeGraph := StrongKDesign.strongRelRandomEdgeGraph
+example : StrongKDesign.StrongRelRandomPairs := StrongKDesign.strongRelRandomPairs
 example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
 example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
 example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
@@ -261,15 +309,26 @@ example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
 example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignBrickwork1D
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
+example : StrongKDesign.RelMatching := StrongKDesign.relMatching
+example : StrongKDesign.RelMatchingRate := StrongKDesign.relMatchingRate
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
+example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower
+example : StrongKDesign.BrickworkDepthLower := StrongKDesign.brickworkDepthLower
+example : StrongKDesign.ChainRelLower := StrongKDesign.chainRelLower
+example : StrongKDesign.ChainRelDepthLower := StrongKDesign.chainRelDepthLower
+example : StrongKDesign.BrickworkRelDepthLower := StrongKDesign.brickworkRelDepthLower
 example : StrongKDesign.GateCountLower := StrongKDesign.gateCountLower
 example : StrongKDesign.MatchingDepthLower := StrongKDesign.matchingDepthLower
 example : StrongKDesign.WeakDepthNecessary := StrongKDesign.weakDepthNecessary
 example : StrongKDesign.OrderDepthLower := StrongKDesign.OrderLower.orderDepthLower
 example : StrongKDesign.OrderGraphLower := StrongKDesign.OrderLower.orderGraphLower
 example : StrongKDesign.OrderMatchingLower := StrongKDesign.OrderLower.orderMatchingLower
+example : StrongKDesign.SiteGatesErrorLower := StrongKDesign.siteGatesErrorLower
+example : StrongKDesign.SiteGatesErrorLowerFixed := StrongKDesign.siteGatesErrorLowerFixed
+example : StrongKDesign.WeakDepthErrorLower := StrongKDesign.weakDepthErrorLower
+example : StrongKDesign.GateCountErrorLower := StrongKDesign.gateCountErrorLower
 example : StrongDesign.GridDBrickworkDepthLower := StrongDesign.gridDBrickworkDepthLower
 example : StrongKDesign.RandomEdgeLower := StrongKDesign.randomEdgeLower
 example : StrongKDesign.RandomEdgeLowerComplete := StrongKDesign.randomEdgeLowerComplete
@@ -280,7 +339,20 @@ example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
 example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 example : StrongKDesign.RelCutOrderLower := StrongKDesign.RelativeOrder.relCutOrderLower
+example : StrongKDesign.RelSiteOrderLower := StrongKDesign.RelativeOrder.relSiteOrderLower
+example : StrongKDesign.RelMatchingOrderLower := StrongKDesign.RelativeOrder.relMatchingOrderLower
 example : StrongKDesign.RelBrickworkOrderLower := StrongKDesign.RelativeOrder.relBrickworkOrderLower
+example : StrongKDesign.StrongRelFixedOrder := StrongKDesign.strongRelFixedOrder
+example : StrongKDesign.StrongRelDepthOrder := StrongKDesign.strongRelDepthOrder
+example : StrongKDesign.StrongRelRandomPairsOrder := StrongKDesign.strongRelRandomPairsOrder
+example : StrongDesign.TwoDesignPerfectMatchingsLower := StrongDesign.twoDesignPerfectMatchingsLower
+example : StrongDesign.TwoDesignPairsLower := StrongDesign.twoDesignPairsLower
+example : StrongKDesign.RelativeGatesLowerSharp := StrongKDesign.relativeGatesLowerSharp
+example : StrongKDesign.RelativeDepthLowerSharp := StrongKDesign.relativeDepthLowerSharp
+example : StrongKDesign.RelativeDepthLowerCircuit := StrongKDesign.relativeDepthLowerCircuit
+example : StrongKDesign.RelativeDepthLowerMatchings := StrongKDesign.relativeDepthLowerMatchings
+example : StrongKDesign.RelativeDesignPairsLower := StrongKDesign.relativeDesignPairsLower
+example : StrongKDesign.RelativeDesignPairsLowerCount := StrongKDesign.relativeDesignPairsLowerCount
 
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim

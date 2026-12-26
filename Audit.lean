@@ -837,6 +837,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.relativeDesignTree
 #print axioms StrongDesign.relativeDesignBrickwork1D
 #print axioms StrongDesign.relativeDesignAllToAll
+#print axioms StrongDesign.half_le_crossingRate_matchingBlock
+#print axioms StrongDesign.relativeDesignMatchings
 #print axioms StrongDesign.relativeDesignThinned
 #print axioms StrongDesign.twoDesignPath
 #print axioms StrongDesign.twoDesignGridRandom
@@ -1133,6 +1135,11 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relRandomEdgeAdaptive
+-- The same for random matchings (statements in Results/Weak/Relative/HigherMoments.lean)
+#print axioms StrongKDesign.stepGain_of_mean
+#print axioms StrongKDesign.hsN_matchOut_le
+#print axioms StrongKDesign.relMatching
+#print axioms StrongKDesign.relMatchingRate
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
@@ -1217,6 +1224,14 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Strong relative error for uniformly random pairs, and the burn-in criterion behind the three designs
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.isStrongRelativeDesign_of_burnIn
+-- Strong relative error from weak relative error, and its consequences for every architecture
+-- (statements in Results/Strong/Relative.lean)
+#print axioms StrongKDesign.isStrongRelativeDesign_of_isRelativeDesign
+#print axioms StrongKDesign.strongRelKDesign
+#print axioms StrongKDesign.strongRelRandomEdge
+#print axioms StrongKDesign.gridBrickworkRelDesign
+#print axioms StrongKDesign.strongRelRandomEdgeGraph
+#print axioms StrongKDesign.strongRelRandomPairs
 -- Relative error: the operational definitions and the order of the Choi matrices
 -- (Designs/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff
@@ -1261,6 +1276,47 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relCutMean
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower
 #print axioms StrongKDesign.RelativeOrder.relBrickworkOrderLower
+#print axioms StrongKDesign.siteGatesErrorLower
+#print axioms StrongKDesign.siteGatesErrorLowerFixed
+#print axioms StrongKDesign.weakDepthErrorLower
+#print axioms StrongKDesign.weakDepthError_fixed
+#print axioms StrongKDesign.weakDepthError_matching
+#print axioms StrongKDesign.gateCountErrorLower
+#print axioms StrongKDesign.RelativeOrder.relCutGeomMean
+#print axioms StrongKDesign.RelativeOrder.relSiteOrderLower
+#print axioms StrongKDesign.RelativeOrder.relSiteOrder_of_isLayered
+#print axioms StrongKDesign.RelativeOrder.relMatchingOrderLower
+#print axioms StrongKDesign.StrongRelativeOrder.integral_corner_pow_le
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelIidOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelRandomEdgeOrder
+#print axioms StrongKDesign.strongRelRandomPairsOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelStayBound
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelOrderMean
+#print axioms StrongKDesign.strongRelFixedOrder
+#print axioms StrongKDesign.strongRelDepthOrder
+#print axioms StrongKDesign.le_strongOrderBound
+#print axioms StrongKDesign.strongRelOrder_matchings
+#print axioms StrongKDesign.strongRelOrder_chainBrickwork
+#print axioms StrongKDesign.strongRelOrder_gridBrickwork
+#print axioms StrongDesign.SharpLower.chain_tail
+#print axioms StrongDesign.SharpLower.mean_support_le
+#print axioms StrongDesign.SharpLower.card_small_supp_le
+#print axioms StrongDesign.SharpLower.depth_lower_of_chain
+#print axioms StrongDesign.SharpLower.permAvg_var_pairIn_le
+#print axioms StrongDesign.SharpLower.pairOp_card
+#print axioms StrongDesign.twoDesignPerfectMatchingsLower
+#print axioms StrongDesign.twoDesignPairsLower
+#print axioms StrongKDesign.relativeGatesLowerSharp
+#print axioms StrongKDesign.relativeDepthLowerSharp
+#print axioms StrongKDesign.relativeDepthLowerCircuit
+#print axioms StrongKDesign.relativeDepthLowerMatchings
+#print axioms StrongKDesign.relativeDesignPairsLower
+#print axioms StrongKDesign.relativeDesignPairsLowerCount
+#print axioms StrongKDesign.chainDepthLower
+#print axioms StrongKDesign.brickworkDepthLower
+#print axioms StrongKDesign.chainRelLower
+#print axioms StrongKDesign.chainRelDepthLower
+#print axioms StrongKDesign.brickworkRelDepthLower
 
 -- The operational definitions and the additive errors `SErrLe`, `WeakErrLe` (Designs/Operational/Strong.lean)
 #print axioms ApproxDesign.isStrongDesign_iff_sErrLe
@@ -1276,6 +1332,9 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the hypothesis
 -- of the theorem in Results/, which includes adaptive queries.
+#print axioms StrongKDesign.siteGatesError_of_weakErrLe
+#print axioms StrongKDesign.depthError_of_weakErrLe
+#print axioms StrongKDesign.gateCountError_of_weakErrLe
 #print axioms StrongKDesign.matchedLogLog_of_aFwdLe
 #print axioms StrongKDesign.matchedLog_of_aFwdLe
 #print axioms StrongKDesign.matchedDegAny_of_aFwdLe

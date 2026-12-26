@@ -132,6 +132,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 |---|---|
 | `Probability/Integrable` | `integrable_of_continuous` (continuous on a compact space ⇒ integrable for every finite Borel measure; Haar, `haarU.prod haarU`, path measures); `E g² - (E g)² = E (g - E g)²` |
 | `Probability/Path` | Fubini steps for i.i.d. path measures `Measure.pi`: peel first/last coordinate (`integral_pi_cons`, `integral_pi_snoc`), `splitPath` and `measurePreserving_splitPath` |
+| `Probability/RandomPairing` | labels joined by a uniformly random pairing of `m` positions: `E x^G ≤ ((1 + x)/2)^(\|A\| - 1)` (`sum_perm_pow_hitLabels_le`); a random permutation takes a given value at a given position with probability `1/n` (`sum_perm_apply_eq`) |
 | `Probability/Bernoulli` | Hoeffding's lemma for one Bernoulli variable (`bernoulli_mgf_le`); products of Bernoulli laws `bernW`: moments `E ∏_{i∈T} Bᵢ = a ∏ cᵢ + b` determine the law (`sum_mul_eq_of_moments`), Hoeffding tails `exp(−2mδ²)` (`bernW_upper_tail`, `bernW_lower_tail`); greedy packing of a relation of bounded degree (`exists_large_indep`) |
 | `Probability/Tail` | shifted Chebyshev: `tail_le_of_mean_var` (`E S` within `β` of `L`, `Var S ≤ V`, `β < x` ⇒ `P(x ≤ \|S - L\|) ≤ V/(x-β)²`) |
 | `Probability/CauchySchwarz` | `cauchy_schwarz_nonneg`: `∫ f g ≤ √∫f² √∫g²` for nonnegative `f, g` with integrable squares |

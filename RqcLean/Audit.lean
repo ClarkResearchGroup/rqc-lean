@@ -870,6 +870,7 @@ import RqcLean
 #print axioms Rqc.sum_mul_eq_of_moments
 #print axioms Rqc.bernW_upper_tail
 #print axioms Rqc.bernW_lower_tail
+#print axioms Rqc.sum_perm_pow_hitLabels_le
 #print axioms Rqc.exists_large_indep
 -- Entropy/Pinching/Family.lean (pinching by a family of commuting projections)
 #print axioms Rqc.IsProjFamily.Drel_famPinch_le_sum
