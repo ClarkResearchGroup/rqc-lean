@@ -113,7 +113,7 @@ Projects with their own README describe their layout there.
     experiments; `RelativeCriterion`, `RelativeConverse`: the two-copy channel;
   - `CascadeLift`: `AFwdLe`, `SErrLe`; `WindowsKDesign`, `ProfileK2`, `SweepSharpDesign`: a condition on two copies (`K2Windows`, `K2Tiled`),
     which is itself stated with `IsStrongDesign`;
-  - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`: `SecRelUpper`, because they need less than a design;
+  - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`, `ChainRelLower`: `SecRelUpper`, because they need less than a design;
     `GridDBrickworkDepthLower`: `tau`.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Strong/Additive/SecondMoments/Trees/`; tree bounds that follow directly from a
   general theorem stay with that theorem.
