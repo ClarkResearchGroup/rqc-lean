@@ -38,9 +38,10 @@ theorem mem_unitaryGroup_of_bijective {X : Type*} [Fintype X] [DecidableEq X] {g
     by_cases huu : u = u'
     · subst huu
       simp
-    · rw [if_neg fun h2 : u' = u => huu h2.symm, if_neg fun h2 : g u = g u' => huu (hg.1 h2), star_zero, mul_zero]
+    · rw [ite_eq_right fun h2 : u' = u => huu h2.symm, ite_eq_right fun h2 : g u = g u' => huu (hg.1 h2), star_zero,
+        mul_zero]
   · intro v _ hv
-    rw [hA, if_neg fun h2 : u = v => hv h2.symm, zero_mul]
+    rw [hA, ite_eq_right fun h2 : u = v => hv h2.symm, zero_mul]
   · intro hu
     exact absurd (Finset.mem_univ u) hu
 

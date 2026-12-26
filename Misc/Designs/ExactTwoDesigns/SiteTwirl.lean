@@ -220,9 +220,9 @@ theorem regionCE_site_blk (hq : 2 ≤ q) (k : Fin n) (X : TwoMat n q) (a b : Two
     exact siteJ_conj_apply k _ X a b
   have h0 : regionCE 2 0 Unit {k} X a b = ∫ u : UG (↥({k} : Finset (Fin n)) → Fin q),
       ((parRepA 2 0 Unit (regionRep {k} u) : TwoMat n q) * X * (parRepA 2 0 Unit (regionRep {k} u) : TwoMat n q)ᴴ :
-        TwoMat n q) a b ∂Rqc.haarι (↥({k} : Finset (Fin n)) → Fin q) := rfl
+        TwoMat n q) a b ∂(Rqc.haarι (↥({k} : Finset (Fin n)) → Fin q)) := rfl
   have h1 : regionCE 2 0 Unit {k} X a b = ∫ u : UG (↥({k} : Finset (Fin n)) → Fin q),
-      G (Rqc.reindexUG (siteConf q k) u) ∂Rqc.haarι (↥({k} : Finset (Fin n)) → Fin q) :=
+      G (Rqc.reindexUG (siteConf q k) u) ∂(Rqc.haarι (↥({k} : Finset (Fin n)) → Fin q)) :=
     h0.trans (integral_congr_ae (Filter.Eventually.of_forall hu))
   exact h1.trans (Rqc.integral_reindexUG (siteConf q k) G)
 

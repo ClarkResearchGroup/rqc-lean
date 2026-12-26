@@ -1,4 +1,5 @@
 import Designs.CutBounds.LightCone
+import Designs.Model.RandomEdgeErrors
 import Designs.Operational.Strong
 import Misc.Designs.ExactTwoDesigns.Basics
 

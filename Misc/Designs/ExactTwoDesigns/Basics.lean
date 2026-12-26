@@ -92,9 +92,9 @@ theorem chainGates_mem_unitary (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q
   refine Submonoid.list_prod_mem _ fun x hx => ?_
   obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
   by_cases hi : i.1 % 2 = r
-  · simp only [if_pos hi]
+  · simp only [ite_eq_left hi]
     exact Mixed.embedGate_mem_unitary (h i).2
-  · simp only [if_neg hi]
+  · simp only [ite_eq_right hi]
     exact one_mem _
 
 theorem chainCircuit_mem_unitary {T : ℕ} (s : ℕ) (g : GateArray n q T) :

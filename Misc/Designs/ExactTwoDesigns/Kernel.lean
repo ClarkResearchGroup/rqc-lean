@@ -35,11 +35,11 @@ theorem cutAvg_apply (e : Edge n) (h : CutFun n) (S : Finset (Fin n)) :
 
 theorem cutAvg_of_conflict (h : CutFun n) {S : Finset (Fin n)} {e : Edge n} (he : IsConflict S e) :
     cutAvg q e h S = ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) • (h (S ∪ {e.1.1, e.1.2}) + h (S \ {e.1.1, e.1.2})) := by
-  rw [cutAvg_apply, if_pos he]
+  rw [cutAvg_apply, ite_eq_left he]
 
 theorem cutAvg_of_not_conflict (h : CutFun n) {S : Finset (Fin n)} {e : Edge n} (he : ¬ IsConflict S e) :
     cutAvg q e h S = h S := by
-  rw [cutAvg_apply, if_neg he]
+  rw [cutAvg_apply, ite_eq_right he]
 
 theorem not_isConflict_union_ends (S : Finset (Fin n)) (e : Edge n) : ¬ IsConflict (S ∪ {e.1.1, e.1.2}) e := by
   simp [IsConflict]
@@ -358,7 +358,7 @@ end Algebra
 def bondAvg (n q i : ℕ) : Module.End ℝ (CutFun n) :=
   if h : i < n - 1 then cutAvg q (pathEdge n ⟨i, h⟩) else 1
 
-theorem bondAvg_of_lt {i : ℕ} (h : i < n - 1) : bondAvg n q i = cutAvg q (pathEdge n ⟨i, h⟩) := dif_pos h
+theorem bondAvg_of_lt {i : ℕ} (h : i < n - 1) : bondAvg n q i = cutAvg q (pathEdge n ⟨i, h⟩) := dite_eq_left h
 
 /-- The solution of the Yang-Baxter equation on the bond `(i, i + 1)`, with the parameters `z, w`. -/
 def bondR (n q i : ℕ) (z w : ℝ) : Module.End ℝ (CutFun n) :=
@@ -540,11 +540,11 @@ theorem wordSeg_twistOp_apply (r k : ℕ) (y : ℕ → ℝ) : ∀ f : ParFun n,
     by_cases hk : k % 2 = r % 2
     · have l1 : (wordSeg (parPart (twistOp n q) r) 0 (k + 1) : Function.End (ParFun n)) =
           wordSeg (parPart (twistOp n q) r) 0 k * twistOp n q k := by
-        have h : parPart (twistOp n q) r k = twistOp n q k := if_pos hk
+        have h : parPart (twistOp n q) r k = twistOp n q k := ite_eq_left hk
         rw [wordSeg_succ, zero_add, h]
       have l2 : (wordSeg (bondLayer n q r y) 0 (k + 1) : Module.End ℝ (CutFun n)) =
           wordSeg (bondLayer n q r y) 0 k * bondR n q k (y k) (y (k + 1)) := by
-        have h : bondLayer n q r y k = bondR n q k (y k) (y (k + 1)) := if_pos hk
+        have h : bondLayer n q r y k = bondR n q k (y k) (y (k + 1)) := ite_eq_left hk
         rw [wordSeg_succ, zero_add, h]
       have p1 : layerSwap r k k = k := by unfold layerSwap; split_ifs <;> omega
       have p2 : layerSwap r k (k + 1) = k + 1 := by unfold layerSwap; split_ifs <;> omega
@@ -565,11 +565,11 @@ theorem wordSeg_twistOp_apply (r k : ℕ) (y : ℕ → ℝ) : ∀ f : ParFun n,
         (congrArg (fun v => (wordSeg (bondLayer n q r y) 0 k : Module.End ℝ (CutFun n)) v) h)
     · have l1 : (wordSeg (parPart (twistOp n q) r) 0 (k + 1) : Function.End (ParFun n)) =
           wordSeg (parPart (twistOp n q) r) 0 k := by
-        have h : parPart (twistOp n q) r k = 1 := if_neg hk
+        have h : parPart (twistOp n q) r k = 1 := ite_eq_right hk
         rw [wordSeg_succ, zero_add, h, mul_one]
       have l2 : (wordSeg (bondLayer n q r y) 0 (k + 1) : Module.End ℝ (CutFun n)) =
           wordSeg (bondLayer n q r y) 0 k := by
-        have h : bondLayer n q r y k = 1 := if_neg hk
+        have h : bondLayer n q r y k = 1 := ite_eq_right hk
         rw [wordSeg_succ, zero_add, h, mul_one]
       have a3 : y ∘ layerSwap r k = y ∘ layerSwap r (k + 1) := by
         refine funext fun w => congrArg y ?_
@@ -588,7 +588,7 @@ def lineLab (n s t x : ℕ) : ℕ :=
 def lineParam (n q s t x : ℕ) : ℝ := if x < n then (q : ℝ) ^ (2 * lineLab n s t x) else 1
 
 theorem lineParam_of_lt {s t x : ℕ} (hx : x < n) : lineParam n q s t x = (q : ℝ) ^ (2 * lineLab n s t x) :=
-  if_pos hx
+  ite_eq_left hx
 
 theorem lineParam_ne_zero (hq : 2 ≤ q) (s t x : ℕ) : lineParam n q s t x ≠ 0 := by
   have h : (q : ℝ) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
@@ -605,15 +605,15 @@ theorem lineParam_zero (s s' : ℕ) : lineParam n q s 0 = lineParam n q s' 0 := 
     split_ifs <;> omega
   by_cases hx : x < n
   · rw [lineParam_of_lt hx, lineParam_of_lt hx, h s hx, h s' hx]
-  · have e1 : lineParam n q s 0 x = 1 := if_neg hx
-    have e2 : lineParam n q s' 0 x = 1 := if_neg hx
+  · have e1 : lineParam n q s 0 x = 1 := ite_eq_right hx
+    have e2 : lineParam n q s' 0 x = 1 := ite_eq_right hx
     rw [e1, e2]
 
 theorem lineParam_succ {s t i : ℕ} (ht : t < n) (hi : i < n - 1) (hp : i % 2 = (s + t) % 2) :
     lineParam n q s t (i + 1) = (q : ℝ) ^ (2 * crossGap n t i) * lineParam n q s t i := by
   have h : lineLab n s t (i + 1) = lineLab n s t i + crossGap n t i := by
     unfold lineLab crossGap
-    rw [if_neg (show ¬ (i + 1) % 2 = (s + t) % 2 by omega), if_pos hp]
+    rw [ite_eq_right (show ¬ (i + 1) % 2 = (s + t) % 2 by omega), ite_eq_left hp]
     omega
   rw [lineParam_of_lt (show i + 1 < n by omega), lineParam_of_lt (show i < n by omega), h, ← pow_add]
   congr 1
@@ -632,36 +632,38 @@ theorem lineParam_comp {s t : ℕ} (ht : t < n) :
       · by_cases h3 : x < n - 1
         · have h4 : layerSwap (s + t) (n - 1) x = x + 1 := by
             unfold layerSwap
-            rw [if_pos hp, if_pos h3]
+            rw [ite_eq_left hp, ite_eq_left h3]
           rw [h4]
           unfold lineLab
-          rw [if_neg (show ¬ (x + 1) % 2 = (s + t) % 2 by omega), if_neg (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
+          rw [ite_eq_right (show ¬ (x + 1) % 2 = (s + t) % 2 by omega),
+            ite_eq_right (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
           omega
         · have h4 : layerSwap (s + t) (n - 1) x = x := by
             unfold layerSwap
-            rw [if_pos hp, if_neg h3]
+            rw [ite_eq_left hp, ite_eq_right h3]
           rw [h4]
           unfold lineLab
-          rw [if_pos hp, if_neg (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
+          rw [ite_eq_left hp, ite_eq_right (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
           omega
       · by_cases h3 : 1 ≤ x ∧ x ≤ n - 1
         · have h4 : layerSwap (s + t) (n - 1) x = x - 1 := by
             unfold layerSwap
-            rw [if_neg hp, if_pos h3]
+            rw [ite_eq_right hp, ite_eq_left h3]
           rw [h4]
           unfold lineLab
-          rw [if_pos (show (x - 1) % 2 = (s + t) % 2 by omega), if_pos (show x % 2 = (s + (t + 1)) % 2 by omega)]
+          rw [ite_eq_left (show (x - 1) % 2 = (s + t) % 2 by omega),
+            ite_eq_left (show x % 2 = (s + (t + 1)) % 2 by omega)]
           omega
         · have h4 : layerSwap (s + t) (n - 1) x = x := by
             unfold layerSwap
-            rw [if_neg hp, if_neg h3]
+            rw [ite_eq_right hp, ite_eq_right h3]
           rw [h4]
           unfold lineLab
-          rw [if_neg hp, if_pos (show x % 2 = (s + (t + 1)) % 2 by omega)]
+          rw [ite_eq_right hp, ite_eq_left (show x % 2 = (s + (t + 1)) % 2 by omega)]
           omega
     rw [lineParam_of_lt (h1.2 hx), lineParam_of_lt hx, h2]
-  · have e1 : lineParam n q s t (layerSwap (s + t) (n - 1) x) = 1 := if_neg (mt h1.1 hx)
-    have e2 : lineParam n q s (t + 1) x = 1 := if_neg hx
+  · have e1 : lineParam n q s t (layerSwap (s + t) (n - 1) x) = 1 := ite_eq_right (mt h1.1 hx)
+    have e2 : lineParam n q s (t + 1) x = 1 := ite_eq_right hx
     rw [e1, e2]
 
 /-! ## The kernel of the circuit as a word -/
@@ -719,12 +721,12 @@ theorem braidLayer_twistOp (hq : 2 ≤ q) (s : ℕ) {t : ℕ} (ht : t < n) : ∃
     · refine ⟨((q : ℝ) ^ (2 * crossGap n t i + 2) - 1) * lineParam n q s t i,
         mul_ne_zero (sub_pos.2 (one_lt_natCast_pow hq (by omega))).ne' (lineParam_ne_zero hq s t i), ?_⟩
       have e1 : bondLayer n q (s + t) (lineParam n q s t) i =
-          bondR n q i (lineParam n q s t i) (lineParam n q s t (i + 1)) := if_pos hp
-      have e2 : layerFactor n q t (s + t) i = bondKer n q (swapWeight q (crossGap n t i)) i := if_pos hp
+          bondR n q i (lineParam n q s t i) (lineParam n q s t (i + 1)) := ite_eq_left hp
+      have e2 : layerFactor n q t (s + t) i = bondKer n q (swapWeight q (crossGap n t i)) i := ite_eq_left hp
       rw [e1, e2, lineParam_succ ht hi hp]
       exact bondR_eq_smul hq _ _ _
-    · have e1 : bondLayer n q (s + t) (lineParam n q s t) i = 1 := if_neg hp
-      have e2 : layerFactor n q t (s + t) i = 1 := if_neg hp
+    · have e1 : bondLayer n q (s + t) (lineParam n q s t) i = 1 := ite_eq_right hp
+      have e2 : layerFactor n q t (s + t) i = 1 := ite_eq_right hp
       refine ⟨1, one_ne_zero, ?_⟩
       rw [e1, e2, one_smul]
   refine ⟨N, hN, fun f => ?_⟩
@@ -782,16 +784,16 @@ theorem bondAvg_mul_exactKer (hq : 2 ≤ q) {s i : ℕ} (hi : i < n - 1) (hp : i
     · have h1 : crossGap n 0 i = 1 := by
         unfold crossGap
         omega
-      have h2 : layerFactor n q 0 (s + 0) i = bondKer n q (swapWeight q (crossGap n 0 i)) i := if_pos hp
+      have h2 : layerFactor n q 0 (s + 0) i = bondKer n q (swapWeight q (crossGap n 0 i)) i := ite_eq_left hp
       rw [h2, h1, bondKer_one hq]
     · by_cases hj' : j % 2 = (s + 0) % 2
-      · have h2 : layerFactor n q 0 (s + 0) j = bondKer n q (swapWeight q (crossGap n 0 j)) j := if_pos hj'
+      · have h2 : layerFactor n q 0 (s + 0) j = bondKer n q (swapWeight q (crossGap n 0 j)) j := ite_eq_left hj'
         have h3 : Commute (bondAvg n q i) (bondAvg n q j) :=
           (bondAvg_commute (show j + 2 ≤ i by omega) hi).symm
         rw [h2]
         unfold bondKer
         exact (commute_affine_right h3 _ _).eq
-      · have h2 : layerFactor n q 0 (s + 0) j = 1 := if_neg hj'
+      · have h2 : layerFactor n q 0 (s + 0) j = 1 := ite_eq_right hj'
         rw [h2, mul_one, one_mul]
   have h1 : exactKer n q s = exactLayer n q s 0 * wordSeg (exactLayer n q s) 1 (n - 1) := by
     have h2 : wordSeg (exactLayer n q s) 0 (1 + (n - 1)) =
@@ -840,9 +842,9 @@ theorem exactKer_of_not_conflict {S : Finset (Fin n)} (hS : ∀ i : Fin (n - 1),
     intro t r h
     refine prod_ofFn_apply_eq _ S (fun i h => ?_) h
     by_cases hi : i.1 % 2 = r
-    · simp only [if_pos hi]
+    · simp only [ite_eq_left hi]
       exact gateKer_of_not_conflict _ (hS i) h
-    · simp only [if_neg hi, Module.End.one_apply]
+    · simp only [ite_eq_right hi, Module.End.one_apply]
   exact prod_ofFn_apply_eq _ S (fun t h => h1 t.1 _ h) h
 
 theorem exactKer_empty (s : ℕ) (h : Finset (Fin n) → ℂ) : exactKer n q s h ∅ = h ∅ :=

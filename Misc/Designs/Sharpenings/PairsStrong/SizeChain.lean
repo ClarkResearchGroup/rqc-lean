@@ -381,9 +381,9 @@ def pot (κ : ℝ) (w : ℕ) : ℝ := if w = 1 then κ else 1 / (w * (w - 1))
 def sizeRate (u : ℝ) (n : ℕ) (κ : ℝ) : ℝ :=
   1 - 2 * (1 - u) / n + 2 * (1 - u) / (n * κ) + 4 * u * κ / (n * (n - 1))
 
-theorem pot_one (κ : ℝ) : pot κ 1 = κ := by rw [pot, if_pos rfl]
+theorem pot_one (κ : ℝ) : pot κ 1 = κ := by rw [pot, ite_eq_left rfl]
 
-theorem pot_of_ne {w : ℕ} (hw : w ≠ 1) (κ : ℝ) : pot κ w = 1 / (w * (w - 1)) := by rw [pot, if_neg hw]
+theorem pot_of_ne {w : ℕ} (hw : w ≠ 1) (κ : ℝ) : pot κ w = 1 / (w * (w - 1)) := by rw [pot, ite_eq_right hw]
 
 theorem pot_succ {w : ℕ} (hw : 1 ≤ w) (κ : ℝ) : pot κ (w + 1) = 1 / ((w + 1) * w) := by
   rw [pot_of_ne (show w + 1 ≠ 1 by omega), Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
@@ -498,11 +498,11 @@ def potSum (κ : ℝ) (w : ℕ) : ℝ := if w = 1 then 0 else κ + 1 - 1 / (w - 
 
 theorem potSum_succ (κ : ℝ) {w : ℕ} (hw : 1 ≤ w) : potSum κ (w + 1) = potSum κ w + pot κ w := by
   have e : potSum κ (w + 1) = κ + 1 - 1 / w := by
-    rw [potSum, if_neg (show ¬ w + 1 = 1 by omega), Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
+    rw [potSum, ite_eq_right (show ¬ w + 1 = 1 by omega), Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
   obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
   · have hx : (w : ℝ) = 1 := by exact_mod_cast h1
     have p0 : pot κ w = κ := by rw [h1, pot_one]
-    rw [e, p0, potSum, if_pos h1, hx]
+    rw [e, p0, potSum, ite_eq_left h1, hx]
     ring
   · have hx : (2 : ℝ) ≤ w := by exact_mod_cast h1
     have b0 : (w : ℝ) ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w).ne'
@@ -512,17 +512,17 @@ theorem potSum_succ (κ : ℝ) {w : ℕ} (hw : 1 ≤ w) : potSum κ (w + 1) = po
     have c : 1 / ((w : ℝ) - 1) - 1 / w = 1 / (w * (w - 1)) := by
       rw [eq_div_iff (mul_ne_zero b0 b1)]
       linear_combination (w : ℝ) * a - ((w : ℝ) - 1) * b
-    rw [e, potSum, if_neg (show ¬ w = 1 by omega), pot_of_ne (show w ≠ 1 by omega), ← c]
+    rw [e, potSum, ite_eq_right (show ¬ w = 1 by omega), pot_of_ne (show w ≠ 1 by omega), ← c]
     ring
 
 theorem potSum_mem {κ : ℝ} (hκ : 0 ≤ κ) {w : ℕ} (hw : 1 ≤ w) : 0 ≤ potSum κ w ∧ potSum κ w ≤ κ + 1 := by
   obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
-  · rw [potSum, if_pos h1]
+  · rw [potSum, ite_eq_left h1]
     exact ⟨le_rfl, by linarith only [hκ]⟩
   · have hx : (2 : ℝ) ≤ w := by exact_mod_cast h1
     have k1 : 0 ≤ 1 / ((w : ℝ) - 1) := div_nonneg zero_le_one (by linarith only [hx])
     have k2 : 1 / ((w : ℝ) - 1) ≤ 1 := (div_le_one (by linarith only [hx])).2 (by linarith only [hx])
-    rw [potSum, if_neg (show ¬ w = 1 by omega)]
+    rw [potSum, ite_eq_right (show ¬ w = 1 by omega)]
     exact ⟨by linarith only [k2, hκ], by linarith only [k1]⟩
 
 /-- Increments with the profile `pot κ`, summed. -/

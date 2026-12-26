@@ -370,8 +370,8 @@ theorem stepP_le (hq : 2 ≤ q) (hn : 10000 ≤ n) {k : ℕ} (hk : k + 2 ≤ n) 
     have h1 := mul_le_mul_of_nonneg_right (sqrt_sites_mem hn).2 hZ
     unfold boundP
     linarith only [h1]
-  have key := stepP_real (Pp := boundP q n (k + 2)) (Pm := boundP q n (k - 2)) (Sp := boundS q n (k + 1))
-    (Sm := boundS q n (k - 1)) hA0 hB0 hAB (oneSiteProb_pos q).le hp (Nat.cast_nonneg k) hpp
+  have key := stepP_real (W := boundP q n k) (Pp := boundP q n (k + 2)) (Pm := boundP q n (k - 2))
+    (Sp := boundS q n (k + 1)) (Sm := boundS q n (k - 1)) hA0 hB0 hAB (oneSiteProb_pos q).le hp (Nat.cast_nonneg k) hpp
     (mul_nonneg hs hZ : 0 ≤ boundP q n k) hZ hWZ hdr (sq_up_le hs (boundS_nonneg hq hn _) hx0 hx1 hu2)
     (cast_mul_pred_mul_le k fun h => sq_down_le hs (boundS_nonneg hq hn _) hx0 hx1 (hd2 h)) (hu1.trans hSZ)
     (cast_mul_le k fun h => (hd1 h).trans (by linarith only [hSZ]))

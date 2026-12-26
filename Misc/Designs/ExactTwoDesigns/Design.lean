@@ -293,10 +293,10 @@ private def gateU (r : ℕ) (i : Fin (n - 1)) (u : UG (Fin q × Fin q)) : UG (Re
   if i.1 % 2 = r then gateRep (pathEdge n i) u else 1
 
 private theorem gateU_pos {r : ℕ} {i : Fin (n - 1)} (hi : i.1 % 2 = r) (u : UG (Fin q × Fin q)) :
-    gateU r i u = gateRep (pathEdge n i) u := if_pos hi
+    gateU r i u = gateRep (pathEdge n i) u := ite_eq_left hi
 
 private theorem gateU_neg {r : ℕ} {i : Fin (n - 1)} (hi : ¬ i.1 % 2 = r) (u : UG (Fin q × Fin q)) :
-    gateU r i u = 1 := if_neg hi
+    gateU r i u = 1 := ite_eq_right hi
 
 private def layerU (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) : UG (Reg n q) :=
   (List.ofFn fun i => gateU r i (h i)).prod
@@ -311,9 +311,9 @@ private theorem coe_layerU (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
       embedGate (pathEdge n i) (h i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1 := by
     intro i
     by_cases hi : i.1 % 2 = r
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       exact congrArg (coeHom n q) (gateU_pos hi (h i))
-    · rw [gateU_neg hi, if_neg hi, map_one]
+    · rw [gateU_neg hi, ite_eq_right hi, map_one]
   exact congrArg (fun f : Fin (n - 1) → Matrix (Reg n q) (Reg n q) ℂ => (List.ofFn f).prod) (funext h1)
 
 private theorem coe_chainU {T : ℕ} (s : ℕ) (g : GateArray n q T) : coeHom n q (chainU s g) = chainCircuit s g := by
@@ -343,11 +343,11 @@ private theorem gate_twirl_apply (ν : Measure (UG (Fin q × Fin q))) [IsProbabi
   · have h1 : ∀ u : UG (Fin q × Fin q), twoHom n q (gateU r i u) =
         ((parRepA 2 0 Unit).comp (gateRep (pathEdge n i)) u : Matrix (Two n q) (Two n q) ℂ) := fun u =>
       congrArg (twoHom n q) (gateU_pos hi u)
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
     simp only [h1]
     rfl
   · have h1 : ∀ u : UG (Fin q × Fin q), twoHom n q (gateU r i u) = 1 := fun u => by rw [gateU_neg hi, map_one]
-    rw [if_neg hi]
+    rw [ite_eq_right hi]
     simp only [h1]
     rw [conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
     exact (Rqc.mint_const ν X).symm
@@ -407,10 +407,10 @@ theorem groupTwirl_chainLaw {T : ℕ} (s : ℕ) (μ : Fin T → Fin (n - 1) → 
 
 private theorem cutAvg_apply_pos (e : Edge n) (h : Finset (Fin n) → ℂ) {S : Finset (Fin n)} (hc : IsConflict S e) :
     cutAvg q e h S =
-      ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) • (h (S ∪ {e.1.1, e.1.2}) + h (S \ {e.1.1, e.1.2})) := if_pos hc
+      ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) • (h (S ∪ {e.1.1, e.1.2}) + h (S \ {e.1.1, e.1.2})) := ite_eq_left hc
 
 private theorem cutAvg_apply_neg (e : Edge n) (h : Finset (Fin n) → ℂ) {S : Finset (Fin n)} (hc : ¬ IsConflict S e) :
-    cutAvg q e h S = h S := if_neg hc
+    cutAvg q e h S = h S := ite_eq_right hc
 
 /-- The values `l (E (wallOp S))` of the Haar twirl `E` are fixed by the kernel of a Haar gate. -/
 private theorem cutAvg_haarCE (hq : 2 ≤ q) (e : Edge n) (l : TwoMat n q →ₗ[ℂ] ℂ) :
@@ -501,7 +501,7 @@ private theorem reverse_prod_eq_layerKer (t r : ℕ) :
   obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hb
   by_cases hi : i.1 % 2 = r
   · by_cases hj : j.1 % 2 = r
-    · simp only [if_pos hi, if_pos hj]
+    · simp only [ite_eq_left hi, ite_eq_left hj]
       rcases lt_trichotomy i.1 j.1 with h | h | h
       · have h1 : i.1 + 2 ≤ j.1 := by omega
         exact commute_gateKer (cutAvg_comm h1)
@@ -510,9 +510,9 @@ private theorem reverse_prod_eq_layerKer (t r : ℕ) :
         exact Commute.refl _
       · have h1 : j.1 + 2 ≤ i.1 := by omega
         exact (commute_gateKer (cutAvg_comm h1)).symm
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       exact Commute.one_right _
-  · simp only [if_neg hi]
+  · simp only [ite_eq_right hi]
     exact Commute.one_left _
 
 /-! ## The theorem -/
@@ -540,7 +540,7 @@ theorem groupTwirl_exactGates (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {W : UG (F
     have a1 : ∀ t i, (k = (pathEdge n i).1.1 ∨ k = (pathEdge n i).1.2) → i.1 % 2 = (s + t.1) % 2 →
         G t i * R = G t i := by
       intro t i hk hi
-      have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := if_pos hi
+      have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := ite_eq_left hi
       rw [h1]
       exact LinearMap.ext fun Y => lawTw_dressedGate_regionCE hq W (w0 t i) (w1 t i) (pathEdge n i) hk Y
     have a2 : ∀ t i, G t i * R = G t i ∨ G t i * R = R * G t i := by
@@ -549,11 +549,11 @@ theorem groupTwirl_exactGates (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {W : UG (F
       · by_cases hk : k = (pathEdge n i).1.1 ∨ k = (pathEdge n i).1.2
         · exact Or.inl (a1 t i hk hi)
         · refine Or.inr ?_
-          have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := if_pos hi
+          have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := ite_eq_left hi
           rw [h1]
           exact LinearMap.ext fun Y => lawTw_regionCE_comm (dressedGate W (w t i)) (pathEdge n i) (not_or.1 hk) Y
       · refine Or.inr ?_
-        have h1 : G t i = 1 := if_neg hi
+        have h1 : G t i = 1 := ite_eq_right hi
         rw [h1, one_mul, mul_one]
     have b1 : ∀ t, (L t * R = L t ∨ L t * R = R * L t) ∧ ((∃ T ∈ List.ofFn (G t), T * R = T) → L t * R = L t) := by
       intro t
@@ -587,11 +587,11 @@ theorem groupTwirl_exactGates (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {W : UG (F
         gateKer q (swapWeight q (crossGap n t.1 i.1)) (pathEdge n i) else 1) := by
       intro t i
       by_cases hi : i.1 % 2 = (s + t.1) % 2
-      · have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := if_pos hi
-        rw [h1, if_pos hi]
+      · have h1 : G t i = lawTw (dressedGate W (w t i)) (pathEdge n i) := ite_eq_left hi
+        rw [h1, ite_eq_left hi]
         exact fun S l => lawTw_dressedGate_wallOp hq hW (w0 t i) (w1 t i) (pathEdge n i) S l
-      · have h1 : G t i = 1 := if_neg hi
-        rw [h1, if_neg hi]
+      · have h1 : G t i = 1 := ite_eq_right hi
+        rw [h1, ite_eq_right hi]
         exact Acts.one
     have d2 : ∀ t : Fin n, Acts (L t) (layerKer n q t.1 ((s + t.1) % 2)) := by
       intro t

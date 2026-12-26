@@ -77,22 +77,22 @@ def parPart (T : ℕ → M) (r i : ℕ) : M := if i % 2 = r % 2 then T i else 1
 theorem parPart_congr {T T' : ℕ → M} {r r' i j : ℕ} (hp : i % 2 = r % 2 ↔ j % 2 = r' % 2) (h : T i = T' j) :
     parPart T r i = parPart T' r' j := by
   by_cases h0 : i % 2 = r % 2
-  · have e1 : parPart T r i = T i := if_pos h0
-    have e2 : parPart T' r' j = T' j := if_pos (hp.1 h0)
+  · have e1 : parPart T r i = T i := ite_eq_left h0
+    have e2 : parPart T' r' j = T' j := ite_eq_left (hp.1 h0)
     rw [e1, e2, h]
-  · have e1 : parPart T r i = 1 := if_neg h0
-    have e2 : parPart T' r' j = 1 := if_neg fun h1 => h0 (hp.2 h1)
+  · have e1 : parPart T r i = 1 := ite_eq_right h0
+    have e2 : parPart T' r' j = 1 := ite_eq_right fun h1 => h0 (hp.2 h1)
     rw [e1, e2]
 
 theorem mul_parPart {D : M} {T T' : ℕ → M} {r i j : ℕ} (hp : i % 2 = r % 2 ↔ j % 2 = r % 2)
     (h : i % 2 = r % 2 → D * T i = T' j * D) : D * parPart T r i = parPart T' r j * D := by
   by_cases h0 : i % 2 = r % 2
-  · have e1 : parPart T r i = T i := if_pos h0
-    have e2 : parPart T' r j = T' j := if_pos (hp.1 h0)
+  · have e1 : parPart T r i = T i := ite_eq_left h0
+    have e2 : parPart T' r j = T' j := ite_eq_left (hp.1 h0)
     rw [e1, e2]
     exact h h0
-  · have e1 : parPart T r i = 1 := if_neg h0
-    have e2 : parPart T' r j = 1 := if_neg fun h1 => h0 (hp.2 h1)
+  · have e1 : parPart T r i = 1 := ite_eq_right h0
+    have e2 : parPart T' r j = 1 := ite_eq_right fun h1 => h0 (hp.2 h1)
     rw [e1, e2, mul_one, one_mul]
 
 theorem braidLayer_eq_wordSeg (T : ℕ → M) (m r : ℕ) : braidLayer T m r = wordSeg (parPart T r) 0 m := by
@@ -219,7 +219,7 @@ theorem braidAlt_prefix {N : ℕ} {T : ℕ → M}
     rw [show l = N by omega]
     change braidAlt T (N + 1) 0 1 =
       braidAlt (fun i => T (i + 1)) N 1 0 * (wordSeg (parPart T 0) 1 N * wordSeg T 0 1)
-    have h0 : parPart T 0 0 = T 0 := if_pos rfl
+    have h0 : parPart T 0 0 = T 0 := ite_eq_left rfl
     have e1 : wordSeg (parPart T 0) 0 (N + 1) = T 0 * wordSeg (parPart T 0) 1 N := by
       rw [add_comm N 1, wordSeg_add (parPart T 0) 0 1 N, zero_add, wordSeg_one, h0]
     rw [braidAlt_one, braidAlt_zero, one_mul, braidLayer_eq_wordSeg, e1, wordSeg_one]
@@ -231,8 +231,8 @@ theorem braidAlt_prefix {N : ℕ} {T : ℕ → M}
     -- the new layer, split at the bond `t + 1`
     have g1 : braidLayer T (N + 1) (0 + (t + 1)) =
         wordSeg (parPart T (t + 1)) 0 t * T (t + 1) * wordSeg (parPart T (t + 1)) (t + 1 + 1) l := by
-      have p0 : parPart T (t + 1) t = 1 := if_neg (by omega)
-      have p1 : parPart T (t + 1) (t + 1) = T (t + 1) := if_pos rfl
+      have p0 : parPart T (t + 1) t = 1 := ite_eq_right (by omega)
+      have p1 : parPart T (t + 1) (t + 1) = T (t + 1) := ite_eq_left rfl
       have e1 : wordSeg (parPart T (t + 1)) 0 (t + 1) = wordSeg (parPart T (t + 1)) 0 t := by
         rw [wordSeg_succ, zero_add, p0, mul_one]
       have e2 : wordSeg (parPart T (t + 1)) 0 (t + 1 + 1) = wordSeg (parPart T (t + 1)) 0 t * T (t + 1) := by
@@ -250,7 +250,6 @@ theorem braidAlt_prefix {N : ℕ} {T : ℕ → M}
         refine wordSeg_semiconj 0 0 t fun i hi => ?_
         rw [zero_add]
         refine mul_parPart Iff.rfl fun hp => ?_
-        change wordSeg (parPart T t) (t + 1) (l + 1) * T (i + 1) = T (i + 1) * wordSeg (parPart T t) (t + 1) (l + 1)
         refine Eq.symm (wordSeg_semiconj (t + 1) (t + 1) (l + 1) fun k hk => mul_parPart Iff.rfl fun hk' => ?_)
         exact h2 (i + 1) (t + 1 + k) (by omega) (by omega)
       rw [e2, e1, braidLayer_eq_wordSeg, show N = t + (l + 1) by omega,
@@ -282,7 +281,7 @@ theorem braidAlt_zero_eq_one (m : ℕ) : ∀ T : ℕ → M,
       (fun i j hij hj => h2 (i + 1) (j + 1) (by omega) (by omega))
     have hL : braidAlt T (N + 1) 0 (N + 1 + 1) =
         braidAlt (fun i => T (i + 1)) N 1 (N + 1) * wordSeg T 0 (N + 1) := by
-      have p0 : parPart T (N + 1) N = 1 := if_neg (by omega)
+      have p0 : parPart T (N + 1) N = 1 := ite_eq_right (by omega)
       have e1 : braidLayer T (N + 1) (0 + (N + 1)) = wordSeg (parPart T (N + 1)) 0 N := by
         rw [zero_add, braidLayer_eq_wordSeg, wordSeg_succ, zero_add, p0, mul_one]
       rw [braidAlt_succ T (N + 1) 0 (N + 1), hp, e1, mul_assoc,
@@ -290,7 +289,7 @@ theorem braidAlt_zero_eq_one (m : ℕ) : ∀ T : ℕ → M,
         braidAlt_succ (fun i => T (i + 1)) N 1 N, add_comm 1 N, braidLayer_eq_wordSeg]
     have hR : braidAlt T (N + 1) 1 (N + 1 + 1) =
         braidAlt (fun i => T (i + 1)) N 0 (N + 1) * wordSeg T 0 (N + 1) := by
-      have p0 : parPart T 1 0 = 1 := if_neg (by omega)
+      have p0 : parPart T 1 0 = 1 := ite_eq_right (by omega)
       have e1 : braidLayer T (N + 1) 1 = braidLayer (fun i => T (i + 1)) N 0 := by
         rw [braidLayer_eq_wordSeg, braidLayer_eq_wordSeg, add_comm N 1, wordSeg_add (parPart T 1) 0 1 N, wordSeg_one,
           p0, one_mul]

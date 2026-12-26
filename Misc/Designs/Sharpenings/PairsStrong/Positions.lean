@@ -44,13 +44,11 @@ theorem card_filter_decide_mem (V : Finset (Fin n)) (b : Bool) :
       simp
     have h2 : V.card ≤ n := (card_le_univ V).trans_eq (Fintype.card_fin n)
     refine (congrArg (fun A : Finset (Fin n) => (A.card : ℝ)) h).trans ?_
-    change ((Vᶜ).card : ℝ) = _
     rw [card_compl, Fintype.card_fin, Nat.cast_sub h2, ite_eq_right (by decide : ¬ false = true)]
   · have h : (univ.filter fun i => decide (i ∈ V) = true) = V := by
       ext i
       simp
     refine (congrArg (fun A : Finset (Fin n) => (A.card : ℝ)) h).trans ?_
-    change (V.card : ℝ) = _
     rw [ite_eq_left (rfl : true = true)]
 
 /-- The mean of `h` at the size after a gate on two sites, given which of them are in the set of size `w`. -/
@@ -77,7 +75,6 @@ theorem gate_sizeRow (h : ℕ → ℝ) (e : Edge n) (V : Finset (Fin n)) :
 theorem pairOp_card_fun (hn : 2 ≤ n) (h : ℕ → ℝ) :
     pairOp (unifW n) q (fun A => h A.card) = fun A => PairSize.sizeOp (oneSiteProb q) n h A.card := by
   funext V
-  change _ = PairSize.sizeOp (oneSiteProb q) n h V.card
   have h1 : pairOp (unifW n) q (fun A => h A.card) V = ∑ e : Edge n, unifW n e *
       sizeRow (oneSiteProb q) h V.card (decide (e.1.1 ∈ V)) (decide (e.1.2 ∈ V)) := by
     refine sum_congr rfl fun e _ => ?_
