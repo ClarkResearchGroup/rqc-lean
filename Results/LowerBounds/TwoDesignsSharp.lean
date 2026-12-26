@@ -7,8 +7,10 @@ import Results.Definitions.ScheduleLaw
 /-!
 # Strong designs from random matchings and random pairs: lower bounds with explicit constants
 
-Strong additive error `ε`, `k ≥ 2`. The two bounds have the constants that are expected to be the best possible for
-`k = 2`. For qubits, and up to lower-order terms, they are
+Strong additive error `ε`, `k ≥ 2`. For `k = 2` and fixed `q` the coefficient of `log n` for matchings and both
+coefficients for random pairs are the best possible ones: `TwoDesignPerfectMatchingsLarge` and `TwoDesignPairsSharp`
+(`Misc/Designs/Sharpenings/{MatchingsHoles, PairsStrong}/Statement.lean`) reach them. For qubits, and up to lower-order
+terms, the bounds are
 
 * `TwoDesignPerfectMatchingsLower`: `2.67 log n + 1.09 log (1/ε)` layers of random perfect matchings;
 * `TwoDesignPairsLower`: `n (1.25 log n + 0.83 log (1/ε))` gates on random pairs of sites, which is
