@@ -6,7 +6,8 @@ import RqcLean.Matrix.HilbertSchmidt.Projection
 # A lower bound for the Casimir operator on traceless operators
 
 Let `X ≠ 0` be a traceless operator on `t` copies of `ℂ^ι` (every contraction of a row index with a column index
-vanishes) with `casimir X = L • X`. Then `L ≥ 2 t₀ |ι| - 2 t₀ (t₀ - 1)` for every `1 ≤ t₀ ≤ t` with `2 t₀ ≤ |ι|`.
+vanishes) with `casimir X = L • X`. Then `L ≥ t |ι|`, and `L ≥ 2 t₀ |ι| - 2 t₀ (t₀ - 1)` for every `1 ≤ t₀ ≤ t` with
+`2 t₀ ≤ |ι|`.
 
 The proof uses no classification of representations. The weight of an entry `(I, J)` counts how often each `a : ι`
 occurs in `I`, minus how often it occurs in `J`. Order `ι` by an injective height `h`. Among the eigenvectors there is
@@ -14,7 +15,7 @@ one, `Y`, that is supported on a single weight and is annihilated by `genAct a b
 traceless, `∑_{a, b} A_ab Y A_ba = 0` for the infinitesimal actions `A_ab` of the matrix units; each summand has a
 nonnegative Hilbert–Schmidt product with `Y`, so each product vanishes, and the summands `a = b` show that no `a` occurs
 both in `I` and in `J` when `Y I J ≠ 0`. The eigenvalue is then an explicit function of the weight, which
-`casimir_weight_ge` bounds from below.
+`casimir_weight_ge` and `sum_lt_sub_ge` bound from below.
 
 ## Main definitions
 
@@ -28,7 +29,9 @@ both in `I` and in `J` when `Y I J ≠ 0`. The eigenvalue is then an explicit fu
 * `exists_highest_weight`: the eigenvector `Y`;
 * `slotCount_mul_eq_zero`: the row and column indices of a nonzero entry of `Y` are disjoint;
 * `casimir_eigenvalue_eq`: the eigenvalue in terms of the weight;
-* **`casimir_ge_of_isTraceless`**: the lower bound.
+* `exists_antitone_weight_of_isTraceless`: the eigenvalue as a function of an antitone weight on `Fin |ι|`;
+* **`casimir_ge_of_isTraceless`**: the lower bound `2 t₀ |ι| - 2 t₀ (t₀ - 1)`, if `2 t₀ ≤ |ι|`;
+* **`casimir_ge_card_mul_of_isTraceless`**: the lower bound `t |ι|`, for every `t` and `|ι|`.
 -/
 
 open Matrix
@@ -351,12 +354,14 @@ theorem casimir_eigenvalue_eq {h : ι → ℤ} (hinj : Function.Injective h)
 
 /-! ## The bound -/
 
-/-- **Lower bound for the Casimir operator.** A traceless eigenvector on `t ≥ t₀` copies has eigenvalue at least
-`2 t₀ |ι| - 2 t₀ (t₀ - 1)`, if `2 t₀ ≤ |ι|`. -/
-theorem casimir_ge_of_isTraceless {t t₀ : ℕ} (h1 : 1 ≤ t₀) (h2 : t₀ ≤ t) (h3 : 2 * t₀ ≤ Fintype.card ι)
-    {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0) (htr : IsTraceless X) {L : ℝ}
-    (hL : casimir X = (L : ℂ) • X) :
-    2 * t₀ * (Fintype.card ι : ℝ) - 2 * t₀ * ((t₀ : ℝ) - 1) ≤ L := by
+/-- The eigenvalue `L` of a traceless eigenvector on `t` copies is the Casimir eigenvalue of an antitone weight `mu - nu`
+on `Fin |ι|`, where `mu` and `nu` have disjoint supports and both have sum `t`. -/
+theorem exists_antitone_weight_of_isTraceless {t : ℕ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0)
+    (htr : IsTraceless X) {L : ℝ} (hL : casimir X = (L : ℂ) • X) :
+    ∃ mu nu : Fin (Fintype.card ι) → ℕ, ∑ i, mu i = t ∧ ∑ i, nu i = t ∧ (∀ i, mu i * nu i = 0) ∧
+      (∀ i j, i < j → (mu j : ℤ) - nu j ≤ (mu i : ℤ) - nu i) ∧
+      L = ((∑ i, ((mu i : ℤ) - nu i) ^ 2 +
+        ∑ i, ∑ j, if i < j then ((mu i : ℤ) - nu i) - ((mu j : ℤ) - nu j) else 0 : ℤ) : ℝ) := by
   let e := Fintype.equivFin ι
   let h : ι → ℤ := fun a => ((e a : ℕ) : ℤ)
   have hinj : Function.Injective h := fun a b hab => e.injective (Fin.ext (Int.ofNat_injective hab))
@@ -369,14 +374,6 @@ theorem casimir_ge_of_isTraceless {t t₀ : ℕ} (h1 : 1 ≤ t₀) (h2 : t₀ �
   have hlt : ∀ i j, h (e.symm i) < h (e.symm j) ↔ i < j := by
     intro i j
     simp only [h, Equiv.apply_symm_apply, Nat.cast_lt, Fin.lt_def]
-  have hbound := casimir_weight_ge (mu := fun i => slotCount I (e.symm i)) (nu := fun i => slotCount J (e.symm i))
-    (t := t) (t₀ := t₀) ((Equiv.sum_comp e.symm (slotCount I)).trans (sum_slotCount I))
-    ((Equiv.sum_comp e.symm (slotCount J)).trans (sum_slotCount J))
-    (fun i => slotCount_mul_eq_zero hinj hYtr hY hIJ _)
-    (fun i j hij => by
-      simp only [hlam]
-      exact weight_le_of_highest hne hw hY ((hlt i j).2 hij))
-    h1 h2 (by rwa [Fintype.card_fin])
   have hsum : ∑ a, lam a ^ 2 + ∑ a, ∑ b, (if h a < h b then lam a - lam b else 0) =
       ∑ i, lam (e.symm i) ^ 2 + ∑ i, ∑ j, if i < j then lam (e.symm i) - lam (e.symm j) else 0 := by
     rw [← Equiv.sum_comp e.symm, ← Equiv.sum_comp e.symm (fun a => ∑ b, if h a < h b then lam a - lam b else 0)]
@@ -385,14 +382,47 @@ theorem casimir_ge_of_isTraceless {t t₀ : ℕ} (h1 : 1 ≤ t₀) (h2 : t₀ �
     rw [← Equiv.sum_comp e.symm]
     simp only [hlt]
   have hval := casimir_eigenvalue_eq hinj hne hw hY hYL
-  simp only [hlam, Fintype.card_fin] at hbound
-  rw [← hsum] at hbound
-  have hval' : L = ((∑ a, lam a ^ 2 + ∑ a, ∑ b, if h a < h b then lam a - lam b else 0 : ℤ) : ℝ) := by
+  refine ⟨fun i => slotCount I (e.symm i), fun i => slotCount J (e.symm i),
+    (Equiv.sum_comp e.symm (slotCount I)).trans (sum_slotCount I),
+    (Equiv.sum_comp e.symm (slotCount J)).trans (sum_slotCount J),
+    fun i => slotCount_mul_eq_zero hinj hYtr hY hIJ _, fun i j hij => ?_, ?_⟩
+  · simp only [hlam]
+    exact weight_le_of_highest hne hw hY ((hlt i j).2 hij)
+  · simp only [hlam]
+    rw [← hsum]
     apply Complex.ofReal_injective
     rw [Complex.ofReal_intCast]
     exact hval
-  rw [hval']
+
+/-- **Lower bound for the Casimir operator.** A traceless eigenvector on `t ≥ t₀` copies has eigenvalue at least
+`2 t₀ |ι| - 2 t₀ (t₀ - 1)`, if `2 t₀ ≤ |ι|`. -/
+theorem casimir_ge_of_isTraceless {t t₀ : ℕ} (h1 : 1 ≤ t₀) (h2 : t₀ ≤ t) (h3 : 2 * t₀ ≤ Fintype.card ι)
+    {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0) (htr : IsTraceless X) {L : ℝ}
+    (hL : casimir X = (L : ℂ) • X) :
+    2 * t₀ * (Fintype.card ι : ℝ) - 2 * t₀ * ((t₀ : ℝ) - 1) ≤ L := by
+  obtain ⟨mu, nu, hmu, hnu, hdisj, hanti, rfl⟩ := exists_antitone_weight_of_isTraceless hX htr hL
+  have hbound := casimir_weight_ge hmu hnu hdisj hanti h1 h2 (by rwa [Fintype.card_fin])
+  rw [Fintype.card_fin] at hbound
   exact_mod_cast hbound
+
+/-- **Lower bound for the Casimir operator, for every number of copies.** A traceless eigenvector on `t` copies has
+eigenvalue at least `t |ι|`. Unlike `casimir_ge_of_isTraceless` this has no condition that relates `t` and `|ι|`. -/
+theorem casimir_ge_card_mul_of_isTraceless {t : ℕ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0)
+    (htr : IsTraceless X) {L : ℝ} (hL : casimir X = (L : ℂ) • X) : (t : ℝ) * Fintype.card ι ≤ L := by
+  obtain ⟨mu, nu, hmu, hnu, hdisj, hanti, rfl⟩ := exists_antitone_weight_of_isTraceless hX htr hL
+  have hS := sum_lt_sub_ge hmu hnu hdisj hanti
+  have hsq : 0 ≤ ∑ i, ((mu i : ℤ) - nu i) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hkl : ∑ i, (if 0 < mu i then (1 : ℤ) else 0) + ∑ i, (if 0 < nu i then (1 : ℤ) else 0) ≤ Fintype.card ι := by
+    have hN : (Fintype.card ι : ℤ) = ∑ _i : Fin (Fintype.card ι), (1 : ℤ) := by simp
+    rw [← Finset.sum_add_distrib, hN]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rcases Nat.mul_eq_zero.mp (hdisj i) with h | h <;> rw [h] <;> split_ifs <;> omega
+  rw [Fintype.card_fin] at hS
+  have hmul := mul_le_mul_of_nonneg_left hkl (Int.natCast_nonneg t)
+  have hle : (t : ℤ) * Fintype.card ι ≤ ∑ i, ((mu i : ℤ) - nu i) ^ 2 +
+      ∑ i, ∑ j, if i < j then ((mu i : ℤ) - nu i) - ((mu j : ℤ) - nu j) else 0 := by
+    linarith only [hS, hsq, hmul]
+  exact_mod_cast hle
 
 end Rqc.Weingarten
 

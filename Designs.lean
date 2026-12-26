@@ -512,6 +512,8 @@ import Designs.Strong.Relative.BrickworkDesign
 import Designs.Strong.Relative.BrickworkNorm
 import Designs.Strong.Relative.BurnIn
 import Designs.Strong.Relative.Contraction
+import Designs.Strong.Relative.DegreeDecay.Arithmetic
+import Designs.Strong.Relative.DegreeDecay.Statement
 import Designs.Strong.Relative.EveryArchitecture
 import Designs.Strong.Relative.FromWeak
 import Designs.Strong.Relative.MatchingDesign
