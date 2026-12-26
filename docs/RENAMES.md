@@ -2783,3 +2783,14 @@ on sites; the arguments `st`, `W`, `p` and `Q` of the general form are gone. `ex
 Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen.Params` with its lemmas, `Chosen.tileRho`, `Chosen.tileRho_bounds`,
 `Chosen.connIn_pair`, `Chosen.exists_colouring`, `Chosen.shuf_flatMap`, `Chosen.round_small`, `Chosen.round_large`, `Chosen.blockGates_reverse`,
 `Chosen.Shuf.reverse`.
+
+## The entropy modulus from concavity (26 Dec 2026)
+
+| name | old bound | new bound |
+|---|---|---|
+| `Rqc.vnEntropy_loewner_log` (moved from `RqcLean/Entropy/Klein` to `RqcLean/Entropy/Basic`) | `(b/a − a/b) log d` | `(1 − a/b) log d` |
+| `Variance.Modulus`, and the hypothesis of `Variance.g_lipschitz` | `(b/a − a/b) M` | `(1 − a/b) M` |
+| `Variance.g_lipschitz` | `8εM / ((1 − ε)(1 − (2ε/(1 − ε))²))` | `4εM / (1 − ε)` |
+| `Variance.var_S_logSq` | `138 t ε² log² d / d` | `35 t ε² log² d / d` |
+
+The statements `TheoremVar1` and `TheoremVar1Final` in `Misc/ExactEntropy` keep the constant 138. Deleted: `Rqc.entAbsDev_le_two_log`.

@@ -23,6 +23,8 @@ All statements are for `Matrix ι ι ℂ` with `ι` any finite index type. A *st
 * `conjLin U X = U X Uᴴ`, unitary invariance `vnEntropy_conj`, and `vnEntropy_le_unitary_mix :
   S(ρ) ≤ S(Σ pᵢ Uᵢ ρ Uᵢᴴ)`.
 * **Concavity** `vnEntropy_mix_ge : Σ pᵢ S(ρᵢ) ≤ S(Σ pᵢ ρᵢ)` (states, no positive definiteness).
+* **Loewner modulus** `vnEntropy_loewner_log`: `a X ⪯ Y ⪯ b X ⇒ |S(X) − S(Y)| ≤ (1 − a/b) log d` for positive definite `X`, `Y`
+  (`Matrix (Fin d) (Fin d) ℂ`), from concavity; on the way `0 ≤ S(ρ) ≤ log d` (`vnEntropy_nonneg_le_log`).
 * **Mixture bounds**: `vnEntropy_mix_le : S(Σ pᵢ ρᵢ) ≤ Σ pᵢ S(ρᵢ) + Σ η(pᵢ)` (states, weights `pᵢ > 0`) and
   `Drel_mix_le : D(Σ pᵢ ρᵢ ‖ Σ pᵢ σᵢ) ≤ Σ pᵢ D(ρᵢ‖σᵢ) + Σ η(pᵢ)` (`σᵢ ≻ 0`), from the operator monotonicity
   of `log` (`re_trace_mul_mlog_ge_of_le`).
@@ -356,6 +358,116 @@ theorem vnEntropy_mix_le_of_posDef {κ : Type*} (s : Finset κ) (p : κ → ℝ)
   linarith
 
 end Core
+
+/-! ## The Loewner modulus of the entropy
+
+If `a X ⪯ Y ⪯ b X`, the normalised state of `Y` is a mixture of that of `X`, with weight `a / b`, and another state. Concavity
+then bounds `S(X) - S(Y)`, and exchanging `X` and `Y` gives the other sign. -/
+
+section LoewnerModulus
+open scoped ComplexOrder
+variable {d : ℕ}
+
+/-- `0 ≤ S(ρ) ≤ log d` for a state `ρ` -/
+theorem vnEntropy_nonneg_le_log (hd : 0 < d) {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : ρ.PosSemidef)
+    (htr : ρ.trace.re = 1) : 0 ≤ vnEntropy ρ ∧ vnEntropy ρ ≤ Real.log d := by
+  have hs : ∑ i, hρ.1.eigenvalues i = 1 := (re_trace_eq_sum_eigenvalues hρ.1).symm.trans htr
+  have e : vnEntropy ρ = -∑ i, hρ.1.eigenvalues i * Real.log (hρ.1.eigenvalues i) := by
+    rw [vnEntropy_of_isHermitian hρ.1]
+    simp [entVec, hs]
+  rw [e]
+  exact ent_nonneg_le_log hd _ (fun i => hρ.eigenvalues_nonneg i) hs
+
+/-- `σ ⪰ s ρ` for states `ρ`, `σ` and `s ≥ 0` implies `S(ρ) - S(σ) ≤ (1 - s) log d`. -/
+theorem vnEntropy_sub_le_of_state {ρ σ : Matrix (Fin d) (Fin d) ℂ} (hd : 0 < d) (hρ : ρ.PosSemidef)
+    (hσ : σ.PosSemidef) (hρtr : ρ.trace.re = 1) (hσtr : σ.trace.re = 1) {s : ℝ} (hs : 0 ≤ s)
+    (h : (σ - s • ρ).PosSemidef) : vnEntropy ρ - vnEntropy σ ≤ (1 - s) * Real.log d := by
+  obtain ⟨h0, h1⟩ := vnEntropy_nonneg_le_log hd hρ hρtr
+  have htr : (σ - s • ρ).trace.re = 1 - s := by
+    rw [trace_sub, trace_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul, hσtr, hρtr, mul_one]
+  obtain ⟨hre, him⟩ := Complex.le_def.mp h.trace_nonneg
+  have hs1 : 0 ≤ 1 - s := by
+    rw [← htr]
+    exact hre
+  rcases hs1.eq_or_lt with hs' | hs'
+  · have hz : σ - s • ρ = 0 :=
+      h.trace_eq_zero_iff.mp (Complex.ext (by rw [htr, ← hs']; rfl) him.symm)
+    have hs1' : s = 1 := by linarith
+    rw [hs1', one_smul, sub_eq_zero] at hz
+    rw [hz, sub_self]
+    exact mul_nonneg hs1 (h0.trans h1)
+  · obtain ⟨w, hw⟩ : ∃ w : Matrix (Fin d) (Fin d) ℂ, w = (1 - s)⁻¹ • (σ - s • ρ) := ⟨_, rfl⟩
+    have hwpsd : w.PosSemidef := by
+      rw [hw]
+      exact h.smul (inv_nonneg.mpr hs1)
+    have hwtr : w.trace.re = 1 := by
+      rw [hw, trace_smul, Complex.smul_re, smul_eq_mul, htr, inv_mul_cancel₀ hs'.ne']
+    have hσw : s • ρ + (1 - s) • w = σ := by
+      rw [hw, smul_smul, mul_inv_cancel₀ hs'.ne', one_smul]
+      abel
+    have hmix : s * vnEntropy ρ + (1 - s) * vnEntropy w ≤ vnEntropy (s • ρ + (1 - s) • w) := by
+      have hc := vnEntropy_mix_ge (Finset.univ : Finset Bool) (fun b => cond b s (1 - s)) (fun b => cond b ρ w)
+        (fun b _ => by cases b; exacts [hs1, hs])
+        (by rw [Fintype.sum_bool]; exact add_sub_cancel s 1)
+        (fun b _ => by cases b; exacts [hwpsd, hρ])
+        (fun b _ => by cases b; exacts [hwtr, hρtr])
+      rw [Fintype.sum_bool, Fintype.sum_bool] at hc
+      exact hc
+    rw [hσw] at hmix
+    have h3 := mul_nonneg hs1 (vnEntropy_nonneg_le_log hd hwpsd hwtr).1
+    have h4 := mul_le_mul_of_nonneg_left h1 hs1
+    linarith
+
+/-- One side of the modulus: `Y ⪰ a X` and `tr Y ≤ b tr X` imply `S(X) - S(Y) ≤ (1 - a/b) log d`. -/
+theorem vnEntropy_sub_le_of_smul_le {X Y : Matrix (Fin d) (Fin d) ℂ} (hd : 0 < d) (hX : X.PosDef) (hY : Y.PosDef)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (h : (Y - a • X).PosSemidef) (ht : Y.trace.re ≤ b * X.trace.re) :
+    vnEntropy X - vnEntropy Y ≤ (1 - a / b) * Real.log d := by
+  have tX := trace_re_pos hd hX
+  have tY := trace_re_pos hd hY
+  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = X.trace.re := ⟨_, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y : ℝ, y = Y.trace.re := ⟨_, rfl⟩
+  rw [← hx] at tX ht
+  rw [← hy] at tY ht
+  have hx0 : 0 < 1 / x := one_div_pos.mpr tX
+  have hy0 : 0 < 1 / y := one_div_pos.mpr tY
+  have hXtr : ((1 / x) • X).trace.re = 1 := by
+    rw [trace_smul, Complex.smul_re, smul_eq_mul, ← hx, one_div, inv_mul_cancel₀ tX.ne']
+  have hYtr : ((1 / y) • Y).trace.re = 1 := by
+    rw [trace_smul, Complex.smul_re, smul_eq_mul, ← hy, one_div, inv_mul_cancel₀ tY.ne']
+  have hsub : ((1 / y) • Y - (a / b) • ((1 / x) • X)).PosSemidef := by
+    have e : (1 / y) • Y - (a / b) • ((1 / x) • X)
+        = (1 / y) • (Y - a • X) + (a / y - a / b * (1 / x)) • X := by
+      simp only [smul_sub, smul_smul, sub_smul]
+      simp only [mul_one_div]
+      module
+    rw [e]
+    refine PosSemidef.add (h.smul hy0.le) (hX.posSemidef.smul ?_)
+    have : a / b * (1 / x) ≤ a / y := by
+      rw [div_mul_div_comm, mul_one, div_le_div_iff₀ (mul_pos hb tX) tY]
+      exact mul_le_mul_of_nonneg_left ht ha.le
+    linarith
+  have hS := vnEntropy_sub_le_of_state hd (hX.posSemidef.smul hx0.le) (hY.posSemidef.smul hy0.le) hXtr hYtr
+    (div_pos ha hb).le hsub
+  rwa [vnEntropy_smul hX.1 hx0, vnEntropy_smul hY.1 hy0] at hS
+
+/-- **Loewner modulus of the entropy**: `a X ⪯ Y ⪯ b X` with `0 < a ≤ b` implies `|S(X) - S(Y)| ≤ (1 - a/b) log d`. -/
+theorem vnEntropy_loewner_log (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
+    (hX : X.PosDef) (hY : Y.PosDef) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (h1 : (Y - a • X).PosSemidef) (h2 : (b • X - Y).PosSemidef) :
+    |vnEntropy X - vnEntropy Y| ≤ (1 - a / b) * Real.log d := by
+  have hb : 0 < b := ha.trans_le hab
+  have A := vnEntropy_sub_le_of_smul_le hd hX hY ha hb h1 (trace_re_sub_smul h2)
+  have h2' : (X - b⁻¹ • Y).PosSemidef := by
+    have := h2.smul (a := b⁻¹) (inv_pos.mpr hb).le
+    rwa [smul_sub, smul_smul, inv_mul_cancel₀ hb.ne', one_smul] at this
+  have ht : X.trace.re ≤ a⁻¹ * Y.trace.re := by
+    rw [inv_mul_eq_div, le_div_iff₀ ha, mul_comm]
+    exact trace_re_smul_sub h1
+  have B := vnEntropy_sub_le_of_smul_le hd hY hX (inv_pos.mpr hb) (inv_pos.mpr ha) h2' ht
+  rw [inv_div_inv] at B
+  exact abs_le.mpr ⟨by linarith, A⟩
+
+end LoewnerModulus
 
 /-! ## Convexity of `D(ρ‖·)` -/
 

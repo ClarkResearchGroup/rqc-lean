@@ -167,7 +167,7 @@ is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no
 - **Conditional on a Poincaré hypothesis: the `log²` and moment bounds** (`Variance/`, `Misc/ExactEntropy/VarianceConditionalStatement.lean`, `Misc/ExactEntropy/VarianceConditionalProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
   `Variance.var_telescope`), `Spectral`, `AffSq`, `Klein2`, `Pointwise` (pointwise bounds on the entropy gradient), `LipschitzStep`
   (one-step Loewner comparison), `UpperGrad` (upper gradient of `u ↦ P^s S (step B u Y)`), `ExpectedGradient` (`Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`),
-  `LogSqBound` (`Var S_t ≤ 138 t ε² log² d / d`); `Misc/ExactEntropy/Variance/{MomentBound, Moments, MomentsScalar}` and `Misc/ExactEntropy/VarianceUnconditionalProof.lean` (which removes the Poincaré hypothesis
+  `LogSqBound` (`Var S_t ≤ 35 t ε² log² d / d`; the Statement files in `Misc/` have the constant 138); `Misc/ExactEntropy/Variance/{MomentBound, Moments, MomentsScalar}` and `Misc/ExactEntropy/VarianceUnconditionalProof.lean` (which removes the Poincaré hypothesis
   using `Misc/ExactEntropy/PoincareBridge.lean`). `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
 - **θ-free** (`ThetaFree/`, `Misc/ExactEntropy/VarianceThetaFreeStatement.lean`, `Misc/ExactEntropy/VarianceThetaFreeProof.lean`): `Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`,
   `StepVar` (one martingale step, uses `Rqc.poincareU`), `Scalar`, `Assembly`, and `Misc/ExactEntropy/ThetaFree/VarianceBound` (the moment inputs and the main theorem `var_S_thetaFree`; it uses

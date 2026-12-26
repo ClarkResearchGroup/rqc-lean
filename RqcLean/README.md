@@ -171,7 +171,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Positive/AffineInvariantForm` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |
 | `Matrix/Functions/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
 | `Matrix/Eigenvalues/KyFan` | (Mathlib only) Ky Fan's inequality for the sorted eigenvalues of a sum of Hermitian matrices (`sum_eigenvalues₀_add_le`), the Fiedler determinant bound `∏ (λ↓ᵢ(A) + λ↓ᵢ(B)) ≤ det(A + B)` for positive definite `A, B` (`prod_eigenvalues₀_add_le_det`) |
-| `Entropy/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
+| `Entropy/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, state-dependent Loewner modulus `vnEntropy_loewner` |
 | `Matrix/Functions/SquareRoot` | the square root `msqrt X = cfc √ X`: `√X √X = X`, `√X ⪰ 0`, uniqueness (`msqrt_eq_of_sq`), agreement with `CFC.sqrt` (`msqrt_eq_cfc_sqrt`), `commute_msqrt` |
 | `Matrix/Functions/OperatorJensen` | the square root is operator monotone and concave (`posSemidef_msqrt_sub_of_sq_le`, `posSemidef_msqrt_convex_sub`); Schwarz inequality for positive maps (`posSemidef_map_sq_sub`), `Ψ(√ρ) ⪯ √(Ψ ρ)` (`posSemidef_msqrt_map_sub`) |
 | `Matrix/BlockDiagonal` | matrices on a direct sum `Σ x, K x`: `M = Σ_x ι_x M_x ι_x†` (`blockDiagonal'_eq_sum_incl`), positivity and square root block by block (`msqrt_blockDiagonal'`) |
@@ -267,7 +267,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 ### Entropy (quantum relative entropy, conditional expectations; any finite index type)
 | Module | Provides |
 |---|---|
-| `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
+| `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); the Loewner modulus `vnEntropy_loewner_log` (`a X ⪯ Y ⪯ b X ⇒ |S X − S Y| ≤ (1 − a/b) log d`) and `0 ≤ S ≤ log d` (`vnEntropy_nonneg_le_log`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
 | `Entropy/Tangent` | resolvent identities; the tangent inequality `re tr(ρ(log τ − log ω)) ≤ ⟨ρ, Γ_ω⁻¹(τ − ω)⟩` (`re_trace_mul_mlog_sub_le`); the BKM inner product `bkmInner` and norm `bkm` with Cauchy–Schwarz, the triangle inequality `sqrt_bkm_add_le`, `Drel_sub_Drel_le`; weight comparison `bkm_le_mul_of_le` (Gao–Rouzé Lemma 2.1); operator antitonicity of the inverse |
 | `Entropy/Chi2` | χ² bounds in the BKM norm: `bkm_sub_le_Drel : ‖ρ − ω‖²_ω ≤ 2C · D(ρ‖ω)` for `ρ ≤ Cω`, `Drel_le_bkm`; contraction `bkm_map_le` of the BKM norm by maps bimodular over the range of a CE; `bkmInner_map_comm`; `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ \|s\| Σ ‖Z_k‖²_ω` |
 | `Entropy/BkmPath` | the relative entropy as an integral along the segment: `D(ρ‖τ) = ∫₀¹ (1 − t) ‖ρ − τ‖²_{ρ_t} dt` in the BKM norm (`Drel_eq_integral_bkm`) |
@@ -573,7 +573,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 - **Klein and entropy.** `vnEntropy X` = entropy of `X/tr X`. `klein` (eigenbasis form), `klein_mlog`:
   `re tr(ρ' log ρ) ≤ re tr(ρ' log ρ')` for states; `Drel_nonneg`, `Drel_le_log` (`ρ' ⪯ rρ ⇒ D(ρ'‖ρ) ≤ log r`);
   `klein2`: `S(X') - S(X) ≤ √(vnGradSq X · affSq X (X'-X)) · tr X / tr X'`; `vnEntropy_loewner_log`: `Y ≥ aX`, `Y ≤ bX ⇒
-  |S X - S Y| ≤ (b/a - a/b) log d`; `gradS`, `trace_mul_gradS`, `sandwichNormSq_gradS`.
+  |S X - S Y| ≤ (1 - a/b) log d` (from concavity, in `Entropy/Basic`); `gradS`, `trace_mul_gradS`, `sandwichNormSq_gradS`.
 - **Matrix logarithm.** `mlog`, `mlog_mono`, `mlog_smul`; `integral_log_resolvent`; `re_trace_mlog_eq_integral`
   (`re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ - (A+u)⁻¹)) du`); `log_diff_eq_iint` (path formula with domination `norm_phi_le`).
 - **Loewner and trace powers.** `sq_le_of_bounds`, `posDef_mem_specIn`, `diag_conj_bounds`, `affSq_le_of_ge`;

@@ -7,12 +7,12 @@ import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
 import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.Eigenvalues.Diagonalization
-import RqcLean.Entropy.Klein
+import RqcLean.Entropy.Basic
 import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
-# The `log²` variance bound: `Var S_t ≤ 138 t ε² log² d / d`
+# The `log²` variance bound: `Var S_t ≤ 35 t ε² log² d / d`
 
 Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/33`, `2 ≤ d`, `PoincareU d`.
 
@@ -21,12 +21,12 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
   *window-regular* (`WinReg`, `UpperGrad.lean`): continuous and bounded on every Rayleigh window
   `specIn a b`, `a > 0`.  The walk stays surely in such a window (`Walk.X_mem_specIn`) and `WinReg` is
   preserved by `P1` (`WinReg.P1step`).
-* `Modulus F M` is the Loewner modulus `X ≻ 0, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`;
+* `Modulus F M` is the Loewner modulus `X ≻ 0, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M`;
   `modulus_P1` (congruence preserves the sandwich, then integrate), `Pk_Sm_props` (the iterates
   `Pk Sm k` are spectral and have the modulus `M = log d`).
 * `var_S_logSq`: telescope, then each conditional variance is the Haar variance of
   `g u = Pk Sm s (step B u Y)` (Lipschitz by `g_lipschitz` with `M = log d`, phase invariant by
-  `g_phase`), bounded by `PoincareU_lip`; numerics `(2/d) L² ≤ 138 ε² log² d / d`.
+  `g_phase`), bounded by `PoincareU_lip`; numerics `(2/d) L² ≤ 35 ε² log² d / d`.
 * Reconciliation of `Bᴴ B` (walk, `ε`) vs `B Bᴴ` (`g_lipschitz`): the two have the same
   characteristic polynomial, hence the same eigenvalues (`Rqc.eig_mul_conj_eq`).
 -/
@@ -100,10 +100,10 @@ theorem step_smul_sub (B Y X : Mat) (u : UG d) (b : ℝ) :
 
 /-! ## The Loewner modulus is preserved by `P1` -/
 
-/-- Loewner modulus `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M` -/
+/-- Loewner modulus `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M` -/
 def Modulus (F : Mat → ℝ) (M : ℝ) : Prop :=
   ∀ X Y : Mat, ∀ a b : ℝ, X.PosDef → 0 < a → a ≤ b →
-    (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (b / a - a / b) * M
+    (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (1 - a / b) * M
 
 theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinReg F) {B : Mat}
     (hB : IsUnit B.det) : Modulus (P1 B F) M := by
@@ -111,7 +111,7 @@ theorem modulus_P1 {F : Mat → ℝ} {M : ℝ} (hmod : Modulus F M) (hFc : WinRe
   have hY : Y.PosDef := by
     have e : Y = a • X + (Y - a • X) := by abel
     rw [e]; exact (hX.smul ha).add_posSemidef h1
-  set K := (b / a - a / b) * M
+  set K := (1 - a / b) * M
   have hpt : ∀ u : UG d, |F (HaarStep.step B u X) - F (HaarStep.step B u Y)| ≤ K := by
     intro u
     refine hmod _ _ a b (step_posDef hB hX u) ha hab ?_ ?_
@@ -155,32 +155,23 @@ theorem Pk_Sm_props (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) (k : ℕ) :
 
 /-! ## The numerical constant -/
 
-theorem logSq_numeric {ε M : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
-    2 * (8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2))) ^ 2 ≤ 138 * ε ^ 2 * M ^ 2 := by
+theorem logSq_numeric {ε M : ℝ} (hε : ε ≤ 1 / 33) :
+    2 * (4 * ε * M / (1 - ε)) ^ 2 ≤ 35 * ε ^ 2 * M ^ 2 := by
   have h1ε : 32 / 33 ≤ 1 - ε := by linarith
-  have h1εp : 0 < 1 - ε := by linarith
-  have hη0 : 0 ≤ 2 * ε / (1 - ε) := div_nonneg (by linarith) h1εp.le
-  have hη : 2 * ε / (1 - ε) ≤ 1 / 16 := by
-    rw [div_le_iff₀ h1εp]; linarith
-  have hη2 : 255 / 256 ≤ 1 - (2 * ε / (1 - ε)) ^ 2 := by nlinarith
-  set D := (1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)
-  have hD : 255 / 264 ≤ D := by
-    calc (255 / 264 : ℝ) = 32 / 33 * (255 / 256) := by norm_num
-      _ ≤ D := mul_le_mul h1ε hη2 (by norm_num) h1εp.le
-  rw [div_pow, mul_div_assoc']
-  rw [div_le_iff₀ (by positivity)]
-  have hD2 : (255 / 264 : ℝ) ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (by norm_num) hD 2
+  have h2 : (32 / 33 : ℝ) ^ 2 ≤ (1 - ε) ^ 2 := pow_le_pow_left₀ (by norm_num) h1ε 2
   have hx : 0 ≤ ε ^ 2 * M ^ 2 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hD2 hx]
+  have h3 := mul_le_mul_of_nonneg_left h2 hx
+  rw [div_pow, mul_div_assoc', div_le_iff₀ (pow_pos (by linarith) 2)]
+  nlinarith only [h3, hx]
 
 /-! ## The `log²` variance bound -/
 
 /-- **`log²` variance bound** (library form): if the eigenvalues of `Bᴴ B` lie in `[1 − ε, 1 + ε]` with
-`0 ≤ ε ≤ 1/33`, `2 ≤ d` and `PoincareU d`, then `Var S_t ≤ 138 t ε² log² d / d`. -/
+`0 ≤ ε ≤ 1/33`, `2 ≤ d` and `PoincareU d`, then `Var S_t ≤ 35 t ε² log² d / d`. -/
 theorem var_S_logSq (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33)
     (heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε) (t : ℕ) :
-    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by
+    pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ 35 * t * ε ^ 2 * Real.log d ^ 2 / d := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   have hlog : 0 ≤ Real.log d := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ d))
@@ -190,7 +181,7 @@ theorem var_S_logSq (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
   set C : Mat := B * Bᴴ - 1 with hCdef
   have hBB : B * Bᴴ = 1 + C := by rw [hCdef]; abel
   -- the per-step bound
-  set L := 8 * ε * Real.log d / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) with hL
+  set L := 4 * ε * Real.log d / (1 - ε) with hL
   have hcv : ∀ (s : ℕ) (Y : Mat), Y.PosDef →
       0 ≤ cvar B (Pk B Rqc.vnEntropy s) Y ∧ cvar B (Pk B Rqc.vnEntropy s) Y ≤ 2 / (d : ℝ) * L ^ 2 := by
     intro s Y hY
@@ -221,10 +212,10 @@ theorem var_S_logSq (hd : 2 ≤ d) (hP : PoincareU d) (B : Mat) {ε : ℝ} (hε0
         simpa only [probReal_univ, one_smul] using h
     _ = t * (2 * L ^ 2) / d := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
-    _ ≤ t * (138 * ε ^ 2 * Real.log d ^ 2) / d := by
+    _ ≤ t * (35 * ε ^ 2 * Real.log d ^ 2) / d := by
         refine div_le_div_of_nonneg_right ?_ hdR.le
         refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg t)
-        exact logSq_numeric hε0 hε
-    _ = 138 * t * ε ^ 2 * Real.log d ^ 2 / d := by ring
+        exact logSq_numeric hε
+    _ = 35 * t * ε ^ 2 * Real.log d ^ 2 / d := by ring
 
 end Variance
