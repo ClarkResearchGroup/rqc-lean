@@ -998,11 +998,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.lowDegree_lower
 #print axioms StrongKDesign.classes_log_le
 #print axioms StrongKDesign.decayData_mixed
-#print axioms StrongKDesign.ScaleChain.exists_weightHyp
-#print axioms StrongKDesign.ScaleChain.potential_step
-#print axioms StrongKDesign.ScaleChain.change_of_scale
-#print axioms StrongKDesign.ScaleChain.engine_decay
-#print axioms StrongKDesign.matchedLogLog_middle
+#print axioms StrongKDesign.ScaleChain.exists_weightHyp_explicit
+#print axioms StrongKDesign.ScaleChain.exists_levelBlocks
+#print axioms StrongKDesign.ScaleChain.level_step
+#print axioms StrongKDesign.ScaleChain.level_change
+#print axioms StrongKDesign.ScaleChain.engine_decay_explicit
+#print axioms StrongKDesign.aFwdLe_of_seed_logLog
+#print axioms StrongKDesign.randomEdgeSharpLogLog
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 
 -- StrongKDesign matched reduction from k to 2 at 2-design error θ/n with a constant factor (statement in
@@ -1153,6 +1155,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.nestedCuts_graph_uniform
 #print axioms StrongKDesign.nestedCuts_graph_sum
 #print axioms StrongKDesign.nestedCuts_design
+#print axioms StrongKDesign.starSweepsLower
 #print axioms StrongKDesign.mixedCutBound
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.mixedRandomBound
@@ -1182,6 +1185,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelIidOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelRandomEdgeOrder
 #print axioms StrongKDesign.strongRelRandomPairsOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelIidCutOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelGraphCutOrder
+#print axioms StrongKDesign.strongRelMinCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelStayBound
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelOrderMean
 #print axioms StrongKDesign.strongRelFixedOrder
@@ -1227,8 +1233,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.siteGatesError_of_weakErrLe
 #print axioms StrongKDesign.depthError_of_weakErrLe
 #print axioms StrongKDesign.gateCountError_of_weakErrLe
-#print axioms StrongKDesign.matchedLogLog_of_aFwdLe
 #print axioms StrongKDesign.matchedLogPoly_of_aFwdLe
+#print axioms StrongKDesign.matchedLogLogSum_of_aFwdLe
 #print axioms StrongKDesign.weakRelLe_of_parErrLe_two
 #print axioms StrongKDesign.gateCount_general
 #print axioms StrongKDesign.gateCount_of_weakErrLe

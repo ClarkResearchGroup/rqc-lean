@@ -83,7 +83,7 @@ The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle
 | Sweeps of a connected graph, brickwork in any dimension (`sweepSharpDesign`, `periodicDesign`, `rowGrid`, `rowExpander`) | `Designs/Strong/Additive/HigherMoments/Sweeps/` | `O(log n)` sweeps |
 | Independent random maximum matchings of the complete graph (`matchingDesign`) | `Designs/Strong/Additive/HigherMoments/Matchings/` | `O(log n)` layers |
 | Random edges of any connected graph, polynomial in `k` with minimum cut `c` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, and the theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
-| Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/`, `Designs/CutBounds/{ManyCuts, SiteTest, SignChain}` | `O(1 + log(1 + log n))` times the 2-design count |
+| Random edges of any connected graph (`randomEdgeMatchedLogLog`, `randomEdgeSharpLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/`, with lemmas from `LogLog/`, `Designs/CutBounds/{ManyCuts, SignChain}` | `C(q) k log²(2k) (1 + log(1 + log n))` times the 2-design count |
 
 Parts that several of these proofs share have their own folders: `Designs/Constants/` (polynomial bounds on the constants; the constants that occur in the
 theorems are defined in `Results/Constants.lean` and `Results/ConstantsInternal.lean`),
@@ -114,10 +114,10 @@ combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pai
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
 term `(E/c) log n`: `625 C(q) k log²(2k) T₂(θ/n)` gates on any connected graph.
 
-`randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
-additive error on both sides and no term `(E/c) log n`. Its proof, too, needs only the parallel error of two copies for `T₂` (`matchedLogLog_of_aFwdLe`). The proof runs through the cut levels `κ = 2^j c` from large to small
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Scales/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`Designs/CutBounds/ManyCuts`). The
-constant is existential.
+`randomEdgeMatchedLogLog` gives `C(q) k log²(2k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
+additive error on both sides and no term `(E/c) log n`. Its proof, too, needs only the parallel error of two copies for `T₂` (`matchedLogLogSum_of_aFwdLe`). The proof runs through the cut levels `κ = 2^j c` from large to small
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Scales/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`Designs/CutBounds/ManyCuts`).
+`randomEdgeSharpLogLog` puts the factor `log log n` only on the count of a 2-design of constant error.
 
 ## Strong relative-error designs
 

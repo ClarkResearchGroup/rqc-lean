@@ -14,7 +14,8 @@ and `c` the edge connectivity.
 If `T₂` gates give a strong 2-design with some error of at most `1/4`, the following numbers of gates give a strong
 `k`-design with the same error:
 
-* `RandomEdgeMatchedLogLog`: `C (1 + log (1 + log n)) T₂` gates, for every connected graph.
+* `RandomEdgeMatchedLogLog`: `100 randomEdgeLogLogC q · k log²(2k) (1 + log (1 + log n)) T₂` gates, for every connected
+  graph, where `randomEdgeLogLogC q = 10¹³ (1 + log q)⁴`.
 * `RandomEdgeMatchedErrDivNConst`: `625 randomEdgePolyC q · k log²(2k) T₂` gates if the error is at most `1/(4n)`, where
   `randomEdgePolyC q = 10¹² (1 + log q)³`.
 
@@ -24,6 +25,11 @@ More counts polynomial in `k`:
   error at most `θ⁴/(160000 k⁶)`.
 * `RandomEdgeMatchedLogPoly`: `25 randomEdgePolyC q · k log²(2k) (T₂ + (E/c) log n)` gates.
 * `RandomEdgeMatchedDegAnyPoly`: `25 (16 D + 226) randomEdgePolyC q · k log²(2k) T₂` gates for maximum degree at most `D`.
+
+With two counts of 2-designs:
+
+* `RandomEdgeSharpLogLog`: `2 T₁ + randomEdgeLogLogC q · k log(2k) ((1 + log (1 + log n)) T₂ + (E/c) log(2k/θ))` gates for
+  error `θ`, if `T₁` gates give a strong 2-design of error `θ⁴/(160000 k⁶)` and `T₂` gates one of error `1/4`.
 
 Explicit counts:
 
@@ -38,15 +44,19 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
-/-- **From a 2-design to a `k`-design, factor `log log n`, for any connected graph.** Let `θ ≤ 1/4`. If `T₂`
-uniformly random edges of `G` form a strong `θ`-approximate 2-design, then `T ≥ C (1 + log (1 + log n)) T₂` of them form
-a strong `θ`-approximate `k`-design, with `C` depending on `q` and `k` only. -/
+/-- The constant `10¹³ (1 + log q)⁴` of the statements with the factor `log log n`; it depends on `q` only. -/
+def randomEdgeLogLogC (q : ℕ) : ℝ := 10 ^ 13 * (1 + Real.log q) ^ 4
+
+/-- **From a 2-design to a `k`-design of the same error, factor `log log n`, for any connected graph.** Let `θ ≤ 1/4`.
+If `T₂` uniformly random edges of the connected graph `G` form a strong `θ`-approximate 2-design, then every
+`T ≥ 100 · 10¹³ (1 + log q)⁴ · k log²(2k) · (1 + log (1 + log n)) · T₂` of them form a strong `θ`-approximate
+`k`-design. -/
 def RandomEdgeMatchedLogLog : Prop :=
-  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k → ∃ C : ℝ, 0 < C ∧
+  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected →
       IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
-      C * (1 + Real.log (1 + Real.log n)) * T₂ ≤ T →
+      100 * randomEdgeLogLogC q * (k * Real.log (2 * k) ^ 2) * (1 + Real.log (1 + Real.log n)) * (T₂ : ℝ) ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **From a 2-design of small error to a `k`-design, polynomial in `k`.** Let `c` be the edge connectivity of the
@@ -82,6 +92,21 @@ def RandomEdgeMatchedDegAnyPoly : Prop :=
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
       IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
       25 * randomEdgePolyC q * (16 * (D : ℝ) + 226) * (k * Real.log (2 * k) ^ 2) * (T₂ : ℝ) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
+
+/-- **From 2-designs to a `k`-design, factor `log log n` on a 2-design of constant error.** Let `c` be the edge
+connectivity of the connected graph `G` and `θ ≤ 1/4`. If `T₁` uniformly random edges of `G` form a strong 2-design with
+error `θ⁴/(160000 k⁶)` and `T₂` of them one with error `1/4`, then every
+`T ≥ 2 T₁ + 10¹³ (1 + log q)⁴ · k log(2k) · ((1 + log (1 + log n)) T₂ + (E/c) log(2k/θ))` of them form a strong
+`θ`-approximate `k`-design. -/
+def RandomEdgeSharpLogLog : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₁ T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₁) 2 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)) →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 (1 / 4) →
+      2 * (T₁ : ℝ) + randomEdgeLogLogC q * (k * Real.log (2 * k) *
+        ((1 + Real.log (1 + Real.log n)) * T₂ + (reE G : ℝ) / c * Real.log (2 * k / θ))) ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **From a 2-design to a `k`-design of error `θ/n`, constant factor.** Let `θ ≤ 1/4`. If `T₂` uniformly random edges

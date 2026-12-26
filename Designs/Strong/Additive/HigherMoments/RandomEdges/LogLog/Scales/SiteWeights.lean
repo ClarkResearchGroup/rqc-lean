@@ -20,7 +20,6 @@ of ordered pairs `(x, y)` of adjacent sites with `x ∈ A`, `y ∉ A`, and `lap 
   admissible, monotone in `Z`, and its Laplacian equals `η` where it is positive outside `Z`.
 * `card_supp_minFn_le`, `vol_minFn_le`: at most `|Z| + |∂Z| / η` sites have `minFn > 0`, and
   `∑ₓ deg x · minFn x ≤ |supp|² + |Z|² + |∂Z|`.
-* `exists_ratio`: the two families of weights that are made from one function `u` differ by a factor `r < 1`.
 -/
 
 noncomputable section
@@ -71,31 +70,6 @@ theorem invF_strictMono : StrictMono invF := by
 
 theorem invF_zero : invF 0 = 1 := by
   rw [← Fb_one, invF_Fb one_pos]
-
-theorem continuous_invF : Continuous invF := by
-  unfold invF
-  fun_prop
-
-/-- The ratio `b⁻ ≤ (1 − c') b`. -/
-theorem exists_ratio {σ β' β : ℝ} (hσ : 0 < σ) (hσ1 : σ < 1) (hβ' : 1 ≤ β') (hβ : β' < β) :
-    ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ u : ℝ, 0 ≤ u → u ≤ 1 →
-      invF (Fb σ + (Fb β' - Fb σ) * u) ≤ r * invF (Fb β * u) := by
-  have hFσ : Fb σ < 0 := Fb_one ▸ Fb_strictMonoOn (Set.mem_Ioi.mpr hσ) (Set.mem_Ioi.mpr one_pos) hσ1
-  have hFβ : Fb β' < Fb β :=
-    Fb_strictMonoOn (Set.mem_Ioi.mpr (by linarith)) (Set.mem_Ioi.mpr (by linarith)) hβ
-  have hlt : ∀ u : ℝ, 0 ≤ u → u ≤ 1 → Fb σ + (Fb β' - Fb σ) * u < Fb β * u := by
-    intro u h0 h1
-    rcases h1.lt_or_eq with h | rfl
-    · have h2 := mul_neg_of_neg_of_pos hFσ (sub_pos.mpr h)
-      have h3 := mul_le_mul_of_nonneg_right hFβ.le h0
-      linarith
-    · linarith
-  have hcont : Continuous fun u : ℝ => invF (Fb σ + (Fb β' - Fb σ) * u) / invF (Fb β * u) :=
-    (continuous_invF.comp (by fun_prop)).div (continuous_invF.comp (by fun_prop)) fun u => (invF_pos _).ne'
-  obtain ⟨u₀, hu₀, hmax⟩ := isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr zero_le_one) hcont.continuousOn
-  refine ⟨_, div_pos (invF_pos _) (invF_pos _),
-    (div_lt_one (invF_pos _)).mpr (invF_strictMono (hlt u₀ hu₀.1 hu₀.2)), fun u h0 h1 => ?_⟩
-  exact (div_le_iff₀ (invF_pos _)).mp (hmax (Set.mem_Icc.mpr ⟨h0, h1⟩))
 
 /-! ### Products of site weights -/
 

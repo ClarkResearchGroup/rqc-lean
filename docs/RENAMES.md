@@ -2728,10 +2728,12 @@ one-site Pauli operator through the circuit exactly, by the voter chain. Both co
 | `NestedCutsProof.sum_coneSites_le_mul`, `sum_coneSites_le_add` | `annVoter_pow_apply_le_mul`, `annVoter_pow_apply_le_add` (`Designs/TwoCopies/Criteria/RandomEdgeLyapunov`) |
 | `ConeLower.{sum_agree, siteOp_mul_apply, mul_siteOp_apply, IsTriv, isTriv_embedGate}` | the same names in `StrongKDesign.StrongRelativeOrder` (`Designs/LowerBounds/StrongRelativeOrder/SiteTest`) |
 | `ConeLower.siteOp` | `StrongDesign.siteOp` |
+| `ConeLower.{siteOp_mul_siteOp_apply, embedGate_eq_sum, commute_embedGate}` | the same names in `StrongKDesign.StrongRelativeOrder` (`Designs/LowerBounds/StrongRelativeOrder/CutProof`) |
+| `StrongRelativeOrder.coneSites_of_uncrossed` | `isTriv_conj_circuit_of_uncrossed` |
 
 Deleted with the old proofs: `hsForm*`, `pow_mul_le_moment`, `wall_arith`, `wall_proj_le`, `survival_le`, `wallDev*`, `wallZ*`,
 `haarCE_wallDev`, `gateCE_wallDev`, `trace_one_sub_wallOp`, `wallTest_adv` (one cut); `coneSites`, `isTriv_circuit_conj`, `coneVec`, `coneTest`,
-`parProb_coneTest*`, `haarLaw_coneTest_le`, `haar_normSq_conj_pauli`, `embedGate_eq_sum`, `commute_embedGate`, `zAt` and their lemmas (distance).
+`parProb_coneTest*`, `haarLaw_coneTest_le`, `haar_normSq_conj_pauli`, `zAt` and their lemmas (distance).
 
 ## Gate count and weak depth from one exponential moment (26 Dec 2026)
 
@@ -3048,3 +3050,19 @@ The start of the merging proof is new (`Merging/LowerCopy`, `CopyRecursion` and 
 `singlesP_le_of_windows`. Deleted with the old start: `StartConst` and its lemmas, `exists_startConst`, `startConst_relKappa`,
 `iter_start_le`, `iter_phase_one`, `iter_phase_one_step`, `iter_phase_one_scales`, `iter_log_le`, `natCast_le_three_mul_count`,
 `LawScales.unit_third_le`.
+
+## Random edges, factor `log log n`: polynomial in `k` (26 December 2026)
+
+`RandomEdgeMatchedLogLog` has the count `100 randomEdgeLogLogC q · k log²(2k) (1 + log(1 + log n)) T₂` in place of an existential constant
+`C(q, k)`. New next to it: `RandomEdgeSharpLogLog`. The proofs are in
+`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/`; the modules left in `LogLog/` hold the lemmas that both this proof and the
+earlier one use.
+
+| deleted | in its place |
+|---|---|
+| `LogLog/{Design, FromEngine, Links, StartState}`: `matchedLogLog_middle`, `matchedLogLog_of_aFwdLe`, `EngineStmt`, `ml_qblk_of_decay` | `LogLogPolynomialInK/{Design, Middle}`: `aFwdLe_of_seed_logLog`, `matchedLogLogSum_of_aFwdLe` |
+| `LogLog/Scales/{Engine, EngineCore}`: `engine_decay` | `LogLogPolynomialInK/Engine`: `engine_decay_explicit` |
+| `LogLog/Scales/Weights`: `exists_weightHyp` | `LogLogPolynomialInK/Weights`: `exists_weightHyp_explicit` |
+| `potential_step`, `change_of_scale` | `LogLogPolynomialInK/LevelStep`: `level_step`, `level_change` |
+| `scale_static` | `LogLogPolynomialInK/LevelBlocks`: `exists_levelBlocks`, `static_c` |
+| `decayData_single` | `LogLogPolynomialInK/Instances`: `exists_treeData_oneKind` |

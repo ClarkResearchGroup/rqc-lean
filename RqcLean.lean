@@ -56,6 +56,7 @@ import RqcLean.Entropy.JensenShannon.Metric
 import RqcLean.Entropy.JensenShannon.Route
 import RqcLean.Entropy.JensenShannon.SDivergence
 import RqcLean.Entropy.JensenShannon.Skew
+import RqcLean.Entropy.JensenShannon.SkewHellinger
 import RqcLean.Entropy.Klein
 import RqcLean.Entropy.Pinching.Binary
 import RqcLean.Entropy.Pinching.BlockCE

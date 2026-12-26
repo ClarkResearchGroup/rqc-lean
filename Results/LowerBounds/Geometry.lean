@@ -2,6 +2,7 @@ import Designs.Graphs.ExpansionStatement
 import Designs.Graphs.GridDStatement
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.Model.GraphWeightStatement
+import Designs.Model.LayeredSweepStatement
 import Designs.Model.TwoQueries.Statement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Results.Definitions.DesignVariants
@@ -22,6 +23,8 @@ import Results.Definitions.Laws
   cases.
 * `NestedCutsDesign`: strong designs from random edges of a graph with several small cuts in a row, for example a
   chain of cliques joined by single edges.
+* `StarSweepsLower`: one fixed sweep of the star, repeated. A strong design needs a number of sweeps of order `n`,
+  although the diameter is `2`.
 -/
 
 noncomputable section
@@ -113,6 +116,18 @@ def NestedCutsDesign : Prop :=
     (∀ i ∈ Finset.Ico (f x) (f y), (levelE G f i : ℝ) ≤ B i) → ε ≤ 1 / 4 →
     IsStrongDesign (randomEdgeLaw q (reW G) T) k ε →
     Real.log 2 / 3 * (reE G : ℝ) * ∑ i ∈ Finset.Ico (f x) (f y), 1 / B i ≤ T
+
+/-- **One sweep of the star, repeated.** Let `B₀` have every edge of the star with centre `c` once, in any order, and
+no other gates. If `R` repetitions of `B₀` form a strong `k`-design with additive error `ε`, `k ≥ 2`, `q ≥ 2`, `n ≥ 2`,
+then `R ≥ (1 − 1/q² − ε) (n − 1) / q²`, that is `R ≥ (3/4 − ε) (n − 1) / 4` for qubits. A sweep has `n − 1` gates, so
+the number of gates is of order `n²`. The number `χ` of layers in `LayeredSweep` is arbitrary. The bound is for one
+sweep repeated, not for sweeps in changing orders. -/
+def StarSweepsLower : Prop :=
+  ∀ (n q k χ : ℕ) (c : Fin n) (B₀ : List (Edge n)) (ε : ℝ) (R M : ℕ) (S : Fin M → Edge n),
+    2 ≤ n → 2 ≤ q → 2 ≤ k → LayeredSweep (starGraph c) χ B₀ →
+    List.ofFn S = (List.replicate R B₀).flatten →
+    IsStrongDesign (ApproxDesign.circuitLaw q S) k ε →
+      (1 - 1 / (q : ℝ) ^ 2 - ε) * ((n : ℝ) - 1) / (q : ℝ) ^ 2 ≤ R
 
 end StrongKDesign
 

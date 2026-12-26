@@ -289,6 +289,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Entropy/JensenShannon/Corner` | blocks positive definite on a projection (`PosDefOn`); the unnormalized relative entropy `drelU` (`drelU_nonneg`); the inequalities for `JS` and `D` on such blocks; subadditivity and homogeneity of `JS`; `qjs_le_two_mul_add` |
 | `Entropy/JensenShannon/Route` | `JS(ρ, E ρ)` for conditional expectations related by a unitary, from the triangle inequality for `√JS` (`sqrt_qjs_route`, `sqrt_qjs_cjι_le_two`) |
 | `Entropy/JensenShannon/Skew` | `m · JS(X, ω) ≤ t₀ · D̃(Z‖ω)` for `ω = (1 − t₀) X + t₀ Z`, `2^m t₀ ≤ 1/2` (`qjs_skew_le`) |
+| `Entropy/JensenShannon/SkewHellinger` | the same with a Hellinger term and a factor of order `t₀²`: `(1 + R) JS(X, ω) ≤ re tr(√Z − √X)² + (4/(1 + R)) D̃(Z‖ω)` for `t₀ = 1/(1 + R)`, `R ≥ 1` (`one_add_mul_qjs_skew_le`) |
 | `Entropy/JensenShannon/Hellinger` | `D̃(X‖Y) ≤ 6 JS(X, Y) + log c · re tr(√X − √Y)²` for `X ≤ c Y`, `c ≥ 1` (`drelU_le_six_qjs_add_log_mul_hell_of_one_le`) |
 
 **`Entropy/Weighted/`**: Divergences with a matrix weight.

@@ -4,7 +4,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.SiteWeigh
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.StartBound
 
 /-!
-# The process with exits at one cut level: exits, stops and loads
+# The process with exits at one cut level: exits and stops
 
 At cut level `κ` with size cut-off `K` the process of
 `ExitProcess.lean` moves only along edges inside a class and only to sets with `Act G κ K`; `ω = 1 + μκ/E`. The process
@@ -13,16 +13,12 @@ is started from the blocks `(A_f, Γ_f)` of the edges `f` whose block is active.
 
 ## Main results
 
-* `start`, `gLev`: the start at the block of an edge, and the operator sum at one level.
-* `LevInv`, `stepInv_levInv`, `levInv_start`: active set, `|A| ≤ m < K`; closed under the steps and true at the
-  starts. `le_card_bd_of_act`: an active set has at least `κ` boundary edges.
+* `gLev`: the operator sum at one level.
+* `LevInv`, `stepInv_levInv`: active set, `|A| ≤ m < K`; closed under the steps.
+* `le_card_bd_of_act`: an active set has at least `κ` boundary edges.
 * `gLev_add`, `gLev_const_mul`, `gLev_sum`, `gLev_mono`, `gLev_nonneg`: the rules for `gsum` at one level.
 * `stop_sum_le`: with a weight `w` as in `bd_weight_ge`, the operator sum of `w` is at most `2E/(gκ) w` and that of
   the stops is at most `w`. `bd_sum_le`: that of `w |∂A|/E` is at most `(2/g) w`.
-* `load_site_le`, `load_edge_le`: the load of all starts on one site and on one edge.
-* `exit_count_le` (weight `1`): the expected number of exits is at most a constant times the number of
-  edges between classes.
-* `weighted_exit_le` (weight `w − 1`): the exit mass is at most a constant times `∑ₓ deg x (b x − 1)`.
 -/
 
 noncomputable section
@@ -32,9 +28,6 @@ namespace StrongKDesign.ScaleChain
 open Finset SetChain
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-
-/-- The start at the block of the edge `f`. -/
-def start {a mult : ℕ} (B : Blocks G a mult) (f : Sym2 V) : State V := (B.A f, B.Γ f, (B.A f).card)
 
 open Classical in
 /-- The operator sum at cut level `κ` with size cut-off `K`. -/
@@ -66,9 +59,6 @@ theorem stepInv_levInv (κ K : ℕ) :
   · have h2 := h.2.1
     rw [plus, card_insert_of_notMem (mem_bd.mp hp).2.1] at h2
     exact max_lt hs.2.2 h2
-
-theorem levInv_start {a mult κ K : ℕ} (B : Blocks G a mult) {f : Sym2 V} (h : Act G κ K (B.A f)) :
-    LevInv G κ K (start G B f) := ⟨h, le_rfl, h.2.1⟩
 
 /-! ## Rules for the operator sum at one level -/
 
@@ -299,12 +289,6 @@ theorem Blocks.inc {a mult : ℕ} (B : Blocks G a mult) {f : Sym2 V} (hf : f ∈
   obtain ⟨y, rfl⟩ := hxz
   exact ⟨y, B.sub f hf hz, hz⟩
 
-/-- The multiplicity bound in the form used by the start lemmas. -/
-theorem Blocks.sum_mult_le {a mult : ℕ} (B : Blocks G a mult) {S : Finset (Sym2 V)} (hS : S ⊆ G.edgeFinset)
-    (g : Sym2 V) : ∑ f : S, (if g ∈ B.Γ f then (1 : ℝ) else 0) ≤ mult := by
-  rw [sum_coe_sort S fun f => if g ∈ B.Γ f then (1 : ℝ) else 0, sum_boole]
-  exact_mod_cast (card_le_card (filter_subset_filter _ hS)).trans (B.mult_le g)
-
 section Load
 
 variable {a mult κ K : ℕ} {lam E mu : ℝ}
@@ -321,41 +305,6 @@ theorem scale_le (hκ : 1 ≤ κ) (hE : 0 < E) {A : Finset V} (h : Act G κ K A)
   have h' : (κ : ℝ) ≤ (bd G A).card := by exact_mod_cast le_card_bd_of_act h
   calc E = E / κ * κ := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left h' (by positivity)
-
-open Classical in
-/-- The load of all starts on one site. -/
-theorem load_site_le (hconn : G.Connected) (h2 : 2 ≤ Fintype.card V) (B : Blocks G a mult)
-    (ha : 1 ≤ a) (hκ : 1 ≤ κ) (hEG : (G.edgeFinset.card : ℝ) = E) (hκE : (κ : ℝ) ≤ E)
-    (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2) (v : V) (m : ℕ) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu (fun s => if v ∈ s.1 then 1 / E else 0) m (start G B f) ≤
-        mult * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3) := by
-  have hdeg := one_le_deg G hconn h2
-  have hκ0 : (0 : ℝ) < κ := by exact_mod_cast hκ
-  have hE : 0 < E := hκ0.trans_le hκE
-  have hEb := bd_le_of_eq hEG
-  have hV0 := Vu_nonneg (G := G) (L := K) hdeg hlam0 hlam1 ha v
-  have hpt : ∀ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu (fun s => if v ∈ s.1 then 1 / E else 0) m (start G B f) ≤
-        1 * Vu G lam K a v (B.A f, B.Γ f, (B.A f).card) := by
-    intro f hf
-    rw [one_mul]
-    refine gsum_le_of_super hlam0.le hE (om_nonneg hE hmu0) hEb (stepInv_levInv κ K) (fun t _ => hV0 t)
-      (fun t ht => ?_) m (levInv_start B (mem_filter.mp hf).2)
-    have h1 := Vu_step (G := G) (L := K) hdeg hlam0 hlam1 hE (div_pos hE hκ0) hmu0 hmu ha v
-      (act_card ht.1).1 ht.2.1 ht.2.2 (hκ.trans (le_card_bd_of_act ht.1)) (scale_le hκ hE ht.1)
-    have h3 := mul_le_mul_of_nonneg_left (Qs_le_Q (G := G) (inner := fun p => Linked G κ p.1 p.2)
-      (act := Act G κ K) (L := K) hlam0.le hE (fun A hA => act_card hA) hV0 t) (om_nonneg (κ := κ) hE hmu0)
-    rw [div_div_eq_mul_div] at h1
-    rw [ite_div, zero_div] at h1
-    linarith
-  refine (sum_le_sum hpt).trans ?_
-  rw [← sum_coe_sort _ fun f => 1 * Vu G lam K a v (B.A f, B.Γ f, (B.A f).card)]
-  have hmem : ∀ i : {f // f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f))},
-      i.1 ∈ G.edgeFinset ∧ Act G κ K (B.A i.1) := fun i => mem_filter.mp i.2
-  exact start_Vu_le (G := G) (w := fun _ => 1) (A₀ := fun i => B.A i.1) (Γ₀ := fun i => B.Γ i.1) hdeg hlam0
-    hlam1 ha v (Nat.cast_nonneg mult) (fun _ => zero_le_one) (fun i => (act_card (hmem i).2).1)
-    (fun i => B.card_le _ (hmem i).1) (fun i => B.inc (hmem i).1) (B.sum_mult_le (filter_subset _ _))
 
 /-- The operator sum of `σ_g` is at most the potential `Ψ_g` with time scale `E/κ`. -/
 theorem gLev_sig_le_Psi (hdeg : ∀ x, 1 ≤ deg G x) (ha : 1 ≤ a) (hκ : 1 ≤ κ)
@@ -378,52 +327,6 @@ theorem gLev_sig_le_Psi (hdeg : ∀ x, 1 ≤ deg G x) (ha : 1 ≤ a) (hκ : 1 �
   have h5 := mul_le_mul_of_nonneg_right (om_facts hE hmu0 ht.1).1 h4
   rw [hom] at h1
   linarith
-
-/-- The potentials `Ψ_g` at the blocks of a set `S` of edges. -/
-theorem sum_Psi_start_le (hdeg : ∀ x, 1 ≤ deg G x) (B : Blocks G a mult) (ha : 1 ≤ a) {Es : ℝ}
-    (hEs : 1 ≤ Es) (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2)
-    (g : Sym2 V) {S : Finset (Sym2 V)} (hS : S ⊆ G.edgeFinset) (hA : ∀ f ∈ S, 1 ≤ (B.A f).card) :
-    ∑ f ∈ S, Psi G lam mu Es K a g (start G B f) ≤ countConst lam * mult * a := by
-  have h := start_Psi_le (G := G) (lam := lam) (mu := mu) (E := Es) (L := K) (amax := a) (ell0 := (mult : ℝ))
-    (w := fun _ : S => (1 : ℝ)) (A₀ := fun i => B.A i.1) (Γ₀ := fun i => B.Γ i.1) hdeg hlam0 hlam1 hmu0 hmu
-    hEs ha g (Nat.cast_nonneg mult) (fun _ => zero_le_one) (fun i => hA _ i.2)
-    (fun i => B.card_le _ (hS i.2)) (fun i => B.inc (hS i.2)) (B.sum_mult_le hS)
-  simp only [one_mul] at h
-  rw [← sum_coe_sort S]
-  exact h
-
-open Classical in
-/-- The load of all starts on one edge. -/
-theorem load_edge_le (hconn : G.Connected) (h2 : 2 ≤ Fintype.card V) (B : Blocks G a mult)
-    (ha : 1 ≤ a) (hκ : 1 ≤ κ) (hEG : (G.edgeFinset.card : ℝ) = E) (hκE : (κ : ℝ) ≤ E)
-    (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2) (g : Sym2 V) (m : ℕ) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu (sig G E g) m (start G B f) ≤ countConst lam * mult * a := by
-  have hdeg := one_le_deg G hconn h2
-  have hEs : 1 ≤ E / κ := by rwa [one_le_div (by exact_mod_cast hκ)]
-  exact (sum_le_sum fun f hf => gLev_sig_le_Psi hdeg ha hκ hEG hκE hlam0 hlam1 hmu0 hmu g m
-    (levInv_start B (mem_filter.mp hf).2)).trans (sum_Psi_start_le hdeg B ha hEs hlam0 hlam1 hmu0 hmu g
-      (filter_subset _ _) fun f hf => (act_card (mem_filter.mp hf).2).1)
-
-open Classical in
-/-- `load_site_le` for a nonnegative combination of sites. -/
-theorem load_sites_le (hconn : G.Connected) (h2 : 2 ≤ Fintype.card V) (B : Blocks G a mult)
-    (ha : 1 ≤ a) (hκ : 1 ≤ κ) (hEG : (G.edgeFinset.card : ℝ) = E) (hκE : (κ : ℝ) ≤ E)
-    (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2)
-    {c : V → ℝ} (hc : ∀ v, 0 ≤ c v) (m : ℕ) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu (fun s => (∑ v ∈ s.1, c v) / E) m (start G B f) ≤
-        mult * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3) * ∑ v, c v := by
-  have e : (fun s : State V => (∑ v ∈ s.1, c v) / E) =
-      fun s => ∑ v, c v * (if v ∈ s.1 then 1 / E else 0) := by
-    funext s
-    simp only [mul_ite, mul_zero, sum_ite_mem, univ_inter, sum_div, mul_one_div]
-  simp_rw [e, gLev_sum, gLev_const_mul]
-  rw [sum_comm, mul_sum]
-  refine sum_le_sum fun v _ => ?_
-  rw [← mul_sum, mul_comm _ (c v)]
-  exact mul_le_mul_of_nonneg_left
-    (load_site_le hconn h2 B ha hκ hEG hκE hlam0 hlam1 hmu0 hmu v m) (hc v)
 
 end Load
 
@@ -461,36 +364,6 @@ theorem sum_card_cross_eq (κ : ℕ) :
     simp [ends]
   refine (sum_le_sum h).trans ?_
   rw [sum_const, smul_eq_mul, mul_comm]
-
-open Classical in
-/-- **Exits, weight `1`**: the expected number of exits of all starts is at most a constant times the number of edges
-between classes. -/
-theorem exit_count_le (hconn : G.Connected) (h2 : 2 ≤ Fintype.card V) {a mult κ K : ℕ} (B : Blocks G a mult)
-    (ha : 1 ≤ a) (hκ : 1 ≤ κ) {lam E mu : ℝ} (hEG : (G.edgeFinset.card : ℝ) = E) (hκE : (κ : ℝ) ≤ E)
-    (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2) (m : ℕ) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu
-        (fun s => (((bd G s.1).filter fun p => ¬ Linked G κ p.1 p.2).card : ℝ) / E) m (start G B f) ≤
-        2 * (mult * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3)) * (crossEdges G κ).card := by
-  have hE : 0 < E := lt_of_lt_of_le (by exact_mod_cast hκ) hκE
-  have h1 : (0 : ℝ) < 1 - lam := by linarith
-  have h1' : (0 : ℝ) < 1 - √lam := by linarith [(sqrt_facts hlam0 hlam1).2.1]
-  set c : V → ℝ := fun v => (((crossEdges G κ).filter fun z => v ∈ z).card : ℝ) with hc
-  have hsum : ∑ v, c v ≤ 2 * (crossEdges G κ).card := by
-    have := sum_card_cross_eq (G := G) κ
-    simp only [hc]
-    exact_mod_cast this
-  refine (sum_le_sum fun f hf => gLev_mono hlam0.le hE hmu0 (bd_le_of_eq hEG) (stepInv_levInv κ K)
-    (τ := fun s => (∑ v ∈ s.1, c v) / E) (fun s _ => ?_) m (levInv_start B (mem_filter.mp hf).2)).trans ?_
-  · refine div_le_div_of_nonneg_right ?_ hE.le
-    have := card_exit_le (G := G) κ s.1
-    simp only [hc]
-    exact_mod_cast this
-  · refine (load_sites_le hconn h2 B ha hκ hEG hκE hlam0 hlam1 hmu0 hmu
-      (fun v => Nat.cast_nonneg _) m).trans ?_
-    have h0 : 0 ≤ (mult : ℝ) * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3) := by positivity
-    have := mul_le_mul_of_nonneg_left hsum h0
-    linarith
 
 /-! ### The weight `w − 1` -/
 
@@ -586,30 +459,6 @@ theorem om_mul_add_le {om q e g mu x S : ℝ} (he : 0 ≤ e) (hx : 0 ≤ x) (hg 
   have h4 : (om - 1) * S ≤ 1 * S := mul_le_mul_of_nonneg_right (by linarith) hS
   linarith
 
-open Classical in
-/-- The weights of the starts: `∑_f (w(A_f) − 1) ≤ β^a · mult · ∑ₓ deg x (b x − 1)`. -/
-theorem sum_start_prodW_le {a mult κ K : ℕ} (B : Blocks G a mult) (hβ : 1 ≤ β) (hb : ∀ x, 1 ≤ b x ∧ b x ≤ β) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)), (prodW b (B.A f) - 1) ≤
-      β ^ a * mult * ∑ x, (deg G x : ℝ) * (b x - 1) := by
-  set S := G.edgeFinset.filter (fun f => Act G κ K (B.A f)) with hSdef
-  have hmem : ∀ i : S, i.1 ∈ G.edgeFinset := fun i => (mem_filter.mp i.2).1
-  have hb0 : ∀ x, 0 ≤ b x - 1 := fun x => by linarith [(hb x).1]
-  have h1 : ∀ f ∈ S, prodW b (B.A f) - 1 ≤ β ^ a * ∑ x, (if x ∈ B.A f then (1 : ℝ) else 0) * (b x - 1) := by
-    intro f hf
-    have e : ∑ x, (if x ∈ B.A f then (1 : ℝ) else 0) * (b x - 1) = ∑ x ∈ B.A f, (b x - 1) := by
-      simp only [ite_mul, one_mul, zero_mul, sum_ite_mem, univ_inter]
-    rw [e]
-    refine (prodW_sub_one_le hb _).trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun x _ => hb0 x))
-    exact pow_le_pow_right₀ hβ (B.card_le f (mem_filter.mp hf).1)
-  refine (sum_le_sum h1).trans ?_
-  rw [← mul_sum, sum_comm, mul_assoc, mul_sum univ _ (mult : ℝ)]
-  refine mul_le_mul_of_nonneg_left (sum_le_sum fun x _ => ?_) (pow_nonneg (by linarith) _)
-  rw [← sum_mul, ← mul_assoc]
-  refine mul_le_mul_of_nonneg_right ?_ (hb0 x)
-  rw [← sum_coe_sort S fun f => if x ∈ B.A f then (1 : ℝ) else 0]
-  exact sum_mem_le (G := G) (w := fun _ => 1) (A₀ := fun i : S => B.A i.1) (Γ₀ := fun i => B.Γ i.1)
-    (fun _ => zero_le_one) (fun i => B.inc (hmem i)) (B.sum_mult_le (filter_subset _ _)) x
-
 /-- The boundary sum of `b y − 1` is at most the sum over all neighbours of sites of `A`. -/
 theorem sum_bd_snd_le (hb : ∀ x, 1 ≤ b x) (A : Finset V) :
     ∑ p ∈ bd G A, (b p.2 - 1) ≤ ∑ x ∈ A, ∑ y ∈ nbr G x, (b y - 1) := by
@@ -618,65 +467,6 @@ theorem sum_bd_snd_le (hb : ∀ x, 1 ≤ b x) (A : Finset V) :
   rw [nbr, sum_filter]
   exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun y _ _ => by
     split_ifs <;> linarith [hb y]
-
-open Classical in
-/-- **Exits, weight `w − 1`**: the exit mass is at most a constant times the volume of `b − 1`. -/
-theorem weighted_exit_le (hconn : G.Connected) (h2 : 2 ≤ Fintype.card V) {a mult κ K : ℕ} (B : Blocks G a mult)
-    (ha : 1 ≤ a) (hκ : 1 ≤ κ) {lam E mu g : ℝ} (hEG : (G.edgeFinset.card : ℝ) = E) (hκE : (κ : ℝ) ≤ E)
-    (hlam0 : 0 < lam) (hlam1 : lam < 1) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √lam) / 2) (hg : 0 < g)
-    (hmug : mu ≤ g / 2) (hb : ∀ x, 1 ≤ b x ∧ b x ≤ β)
-    (hw : ∀ A : Finset V, Act G κ K A → g * (bd G A).card ≤ ∑ p ∈ bd G A, (1 - lam / 2 * (b p.2 + 1 / b p.1)))
-    (m : ℕ) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K lam E mu (fun s => (prodW b s.1 - 1) * ((bd G s.1).card / E)) m (start G B f) ≤
-        2 / g * (β ^ a * mult + 2 * (mult * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3))) *
-          ∑ x, (deg G x : ℝ) * (b x - 1) := by
-  have hE : 0 < E := lt_of_lt_of_le (by exact_mod_cast hκ) hκE
-  have hEb := bd_le_of_eq hEG
-  have hb1 : ∀ x, 1 ≤ b x := fun x => (hb x).1
-  obtain ⟨x0⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  have hβ : 1 ≤ β := (hb x0).1.trans (hb x0).2
-  have he : ∀ A : Finset V, 0 ≤ prodW b A - 1 := fun A => by linarith [one_le_prodW hb1 A]
-  set c : V → ℝ := fun x => ∑ y ∈ nbr G x, (b y - 1) with hc
-  have hc0 : ∀ x, 0 ≤ c x := fun x => sum_nonneg fun y _ => by linarith [hb1 y]
-  have hom2 : 1 + mu * κ / E ≤ 2 := by
-    have h1 : mu ≤ 1 := by linarith [Real.sqrt_nonneg lam]
-    have h3 : mu * κ / E ≤ 1 := by
-      rw [div_le_one hE]
-      calc mu * κ ≤ 1 * κ := mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg _)
-        _ ≤ E := by rw [one_mul]; exact hκE
-    linarith
-  have hpt : ∀ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      g / 2 * gLev G κ K lam E mu (fun s => (prodW b s.1 - 1) * ((bd G s.1).card / E)) m (start G B f) ≤
-        (prodW b (B.A f) - 1)
-          + 2 * gLev G κ K lam E mu (fun s => (∑ v ∈ s.1, c v) / E) m (start G B f) := by
-    intro f hf
-    rw [← gLev_const_mul, ← gLev_const_mul]
-    refine gsum_le_of_super_add hlam0.le hE (om_nonneg hE hmu0) hEb (stepInv_levInv κ K)
-      (W := fun t => prodW b t.1 - 1) (fun t _ => he _) (fun t ht => ?_) m
-      (levInv_start B (mem_filter.mp hf).2)
-    obtain ⟨h1, h3⟩ := om_facts hE hmu0 ht.1
-    refine om_mul_add_le (he _) (by positivity) hg.le hmug
-      (div_nonneg (sum_nonneg fun v _ => hc0 v) hE.le) h1 hom2 h3 ?_
-    refine (Qs_prodW_sub_one_le hlam0.le hlam1.le hE hb1 t).trans (add_le_add ?_ ?_)
-    · refine mul_le_mul_of_nonneg_left ?_ (he _)
-      have := div_le_div_of_nonneg_right (hw t.1 ht.1) hE.le
-      rw [← mul_div_assoc]
-      linarith
-    · exact div_le_div_of_nonneg_right (sum_bd_snd_le hb1 _) hE.le
-  have hsum := sum_le_sum hpt
-  rw [← mul_sum, sum_add_distrib, ← mul_sum] at hsum
-  have hs1 := sum_start_prodW_le (κ := κ) (K := K) B hβ hb
-  have hs2 := load_sites_le (K := K) hconn h2 B ha hκ hEG hκE hlam0 hlam1 hmu0 hmu hc0 m
-  rw [hc, sum_sum_nbr G fun y => b y - 1] at hs2
-  set Vol := ∑ x, (deg G x : ℝ) * (b x - 1)
-  set M0 := (mult : ℝ) * a * (4 / (1 - lam) + 4 / (1 - √lam) ^ 3)
-  have hfin := mul_le_mul_of_nonneg_left (hsum.trans (add_le_add hs1 (mul_le_mul_of_nonneg_left hs2 zero_le_two)))
-    (show 0 ≤ 2 / g by positivity)
-  have e1 : ∀ T : ℝ, 2 / g * (g / 2 * T) = T := fun T => by field_simp
-  rw [e1] at hfin
-  refine hfin.trans (le_of_eq ?_)
-  ring
 
 end WeightOne
 

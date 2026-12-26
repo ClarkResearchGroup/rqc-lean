@@ -26,7 +26,7 @@ edges of a graph still apply to it.
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
 | brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1), `gridBrickworkRelDesign` (every D) | additive: `gridDBrickworkDepthLower` (k = 2), `brickworkDepthLower` (D = 1); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder`, `brickworkRelDepthLower` (D = 1), `strongRelDepthOrder` (every D) |
 | path, cycle, tree, expander: sweeps | - | `rowPathCycle`, `rowTree`, `rowDaryTree`, `rowExpander` | - | additive: `treeSlowDesign` (trees of qubits of large degree) |
-| random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched`; strong: `strongRelRandomEdge`, `strongRelRandomEdgeGraph` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
+| random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeSharpLogLog`, `randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched`; strong: `strongRelRandomEdge`, `strongRelRandomEdgeGraph` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower`; strong relative: `strongRelMinCutOrder` |
 | random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | strong: `randomPairsRelDesign`, `strongRelRandomPairs` (every n) | additive: `randomEdgeLowerComplete`, `twoDesignPairsLower` (strong); weak relative: `relativeDesignPairsLowerCount`; strong relative: `strongRelRandomPairsOrder` |
 | star, path, grid: random edges | `twoDesignStar`, `twoDesignPath`, `twoDesignGridRandom` | `randomEdgeStarConstCasc` | weak: `relativeDesignTree` (k = 2; star and path) | additive: `randomEdgeLowerStar`, `randomEdgeLowerPath` |
 | complete trees: random edges | `strongDesignTreeModerate`, `strongDesignTree` | - | weak: `relativeDesignTree` (k = 2; every tree) | additive: `treeDesignLower` (k = 2) |
@@ -134,7 +134,8 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RandomEdgeMatchedLogLog` | From a 2-design to a `k`-design, factor `log log n`, for any connected graph. | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Design.lean` |
+| `RandomEdgeMatchedLogLog` | From a 2-design to a `k`-design of the same error `θ ≤ 1/4`, factor `log log n`, for any connected graph: `100 C(q) k log²(2k) (1 + log(1 + log n)) T₂` gates, `C(q) = randomEdgeLogLogC q`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/Design.lean` |
+| `RandomEdgeSharpLogLog` | The same with `log log n` on a 2-design of constant error only: `2 T₁ + C(q) k log(2k) ((1 + log(1 + log n)) T₂ + (E/c) log(2k/θ))` gates, `T₁` the 2-design count at error `θ⁴/(160000 k⁶)`, `T₂` at error `1/4`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/Design.lean` |
 | `RandomEdgeSharpDesign` | From a 2-design to a `k`-design, polynomial in `k`: `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` random edges of any connected graph form a strong `θ`-approximate `k`-design, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`, `C(q) = randomEdgePolyC q`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedLogPoly` | The same with one error `θ ≤ 1/4` on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedDegAnyPoly` | The same at maximum degree at most `D`: `25 (16 D + 226) C(q) k log²(2k) T₂` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
@@ -236,6 +237,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `RandomEdgeLowerStar` | Random edges of a star with any centre `c`. If `T` of them form a weak `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ ((n−1)/4) log(1/ε)` and `T ≥ ((n−1)/4) (log(n−1) − 9)`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
 | `RandomEdgeLowerPath` | Random edges of a path. If `T` of them form a strong `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (log 2 / 8) (n−1)²`. | `Designs/LowerBounds/RandomEdge/Proof.lean` |
 | `NestedCutsDesign` | Random edges of a graph with several small cuts in a row. | `Designs/LowerBounds/NestedCuts/Proof.lean` |
+| `StarSweepsLower` | One fixed sweep of the star, repeated. If `R` repetitions form a strong `k`-design with additive error `ε`, `k ≥ 2`, then `R ≥ (1 − 1/q² − ε)(n − 1)/q²`: order `n` sweeps, although the diameter is `2`. | `Designs/LowerBounds/StarSweeps/Proof.lean` |
 
 ### `LowerBounds/RelativeError.lean`
 
@@ -261,6 +263,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `StrongRelFixedOrder` | Fixed circuits. Let the circuit with the fixed schedule `S` of `L` gates be a strong `t`-design with relative error `ε`, and let `1 ≤ k`, `2k ≤ t`. Then every site carries at least `strongOrderBound n q k (1 + ε)` gates, and `L` is at least `n/2` times this number. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
 | `StrongRelDepthOrder` | Depth. Let every schedule that the random schedule `X` takes with nonzero probability consist of `T` layers of disjoint gates. If the circuit is a strong `t`-design with relative error `ε`, and `1 ≤ k`, `2k ≤ t`, then `T ≥ strongOrderBound n q k (1 + ε)`. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
 | `StrongRelRandomPairsOrder` | Random pairs of sites. If `T` gates on independent uniformly random pairs of `n ≥ 2` sites form a strong `t`-design with relative error `ε`, and `1 ≤ k`, `2k ≤ t`, then `(n − 2) (k (2 (n−1) log q − log (4k)) − log (1 + ε)) ≤ 2 T`. | `Designs/LowerBounds/StrongRelativeOrder/Proof.lean` |
+| `StrongRelMinCutOrder` | Random edges of a connected graph with `E` edges and smallest cut `c`. If `T` uniformly random edges form a strong `t`-design with relative error `ε ≤ 1`, `n ≥ 3`, `t ≥ 2`, `4t² ≤ q^(n−1)`, then `T ≥ (log q / 54) (E/c) n t`. | `Designs/LowerBounds/StrongRelativeOrder/CutProof.lean` |
 
 ### `LowerBounds/TwoDesignsSharp.lean`
 

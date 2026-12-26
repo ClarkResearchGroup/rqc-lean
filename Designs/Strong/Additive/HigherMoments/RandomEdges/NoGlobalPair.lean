@@ -21,8 +21,6 @@ import Designs.KCopies.Averages.TwoSites
 /-!
 # Random edges of any connected graph: from relative entropy to the error
 
-The file also collects the imports for the step on inputs without global pairs (`LogLog/StartState.lean`).
-
 ## Main results
 
 * `ml_sqrt_midTmin_le`: a relative entropy of at most `midTmin k δ` gives an error of at most `δ` by Pinsker's
