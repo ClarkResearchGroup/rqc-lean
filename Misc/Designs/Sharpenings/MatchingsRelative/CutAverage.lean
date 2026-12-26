@@ -84,15 +84,15 @@ private theorem cutWt_cons (r : ℕ) (x : ℝ) (e : Edge n) (S : List (Edge n)) 
     simp only [IsConflict, mem_labelSet]
     tauto
   by_cases hD : X.l e.1.1 ∈ D ↔ X.l e.1.2 ∈ D
-  · have e1 : innerWt r x S X (X.l e.1.1) (X.l e.1.2) D = cutWt r x S (labelSet X D) := if_pos hD
-    have e2 : crossWt r x S X (X.l e.1.1) (X.l e.1.2) D = 0 := if_pos hD
+  · have e1 : innerWt r x S X (X.l e.1.1) (X.l e.1.2) D = cutWt r x S (labelSet X D) := ite_eq_left hD
+    have e2 : crossWt r x S X (X.l e.1.1) (X.l e.1.2) D = 0 := ite_eq_left hD
     rw [e1, e2, mul_zero, add_zero]
     unfold cutWt
     rw [cnt_cons_neg S fun h => hc.1 h hD]
-  · have e1 : innerWt r x S X (X.l e.1.1) (X.l e.1.2) D = 0 := if_neg hD
+  · have e1 : innerWt r x S X (X.l e.1.1) (X.l e.1.2) D = 0 := ite_eq_right hD
     rw [e1, zero_add]
     unfold cutWt crossWt
-    rw [if_neg hD, cnt_cons_pos S (hc.2 hD), mul_ite, mul_zero, pow_succ']
+    rw [ite_eq_right hD, cnt_cons_pos S (hc.2 hD), mul_ite, mul_zero, pow_succ']
 
 /-- A move changes `labelSet` by at most one site, which no later gate of the layer touches. -/
 private theorem cutWt_le_of_agree {r : ℕ} {x : ℝ} (hx : 0 ≤ x) {S : List (Edge n)} {A A' : Finset (Fin n)}
@@ -115,8 +115,8 @@ private theorem cutWt_le_of_agree {r : ℕ} {x : ℝ} (hx : 0 ≤ x) {S : List (
   rw [hc]
   by_cases h3 : r < A'.card + cnt A S ∧ r + A'.card < n + cnt A S
   · have h4 : r < A.card + (cnt A S + 1) ∧ r + A.card < n + (cnt A S + 1) := ⟨by omega, by omega⟩
-    exact (if_pos h3).trans_le (if_pos h4).ge
-  · refine (if_neg h3).trans_le ?_
+    rw [ite_eq_left h3, ite_eq_left h4]
+  · rw [ite_eq_right h3]
     split_ifs
     exacts [pow_nonneg hx _, le_rfl]
 
@@ -132,16 +132,16 @@ private theorem cutWt_move_le {r : ℕ} {x : ℝ} (hx : 0 ≤ x) {S : List (Edge
       · rw [hs, Function.update_self]
         exact (h.2 hD).symm
       · rw [Function.update_of_ne hs]
-    have e1 : innerWt r x S X a b D = cutWt r x S (labelSet X D) := if_pos hD
-    have e2 : crossWt r x S X a b D = 0 := if_pos hD
+    have e1 : innerWt r x S X a b D = cutWt r x S (labelSet X D) := ite_eq_left hD
+    have e2 : crossWt r x S X a b D = 0 := ite_eq_left hD
     rw [e]
     linarith only [e1, e2]
-  · have e1 : innerWt r x S X a b D = 0 := if_neg hD
+  · have e1 : innerWt r x S X a b D = 0 := ite_eq_right hD
     have h1 := cutWt_le_of_agree (r := r) hx (A := labelSet X D) (A' := labelSet (X.move i (X.l j)) D)
       (fun s hs => by simp only [mem_labelSet, SLab.move, Function.update_of_ne hs]) hS
     rw [e1, zero_add]
     unfold crossWt
-    rw [if_neg hD]
+    rw [ite_eq_right hD]
     exact h1
 
 /-- After the merge the set `D` gives a set of sites that `D` or `D ∆ {a}` gave before. -/
@@ -155,11 +155,11 @@ private theorem cutWt_merge_le {r : ℕ} {x : ℝ} (hx : 0 ≤ x) (S : List (Edg
       ext s
       simp only [mem_labelSet, SLab.merge]
       by_cases hs : X.l s = a
-      · rw [if_pos hs, hs]
+      · rw [ite_eq_left hs, hs]
         exact h.symm
-      · rw [if_neg hs]
+      · rw [ite_eq_right hs]
         exact (h' _ hs).symm
-    have e1 : innerWt r x S X a b D' = cutWt r x S (labelSet X D') := if_pos (h.trans (h' b hab.symm).symm)
+    have e1 : innerWt r x S X a b D' = cutWt r x S (labelSet X D') := ite_eq_left (h.trans (h' b hab.symm).symm)
     rw [e, e1]
   by_cases h : a ∈ D ↔ b ∈ D
   · rw [key D h fun _ _ => Iff.rfl]
@@ -241,7 +241,7 @@ theorem tilt_cutAvg_le (hq : 1 < q) (r : ℕ) {S : List (Edge n)} (hS : S.Pairwi
     split_ifs with hab
     · have h1 : cutAvg r (1 - pPrime q) (e :: S) X = cutAvg r (1 - pPrime q) S X := by
         unfold cutAvg
-        simp only [cutWt_cons, hab, innerWt, crossWt, iff_self, if_true, mul_zero, add_zero]
+        simp only [cutWt_cons, hab, innerWt, crossWt, iff_self, ↓reduceIte, mul_zero, add_zero]
       rw [h1]
       exact ih hS X
     · obtain ⟨N, C, hN, hC, h1, c1, c2, c3⟩ := exists_cutAvg_split r hx hd X hab
@@ -330,7 +330,7 @@ theorem four_pow_parts_le {r : ℕ} (hr : 3 * r < n) (x : ℝ) (Y : SLab n) (hY 
           exact_mod_cast two_pow_le_card Y D₀
       _ = ∑ D ∈ univ.filter (fun D => labelSet Y D = labelSet Y D₀), (1 : ℝ) := by simp
       _ = ∑ D ∈ univ.filter (fun D => labelSet Y D = labelSet Y D₀), cutWt r x [] (labelSet Y D) :=
-          sum_congr rfl fun D hD => by rw [(mem_filter.1 hD).2, cutWt_nil, if_pos hD₀]
+          sum_congr rfl fun D hD => by rw [(mem_filter.1 hD).2, cutWt_nil, ite_eq_left hD₀]
       _ ≤ ∑ D, cutWt r x [] (labelSet Y D) := by
           refine sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun D _ _ => ?_
           rw [cutWt_nil]

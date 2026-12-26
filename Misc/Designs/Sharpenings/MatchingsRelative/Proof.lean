@@ -229,8 +229,9 @@ private theorem dev_noGiant_le (hq : 2 ≤ q) (T : ℕ) (σ : Config n) (Y : SLa
   have hS0 : 0 ≤ sectorMass n q Y.sgn := sum_nonneg fun y _ => (piWeight_pos hq1 y).le
   have hS1 : sectorMass n q Y.sgn ≤ 1 := by
     rw [SLab.sectorMass_eq hq1 Y.sgn_cases]
-    have h3 : q⁻¹ ^ n ≤ 1 := pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hq1.le)
-    have h4 : 0 ≤ q⁻¹ ^ n := by positivity
+    have hi : 0 ≤ q⁻¹ := inv_nonneg.2 (by linarith only [hq])
+    have h3 : q⁻¹ ^ n ≤ 1 := pow_le_one₀ hi (inv_le_one_of_one_le₀ hq1.le)
+    have h4 : 0 ≤ q⁻¹ ^ n := pow_nonneg hi n
     rcases Y.sgn_cases with h | h <;> rw [h] <;> linarith only [h3, h4]
   have hg : ∀ y, Y.g y ≤ 4 ^ Y.parts * Y.h q := fun y => by
     refine (Y.g_le_pow_mul_h hq1 y).trans (mul_le_mul_of_nonneg_right ?_ hh)
