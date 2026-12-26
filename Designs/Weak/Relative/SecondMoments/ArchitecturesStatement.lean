@@ -1,5 +1,6 @@
 import Designs.Model.AllToAllStatement
 import Designs.Model.GraphWeightStatement
+import Designs.Model.MatchingStatement
 import Designs.Weak.Relative.SecondMoments.CriterionStatement
 import Results.Definitions.Laws
 import Results.Definitions.ScheduleLaw
@@ -22,6 +23,7 @@ in the same file.
 
 * `RelativeDesignBlocks`: `R ≥ (10/κ) log (16 q n²/ε)` independent blocks of crossing rate at least `κ`.
 * `RelativeDesignAllToAll`: `T ≥ 10 n log (16 q n²/ε)` gates on uniformly random pairs of sites.
+* `RelativeDesignMatchings`: `T ≥ 20 log (16 q n²/ε)` independent random matchings of all sites.
 * `RelativeDesignThinned`: `R ≥ (10/p) log (16 q n²/ε)` repetitions of a connected list of gates, when every gate is
   present independently with probability `p`.
 -/
@@ -54,6 +56,13 @@ def RelativeDesignAllToAll : Prop :=
   ∀ (n q : ℕ) [NeZero q] (ε : ℝ) (T : ℕ) (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1),
     2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → 10 * n * log (16 * q * (n : ℝ) ^ 2 / ε) ≤ T →
     IsRelativeDesign (scheduleLaw q (randomEdges (unifW n) h0 h1 T)) 2 ε
+
+/-! ## Random matchings -/
+
+/-- `T` independent uniformly random maximum matchings of the `n` sites; one site is idle when `n` is odd. -/
+def RelativeDesignMatchings : Prop :=
+  ∀ (n q T : ℕ) [NeZero q] (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    20 * log (16 * q * (n : ℝ) ^ 2 / ε) ≤ T → IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) 2 ε
 
 /-! ## Gates that are present at random -/
 
