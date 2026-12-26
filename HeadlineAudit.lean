@@ -127,6 +127,9 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+#print axioms StrongKDesign.randomEdgeSharpDesign
+#print axioms StrongKDesign.randomEdgeMatchedLogPoly
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyPoly
 #print axioms StrongKDesign.randomEdgeMatchedErrDivNConst
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc
 #print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
@@ -282,6 +285,9 @@ example : StrongKDesign.RowExpander := StrongKDesign.rowExpander
 example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
 example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
 example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+example : StrongKDesign.RandomEdgeSharpDesign := StrongKDesign.randomEdgeSharpDesign
+example : StrongKDesign.RandomEdgeMatchedLogPoly := StrongKDesign.randomEdgeMatchedLogPoly
+example : StrongKDesign.RandomEdgeMatchedDegAnyPoly := StrongKDesign.randomEdgeMatchedDegAnyPoly
 example : StrongKDesign.RandomEdgeMatchedErrDivNConst := StrongKDesign.randomEdgeMatchedErrDivNConst
 example : StrongKDesign.RandomEdgeExpansionConstCasc := StrongKDesign.randomEdgeExpansionConstCasc
 example : StrongKDesign.RandomEdgeExpansionDegConstCasc := StrongKDesign.randomEdgeExpansionDegConstCasc

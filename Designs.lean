@@ -331,6 +331,17 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.Weights
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.StartState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
 import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.BlockCost
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.ConstantBounds
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.CountBound
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.CountDefs
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.Design
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.Growth
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.Middle
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.MixedDecay
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.OneKindDecay
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.SectorError
+import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.SeedMarginals
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.OneState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary

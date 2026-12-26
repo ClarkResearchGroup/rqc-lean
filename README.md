@@ -81,6 +81,9 @@ Counts are for fixed q, k and ε unless ε appears. In the table below, except f
 | – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
 | Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
 | Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
+| Random edges of any connected graph with E edges and minimum cut c | 2 T₂ + C(q) (E/c) k log(2k) log(2nk/ε) gates, T₂ the 2-design count at error ε⁴/(160000 k⁶), ε ≤ 1/4 | `randomEdgeSharpDesign` |
+| – with the same error ε for T₂ | C(q) k log²(2k) (T₂ + (E/c) log n) gates | `randomEdgeMatchedLogPoly` |
+| – at maximum degree D | C(q) (D + 1) k log²(2k) T₂ gates, T₂ at the same error ε | `randomEdgeMatchedDegAnyPoly` |
 | Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
 | Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
 | Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
