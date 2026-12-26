@@ -436,7 +436,7 @@ theorem spectral_step_frame {f : Mat → ℝ} (hf : Rqc.IsSpectral f) {B C : Mat
     rw [Variance.step_eq]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   have h2 : J * Jᴴ = Fᴴ * (1 + Rqc.cj u C) * F := by
-    rw [ThetaFree.cj_eq_Cu, ← ThetaFree.unitary_one_add, ← hBB]
+    rw [← ThetaFree.unitary_one_add, ← hBB]
     simp only [J, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   rw [h1, ← hf.swap, h2]
 

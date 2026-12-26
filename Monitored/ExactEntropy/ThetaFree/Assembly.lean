@@ -351,32 +351,6 @@ theorem Pk_nonneg {f : Mat → ℝ} (hf : WinReg f) (hf0 : ∀ X : Mat, X.PosDef
   rw [Pk_eq_integral hf hB k hY]
   exact integral_nonneg fun V => hf0 _ (push_posDef hB k V hY)
 
-theorem mink_two {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (a b : Ω → ℝ)
-    (ha0 : ∀ x, 0 ≤ a x) (hb0 : ∀ x, 0 ≤ b x) (ha : Integrable a μ) (hb : Integrable b μ) :
-    ∫ x, (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2 ∂μ
-      ≤ (Real.sqrt (∫ x, a x ∂μ) + Real.sqrt (∫ x, b x ∂μ)) ^ 2 := by
-  have Ia : 0 ≤ ∫ x, a x ∂μ := integral_nonneg ha0
-  have Ib : 0 ≤ ∫ x, b x ∂μ := integral_nonneg hb0
-  have key := Rqc.integral_le_sq_sum_of_integral_sq_le μ (Finset.univ : Finset (Fin 2))
-    (fun i x => ![Real.sqrt (a x), Real.sqrt (b x)] i)
-    ![Real.sqrt (∫ x, a x ∂μ), Real.sqrt (∫ x, b x ∂μ)]
-    (fun i _ => by fin_cases i <;> simp)
-    (fun i _ => by
-      fin_cases i
-      · show Integrable (fun x => Real.sqrt (a x) ^ 2) μ
-        simp_rw [Real.sq_sqrt (ha0 _)]; exact ha
-      · show Integrable (fun x => Real.sqrt (b x) ^ 2) μ
-        simp_rw [Real.sq_sqrt (hb0 _)]; exact hb)
-    (fun i _ => by
-      fin_cases i
-      · show ∫ x, Real.sqrt (a x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, a x ∂μ) ^ 2
-        simp_rw [Real.sq_sqrt (ha0 _)]; rw [Real.sq_sqrt Ia]
-      · show ∫ x, Real.sqrt (b x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, b x ∂μ) ^ 2
-        simp_rw [Real.sq_sqrt (hb0 _)]; rw [Real.sq_sqrt Ib])
-    (fun x => (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2) (fun x => sq_nonneg _)
-    (fun x => by simp [Fin.sum_univ_two])
-  simpa [Fin.sum_univ_two] using key
-
 section steps
 
 variable {B C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}

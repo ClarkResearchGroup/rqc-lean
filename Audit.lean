@@ -202,29 +202,23 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/ThetaFree/Gradient.lean
 #print axioms ThetaFree.Pk_eq_integral
-#print axioms ThetaFree.continuousOn_gradPk
-#print axioms ThetaFree.trace_mul_gradPk
-#print axioms ThetaFree.Nw_gradPk_le
-#print axioms ThetaFree.jensen_N
 #print axioms ThetaFree.EU_swap
 
 -- ExactEntropy/ThetaFree/Increment.lean
 #print axioms ThetaFree.D_split
 #print axioms ThetaFree.S_diff_frame
 #print axioms ThetaFree.Drel_frame_le
+#print axioms ThetaFree.log_sandwich_le
+#print axioms ThetaFree.logterm_hs_le
 #print axioms ThetaFree.hs_Dinc_le
 #print axioms ThetaFree.D_hs_le
 #print axioms ThetaFree.trace_Y0_sq
 #print axioms ThetaFree.q_le_one
 
--- ExactEntropy/ThetaFree/RUpperGrad.lean
-#print axioms ThetaFree.RR_upperGrad
-#print axioms ThetaFree.continuous_RR
-#print axioms ThetaFree.continuous_GammaR
-#print axioms ThetaFree.RR_phase
-#print axioms ThetaFree.GammaR_nonneg
-#print axioms ThetaFree.hR_eq_step
-#print axioms ThetaFree.hs_pb
+-- ExactEntropy/ThetaFree/EntropyPath.lean
+#print axioms ThetaFree.hasDerivAt_vnEntropy
+#print axioms ThetaFree.pathGrad_remS
+#print axioms ThetaFree.var_remS_le
 
 -- ExactEntropy/ThetaFree/Scalar.lean
 #print axioms ThetaFree.dGm_split_z23
@@ -233,6 +227,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ThetaFree.split_real_23
 
 -- ExactEntropy/ThetaFree/StepVar.lean
+#print axioms ThetaFree.var_frame_le
+#print axioms ThetaFree.var_average_le
 #print axioms ThetaFree.cvar_step_le
 
 -- ExactEntropy/Tools/ChebSplit.lean
@@ -264,11 +260,6 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/Tools/PowerSumBounds.lean
 #print axioms PowerSums.κ_le_eps
-
--- ExactEntropy/Tools/SchurTest.lean
-#print axioms SchurTest.schur_weight_le
-#print axioms SchurTest.schur_bound
-#print axioms SchurTest.logterm_hs_le
 
 -- ExactEntropy/VarZBound.lean
 #print axioms VarZBound.varZ_bound

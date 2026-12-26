@@ -6,41 +6,33 @@ import RqcLean.Matrix.Eigenvalues.Diagonalization
 import RqcLean.Entropy.Klein
 import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Matrix.Functions.Log
-import ExactEntropy.Tools.SchurTest
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import ExactEntropy.ThetaFree.Gradient
-
 
 /-!
 # The pointwise increment bound (`route2_alt.tex` §3)
 
-**The increment.**  For an invertible `F` (in the Poincaré step `F = G W_V`, the factor of the
-pulled-back state, so that `push V (Gᴴ X G) = Fᴴ X F`) and a Hermitian `C′` (`= U C Uᴴ`) put
-`Y = Fᴴ F`, `Y′ = Fᴴ (1 + C′) F` and
+**The increment.**  For an invertible `F` (in the application `F = G W_V`, the factor of the pushed state along the
+future path `V`) and a Hermitian `C′` (`= U C Uᴴ`) put `Y = Fᴴ F`, `Y′ = Fᴴ (1 + C′) F` and
   `Dinc F C′ = F (gradS Y′ − gradS Y) Fᴴ`
-(`gradS` from `Gradient.lean`).  This is the note's `Z_K(C′) − Z_K(0)` up to sign, and
-`Nw Y (gradS Y′ − gradS Y) = ‖Dinc F C′‖₂²` (`Nw_eq_frobSq_Dinc`, via `frobSq_conj_eq_sandwichNormSq`), i.e.
-exactly the integrand of `jensen_N` with `Y := push V N₀`, `Y′ := push V N₀′`.
+(`gradS` from `RqcLean/Entropy/Gradient.lean`); `Nw Y (gradS Y′ − gradS Y) = ‖Dinc F C′‖₂²` (`Nw_eq_frobSq_Dinc`).
 
 **The frame.**  `T = re tr Y`, `M = Mfr F = T^{-1/2} Fᴴ`, so `ρ = M Mᴴ = Y/T` and
 `Γ = Mᴴ M = F Fᴴ / T` (`tr Γ = 1`), `a = re tr(Γ C′)`, `T′ = re tr Y′ = T (1 + a)`,
 `Y0 F = −F gradS(Y) Fᴴ = Mᴴ L(ρ) M` (`tr Y0 = 0`, `tr Y0² = Gm Y`).
 
+* `log_sandwich_le`: `tr(D A D B) ≤ ‖B − A‖₂²` for `A, B ≻ 0` and `D = log B − log A` (entrywise in the two eigenbases,
+  `αβ(log β − log α)² ≤ (β − α)²`), and its consequence `logterm_hs_le`:
+  `‖Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M‖₂ ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))` for `−ε ⪯ C ⪯ ε`;
 * `D_split`: `−Dinc = κ • W + (κ c) • Γ + (κ − 1) • Y0` with `κ = T/T′ = (1+a)⁻¹`,
   `W = Mᴴ(log(M(1+C′)Mᴴ) − log(MMᴴ))M`, `c = S(Y′) − S(Y) − log(T′/T)` (Lemma split);
 * `S_diff_frame`: `S(Y′) − S(Y) = −κ re tr(Y0 C′) − D(ρ′‖ρ)` and `Drel_frame_le`:
   `0 ≤ D(ρ′‖ρ) ≤ κ δ √(re tr(Γ C′²))`, `δ = log((1+ε)/(1−ε))` (Lemma Sdiff, Klein + Loewner sandwich
   `ρ/r ⪯ ρ′ ⪯ rρ`);
 * `hs_Dinc_le`: `‖Dinc F C′‖₂ ≤ (1−ε)⁻² [√t1 + √q|t2(Y0)| + δ√q√t3 + √q|a| + |a|√G]`
-  (Corollary pointwise, in the uniform form of `IncrTwirl.ptBound`);
-* `D_hs_le`: `Nw Y (gradS Y′ − gradS Y) ≤ ptBound (Mfr F)ᴴ(Mfr F) (Y0 F) C q G δ ε U ^ 2` with
-  `C′ = cj U C`, the hypothesis `hD` of `IncrTwirl.EU_D_sq_le`; together with `trace_Gam`,
-  `Y0_isHermitian`, `trace_Y0`, `trace_Y0_sq`, `trace_Gam_sq`, `q_le_one`.
-
-*Import note.* `IncrTwirl` and `Gradient` both declare `ThetaFree.continuous_trace_re`, so they cannot be
-imported together; this file therefore does not import `IncrTwirl`, and `D_hs_le` is stated for a
-general Hermitian `C′` with `ptBound` unfolded.  With `C′ = cj U C` its right side is definitionally
-`ptBound ((Mfr F)ᴴ * Mfr F) (Y0 F) C q G δ ε U ^ 2` (checked against a verbatim copy of the
-`IncrTwirl` definitions), so once the clash is renamed the wrapper is `D_hs_le hd hF (isHermitian_cj hC U) …`.
+  (Corollary pointwise);
+* `D_hs_le`: the same squared, for a general Hermitian `C′`.  With `C′ = cj U C` its right side is definitionally
+  `ptBound ((Mfr F)ᴴ * Mfr F) (Y0 F) C q G δ ε U ^ 2`, the hypothesis `hD` of `IncrTwirl.EU_D_sq_le`.
 -/
 
 open Rqc
@@ -74,6 +66,176 @@ end frob
 /-- `hs X = √(re tr X²)` for Hermitian `X` -/
 theorem hs_herm {X : Mat} (hX : Xᴴ = X) : Rqc.hs X = Real.sqrt ((X * X).trace.re) := by
   rw [re_trace_mul_self_eq_frobSq hX]; rfl
+
+/-! ## The logarithm term -/
+
+/-- the logarithmic mean dominates the geometric mean: `ab(log b − log a)² ≤ (b − a)²` -/
+theorem mul_sq_log_sub_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    a * b * (Real.log b - Real.log a) ^ 2 ≤ (b - a) ^ 2 := by
+  have key : ∀ {x y : ℝ}, 0 < x → x ≤ y → x * y * (Real.log y - Real.log x) ^ 2 ≤ (y - x) ^ 2 := by
+    intro x y hx hxy
+    have hy : 0 < y := hx.trans_le hxy
+    have hr : 0 < y / x := div_pos hy hx
+    obtain ⟨z, hz⟩ : ∃ z : ℝ, z = Real.sqrt (y / x) := ⟨_, rfl⟩
+    have hz0 : 0 < z := by rw [hz]; exact Real.sqrt_pos.2 hr
+    have hz2 : z ^ 2 = y / x := by rw [hz]; exact Real.sq_sqrt hr.le
+    have hl : Real.log z = (Real.log y - Real.log x) / 2 := by
+      rw [hz, Real.log_sqrt hr.le, Real.log_div hy.ne' hx.ne']
+    have h0 : Real.log x ≤ Real.log y := Real.log_le_log hx hxy
+    -- `log z ≤ sinh (log z) = (z − z⁻¹)/2`
+    have h1 := Real.self_le_sinh_iff.2 (show 0 ≤ Real.log z by rw [hl]; linarith only [h0])
+    rw [Real.sinh_log hz0, hl] at h1
+    have h2 : (Real.log y - Real.log x) ^ 2 ≤ (z - z⁻¹) ^ 2 :=
+      pow_le_pow_left₀ (sub_nonneg.2 h0) (by linarith only [h1]) 2
+    have e1 : z * z⁻¹ = 1 := mul_inv_cancel₀ hz0.ne'
+    have e2 : z ^ 2 * x = y := by rw [hz2]; exact div_mul_cancel₀ y hx.ne'
+    have e3 : z⁻¹ ^ 2 * y = x := by
+      calc z⁻¹ ^ 2 * y = (z * z⁻¹) ^ 2 * x := by rw [← e2]; ring
+        _ = x := by rw [e1]; ring
+    calc x * y * (Real.log y - Real.log x) ^ 2 ≤ x * y * (z - z⁻¹) ^ 2 :=
+          mul_le_mul_of_nonneg_left h2 (mul_pos hx hy).le
+      _ = y * (z ^ 2 * x) - 2 * x * y * (z * z⁻¹) + x * (z⁻¹ ^ 2 * y) := by ring
+      _ = (y - x) ^ 2 := by rw [e1, e2, e3]; ring
+  rcases le_total a b with h | h
+  · exact key ha h
+  · calc a * b * (Real.log b - Real.log a) ^ 2 = b * a * (Real.log a - Real.log b) ^ 2 := by ring
+      _ ≤ (a - b) ^ 2 := key hb h
+      _ = (b - a) ^ 2 := by ring
+
+/-- `re tr(N diag(α) Nᴴ diag(β)) = Σⱼᵢ αᵢ βⱼ |Nⱼᵢ|²` -/
+theorem re_trace_mul_diagonal_sandwich (N : Mat) (α β : Fin d → ℝ) :
+    (N * diagonal (fun i => (α i : ℂ)) * Nᴴ * diagonal (fun j => (β j : ℂ))).trace.re
+      = ∑ j, ∑ i, α i * β j * ‖N j i‖ ^ 2 := by
+  have h : (N * diagonal (fun i => (α i : ℂ)) * Nᴴ * diagonal (fun j => (β j : ℂ))).trace
+      = ((∑ j, ∑ i, α i * β j * ‖N j i‖ ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    unfold Matrix.trace
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Matrix.diag_apply, Matrix.mul_diagonal, Matrix.mul_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.mul_diagonal, conjTranspose_apply, ← Complex.conj_mul', Complex.star_def]
+    ring
+  rw [h, Complex.ofReal_re]
+
+/-- **The logarithm against its two arguments**: `re tr(D A D B) ≤ ‖B − A‖₂²` with `D = log B − log A`, `A, B ≻ 0`. -/
+theorem log_sandwich_le {A B : Mat} (hA : A.PosDef) (hB : B.PosDef) :
+    ((mlog B - mlog A) * A * (mlog B - mlog A) * B).trace.re ≤ Rqc.frobSq (B - A) := by
+  have hDh : (mlog B - mlog A)ᴴ = mlog B - mlog A := by
+    rw [conjTranspose_sub, mlog_conjTranspose, mlog_conjTranspose]
+  set D := mlog B - mlog A with hD
+  set V : Mat := (hA.1.eigenvectorUnitary : Mat) with hV
+  set U : Mat := (hB.1.eigenvectorUnitary : Mat) with hU
+  set α := hA.1.eigenvalues with hα
+  set β := hB.1.eigenvalues with hβ
+  have hVu : V ∈ unitaryGroup (Fin d) ℂ := hA.1.eigenvectorUnitary.2
+  have hUu : U ∈ unitaryGroup (Fin d) ℂ := hB.1.eigenvectorUnitary.2
+  have hV1 : Vᴴ * V = 1 := eig_unitary hA.1
+  have hU1 : Uᴴ * U = 1 := eig_unitary hB.1
+  have eA : A = V * diagonal (fun i => (α i : ℂ)) * Vᴴ := spec_eq hA.1
+  have eB : B = U * diagonal (fun i => (β i : ℂ)) * Uᴴ := spec_eq hB.1
+  have lA : mlog A = V * diagonal (fun i => (Real.log (α i) : ℂ)) * Vᴴ := mlog_eq_eig hA.1
+  have lB : mlog B = U * diagonal (fun i => (Real.log (β i) : ℂ)) * Uᴴ := mlog_eq_eig hB.1
+  -- both differences are multiples of the overlap matrix `Uᴴ V`, entry by entry
+  have hent : ∀ (a b : Fin d → ℂ) (j i : Fin d),
+      (Uᴴ * (U * diagonal b * Uᴴ - V * diagonal a * Vᴴ) * V) j i = (b j - a i) * (Uᴴ * V) j i := by
+    intro a b j i
+    have e : Uᴴ * (U * diagonal b * Uᴴ - V * diagonal a * Vᴴ) * V
+        = diagonal b * (Uᴴ * V) - Uᴴ * V * diagonal a := by
+      calc Uᴴ * (U * diagonal b * Uᴴ - V * diagonal a * Vᴴ) * V
+          = (Uᴴ * U) * diagonal b * (Uᴴ * V) - Uᴴ * V * diagonal a * (Vᴴ * V) := by
+            simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+        _ = _ := by rw [hU1, hV1, Matrix.one_mul, Matrix.mul_one]
+    rw [e, Matrix.sub_apply, Matrix.diagonal_mul, Matrix.mul_diagonal]
+    ring
+  have hDe : ∀ j i, (Uᴴ * D * V) j i = ((Real.log (β j) - Real.log (α i) : ℝ) : ℂ) * (Uᴴ * V) j i := by
+    intro j i
+    rw [hD, lA, lB, hent, Complex.ofReal_sub]
+  have hEe : ∀ j i, (Uᴴ * (B - A) * V) j i = ((β j - α i : ℝ) : ℂ) * (Uᴴ * V) j i := by
+    intro j i
+    have h : B - A = U * diagonal (fun i => (β i : ℂ)) * Uᴴ - V * diagonal (fun i => (α i : ℂ)) * Vᴴ := by
+      rw [← eA, ← eB]
+    rw [h, hent, Complex.ofReal_sub]
+  -- the left side in the eigenbases
+  have hL : (D * A * D * B).trace.re = ∑ j, ∑ i, α i * β j * ‖(Uᴴ * D * V) j i‖ ^ 2 := by
+    rw [← re_trace_mul_diagonal_sandwich (Uᴴ * D * V) α β]
+    refine congrArg Complex.re ?_
+    have h1 : D * A * D * B = D * V * diagonal (fun i => (α i : ℂ)) * Vᴴ * D * U
+        * diagonal (fun i => (β i : ℂ)) * Uᴴ := by
+      conv_lhs => rw [eA, eB]
+      simp only [Matrix.mul_assoc]
+    rw [h1, Matrix.trace_mul_comm]
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, hDh, Matrix.mul_assoc]
+  have hR : Rqc.frobSq (B - A) = ∑ j, ∑ i, ‖(Uᴴ * (B - A) * V) j i‖ ^ 2 := by
+    rw [← frobSq_mul_left (conjTranspose_mem_unitaryGroup hUu) (B - A), ← frobSq_mul_right hVu (Uᴴ * (B - A))]
+    rfl
+  rw [hL, hR]
+  refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun i _ => ?_
+  rw [hDe, hEe, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, mul_pow, mul_pow, Real.norm_eq_abs,
+    Real.norm_eq_abs, sq_abs, sq_abs, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_sq_log_sub_le (hA.eigenvalues_pos i) (hB.eigenvalues_pos j)) (sq_nonneg _)
+
+/-- **The logarithm term** (`route2_alt`, Proposition log, crude form):
+`‖Mᴴ(log(M(1+C)Mᴴ) − log(MMᴴ))M‖₂ ≤ (1−ε)⁻¹ √(re tr(ΓCΓC))`, `Γ = MᴴM`.  With `A = MMᴴ`, `B = M(1+C)Mᴴ ⪰ (1−ε)A` the
+square of the left side is `re tr(DADA) ≤ (1−ε)⁻¹ re tr(DADB)`, and `log_sandwich_le` applies. -/
+theorem logterm_hs_le {M C : Mat} (hM : IsUnit M.det) (hC : C.IsHermitian) {ε : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hlo : (C + ε • (1 : Mat)).PosSemidef) :
+    Rqc.hs (Mᴴ * (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)) * M)
+      ≤ (1 - ε)⁻¹ * Real.sqrt ((Mᴴ * M * C * (Mᴴ * M) * C).trace.re) := by
+  have hε1' : 0 < 1 - ε := by linarith only [hε1]
+  have hA : (M * Mᴴ).PosDef := posDef_mul_conjTranspose_self_of_isUnit hM
+  have hB : (M * (1 + C) * Mᴴ).PosDef := by
+    have h := (Rqc.posDef_one_add hε1 hlo).conjTranspose_mul_mul_same (B := Mᴴ)
+      (mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det Mᴴ).mpr (by rw [det_conjTranspose]; exact hM.star)))
+    rwa [conjTranspose_conjTranspose] at h
+  have key := log_sandwich_le hA hB
+  have hDh : (mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ))ᴴ = mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ) := by
+    rw [conjTranspose_sub, mlog_conjTranspose, mlog_conjTranspose]
+  set D := mlog (M * (1 + C) * Mᴴ) - mlog (M * Mᴴ)
+  set t1 := (Mᴴ * M * C * (Mᴴ * M) * C).trace.re with ht1
+  -- `‖B − A‖₂² = t1`
+  have hBA : Rqc.frobSq (M * (1 + C) * Mᴴ - M * Mᴴ) = t1 := by
+    have e : M * (1 + C) * Mᴴ - M * Mᴴ = M * C * Mᴴ := by
+      rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, add_sub_cancel_left]
+    have hh : (M * C * Mᴴ)ᴴ = M * C * Mᴴ := by
+      simp only [conjTranspose_mul, conjTranspose_conjTranspose, hC.eq, Matrix.mul_assoc]
+    rw [e, ← re_trace_mul_self_eq_frobSq hh, ht1]
+    refine congrArg Complex.re ?_
+    rw [show M * C * Mᴴ * (M * C * Mᴴ) = M * (C * (Mᴴ * M) * C * Mᴴ) by simp only [Matrix.mul_assoc],
+      Matrix.trace_mul_comm, show C * (Mᴴ * M) * C * Mᴴ * M = C * ((Mᴴ * M) * C * (Mᴴ * M)) by
+        simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
+  -- `(1 − ε) A ⪯ B`, paired with `D A D ⪰ 0`
+  have hlow : (1 - ε) * Rqc.frobSq (Mᴴ * D * M) ≤ (D * (M * Mᴴ) * D * (M * (1 + C) * Mᴴ)).trace.re := by
+    have hP : (M * (1 + C) * Mᴴ - (1 - ε) • (M * Mᴴ)).PosSemidef := by
+      have e : M * (1 + C) * Mᴴ - (1 - ε) • (M * Mᴴ) = M * (C + ε • (1 : Mat)) * Mᴴ := by
+        simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, sub_smul,
+          one_smul]
+        abel
+      rw [e]; exact hlo.mul_mul_conjTranspose_same M
+    have hQ : (D * (M * Mᴴ) * D).PosSemidef := by
+      have h := hA.posSemidef.mul_mul_conjTranspose_same D
+      rwa [hDh] at h
+    have h := Rqc.re_trace_mul_nonneg hQ hP
+    have hW : Rqc.frobSq (Mᴴ * D * M) = (D * (M * Mᴴ) * D * (M * Mᴴ)).trace.re := by
+      rw [← sandwichNormSq_factor, Rqc.sandwichNormSq, hDh]
+      refine congrArg Complex.re ?_
+      rw [show M * Mᴴ * D * (M * Mᴴ) * D = M * Mᴴ * (D * (M * Mᴴ) * D) by simp only [Matrix.mul_assoc],
+        Matrix.trace_mul_comm]
+    rw [Matrix.mul_sub, Matrix.mul_smul, trace_sub, trace_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul,
+      ← hW] at h
+    linarith only [h]
+  have h1 : (1 - ε) * Rqc.frobSq (Mᴴ * D * M) ≤ t1 := hlow.trans (key.trans_eq hBA)
+  have hK1 : 1 ≤ (1 - ε)⁻¹ := (one_le_inv₀ hε1').mpr (by linarith only [hε0])
+  have hK0 : 0 ≤ (1 - ε)⁻¹ := zero_le_one.trans hK1
+  have ht0 : 0 ≤ t1 := (mul_nonneg hε1'.le (Rqc.frobSq_nonneg _)).trans h1
+  have h2 : Rqc.frobSq (Mᴴ * D * M) ≤ (1 - ε)⁻¹ ^ 2 * t1 := by
+    calc Rqc.frobSq (Mᴴ * D * M) = (1 - ε)⁻¹ * ((1 - ε) * Rqc.frobSq (Mᴴ * D * M)) := by
+          rw [← mul_assoc, inv_mul_cancel₀ hε1'.ne', one_mul]
+      _ ≤ (1 - ε)⁻¹ * t1 := mul_le_mul_of_nonneg_left h1 hK0
+      _ ≤ (1 - ε)⁻¹ * ((1 - ε)⁻¹ * t1) :=
+          mul_le_mul_of_nonneg_left (le_mul_of_one_le_left ht0 hK1) hK0
+      _ = (1 - ε)⁻¹ ^ 2 * t1 := by ring
+  calc Rqc.hs (Mᴴ * D * M) ≤ Real.sqrt ((1 - ε)⁻¹ ^ 2 * t1) := Real.sqrt_le_sqrt h2
+    _ = (1 - ε)⁻¹ * Real.sqrt t1 := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hK0]
 
 /-! ## Definitions -/
 
@@ -320,15 +482,13 @@ theorem frobSq_eq_re (A : Mat) : Rqc.frobSq A = (Aᴴ * A).trace.re := by
 /-- Cauchy–Schwarz in Hilbert–Schmidt: `re tr(Aᴴ B) ≤ ‖A‖₂ ‖B‖₂` -/
 theorem re_trace_cmul_le (A B : Mat) :
     (Aᴴ * B).trace.re ≤ Real.sqrt (Rqc.frobSq A) * Real.sqrt (Rqc.frobSq B) := by
-  have e : (Aᴴ * B).trace.re = ∑ i, ∑ j, (star (A j i) * B j i).re := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
-  have hA : Rqc.frobSq A = ∑ i, ∑ j, ‖A j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
-  have hB : Rqc.frobSq B = ∑ i, ∑ j, ‖B j i‖ ^ 2 := by unfold Rqc.frobSq; exact Finset.sum_comm
-  rw [e, hA, hB]
-  refine le_trans ?_ (SchurTest.sum2_le (fun i j => ‖A j i‖) (fun i j => ‖B j i‖))
-  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  refine (Complex.re_le_norm _).trans (le_of_eq ?_)
-  rw [norm_mul, norm_star]
+  have h : Rqc.hs Aᴴ = Rqc.hs A := by
+    unfold Rqc.hs Rqc.frobSq
+    rw [Finset.sum_comm]
+    simp only [conjTranspose_apply, norm_star]
+  have h2 := (le_abs_self _).trans (abs_re_trace_mul_le Aᴴ B)
+  rw [h] at h2
+  exact h2
 
 theorem r_facts {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) :
     0 < (1 + ε) / (1 - ε) ∧ (1 + ε) / (1 - ε) * (1 - ε) = 1 + ε ∧
@@ -525,7 +685,7 @@ theorem hs_Dinc_le (hd : 0 < d) {F C' : Mat} (hF : IsUnit F.det) (hC : C'.IsHerm
     (by rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
         exact inv_mul_cancel₀ (by rw [hstep]; have := abs_le.mp ha; nlinarith))
     (by rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]; exact inv_mul_cancel₀ hT.ne')
-  have hW := SchurTest.logterm_hs_le (isUnit_det_Mfr hd hF) hC hε0 hε1 hlo hhi
+  have hW := logterm_hs_le (isUnit_det_Mfr hd hF) hC hε0 hε1 hlo
   have hlog := Rqc.abs_log_one_add_le ha hε1
   set Γ := (Mfr F)ᴴ * Mfr F with hΓ
   set T := Tr F

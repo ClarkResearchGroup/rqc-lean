@@ -6,35 +6,21 @@ import Mathlib.Analysis.Matrix.Order
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
-import RqcLean.Haar.MatrixIntegral
 import RqcLean.Channel.HaarStep
 import RqcLean.Entropy.Gradient
 import RqcLean.Entropy.Klein
 import RqcLean.Matrix.Positive.Loewner
 
 /-!
-# The entropy gradient, its pulled-back average, and Jensen
+# The path push-forward
 
-Conventions (checked numerically; factor form of the route-2 note §3):
-* `gradS Y = −(log(Y/T) + S(Y))/T`, `T = re tr Y`, the Euclidean gradient of `Sm` at `Y ≻ 0`
-  (`∇S(Y) = −L(Y/tr Y)/tr Y`): `Sm(Y + tE) = Sm Y + t·re tr(gradS Y · E) + O(t²)`.
-  Defined by the continuous functional calculus (`cfc Real.log`), no derivative;
-  `gradS_eq_eig` is the eigen form.
-* `Nw Y W = re tr(Y W Y Wᴴ)` (`= ‖Y^{1/2} W Y^{1/2}‖₂²`); `Nw Y (gradS Y) = Gm Y` (`sandwichNormSq_gradS`),
-  `tr(Y gradS Y) = 0` (`trace_mul_gradS`).
+Conventions (factor form of the route-2 note §3; `gradS` and the weighted norm `Nw` are in `RqcLean/Entropy/Gradient.lean`):
 * `push B k V Y = W_Vᴴ Y W_V` (`W = Walk.W`): the state after the `k` steps `V` started at `Y`,
   so `Pk B f k Y = ∫ f (push B k V Y) ∂P k` (`Pk_eq_integral`).
-* `gradPk B k Y = E_V[W_V gradS(push V Y) W_Vᴴ]` (entrywise integrals over `Walk.P k`), the gradient
-  of `Pk B Sm k` at `Y`.  With `Y = N₀ = GᴴG` (`step_swap`), the note's `Z̄ = G (gradPk B k N₀) Gᴴ`,
-  whose linear term is `re tr(Z̄ C′)` and whose squared HS norm is `Nw N₀ (gradPk B k N₀)`
-  (`frobSq_conj_eq_sandwichNormSq`).
-* Jensen: `Nw Y (gradPk B k Y) ≤ Pk B Gm k Y` (`Nw_gradPk_le`) and, for differences,
-  `Nw Y (gradPk B k Y′ − gradPk B k Y) ≤ ∫ Nw (push V Y) (gradS (push V Y′) − gradS (push V Y))`
-  (`jensen_N`).
+* `push_posDef`, `continuous_push_left`, `push_mem_specIn`: the pushed state stays positive definite, depends continuously
+  on `V`, and stays in a spectral window.
 * `EU_swap`: Fubini between a Haar `U`-integral and the `k`-step path integral.
 -/
-
-/-! The generic first half (frame algebra, `gradS`, the weighted norm, Jensen for matrix integrals) is in `RqcLean.Matrix.{Frame,EntropyGrad,Log}`; the `push`/`Pk` half is here. -/
 
 open Rqc
 open MeasureTheory Matrix Rqc
@@ -50,7 +36,7 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## The path push-forward `push` and the averaged gradient `gradPk` -/
+/-! ## The path push-forward `push` -/
 
 /-- the state after the steps `V` (the walk's increments), started at `Y`: `W_Vᴴ Y W_V` -/
 def push (B : Mat) (k : ℕ) (V : Fin k → Rqc.UG d) (Y : Mat) : Mat :=
@@ -104,94 +90,6 @@ theorem Pk_eq_integral {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit 
   rw [← Chain.integral_chain
     (Chain.ChainIntegrable.of_continuous_process (X := fun t V => push B t V Y) h0 hs hc) k]
   exact (Chain.integral_eq_chain (X := fun t V => push B t V Y) h0 hs f k).symm
-
-/-- the averaged pulled-back gradient `E_V[W_V gradS(W_Vᴴ Y W_V) W_Vᴴ]` (entrywise integrals) -/
-def gradPk (B : Mat) (k : ℕ) (Y : Mat) : Mat :=
-  mint (Walk.P k) fun V => Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ
-
-theorem continuous_gradPk_integrand {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat}
-    (hY : Y.PosDef) :
-    Continuous fun V : Fin k → Rqc.UG d =>
-      Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ := by
-  have hW := Walk.continuous_W B k
-  have hg : Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Y) :=
-    continuousOn_gradS.comp_continuous (continuous_push_left B k Y) fun V => push_posDef hB k V hY
-  exact (hW.matrix_mul hg).matrix_mul hW.matrix_conjTranspose
-
-/-- continuity of `gradPk` on every spectral window -/
-theorem continuousOn_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (gradPk B k) (Rqc.specIn (d := d) a b) := by
-  set S := Rqc.specIn (d := d) a b
-  have : LocallyCompactSpace Mat := inferInstanceAs (LocallyCompactSpace (Fin d → Fin d → ℂ))
-  have : LocallyCompactSpace S := (isClosed_specIn a b).isClosedEmbedding_subtypeVal.locallyCompactSpace
-  have hPD : ∀ Y ∈ S, Y.PosDef := fun Y hY => specIn_posDef ha hY
-  refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
-  rw [continuousOn_iff_continuous_domRestrict]
-  have hW' : Continuous fun p : S × (Fin k → Rqc.UG d) => Walk.W B k p.2 :=
-    (Walk.continuous_W B k).comp continuous_snd
-  have hY' : Continuous fun p : S × (Fin k → Rqc.UG d) => (p.1 : Mat) :=
-    continuous_subtype_val.comp continuous_fst
-  have hg : Continuous fun p : S × (Fin k → Rqc.UG d) =>
-      (Walk.W B k p.2 * gradS (push B k p.2 p.1) * (Walk.W B k p.2)ᴴ) i j := by
-    have hp : Continuous fun p : S × (Fin k → Rqc.UG d) => push B k p.2 (p.1 : Mat) := by
-      unfold push
-      exact (hW'.matrix_conjTranspose.matrix_mul hY').matrix_mul hW'
-    have hgr : Continuous fun p : S × (Fin k → Rqc.UG d) => gradS (push B k p.2 p.1) :=
-      continuousOn_gradS.comp_continuous hp fun p => push_posDef hB k p.2 (hPD _ p.1.2)
-    exact (((hW'.matrix_mul hgr).matrix_mul hW'.matrix_conjTranspose).matrix_elem i j)
-  have h := continuous_parametric_integral_of_continuous (μ := Walk.P (d := d) k)
-    (f := fun (Y : S) (V : Fin k → Rqc.UG d) =>
-      (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ) i j) hg isCompact_univ
-  simp only [Measure.restrict_univ] at h
-  exact h
-
-/-- `tr(Y · gradPk B k Y) = 0` (the note's `tr Z̄ = 0`) -/
-theorem trace_mul_gradPk {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY : Y.PosDef) :
-    (Y * gradPk B k Y).trace = 0 := by
-  have hc := continuous_gradPk_integrand hB k hY
-  unfold gradPk
-  rw [mint_mul_left _ hc, trace_mint (continuous_const.matrix_mul hc)]
-  have h0 : ∀ V : Fin k → Rqc.UG d,
-      (Y * (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)).trace = 0 := by
-    intro V
-    have e : (Y * (Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)).trace
-        = (push B k V Y * gradS (push B k V Y)).trace := by
-      unfold push
-      rw [← Matrix.mul_assoc, trace_mul_comm]
-      simp only [Matrix.mul_assoc]
-    rw [e, trace_mul_gradS (push_posDef hB k V hY)]
-  simp only [h0, integral_zero]
-
-/-- **Jensen**: `‖Z̄‖₂² = Nw Y (gradPk B k Y) ≤ P^k Gm (Y)` -/
-theorem Nw_gradPk_le {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y : Mat} (hY : Y.PosDef) :
-    Rqc.sandwichNormSq Y (gradPk B k Y) ≤ Pk B Rqc.vnGradSq k Y := by
-  have hW := Walk.continuous_W B k
-  have hg : Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Y) :=
-    continuousOn_gradS.comp_continuous (continuous_push_left B k Y) fun V => push_posDef hB k V hY
-  refine (sandwichNormSq_mint_le hY hW hg).trans (le_of_eq ?_)
-  rw [Pk_eq_integral WinReg_Gm hB k hY]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
-  exact sandwichNormSq_gradS (push_posDef hB k V hY)
-
-/-- **Jensen for differences** (`jensen_N`):
-`Nw Y (gradPk Y′ − gradPk Y) ≤ E_V Nw (push V Y) (gradS (push V Y′) − gradS (push V Y))`. -/
-theorem jensen_N {B : Mat} (hB : IsUnit B.det) (k : ℕ) {Y Y' : Mat} (hY : Y.PosDef)
-    (hY' : Y'.PosDef) :
-    Rqc.sandwichNormSq Y (gradPk B k Y' - gradPk B k Y) ≤
-      ∫ V, Rqc.sandwichNormSq (push B k V Y) (gradS (push B k V Y') - gradS (push B k V Y)) ∂Walk.P k := by
-  have hW := Walk.continuous_W B k
-  have hg : ∀ {Z : Mat}, Z.PosDef →
-      Continuous fun V : Fin k → Rqc.UG d => gradS (push B k V Z) := fun hZ =>
-    continuousOn_gradS.comp_continuous (continuous_push_left B k _) fun V => push_posDef hB k V hZ
-  unfold gradPk
-  rw [mint_sub (continuous_gradPk_integrand hB k hY') (continuous_gradPk_integrand hB k hY)]
-  have e : (fun V : Fin k → Rqc.UG d =>
-      Walk.W B k V * gradS (push B k V Y') * (Walk.W B k V)ᴴ
-        - Walk.W B k V * gradS (push B k V Y) * (Walk.W B k V)ᴴ)
-      = fun V => Walk.W B k V * (gradS (push B k V Y') - gradS (push B k V Y)) * (Walk.W B k V)ᴴ := by
-    funext V; rw [Matrix.mul_sub, Matrix.sub_mul]
-  rw [e]
-  exact sandwichNormSq_mint_le hY hW ((hg hY').sub (hg hY))
 
 /-- **Fubini** between a Haar `U`-integral and the `k`-step path integral -/
 theorem EU_swap (k : ℕ) {Φ : Rqc.UG d → (Fin k → Rqc.UG d) → ℝ}
