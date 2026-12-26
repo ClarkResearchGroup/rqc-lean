@@ -12,7 +12,7 @@ multiple of the strong 2-design time `T₂` at accuracy `1/4`.
 
 * `me_lower`: a parallel error at most `1/4` in every sector `p + p' ≤ 2` after `T₂` gates needs
   `(E/d) (log n + 1) ≤ 202 T₂` on at least three sites. It is the lower bound used in
-  `Expander.lean`.
+  `MatchedExpanderCascProof.lean`.
 
 `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`, the versions with existential constants, are stated in
 `Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean` and proved in

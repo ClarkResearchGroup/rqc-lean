@@ -15,7 +15,7 @@ random edges have strong 2-error at most `θ ≤ 1/4`. Two lower bounds on `T₂
 
 * `ml_div_mul_log_le`: `(E/c) log n ≤ (16 (D + 1) + 209) T₂`.
 
-`Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair.lean` derives `RandomEdgeMatchedDegAnyConst` from this
+`Main.lean` derives `RandomEdgeMatchedDegAnyConst` from this
 bound.
 -/
 

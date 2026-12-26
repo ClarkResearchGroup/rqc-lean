@@ -7,7 +7,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.MixedDe
 /-!
 # The two remainder terms of the `Q`-sector decay for random edges
 
-The abstract decay theorem of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay.lean` is
+The abstract decay theorem of `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/MixedDecay.lean` is
 applied to a block family on a graph `G` with block length `M = rsM q k Δ`; its bound has two terms.
 
 * `rs_first_le`, `rs_second_le`: the two terms, bounded by closed-form constants.

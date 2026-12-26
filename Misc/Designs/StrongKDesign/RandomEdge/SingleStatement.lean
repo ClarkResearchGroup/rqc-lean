@@ -1,18 +1,18 @@
 import Designs.Constants.AnyGraphStatement
+import Results.ConstantsInternal
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Nat.Log
 
 /-!
 # Single-log `Q` sectors for random edges of any connected graph: constants
 
-This file imports only Mathlib (through the Statement files `Designs/Constants/AnyGraphStatement.lean` and
-`Results/ConstantsInternal.lean`) and is part of the audit surface. It holds the constants of the
-`Q`-sector bound `qsecLeW_single` (`Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/SingleQSectorW.lean`) for gates on
-uniformly random edges of a connected graph with `E` edges on `n` sites: no degree or expansion condition, and a
-number of gates with one factor `log n`. The headline statements that use them are in
+This file holds the constants of the `Q`-sector bound `qsecLeW_single`
+(`Misc/Designs/Architectures/RandomEdges/RandomEdgeExp/SingleQSectorW.lean`) for gates on uniformly random edges of a
+connected graph with `E` edges on `n` sites: no degree or expansion condition, and a number of gates with one factor
+`log n`. The headline statements that use them are in
 `Misc/Designs/Architectures/RandomEdges/RandomEdgeSingleStatement.lean`; their arithmetic properties are proved in
-`Designs/Constants/PairDefect.lean`. Write-up: `Notes/13_12_single_log_middle_any_graph.tex`,
-Section 9.
+`Misc/Designs/StrongKDesign/Tools/BellDefect/SingleConst.lean`. Write-up:
+`Notes/13_12_single_log_middle_any_graph.tex`, Section 9.
 
 `q` is the local dimension, `k` the moment order, `θ` the half-norm target and `Δ > 0` a lower bound on the path
 gap (`PathGapGe q k Δ`, `Designs/Model/PathGapStatement.lean`). All logarithms are natural unless a base is written.
@@ -40,9 +40,26 @@ noncomputable section
 
 namespace StrongKDesign
 
-/-! ## Local comparison -/
+/-! ## The rate and the first term -/
 
-/-! ## The single-log `Q`-sector constants -/
+/-- The constant of the static bound, `6 lcE` on `9 M + 1` sites. -/
+def rsAS (q k : ℕ) (Δ : ℝ) : ℝ := 6 * lcE q k Δ (9 * rsM q k Δ + 1)
+
+/-- The constant of the gluing over blocks, `e^{33/32} · 3 M`. -/
+def rsC0 (q k : ℕ) (Δ : ℝ) : ℝ := pfGamma * (3 * rsM q k Δ)
+
+/-- The inverse rate per gate, in units of the number of edges: `4 rsAS rsC0 + 40`. -/
+def rsMuInv (q k : ℕ) (Δ : ℝ) : ℝ := 4 * rsAS q k Δ * rsC0 q k Δ + 40
+
+/-- Upper bound on the initial value of the decaying quantity. -/
+def rsZ0 (n q k : ℕ) (Δ : ℝ) : ℝ :=
+  2 * rsC0 q k Δ * (n : ℝ) ^ 4 * (2 * rsAS q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)
+
+/-- The quantity whose base-`q` logarithm sets the cutoff `rsL`. -/
+def rsY (n q k : ℕ) (Δ θ : ℝ) : ℝ :=
+  80 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ * rsBk q k / midTmin k θ
+
+/-! ## Cutoff, seed and count -/
 
 /-- The cutoff `2 max ⌈log_q rsY⌉ (5 M + 1)`; the single-log bound needs `rsL ≤ n`. -/
 def rsL (n q k : ℕ) (Δ θ : ℝ) : ℕ := 2 * max ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1)

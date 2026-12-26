@@ -72,24 +72,22 @@ In the proofs of the theorems below the circuit is cut into two halves. Each hal
 `cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
 2-design count T₂ is multiplied by a constant that depends on q and k.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q and k (and of D or g where these appear). They contain the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).
+Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q and k (and of D or g where these appear). That of `windowsKDesign` contains the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
-| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansionConstCasc` |
-| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStarConstCasc` |
-| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
-| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
-| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
+| Random edges of any graph with E edges and edge expansion h | 2 C(q) (E/h) k log(2k) log(2nk/ε) gates | `randomEdgeExpansionConstCasc` |
+| – Random edges of a star | 2 C(q) n k log(2k) log(2nk/ε) gates | `randomEdgeStarConstCasc` |
+| – Random edges of a graph of maximum degree d and edge expansion h | C(q) (d/h) n k log(2k) log(2nk/ε) gates | `randomEdgeExpansionDegConstCasc` |
+| Random edges of a connected graph of maximum degree at most q² | C′(q) k log(2k) E (diameter + log(2k/ε)) gates | `randomEdgeDiamConstCasc` |
 | Random edges of any connected graph with E edges and minimum cut c | 2 T₂ + C(q) (E/c) k log(2k) log(2nk/ε) gates, T₂ the 2-design count at error ε⁴/(160000 k⁶), ε ≤ 1/4 | `randomEdgeSharpDesign` |
 | – with the same error ε for T₂ | C(q) k log²(2k) (T₂ + (E/c) log n) gates | `randomEdgeMatchedLogPoly` |
 | – at maximum degree D | C(q) (D + 1) k log²(2k) T₂ gates, T₂ at the same error ε | `randomEdgeMatchedDegAnyPoly` |
 | Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
-| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
-| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
+| Random edges of any connected graph | 625 C(q) k log²(2k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
+In the rows for random edges C(q) = 10¹² (1 + log q)³, up to a numerical factor in the rows with T₂. The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the middle part of `randomEdgeSharpDesign`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 

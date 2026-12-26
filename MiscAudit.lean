@@ -285,7 +285,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 #print axioms BlockEquilibration.theoremRQubit
 #print axioms StrongDesign.treeU_le_exp13
 
--- superseded by the matched reduction for random edges (`randomEdgeMatchedLogConstCasc`)
+-- superseded by the matched reduction for random edges (`randomEdgeMatchedLogPoly`)
 #print axioms StrongKDesign.sum_abar_uniform_le
 #print axioms StrongKDesign.iidLevel
 #print axioms StrongKDesign.k2_iidLaw
@@ -679,6 +679,17 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllEx
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllExConst
+#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+#print axioms StrongKDesign.matchedLog_of_aFwdLe
+#print axioms StrongKDesign.matchedDegAny_of_aFwdLe
+#print axioms StrongKDesign.randomEdgeExpansion_middleC
+#print axioms StrongKDesign.randomEdgeExpansionDeg_middleC
+#print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
+#print axioms StrongKDesign.matchedExpander_of_aFwdLe
+#print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
+#print axioms StrongKDesign.matchedLog_middleK
 #print axioms StrongKDesign.qsecLe_sweep
 #print axioms StrongKDesign.middleSweep
 #print axioms StrongKDesign.middleSweepLog

@@ -6,7 +6,8 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.CountDefs
 /-!
 # Entropy decay in the sectors with both kinds of copies, at a rate linear in `k`
 
-The argument of `Step7SetProcess/MixedDecay.lean` and `Step7SetProcess/Mixed.lean` with two sharper inputs: the static
+The argument of `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleDecay.lean` and
+`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CutQSector.lean` with two sharper inputs: the static
 bound of a block is linear in `k` (`sum_latIndepCE_blocks_le`, coefficient `a = pkA q k Δ`), and the Haar average on all
 sites is compared with the blocks at constant `2` (`haarCE_le_family_mix_sharp`).
 
@@ -40,8 +41,8 @@ variable {r r' : ℕ} {α : Type} [Fintype α] [DecidableEq α]
 
 local notation "LatM" => Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ
 
-/-- The static bound with the entropy production of one step, at the cost `(locC q Δ / 2) k a_max` of a block:
-`sd_static` with `sum_latIndepCE_blocks_le` in place of `static_blocks`. -/
+/-- The static bound with the entropy production of one step, at the cost `(locC q Δ / 2) k a_max` of a block
+(`sum_latIndepCE_blocks_le`). -/
 theorem pkMix_static {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n))
     (Γ : ι → Finset (Sym2 (Fin n))) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hq : 2 ≤ q) (hΔ : 0 < Δ)
     (hgap : PathGapGe q k Δ) (hpk : (r + 1) + (r' + 1) ≤ k) (hE : 0 < reE G) (hw : ∀ i, 0 ≤ w i)
@@ -67,9 +68,8 @@ theorem pkMix_static {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Fins
       ell0 * (locC q Δ / 2 * k * amax) * (reE G : ℝ) * gAvgW (r + 1) (r' + 1) α (reW G) σ := by ring
   linarith
 
-/-- **Decay of the relative entropy from a cap on the Bell weights**, for a weighted family of blocks: the statement and
-proof of `qsec_decay_of_family_cap` with the cost `(locC q Δ / 2) k a_max` of a block and with the constant `2` in the
-comparison of the Haar average with the blocks. -/
+/-- **Decay of the relative entropy from a cap on the Bell weights**, for a weighted family of blocks, with the cost
+`(locC q Δ / 2) k a_max` of a block and the constant `2` in the comparison of the Haar average with the blocks. -/
 theorem pkMix_decay_of_family_cap (hq : 2 ≤ q) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) (hn2 : 2 ≤ n)
     (hrk : (r + 1) + (r' + 1) ≤ k)

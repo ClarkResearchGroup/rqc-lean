@@ -2626,3 +2626,50 @@ New in `Results/ConstantsInternal`: `arbNcon`. The definitions `lvlM`, `lvlS`, `
 
 `hsContr_sweeps` allows any gates between the sweeps. `middleWinAt_largeP`, `middleGSweep_explicitP` and `middleGSweep_pathGapP` assume `2 ≤ k`.
 Deleted: `cohStep_of_condExp`, `cohStep_of_winCoh`, `lvlA_nonneg`, `arbNordR_le_NarbP`, `etaArbP_le_one`.
+## Random edges: constants polynomial in `k` (26 Dec 2026)
+
+The theorems for random edges of a graph follow from `sErrLe_of_seed_polyK` and `matchedLogPoly_of_aFwdLe`
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design`). `P = randomEdgePolyC q = 10¹² (1 + log q)³`, `rowA k n ε = k log(2k) log(2nk/ε)`.
+
+Statements in `Results/` that changed under the same name:
+
+| statement | count | earlier count |
+|---|---|---|
+| `RandomEdgeMatchedErrDivNConst` | `625 P k log²(2k) T₂` | `1250 middleC q k T₂` |
+| `RandomEdgeExpansionConstCasc` | `2 P (E/h) rowA k n ε` | `350 middleC q k (E/h) log(n/ε)` |
+| `RandomEdgeExpansionDegConstCasc` | `P (d/h) n rowA k n ε` | `350 middleC q k (d/h) n log(n/ε)` |
+| `RandomEdgeStarConstCasc` | `2 P n rowA k n ε` | `350 middleC q k n log(n/ε)` |
+| `RandomEdgeDiamConstCasc` | `2 (1 + q²) (mcS q + P) k log(2k) E (diam G + log(2k/ε))` | `6 (1 + q²) (mcS q + 1) middleC q k E (diam G + log(1/ε))` |
+
+The old counts for stars and in terms of the diameter are not kept; those for edge expansion are `randomEdgeExpansion_middleC` and
+`randomEdgeExpansionDeg_middleC` (`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof`). Deleted: `parErrLe_of_relIidDesignLe`.
+
+Moved, with the same names:
+
+| old module | declarations | new module |
+|---|---|---|
+| `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` | `randomEdgePolyC` | `Results/Constants` |
+| `Results/Constants` | `middleC` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` | `RandomEdgeMatchedLogConstCasc`, `RandomEdgeMatchedDegAnyConstCasc` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Design` | `middleC_pos`, `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount` | `depthCasc_core` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Results/ConstantsInternal` | `rsAS`, `rsC0`, `rsMuInv`, `rsZ0`, `rsY` | `Misc/Designs/StrongKDesign/RandomEdge/SingleStatement` |
+| `Results/ConstantsInternal` | `maCQ`, `maCL`, `maCY` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Results/ConstantsInternal` | `mlAK`, `mlA`, `mlAMK`, `mlMidCK` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` |
+| `Designs/Constants/PairDefectStatement` (deleted) | `rsL`, `rsEta`, `rsNQ` | `Misc/Designs/StrongKDesign/RandomEdge/SingleStatement` |
+| `Designs/Constants/PairDefect` | `rsAS_nonneg`, `rsC0_pos`, `forty_le_rsMuInv`, `rsMuInv_pos`, `rsZ0_pos`, `rsY_pos`, `rs_mu`, `amax_lt_rsL`, `rsL_div_le`, `term1_rs`, `term2_rs` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleConst` |
+| `Designs/Model/MinCutStatement` | `rcNQ` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountDefs` | `rcN0` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Designs/KCopies/Step3RegionsToAll/IntervalBlocks` (deleted) | `Drel_latIndepCE_univ_le_blocks`, `Drel_haarCE_le_blocks` | `Misc/Designs/StrongKDesign/Tools/BellDefect/BlockGlue` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step3RegionsToAll/BlockSums` | `static_blocks`, `haarCE_le_family`, `haarCE_le_family_mix` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleStatic` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay` | `sd_static`, `qsec_decay_of_family_cap` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleDecay` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/Mixed` | `term1_rc`, `qsec_cut_of_cap` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CutQSector` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair` | `ml_qblk` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CutQSector` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step4PairsAreRare/Growth` | `growth_gap_pos`, `growth_gap_le_one`, `re_trace_latPair_gateCE_of_not_cross`, `growth_cross_arith`, `re_trace_latPair_gateCE_cross_le`, `re_trace_latPair_avgGateCEw_le`, `re_trace_latPair_univ_annChanW`, `latPair_annChanW_growth`, `growth_transient_le`, `bellK_annChanW_le_of_weight`, `bellK_annChanW_cap_of_weight` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Growth` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith` | `midTmin_scale`, `ma_log_scale`, `ma_le_abs_mul`, `arbLam_scale`, `arbLam_le_maCL`, `log_rsZ0_le_maCQ`, `rsL_le_maCY`, `maCQ_nonneg`, `maCL_nonneg`, `maCY_ge`, `rcN0_le` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Counts` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Arith` | `mlK`, `mlK_spec`, `mlT0`, `ml_count` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Arith` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Middle` | `one_le_log_mlDelAt`, `matchedLog_middleK` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/MiddleAt` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountTools` | `ex_log_le` | `Misc/Designs/Architectures/RandomEdges/Depth` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement` (deleted) | all | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascStatement` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Expander` (deleted) | all | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderLower` (deleted) | `me_lower` | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderLower` |

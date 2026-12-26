@@ -1,24 +1,25 @@
 import Designs.Model.MinCutDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Results.Definitions.Laws
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 
 /-!
 # Matched reduction on expanders through the cascade lift: statements
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface. `mlMidCK` is
-defined in `Results/ConstantsInternal.lean` and `exSeedC` in
-`GateCountDefsStatement.lean`.
+`mlMidCK` is defined in `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/ConstStatement.lean` and `exSeedC` in
+`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean`. The constants are doubly exponential
+in `k`.
 
 ## The model
 
 `G` is a graph on `n` sites, and each of `T` gates is an independent Haar gate on `U(q²)` acting on an ordered pair of
-adjacent sites drawn uniformly (`randomEdgeLaw q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at least
-`h`, with `d ≤ A h`.
+adjacent sites drawn uniformly (`randomEdgeLaw q (reW G) T`). `G` has maximum degree at most `d` and edge expansion at
+least `h`, with `d ≤ A h`.
 
 The statements are `RandomEdgeMatchedExpanderEx` and `RandomEdgeMatchedAllToAllEx`
-(`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants and with `k ≥ 2` instead of
-`k ≥ 3`. Of the strong 2-design the proofs use only its parallel error `1/4` in every sector `p + p' ≤ 2` (`AFwdLe`; see
-`matchedExpander_of_aFwdLe` and `matchedAllToAll_of_aFwdLe` in the proof file). They use
+(`Misc/Designs/Architectures/RandomEdges/MatchedExpanderStatement.lean`) with explicit constants and with `k ≥ 2`
+instead of `k ≥ 3`. Of the strong 2-design the proofs use only its parallel error `1/4` in every sector `p + p' ≤ 2`
+(`AFwdLe`; see `matchedExpander_of_aFwdLe` and `matchedAllToAll_of_aFwdLe` in the proof file). They use
 `RandomEdgeStrongTime` (`Designs/Strong/Additive/HigherMoments/RandomEdges/CascadeStatement.lean`): forward `k`-error
 `1/4` after `T₁` gates gives strong `k`-error `θ` after
 `2 max(1, ⌈2 log₂ ((4k + 2)/θ)⌉) T₁ ≤ strongRepCascC k · log (1/θ) · T₁` gates.

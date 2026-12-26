@@ -6,7 +6,7 @@ import Designs.KCopies.Step3RegionsToAll.Chain
 The `O(1)` block chain of `Chain.lean` summed into a finite family of blocks `A i` with weights `w i ≥ 0`
 that contains the interval blocks of an order `v` with weight one (or of a mixture of orders with the mixture
 weights). These are `haarCE_le_family` and `haarCE_le_family_mix` of
-`Designs/Strong/Additive/HigherMoments/RandomEdges/Step3RegionsToAll/BlockSums.lean` with the constant `2` in place of
+`Misc/Designs/StrongKDesign/Tools/BellDefect/SingleStatic.lean` with the constant `2` in place of
 `pfGamma · 3M`, and with `pfW q k ≤ M` in place of `32 pfW q k ≤ M`.
 
 ## Main results

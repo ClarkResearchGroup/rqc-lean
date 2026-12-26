@@ -1051,7 +1051,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.k2_iidLawW_deg
 
 -- StrongKDesign random edges of any connected graph, single-log middle (constants in
--- Designs/Constants/PairDefectStatement.lean)
+-- Results/ConstantsInternal.lean)
 #print axioms StrongKDesign.Drel_regionCE_le_connOn
 #print axioms StrongKDesign.Drel_latIndepCE_le_connOn
 
@@ -1129,18 +1129,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeStrongOfParallel
 #print axioms StrongKDesign.randomEdgeStrongTime
 -- Random-edge headlines through the cascade lift, no path-gap hypothesis (statements in
--- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean,
--- Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean and
--- Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean)
-#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+-- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean and
+-- Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean)
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc
 #print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
 #print axioms StrongKDesign.randomEdgeAllToAllConstCasc
 #print axioms StrongKDesign.randomEdgeStarConstCasc
 #print axioms StrongKDesign.randomEdgeDiamConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
 -- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
 -- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean,
 -- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean and
@@ -1305,10 +1300,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.depthError_of_weakErrLe
 #print axioms StrongKDesign.gateCountError_of_weakErrLe
 #print axioms StrongKDesign.matchedLogLog_of_aFwdLe
-#print axioms StrongKDesign.matchedLog_of_aFwdLe
-#print axioms StrongKDesign.matchedDegAny_of_aFwdLe
-#print axioms StrongKDesign.matchedExpander_of_aFwdLe
-#print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
+#print axioms StrongKDesign.matchedLogPoly_of_aFwdLe
 #print axioms StrongKDesign.weakRelLe_of_parErrLe_two
 #print axioms StrongKDesign.gateCount_of_weakErrLe
 #print axioms StrongKDesign.matchingDepth_of_weakErrLe

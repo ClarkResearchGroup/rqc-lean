@@ -1,4 +1,4 @@
-import Designs.Constants.PairDefectStatement
+import Designs.Constants.AnyGraphStatement
 import Designs.Model.GraphWindowStatement
 import Designs.Model.PathGapStatement
 import Designs.Model.WindowsStatement

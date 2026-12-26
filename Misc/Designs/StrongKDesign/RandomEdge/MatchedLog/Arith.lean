@@ -1,19 +1,23 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountArith
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Growth
 
 /-!
-# Matched reduction with an additive `log n`: arithmetic: superseded part
+# Matched reduction with an additive `log n`: arithmetic
 
-The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Arith.lean` that the main line does not use.
+Counts for `MiddleAt.lean` and `Main.lean`. `E` is the number of edges, `c` the edge connectivity, `δ` the accuracy of a
+block and `U = log n + log (1/δ)`.
 
 ## Main declarations
 
+* `mlK`, `mlK_spec`: the pattern size `K` with `C₀ κ^K ≤ q^{−2ℓ}`
+* `mlT0`: the number of gates of the growth step
+* `ml_count`: `rsL`, `mlK` are at most `A U`, and `mlT0 + rcN0` is at most `A (E/c) U`, with `A = mlA q k Δ κ C₀`
 * `log_mlDel_le`
 * `mlDel`
 * `mlDel_le`
@@ -31,6 +35,101 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ} {Δ θ : ℝ}
+
+/-! ## The growth step -/
+
+/-- The size `K = ⌈(log C₀ + 2 ℓ log q) / log (1/κ)⌉₊` above which the Bell weight `C₀ κ^K` is at most `q^{−2ℓ}`. -/
+def mlK (q : ℕ) (κ C₀ : ℝ) (ℓ : ℕ) : ℕ := ⌈(Real.log C₀ + 2 * ℓ * Real.log q) / Real.log (1 / κ)⌉₊
+
+theorem mlK_spec (hq : 2 ≤ q) {κ C₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (hC : 1 ≤ C₀) (ℓ : ℕ) :
+    C₀ * κ ^ mlK q κ C₀ ℓ ≤ 1 / (q : ℝ) ^ (2 * ℓ) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hC0 : 0 < C₀ := by linarith
+  have hl : 0 < Real.log (1 / κ) := Real.log_pos (by rw [lt_div_iff₀ hκ0]; linarith)
+  have h1 : (Real.log C₀ + 2 * ℓ * Real.log q) / Real.log (1 / κ) ≤ mlK q κ C₀ ℓ := Nat.le_ceil _
+  rw [div_le_iff₀ hl, one_div, Real.log_inv] at h1
+  rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_mul hC0.ne' (by positivity), Real.log_pow,
+    one_div, Real.log_inv, Real.log_pow]
+  push_cast
+  linarith
+
+/-- Gates of the growth step. -/
+def mlT0 (q E c K ℓ : ℕ) : ℕ :=
+  ⌈(E : ℝ) / rcSigma c * ((K + 2 * ℓ : ℕ) : ℝ) * Real.log q / (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1))⌉₊
+
+/-- **The counts of one block**: one constant `mlA` for the cutoffs and for the gates after the seed. -/
+theorem ml_count (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {κ C₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (hC : 1 ≤ C₀) :
+    1 ≤ mlA q k Δ κ C₀ ∧
+    ∀ (n E c : ℕ) (δ : ℝ), 2 ≤ n → 1 ≤ c → c ≤ E → 0 < δ → 1 ≤ Real.log (1 / δ) →
+      (rsL n q k Δ δ : ℝ) ≤ mlA q k Δ κ C₀ * (Real.log n + Real.log (1 / δ)) ∧
+      (mlK q κ C₀ (rsL n q k Δ δ) : ℝ) ≤ mlA q k Δ κ C₀ * (Real.log n + Real.log (1 / δ)) ∧
+      (mlT0 q E c (mlK q κ C₀ (rsL n q k Δ δ)) (rsL n q k Δ δ) : ℝ) + rcN0 n q k E c Δ δ ≤
+        mlA q k Δ κ C₀ * ((E : ℝ) / c * (Real.log n + Real.log (1 / δ))) := by
+  have hl : 0 < Real.log (1 / κ) := Real.log_pos (by rw [lt_div_iff₀ hκ0]; linarith)
+  have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
+  have hlC : 0 ≤ Real.log C₀ := Real.log_nonneg hC
+  have hg := growth_gap_pos hq
+  have hY := maCY_ge (q := q) (k := k) (Δ := Δ)
+  have hmu := (rsMuInv_pos hq k hΔ).le
+  have hrT := (randTreeC_pos (k := k) hq hΔ).le
+  have hCQ := maCQ_nonneg (q := q) (k := k) (Δ := Δ)
+  have hCL := maCL_nonneg (q := q) (k := k)
+  set Y := maCY q k Δ
+  set g : ℝ := 1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) with hgdef
+  set aK : ℝ := (Real.log C₀ + 2 * Y * Real.log q) / Real.log (1 / κ) + 1 with haK
+  have hY0 : 0 ≤ Y := by linarith
+  have haK0 : 0 ≤ aK := by positivity
+  set aT : ℝ := 2 * (aK + 2 * Y) * Real.log q / g + 1 with haT
+  have haT0 : 0 ≤ aT := by positivity
+  set aN : ℝ := 4 * rsMuInv q k Δ * maCQ q k Δ + (1 + 2 * randTreeC q k Δ) * maCL q k + 2 with haN
+  have haN0 : 0 ≤ aN := by positivity
+  have hA : mlA q k Δ κ C₀ = Y + aK + aT + aN := rfl
+  rw [hA]
+  refine ⟨by linarith, ?_⟩
+  intro n E c δ hn hc1 hcE hδ hx
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
+  have hW : 1 ≤ (E : ℝ) / c := by
+    rw [le_div_iff₀ hc0, one_mul]
+    exact_mod_cast hcE
+  have h1 := rsL_le_maCY hq hk hn hΔ hδ hx
+  have h4 := rcN0_le hq hk hn hΔ hc1 hcE hδ hx
+  have hU : 1 ≤ Real.log n + Real.log (1 / δ) := by linarith [ma_log_n_nonneg n]
+  set U := Real.log n + Real.log (1 / δ)
+  set W : ℝ := (E : ℝ) / c with hWdef
+  have hU0 : 0 ≤ U := by linarith
+  have hWU : 1 ≤ W * U := one_le_mul_of_one_le_of_one_le hW hU
+  have h2 : (mlK q κ C₀ (rsL n q k Δ δ) : ℝ) ≤ aK * U := by
+    have h := ma_ceil_le (a := (Real.log C₀ + 2 * (rsL n q k Δ δ : ℝ) * Real.log q) / Real.log (1 / κ))
+      (b := (Real.log C₀ + 2 * Y * Real.log q) / Real.log (1 / κ) * U) ?_ (by positivity)
+    · unfold mlK
+      rw [haK]
+      linarith
+    · rw [div_mul_eq_mul_div]
+      refine div_le_div_of_nonneg_right ?_ hl.le
+      have e1 : Real.log C₀ ≤ Real.log C₀ * U := le_mul_of_one_le_right hlC hU
+      have e2 := mul_le_mul_of_nonneg_right h1 hlq
+      linarith
+  have h3 : (mlT0 q E c (mlK q κ C₀ (rsL n q k Δ δ)) (rsL n q k Δ δ) : ℝ) ≤ aT * (W * U) := by
+    have hσ := ma_div_rcSigma_le (E := E) hc1
+    have hσ0 : 0 ≤ (E : ℝ) / rcSigma c := div_nonneg (Nat.cast_nonneg _) (rcSigma_pos c).le
+    have h := ma_ceil_le (a := (E : ℝ) / rcSigma c * ((mlK q κ C₀ (rsL n q k Δ δ) + 2 * rsL n q k Δ δ : ℕ) : ℝ) *
+      Real.log q / g) (b := 2 * (aK + 2 * Y) * Real.log q / g * (W * U)) ?_ (by positivity)
+    · unfold mlT0
+      rw [haT]
+      linarith
+    · have e1 : ((mlK q κ C₀ (rsL n q k Δ δ) + 2 * rsL n q k Δ δ : ℕ) : ℝ) ≤ (aK + 2 * Y) * U := by
+        push_cast
+        linarith
+      calc (E : ℝ) / rcSigma c * ((mlK q κ C₀ (rsL n q k Δ δ) + 2 * rsL n q k Δ δ : ℕ) : ℝ) * Real.log q / g
+          ≤ (2 * W) * ((aK + 2 * Y) * U) * Real.log q / g := by gcongr
+        _ = _ := by ring
+  have m1 : 0 ≤ Y * U := by positivity
+  have m2 : 0 ≤ aK * U := by positivity
+  have m3 : 0 ≤ aT * U := by positivity
+  have m4 : 0 ≤ aN * U := by positivity
+  have p1 : 0 ≤ Y * (W * U) := by positivity
+  have p2 : 0 ≤ aK * (W * U) := by positivity
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 /-! ## The accuracy of the blocks -/
 

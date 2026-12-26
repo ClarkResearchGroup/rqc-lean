@@ -1,14 +1,14 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
+import Misc.Designs.Architectures.RandomEdges.MatchedExpanderCascStatement
+import Misc.Designs.Architectures.RandomEdges.MatchedExpanderLower
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.MiddleAt
 
 /-!
 # Matched reduction on expanders through the cascade lift: proofs
 
-Proofs of the two propositions of `ExpanderStatement.lean`.
+Proofs of the two propositions of `MatchedExpanderCascStatement.lean`.
 
 ## Main results
 

@@ -5,6 +5,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Block
 import Designs.KCopies.Step1EntropyGrows.Prefix
 import Misc.Designs.StrongKDesign.Middle.SweepBrickwork
 import Misc.Designs.StrongKDesign.Tools.SweepProductionJS
+import Misc.Designs.StrongKDesign.Tools.BellDefect.SingleStatic
 
 /-!
 # Edge terms along one graph sweep: superseded part
