@@ -19,9 +19,9 @@ All proofs use the matrix units `regionUnit e r a b` of the region acting on one
 * `copyOp r M`: the matrix `M` acting on copy `r`; `regionUnit e r a b`, `regionSwap e r r'` (exchange of the region
   between two copies);
 * `regionPairProj e r s`, `rowProj e r`;
-* `regionAd e M`, `regionCas e`: the commutator with the infinitesimal action of a matrix `M` on the region, and the
-  Casimir operator of the region;
-* `regionCopiesRep e t`, `regionCopiesTwirl e`: the representation `u ↦ (u ⊗ 1)^{⊗t}` and its Haar average.
+* `regionCas e`: the Casimir operator of the region, `X ↦ ∑_{a, b} [e_ab, [e_ba, X]]`;
+* `regionCopiesTwirl e`: the Haar average over the unitary group of the region, acting by `u ↦ (u ⊗ 1)^{⊗t}`
+  (`embTpowRep t e`).
 
 ## Main results
 
@@ -30,11 +30,16 @@ All proofs use the matrix units `regionUnit e r a b` of the region acting on one
   `regionPairProj_conj_embSnd` (it commutes with conjugation by `g^{⊗t}` for unitaries `g` of the region or of its
   complement); `regionPairProj_triple`, `hsRe_regionPairProj_comp_le` (`‖Ω_{rs} Ω_{rs'}‖ ≤ 1 / N` for `s ≠ s'`);
 * `regionCas_eq`: the Casimir operator in terms of the `regionPairProj` and `regionSwap`;
-  `sum_regionUnit_mul_regionAd`: the corresponding identity for one row copy;
+  `sum_regionUnit_mul_lieCommL`: the corresponding identity for one row copy;
 * `rowProj_of_twirl_eq`: `rowProj e r` fixes the operators invariant under the unitary group of the region, if `t ≤ N`;
 * **`sum_hsRe_sub_rowProj_le`**:
   `∑_r ⟨X, X − rowProj e r X⟩ ≤ ⟨X, regionCas e X⟩ / (2 N) + (2 t (t − 1) / N) ⟨X, X − E X⟩` for `t ≤ N`, where
   `E = regionCopiesTwirl e`;
+* `hsRe_regionCas_le`: `⟨X, regionCas e X⟩ ≤ (2 t N + 2 t (t − 1)) ⟨X, X⟩`; `regionCas_conj`,
+  `regionCas_regionCopiesTwirl_comm`: `regionCas e` commutes with conjugation by unitaries that normalise the matrices
+  of the region, and with the Haar average over the region; `IsTraceless.regionCas`: it preserves tracelessness;
+* `copiesAction_casOn_vecE_eq_regionCas`, `copiesAction_V_vecE_eq_smul_iff`: `regionCas e` is the operator `casOn e` of
+  the action `copiesAction` on `t` copies, and the eigenvectors of `V e`;
 * `rowProj_eq_zero_of_isTraceless`: for the region of all sites, `rowProj` vanishes on traceless operators;
 * **`hsRe_rowProj_threeBlock_sub_le`**, **`exists_rowProj_threeBlock`**: for three disjoint regions `A, B, C` with
   `N_B ≥ 32`, `N_A N_B ≥ 32 t`, `N_B N_C ≥ 32 t`, the product of the projections for `AB` and `BC` is within `1 / 4` of
@@ -583,6 +588,13 @@ theorem hsRe_proj_le {n : Type*} [Fintype n] {F : Matrix n n ℂ →ₗ[ℂ] Mat
   have h2 : hsRe X (X - F X) = hsRe X X - hsRe X (F X) := by simp [hsRe, Matrix.mul_sub, Matrix.trace_sub]
   linarith only [h, h1, h2]
 
+/-- `⟨X, F X⟩ ≥ 0` for an orthogonal projection `F`. -/
+theorem hsRe_proj_nonneg {n : Type*} [Fintype n] {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hF : IsHSProjection F)
+    (X : Matrix n n ℂ) : 0 ≤ hsRe X (F X) := by
+  have h : hsRe (F X) (F X) = hsRe X (F X) := by rw [hsRe, hsRe, hF.trace_symm, hF.idem]
+  rw [← h]
+  exact hsRe_self_nonneg _
+
 /-- **The ranges for two different column copies are almost orthogonal**: `‖Ω_{rs} Ω_{rs'}‖ ≤ 1 / N`. -/
 theorem hsRe_regionPairProj_comp_le (e : ι ≃ κ × σ) (r : Fin t) {s s' : Fin t} (hs : s ≠ s')
     (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
@@ -697,57 +709,36 @@ section Casimir
 
 variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] {t : ℕ}
 
-/-- The commutator with the infinitesimal action on `t` copies of a matrix `M` on the region. -/
-def regionAd (e : ι ≃ κ × σ) (M : Matrix κ κ ℂ) :
-    Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ where
-  toFun X := lieActι t (embFst e M) * X - X * lieActι t (embFst e M)
-  map_add' X Y := by
-    simp only [Matrix.mul_add, Matrix.add_mul]
-    abel
-  map_smul' c X := by simp only [Matrix.mul_smul, Matrix.smul_mul, smul_sub, RingHom.id_apply]
-
-omit [Fintype κ] [DecidableEq κ] [Fintype σ] in
-theorem regionAd_apply (e : ι ≃ κ × σ) (M : Matrix κ κ ℂ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    regionAd e M X = lieActι t (embFst e M) * X - X * lieActι t (embFst e M) := rfl
-
 /-- **The Casimir operator of the unitary group of the region**, acting on operators on `t` copies by commutators:
 `X ↦ ∑_{a, b} [e_ab, [e_ba, X]]`. -/
 def regionCas (e : ι ≃ κ × σ) : Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ :=
-  ∑ a : κ, ∑ b : κ, regionAd e (Matrix.single a b 1) ∘ₗ regionAd e (Matrix.single b a 1)
+  ∑ a : κ, ∑ b : κ, lieCommL t (embFst e (Matrix.single a b 1)) ∘ₗ lieCommL t (embFst e (Matrix.single b a 1))
 
 omit [Fintype σ] in
 theorem regionCas_apply (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    regionCas e X = ∑ a : κ, ∑ b : κ, regionAd e (Matrix.single a b 1) (regionAd e (Matrix.single b a 1) X) := by
+    regionCas e X = ∑ a : κ, ∑ b : κ,
+      lieCommL t (embFst e (Matrix.single a b 1)) (lieCommL t (embFst e (Matrix.single b a 1)) X) := by
   simp only [regionCas, LinearMap.sum_apply, LinearMap.comp_apply]
 
 /-- For the region of all sites, `regionCas` is the Casimir operator of `RqcLean/Haar/Weingarten/Casimir.lean`. -/
 theorem regionCas_wholeRegion (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) : regionCas (wholeRegion ι) X = casimir X := by
-  simp only [regionCas_apply, regionAd_apply, embFst_wholeRegion, casimir, genAct_eq_commutator]
-
-omit [Fintype κ] [DecidableEq κ] [Fintype σ] in
-/-- For the Hilbert–Schmidt inner product the adjoint of `regionAd e M` is `regionAd e Mᴴ`. -/
-theorem trace_regionAd (e : ι ≃ κ × σ) (M : Matrix κ κ ℂ) (X Y : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    ((regionAd e M X)ᴴ * Y).trace = (Xᴴ * regionAd e Mᴴ Y).trace := by
-  simp only [regionAd_apply, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, conjTranspose_lieActι,
-    embFst_conjTranspose, sub_mul, mul_sub, Matrix.trace_sub, ← mul_assoc]
-  congr 1
-  rw [mul_assoc, Matrix.trace_mul_comm]
+  simp only [regionCas_apply, lieCommL_apply, embFst_wholeRegion, casimir, genAct_eq_commutator]
 
 omit [Fintype σ] in
 /-- The Casimir operator of the region is self-adjoint. -/
 theorem trace_regionCas (e : ι ≃ κ × σ) (X Y : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     ((regionCas e X)ᴴ * Y).trace = (Xᴴ * regionCas e Y).trace := by
   simp only [regionCas_apply, Matrix.conjTranspose_sum, Finset.sum_mul, Finset.mul_sum, Matrix.trace_sum,
-    trace_regionAd, Matrix.conjTranspose_single, star_one]
+    trace_lieCommL, ← embFst_conjTranspose, Matrix.conjTranspose_single, star_one]
 
 omit [Fintype σ] in
 /-- The Casimir operator of the region is nonnegative. -/
 theorem hsRe_regionCas_nonneg (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     0 ≤ hsRe X (regionCas e X) := by
   have h : hsRe X (regionCas e X) = ∑ a : κ, ∑ b : κ,
-      hsRe (regionAd e (Matrix.single b a 1) X) (regionAd e (Matrix.single b a 1) X) := by
-    simp only [hsRe, regionCas_apply, Finset.mul_sum, Matrix.trace_sum, Complex.re_sum, trace_regionAd,
-      Matrix.conjTranspose_single, star_one]
+      hsRe (lieCommL t (embFst e (Matrix.single b a 1)) X) (lieCommL t (embFst e (Matrix.single b a 1)) X) := by
+    simp only [hsRe, regionCas_apply, Finset.mul_sum, Matrix.trace_sum, Complex.re_sum, trace_lieCommL,
+      ← embFst_conjTranspose, Matrix.conjTranspose_single, star_one]
   rw [h]
   exact Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => hsRe_self_nonneg _
 
@@ -770,12 +761,12 @@ theorem sum_regionUnit_mul_mul_lieActι (e : ι ≃ κ × σ) (r : Fin t) (X : M
 
 /-- **The identity for one row copy**: `∑_{a, b} e_ab^(r) [e_ba, X] = N X + ∑_{r' ≠ r} F_{rr'} X − N ∑_s Ω_{rs} X`,
 where `[e_ba, X]` is the commutator with the infinitesimal action on all copies. -/
-theorem sum_regionUnit_mul_regionAd (e : ι ≃ κ × σ) (r : Fin t) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    ∑ p : κ × κ, regionUnit e r p.1 p.2 * regionAd e (Matrix.single p.2 p.1 1) X =
+theorem sum_regionUnit_mul_lieCommL (e : ι ≃ κ × σ) (r : Fin t) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    ∑ p : κ × κ, regionUnit e r p.1 p.2 * lieCommL t (embFst e (Matrix.single p.2 p.1 1)) X =
       (Fintype.card κ : ℂ) • X + ∑ r' ∈ Finset.univ.erase r, regionSwap e r r' * X -
         (Fintype.card κ : ℂ) • ∑ s, regionPairProj e r s X := by
   rw [← sum_regionUnit_mul_mul_lieActι]
-  simp only [regionAd_apply, Matrix.mul_sub, Finset.sum_sub_distrib, ← Matrix.mul_assoc]
+  simp only [lieCommL_apply, Matrix.mul_sub, Finset.sum_sub_distrib, ← Matrix.mul_assoc]
   rw [← Finset.sum_mul, sum_regionUnit_mul_lieActι, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul, Finset.sum_mul]
 
 /-- **The Casimir operator of the region**: with `F_{rr'}` the exchange of the region between two copies,
@@ -807,10 +798,10 @@ theorem regionCas_eq (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t →
   have hC : regionCas e X = (∑ p : κ × κ, A p.1 p.2 * A p.2 p.1) * X - ∑ p : κ × κ, A p.1 p.2 * X * A p.2 p.1 -
       (∑ p : κ × κ, A p.2 p.1 * X * A p.1 p.2 - X * ∑ p : κ × κ, A p.2 p.1 * A p.1 p.2) := by
     rw [regionCas_apply, ← Fintype.sum_prod_type' (f := fun a b : κ =>
-      regionAd e (Matrix.single a b 1) (regionAd e (Matrix.single b a 1) X)), Finset.sum_mul, Finset.mul_sum,
-      ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+      lieCommL t (embFst e (Matrix.single a b 1)) (lieCommL t (embFst e (Matrix.single b a 1)) X)),
+      Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun p _ => ?_
-    simp only [regionAd_apply, hA, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+    simp only [lieCommL_apply, hA, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
   rw [hC, hQ', hW', hQ, hW]
   simp only [Finset.sum_add_distrib, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
     Matrix.mul_one, Finset.sum_mul, Finset.mul_sum]
@@ -824,21 +815,11 @@ section Twirl
 
 variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] {t : ℕ}
 
-/-- The representation `u ↦ (u ⊗ 1)^{⊗t}` of the unitary group of the region on `t` copies. -/
-def regionCopiesRep (e : ι ≃ κ × σ) (t : ℕ) : UGι κ →ₜ* Matrix.unitaryGroup (Fin t → ι) ℂ where
-  toFun u := tpowRepι t ι (embFstU e u)
-  map_one' := by rw [map_one, map_one]
-  map_mul' u v := by rw [map_mul, map_mul]
-  continuous_toFun := (tpowRepι t ι).continuous_toFun.comp (continuous_embFstU e)
-
-@[simp] theorem coe_regionCopiesRep (e : ι ≃ κ × σ) (u : UGι κ) :
-    (regionCopiesRep e t u : Matrix (Fin t → ι) (Fin t → ι) ℂ) = tpowι t (embFst e (u : Matrix κ κ ℂ)) := rfl
-
 /-- **The Haar average over the unitary group of the region**, acting on all `t` copies:
-`X ↦ ∫ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ du`. It is the `groupTwirl` of `regionCopiesRep e t`. -/
+`X ↦ ∫ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ du`. It is the `groupTwirl` of `embTpowRep t e`. -/
 def regionCopiesTwirl (e : ι ≃ κ × σ) :
     Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ :=
-  groupTwirl (haarι κ) (regionCopiesRep e t)
+  groupTwirl (haarι κ) (embTpowRep t e)
 
 theorem isHSProjection_regionCopiesTwirl (e : ι ≃ κ × σ) : IsHSProjection (regionCopiesTwirl (t := t) e) :=
   isHSProjection_groupTwirl _ _
@@ -846,9 +827,9 @@ theorem isHSProjection_regionCopiesTwirl (e : ι ≃ κ × σ) : IsHSProjection 
 /-- The contraction commutes with the Haar average over the region. -/
 theorem regionPairProj_regionCopiesTwirl (e : ι ≃ κ × σ) (r s : Fin t) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     regionPairProj e r s (regionCopiesTwirl e X) = regionCopiesTwirl e (regionPairProj e r s X) :=
-  map_groupTwirl (haarι κ) (π := regionCopiesRep e t) (σ := regionCopiesRep e t) (regionPairProj e r s)
+  map_groupTwirl (haarι κ) (π := embTpowRep t e) (σ := embTpowRep t e) (regionPairProj e r s)
     (fun u X => by
-      rw [coe_regionCopiesRep]
+      rw [coe_embTpowRep]
       exact regionPairProj_conj_embFst e u r s X) X
 
 /-- `rowProj` commutes with the Haar average over the region. -/
@@ -859,16 +840,16 @@ theorem rowProj_regionCopiesTwirl_comm (e : ι ≃ κ × σ) (r : Fin t) (X : Ma
     (fun _ => ⟨fun h _ => h, fun h => h ()⟩) (fun s _ X => regionPairProj_regionCopiesTwirl e r s X) X
 
 /-- An operator that is invariant under the unitary group of the region commutes with its infinitesimal action. -/
-theorem regionAd_of_twirl_eq {e : ι ≃ κ × σ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : regionCopiesTwirl e X = X)
-    (M : Matrix κ κ ℂ) : regionAd e M X = 0 := by
-  have h : InRepCommutant (regionCopiesRep e t) X := (groupTwirl_eq_self_iff _).1 hX
-  rw [regionAd_apply, sub_eq_zero]
+theorem lieCommL_of_twirl_eq {e : ι ≃ κ × σ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : regionCopiesTwirl e X = X)
+    (M : Matrix κ κ ℂ) : lieCommL t (embFst e M) X = 0 := by
+  have h : InRepCommutant (embTpowRep t e) X := (groupTwirl_eq_self_iff _).1 hX
+  rw [lieCommL_apply, sub_eq_zero]
   exact lieActι_comm_of_unitary (AlgHom.ofLinearMap (embFst e) (embFst_one e) (embFst_mul e)) (fun U => h U) M
 
 /-- The Casimir operator of the region vanishes on the operators invariant under the unitary group of the region. -/
 theorem regionCas_of_twirl_eq {e : ι ≃ κ × σ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ}
     (hX : regionCopiesTwirl e X = X) : regionCas e X = 0 := by
-  simp only [regionCas_apply, regionAd_of_twirl_eq hX, map_zero, Finset.sum_const_zero]
+  simp only [regionCas_apply, lieCommL_of_twirl_eq hX, map_zero, Finset.sum_const_zero]
 
 /-- Left multiplication by a unitary preserves the Hilbert–Schmidt norm. -/
 theorem hsRe_unitary_mul {n : Type*} [Fintype n] [DecidableEq n] {V : Matrix n n ℂ} (hV : V ∈ Matrix.unitaryGroup n ℂ)
@@ -882,14 +863,13 @@ theorem hsRe_mul_unitary {n : Type*} [Fintype n] [DecidableEq n] {V : Matrix n n
   rw [hsRe, hsRe, Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc,
     mul_conjTranspose_self_of_mem_unitaryGroup hV, Matrix.mul_one]
 
-/-- `⟨X, Z⟩ ≥ −⟨X, X⟩` if `Z` has the same Hilbert–Schmidt norm as `X`. -/
-theorem neg_hsRe_self_le {n : Type*} [Fintype n] {X Z : Matrix n n ℂ} (h : hsRe Z Z = hsRe X X) :
-    -hsRe X X ≤ hsRe X Z := by
+/-- `|⟨X, Z⟩| ≤ ⟨X, X⟩` if `Z` has the same Hilbert–Schmidt norm as `X`. -/
+theorem abs_hsRe_le_self {n : Type*} [Fintype n] {X Z : Matrix n n ℂ} (h : hsRe Z Z = hsRe X X) :
+    |hsRe X Z| ≤ hsRe X X := by
   have h1 : ‖vecE Z‖ = ‖vecE X‖ := by
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_vecE, norm_sq_vecE, h]
   have h2 := (Complex.abs_re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) (vecE X) (vecE Z))
-  rw [re_inner_vecE, h1, ← sq, norm_sq_vecE] at h2
-  exact (abs_le.1 h2).1
+  rwa [re_inner_vecE, h1, ← sq, norm_sq_vecE] at h2
 
 /-- **`rowProj` fixes the operators that are invariant under the unitary group of the region**, if there are at most `N`
 copies. -/
@@ -899,8 +879,8 @@ theorem rowProj_of_twirl_eq {e : ι ≃ κ × σ} (ht : t ≤ Fintype.card κ) (
   have hTY : regionCopiesTwirl e Y = Y := by rw [hY, map_sub, ← rowProj_regionCopiesTwirl_comm, hX]
   have hLY : rowProj e r Y = 0 := by rw [hY, map_sub, (isHSProjection_rowProj e r).idem, sub_self]
   have hΩ := (rowProj_eq_zero_iff e r Y).1 hLY
-  have hrow := sum_regionUnit_mul_regionAd e r Y
-  simp only [regionAd_of_twirl_eq hTY, hΩ, Matrix.mul_zero, Finset.sum_const_zero, smul_zero, sub_zero] at hrow
+  have hrow := sum_regionUnit_mul_lieCommL e r Y
+  simp only [lieCommL_of_twirl_eq hTY, hΩ, Matrix.mul_zero, Finset.sum_const_zero, smul_zero, sub_zero] at hrow
   have h1 : (Fintype.card κ : ℂ) • vecE Y = -∑ r' ∈ Finset.univ.erase r, vecE (regionSwap e r r' * Y) := by
     rw [← map_sum, ← map_smul, ← map_neg]
     exact congrArg vecE (eq_neg_of_add_eq_zero_left hrow.symm)
@@ -939,6 +919,37 @@ theorem hsReHom_ofReal_smul {n : Type*} [Fintype n] (X Y : Matrix n n ℂ) (c : 
     hsReHom X ((c : ℂ) • Y) = c * hsRe X Y := by
   simp [hsReHom_apply, hsRe]
 
+/-- The quadratic form of the Casimir operator of the region, see `regionCas_eq`. -/
+theorem hsRe_regionCas_eq (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    hsRe X (regionCas e X) = 2 * t * Fintype.card κ * hsRe X X +
+      ∑ r : Fin t, ∑ r' ∈ Finset.univ.erase r, (hsRe X (regionSwap e r r' * X) + hsRe X (X * regionSwap e r r')) -
+        2 * Fintype.card κ * ∑ r : Fin t, ∑ s : Fin t, hsRe X (regionPairProj e r s X) := by
+  have h1 : (2 * t * Fintype.card κ : ℂ) = ((2 * t * Fintype.card κ : ℝ) : ℂ) := by push_cast; ring
+  have h2 : (2 * Fintype.card κ : ℂ) = ((2 * Fintype.card κ : ℝ) : ℂ) := by push_cast; ring
+  rw [regionCas_eq, ← hsReHom_apply, map_sub, map_add, h1, h2, hsReHom_ofReal_smul, hsReHom_ofReal_smul,
+    ← hsReHom_apply X (∑ r, ∑ s, _)]
+  simp only [map_sum, map_add, hsReHom_apply]
+
+/-- The part of `hsRe_regionCas_eq` with the exchanges of the region between two copies is at most
+`2 t (t - 1) ⟨X, X⟩` in absolute value. -/
+theorem abs_sum_hsRe_regionSwap_le (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    |∑ r : Fin t, ∑ r' ∈ Finset.univ.erase r, (hsRe X (regionSwap e r r' * X) + hsRe X (X * regionSwap e r r'))| ≤
+      2 * t * (t - 1) * hsRe X X := by
+  have h1 : ∀ r : Fin t, |∑ r' ∈ Finset.univ.erase r, (hsRe X (regionSwap e r r' * X) +
+      hsRe X (X * regionSwap e r r'))| ≤ 2 * (t - 1) * hsRe X X := fun r => by
+    have hcard : (((Finset.univ.erase r).card : ℕ) : ℝ) = t - 1 := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ r), Finset.card_univ, Fintype.card_fin, Nat.cast_pred r.pos]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (2 * hsRe X X) fun r' hr' => ?_).trans
+      (le_of_eq ?_))
+    · have hF := regionSwap_mem_unitaryGroup e (Finset.ne_of_mem_erase hr').symm
+      exact (abs_add_le _ _).trans ((add_le_add (abs_hsRe_le_self (hsRe_unitary_mul hF X))
+        (abs_hsRe_le_self (hsRe_mul_unitary hF X))).trans (two_mul _).ge)
+    · rw [nsmul_eq_mul, hcard]
+      ring
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun r _ => h1 r).trans (le_of_eq ?_))
+  rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
+
 /-- The final inequality without the restriction to operators orthogonal to the invariant ones:
 `∑_r ⟨X, X − rowProj e r X⟩ ≤ ⟨X, regionCas e X⟩ / (2 N) + (2 t (t − 1) / N) ⟨X, X⟩`. -/
 theorem sum_hsRe_sub_rowProj_le_add (e : ι ≃ κ × σ) (hN : 0 < Fintype.card κ)
@@ -951,29 +962,8 @@ theorem sum_hsRe_sub_rowProj_le_add (e : ι ≃ κ × σ) (hN : 0 < Fintype.card
   set P := ∑ r : Fin t, ∑ s : Fin t, hsRe X (regionPairProj e r s X) with hPdef
   set S := ∑ r : Fin t, ∑ r' ∈ Finset.univ.erase r, (hsRe X (regionSwap e r r' * X) + hsRe X (X * regionSwap e r r'))
     with hSdef
-  have hcard : ∀ r : Fin t, (((Finset.univ.erase r).card : ℕ) : ℝ) = t - 1 := fun r => by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ r), Finset.card_univ, Fintype.card_fin, Nat.cast_pred r.pos]
-  have hC : hsRe X (regionCas e X) = 2 * t * N * h + S - 2 * N * P := by
-    have h1 : (2 * t * Fintype.card κ : ℂ) = ((2 * t * N : ℝ) : ℂ) := by rw [hNdef]; push_cast; ring
-    have h2 : (2 * Fintype.card κ : ℂ) = ((2 * N : ℝ) : ℂ) := by rw [hNdef]; push_cast; ring
-    rw [regionCas_eq, ← hsReHom_apply, map_sub, map_add, h1, h2, hsReHom_ofReal_smul, hsReHom_ofReal_smul,
-      ← hsReHom_apply X (∑ r, ∑ s, _)]
-    simp only [map_sum, map_add, hsReHom_apply]
-    rfl
-  have hS : -(2 * t * (t - 1) * h) ≤ S := by
-    have h1 : ∀ r : Fin t, -(2 * (t - 1) * h) ≤
-        ∑ r' ∈ Finset.univ.erase r, (hsRe X (regionSwap e r r' * X) + hsRe X (X * regionSwap e r r')) := fun r => by
-      have h2 := Finset.card_nsmul_le_sum (Finset.univ.erase r)
-        (fun r' => hsRe X (regionSwap e r r' * X) + hsRe X (X * regionSwap e r r')) (-(2 * h)) fun r' hr' => by
-          have hF := regionSwap_mem_unitaryGroup e (Finset.ne_of_mem_erase hr').symm
-          have h3 := neg_hsRe_self_le (hsRe_unitary_mul hF X)
-          have h4 := neg_hsRe_self_le (hsRe_mul_unitary hF X)
-          linarith only [h3, h4]
-      rw [nsmul_eq_mul, hcard] at h2
-      linarith only [h2]
-    have h2 := Finset.sum_le_sum fun (r : Fin t) (_ : r ∈ Finset.univ) => h1 r
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
-    linarith only [h2]
+  have hC : hsRe X (regionCas e X) = 2 * t * N * h + S - 2 * N * P := hsRe_regionCas_eq e X
+  have hS : -(2 * t * (t - 1) * h) ≤ S := (abs_le.1 (abs_sum_hsRe_regionSwap_le e X)).1
   have hP : P ≤ ∑ r : Fin t, hsRe X (rowProj e r X) + t * ((t - 1) / N * h) := by
     have h1 : ∀ r : Fin t, ∑ s, hsRe X (regionPairProj e r s X) ≤
         hsRe X (rowProj e r X) + (t - 1) / N * h := fun r => by
@@ -1131,7 +1121,17 @@ variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
 /-- The Casimir operator of a region is at most `2 t N + 2 t (t - 1)`. -/
 theorem hsRe_regionCas_le (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     hsRe X (regionCas e X) ≤ (2 * t * Fintype.card κ + 2 * t * ((t : ℝ) - 1)) * hsRe X X := by
-  sorry
+  have h1 := (abs_le.1 (abs_sum_hsRe_regionSwap_le e X)).2
+  have h2 : 0 ≤ 2 * (Fintype.card κ : ℝ) * ∑ r : Fin t, ∑ s : Fin t, hsRe X (regionPairProj e r s X) :=
+    mul_nonneg (by positivity) (Finset.sum_nonneg fun r _ => Finset.sum_nonneg fun s _ =>
+      hsRe_proj_nonneg (isHSProjection_regionPairProj e r s) X)
+  rw [hsRe_regionCas_eq]
+  linarith only [h1, h2]
+
+/-- The matrix form of the operator `casOn` of the action on `t` copies. -/
+theorem copiesAction_casOn_vecE_eq_regionCas (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    (copiesAction ι t).casOn e (vecE X) = vecE (regionCas e X) := by
+  rw [copiesAction_casOn_vecE, regionCas_apply]
 
 /-- The Casimir operator of a region commutes with conjugation by a unitary that maps the matrices on the region to
 themselves by conjugation with a unitary of the region. -/
@@ -1139,28 +1139,37 @@ theorem regionCas_conj (e : ι ≃ κ × σ) {g : Matrix ι ι ℂ} (hg : g ∈ 
     (hu : u ∈ Matrix.unitaryGroup κ ℂ) (h : ∀ M, g * embFst e M * gᴴ = embFst e (u * M * uᴴ))
     (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     regionCas e (tpowι t g * X * (tpowι t g)ᴴ) = tpowι t g * regionCas e X * (tpowι t g)ᴴ := by
-  sorry
+  have h1 := congrArg (fun T => T (vecE X)) ((copiesAction ι t).commute_R_casOn_of_conj e ⟨g, hg⟩ hu h).eq
+  simp only [mul_apply_eq_comp, copiesAction_casOn_vecE_eq_regionCas, copiesAction_R_vecE] at h1
+  exact (vecE.injective h1).symm
 
 /-- The Casimir operator of a region commutes with the Haar average over the region. -/
 theorem regionCas_regionCopiesTwirl_comm (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    regionCas e (regionCopiesTwirl e X) = regionCopiesTwirl e (regionCas e X) := by
-  sorry
-
-/-- The matrix form of the operator `casOn` of the action on `t` copies. -/
-theorem copiesAction_casOn_vecE_eq_regionCas (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
-    (copiesAction ι t).casOn e (vecE X) = vecE (regionCas e X) := by
-  sorry
+    regionCas e (regionCopiesTwirl e X) = regionCopiesTwirl e (regionCas e X) :=
+  map_groupTwirl (haarι κ) (π := embTpowRep t e) (σ := embTpowRep t e) (regionCas e)
+    (fun u X => by
+      rw [coe_embTpowRep]
+      exact regionCas_conj e (embFstU e u).2 u.2
+        (fun M => by rw [coe_embFstU, ← embFst_conjTranspose, ← embFst_mul, ← embFst_mul]) X) X
 
 /-- Eigenvectors of the normalised Casimir operator of a region, for operators on Hilbert space and for matrices. -/
 theorem copiesAction_V_vecE_eq_smul_iff [Nonempty κ] (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) (v : ℝ) :
     (copiesAction ι t).V e (vecE X) = (v : ℂ) • vecE X ↔
       regionCas e X = ((Fintype.card κ * v : ℝ) : ℂ) • X := by
-  sorry
+  have hd : ((Fintype.card κ : ℝ) : ℂ) ≠ 0 := by
+    rw [Complex.ofReal_natCast]
+    exact Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  rw [LieAction.V, _root_.smul_apply, copiesAction_casOn_vecE_eq_regionCas, Complex.ofReal_inv, inv_smul_eq_iff₀ hd,
+    smul_smul, ← map_smul, vecE.injective.eq_iff, Complex.ofReal_mul]
 
+omit [Fintype σ] in
 /-- The Casimir operator of a region maps traceless operators to traceless operators. -/
 theorem IsTraceless.regionCas {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : IsTraceless X) (e : ι ≃ κ × σ) :
     IsTraceless (Weingarten.regionCas e X) := by
-  sorry
+  rw [← mem_tracelessE, regionCas_apply]
+  simp only [map_sum]
+  exact Submodule.sum_mem _ fun a _ => Submodule.sum_mem _ fun b _ =>
+    mem_tracelessE.2 (isTraceless_lieCommL (isTraceless_lieCommL hX _) _)
 
 end RegionCasimir
 

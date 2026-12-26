@@ -30,6 +30,7 @@ matrices.
   `embTpowRep t e`;
 * **`mul_norm_sq_le_re_inner_V`**: `V ≥ t` on traceless operators on `t` copies, where `V` is the Casimir operator of
   the whole index type divided by its dimension;
+* `isTraceless_lieCommL`: the infinitesimal action preserves tracelessness;
 * `le_of_V_eigenvector`: a nonzero traceless eigenvector of `V` has eigenvalue at least `t`.
 -/
 
@@ -87,6 +88,14 @@ theorem lieCommL_apply (t : ℕ) (M : Matrix ι ι ℂ) (X : Matrix (Fin t → �
 
 theorem lieCommL_single (t : ℕ) (a b : ι) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     lieCommL t (Matrix.single a b 1) X = genAct a b X := (genAct_eq_commutator a b X).symm
+
+/-- For the Hilbert–Schmidt inner product the adjoint of `lieCommL t M` is `lieCommL t Mᴴ`. -/
+theorem trace_lieCommL (t : ℕ) (M : Matrix ι ι ℂ) (X Y : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    ((lieCommL t M X)ᴴ * Y).trace = (Xᴴ * lieCommL t Mᴴ Y).trace := by
+  simp only [lieCommL_apply, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, conjTranspose_lieActι,
+    Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_sub, ← Matrix.mul_assoc]
+  congr 1
+  rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
 
 /-- `X ↦ W X Wᴴ`. -/
 def mulConjL (W : Matrix ι ι ℂ) : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ where
@@ -194,13 +203,7 @@ def copiesAction : LieAction ι (EuclideanSpace ℂ ((Fin t → ι) × (Fin t �
     simp only [hsCLM_vecE, ← map_sub, lieCommL_apply, lieActι_commutator]
     congr 1
     noncomm_ring
-  map_conjTranspose M := by
-    change hsCLM (lieCommL t Mᴴ) = star (hsCLM (lieCommL t M))
-    refine (star_hsCLM fun X Y => ?_).symm
-    simp only [lieCommL_apply, ← conjTranspose_lieActι, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
-      Matrix.sub_mul, Matrix.mul_sub, Matrix.trace_sub, Matrix.mul_assoc]
-    rw [Matrix.trace_mul_comm (lieActι t M)ᴴ]
-    simp only [Matrix.mul_assoc]
+  map_conjTranspose M := (star_hsCLM (trace_lieCommL t M)).symm
   map_one := clm_ext_vecE fun X => by
     change hsCLM (lieCommL t 1) (vecE X) = 0
     rw [hsCLM_vecE, lieCommL_apply, lieActι_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one,
@@ -329,6 +332,14 @@ def tracelessE : Submodule ℂ (EuclideanSpace ℂ ((Fin t → ι) × (Fin t →
 
 omit [DecidableEq ι] in
 theorem mem_tracelessE {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} : vecE X ∈ tracelessE ι t ↔ IsTraceless X := Iff.rfl
+
+/-- The infinitesimal action maps traceless operators to traceless operators. -/
+theorem isTraceless_lieCommL {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : IsTraceless X) (M : Matrix ι ι ℂ) :
+    IsTraceless (lieCommL t M X) := by
+  rw [← mem_tracelessE, ← hsCLM_vecE, ← copiesAction_rho, LieAction.rho_eq_sum, _root_.sum_apply]
+  refine Submodule.sum_mem _ fun r _ => ?_
+  rw [_root_.smul_apply, copiesAction_rho, hsCLM_vecE, lieCommL_single]
+  exact Submodule.smul_mem _ _ (mem_tracelessE.2 (hX.genAct _ _))
 
 /-- The Casimir operator of the whole index type is at least `t |ι|` on traceless operators. -/
 theorem mul_norm_sq_le_re_inner_cas {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : IsTraceless X) :

@@ -36,6 +36,9 @@ operator `casOn e` of a tensor factor.
 * **`LieAction.casOn_apply_eq_zero_of_fixed`**, `LieAction.V_apply_eq_zero_of_fixed`: a vector that is fixed by the
   unitaries of a tensor factor is annihilated by the Casimir operator of that factor;
 * `LieAction.casOn_eq_cas_of_unique`: if the complementary factor is one-dimensional, `casOn e` is `cas`;
+* `LieAction.casOn_congr`, `LieAction.V_congr`: the operators do not depend on how the tensor factor is labelled;
+  `LieAction.commute_R_casOn_of_conj`: a unitary that normalises the matrices of the factor commutes with `casOn`;
+* `LieAction.rho_apply_eq_zero_of_cas`: the kernel of the Casimir operator is killed by the infinitesimal action;
 * `LieAction.sum_rho_mul_star_eq_cas`: the Casimir operator can be computed in every orthonormal basis of matrices;
 * **`LieAction.norm_commutator_quadQ_le`**: on the eigenspace of the Casimir operator with eigenvalue `|α × δ| v`,
   `v > 0`, the commutator of two operators `quadQ` with `h, h', k, k'` of Hilbert–Schmidt norm at most `1` has norm at
@@ -1449,30 +1452,63 @@ variable {ι κ σ κ' σ' H : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
 /-- The Casimir operator of a region does not depend on how the region is labelled. -/
 theorem casOn_congr (P : LieAction ι H) {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'} (f : κ ≃ κ')
     (h : ∀ M : Matrix κ' κ' ℂ, embFst e (M.submatrix f f) = embFst e' M) : P.casOn e = P.casOn e' := by
-  sorry
+  have hu : ∀ a b : κ, embFst e (Matrix.single a b (1 : ℂ)) = embFst e' (Matrix.single (f a) (f b) 1) := fun a b => by
+    rw [← h]
+    congr 1
+    ext i j
+    simp [Matrix.single_apply]
+  rw [casOn_eq_sum, casOn_eq_sum]
+  refine Fintype.sum_equiv f _ _ fun a => Fintype.sum_equiv f _ _ fun b => ?_
+  rw [hu, hu]
 
 /-- The normalised Casimir operator of a region does not depend on how the region is labelled. -/
 theorem V_congr (P : LieAction ι H) {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'} (f : κ ≃ κ')
     (h : ∀ M : Matrix κ' κ' ℂ, embFst e (M.submatrix f f) = embFst e' M) : P.V e = P.V e' := by
-  sorry
+  rw [V, V, P.casOn_congr f h, Fintype.card_congr f]
 
 /-- The Casimir operator of a region with one configuration vanishes. -/
 theorem V_eq_zero_of_unique [Unique κ] (P : LieAction ι H) (e : ι ≃ κ × σ) : P.V e = 0 := by
-  sorry
+  have h : ∀ a b : κ, Matrix.single a b (1 : ℂ) = 1 := fun a b => by
+    ext i j
+    obtain rfl := Subsingleton.elim a i
+    obtain rfl := Subsingleton.elim a b
+    obtain rfl := Subsingleton.elim a j
+    simp
+  rw [V, casOn_eq_sum]
+  simp only [h, embFst_one, P.map_one, mul_zero, Finset.sum_const_zero, smul_zero]
 
 /-- An eigenvector of the normalised Casimir operator is one of the Casimir operator. -/
 theorem casOn_apply_of_V_eigenvector [Nonempty κ] (P : LieAction ι H) (e : ι ≃ κ × σ) {ψ : H} {v : ℝ}
     (h : P.V e ψ = (v : ℂ) • ψ) : P.casOn e ψ = ((Fintype.card κ * v : ℝ) : ℂ) • ψ := by
-  sorry
+  have hd : (Fintype.card κ : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  rw [Complex.ofReal_mul, mul_smul, ← h, V, _root_.smul_apply, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hd,
+    Complex.ofReal_one, one_smul]
 
 /-- A vector in the kernel of the Casimir operator is killed by the whole Lie algebra. -/
 theorem rho_apply_eq_zero_of_cas (P : LieAction ι H) {ψ : H} (h : P.cas ψ = 0) (M : Matrix ι ι ℂ) :
     P.rho M ψ = 0 := by
-  sorry
+  have h1 := P.sum_norm_rho_single_sq (c := 0) (φ := ψ) (by rw [h, Complex.ofReal_zero, zero_smul])
+  rw [zero_mul, Finset.sum_eq_zero_iff_of_nonneg fun _ _ => by positivity] at h1
+  rw [rho_eq_sum, _root_.sum_apply]
+  refine Finset.sum_eq_zero fun r hr => ?_
+  rw [_root_.smul_apply, norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (h1 r hr)), smul_zero]
 
 /-- A vector in the kernel of the Casimir operator is in the kernel of the Casimir operator of every region. -/
 theorem V_apply_eq_zero_of_cas (P : LieAction ι H) (e : ι ≃ κ × σ) {ψ : H} (h : P.cas ψ = 0) : P.V e ψ = 0 := by
-  sorry
+  simp only [V, casOn_eq_sum, _root_.smul_apply, _root_.sum_apply, mul_apply_eq_comp, P.rho_apply_eq_zero_of_cas h,
+    map_zero, Finset.sum_const_zero, smul_zero]
+
+/-- If conjugation by `g` maps the matrices on a region to themselves, as conjugation by a unitary `u` of the region,
+then `R g` commutes with the Casimir operator of the region. -/
+theorem commute_R_casOn_of_conj (P : LieAction ι H) (e : ι ≃ κ × σ) (g : Matrix.unitaryGroup ι ℂ) {u : Matrix κ κ ℂ}
+    (hu : u ∈ Matrix.unitaryGroup κ ℂ)
+    (h : ∀ M, (g : Matrix ι ι ℂ) * embFst e M * (g : Matrix ι ι ℂ)ᴴ = embFst e (u * M * uᴴ)) :
+    Commute (P.R g : H →L[ℂ] H) (P.casOn e) := by
+  refine commute_of_conj_eq _ ?_
+  have h1 := sum_bilin_conj_single (P.restrict e).rhoMul hu
+  simp only [rhoMul_apply, restrict_rho, ← h, ← P.R_conj] at h1
+  simp only [casOn_eq_sum, Finset.mul_sum, Finset.sum_mul, conj_mul]
+  exact h1
 
 end Relabel
 

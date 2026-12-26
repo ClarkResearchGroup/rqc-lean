@@ -166,6 +166,7 @@ import RqcLean.Matrix.Functions.SquareRoot
 import RqcLean.Matrix.HilbertSchmidt.Bicommutant
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.HilbertSchmidt.Projection
+import RqcLean.Matrix.InvariantSubspace
 import RqcLean.Matrix.KroneckerProduct
 import RqcLean.Matrix.NearJointEigenvector
 import RqcLean.Matrix.PartialTrace

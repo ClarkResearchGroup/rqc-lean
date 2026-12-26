@@ -448,11 +448,6 @@ section Compare
 variable {ι κ σ H : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H]
 
-/-- The Casimir operator of a tensor factor depends only on the embedding of its matrices. -/
-theorem site_casOn_congr {σ' : Type*} [Fintype σ'] [DecidableEq σ'] (P : LieAction ι H) (e : ι ≃ κ × σ)
-    (e' : ι ≃ κ × σ') (h : ∀ M : Matrix κ κ ℂ, embFst e M = embFst e' M) : P.casOn e = P.casOn e' := by
-  simp only [casOn_eq_sum, h]
-
 theorem casOn_refl_le [Nonempty σ] (P : LieAction (κ × σ) H) :
     P.casOn (Equiv.refl (κ × σ)) ≤ ((Fintype.card σ : ℝ) : ℂ) • P.cas := by
   have hd : (0 : ℝ) < Fintype.card σ := by exact_mod_cast Fintype.card_pos
@@ -471,7 +466,7 @@ theorem casOn_le [Nonempty σ] (P : LieAction ι H) (e : ι ≃ κ × σ) :
   have h1 : (P.restrict e').cas = P.cas := P.casOn_eq_cas_of_unique e'
   have h2 : (P.restrict e').casOn (Equiv.refl (κ × σ)) = P.casOn e := by
     rw [casOn, restrict_restrict]
-    refine P.site_casOn_congr _ e fun M => ?_
+    refine P.casOn_congr (Equiv.refl κ) fun M => ?_
     ext i j
     simp [embFst_apply, nestEquiv, e', Matrix.one_apply, Prod.ext_iff]
   rw [← h1, ← h2]
@@ -542,21 +537,14 @@ theorem site_commute_quadQ_quadTop (h k : Matrix δ δ ℂ) : Commute (P.quadQ c
 
 variable {c} {v v' : ℝ} {ψ : H}
 
-/-- `C_α ψ = |α| v' ψ` if `v'` is the eigenvalue of the normalised operator -/
-theorem casOn_apply_of_V [Nonempty α] (hψ' : P.V (Equiv.refl (α × δ)) ψ = (v' : ℂ) • ψ) :
-    P.casOn (Equiv.refl (α × δ)) ψ = ((Fintype.card α * v' : ℝ) : ℂ) • ψ := by
-  have ha : (Fintype.card α : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  rw [Complex.ofReal_mul, mul_smul, ← hψ', V, _root_.smul_apply, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ ha,
-    Complex.ofReal_one, one_smul]
-
 /-- On a joint eigenvector, `quadTop` is the number `s₀ = 1 - v' / (|δ|² v)`. -/
 theorem quadTop_apply [Nonempty α] [Nonempty δ] (hv : 0 < v) (hc : c = Fintype.card (α × δ) * v)
     (hψ : P.cas ψ = (c : ℂ) • ψ) (hψ' : P.V (Equiv.refl (α × δ)) ψ = (v' : ℂ) • ψ) :
     P.quadTop c ψ = ((1 - v' / ((Fintype.card δ : ℝ) ^ 2 * v) : ℝ) : ℂ) • ψ := by
   have ha : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
   have hd : (0 : ℝ) < Fintype.card δ := by exact_mod_cast Fintype.card_pos
-  rw [quadTop, _root_.smul_apply, _root_.sub_apply, _root_.smul_apply, hψ, P.casOn_apply_of_V hψ', smul_smul,
-    ← sub_smul, smul_smul, ← Complex.ofReal_mul, ← Complex.ofReal_sub, ← Complex.ofReal_mul]
+  rw [quadTop, _root_.smul_apply, _root_.sub_apply, _root_.smul_apply, hψ, P.casOn_apply_of_V_eigenvector _ hψ',
+    smul_smul, ← sub_smul, smul_smul, ← Complex.ofReal_mul, ← Complex.ofReal_sub, ← Complex.ofReal_mul]
   congr 2
   rw [hc, Fintype.card_prod, Nat.cast_mul]
   field_simp
