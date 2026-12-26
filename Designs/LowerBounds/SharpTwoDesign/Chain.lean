@@ -140,7 +140,7 @@ theorem sq_iterate (h : IsMarkov P K) {z : Ω → ℝ} {ρ v V : ℝ} (hρ : 0 �
     have h2 := h.sq_step hx (hdrift x hx) (hvar x hx) (pow_nonneg hρ r) c
     have h3 := mul_le_mul_of_nonneg_left hV (sq_nonneg (ρ ^ r))
     have h4 : (ρ ^ r) ^ 2 * ((1 - ρ ^ 2) * V) = V * (1 - (ρ ^ r * ρ) ^ 2) - V * (1 - (ρ ^ r) ^ 2) := by ring
-    rw [pow_succ]
+    rw [pow_succ ρ r]
     linarith only [h1, h2, h3, h4]
 
 /-- The last steps: a state with `w ≤ ws - y0` is below `ws - θ` after `r` steps with probability at least `3/4`. -/
@@ -216,7 +216,7 @@ theorem iterate_le (h : IsMarkov P K) {w : Ω → ℝ} {μ : ℝ} (hμ : 0 ≤ �
     have h1 : K (K^[s] w) x ≤ K (fun y => μ ^ s * w y + 0) x := h.mono _ _ hpt x hx
     rw [h.affine (μ ^ s) 0 w x] at h1
     have h2 := mul_le_mul_of_nonneg_left (hgrow x hx) (pow_nonneg hμ s)
-    rw [pow_succ]
+    rw [pow_succ μ s]
     linarith only [h1, h2]
 
 /-- The chain stays at `w = 1` for `g` steps with probability at least `κ^g`. -/
@@ -244,7 +244,7 @@ theorem stay_iterate (h : IsMarkov P K) {w : Ω → ℝ} {κ c : ℝ} (hw : ∀ 
     have h1 : K (fun y => -(κ ^ g * c) * w y + 2 * (κ ^ g * c)) x ≤ K (K^[g] f) x := h.mono _ _ hpt x hx
     rw [h.affine (-(κ ^ g * c)) (2 * (κ ^ g * c)) w x] at h1
     have h2 := mul_le_mul_of_nonneg_left (hstay x hx hx1) hc'
-    rw [pow_succ]
+    rw [pow_succ κ g]
     linarith only [h1, h2]
 
 end IsMarkov
