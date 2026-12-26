@@ -23,7 +23,9 @@ for a product input. Without gates across `A` it accepts with certainty, and und
 
 * **One gate.** The `k`-fold tensor powers of the gates on one edge span at most `R = orderRank q k` dimensions
   (`twirlDim_gate_le`). By the index bound for group twirls (`Rqc.posSemidef_smul_groupTwirl_sub`) a positive
-  semidefinite `X` is at most `R` times its average over the gate (`posSemidef_smul_gateCE_sub`).
+  semidefinite `X` is at most `R` times its average over the gate (`posSemidef_orderRank_smul_gateCE_sub`). These two
+  lemmas and the next one are stated for `p` copies of `U` and `p'` of `Ū`, with `R = orderRank q p · orderRank q p'`;
+  here `p = k`, `p' = 0`. The case `p = p' = k` is used in `Designs/LowerBounds/StrongRelativeOrder/Proof.lean`.
 * **All crossing gates.** Hence removing the `m` gates across `A` from a circuit increases the averaged output state by
   at most a factor `R^m` (`posSemidef_pow_smul_chanList_sub`), and the test accepts the circuit with probability at
   least `R^(−m)` (`factorial_le_circTest`). With `mean_circTest_le` this is `relCutBound`.
@@ -53,59 +55,93 @@ variable {n q k : ℕ}
 
 section Gate
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {p p' : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- The `k`-fold tensor powers of the gates on the edge `e` span at most `orderRank q k` dimensions. -/
+/-- The first `p` tensor factors of an index. -/
+def padL (x : PReg n q p p') : PReg n q p 0 := (x.1, Fin.elim0)
+
+/-- The last `p'` tensor factors of an index. -/
+def padR (x : PReg n q p p') : PReg n q p' 0 := (x.2, Fin.elim0)
+
+theorem parRep_eq_mul_star (M : Matrix (Reg n q) (Reg n q) ℂ) (x y : PReg n q p p') :
+    parRep p p' M x y = parRep p 0 M (padL x) (padL y) * star (parRep p' 0 M (padR x) (padR y)) := by
+  simp only [parRep, Matrix.of_apply, padL, padR, Finset.univ_eq_empty, Finset.prod_empty, mul_one, star_prod]
+
+/-- The coefficient matrix of the product of the monomial `s.1` in the entries of `u` and the monomial `s.2` in those of
+`ū`, in `(embedGate e u)^{⊗p}` tensored with its conjugate to the power `p'`. -/
+def gateCoef₂ (p p' : ℕ) (e : Edge n) (s : Sym (GIdx q) p × Sym (GIdx q) p') :
+    Matrix (PReg n q p p') (PReg n q p p') ℂ :=
+  Matrix.of fun x y => gateCoef p e s.1 (padL x) (padL y) * star (gateCoef p' e s.2 (padR x) (padR y))
+
+theorem parRep_embedGate₂ (e : Edge n) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) :
+    parRep p p' (embedGate e u) = ∑ s : Sym (GIdx q) p × Sym (GIdx q) p',
+      (((s.1 : Multiset (GIdx q)).map fun b => u b.1 b.2).prod *
+        star (((s.2 : Multiset (GIdx q)).map fun b => u b.1 b.2).prod)) • gateCoef₂ p p' e s := by
+  ext x y
+  rw [parRep_eq_mul_star, parRep_embedGate (k := p), parRep_embedGate (k := p')]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, gateCoef₂, Matrix.of_apply, star_sum, star_mul',
+    Finset.sum_mul_sum, Fintype.sum_prod_type]
+  exact Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun s' _ => by ring
+
+/-- The matrices `u^{⊗p} ⊗ ū^{⊗p'}` of the gates `u` on the edge `e` span at most `orderRank q p · orderRank q p'`
+dimensions. -/
 theorem twirlDim_gate_le (e : Edge n) :
-    Rqc.twirlDim ((parRepA (n := n) (q := q) k 0 α).comp (gateRep e)) ≤ orderRank q k := by
-  have hs : Fintype.card (Sym (GIdx q) k) = orderRank q k := by
+    Rqc.twirlDim ((parRepA (n := n) (q := q) p p' α).comp (gateRep e)) ≤ orderRank q p * orderRank q p' := by
+  have hs : ∀ k : ℕ, Fintype.card (Sym (GIdx q) k) = orderRank q k := by
+    intro k
     have h4 : q * q * (q * q) = q ^ 4 := by ring
     rw [Sym.card_sym_eq_multichoose, orderRank]
     simp only [Fintype.card_prod, Fintype.card_fin, h4]
-  rw [← hs]
+  rw [← hs p, ← hs p', ← Fintype.card_prod]
   refine le_trans (Submodule.finrank_mono (Submodule.span_le.2 ?_))
-    (finrank_range_le_card (R := ℂ) fun s : Sym (GIdx q) k => gateCoef (n := n) k e s ⊗ₖ (1 : Matrix α α ℂ))
+    (finrank_range_le_card (R := ℂ) fun s : Sym (GIdx q) p × Sym (GIdx q) p' =>
+      gateCoef₂ (n := n) p p' e s ⊗ₖ (1 : Matrix α α ℂ))
   rintro _ ⟨u, rfl⟩
-  have h : ((parRepA (n := n) (q := q) k 0 α).comp (gateRep e) u : Matrix (PReg n q k 0 × α) (PReg n q k 0 × α) ℂ)
-      = ∑ s : Sym (GIdx q) k, ((s : Multiset (GIdx q)).map fun b =>
-          (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) b.1 b.2).prod • (gateCoef k e s ⊗ₖ (1 : Matrix α α ℂ)) := by
-    rw [coe_parRepA_comp_gateRep, parRep_embedGate]
+  have h : ((parRepA (n := n) (q := q) p p' α).comp (gateRep e) u : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ)
+      = ∑ s : Sym (GIdx q) p × Sym (GIdx q) p', (((s.1 : Multiset (GIdx q)).map fun b =>
+          (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) b.1 b.2).prod *
+        star (((s.2 : Multiset (GIdx q)).map fun b =>
+          (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) b.1 b.2).prod)) •
+            (gateCoef₂ p p' e s ⊗ₖ (1 : Matrix α α ℂ)) := by
+    rw [coe_parRepA_comp_gateRep, parRep_embedGate₂]
     ext x y
     simp only [kroneckerMap_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, mul_assoc]
   beta_reduce
   rw [h]
   exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
 
-/-- **One gate.** A positive semidefinite `X` is at most `orderRank q k` times its average over a Haar gate. -/
-theorem posSemidef_smul_gateCE_sub (e : Edge n) {X : Matrix (PReg n q k 0 × α) (PReg n q k 0 × α) ℂ}
-    (hX : X.PosSemidef) : ((orderRank q k : ℝ) • gateCE k 0 α e X - X).PosSemidef := by
-  have h1 : ((Rqc.twirlDim ((parRepA (n := n) (q := q) k 0 α).comp (gateRep e)) : ℝ) • gateCE k 0 α e X
+/-- **One gate.** A positive semidefinite `X` is at most `orderRank q p · orderRank q p'` times its average over a Haar
+gate. -/
+theorem posSemidef_orderRank_smul_gateCE_sub (e : Edge n) {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
+    (hX : X.PosSemidef) :
+    (((orderRank q p * orderRank q p' : ℕ) : ℝ) • gateCE p p' α e X - X).PosSemidef := by
+  have h1 : ((Rqc.twirlDim ((parRepA (n := n) (q := q) p p' α).comp (gateRep e)) : ℝ) • gateCE p p' α e X
       - X).PosSemidef :=
     Rqc.posSemidef_smul_groupTwirl_sub (haar (Fin q × Fin q)) _ hX
-  have h2 := ((isCondExp_gateCE k 0 α e).posSemidef X hX).smul
-    (sub_nonneg.2 (Nat.cast_le (α := ℝ).2 (twirlDim_gate_le (q := q) (k := k) (α := α) e)))
+  have h2 := ((isCondExp_gateCE p p' α e).posSemidef X hX).smul
+    (sub_nonneg.2 (Nat.cast_le (α := ℝ).2 (twirlDim_gate_le (q := q) (p := p) (p' := p') (α := α) e)))
   have h3 := h1.add h2
   rw [sub_smul] at h3
   convert h3 using 1
   abel
 
 /-- **All crossing gates.** Without its `m` gates across `A` a circuit gives an averaged output state at most
-`orderRank q k ^ m` times larger. -/
+`(orderRank q p · orderRank q p')^m` times larger. -/
 theorem posSemidef_pow_smul_chanList_sub (A : Finset (Fin n)) (l : List (Edge n)) :
-    ∀ {X : Matrix (PReg n q k 0 × α) (PReg n q k 0 × α) ℂ}, X.PosSemidef →
-      ((orderRank q k : ℝ) ^ cutGates A l • chanList k 0 α l X
-        - chanList k 0 α (l.filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A)) X).PosSemidef := by
+    ∀ {X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}, X.PosSemidef →
+      (((orderRank q p * orderRank q p' : ℕ) : ℝ) ^ cutGates A l • chanList p p' α l X
+        - chanList p p' α (l.filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A)) X).PosSemidef := by
   induction l with
   | nil =>
     intro X _
-    have h : (orderRank q k : ℝ) ^ cutGates A ([] : List (Edge n)) • chanList k 0 α [] X
-        - chanList k 0 α (([] : List (Edge n)).filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A)) X = 0 := by
+    have h : ((orderRank q p * orderRank q p' : ℕ) : ℝ) ^ cutGates A ([] : List (Edge n)) • chanList p p' α [] X
+        - chanList p p' α (([] : List (Edge n)).filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A)) X = 0 := by
       simp [cutGates]
     rw [h]
     exact PosSemidef.zero
   | cons e l ih =>
     intro X hX
-    have hE := (isCondExp_gateCE k 0 α e).posSemidef X hX
+    have hE := (isCondExp_gateCE p p' α e).posSemidef X hX
     by_cases he : e.1.1 ∈ A ↔ e.1.2 ∈ A
     · have h1 : cutGates A (e :: l) = cutGates A l := by simp [cutGates, he]
       rw [h1, List.filter_cons_of_pos (by simpa using he), chanList_cons, chanList_cons]
@@ -114,10 +150,10 @@ theorem posSemidef_pow_smul_chanList_sub (A : Finset (Fin n)) (l : List (Edge n)
         unfold cutGates
         exact List.countP_cons_of_pos (by simpa using he)
       rw [h1, List.filter_cons_of_neg (by simpa using he), chanList_cons]
-      have h2 := posSemidef_chanList k 0 α (l.filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A))
-        (posSemidef_smul_gateCE_sub e hX)
+      have h2 := posSemidef_chanList p p' α (l.filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A))
+        (posSemidef_orderRank_smul_gateCE_sub e hX)
       rw [map_sub, LinearMap.map_smul_of_tower] at h2
-      have h3 := ((ih hE).smul (Nat.cast_nonneg (α := ℝ) (orderRank q k))).add h2
+      have h3 := ((ih hE).smul (Nat.cast_nonneg (α := ℝ) (orderRank q p * orderRank q p'))).add h2
       rw [smul_sub, smul_smul, ← pow_succ', sub_add_sub_cancel] at h3
       exact h3
 
@@ -147,14 +183,19 @@ theorem test_chanList (A : Finset (Fin n)) (z : Reg n q) (l : List (Edge n)) :
   rw [inputState, mul_vecMulVec, vecMulVec_mul, ← star_mulVec, vecMulVec_apply, Pi.star_apply, mulVec_single_one]
   simp [copies, toPReg, parRep, Matrix.col_apply]
 
+theorem orderRank_zero (q : ℕ) : orderRank q 0 = 1 := by
+  rw [orderRank, Nat.multichoose_zero_right]
+
 /-- **The test accepts a circuit with `m` gates across `A` with probability at least `orderRank q k ^ (−m)`.** -/
 theorem factorial_le_circTest (A : Finset (Fin n)) (z : Reg n q) (l : List (Edge n)) :
     (k.factorial : ℂ) ≤ ((orderRank q k ^ cutGates A l : ℝ) : ℂ) * circTest (k := k) A z l.get := by
   set l' := l.filter fun e => decide (e.1.1 ∈ A ↔ e.1.2 ∈ A) with hl'
   have hun : circTest (k := k) A z l'.get = k.factorial := circTest_uncrossed A z l'.get fun t => by
     simpa using (List.mem_filter.1 (l'.get_mem t)).2
-  have h := test_nonneg A ((posSemidef_pow_smul_chanList_sub (q := q) (k := k) (α := Unit) A l
-    (posSemidef_vecMulVec_self_star (Pi.single (toPReg fun _ => z) 1))).submatrix toPReg)
+  have hpsd := posSemidef_pow_smul_chanList_sub (q := q) (p := k) (p' := 0) (α := Unit) A l
+    (posSemidef_vecMulVec_self_star (Pi.single (toPReg fun _ => z) 1))
+  rw [orderRank_zero, mul_one] at hpsd
+  have h := test_nonneg A (hpsd.submatrix toPReg)
   have hlin : test A (((orderRank q k : ℝ) ^ cutGates A l • chanList k 0 Unit l (inputState k z)
       - chanList k 0 Unit l' (inputState k z)).submatrix toPReg toPReg)
       = ((orderRank q k ^ cutGates A l : ℝ) : ℂ)
