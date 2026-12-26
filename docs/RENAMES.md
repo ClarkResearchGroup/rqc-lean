@@ -2794,3 +2794,14 @@ Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen
 | `Variance.var_S_logSq` | `138 t ε² log² d / d` | `35 t ε² log² d / d` |
 
 The statements `TheoremVar1` and `TheoremVar1Final` in `Misc/ExactEntropy` keep the constant 138. Deleted: `Rqc.entAbsDev_le_two_log`.
+
+## The Casimir lower bound from the weight of one entry (26 Dec 2026)
+
+| old name | new name |
+|---|---|
+| module `RqcLean/Haar/Weingarten/CasimirSpread` (`le_casimir_of_weight`, `hsRe_genAct_sub`) | `RqcLean/Haar/Weingarten/CasimirBound` |
+| `Rqc.Weingarten.sum_lt_sub_ge` | `Rqc.Weingarten.sum_abs_sub_ge` |
+
+`Rqc.Weingarten.casimir_weight_ge` is about `∑ a, lam a ^ 2 + ½ ∑ a, ∑ b, |lam a - lam b|` (written with both sides doubled) for any weight `lam`; it
+was about `∑ a, lam a ^ 2 + ∑ a < b, (lam a - lam b)` for an antitone `lam` on a linear order, where the two expressions agree. Deleted:
+`Rqc.Weingarten.{genAct_genAct_of_highest, weight_le_of_highest, casimir_eigenvalue_eq}`.
