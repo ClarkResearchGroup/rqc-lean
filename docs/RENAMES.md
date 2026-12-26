@@ -2871,3 +2871,30 @@ Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_
 `hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
 `boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas; from `MomentProof`:
 `pair_mem_PW`, `single_mem_PW`, `final_bound`, `small_rates`.
+
+## Lower bound from many cuts by conditioning on the gates (26 Dec 2026)
+
+The statements `manyCuts_lower`, `lowDegree_lower`, `lowDegree_lower_maxDeg` and `classes_log_le` are unchanged. The proof conditions on the list of
+gates and counts the sets that no gate crosses; it uses the site swap test and the exponential tail bound of the gate-count lower bound.
+
+| statement | now | earlier version |
+|---|---|---|
+| `card_le_of_parErrLe` | `card · ρ² ≤ 3600` | `card · ρ² ≤ 4000/3` |
+
+| old place | new place (names unchanged) |
+|---|---|
+| `Designs/CutBounds/ManyCuts`: `wallOp_mul_wallOp`, `wallOp_univ`, `siteAnti`, `patSet`, `signLaw`, `siteTest` and their lemmas; `haar_mean`, `haarSwap_le_one`, `haarSwap_le` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/GateCount/Proof`: `sum_filter_le_of_variance`, `sum_sub_le_tv`, `sum_filter_le_exp`, `listState` and its lemmas, `tv_siteTest_le` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/ErrorDependence/SwapMean`: `gateOp_sub`, `gateOp_haarSwap`, `pull_cons_sub`, `haarSwap_le_pull` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/GateCount/Sign`: `gateOp`, `pull`, the chain `flipP`, `stepL`, `evL`, and the exponential moment `char`, ..., `evL_exp_char_le` | `Designs/CutBounds/SignChain` |
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.ScaleChain.sum_deg_eq` (any finite type) | `StrongKDesign.sum_deg_eq` (`Fin n`, `Designs/CutBounds/ManyCuts`) |
+| `GateCount.evL_exp_siteSum_le` | `GateCount.evL_exp_sum_le` (any family of disjoint sets) |
+
+Deleted with the old proof: from `CutBounds/SignChain` the lemmas on `Qe` (`sum_nbr_eq_two_mul_bd`, `deg_le_card_edgeFinset`, `lazy`, `QeL`,
+`monotone_Qe`, `iterate_Qe_*`, `Qe_sum_le`, `sum_iterate_Qe_le`, `Qe_one`, `sum_split_le`, ...) and the second-moment chain (`signOp`, `splitI`,
+`signOp_variance_le`, ...); from `CutBounds/SwapOperators`: `trace_wallOp_avgGateCEw`, `trace_wallOp_annChanW`; from `CutBounds/ManyCuts`:
+`circuit_mean`, `circuit_variance`, `pow_mul_le_iterate_Qe`, `iterate_Qe_haarSwap`, `mean_diff_ge`, `mean_diff_sq_le`; from
+`LowerBounds/GateCount/Sign`: `evL_const`, `siteSum_eq_sum`, `evL_exp_siteSum_eq`.
