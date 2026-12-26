@@ -2,20 +2,14 @@ import EntropyRates.Coefficient.Defs
 import EntropyRates.FirstOrderTerm.Defs
 
 /-!
-# Rate note 4: scalar definitions
+# The remainder of the second-order mean, for all `τ`: scalar definitions
 
-The expansion of rate note 3 with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d)²/2 + K̃(τ))/d⁴` in place of
-`R′(τ)/d³`. Definitions only (namespace `AllTau`); `Coefficient.sT`, `Coefficient.ellT`, `FirstOrderTerm.Pt` are reused.
+`E S_t` is expanded to second order with the remainder `R₄(τ)/d³ + (P(τ)²(1+log d)²/2 + K̃(τ))/d⁴`. Definitions only
+(namespace `AllTau`); `Coefficient.sT`, `FirstOrderTerm.Pt` and `EulerMaclaurin.Ktilde` are reused.
 
-* (`Jt` and `Ktilde` live in `ExactEntropy/EulerMaclaurinJ.lean`, namespace `EulerMaclaurin`);
-* `yT` (`s_τ(1 + 1.19τ)`), `Lam` (Lean form of `Λ(τ)`), `Rc` (Lean form of `R_c`), `R4` (eq. (R4), l. 93).
-
-**Deviations from the note (Lean forms, cruder constants):**
-* `‖log Z‖₄ ≤ 0.63` (from `E(log Z)⁴ ≤ 0.15`) replaces `L(τ) ≤ 0.595`;
-* the concave majorant `ψ` is replaced by `log(u + e³)` (`(log u)₊ ≤ log(u + e³)`, `u ↦ log(u + e³)⁴` concave
-  on `[0,∞)`), with `E m̂₂ ≤ √ℳ ≤ e^{3/8}(1 + 1.19τ)` and `e^{3/8}(1 + 1.19τ) + e³ ≤ 21.6 + 1.74τ`;
-* `e^{9/16} ≤ 1.76`.
-So `Λ(τ) = 1 + 3·0.63 + log(21.6 + 1.74τ)`, `R_c(τ) = 1.76 (s_τ(1 + 1.19τ))^{3/2} Λ(τ)`.
+* `yT` (`y(τ) = s_τ(1 + 1.19τ)`): `√E ζ⁴ ≤ 1.455 y(τ)/d²`, `ζ = tr X_t/d − 1`;
+* `R4`: the first summand collects the Brownian expansions of `Var Z` and `Cov(D̂,Z)` and the first-order mean, the second
+  one the concentration of `S` and of `Z` (`AllTau.entropy_split`).
 -/
 
 open Real
@@ -24,17 +18,11 @@ noncomputable section
 
 namespace AllTau
 
-/-- `y(τ) = s_τ (1 + 1.19τ)`, so that `s_τ^{3/2} M_τ^{3/4} = e^{9/16} y^{3/2}` -/
+/-- `y(τ) = s_τ (1 + 1.19τ)` -/
 def yT (τ : ℝ) : ℝ := Coefficient.sT τ * (1 + 1.19 * τ)
 
-/-- Lean form of `Λ(τ)`: `1 + 3·0.63 + log(21.6 + 1.74τ)` -/
-def Lam (τ : ℝ) : ℝ := 2.89 + log (21.6 + 1.74 * τ)
-
-/-- Lean form of `R_c(τ)`: `1.76 · y^{3/2} · Λ` (`y^{3/2} = y√y`) -/
-def Rc (τ : ℝ) : ℝ := 1.76 * (yT τ * √(yT τ)) * Lam τ
-
-/-- eq. (R4): `R₄ = 0.084T³ + [(0.635ℓ_τ + 3.840)T³ + τ³] + R_c` -/
+/-- `R₄(τ) = (3.3 + 0.34 log(1+τ))(1+τ)³ + y(τ)(1.66τ + 17.7√(τ(1+τ)))` -/
 def R4 (τ : ℝ) : ℝ :=
-  0.084 * (1 + τ) ^ 3 + ((0.635 * Coefficient.ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + Rc τ
+  (3.3 + 0.34 * log (1 + τ)) * (1 + τ) ^ 3 + yT τ * (1.66 * τ + 17.7 * √(τ * (1 + τ)))
 
 end AllTau

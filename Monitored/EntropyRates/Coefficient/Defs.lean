@@ -12,7 +12,7 @@ Everything here is a definition (no lemmas), so that the other `Coefficient/*` f
 results without importing each other. Namespace `Coefficient` (the namespace `Covariance` of rate note 1 is reused, not changed).
 
 * §1 (l. 83–103): `Ein`, `cfun` (`c(τ)`), `ffun` (`f(τ)`), `g` (`g(τ)`), `ellT` (`ℓ_τ`), `sT` (`s_τ`),
-  `MT` (`M_τ`), `Rm` (`R_m(τ)`, Prop. 2.3), `Rcoef` (`R(τ)`, Theorem 1);
+  `MT` (`M_τ`);
 * §3 (l. 198–203, 279–283): Weyl dimensions `nW2 … nW111`, bulk weights `w2`, `w11` (1-indexed `m`),
   Brownian exponents `Lam3 … LamE` (`Λ` at the partition labels and at `e₁+2e₂`) and derivatives
   `ellA … ellD` (`ℓ_a … ℓ_d`);
@@ -49,16 +49,6 @@ def sT (τ : ℝ) : ℝ := 3.25 * τ + 0.373 * √τ
 
 /-- `M_τ = e^{3/4}(1 + 1.19τ)²` (upper bound for `ℳ = FluctSimple.Mb d τ ε`) -/
 def MT (τ : ℝ) : ℝ := exp (3 / 4) * (1 + 1.19 * τ) ^ 2
-
-/-- Prop. 2.3: `R_m(τ) = 1.06 τ s_τ √M_τ + (17.5 + 8.7τ) s_τ² M_τ + 2.83 s_τ^{3/2} M_τ`
-(`s^{3/2}` written `s √s`) -/
-def Rm (τ : ℝ) : ℝ :=
-  1.06 * τ * sT τ * √(MT τ) + (17.5 + 8.7 * τ) * sT τ ^ 2 * MT τ + 2.83 * (sT τ * √(sT τ)) * MT τ
-
-/-- Theorem 1: `R(τ) = 0.084(1+τ)³ + [(0.635ℓ_τ + 3.840)(1+τ)³ + τ³] + K(τ)/16 + R_m(τ)` -/
-def Rcoef (τ : ℝ) : ℝ :=
-  0.084 * (1 + τ) ^ 3 + ((0.635 * ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + EulerMaclaurin.K τ / 16
-    + Rm τ
 
 /-! ## §3: Weyl dimensions, bulk weights, Brownian exponents -/
 

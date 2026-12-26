@@ -12,7 +12,7 @@ Definitions only (namespace `FirstOrderTerm`); everything of `Coefficient.Defs` 
   `etab` (`η̄ = q + c(ε)`), `sig` (`σ_m`), `xm` (`x_m = τ(m−1)/d`), `Phi` (`Φ(τ,d)`, v2 Rem. 43);
   `Covariance.Wm` (`W_m`) and `Covariance.zB` (`z_m`) are reused;
 * §5 (l. 195–206): `rho2`, `rho11`, `rho1`, `P2`, `P11`, the Brownian brackets `B0`, `betaB`, `gammaB`;
-* §9 (l. 96, 390): `Pt` (`P(τ) = τ(15.5 + 0.51τ)`), `Rprime` (`R′ = R + 0.445P²`).
+* §9 (l. 96, 390): `Pt` (`P(τ) = τ(15.5 + 0.51τ)`).
 -/
 
 open Real Finset
@@ -69,8 +69,5 @@ def gammaB (d : ℕ) (τ : ℝ) (m : ℕ) : ℝ := rho1 m * Covariance.thetaB d 
 
 /-- `P(τ) = τ(15.5 + 0.51τ)` -/
 def Pt (τ : ℝ) : ℝ := τ * (15.5 + 0.51 * τ)
-
-/-- `R′(τ) = R(τ) + 0.445 P(τ)²` -/
-def Rprime (τ : ℝ) : ℝ := Coefficient.Rcoef τ + 0.445 * Pt τ ^ 2
 
 end FirstOrderTerm
