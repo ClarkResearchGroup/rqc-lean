@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer
-import Designs.TwoCopies.LabelChain.EdgeCoupling
+import Misc.Designs.Sharpenings.LabelChain.EdgeCoupling
 
 /-!
 # Products of labels at random positions

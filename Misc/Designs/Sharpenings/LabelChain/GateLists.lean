@@ -164,12 +164,6 @@ theorem eqOn_congr {R : List (Gate n)} {x y : Config n} (h : ∀ e ∈ R, x e.fs
   congr 1
   exact List.map_congr_left fun e he => by rw [(h e he).1, (h e he).2]
 
-theorem spinOn_congr {R : List (Gate n)} {x y : Config n} (h : ∀ e ∈ R, x e.fst = y e.fst ∧ x e.snd = y e.snd) :
-    spinOn R x = spinOn R y := by
-  unfold spinOn
-  congr 1
-  exact List.map_congr_left fun e he => by rw [(h e he).1, (h e he).2]
-
 theorem spin_mul_self (b : Bool) : spin b * spin b = 1 := by cases b <;> simp [spin]
 
 /-- For disjoint gates the sum of the labels on the gates has mean `η · eqOn` and variance `2 (1 - η²) · eqOn`. -/

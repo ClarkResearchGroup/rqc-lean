@@ -87,7 +87,7 @@ File names in a row are relative to the folder above the table.
 | `OperatorInfluence` | operator influence = voter probability |
 | `InfluenceDecay` | influence deficit and its decay over blocks, reversal |
 | `MixedLower` | the experiment for the lower bound |
-| `SameKernel`, `SameValue` | same directions: the advantage is at most an expected number of classes minus one, which contracts over blocks |
+| `SameKernel`, `ClassValue`, `SameValue` | same directions: the advantage is at most an expected number of classes minus one (`sameVal`); this number is at most a sum with one term per class (`oneClassVal`), so a bound for every single set of sites shows that a random schedule contracts it; blocks that cross every cut do, and so does a random perfect matching (`Designs/Strong/Additive/SecondMoments/Matchings/Sharp/SameDirection`) |
 | `CriteriaProof` | the influence and connectivity criteria and the theorems of `Designs/Model/TwoQueries/CriteriaStatement.lean` |
 | `RandomEdgeReduction`, `RandomEdgeLyapunov` | the i.i.d. ensemble as an average over schedules, Lyapunov lemma for the annealed voter |
 | `RandomEdgeSameTypes` | the output state as a linear function of the Choi matrix, the complementary outcome. The same-type bound for i.i.d. edges through Theorem R is in `Misc/Designs/StrongDesign/RandomEdge/` |
@@ -128,14 +128,6 @@ File names in a row are relative to the folder above the table.
 | `Rows` | for every experiment, weights on the starting strings that do not depend on the schedule and bound its advantage |
 | `Coupling` | the two chains run together, and the probability that they end differently (`siteLag`, `siteGap`) |
 | `Criterion` | the advantage is at most twice that probability plus the probability that some site is untouched. The schedule is averaged before the worst starting site is taken |
-
-`Designs/TwoCopies/LabelChain/`, two queries in the same direction, any random schedule:
-
-| Files | Content |
-|---|---|
-| `TotalVariation` | the total variation distance between the rows of the averaged label chain and the sector kernel bounds the advantage |
-| `GateLists` | lists of disjoint gates acting on functions of the labels |
-| `EdgeCoupling` | one layer of disjoint gates that covers all sites, on two label strings that differ at two sites |
 
 Other folders:
 

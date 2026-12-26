@@ -1,5 +1,5 @@
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameMoments
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksWindows
+import Misc.Designs.Sharpenings.MatchingsHoles.SameMoments
 
 /-!
 # The gates of a matching at two given sites

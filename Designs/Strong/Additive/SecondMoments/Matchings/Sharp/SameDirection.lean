@@ -1,23 +1,28 @@
+import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.Interface
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameLayer
 import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
-import Designs.TwoCopies.LabelChain.TotalVariation
+import Designs.TwoCopies.Criteria.SameKernel
+import Designs.TwoCopies.Criteria.SameValue
 
 /-!
 # Random perfect matchings, two queries in the same direction
 
-By `advantage_same_le_labelKernel` the advantage is at most the total variation distance between the rows of the averaged
-label chain and the sector projection. Two label strings of equal parity are joined by at most `n/2` steps that each change
-two labels, and `layerMean_edgeBound` follows one such step through the layers: after `T` layers the two copies differ with
-probability at most `2 n ρ^T`.
+By `RandomSchedule.advantage_same_le` the advantage is at most the mean of `sameVal`, the expected number of classes minus
+one of a random partition of the sites, with `θ = 2q/(q² + 1)`. One layer multiplies this number by at most
+`ρ = matchingRate q`, and it starts at `n - 1`.
+
+For one layer, follow a class `A` of `a` sites (`oneClassVal`). If `m` pairs of the matching have exactly one site in `A`,
+its value is at most `1/2 + θ^m/2 - [m = a] (θ/2)^m`, which is at most `1 - (1 - ρ) m/a` because `a - m` is even. The mean
+of `m/a` is at least `1 - a/n`.
 
 ## Main results
 
-* `edge_after_layers`: the bound for one step after `T` layers.
-* **`matchingSameDirection : MatchingSameDirection`**: the advantage is at most `2 (n - 1)² ρ^T`, `ρ = matchingRate q`.
+* `oneClassVal_disjoint_le`: the value of a class after a list of disjoint gates.
+* `mean_sameVal_matchingBlock_le`: one layer contracts `sameVal` by the factor `ρ`.
+* **`matchingSameDirection : MatchingSameDirection`**: the advantage is at most `(n - 1) ρ^T`.
 -/
 
-open Finset Matrix
+open Finset
 
 noncomputable section
 
@@ -27,187 +32,236 @@ open BlockEquilibration StrongKDesign
 
 variable {n q : ℕ}
 
-theorem matchingRate_mem (hq : 2 ≤ q) : 1 / 2 ≤ matchingRate q ∧ matchingRate q ≤ 1 := by
+/-! ## Disjoint gates -/
+
+theorem card_of_isConflict {A : Finset (Fin n)} {e : Edge n} (h : IsConflict A e) :
+    ((A.erase e.1.1).erase e.1.2).card + 1 = A.card ∧ (insert e.1.1 (insert e.1.2 A)).card = A.card + 1 := by
+  rcases h with ⟨hu, hv⟩ | ⟨hu, hv⟩
+  · constructor
+    · rw [erase_eq_of_notMem fun h => hv (mem_of_mem_erase h), card_erase_add_one hu]
+    · rw [insert_eq_of_mem (mem_insert_of_mem hu), card_insert_of_notMem hv]
+  · constructor
+    · rw [erase_eq_of_notMem hu, card_erase_add_one hv]
+    · rw [insert_eq_of_mem hv, card_insert_of_notMem hu]
+
+/-- **Disjoint gates.** Let `m` of the gates have exactly one site in `A`. The value of `A` is at most `1/2 + th^m/2`, and
+less by `(th/2)^m` if every site of `A` is on such a gate. -/
+theorem oneClassVal_disjoint_le {th : ℝ} (h0 : 0 ≤ th) (S : List (Edge n)) (hS : S.Pairwise GDisj)
+    (A : Finset (Fin n)) :
+    cnt A S ≤ A.card ∧
+      oneClassVal th S A ≤ 1 / 2 + th ^ cnt A S / 2 - if cnt A S = A.card then (th / 2) ^ cnt A S else 0 := by
+  induction S generalizing A with
+  | nil =>
+    have hz : cnt A ([] : List (Edge n)) = 0 := by simp [cnt]
+    rw [hz]
+    refine ⟨Nat.zero_le _, ?_⟩
+    simp only [oneClassVal, pow_zero]
+    by_cases hA : A = ∅
+    · have hc : 0 = A.card := by rw [hA, card_empty]
+      rw [ite_eq_left hA, ite_eq_left hc]
+      norm_num
+    · have hc : ¬ 0 = A.card := fun h => hA (card_eq_zero.1 h.symm)
+      rw [ite_eq_right hA, ite_eq_right hc]
+      norm_num
+  | cons e S ih =>
+    obtain ⟨he, hS'⟩ := List.pairwise_cons.1 hS
+    by_cases hc : IsConflict A e
+    · obtain ⟨c1, c2⟩ := cnt_step he A
+      obtain ⟨k1, k2⟩ := card_of_isConflict hc
+      obtain ⟨i1, i2⟩ := ih hS' ((A.erase e.1.1).erase e.1.2)
+      obtain ⟨-, j2⟩ := ih hS' (insert e.1.1 (insert e.1.2 A))
+      rw [c2] at i1 i2
+      rw [c1] at j2
+      have hj : ¬ cnt A S = (insert e.1.1 (insert e.1.2 A)).card := by omega
+      rw [ite_eq_right hj, sub_zero] at j2
+      rw [cnt_cons_pos S hc, oneClassVal_cons_pos S hc]
+      refine ⟨by omega, ?_⟩
+      have m := mul_le_mul_of_nonneg_left (add_le_add i2 j2) h0
+      by_cases hm : cnt A S = ((A.erase e.1.1).erase e.1.2).card
+      · have hm' : cnt A S + 1 = A.card := by omega
+        rw [ite_eq_left hm] at m
+        rw [ite_eq_left hm']
+        linear_combination m / 2
+      · have hm' : ¬ cnt A S + 1 = A.card := by omega
+        rw [ite_eq_right hm] at m
+        rw [ite_eq_right hm']
+        linear_combination m / 2
+    · rw [cnt_cons_neg S hc, oneClassVal_cons_neg S hc]
+      exact ih hS' A
+
+/-! ## The rate -/
+
+/-- The bound of `oneClassVal_disjoint_le` is at most `1 - (1/2 - d) m/a`, for `d ≥ x²/3` and `a - m` even. -/
+theorem layer_scalar {x d : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 4 / 5) (hd : x ^ 2 / 3 ≤ d) (hd1 : d ≤ 1 / 2) {a m k : ℕ}
+    (ha : 1 ≤ a) (hk : m + 2 * k = a) :
+    1 / 2 + x ^ m / 2 - (if m = a then (x / 2) ^ m else 0) ≤ 1 - (1 / 2 - d) * ((m : ℝ) / a) := by
+  have ha0 : (0 : ℝ) < a := by exact_mod_cast ha
+  have hx2 : x ^ 2 ≤ 16 / 25 := by nlinarith only [hx0, hx1]
+  have hx2' : 0 ≤ x ^ 2 := sq_nonneg x
+  have hx3 : x ^ 3 ≤ 4 / 5 * x ^ 2 := by nlinarith only [mul_nonneg hx2' (sub_nonneg.2 hx1)]
+  -- the right side decreases in `m/a`
+  have key : ∀ s t : ℕ, 0 < t → m * t ≤ s * a →
+      1 / 2 + x ^ m / 2 - (if m = a then (x / 2) ^ m else 0) ≤ 1 - (1 / 2 - d) * ((s : ℝ) / t) →
+      1 / 2 + x ^ m / 2 - (if m = a then (x / 2) ^ m else 0) ≤ 1 - (1 / 2 - d) * ((m : ℝ) / a) := by
+    intro s t ht h h'
+    have h1 : (m : ℝ) / a ≤ (s : ℝ) / t :=
+      (div_le_div_iff₀ ha0 (by exact_mod_cast ht)).2 (by exact_mod_cast h)
+    have h2 := mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hd1)
+    linarith only [h', h2]
+  obtain rfl | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | h : m = 0 ∨ (m = 1 ∧ a = 1) ∨
+      (m = 1 ∧ 3 ≤ a) ∨ (m = 2 ∧ a = 2) ∨ (m = 2 ∧ 4 ≤ a) ∨ (m = 3 ∧ a = 3) ∨ (m = 3 ∧ 5 ≤ a) ∨ 4 ≤ m := by omega
+  · have hne : ¬ 0 = a := by omega
+    refine key 0 1 one_pos (by omega) ?_
+    rw [ite_eq_right hne]
+    norm_num
+  · refine key 1 1 one_pos (by omega) ?_
+    rw [ite_eq_left h.symm]
+    push_cast
+    nlinarith only [hd, hx2']
+  · have hne : ¬ 1 = a := by omega
+    refine key 1 3 (by norm_num) (by omega) ?_
+    rw [ite_eq_right hne]
+    push_cast
+    nlinarith only [hd, hx1, sq_nonneg (4 / 5 - x)]
+  · refine key 1 1 one_pos (by omega) ?_
+    rw [ite_eq_left h.symm]
+    push_cast
+    nlinarith only [hd, hx2']
+  · have hne : ¬ 2 = a := by omega
+    refine key 1 2 (by norm_num) (by omega) ?_
+    rw [ite_eq_right hne]
+    push_cast
+    nlinarith only [hd, hx2]
+  · refine key 1 1 one_pos (by omega) ?_
+    rw [ite_eq_left h.symm]
+    push_cast
+    nlinarith only [hd, hx2', hx3]
+  · have hne : ¬ 3 = a := by omega
+    refine key 3 5 (by norm_num) (by omega) ?_
+    rw [ite_eq_right hne]
+    push_cast
+    nlinarith only [hd, hx2, hx3]
+  · refine key 1 1 one_pos (by omega) ?_
+    have h1 : 0 ≤ if m = a then (x / 2) ^ m else 0 := by
+      split_ifs
+      · exact pow_nonneg (div_nonneg hx0 zero_le_two) m
+      · exact le_rfl
+    have h2 : x ^ m ≤ x ^ 4 := pow_le_pow_of_le_one hx0 (hx1.trans (by norm_num)) h
+    have h3 : x ^ 4 ≤ 16 / 25 * x ^ 2 := by nlinarith only [mul_nonneg hx2' (sub_nonneg.2 hx2)]
+    push_cast
+    linarith only [h1, h2, h3, hd, hx2']
+
+/-- The numbers `θ = 2q/(q² + 1)` and `ρ = matchingRate q`. -/
+theorem matchingRate_facts (hq : 2 ≤ q) :
+    0 ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ∧ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 4 / 5 ∧
+      (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ 2 / 3 ≤ matchingRate q - 1 / 2 ∧ matchingRate q ≤ 1 := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have h0 : 0 ≤ 2 / ((q : ℝ) ^ 2 + 1) := by positivity
-  have h1 : 2 / ((q : ℝ) ^ 2 + 1) ≤ 2 / 5 :=
-    div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
-  unfold matchingRate
-  generalize 2 / ((q : ℝ) ^ 2 + 1) = u at h0 h1
-  constructor <;> nlinarith
-
-theorem labelKernel_matchingBlock (g : Config n → ℝ) :
-    labelKernel q (matchingBlock n) *ᵥ g = layerMean (q : ℝ) g := by
-  funext x
-  simp only [Matrix.mulVec, dotProduct, labelKernel_apply, layerMean, RandomSchedule.mean, Finset.sum_mul,
-    Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun y _ => ?_
-  change 1 / (n.factorial : ℝ) * schedKernel (q : ℝ) ((matchLayer σ).map toGate) x y * g y = _
-  ring
-
-/-- The gates of a layer are disjoint, so their order does not matter. -/
-theorem labelKernel_matchingBlock_rev (hq : 2 ≤ q) :
-    labelKernel q (matchingBlock n).rev = labelKernel q (matchingBlock n) := by
-  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-  have key : ∀ σ : Equiv.Perm (Fin n), schedKernel (q : ℝ) ((matchLayer σ).reverse.map toGate) =
-      schedKernel (q : ℝ) ((matchLayer σ).map toGate) := fun σ => by
-    have h := pairwise_gateAt σ _ (List.nodup_finRange (n / 2))
-    rw [← layer_toGate] at h
-    exact (schedKernel_perm hq' ((List.reverse_perm (matchLayer σ)).symm.map toGate) h).symm
-  ext x y
-  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
-  exact Finset.sum_congr rfl fun σ _ => congrArg (_ * · x y) (key σ)
-
-theorem labelKernel_matchingSchedule (T : ℕ) :
-    labelKernel q (matchingSchedule n T) = labelKernel q (matchingBlock n) ^ T := by
-  rw [← labelKernel_concat_replicate]
-  ext x y
-  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.map toGate) x y).symm
-
-theorem labelKernel_matchingSchedule_rev (hq : 2 ≤ q) (T : ℕ) :
-    labelKernel q (matchingSchedule n T).rev = labelKernel q (matchingBlock n) ^ T := by
-  rw [← labelKernel_matchingBlock_rev hq, ← labelKernel_concat_replicate]
-  ext x y
-  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
-  have h := RandomSchedule.mean_rev_concat (List.replicate T (matchingBlock n))
-    fun S => schedKernel (q : ℝ) (S.map toGate) x y
-  rw [List.map_replicate, List.reverse_replicate] at h
-  rw [← h, RandomSchedule.mean_rev]
-  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.reverse.map toGate) x y).symm
-
-/-- **One step after `T` layers.** Two strings that differ at two sites: the bound for the average of a function with values
-in `[0, 1]`. -/
-theorem edge_after_layers (hq : 2 ≤ q) (hn : Even n) (hn10 : 10 ≤ n) {f : Config n → ℝ}
-    (hf : ∀ z, 0 ≤ f z ∧ f z ≤ 1) (T : ℕ) (e : Gate n) (z : Config n) :
-    |((labelKernel q (matchingBlock n) ^ T) *ᵥ f) z - ((labelKernel q (matchingBlock n) ^ T) *ᵥ f) (e.flip z)| ≤
-      edgeBound (n * matchingRate q ^ T - (n - 1) * (((n : ℝ) - 2) / (n - 1) / 2) ^ T)
-        ((((n : ℝ) - 2) / (n - 1) / 2) ^ T) ((n : ℝ) - 2) z e.fst e.snd := by
-  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hn' : (10 : ℝ) ≤ n := by exact_mod_cast hn10
-  obtain ⟨hρ, -⟩ := matchingRate_mem hq
-  set ρ := matchingRate q with hρdef
-  set s := ((n : ℝ) - 2) / (n - 1) / 2 with hs
-  have hn1 : 0 < (n : ℝ) - 1 := by linarith
-  have hs0 : 0 ≤ s := div_nonneg (div_nonneg (by linarith) hn1.le) zero_le_two
-  have hgap : ((n : ℝ) - 1) * s = (n - 2) / 2 := by
-    rw [hs]
+  have hD : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
+  have e : (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ 2 =
+      2 * (2 / ((q : ℝ) ^ 2 + 1)) - (2 / ((q : ℝ) ^ 2 + 1)) ^ 2 := by
     field_simp
-  have hsρ : s ≤ ρ := by
-    refine le_trans ?_ hρ
-    have : ((n : ℝ) - 1) * s ≤ (n - 1) * (1 / 2) := by rw [hgap]; linarith
-    exact le_of_mul_le_mul_left this hn1
-  induction T generalizing e z with
-  | zero =>
-    rw [pow_zero, Matrix.one_mulVec, pow_zero, pow_zero]
-    obtain ⟨h1, h2⟩ := hf z
-    obtain ⟨h3, h4⟩ := hf (e.flip z)
-    have h5 : |f z - f (e.flip z)| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
-    unfold edgeBound
-    split_ifs
-    · have : 0 ≤ (spinSum z - spin (z e.fst) - spin (z e.snd)) ^ 2 / ((n : ℝ) - 2) ^ 2 := by positivity
-      linarith
-    · exact h5
-  | succ T ih =>
-    have hsT : 0 ≤ s ^ T := pow_nonneg hs0 T
-    have hle : s ^ T ≤ ρ ^ T := pow_le_pow_left₀ hs0 hsρ T
-    have hp : 0 ≤ n * ρ ^ T - (n - 1) * s ^ T := by nlinarith
-    have h := layerMean_edgeBound hq' hn hn10 hp hsT ih e z
-    rw [pow_succ', ← Matrix.mulVec_mulVec, labelKernel_matchingBlock]
-    refine h.trans ?_
-    have e1 : ((n : ℝ) - 2) / (n - 1) * (s ^ T / 2) = s ^ (T + 1) := by
-      rw [pow_succ, hs]
-      ring
-    have e2 : (1 / 2 + 2 * (2 / ((q : ℝ) ^ 2 + 1)) / 3 - (2 / ((q : ℝ) ^ 2 + 1)) ^ 2 / 6) *
-        (n * ρ ^ T - (n - 1) * s ^ T) + s ^ T / 2 ≤ n * ρ ^ (T + 1) - (n - 1) * s ^ (T + 1) := by
-      change ρ * _ + _ ≤ _
-      have h1 : s ^ T / 2 ≤ (n - 1) * (ρ - s) * s ^ T := by
-        have h2 : 1 / 2 ≤ ((n : ℝ) - 1) * (ρ - s) := by
-          rw [mul_sub, hgap]
-          nlinarith
-        nlinarith
-      rw [pow_succ, pow_succ]
-      linarith
-    rw [e1]
-    unfold edgeBound
-    split_ifs
-    · exact mul_le_mul_of_nonneg_right e2 (by positivity)
-    · exact le_rfl
+    ring
+  have h1 : 2 / ((q : ℝ) ^ 2 + 1) ≤ 2 / 5 :=
+    div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith only [hq'])
+  refine ⟨by positivity, ?_, ?_, ?_⟩
+  · rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith only [mul_nonneg (sub_nonneg.2 hq') (by linarith only [hq'] : (0 : ℝ) ≤ 4 * q - 2)]
+  · rw [e]
+    unfold matchingRate
+    generalize 2 / ((q : ℝ) ^ 2 + 1) = u
+    linarith only [sq_nonneg u]
+  · unfold matchingRate
+    generalize 2 / ((q : ℝ) ^ 2 + 1) = u at h1 ⊢
+    linarith only [sq_nonneg u, h1]
 
-/-- The distance of the rows of the averaged label chain from the sector projection. -/
-theorem sum_pos_sector_sub_matching_le (hq : 2 ≤ q) (hn : Even n) (hn10 : 10 ≤ n) (T : ℕ) (σ : Config n) :
-    ∑ τ, max (sectorKernel (q : ℝ) σ τ - (labelKernel q (matchingBlock n) ^ T) σ τ) 0 ≤
-      2 * ((n : ℝ) - 1) ^ 2 * matchingRate q ^ T := by
-  have hq1 : (1 : ℝ) < q := by exact_mod_cast hq
-  have hn' : (10 : ℝ) ≤ n := by exact_mod_cast hn10
-  obtain ⟨hρ, -⟩ := matchingRate_mem hq
-  have hρT : 0 ≤ matchingRate q ^ T := pow_nonneg (by linarith) T
-  refine sum_pos_sector_sub_le_of_osc hq1 _ ?_ ?_ (fun f hf x y hxy => ?_) σ
-  · rw [← labelKernel_matchingSchedule]
-    exact labelKernel_stationary hq _
-  · rw [← labelKernel_matchingSchedule]
-    exact fun _ _ => labelKernel_parity hq _
-  have hedge : ∀ (e : Gate n) (z : Config n), |((labelKernel q (matchingBlock n) ^ T) *ᵥ f) z -
-      ((labelKernel q (matchingBlock n) ^ T) *ᵥ f) (e.flip z)| ≤ 2 * (n * matchingRate q ^ T) := by
-    intro e z
-    refine (edge_after_layers hq hn hn10 hf T e z).trans ?_
-    have hs0 : 0 ≤ ((n : ℝ) - 2) / (n - 1) / 2 :=
-      div_nonneg (div_nonneg (by linarith) (by linarith)) zero_le_two
-    have hs1 : ((n : ℝ) - 2) / (n - 1) / 2 ≤ matchingRate q := by
-      refine le_trans ?_ hρ
-      have : ((n : ℝ) - 2) / (n - 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
-      linarith
-    have hsT := pow_nonneg hs0 T
-    have hsρ := pow_le_pow_left₀ hs0 hs1 T
-    generalize (((n : ℝ) - 2) / (n - 1) / 2) ^ T = s at hsT hsρ
-    generalize matchingRate q ^ T = R at hρT hsρ
-    unfold edgeBound
-    split_ifs
-    · have h1 := abs_spinSum_sub_le z e.ne
-      have h2 : (spinSum z - spin (z e.fst) - spin (z e.snd)) ^ 2 / ((n : ℝ) - 2) ^ 2 ≤ 1 :=
-        (div_le_one (by nlinarith)).2 h1
-      have h3 : 0 ≤ (n : ℝ) * R - (n - 1) * s := by nlinarith
-      have h4 : 0 ≤ ((n : ℝ) - 1) * s := mul_nonneg (by linarith) hsT
-      nlinarith
-    · nlinarith
-  have h := abs_sub_le_of_parity (by positivity) hedge y x hxy.symm
-  refine (le_abs_self _).trans (h.trans ?_)
-  have h1 : (n : ℝ) ^ 2 ≤ 2 * ((n : ℝ) - 1) ^ 2 := by nlinarith
-  calc (n : ℝ) / 2 * (2 * (n * matchingRate q ^ T)) = n ^ 2 * matchingRate q ^ T := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right h1 hρT
+/-! ## One layer -/
 
-/-- A perfect matching touches every site. -/
-theorem everyTouched_matchSched (hn : Even n) {T : ℕ} (hT : 1 ≤ T) (σ : Fin T → Equiv.Perm (Fin n)) :
-    EveryTouched (matchSched σ).get := by
-  intro k
-  set j := (σ ⟨0, hT⟩).symm k with hj
-  have hk : σ ⟨0, hT⟩ j = k := by simp [hj]
-  have hmem : ∃ e ∈ matchLayer (σ ⟨0, hT⟩), e.1.1 = k ∨ e.1.2 = k := by
-    refine ⟨_, List.mem_map.2 ⟨pairOf hn j, List.mem_finRange _, rfl⟩, ?_⟩
-    rcases Nat.mod_two_eq_zero_or_one j.val with h | h
-    · left
-      rw [← hk]
-      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
-    · right
-      rw [← hk]
-      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
-  obtain ⟨e, he, h⟩ := hmem
-  have he' : e ∈ matchSched σ :=
-    List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨⟨0, hT⟩, rfl⟩, he⟩
-  obtain ⟨i, rfl⟩ := List.mem_iff_get.1 he'
-  exact ⟨i, h⟩
+/-- A class of `a` sites of which `m` are matched to sites outside. -/
+theorem oneClassVal_matchLayer_le (hq : 2 ≤ q) (hn : Even n) (σ : Equiv.Perm (Fin n)) {A : Finset (Fin n)}
+    (hA : A.Nonempty) : oneClassVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) (matchLayer σ) A ≤
+      1 - (1 - matchingRate q) * ((cnt A (matchLayer σ) : ℝ) / A.card) := by
+  obtain ⟨h0, h1, h2, h3⟩ := matchingRate_facts hq
+  obtain ⟨k, hk⟩ := exists_cnt_matchLayer_add hn σ A
+  have h := layer_scalar h0 h1 h2 (by linarith only [h3]) (card_pos.2 hA) hk
+  have e : 1 / 2 - (matchingRate q - 1 / 2) = 1 - matchingRate q := by ring
+  rw [e] at h
+  exact (oneClassVal_disjoint_le h0 (matchLayer σ) (matchLayer_pairwise σ) A).2.trans h
+
+/-- The mean value of a class after one layer. -/
+theorem mean_oneClassVal_matchingBlock_le (hq : 2 ≤ q) (hn : Even n) (hn2 : 2 ≤ n) {A : Finset (Fin n)}
+    (hA : A.Nonempty) :
+    (matchingBlock n).mean (fun S => oneClassVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S A) ≤
+      matchingRate q + (1 - matchingRate q) * ((A.card : ℝ) / n) := by
+  obtain ⟨-, -, -, hρ⟩ := matchingRate_facts hq
+  set r := 1 - matchingRate q with hr
+  have hr0 : 0 ≤ r := sub_nonneg.2 hρ
+  have ha : (0 : ℝ) < A.card := by exact_mod_cast card_pos.2 hA
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hF : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  set C : ℝ := ∑ σ : Equiv.Perm (Fin n), (cnt A (matchLayer σ) : ℝ) with hC
+  have h1 : (matchingBlock n).mean (fun S => oneClassVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S A) ≤
+      ∑ σ : Equiv.Perm (Fin n), 1 / (n.factorial : ℝ) * (1 - r * ((cnt A (matchLayer σ) : ℝ) / A.card)) := by
+    change ∑ σ : Equiv.Perm (Fin n), 1 / (n.factorial : ℝ) *
+      oneClassVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) (matchLayer σ) A ≤ _
+    exact sum_le_sum fun σ _ =>
+      mul_le_mul_of_nonneg_left (oneClassVal_matchLayer_le hq hn σ hA) (one_div_pos.2 hF).le
+  have h2 : ∑ σ : Equiv.Perm (Fin n), 1 / (n.factorial : ℝ) * (1 - r * ((cnt A (matchLayer σ) : ℝ) / A.card)) =
+      1 - r * (C / (n.factorial * A.card)) := by
+    calc _ = ∑ σ : Equiv.Perm (Fin n),
+          (1 / (n.factorial : ℝ) - r / (n.factorial * A.card) * (cnt A (matchLayer σ) : ℝ)) :=
+          sum_congr rfl fun σ _ => by ring
+      _ = _ := by
+          rw [sum_sub_distrib, ← mul_sum, ← hC, sum_const, card_univ, Fintype.card_perm, Fintype.card_fin,
+            nsmul_eq_mul, mul_one_div_cancel hF.ne']
+          ring
+  -- the mean number of pairs with exactly one site in `A`
+  have h3 : 1 - (A.card : ℝ) / n ≤ C / (n.factorial * A.card) := by
+    have h := sum_wallCost_matchLayer_ge A hn2
+    simp only [wallCost_matchLayer] at h
+    have hle : A.card ≤ n := (card_le_univ A).trans_eq (Fintype.card_fin n)
+    have h' : (A.card : ℝ) * ((n : ℝ) - A.card) * n.factorial ≤ n * C := by
+      rw [← Nat.cast_sub hle, hC]
+      exact_mod_cast h
+    have e : 1 - (A.card : ℝ) / n = ((n : ℝ) - A.card) / n := by rw [sub_div, div_self hn0.ne']
+    rw [e, div_le_div_iff₀ hn0 (mul_pos hF ha)]
+    linear_combination h'
+  have h4 := mul_le_mul_of_nonneg_left h3 hr0
+  have e : matchingRate q = 1 - r := by rw [hr]; ring
+  rw [e]
+  refine (h1.trans_eq h2).trans ?_
+  linarith only [h4]
+
+/-- **One layer** contracts the expected number of classes minus one by the factor `ρ`. -/
+theorem mean_sameVal_matchingBlock_le (hq : 2 ≤ q) (hn : Even n) (hn2 : 2 ≤ n) (t : Setoid (Fin n)) :
+    (matchingBlock n).mean (fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S t) ≤
+      matchingRate q * ((numClasses t : ℝ) - 1) := by
+  obtain ⟨h0, h1, -, -⟩ := matchingRate_facts hq
+  exact mean_sameVal_le_of_oneClassVal (by omega) h0 (h1.trans (by norm_num))
+    (fun A hA => mean_oneClassVal_matchingBlock_le hq hn hn2 hA) t
+
+/-! ## `T` layers -/
+
+theorem matchAvg_sameVal_le (hq : 2 ≤ q) (hn : Even n) (hn2 : 2 ≤ n) (T : ℕ) :
+    matchAvg n T (fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S ⊥) ≤ ((n : ℝ) - 1) * matchingRate q ^ T := by
+  obtain ⟨h0, h1, h2, -⟩ := matchingRate_facts hq
+  have hρ : 0 ≤ matchingRate q := by linarith only [h2, sq_nonneg (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1))]
+  have h := mean_concat_replicate_sameVal_le h0 (h1.trans (by norm_num)) hρ (matchingBlock n)
+    (mean_sameVal_matchingBlock_le hq hn hn2) T ⊥
+  rw [mean_concat_matchingBlock, numClasses_bot, Fintype.card_fin] at h
+  exact h.trans_eq (mul_comm _ _)
 
 /-- **Random perfect matchings, two queries in the same direction.** -/
 theorem matchingSameDirection : MatchingSameDirection := by
-  classical
-  intro n q _ T hq hn hn10 hT Q₁ Q₂ hQ α _ _ x
-  have h := advantage_same_le_labelKernel hq (by omega) (matchingSchedule n T) Q₁ Q₂ hQ x
-    (δ := 2 * ((n : ℝ) - 1) ^ 2 * matchingRate q ^ T)
-    (by rw [labelKernel_matchingSchedule]; exact sum_pos_sector_sub_matching_le hq hn hn10 T)
-    (by rw [labelKernel_matchingSchedule_rev hq]; exact sum_pos_sector_sub_matching_le hq hn hn10 T)
-  refine h.trans (le_of_eq ?_)
-  rw [add_eq_left]
-  refine Finset.sum_eq_zero fun σ _ => ?_
-  exact mul_eq_zero_of_right _ (ite_eq_left (everyTouched_matchSched hn hT σ))
+  intro n q _ T hq hn hn2 Q₁ Q₂ hQ α _ _ x
+  have h := matchAvg_sameVal_le hq hn hn2 T
+  have hrev := (matchAvg_reverse fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S ⊥).trans_le h
+  refine ((matchingSchedule n T).advantage_same_le hq hn2 Q₁ Q₂ hQ x).trans ?_
+  cases Q₂
+  · exact hrev
+  · exact h
+  · exact h
+  · exact hrev
 
 end StrongDesign
+
+end
