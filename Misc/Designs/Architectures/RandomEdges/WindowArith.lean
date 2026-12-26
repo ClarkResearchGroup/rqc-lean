@@ -1,5 +1,4 @@
 import Misc.Designs.Architectures.RandomEdges.WindowStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
 import Misc.Designs.StrongKDesign.RandomEdge.Window.TwoPart
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.Architectures.RandomEdges.Depth
@@ -8,6 +7,7 @@ import Misc.Designs.StrongKDesign.Recursion
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
 import Misc.Designs.Architectures.RandomEdges.MatchedExpander
+import Misc.Designs.Architectures.RandomEdges.MatchedExpanderLower
 
 /-!
 # Two cliques joined by few edges: from the two-part theorem to the matched reduction

@@ -7,7 +7,7 @@ import ExactEntropy.ConcLogFreeProof
 From `theoremConc3` with `x = δ`.  Writing `τ = x d` (`x = τ/d`, `y = 1/d`), for `16 ≤ d`,
 `0 ≤ x ≤ 1`, `0 ≤ ε ≤ 1/33`:
 * `Vb_le_lim`: `Vb ≤ (e/2) x²`;
-* `VS3_le_lim`: `V_S ≤ gLim x y = 2·56.44·e⁷ (x y + x²)`;
+* `VS3_le_lim`: `V_S ≤ gLim x y = 2·48·e⁷ (x y + x²)`;
 * `betaOd_le_lim`: `β ≤ fLim x y ε` (an explicit continuous function with `fLim 0 0 0 = 0`).
 Then `x_n, y_n, ε_n → 0` gives `fLim → 0`, `gLim → 0`; eventually `β_n < δ/2` and
 `P_n ≤ V_S/(δ − β_n)² ≤ 4 gLim/δ²`.
@@ -37,8 +37,8 @@ theorem Vb_le_lim (d x : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     _ ≤ x ^ 2 / 2 * (1 * Real.exp 1) := mul_le_mul_of_nonneg_left this hx2
     _ = Real.exp 1 / 2 * x ^ 2 := by ring
 
-/-- `gLim x y = 2·56.44·e⁷ (x y + x²)` -/
-def gLim (x y : ℝ) : ℝ := 2 * 56.44 * Real.exp 7 * (x * y + x ^ 2)
+/-- `gLim x y = 2·48·e⁷ (x y + x²)` -/
+def gLim (x y : ℝ) : ℝ := 2 * 48 * Real.exp 7 * (x * y + x ^ 2)
 
 theorem VS3_le_lim (d x ε : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) : VS3 d ε (x * d) ≤ gLim x d⁻¹ := by
@@ -47,15 +47,15 @@ theorem VS3_le_lim (d x ε : ℝ) (hd : 16 ≤ d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1
   have hE : E ≤ Real.exp 7 := by
     rw [hEdef]; apply Real.exp_le_exp.mpr
     rw [show 6.65 * (x * d) / d = 6.65 * x by field_simp]; linarith
-  have hq : (1 + 2.04 * ε) ^ 2 ≤ 2 := by nlinarith
-  have hq0 : 0 ≤ (1 + 2.04 * ε) ^ 2 := sq_nonneg _
-  have e : x * d * (56.44 * (1 + x * d) * E) * (1 + 2.04 * ε) ^ 2 / d ^ 2
-      = 56.44 * (x * d⁻¹ + x ^ 2) * (E * (1 + 2.04 * ε) ^ 2) := by
+  have hq : (1 + 2.12 * ε) ^ 2 ≤ 2 := by nlinarith
+  have hq0 : 0 ≤ (1 + 2.12 * ε) ^ 2 := sq_nonneg _
+  have e : x * d * (48 * (1 + x * d) * E) * (1 + 2.12 * ε) ^ 2 / d ^ 2
+      = 48 * (x * d⁻¹ + x ^ 2) * (E * (1 + 2.12 * ε) ^ 2) := by
     field_simp
   rw [e]
-  have h1 : E * (1 + 2.04 * ε) ^ 2 ≤ Real.exp 7 * 2 :=
+  have h1 : E * (1 + 2.12 * ε) ^ 2 ≤ Real.exp 7 * 2 :=
     mul_le_mul hE hq hq0 (Real.exp_pos _).le
-  have h0 : 0 ≤ 56.44 * (x * d⁻¹ + x ^ 2) := by positivity
+  have h0 : 0 ≤ 48 * (x * d⁻¹ + x ^ 2) := by positivity
   have := mul_le_mul_of_nonneg_left h1 h0
   linarith
 
@@ -94,7 +94,7 @@ theorem fLim_tendsto {ι : Type*} {l : Filter ι} {x y e : ι → ℝ} (hx : Ten
 
 theorem gLim_tendsto {ι : Type*} {l : Filter ι} {x y : ι → ℝ} (hx : Tendsto x l (𝓝 0))
     (hy : Tendsto y l (𝓝 0)) : Tendsto (fun n => gLim (x n) (y n)) l (𝓝 0) := by
-  have h := ((hx.mul hy).add (hx.pow 2)).const_mul (2 * 56.44 * Real.exp 7)
+  have h := ((hx.mul hy).add (hx.pow 2)).const_mul (2 * 48 * Real.exp 7)
   simp only [mul_zero, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h
   exact h
 

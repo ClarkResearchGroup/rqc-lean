@@ -10,40 +10,41 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.ChangeOrigin
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import RqcLean.Analysis.EulerMaclaurin
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Theorem EDbound: the Euler–Maclaurin expansion of `EDEM(τ,d)`
+# `EDEM(τ,d)` and its difference from the limit profile
 
 For `τ > 0`, `d ≥ 1`, with `H_d = Σ_{i=1}^d 1/i`,
 
-  `EDEM(τ,d) = H_d − 1 + τ(d−1)/(2d²) − (1/d) Σ_{j=1}^{d−1} ((d−j)/j) e^{−τ j/d}`,
+  `EDEM(τ,d) = H_d − 1 + τ(d−1)/(2d²) − (1/d) Σ_{j=1}^{d−1} ((d−j)/j) e^{−τ j/d}`
 
-the main theorem `EDbound` states `|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(τ)/d⁴` with
+is compared with `D(τ) + δD(τ)/d²`, where
 
   `D(τ)  = −∫_0^1 g − 1 + (1 − e^{−τ})/τ`   (`g(u) = (e^{−τu} − 1)/u`; classically
            `∫_0^1 g = −(γ + log τ + E₁(τ))`, which is *not* proved here),
-  `δD(τ) = (τ² − 10τ − 2 + 2e^{−τ})/24`,
-  `K(τ)  = (1/720)[|6 − τ⁴/4 − e^{−τ}(6 + 6τ + 3τ² + τ³)| + τ⁵/5 + (4/3)(1 − e^{−τ})τ³]`.
+  `δD(τ) = (τ² − 10τ − 2 + 2e^{−τ})/24`.
 
-The analytic tools (the Euler–Maclaurin formula `Rqc.EulerMaclaurin.euler_maclaurin_eq/bound`, `phi_tail`,
-the kernel `g`) are in `RqcLean/Analysis/EulerMaclaurin.lean`; this file holds `EDEM`, its exact
-finite formula `EDEM_exact`, and the assembly: `EDbound_of_integral_bound` proves the expansion for any bound `M`
-of `∫₀¹ |g⁗|` (remainder `(|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| + M + (4/3)(1 − e^{−τ})τ³)/(720 d⁴)`), `EDbound` is
-its case `M = τ⁵/5`, and `EDbound_tilde` (`ExactEntropy/EulerMaclaurinJ.lean`) its case `M = J(τ)`.  The
-hypothesis `d ≥ τ/π` of the paper is not needed (`phi_tail` holds for all `x > 0`), and `d = 1` is allowed.
+* `EDEM_exact`: the exact finite formula for `EDEM`.
+* `EDEM_sub_eq`: `EDEM − D − δD/d² = EDgap + phiRem` for `τ > 0`, with
+  `phiRem(τ) = ((1 − e^{−τ})/τ)(φ(x) − 1 − x/2 − x²/12)`, `x = τ/d`, `φ(x) = x/(1 − e^{−x})`, and `EDgap` differentiable in
+  every real `τ`, `EDgap(0) = 0`.
+* `hasDerivAt_EDgap`, `EDgap'_eq`: the derivative of `EDgap` in `τ` is `phiRem`. So
+  `EDEM − D − δD/d² = phiRem(τ) + ∫_0^τ phiRem`, and the bound of `phiRem` (`abs_phiRem_le`, from `phi_tail`) bounds both terms.
+  The resulting theorems `EDbound_tilde` and `EDbound` are in `ExactEntropy/EulerMaclaurinJ.lean`.
+* `hasDerivAt_g_tau`, `hasDerivAt_integral_g`, `integral_exp_neg_mul`: `g` and `∫_0^1 g` as functions of `τ`; also used by
+  `ExactEntropy/Analysis/DBounds.lean`.
+* `K(τ)`: the constant of `EDbound`.
 -/
 
 open Real Finset MeasureTheory
-open Rqc.EulerMaclaurin
 
 noncomputable section
 
@@ -70,7 +71,7 @@ theorem EDEM_exact (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
   field_simp
   ring
 
-/-! ## Theorem EDbound -/
+/-! ## The limit profile -/
 
 /-- `D(τ) := −∫_0^1 g − 1 + (1 − e^{−τ})/τ`.  Classically `∫_0^1 g(u) du = −(γ + log τ + E₁(τ))`
 (`E₁` the exponential integral, `γ` Euler's constant), so this is the paper's
@@ -85,83 +86,158 @@ def K (τ : ℝ) : ℝ :=
   1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + τ ^ 5 / 5
     + 4 / 3 * (1 - exp (-τ)) * τ ^ 3)
 
-/-- **Theorem EDbound, from a bound on the Euler–Maclaurin remainder.**  If `∫₀¹ |g⁗| ≤ M` then for `τ > 0`
-and `d ≥ 1`,
-`|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ (|6 − τ⁴/4 − e^{−τ}(6 + 6τ + 3τ² + τ³)| + M + (4/3)(1 − e^{−τ})τ³)/(720 d⁴)`.
-`EDbound` is the case `M = τ⁵/5` and `EDbound_tilde` (`EulerMaclaurinJ.lean`) the case `M = J(τ) = ∫₀¹ |g⁗|`. -/
-theorem EDbound_of_integral_bound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) {M : ℝ}
-    (hM : ∫ x in (0 : ℝ)..1, |iteratedDeriv 4 (g τ) x| ≤ M) :
-    |EDEM τ d - D τ - δD τ / d ^ 2|
-      ≤ 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
-        + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
-  -- Stage 1: the exact finite formula
-  have h1 := EDEM_exact τ d hτ hd
-  -- Stage 4 applied to `g` (Stage 2 supplies the smoothness)
-  have hg0 : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (g τ) (iteratedDeriv 1 (g τ) x) x :=
-    fun x _ => by
-      have := hasDerivAt_iteratedDeriv_g τ 0 x
-      rwa [iteratedDeriv_zero] at this
-  have hEM := euler_maclaurin_eq (f := g τ) (f1 := iteratedDeriv 1 (g τ))
-    (f2 := iteratedDeriv 2 (g τ)) (f3 := iteratedDeriv 3 (g τ)) (f4 := iteratedDeriv 4 (g τ)) hg0 (fun x _ => hasDerivAt_iteratedDeriv_g τ 1 x)
-    (fun x _ => hasDerivAt_iteratedDeriv_g τ 2 x) (fun x _ => hasDerivAt_iteratedDeriv_g τ 3 x)
-    (continuous_iteratedDeriv_g τ 4).continuousOn hd
-  have hR := euler_maclaurin_bound (f4 := iteratedDeriv 4 (g τ))
-    (continuous_iteratedDeriv_g τ 4).continuousOn hd
-  have hR' : |EMrem (iteratedDeriv 4 (g τ)) d| ≤ 1 / 720 / d ^ 4 * M :=
-    hR.trans (mul_le_mul_of_nonneg_left hM (by positivity))
-  -- Stage 3: the Bernoulli tail of `φ`
-  obtain ⟨ρ, hρ⟩ : ∃ ρ, φ (τ / d) = 1 + τ / d / 2 + (τ / d) ^ 2 / 12 + ρ :=
-    ⟨φ (τ / d) - 1 - τ / d / 2 - (τ / d) ^ 2 / 12, by ring⟩
-  have hρb : |ρ| ≤ 4 / 3 * (τ / d) ^ 4 / 720 := by
-    have := phi_tail (τ / d) (by positivity)
-    rwa [hρ, show 1 + τ / d / 2 + (τ / d) ^ 2 / 12 + ρ - 1 - τ / d / 2 - (τ / d) ^ 2 / 12 = ρ
-      by ring] at this
-  -- boundary values of `g, g', g'''`
-  have v0 : g τ 0 = -τ := g_zero τ
-  have v1 : g τ 1 = exp (-τ) - 1 := g_one τ
-  have v10 : iteratedDeriv 1 (g τ) 0 = τ ^ 2 / 2 := by rw [iteratedDeriv_g_zero]; push_cast; ring
-  have v11 : iteratedDeriv 1 (g τ) 1 = 1 - exp (-τ) * (1 + τ) := by
-    rw [iteratedDeriv_one_g τ one_ne_zero, g1]; simp
-  have v30 : iteratedDeriv 3 (g τ) 0 = τ ^ 4 / 4 := by rw [iteratedDeriv_g_zero]; push_cast; ring
-  have v31 : iteratedDeriv 3 (g τ) 1 = -6 * (exp (-τ) * (1 + τ + τ ^ 2 / 2 + τ ^ 3 / 6) - 1) := by
-    rw [iteratedDeriv_three_g τ one_ne_zero, g3]; simp
-  -- collecting the orders `d⁰, d⁻¹, d⁻²` (they give `D`, `0`, `δD`)
-  have hdec : EDEM τ d - D τ - δD τ / d ^ 2
-      = (6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)
-        - EMrem (iteratedDeriv 4 (g τ)) d + (1 - exp (-τ)) / τ * ρ := by
-    rw [h1, hEM, hρ, v0, v1, v10, v11, v30, v31]
-    unfold D δD
-    field_simp
-    ring
-  rw [hdec]
-  have hE : exp (-τ) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  have hc : 0 ≤ (1 - exp (-τ)) / τ := by apply div_nonneg <;> linarith
-  have t1 : ∀ X Y Z : ℝ, |X - Y + Z| ≤ |X| + |Y| + |Z| := fun X Y Z => by
-    have := abs_add_three X (-Y) Z
-    rwa [abs_neg, ← sub_eq_add_neg] at this
-  have t2 := mul_le_mul_of_nonneg_left hρb hc
-  have hK : |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| / (720 * d ^ 4)
-      + 1 / 720 / d ^ 4 * M + (1 - exp (-τ)) / τ * (4 / 3 * (τ / d) ^ 4 / 720)
-      = 1 / 720 * (|6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| + M
-        + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / d ^ 4 := by
-    field_simp
-  calc |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)
-        - EMrem (iteratedDeriv 4 (g τ)) d + (1 - exp (-τ)) / τ * ρ|
-      ≤ |(6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)) / (720 * d ^ 4)|
-        + |EMrem (iteratedDeriv 4 (g τ)) d| + |(1 - exp (-τ)) / τ * ρ| := t1 _ _ _
-    _ = |6 - τ ^ 4 / 4 - exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)| / (720 * d ^ 4)
-        + |EMrem (iteratedDeriv 4 (g τ)) d| + (1 - exp (-τ)) / τ * |ρ| := by
-        rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 720 * d ^ 4), abs_mul,
-          abs_of_nonneg hc]
-    _ ≤ _ := by rw [← hK]; linarith
+/-! ## Derivatives in `τ` -/
 
-/-- **Theorem EDbound.**  For `τ > 0` and `d ≥ 1`,
-`|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(τ)/d⁴`.
-(The paper assumes `d ≥ max(2, τ/π)`; the condition `d ≥ τ/π` is not needed because the
-Bernoulli-tail bound `phi_tail` holds for all `x > 0`.) -/
-theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
-    |EDEM τ d - D τ - δD τ / d ^ 2| ≤ K τ / d ^ 4 :=
-  EDbound_of_integral_bound τ hτ d hd (integral_abs_g4_le τ hτ)
+/-- `∂/∂τ g(τ,u) = −e^{−τu}`, for every fixed `u` (including `u = 0`). -/
+lemma hasDerivAt_g_tau (u x : ℝ) : HasDerivAt (fun τ : ℝ => g τ u) (-exp (-x * u)) x := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · have h : HasDerivAt (fun τ : ℝ => -τ) (-1 : ℝ) x := (hasDerivAt_id x).neg
+    simpa [g_zero] using h
+  · have h1 : HasDerivAt (fun τ : ℝ => -τ * u) (-u) x := by
+      have := (hasDerivAt_id x).neg.mul_const u
+      simpa using this
+    have h2 : HasDerivAt (fun τ : ℝ => exp (-τ * u)) (exp (-x * u) * (-u)) x := h1.exp
+    have h3 : HasDerivAt (fun τ : ℝ => exp (-τ * u) - 1) (exp (-x * u) * (-u)) x :=
+      h2.sub_const 1
+    have h4 : HasDerivAt (fun τ : ℝ => (exp (-τ * u) - 1) / u)
+        (exp (-x * u) * (-u) / u) x := h3.div_const u
+    have h5 : HasDerivAt (fun τ : ℝ => (exp (-τ * u) - 1) / u) (-exp (-x * u)) x :=
+      h4.congr_deriv (by field_simp)
+    simpa [g_of_ne hu] using h5
+
+/-- `∫₀¹ e^{−τu} du = (1 − e^{−τ})/τ` -/
+lemma integral_exp_neg_mul {τ : ℝ} (hτ : τ ≠ 0) :
+    (∫ u in (0 : ℝ)..1, exp (-τ * u)) = (1 - exp (-τ)) / τ := by
+  have hderiv : ∀ u ∈ Set.uIcc (0:ℝ) 1,
+      HasDerivAt (fun u : ℝ => -exp (-τ * u) / τ) (exp (-τ * u)) u := by
+    intro u _
+    have h1 : HasDerivAt (fun u : ℝ => -τ * u) (-τ) u := by
+      have := (hasDerivAt_id u).const_mul (-τ)
+      simpa using this
+    have h2 : HasDerivAt (fun u : ℝ => exp (-τ * u)) (exp (-τ * u) * (-τ)) u := h1.exp
+    have h3 := h2.neg
+    have h4 := h3.div_const τ
+    refine h4.congr_deriv ?_
+    field_simp
+  have hint : IntervalIntegrable (fun u => exp (-τ * u)) MeasureTheory.volume 0 1 :=
+    (Real.continuous_exp.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 1
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  simp only [mul_one, mul_zero, Real.exp_zero]
+  ring
+
+/-- `∂/∂τ ∫₀¹ g(τ,u) du = ∫₀¹ −e^{−τu} du` for every real `τ`, by differentiation under the integral. -/
+lemma hasDerivAt_integral_g (τ : ℝ) :
+    HasDerivAt (fun x : ℝ => ∫ u in (0 : ℝ)..1, g x u) (∫ u in (0 : ℝ)..1, -exp (-τ * u)) τ := by
+  have hs : Set.Ioi (τ - 1) ∈ nhds τ := isOpen_Ioi.mem_nhds (by simp)
+  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun x u => g x u) (F' := fun x u => -exp (-x * u)) (x₀ := τ)
+    (bound := fun _ : ℝ => exp (|τ| + 1)) hs
+    (Filter.Eventually.of_forall fun x =>
+      (contDiff_g x (n := (0 : WithTop ℕ∞))).continuous.aestronglyMeasurable)
+    ((contDiff_g τ (n := (0 : WithTop ℕ∞))).continuous.intervalIntegrable 0 1)
+    (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).neg).aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun u hu x hx => by
+      have hu' : u ∈ Set.Ioc (0 : ℝ) 1 := by
+        rwa [Set.uIoc_of_le (zero_le_one)] at hu
+      have hx' : τ - 1 < x := hx
+      rw [Real.norm_eq_abs, abs_neg, abs_of_pos (Real.exp_pos _)]
+      have h1 : -x ≤ |τ| + 1 := by linarith [neg_abs_le τ]
+      have h2 : -x * u ≤ (|τ| + 1) * u := mul_le_mul_of_nonneg_right h1 hu'.1.le
+      have h3 : (|τ| + 1) * u ≤ |τ| + 1 := mul_le_of_le_one_right (by positivity) hu'.2
+      exact Real.exp_le_exp.mpr (h2.trans h3))
+    (intervalIntegrable_const :
+      IntervalIntegrable (fun _ : ℝ => exp (|τ| + 1)) MeasureTheory.volume 0 1)
+    (Filter.Eventually.of_forall fun u _ x _ => hasDerivAt_g_tau u x)).2
+
+/-! ## The difference `EDEM − D − δD/d²` -/
+
+/-- `phiRem(τ) = ((1 − e^{−τ})/τ)(φ(x) − 1 − x/2 − x²/12)` at `x = τ/d` -/
+def phiRem (τ : ℝ) (d : ℕ) : ℝ :=
+  (1 - exp (-τ)) / τ * (φ (τ / d) - 1 - τ / d / 2 - (τ / d) ^ 2 / 12)
+
+/-- `EDgap(τ) = ∫₀¹ g − (1/d) Σ_{i=1}^d g(i/d) + (τ − (1 − e^{−τ}))/(2d)
++ (−τ/12 − τ²/24 + (1 − e^{−τ})(1 + τ)/12)/d²`, differentiable at every real `τ` -/
+def EDgap (τ : ℝ) (d : ℕ) : ℝ :=
+  (∫ u in (0 : ℝ)..1, g τ u) - (1 / d) * ∑ i ∈ Icc 1 d, g τ (i / d)
+    + (τ - (1 - exp (-τ))) / (2 * d)
+    + (-τ / 12 - τ ^ 2 / 24 + (1 - exp (-τ)) * (1 + τ) / 12) / d ^ 2
+
+/-- the derivative of `EDgap` in `τ`, before the geometric sum is evaluated -/
+def EDgap' (τ : ℝ) (d : ℕ) : ℝ :=
+  (∫ u in (0 : ℝ)..1, -exp (-τ * u)) + (1 / d) * ∑ i ∈ Icc 1 d, exp (-τ * (i / d))
+    + (1 - exp (-τ)) / (2 * d) - τ * (1 - exp (-τ)) / 12 / d ^ 2
+
+/-- `EDEM − D − δD/d² = EDgap + phiRem`: the function `φ` of `EDEM_exact` occurs only in `phiRem`. -/
+lemma EDEM_sub_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
+    EDEM τ d - D τ - δD τ / d ^ 2 = EDgap τ d + phiRem τ d := by
+  have h1 : τ * τ⁻¹ = 1 := mul_inv_cancel₀ hτ.ne'
+  have h2 : (d : ℝ) * (d : ℝ)⁻¹ = 1 := mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by omega))
+  rw [EDEM_exact τ d hτ hd]
+  unfold D δD EDgap phiRem
+  linear_combination ((1 - exp (-τ)) / (2 * d) + (1 - exp (-τ)) * τ / (12 * d ^ 2)) * h1
+    + τ / (2 * d) * h2
+
+lemma hasDerivAt_EDgap (d : ℕ) (τ : ℝ) : HasDerivAt (fun x => EDgap x d) (EDgap' τ d) τ := by
+  have hE := hasDerivAt_expneg τ
+  have h1 := hasDerivAt_integral_g τ
+  have h2 : HasDerivAt (fun x : ℝ => ∑ i ∈ Icc 1 d, g x (i / d))
+      (∑ i ∈ Icc 1 d, -exp (-τ * (i / d))) τ :=
+    HasDerivAt.fun_sum fun i _ => hasDerivAt_g_tau (i / d) τ
+  have h3 : HasDerivAt (fun x : ℝ => (x - (1 - exp (-x))) / (2 * (d : ℝ)))
+      ((1 - exp (-τ)) / (2 * d)) τ :=
+    (((hasDerivAt_id' τ).sub (hE.const_sub 1)).div_const (2 * (d : ℝ))).congr_deriv (by ring)
+  have ha : HasDerivAt (fun x : ℝ => -x / 12) (-1 / 12) τ := (hasDerivAt_id' τ).neg.div_const 12
+  have hsq : HasDerivAt (fun x : ℝ => x ^ 2) (2 * τ) τ :=
+    (hasDerivAt_pow 2 τ).congr_deriv (by norm_num)
+  have hc : HasDerivAt (fun x : ℝ => (1 - exp (-x)) * (1 + x))
+      (exp (-τ) * (1 + τ) + (1 - exp (-τ))) τ :=
+    ((hE.const_sub 1).mul ((hasDerivAt_id' τ).const_add 1)).congr_deriv (by ring)
+  have h4 : HasDerivAt
+      (fun x : ℝ => (-x / 12 - x ^ 2 / 24 + (1 - exp (-x)) * (1 + x) / 12) / (d : ℝ) ^ 2)
+      (-(τ * (1 - exp (-τ)) / 12 / d ^ 2)) τ :=
+    (((ha.sub (hsq.div_const 24)).add (hc.div_const 12)).div_const ((d : ℝ) ^ 2)).congr_deriv
+      (by ring)
+  unfold EDgap EDgap'
+  refine (((h1.sub (h2.const_mul (1 / (d : ℝ)))).add h3).add h4).congr_deriv ?_
+  rw [Finset.sum_neg_distrib]
+  ring
+
+/-- `EDgap' = phiRem` for `τ > 0`, by the geometric sum `Γ_eq` -/
+lemma EDgap'_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) : EDgap' τ d = phiRem τ d := by
+  have h1 : τ * τ⁻¹ = 1 := mul_inv_cancel₀ hτ.ne'
+  have hS : ∑ i ∈ Icc 1 d, exp (-τ * (i / d)) = Γ (exp (-τ / d)) (d - 1) + exp (-τ) := by
+    obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
+    have hk : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    rw [sum_Icc_succ_top (by omega), Nat.add_sub_cancel, div_self hk, mul_one]
+    unfold Γ
+    congr 1
+    refine sum_congr rfl fun i _ => ?_
+    rw [← exp_nat_mul]
+    congr 1
+    ring
+  have hS' : (1 / (d : ℝ)) * ∑ i ∈ Icc 1 d, exp (-τ * (i / d))
+      = (1 - exp (-τ)) * φ (τ / d) / τ - (1 - exp (-τ)) / d := by
+    rw [hS]
+    linear_combination Γ_eq τ d hτ hd
+  unfold EDgap' phiRem
+  rw [hS', intervalIntegral.integral_neg, integral_exp_neg_mul hτ.ne']
+  linear_combination ((1 - exp (-τ)) / (2 * d) + (1 - exp (-τ)) * τ / (12 * d ^ 2)) * h1
+
+/-- `EDgap(0) = 0` -/
+lemma EDgap_zero (d : ℕ) : EDgap 0 d = 0 := by
+  have hg : ∀ u : ℝ, g 0 u = 0 := fun u => by simp [g]
+  simp [EDgap, hg]
+
+/-- `|phiRem(τ)| ≤ (4/3) τ³(1 − e^{−τ})/(720 d⁴)`, from `phi_tail` -/
+lemma abs_phiRem_le (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
+    |phiRem τ d| ≤ 4 / 3 * (τ ^ 3 * (1 - exp (-τ))) / (720 * d ^ 4) := by
+  have h1 : τ * τ⁻¹ = 1 := mul_inv_cancel₀ hτ.ne'
+  have hE : exp (-τ) ≤ 1 := exp_le_one_iff.mpr (by linarith)
+  have hc : 0 ≤ (1 - exp (-τ)) / τ := div_nonneg (by linarith) hτ.le
+  unfold phiRem
+  rw [abs_mul, abs_of_nonneg hc]
+  refine (mul_le_mul_of_nonneg_left (phi_tail (τ / d) (div_pos hτ (Nat.cast_pos.2 hd))) hc).trans_eq ?_
+  linear_combination (4 / 3 * τ ^ 3 * (1 - exp (-τ)) / (720 * d ^ 4)) * h1
 
 end EulerMaclaurin
 

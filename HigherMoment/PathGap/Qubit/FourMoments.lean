@@ -2,7 +2,7 @@ import PathGap.Qubit.FourScalar
 import PathGap.Qubit.OpSystem
 import PathGap.Qubit.PairRelations
 import PathGap.Qubit.SiteTriangle
-import RqcLean.Haar.Weingarten.CasimirSpread
+import RqcLean.Haar.Weingarten.CasimirBound
 import RqcLean.Pauli.Witt
 
 /-!

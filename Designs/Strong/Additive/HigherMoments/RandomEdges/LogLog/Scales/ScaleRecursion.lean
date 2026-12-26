@@ -11,14 +11,12 @@ scale `l` decreases at a rate of order `2^l / e`.
 ## Main results
 
 * `rec_decay`: a contraction with a constant error, iterated.
-* `scales_induction`: the potential of scale `0` at the final time is at most `v`, if each scale runs long enough.
 * `sum_scales_le`: the sum of the logarithmic costs over all scales is `O(X (1 + log (1 + ell)))`. A bound `X` on the
   cost of each single scale would give a factor `J`; the sum over the late scales telescopes.
 * `sum_durations_le`: the total time of all scales.
 * `phi_zero_le`: the error `n² (b₁/β)^K` at scale `0` is small when `K` is of order `1 + log n + log (1/v)`.
-* `exists_Lc`, `exp_duration_le`: the choice of the durations.
+* `exp_duration_le`: the decay over one duration.
 -/
-
 
 namespace StrongKDesign.ScaleChain
 
@@ -41,68 +39,6 @@ theorem rec_decay {W : ℕ → ℝ} {a B M : ℝ} (ha1 : a ≤ 1) (hB : 0 ≤ B)
   refine (h1 s le_rfl).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_ hM))
   calc (1 - a) ^ s ≤ Real.exp (-a) ^ s := pow_le_pow_left₀ (sub_nonneg.2 ha1) (Real.one_sub_le_exp_neg a) s
     _ = _ := by rw [← Real.exp_nat_mul]; congr 1; ring
-
-/-- The induction over the scales `l = J, …, 0`, for real sequences. `W l t` is the potential of scale `l` at time
-`t` when the total time `N` is fixed in advance. Scale `l` runs for `s l` steps, decreases by the factor `1 - a l`
-per step up to an error `C₆ r l` (`hstep`), and a passage to the next scale costs `C₅ r (l + 1)` (`hchange`). -/
-theorem scales_induction {J TB N : ℕ} (hJ : 1 ≤ J) {W : ℕ → ℕ → ℝ} {a r : ℕ → ℝ} {s : ℕ → ℕ}
-    {C₆ C₅ B₀ M v : ℝ} (hC₆ : 0 ≤ C₆) (hC₅ : 0 ≤ C₅) (hB₀ : 0 ≤ B₀) (hM : 0 ≤ M) (hr : ∀ l, 0 ≤ r l)
-    (ha : ∀ l ≤ J, a l ≤ 1)
-    (hstep : ∀ l, 1 ≤ l → l ≤ J → ∀ t, TB ≤ t → t < N → W l (t + 1) ≤ (1 - a l) * W l t + a l * (C₆ * r l))
-    (hstep0 : ∀ t, TB ≤ t → t < N → W 0 (t + 1) ≤ (1 - a 0) * W 0 t + a 0 * B₀)
-    (hchange : ∀ l < J, ∀ t, TB ≤ t → t ≤ N → W l t ≤ W (l + 1) t + C₅ * r (l + 1))
-    (hcrude : ∀ t, TB ≤ t → t ≤ N → W J t ≤ M)
-    (hsJ : Real.exp (-(a J * s J)) * M ≤ C₆ * r J)
-    (hs : ∀ l, 1 ≤ l → l < J → Real.exp (-(a l * s l)) * ((2 * C₆ + C₅) * r (l + 1)) ≤ C₆ * r l)
-    (hs0 : Real.exp (-(a 0 * s 0)) * ((2 * C₆ + C₅) * r 1) ≤ v / 2) (hB₀v : B₀ ≤ v / 2)
-    (hN : TB + ∑ l ∈ range (J + 1), s l ≤ N) : W 0 N ≤ v := by
-  set T : ℕ → ℕ := fun l => TB + ∑ i ∈ Ico l (J + 1), s i with hT
-  have hTB : ∀ l, TB ≤ T l := fun l => Nat.le_add_right _ _
-  have hTs : ∀ l ≤ J, T l = T (l + 1) + s l := by
-    intro l hl
-    simp only [hT]
-    rw [sum_eq_sum_Ico_succ_bot (by omega)]
-    ring
-  have key : ∀ i < J, ∀ t, T (J - i) ≤ t → t ≤ N → W (J - i) t ≤ 2 * C₆ * r (J - i) := by
-    intro i
-    induction i with
-    | zero =>
-      intro _ t ht htN
-      rw [Nat.sub_zero] at ht ⊢
-      have h1 := hTs J le_rfl
-      have h2 := hTB (J + 1)
-      obtain ⟨t₀, rfl⟩ : ∃ t₀, t = t₀ + s J := ⟨t - s J, by omega⟩
-      have h := rec_decay (W := W J) (ha J le_rfl) (mul_nonneg hC₆ (hr J)) hM (t₀ := t₀) (s J)
-        (fun i hi => hstep J hJ le_rfl _ (by omega) (by omega)) (hcrude t₀ (by omega) (by omega))
-      linarith
-    | succ i ih =>
-      intro hi t ht htN
-      obtain ⟨l, hl⟩ : ∃ l, l = J - (i + 1) := ⟨_, rfl⟩
-      have hl1 : J - i = l + 1 := by omega
-      rw [hl1] at ih
-      rw [← hl] at ht ⊢
-      have h1 := hTs l (by omega)
-      have h2 := hTB (l + 1)
-      obtain ⟨t₀, rfl⟩ : ∃ t₀, t = t₀ + s l := ⟨t - s l, by omega⟩
-      have h3 := hchange l (by omega) t₀ (by omega) (by omega)
-      have h4 := ih (by omega) t₀ (by omega) (by omega)
-      have h := rec_decay (W := W l) (M := (2 * C₆ + C₅) * r (l + 1)) (ha l (by omega))
-        (mul_nonneg hC₆ (hr l)) (mul_nonneg (by positivity) (hr _)) (t₀ := t₀) (s l)
-        (fun i hi => hstep l (by omega) (by omega) _ (by omega) (by omega)) (by linarith)
-      have h5 := hs l (by omega) (by omega)
-      linarith
-  have h1 : T 0 = T 1 + s 0 := hTs 0 (Nat.zero_le _)
-  have h2 := hTB 1
-  have hT0 : T 0 ≤ N := by simp only [hT]; rwa [← range_eq_Ico]
-  obtain ⟨t₀, ht₀⟩ : ∃ t₀, N = t₀ + s 0 := ⟨N - s 0, by omega⟩
-  have h3 := hchange 0 (by omega) t₀ (by omega) (by omega)
-  have h4 := key (J - 1) (by omega) t₀ (by rw [Nat.sub_sub_self hJ]; omega) (by omega)
-  rw [Nat.sub_sub_self hJ] at h4
-  have h := rec_decay (W := W 0) (M := (2 * C₆ + C₅) * r 1) (ha 0 (Nat.zero_le _)) hB₀
-    (mul_nonneg (by positivity) (hr 1)) (t₀ := t₀) (s 0)
-    (fun i hi => hstep0 _ (by omega) (by omega)) (by linarith)
-  rw [ht₀]
-  linarith
 
 /-- `1/2 < log 2`. -/
 theorem half_lt_log_two : (1 / 2 : ℝ) < Real.log 2 := by
@@ -207,19 +143,6 @@ theorem sum_durations_le {J : ℕ} {ρ : ℕ → ℝ} {e X ell c₃ Lc Lv : ℝ}
   have h7 : 0 ≤ X * Real.log (1 + ell) := mul_nonneg hX0 hL0
   rw [h3]
   linarith
-
-/-- A constant `Lc` that makes three products with `exp (-Lc)` small. It is the constant part of each duration. -/
-theorem exists_Lc {A B C : ℝ} (hA : 0 < A) (hB : 0 ≤ B) (hC : 0 ≤ C) :
-    ∃ Lc : ℝ, 0 ≤ Lc ∧ Real.exp (-Lc) * B ≤ A ∧ Real.exp (-Lc) * B ≤ 1 / 2 ∧ Real.exp (-Lc) * C ≤ A := by
-  set q := min (min 1 (A / (B + 1))) (min (1 / (2 * (B + 1))) (A / (C + 1))) with hq
-  have hq0 : 0 < q := lt_min (lt_min one_pos (by positivity)) (lt_min (by positivity) (by positivity))
-  have h1 : q ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
-  have h2 : q ≤ A / (B + 1) := (min_le_left _ _).trans (min_le_right _ _)
-  have h3 : q ≤ 1 / (2 * (B + 1)) := (min_le_right _ _).trans (min_le_left _ _)
-  have h4 : q ≤ A / (C + 1) := (min_le_right _ _).trans (min_le_right _ _)
-  rw [le_div_iff₀ (by positivity)] at h2 h3 h4
-  refine ⟨-Real.log q, neg_nonneg.2 (Real.log_nonpos hq0.le h1), ?_, ?_, ?_⟩ <;>
-    rw [neg_neg, Real.exp_log hq0] <;> linarith
 
 /-- The duration `⌈Λ/a⌉` gives the factor `exp (−Λ)`. -/
 theorem exp_duration_le {a Lam M : ℝ} (ha : 0 < a) (hM : 0 ≤ M) :

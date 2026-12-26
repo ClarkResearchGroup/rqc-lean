@@ -13,7 +13,7 @@ the copies of `B`, identity elsewhere" (`locOp`, `ActsOn`; `Designs/KCopies/Aver
 
 ## Main results
 
-* `latQ_eq_locOp`, `actsOn_latQ`, `latPair_eq_locOp`, `actsOn_latPair`: both act on the copies of `B` only.
+* `latQ_eq_locOp`, `latPair_eq_locOp`, `actsOn_latPair`: both act on the copies of `B` only.
 * `latPair_apply_pairOn`: the entries of `Ω^{ij}_B`.
 * `latPair_mul_of_disjoint`: `Ω^{ij}_{B₁} Ω^{ij}_{B₂} = Ω^{ij}_{B₁ ∪ B₂}` for disjoint regions; `latPair_empty`:
   `Ω^{ij}_∅ = 1`.
@@ -43,9 +43,6 @@ abbrev latQ (B : Finset (Fin n)) : Matrix (PReg n q p p' × α) (PReg n q p p' �
 theorem latQ_eq_locOp (B : Finset (Fin n)) :
     latQ (q := q) p p' α B = locOp p p' α B (pairKerProj (q ^ B.card) p p') :=
   rfl
-
-theorem actsOn_latQ (B : Finset (Fin n)) : ActsOn p p' α B (latQ (q := q) p p' α B) :=
-  actsOn_locOp p p' α B (pairKerProj (q ^ B.card) p p')
 
 end LocOpMul
 

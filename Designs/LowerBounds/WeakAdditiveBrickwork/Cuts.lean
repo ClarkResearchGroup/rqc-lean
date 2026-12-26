@@ -1,3 +1,4 @@
+import Designs.CutBounds.ManyCuts
 import Designs.LowerBounds.ChainDepth.DomainWall
 import Designs.LowerBounds.ErrorDependence.SwapMean
 import Designs.TwoCopies.VoterReduction.LightConeProof

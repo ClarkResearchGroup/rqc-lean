@@ -12,8 +12,9 @@ import Noisy.TheoremA.Rates
   `μ_{vt,γt}` is a probability measure on `[0, R]` with moments `m_k(vt, γt)` (and `m_1 = 1`), then the entropy
   statement holds eventually, for all `t` with `Cond n t`. (`SpectralConvergence.entropy_prob` with finitely many moments `k ≤ K`,
   combined with `Filter.eventually_all_finset`; `k = 1` is trivial, `m̃_1 = 1`.)
-* The uniform radius `R` comes from the hierarchy bounds: `R = 4 (1 + 1/θ₀)` in case (b) (`IsHier.le_stat`),
-  `R = 4 e^T` in case (a) (`IsHier.le_four_exp`), via `SpectralConvergence.measure_Ioi_eq_zero_of_moments`.
+* `entropy_of_budget`: the hypotheses on `μ` hold with `R = 4 (1 + H)` whenever `Cond n t` implies the budget
+  `(v + γ) ∑_{s<t} (1 − γ)^s ≤ H`, since then `m_k ≤ (4 (1 + H))^k` (`hier_family_le`, `statSup_le_pow`,
+  `SpectralConvergence.measure_Ioi_eq_zero_of_moments`). Case (b): `H = 1 + 2/θ₀`; case (a): `H = T + 1`.
 -/
 
 open Matrix MeasureTheory Filter Topology
@@ -74,67 +75,56 @@ theorem entropy_core {R : ℝ} (hR : 0 < R) {δ : ℝ} (hδ : 0 < δ)
       simpa using hη'.le
     · exact hn k (Finset.mem_Icc.2 ⟨hk2, hkK⟩) t ht
 
+/-- **Entropy from moments under a budget.** If `Cond n t` implies `(v + γ) ∑_{s<t} (1 − γ)^s ≤ H`, the moment part gives
+the entropy statement. -/
+theorem entropy_of_budget {H : ℝ} (hH : 0 ≤ H) {δ : ℝ} (hδ : 0 < δ) {m : ℝ → ℝ → ℕ → ℝ → ℝ}
+    (hm : ∀ τ l, 0 ≤ τ → 0 ≤ l → IsHier τ l (m τ l)) {μ : ℝ → ℝ → Measure ℝ}
+    (hμ : ∀ τ l, 0 ≤ τ → 0 ≤ l → IsProbabilityMeasure (μ τ l) ∧ μ τ l (Set.Iio 0) = 0 ∧
+      ∀ k : ℕ, ∫ x, x ^ k ∂(μ τ l) = m τ l k 1)
+    (d : ℕ → ℕ) (ι : ℕ → Type) [∀ n, Fintype (ι n)] (B : ∀ n, Mat (d n)) (K : ∀ n, ι n → Mat (d n))
+    (ε η : ℕ → ℝ) (hd : ∀ n, 2 ≤ d n) (hNF : ∀ n, NF (B n) (K n) (ε n) (η n)) (Cond : ℕ → ℕ → Prop)
+    (hbud : ∀ n t, Cond n t → (vRate (kraus (B n) (K n)) + gRate (kraus (B n) (K n)))
+      * Rqc.geoSum (gRate (kraus (B n) (K n))) t ≤ H)
+    (hmom : ∀ k : ℕ, 2 ≤ k → ∀ η' : ℝ, 0 < η' → ∀ᶠ n in atTop, ∀ t : ℕ, Cond n t →
+        ∫ V, (mt k (chain (kraus (B n) (K n)) t 1 V)
+            - m (vRate (kraus (B n) (K n)) * t) (gRate (kraus (B n) (K n)) * t) k 1) ^ 2
+          ∂(pathMeasure t) ≤ η') :
+    ∀ᶠ n in atTop, ∀ t : ℕ, Cond n t →
+        (pathMeasure t {V | δ ≤ |vNE (chain (kraus (B n) (K n)) t 1 V)
+            - (Real.log (d n) - ∫ x, x * Real.log x
+                ∂(μ (vRate (kraus (B n) (K n)) * t) (gRate (kraus (B n) (K n)) * t)))|}).toReal ≤ δ := by
+  have hR : 0 < 4 * (1 + H) := by linarith
+  refine entropy_core hR hδ m μ d ι B K ε η hd hNF Cond (fun n t ht => ?_) hmom
+  have hv : 0 ≤ vRate (kraus (B n) (K n)) := Rates.vRate_nonneg _ (hd n)
+  have hg : 0 ≤ gRate (kraus (B n) (K n)) := Rates.gRate_nonneg (hNF n) (hd n)
+  have hτ : 0 ≤ vRate (kraus (B n) (K n)) * t := mul_nonneg hv (Nat.cast_nonneg t)
+  have hl : 0 ≤ gRate (kraus (B n) (K n)) * t := mul_nonneg hg (Nat.cast_nonneg t)
+  obtain ⟨hp, h0, hmk⟩ := hμ _ _ hτ hl
+  have hhier := hm _ _ hτ hl
+  refine ⟨hp, h0, ?_, hmk, hhier.2.2.1 1⟩
+  refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmk
+    (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
+  rw [one_mul]
+  exact (hier_family_le hm hv hg (Rates.gRate_le_one _) (hbud n t ht) k).trans
+    (statSup_le_pow (by linarith) k)
+
 /-- **Theorem A(b), entropy part, from the moment part.** -/
 theorem entropy_b_of_moments (h : TheoremA_b) : TheoremA_entropy_b := by
   intro θ₀ hθ₀ m hm μ hμ d ι _ B K ε η hd hNF hdt hε hη hpos hH hθ δ hδ
-  have hρ : 1 ≤ 1 + 1 / θ₀ := by
-    have : 0 < 1 / θ₀ := by positivity
-    linarith
-  have hR : 0 < 4 * (1 + 1 / θ₀) := by linarith
-  have hv : ∀ n, 0 ≤ vRate (kraus (B n) (K n)) := fun n => Rates.vRate_nonneg _ (hd n)
-  have hg : ∀ n, 0 ≤ gRate (kraus (B n) (K n)) := fun n => Rates.gRate_nonneg (hNF n) (hd n)
-  refine (entropy_core hR hδ m μ d ι B K ε η hd hNF (fun _ _ => True) ?_ ?_).mono
+  have hB : 0 ≤ 1 + 2 / θ₀ := by linarith [div_pos two_pos hθ₀]
+  refine (entropy_of_budget hB hδ hm hμ d ι B K ε η hd hNF (fun _ _ => True)
+    (fun n t _ => budget_b (Rates.gRate_le_one _) hθ₀ (hθ n) t) (fun k hk η' hη' => ?_)).mono
     fun n hn t => hn t trivial
-  · intro n t _
-    have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    have hτ : 0 ≤ vRate (kraus (B n) (K n)) * t := mul_nonneg (hv n) ht0
-    have hl : 0 ≤ gRate (kraus (B n) (K n)) * t := mul_nonneg (hg n) ht0
-    obtain ⟨hp, h0, hmom⟩ := hμ _ _ hτ hl
-    have hhier := hm _ _ hτ hl
-    have hθ' : θ₀ * (vRate (kraus (B n) (K n)) * t) ≤ 2 * (gRate (kraus (B n) (K n)) * t) := by
-      have := mul_le_mul_of_nonneg_right (hθ n) ht0
-      linarith
-    refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
-    refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
-      (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
-    refine (hhier.le_stat hτ hl hθ₀ hθ' k 1 zero_le_one).trans ?_
-    unfold statSup
-    calc (1 + 1 / θ₀) ^ (k - 1) * (catalan (k - 1) : ℝ)
-        ≤ (1 + 1 / θ₀) ^ (k - 1) * 4 ^ (k - 1) :=
-          mul_le_mul_of_nonneg_left (catalan_le_four_pow' _) (by positivity)
-      _ = (4 * (1 + 1 / θ₀)) ^ (k - 1) := by rw [mul_pow]; ring
-      _ ≤ (4 * (1 + 1 / θ₀)) ^ k := pow_le_pow_right₀ (by linarith) (Nat.sub_le _ _)
-      _ = 1 * (4 * (1 + 1 / θ₀)) ^ k := (one_mul _).symm
-  · intro k hk η' hη'
-    have := h θ₀ hθ₀ k hk m hm d ι B K ε η hd hNF hdt hε hη hpos hH hθ η' hη'
-    filter_upwards [this] with n hn t _ using hn t
+  filter_upwards [h θ₀ hθ₀ k hk m hm d ι B K ε η hd hNF hdt hε hη hpos hH hθ η' hη'] with n hn t _ using hn t
 
 /-- **Theorem A(a), entropy part, from the moment part.** -/
 theorem entropy_a_of_moments (h : TheoremA_a) : TheoremA_entropy_a := by
   intro T hT m hm μ hμ d ι _ B K ε η hd hNF hdt hε hη hpos hH δ hδ
-  have hR : 0 < 4 * Real.exp T := by positivity
-  have hv : ∀ n, 0 ≤ vRate (kraus (B n) (K n)) := fun n => Rates.vRate_nonneg _ (hd n)
-  have hg : ∀ n, 0 ≤ gRate (kraus (B n) (K n)) := fun n => Rates.gRate_nonneg (hNF n) (hd n)
-  refine entropy_core hR hδ m μ d ι B K ε η hd hNF
-    (fun n t => (vRate (kraus (B n) (K n)) + gRate (kraus (B n) (K n))) * t ≤ T) ?_ ?_
-  · intro n t ht
-    have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    have hτ : 0 ≤ vRate (kraus (B n) (K n)) * t := mul_nonneg (hv n) ht0
-    have hl : 0 ≤ gRate (kraus (B n) (K n)) * t := mul_nonneg (hg n) ht0
-    obtain ⟨hp, h0, hmom⟩ := hμ _ _ hτ hl
-    have hhier := hm _ _ hτ hl
-    have hτT : vRate (kraus (B n) (K n)) * t * 1 ≤ T := by linarith
-    refine ⟨hp, h0, ?_, hmom, hhier.2.2.1 1⟩
-    refine SpectralConvergence.measure_Ioi_eq_zero_of_moments (A := 1) h0 hR.le hmom
-      (fun k => hhier.one_le hτ hl k 1 zero_le_one) (fun k => ?_)
-    refine (hhier.le_four_exp hτ hl zero_le_one hτT k).trans ?_
-    calc (4 : ℝ) ^ (k - 1) * Real.exp (k * T) ≤ 4 ^ k * Real.exp (k * T) :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _))
-            (Real.exp_pos _).le
-      _ = 1 * (4 * Real.exp T) ^ k := by rw [one_mul, mul_pow, Real.exp_nat_mul]
-  · intro k hk η' hη'
-    have := h T hT k hk m hm d ι B K ε η hd hNF hdt hε hη hpos hH η' hη'
-    filter_upwards [this] with n hn t ht using hn t ht
+  exact entropy_of_budget (by linarith : 0 ≤ T + 1) hδ hm hμ d ι B K ε η hd hNF
+    (fun n t => (vRate (kraus (B n) (K n)) + gRate (kraus (B n) (K n))) * t ≤ T)
+    (fun n t ht => budget_a (Rates.vRate_nonneg _ (hd n)) (Rates.gRate_nonneg (hNF n) (hd n))
+      (Rates.gRate_le_one _) ht)
+    (fun k hk η' hη' => h T hT k hk m hm d ι B K ε η hd hNF hdt hε hη hpos hH η' hη')
 
 end NoisyA
 

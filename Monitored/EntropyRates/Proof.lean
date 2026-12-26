@@ -1,6 +1,5 @@
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
-import EntropyRates.FirstOrderTerm.Main
 import EntropyRates.AllTau.Main
 import EntropyRates.Profiles.PhiG
 import RqcLean.Spectral.PowerSums
@@ -10,7 +9,8 @@ import RqcLean.Spectral.PowerSums
 
 `ExactEntropyStatement.theorem4` is the proof of the proposition `Theorem4` stated in `ExactEntropy/Statement.lean`
 (the leaf library reopens the namespace `ExactEntropyStatement`). `theorem4` (all `t ≥ 1`, second order,
-`(1+τ)³log(2+τ)/d³` remainder) is proved from `Main.main_eps4_all` (`EntropyRates/AllTau/Main.lean`). Theorems 3 and 3'
+`(1+τ)³log(2+τ)/d³` remainder) is proved from `Main.main_eps4_all` (`EntropyRates/AllTau/Main.lean`), which has `9.5ε²`
+in place of the `15.4ε²` of the statement. Theorems 3 and 3'
 are proved in `Misc/EntropyRates/Theorem3Proof.lean`, Theorems 1 and 2 in `Misc/ExactEntropy/Proof.lean`.
 
 The bridging lemmas of `ExactEntropy/Bridge.lean` connect the objects of `Statement.lean` to the library; the lemmas
@@ -44,7 +44,10 @@ theorem theorem4 : ExactEntropyStatement.Theorem4 := by
   have h1 := Main.main_eps4_all B hB htr hd hε hp2 t ht
   dsimp only at h1
   rw [hSeq, D_eq _ hκpos, φ_eq, g_eq]
-  convert h1 using 3
+  have he : 9.5 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 ≤ 15.4 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
+    nlinarith only [sq_nonneg (Rqc.PowerSums.ε (Setting.stepC B))]
+  have h2 := h1.trans (add_le_add (add_le_add he le_rfl) le_rfl)
+  convert h2 using 3
   all_goals rfl
 
 end ExactEntropyStatement

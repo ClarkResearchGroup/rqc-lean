@@ -1,5 +1,5 @@
 import Designs.Graphs.SubListing
-import Designs.Constants.PairDefectStatement
+import Designs.Constants.AnyGraphStatement
 import Designs.KCopies.Step2GatesToRegion.VirtualPairs
 import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 import Designs.KCopies.Pairs.IndependentPairs

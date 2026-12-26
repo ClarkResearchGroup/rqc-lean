@@ -54,17 +54,6 @@ theorem Shuf.append_right {l l' : List (Edge n)} (h : Shuf l l') (b : List (Edge
 theorem Shuf.append {a a' b b' : List (Edge n)} (h : Shuf a a') (h' : Shuf b b') : Shuf (a ++ b) (a' ++ b') :=
   .trans (h.append_right b) (h'.append_left a')
 
-theorem Shuf.reverse {l l' : List (Edge n)} (h : Shuf l l') : Shuf l.reverse l'.reverse := by
-  induction h with
-  | refl => exact .refl _
-  | trans _ _ ih ih' => exact .trans ih ih'
-  | cons e _ ih =>
-    rw [List.reverse_cons, List.reverse_cons]
-    exact ih.append_right _
-  | @swap e f l h =>
-    simp only [List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append]
-    exact Shuf.append_left _ (.swap _ (GateDisjoint.symm h))
-
 theorem Shuf.flatten_replicate {l l' : List (Edge n)} (h : Shuf l l') (t : ℕ) :
     Shuf (List.replicate t l).flatten (List.replicate t l').flatten := by
   induction t with

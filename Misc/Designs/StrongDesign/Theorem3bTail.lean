@@ -1,4 +1,3 @@
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.Theorem3a

@@ -1,7 +1,6 @@
 import Designs.Graphs.TiledSweeps
 import Misc.Designs.StrongKDesign.Cells.Ladder
-import Designs.Strong.Additive.HigherMoments.Criteria.CellCoherence
-import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
+import Misc.Designs.StrongKDesign.PairLevels.CellCoherence
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
 import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants

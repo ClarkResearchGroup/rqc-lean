@@ -28,15 +28,6 @@ open StrongDesign
 
 variable {n q k g N : ℕ} {γ θ : ℝ} {p p' : ℕ}
 
-/-- A gate list does not increase the Hilbert–Schmidt norm. -/
-theorem hsN_chanList_le_hsN (α : Type*) [Fintype α] [DecidableEq α] (l : List (Edge n))
-    (Z : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) : hsN (chanList p p' α l Z) ≤ hsN Z := by
-  induction l generalizing Z with
-  | nil => simp
-  | cons e l ih =>
-    rw [chanList_cons]
-    exact (ih _).trans (hsN_map_le (isCondExp_gateCE p p' α e) Z)
-
 /-- **Contraction of consecutive sweeps**, which may differ: `‖(chanList B − E) X‖² ≤ sweepRate g γ ^ N ‖X‖²`. -/
 theorem hsN_sweepList_sub_haarCE_le (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hr : 1 ≤ p + p')
     (hpk : p + p' ≤ k) (hg : 1 ≤ g) (hn : 2 ≤ n) (α : Type*) [Fintype α] [DecidableEq α]

@@ -2,35 +2,25 @@ import EntropyRates.FirstOrderTerm.Regroup
 import RqcLean.Spectral.Master
 import ExactEntropy.Tools.PowerSumBounds
 import EntropyRates.FirstOrderTerm.Drift
-import EntropyRates.Coefficient.Deriv3
-import EntropyRates.FirstOrderTerm.BoundaryG
+import EntropyRates.FirstOrderTerm.Sums
 import RqcLean.Spectral.PowerSums
 import RqcLean.Haar.DiagMoments
 
 /-!
 # Rate note 3, §7: the boundary terms in `q(τ/d²)K + bε²` form (l. 321–352)
 
-`d = k + 3`, `D = d`, `τ = tau3 B t`, `q = |p₃|/p₂`. Restatements of rate_note2 Prop. 6.2 (A)–(C)
-(the paper's `|G_A|`, `|G_B|`, `|G_C|` bounds) and rate note Prop. 6.1 (`Δ_I`, `Δ_II`, `Δ_IV`; cf. `Covariance.abs_ΔI_le`) keeping the
-factor `τ/d²`:
+`d = k + 3`, `D = d`, `τ = tau3 B t`, `q = |p₃|/p₂`. The parts `Δ_I`, `Δ_II`, `Δ_IV` of the covariance comparison
+(cf. `Covariance.abs_ΔI_le`), keeping the factor `τ/d²`:
 
 | term | `q`-part (units `τq/d²`) | `ε²`-part | Lean |
 |---|---|---|---|
-| `G_A/d³` | `1.652(1.118 + log d)` | `0.1164` | `GA_q` |
-| `G_B/d³` | `3.727` | `0.3931` | `GB_q` |
-| `G_C/d³` | `0.551` | `0.2346` | `GC_q` |
 | `Δ_I/d²` | `0` | `0.01707` | `dI_q` (**proved** from `Covariance.abs_ΔI_le`) |
 | `Δ_II/d²` | `1.081` | `0.2297` | `dII_q` |
 | `t(g₁ − κ(d−1)/(2d²))` | `1/3` | `0.01143` | `g1_q` |
 | `W₂(ζ₂^t − z₂)` | `1` | `0.2714` | `W2_q` |
 
-**Deviation (rounding):** the note's `ε²`-parts `0.117, 0.394, 0.2345, 0.0171, 0.2296, 0.0115, 0.272` are replaced by
-the unrounded-then-rounded-up `0.1164, 0.3931, 0.2346, 0.01707, 0.2297, 0.01143, 0.2714` ; the
-note's `0.2345` (`G_C`) and `0.2296` (`Δ_II`) were rounded down (`0.234515`, `0.229671`).
-Proofs: `GA_q`, `GB_q`, `GC_q` are in `FirstOrderTerm/BoundaryG.lean` (imported; the chains of rate_note2 Prop. 6.2
-with `ξ/d = τ/d²` kept symbolic); `dII_q` follows the rate note's `Δ_II` bound with the `q`-terms of `r₁`, `r₂`
-kept as `τq/d²` (`dII_q_aux`, stated for `k + 2`); `g1_q` from `g1_exact`; `W2_q` from `drift` at `m = 2`
-(`W₂x₂σ₂ = τ/(d(d+2))`). None of the paper's `|G_A|`, `|G_B|`, `|G_C|` bounds (Prop. 6.2) is needed for `Main.main_eps2`; their former Lean versions were removed as unused.
+Proofs: `dII_q` follows the bound of `Δ_II` with the `q`-terms of `r₁`, `r₂` kept as `τq/d²` (`dII_q_aux`, stated for
+`k + 2`); `g1_q` from `g1_exact`; `W2_q` from `drift` at `m = 2` (`W₂x₂σ₂ = τ/(d(d+2))`).
 -/
 
 open Real
@@ -38,6 +28,11 @@ open Real
 noncomputable section
 
 namespace FirstOrderTerm
+
+/-- `e^x ≤ 1/(1−a)` for `0 ≤ x ≤ a < 1` -/
+private theorem bg_exp_le {x a : ℝ} (hx0 : 0 ≤ x) (hxa : x ≤ a) (ha : a < 1) : exp x ≤ 1 / (1 - a) := by
+  refine (Real.exp_bound_div_one_sub_of_interval hx0 (by linarith)).trans ?_
+  exact one_div_le_one_div_of_le (by linarith) (by linarith)
 
 section dII
 

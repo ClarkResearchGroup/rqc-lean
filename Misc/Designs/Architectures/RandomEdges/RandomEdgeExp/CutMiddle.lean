@@ -58,7 +58,7 @@ theorem middleRE_cut (hq : 2 ≤ q) (hk : 2 ≤ k) (hn2 : 2 ≤ n) (hΔ : 0 < Δ
   have hw0 : ∀ e, 0 ≤ reW G e := reW_nonneg G
   have hw1 : ∑ e, reW G e = 1 := sum_reW (reE_pos hn2 hconn)
   have hη1 : rsEtaStar n q k Δ θ ≤ rsEta n q k Δ θ := min_le_left _ _
-  have hη2 : rsEtaStar n q k Δ θ ≤ etaArbP n q k θ := min_le_right _ _
+  have hη2 : rsEtaStar n q k Δ θ ≤ etaArbLvl n q k θ := min_le_right _ _
   have hN1 : rcNQ n q k (reE G) c Δ θ ≤ rcN0 n q k (reE G) c Δ θ := le_max_left _ _
   have hN2 : ⌈(1 + rcAord q k (reE G) c Δ) * arbLam n q k θ⌉₊ ≤ rcN0 n q k (reE G) c Δ θ := le_max_right _ _
   refine aFwdLe_iidLawW_of_levels hw0 hw1

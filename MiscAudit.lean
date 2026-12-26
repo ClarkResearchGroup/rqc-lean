@@ -8,6 +8,9 @@ and `Designs/TwoCopies/ConnectedBlocksAudit.lean`). `lake build MiscAudit`. -/
 -- from Audit.lean
 #print axioms ExactEntropyStatement.theoremConc
 #print axioms ExactEntropyStatement.theoremConc2
+#print axioms Main.main_eps2
+#print axioms Main.main_eps2_envelope
+#print axioms Main.fluct_eps2
 #print axioms Main.main_eps2_phi
 #print axioms Main.main_eps2_all
 #print axioms ExactEntropyStatement.theorem3
@@ -282,7 +285,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapS := StrongKDesign.randomEdgeExpan
 #print axioms BlockEquilibration.theoremRQubit
 #print axioms StrongDesign.treeU_le_exp13
 
--- superseded by the matched reduction for random edges (`randomEdgeMatchedLogConstCasc`)
+-- superseded by the matched reduction for random edges (`randomEdgeMatchedLogPoly`)
 #print axioms StrongKDesign.sum_abar_uniform_le
 #print axioms StrongKDesign.iidLevel
 #print axioms StrongKDesign.k2_iidLaw
@@ -438,6 +441,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.twoDesignPairsSharp
 #print axioms StrongDesign.relativeDesignMatchingsSharp
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_osc
+#print axioms StrongDesign.advantage_same_le_labelKernel
 
 -- Random-edge profile, complete graph with a designed schedule, two cliques
 #print axioms StrongDesign.profileAbar
@@ -643,7 +647,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.middleGSweep_explicitR
 #print axioms StrongKDesign.middleGSweep_pathGapR
 #print axioms StrongKDesign.winBound_treeR
-#print axioms StrongKDesign.NarbP_le_NarbR
+#print axioms StrongKDesign.NarbLvl_le_NarbR
 #print axioms StrongKDesign.arbBlocksKGapP
 #print axioms StrongKDesign.arbWindowsKGapP
 #print axioms StrongKDesign.Drel_witness_le
@@ -679,6 +683,17 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.randomEdgeMatchedExpanderExConst
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllEx
 #print axioms StrongKDesign.randomEdgeMatchedAllToAllExConst
+#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+#print axioms StrongKDesign.matchedLog_of_aFwdLe
+#print axioms StrongKDesign.matchedDegAny_of_aFwdLe
+#print axioms StrongKDesign.randomEdgeExpansion_middleC
+#print axioms StrongKDesign.randomEdgeExpansionDeg_middleC
+#print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
+#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
+#print axioms StrongKDesign.matchedExpander_of_aFwdLe
+#print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
+#print axioms StrongKDesign.matchedLog_middleK
 #print axioms StrongKDesign.qsecLe_sweep
 #print axioms StrongKDesign.middleSweep
 #print axioms StrongKDesign.middleSweepLog
@@ -862,3 +877,22 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.perfectTensorFour
 #print axioms StrongKDesign.exactBrickworkLower
 #print axioms StrongKDesign.exactQubitChain
+
+-- the pairs removed one level at a time, moved 2026-12-26 (Misc/Designs/StrongKDesign/PairLevels/)
+#print axioms StrongKDesign.Drel_chanList_le_of_intertwiner
+#print axioms StrongKDesign.Drel_chanList_le_of_paired
+#print axioms StrongKDesign.pinch_chanList
+#print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
+#print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
+#print axioms StrongKDesign.Drel_chanList_le_weight
+#print axioms StrongKDesign.Drel_pinch_chanList_le
+#print axioms StrongKDesign.pairProj_mul_localPairProj
+#print axioms StrongKDesign.coh_const_le
+#print axioms StrongKDesign.cohLeR_arb
+#print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
+#print axioms StrongKDesign.cells_weight_le_of_Q
+#print axioms StrongKDesign.winCell_route
+#print axioms StrongKDesign.cohStep_cells
+#print axioms StrongKDesign.secLe_level_of_cohStep
+#print axioms StrongKDesign.entropyLe_mixed_of_cohStep
+#print axioms StrongKDesign.middleWinAt_of_levels

@@ -90,8 +90,6 @@ def regionSplit : StrongDesign.Reg n q ≃ (↥B → Fin q) × (↥Bᶜ → Fin 
     · have hi : (i : Fin n) ∉ B := Finset.mem_compl.1 i.2
       simp [restrictB, hi]
 
-theorem regionSplit_apply (x : StrongDesign.Reg n q) : regionSplit B x = (restrictB B x, restrictB Bᶜ x) := rfl
-
 theorem regionSplit_symm_restrictB (x : StrongDesign.Reg n q) :
     (regionSplit B).symm (restrictB B x, restrictB Bᶜ x) = x :=
   (regionSplit B).symm_apply_apply x

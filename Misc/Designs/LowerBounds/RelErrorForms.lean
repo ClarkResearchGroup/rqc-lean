@@ -36,6 +36,11 @@ semidefinite, where `iidChoi k w T` is the `k`-fold Choi matrix of `T` Haar gate
 def IidChoiLe {n : ℕ} (q k : ℕ) (w : Edge n → ℝ) (T : ℕ) (C : ℝ) : Prop :=
   (((C : ℝ) : ℂ) • haarChoi (n := n) (q := q) k - iidChoi (q := q) k w T).PosSemidef
 
+/-- The Choi matrix of `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` with `R(U) = U ⊗ Ū`: the entry at `(k, l)` is
+`𝔼_μ [R(U)_k · conj (R(U)_l)]`. It is `secChoi 1 1 (cAvg μ)` by definition. -/
+def mixedChoi (μ : Avg n q) : Matrix (MixedIdx n q) (MixedIdx n q) ℂ :=
+  Matrix.of fun k l => cAvg μ fun U => parRep 1 1 U k.1 k.2 * star (parRep 1 1 U l.1 l.2)
+
 /-- The channel of `U ⊗ Ū` for `μ` is at most `C` times the Haar one in completely positive order:
 `mixedChoi μ ≤ C · mixedChoi haarLaw` in the positive semidefinite order. -/
 def MixedRelLe (μ : Avg n q) (C : ℝ) : Prop :=

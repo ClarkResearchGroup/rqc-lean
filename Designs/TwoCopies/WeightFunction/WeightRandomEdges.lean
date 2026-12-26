@@ -112,7 +112,7 @@ theorem randomEdge_inactive (hn : 2 ≤ n) (hG : G.Connected) (hs : IsSampling G
       mul_le_mul_of_nonneg_right (by linarith only [hrdef, edgeRate_le (q := q) hl hlq hΩ1 hwmin.le])
         (defW_nonneg G hl0 o V)
     rw [annVoter_sum_ex, siteF, pot_of_ne hV, he]
-    calc ∑ e, w e * ex q [e] V (pot G lam fun D => D)
+    calc ∑ e, w e * ex q [e] V (pot G lam)
         ≤ ∑ e, w e * ((volW G lam o)⁻¹ * ex q [e] V (defW G lam o)) :=
           Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left
             ((ex_mono q [e] V fun D => pot_le hl0 o D).trans_eq (ex_smul q [e] V _ _)) (hs.1 e)

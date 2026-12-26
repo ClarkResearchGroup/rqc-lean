@@ -9,15 +9,16 @@ import Results.LowerBounds.Geometry
 
 The statements are in `Statement.lean`.
 
-By `ConeLower.cone_error_lower`, a `(1, 1)` error at most `1/4` forces the light cone of `x` to contain `y` with
-probability at least `1/4`. Let `M` be the largest level of a site in the light cone. One gate raises `M` by at most
-`1`, and only if it joins the levels `M` and `M + 1`. So for a nondecreasing `F` one gate raises the expectation of
-`F M` by at most `levelW w f M * (F (M + 1) - F M)` (`sum_level_step_le`).
+By `ConeLower.half_le_hit`, a `(1, 1)` error at most `1/4` forces the voter chain started at `{x}` to contain `y` after
+`T` gates with probability at least `1/2`. Let `M` be the largest level of a site in the chain (`0` if it is empty). One
+gate raises `M` by at most `1`, and only if it joins the levels `M` and `M + 1`. So for a nondecreasing `F` one gate
+raises the expectation of `F M` by at most `levelW w f M * (F (M + 1) - F M)` (`annVoter_level_step_le`).
 
 * Uniform bound: take `F M = min (M - f x) (f y - f x)`. Its expectation grows by at most `b` per gate, and it equals
-  `f y - f x` when the light cone contains `y`.
-* Sum bound: take `F M = ∏_{f x ≤ i < min M (f y)} (1 + s / b i)` with `s = 8 / ∑_i (1 / b i)`. Its expectation grows
-  by at most a factor `1 + s` per gate, and `F ≥ 1 + s ∑_i (1 / b i) = 9` when the light cone contains `y`.
+  `f y - f x` when the chain contains `y`.
+* Sum bound: take `F M = ∏_{f x ≤ i < min M (f y)} (1 + s / b i)` with `s = 3 / ∑_i (1 / b i)`. Its expectation grows
+  by at most a factor `1 + s` per gate, and `F ≥ 1 + s ∑_i (1 / b i) = 4` when the chain contains `y`. So
+  `4 / 2 ≤ (1 + s)^T ≤ exp(s T)`.
 
 ## Main results
 
@@ -40,65 +41,7 @@ namespace NestedCutsProof
 
 variable {n q : ℕ}
 
-/-! ## Expectations along the light cone -/
-
-/-- The expectation over `T + 1` gates, split into the first gate and the other `T`. -/
-theorem sum_coneSites_succ (w : Edge n → ℝ) (Ψ : Finset (Fin n) → ℝ) (T : ℕ) (C : Finset (Fin n)) :
-    ∑ S : Fin (T + 1) → Edge n, schedWeight w S * Ψ (coneSites S C) =
-      ∑ e, w e * ∑ S : Fin T → Edge n, schedWeight w S * Ψ (coneSites S (lcStep e C)) := by
-  rw [← (Fin.consEquiv (fun _ : Fin (T + 1) => Edge n)).sum_comp, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun S _ => ?_
-  have hc : (Fin.consEquiv (fun _ : Fin (T + 1) => Edge n)) (e, S) = Fin.cons e S := rfl
-  rw [hc, schedWeight_succ]
-  simp only [coneSites, Fin.cons_zero, Fin.cons_succ]
-  ring
-
-/-- If one gate adds at most `c` to the expectation of `Ψ`, then `T` gates add at most `c T`. -/
-theorem sum_coneSites_le_add {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
-    {Ψ : Finset (Fin n) → ℝ} {c : ℝ} (hstep : ∀ C, ∑ e, w e * Ψ (lcStep e C) ≤ Ψ C + c) :
-    ∀ (T : ℕ) (C : Finset (Fin n)), ∑ S : Fin T → Edge n, schedWeight w S * Ψ (coneSites S C) ≤ Ψ C + c * T := by
-  intro T
-  induction T with
-  | zero =>
-    intro C
-    simp [schedWeight, coneSites]
-  | succ T ih =>
-    intro C
-    rw [sum_coneSites_succ]
-    calc ∑ e, w e * ∑ S : Fin T → Edge n, schedWeight w S * Ψ (coneSites S (lcStep e C))
-        ≤ ∑ e, w e * (Ψ (lcStep e C) + c * T) :=
-          Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (ih _) (hw0 e)
-      _ = ∑ e, w e * Ψ (lcStep e C) + c * T := by
-          simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hw1, one_mul]
-      _ ≤ Ψ C + c * (T + 1 : ℕ) := by
-          have := hstep C
-          push_cast
-          linarith
-
-/-- If one gate multiplies the expectation of `Ψ` by at most `a`, then `T` gates multiply it by at most `a ^ T`. -/
-theorem sum_coneSites_le_mul {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) {Ψ : Finset (Fin n) → ℝ} {a : ℝ} (ha : 0 ≤ a)
-    (hstep : ∀ C, ∑ e, w e * Ψ (lcStep e C) ≤ a * Ψ C) :
-    ∀ (T : ℕ) (C : Finset (Fin n)), ∑ S : Fin T → Edge n, schedWeight w S * Ψ (coneSites S C) ≤ a ^ T * Ψ C := by
-  intro T
-  induction T with
-  | zero =>
-    intro C
-    simp [schedWeight, coneSites]
-  | succ T ih =>
-    intro C
-    rw [sum_coneSites_succ]
-    calc ∑ e, w e * ∑ S : Fin T → Edge n, schedWeight w S * Ψ (coneSites S (lcStep e C))
-        ≤ ∑ e, w e * (a ^ T * Ψ (lcStep e C)) :=
-          Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (ih _) (hw0 e)
-      _ = a ^ T * ∑ e, w e * Ψ (lcStep e C) := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun e _ => by ring
-      _ ≤ a ^ T * (a * Ψ C) := mul_le_mul_of_nonneg_left (hstep C) (pow_nonneg ha T)
-      _ = a ^ (T + 1) * Ψ C := by ring
-
-/-! ## The largest level in the light cone -/
+/-! ## The largest level in the chain -/
 
 /-- One gate keeps the largest level of `C`, or it joins that level to the next one and raises the largest level by
 `1`. -/
@@ -113,11 +56,13 @@ theorem sup_lcStep {f : Fin n → ℕ} {e : Edge n} (h1 : f e.1.1 ≤ f e.1.2 + 
     exact Or.inl rfl
 
 /-- **Drift of the largest level.** For nondecreasing `F`, one gate raises the expectation of `F` of the largest
-level `m` in the light cone by at most `levelW w f m * (F (m + 1) - F m)`. -/
-theorem sum_level_step_le {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {f : Fin n → ℕ}
+level `m` in the chain by at most `levelW w f m * (F (m + 1) - F m)`. -/
+theorem annVoter_level_step_le (q : ℕ) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {f : Fin n → ℕ}
     (hf : IsStepFn w f) {F : ℕ → ℝ} (hF : Monotone F) (C : Finset (Fin n)) :
-    ∑ e, w e * F ((lcStep e C).sup f) ≤
+    ∑ D, annVoter q w C D * F (D.sup f) ≤
       F (C.sup f) + levelW w f (C.sup f) * (F (C.sup f + 1) - F (C.sup f)) := by
+  refine (annVoter_apply_le_lcStep (q := q) hw0 (Ψ := fun D => F (D.sup f))
+    (fun A B hAB => hF (Finset.sup_mono hAB)) C).trans ?_
   set m := C.sup f with hm
   have hD : 0 ≤ F (m + 1) - F m := sub_nonneg.2 (hF (Nat.le_succ m))
   have h : ∀ e, w e * F ((lcStep e C).sup f) ≤
@@ -137,30 +82,14 @@ theorem sum_level_step_le {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : �
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, hw1, one_mul]
   rfl
 
-/-- If `F (f y) ≥ v` and `F ≥ 0` is nondecreasing, then `v` times the probability that the light cone of `x` contains
-`y` is at most the expectation of `F` of its largest level. -/
-theorem reach_mul_le {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) {f : Fin n → ℕ} {F : ℕ → ℝ} (hF : Monotone F)
-    (hF0 : ∀ m, 0 ≤ F m) (T : ℕ) (x y : Fin n) {v : ℝ} (hv : v ≤ F (f y)) :
-    (∑ S : Fin T → Edge n, schedWeight w S * if y ∈ coneSites S {x} then 1 else 0) * v ≤
-      ∑ S : Fin T → Edge n, schedWeight w S * F ((coneSites S {x}).sup f) := by
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun S _ => ?_
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ (schedWeight_nonneg w hw0 S)
-  split_ifs with hy
-  · rw [one_mul]
-    exact hv.trans (hF (Finset.le_sup hy))
-  · rw [zero_mul]
-    exact hF0 _
-
-/-- A `(1, 1)` error at most `1/4` forces the light cone of `x` to contain `y` with probability at least `1/4`. -/
-theorem quarter_le_reach (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {T : ℕ} {ε : ℝ}
-    (hε4 : ε ≤ 1 / 4) (hε : ParErrLe (iidLawW n q w T) 1 1 ε) (x y : Fin n) :
-    1 / 4 ≤ ∑ S : Fin T → Edge n, schedWeight w S * if y ∈ coneSites S {x} then 1 else 0 := by
-  have : NeZero q := ⟨by omega⟩
-  have h := cone_error_lower hq hw0 hw1 hε x y
-  have hq2 : 1 / (q : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hq)
-  linarith
+/-- The expectation of `F` of the largest level after `T` gates is at least `F (f y) / 2` if the `(1, 1)` error is at
+most `1/4`. -/
+theorem half_mul_le_level (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {T : ℕ} {ε : ℝ}
+    (hε4 : ε ≤ 1 / 4) (hε : ParErrLe (iidLawW n q w T) 1 1 ε) {f : Fin n → ℕ} {F : ℕ → ℝ} (hF : Monotone F)
+    (hF0 : ∀ m, 0 ≤ F m) (x y : Fin n) :
+    1 / 2 * F (f y) ≤ ∑ D, (annVoter q w ^ T) {x} D * F (D.sup f) :=
+  (mul_le_mul_of_nonneg_right (half_le_hit hq hw0 hw1 hε4 hε x y) (hF0 _)).trans
+    (hit_mul_le hw0 (Ψ := fun D => F (D.sup f)) (fun _ => hF0 _) (fun _ hy => hF (Finset.le_sup hy)) T {x})
 
 /-! ## The product potential -/
 
@@ -236,7 +165,7 @@ end NestedCutsProof
 
 open NestedCutsProof
 
-/-- **Nested cuts, one bound for all levels**: `T ≥ (f y - f x) / (4 b)`. -/
+/-- **Nested cuts, one bound for all levels**: `T ≥ (f y - f x) / (2 b)`. -/
 theorem nestedCuts_uniform : NestedCutsUniform := by
   intro n q T w f b ε x y hq hw0 hw1 hf hb hcut hε4 hε
   set D : ℕ := f y - f x with hD
@@ -244,9 +173,9 @@ theorem nestedCuts_uniform : NestedCutsUniform := by
   have hF : Monotone F := fun a c h => by
     simp only [hFdef]
     exact_mod_cast (by omega : min (a - f x) D ≤ min (c - f x) D)
-  have hstep : ∀ C : Finset (Fin n), ∑ e, w e * F ((lcStep e C).sup f) ≤ F (C.sup f) + b := by
+  have hstep : ∀ C : Finset (Fin n), ∑ D, annVoter q w C D * F (D.sup f) ≤ F (C.sup f) + b := by
     intro C
-    refine (sum_level_step_le hw0 hw1 hf hF C).trans (add_le_add le_rfl ?_)
+    refine (annVoter_level_step_le q hw0 hw1 hf hF C).trans (add_le_add le_rfl ?_)
     set m := C.sup f
     by_cases hm : m ∈ Finset.Ico (f x) (f y)
     · have h1 : F (m + 1) - F m ≤ 1 := by
@@ -264,17 +193,18 @@ theorem nestedCuts_uniform : NestedCutsUniform := by
         exact_mod_cast (by omega : min (m + 1 - f x) D = min (m - f x) D)
       rw [h1, sub_self, mul_zero]
       exact hb.le
-  have h1 := sum_coneSites_le_add (Ψ := fun C => F (C.sup f)) hw0 hw1 hstep T {x}
+  have h1 := annVoter_pow_apply_le_add (F := fun C => F (C.sup f)) hw0 hw1 hstep T {x}
   have h0 : F (({x} : Finset (Fin n)).sup f) = 0 := by simp [hFdef]
-  have h2 := reach_mul_le hw0 (f := f) hF (fun m => Nat.cast_nonneg _) T x y (v := (D : ℝ)) (by
+  have h2 := half_mul_le_level hq hw0 hw1 hε4 hε (f := f) hF (fun m => Nat.cast_nonneg _) x y
+  have h3 : F (f y) = D := by
     simp only [hFdef]
-    exact_mod_cast (by omega : D ≤ min (f y - f x) D))
-  have h3 := mul_le_mul_of_nonneg_right (quarter_le_reach hq hw0 hw1 hε4 hε x y) (Nat.cast_nonneg (α := ℝ) D)
-  rw [h0, zero_add] at h1
+    exact_mod_cast (by omega : min (f y - f x) D = D)
+  rw [h3] at h2
+  simp only [h0, zero_add] at h1
   rw [div_le_iff₀ (by positivity)]
   linarith
 
-/-- **Nested cuts, sum form**: `T ≥ (1/10) ∑_{f x ≤ i < f y} 1 / b i`. -/
+/-- **Nested cuts, sum form**: `T ≥ (log 2 / 3) ∑_{f x ≤ i < f y} 1 / b i`. -/
 theorem nestedCuts_sum : NestedCutsSum := by
   intro n q T w f b ε x y hq hw0 hw1 hf hb hcut hε4 hε
   set H : ℝ := ∑ i ∈ Finset.Ico (f x) (f y), 1 / b i with hH
@@ -282,7 +212,7 @@ theorem nestedCuts_sum : NestedCutsSum := by
   rcases hH0.eq_or_lt with h | hHpos
   · rw [← h, mul_zero]
     exact Nat.cast_nonneg _
-  set s : ℝ := 8 / H with hs
+  set s : ℝ := 3 / H with hs
   have hs0 : 0 < s := div_pos (by norm_num) hHpos
   have hfac : ∀ i ∈ Finset.Ico (f x) (f y), 0 ≤ s / b i := fun i hi => (div_pos hs0 (hb i hi)).le
   set F : ℕ → ℝ := fun m => ∏ i ∈ Finset.Ico (f x) (min m (f y)), (1 + s / b i) with hFdef
@@ -298,9 +228,9 @@ theorem nestedCuts_sum : NestedCutsSum := by
     refine le_mul_of_one_le_left (hF0 a) ?_
     exact Finset.prod_induction _ (fun r : ℝ => 1 ≤ r) (fun _ _ ha hb => one_le_mul_of_one_le_of_one_le ha hb)
       le_rfl fun i hi => h1le c i (Finset.mem_sdiff.1 hi).1
-  have hstep : ∀ C : Finset (Fin n), ∑ e, w e * F ((lcStep e C).sup f) ≤ (1 + s) * F (C.sup f) := by
+  have hstep : ∀ C : Finset (Fin n), ∑ D, annVoter q w C D * F (D.sup f) ≤ (1 + s) * F (C.sup f) := by
     intro C
-    refine (sum_level_step_le hw0 hw1 hf hF C).trans ?_
+    refine (annVoter_level_step_le q hw0 hw1 hf hF C).trans ?_
     set m := C.sup f
     rw [add_mul, one_mul]
     refine add_le_add le_rfl ?_
@@ -323,36 +253,30 @@ theorem nestedCuts_sum : NestedCutsSum := by
         · rw [min_eq_right (by omega : f y ≤ m + 1), min_eq_right (by omega : f y ≤ m)]
       rw [h1, sub_self, mul_zero]
       exact mul_nonneg hs0.le (hF0 m)
-  have h1 := sum_coneSites_le_mul (Ψ := fun C => F (C.sup f)) hw0 (by linarith : 0 ≤ 1 + s) hstep T {x}
+  have h1 := annVoter_pow_apply_le_mul (F := fun C => F (C.sup f)) (by linarith : 0 ≤ 1 + s) hw0 hstep T {x}
   have h0 : F (({x} : Finset (Fin n)).sup f) = 1 := by
     simp only [hFdef, Finset.sup_singleton]
     rw [Finset.Ico_eq_empty (by omega), Finset.prod_empty]
-  have h9 : 9 ≤ F (f y) := by
+  have h4 : 4 ≤ F (f y) := by
     have h := one_add_sum_le_prod (Finset.Ico (f x) (f y)) hfac
-    have hsum : ∑ i ∈ Finset.Ico (f x) (f y), s / b i = 8 := by
+    have hsum : ∑ i ∈ Finset.Ico (f x) (f y), s / b i = 3 := by
       have : ∀ i, s / b i = s * (1 / b i) := fun i => by ring
       simp only [this, ← Finset.mul_sum, ← hH]
       rw [hs, div_mul_cancel₀ _ hHpos.ne']
     rw [hsum] at h
     simp only [hFdef, min_self]
     linarith
-  have h2 := reach_mul_le hw0 (f := f) hF hF0 T x y h9
-  have h3 := quarter_le_reach hq hw0 hw1 hε4 hε x y
-  rw [h0, mul_one] at h1
-  have h4 : 9 / 4 ≤ (1 + s) ^ T := by linarith
+  have h2 := half_mul_le_level hq hw0 hw1 hε4 hε (f := f) hF hF0 x y
+  simp only [h0, mul_one] at h1
   have h5 : (1 + s) ^ T ≤ Real.exp (s * T) := by
     have h := Real.add_one_le_exp s
     calc (1 + s) ^ T ≤ Real.exp s ^ T := pow_le_pow_left₀ (by linarith) (by linarith) T
       _ = Real.exp (s * T) := by rw [← Real.exp_nat_mul, mul_comm]
-  have h6 : Real.exp (4 / 5) ≤ 9 / 4 := by
-    have h := Real.exp_bound' (x := 4 / 5) (by norm_num) (by norm_num) (n := 5) (by norm_num)
-    refine h.trans ?_
-    norm_num [Finset.sum_range_succ, Nat.factorial]
-  have h7 : 4 / 5 ≤ s * T := Real.exp_le_exp.1 (h6.trans (h4.trans h5))
-  rw [hs, div_mul_eq_mul_div, le_div_iff₀ hHpos] at h7
+  have h6 : Real.log 2 ≤ s * T := (Real.log_le_iff_le_exp (by norm_num)).2 (by linarith)
+  rw [hs, div_mul_eq_mul_div, le_div_iff₀ hHpos] at h6
   linarith
 
-/-- **Nested cuts for uniformly random edges**: `T ≥ (E / (4 B)) (f y - f x)`. -/
+/-- **Nested cuts for uniformly random edges**: `T ≥ (E / (2 B)) (f y - f x)`. -/
 theorem nestedCuts_graph_uniform : NestedCutsGraphUniform := by
   intro n q T G _ f B ε x y hq hB hf hcut hε4 hε
   rcases Nat.eq_zero_or_pos (reE G) with hE | hE
@@ -366,7 +290,7 @@ theorem nestedCuts_graph_uniform : NestedCutsGraphUniform := by
   refine le_trans (le_of_eq ?_) h
   field_simp
 
-/-- **Nested cuts for uniformly random edges, sum form**: `T ≥ (E / 10) ∑_{f x ≤ i < f y} 1 / B i`. -/
+/-- **Nested cuts for uniformly random edges, sum form**: `T ≥ (log 2 / 3) E ∑_{f x ≤ i < f y} 1 / B i`. -/
 theorem nestedCuts_graph_sum : NestedCutsGraphSum := by
   intro n q T G _ f B ε x y hq hf hB hcut hε4 hε
   rcases Nat.eq_zero_or_pos (reE G) with hE | hE

@@ -23,15 +23,23 @@ namespace StrongDesign.GridWeak
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
 open StrongDesign.WeakRelativeLower (gateAct schedAct schedAct_cons mulVec_charF)
-open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 open private tilt tilt_const_mul tilt_add pot mean_tilt_pot_le from
   Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 open private blockRate from Designs.Weak.Relative.SecondMoments.CriterionProof
-open private charF_mul_self sum_pi_charF parity_eq from Designs.Weak.Relative.SecondMoments.Converse
+open private sum_pi_charF from Designs.Weak.Relative.SecondMoments.Converse
 
 variable {n L D : ℕ}
 
 /-! ## Characters -/
+
+theorem charF_mul_self (T : Finset (Fin n)) (x : Config n) : charF T x * charF T x = 1 := by
+  unfold charF
+  rw [← prod_mul_distrib]
+  exact prod_eq_one fun i _ => spin_mul_self _
+
+theorem parity_eq (T : Finset (Fin n)) (x : Config n) : charF T x * parity x = charF Tᶜ x := by
+  have h : parity x = charF T x * charF Tᶜ x := (prod_mul_prod_compl T fun i => spin (x i)).symm
+  rw [h, ← mul_assoc, charF_mul_self, one_mul]
 
 /-- The gates `R` leave at most the fraction `wt q R A` of the variation of `χ_A`. -/
 theorem app_charF_sub_le {q : ℝ} (hq : 1 < q) (R : List (Edge n)) (A : Finset (Fin n)) (σ σ' : Config n) :

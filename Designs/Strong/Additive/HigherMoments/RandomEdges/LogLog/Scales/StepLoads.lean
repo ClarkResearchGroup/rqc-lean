@@ -2,20 +2,17 @@ import Designs.Graphs.IntervalBlocks
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.StepSums
 
 /-!
-# Total loads of exits, stops and sources
+# Stops and sources of the one-gate inequality
 
-Each of the three error terms in the one-gate inequality (E1) is summed over all gates and all starts with an active
-block. All constants depend on the constants of `DecayData` and `WeightHyp` only, not on the graph. `E` is the number
+Bounds from one start or one state. The sums over all starts are in `LogLogPolynomialInK/Loads.lean`. `E` is the number
 of edges.
 
 ## Main results
 
-* `exit_load_le`: exits from classes, weighted by `Rw`, cost at most `C κ |classes G κ|`.
-* `stop_class_load_le`: stops that fill a class of at most `K` sites cost at most `C |classes G κ|`.
-* `stop_size_load_le`: stops at the size cut-off `K` cost at most `C E (b₁/β)^K`.
-* `src_load_le`: the entropy source costs at most `srcC d` times the sum of the edge entropies `jj`. Edges between
-  different classes are included.
 * `stop_const_le`: the bound on stops for a constant weight in `[1, β]`, from one start.
+* `stop_class_one`: the stops that fill one class.
+* `srcS_le`: the entropy source at one state, in terms of the edge entropies `jj`.
+* `succ_sq_mul_pow_le`: `(a + 1)² x^a ≤ 4` for `0 ≤ x ≤ 1/2`.
 -/
 
 noncomputable section
@@ -47,158 +44,6 @@ theorem succ_sq_mul_pow_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) (a : ℕ)
   calc _ ≤ 4 * 2 ^ a * (1 / 2) ^ a :=
         mul_le_mul h2 (pow_le_pow_left₀ h0 h1 a) (pow_nonneg h0 a) (by positivity)
     _ = 4 := by rw [mul_assoc, ← mul_pow]; norm_num
-
-/-- The exits at one active set are at most a constant times `Rw` times the number of boundary pairs that leave the
-class, divided by the number of edges. -/
-theorem exitS_le (hd : d.Valid) {β : ℝ} (hβ : 1 ≤ β) (C₂ : ℝ) : ∃ Cx : ℝ, 0 ≤ Cx ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K J TB : ℕ} {g b₁ C₁ : ℝ}
-      {eps : ℕ → ℝ} {epsK : ℝ} {b : ℕ → Fin n → ℝ} (_ : WeightHyp Y c K J TB g β b₁ C₁ C₂ eps epsK b)
-      (κ t : ℕ), TB ≤ t → ∀ s : State (Fin n), Act G κ K s.1 →
-        exitS Y κ t s ≤ Cx * (Rw J eps epsK b s.1 * (xc G κ s.1 / G.edgeFinset.card)) := by
-  classical
-  obtain ⟨hcS, -, hcI, -⟩ := hd.nonneg
-  have hlam := hd.lam_pos.le
-  refine ⟨d.lam / 2 * (|C₂| + |C₂| * β) + d.cS * d.cI * 4, by positivity, ?_⟩
-  intro n G _ Y c K J TB g b₁ C₁ eps epsK b hW κ t ht s hs
-  set R := Rw J eps epsK b s.1 with hR
-  have hR1 : 1 ≤ R := hW.one_le_R s.1
-  have hterm : ∀ p ∈ (bd G s.1).filter (fun p => ¬ Linked G κ p.1 p.2),
-      d.lam / 2 * (Y.H t (s.1.erase p.1) + Y.H t (insert p.2 s.1)) +
-        d.cS * ((s.1.card + 1) * d.qi ^ s.1.card) * Y.D t (insert p.2 s.1) ≤
-      (d.lam / 2 * (|C₂| + |C₂| * β) + d.cS * d.cI * 4) * R := by
-    intro p hp
-    obtain ⟨-, hp2, -⟩ := mem_bd.1 (mem_filter.1 hp).1
-    have hcard : (insert p.2 s.1).card = s.1.card + 1 := card_insert_of_notMem hp2
-    have hsK := hs.2.1
-    have h1 : Y.H t (s.1.erase p.1) ≤ |C₂| * R := by
-      rcases (s.1.erase p.1).eq_empty_or_nonempty with h | h
-      · rw [h, Y.H_empty]; positivity
-      · refine (hW.H_le_R t ht _ h ((card_le_card (erase_subset _ _)).trans hsK.le)).trans ?_
-        exact mul_le_mul (le_abs_self _) (hW.R_erase_le _ _) (zero_le_one.trans (hW.one_le_R _)) (abs_nonneg _)
-    have h2 : Y.H t (insert p.2 s.1) ≤ |C₂| * (β * R) := by
-      refine (hW.H_le_R t ht _ (insert_nonempty _ _) (by omega)).trans ?_
-      exact mul_le_mul (le_abs_self _) (hW.R_insert_le hβ _ _) (zero_le_one.trans (hW.one_le_R _)) (abs_nonneg _)
-    have h3 : d.cS * ((s.1.card + 1) * d.qi ^ s.1.card) * Y.D t (insert p.2 s.1) ≤ d.cS * d.cI * 4 := by
-      have a1 := Y.D_index t (insert p.2 s.1)
-      rw [hcard] at a1
-      push_cast at a1
-      have a2 := succ_sq_mul_pow_le hd.qi_pos.le hd.qi_le s.1.card
-      have hq : 0 ≤ d.qi ^ s.1.card := pow_nonneg hd.qi_pos.le _
-      calc _ ≤ d.cS * ((s.1.card + 1) * d.qi ^ s.1.card) * (d.cI * (s.1.card + 1)) :=
-            mul_le_mul_of_nonneg_left a1 (by positivity)
-        _ = d.cS * d.cI * (((s.1.card : ℝ) + 1) ^ 2 * d.qi ^ s.1.card) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left a2 (by positivity)
-    have h4 := mul_le_mul_of_nonneg_left (add_le_add h1 h2) (by linarith : 0 ≤ d.lam / 2)
-    have h5 : d.cS * d.cI * 4 ≤ d.cS * d.cI * 4 * R := le_mul_of_one_le_right (by positivity) hR1
-    linarith
-  have h := mul_le_mul_of_nonneg_left (sum_le_sum hterm) (by positivity : (0 : ℝ) ≤ 1 / G.edgeFinset.card)
-  rw [sum_const, nsmul_eq_mul] at h
-  refine h.trans (le_of_eq ?_)
-  unfold xc
-  ring
-
-/-- `LS` commutes with finite sums of sources. -/
-theorem LS_sum {ι : Type*} (S : Finset ι) (B : Blocks G d.a d.mult) (κ K : ℕ) (mu : ℝ) (σ : ι → State (Fin n) → ℝ)
-    (m : ℕ) : LS B κ K mu (fun s => ∑ i ∈ S, σ i s) m = ∑ i ∈ S, LS B κ K mu (σ i) m := by
-  simp only [LS, gLev, gsum_sum]
-  exact sum_comm
-
-/-- The constant in the bound on the total number of exits. -/
-def siteC (d : DC) : ℝ := d.mult * d.a * (4 / (1 - d.lam) + 4 / (1 - √d.lam) ^ 3)
-
-/-- The constant `siteC` is nonnegative. -/
-theorem siteC_nonneg (hd : d.Valid) : 0 ≤ siteC d := by
-  have h1 : 0 < 1 - d.lam := by linarith [hd.lam_lt]
-  have h2 : 0 < 1 - √d.lam := by
-    have := Real.sqrt_lt_sqrt hd.lam_pos.le hd.lam_lt
-    rw [Real.sqrt_one] at this
-    linarith
-  unfold siteC; positivity
-
-/-- The exits, counted with weight `1` and summed over all starts, are at most a constant times `κ` times the number
-of classes. -/
-theorem cross_load_le (hd : d.Valid) (B : Blocks G d.a d.mult) {c K κ : ℕ} {mu : ℝ} (hgeo : Geo d G c K)
-    (hκ : c ≤ κ) (hκE : κ ≤ G.edgeFinset.card) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √d.lam) / 2) (m : ℕ) :
-    LS B κ K mu (fun s => (xc G κ s.1 : ℝ) / G.edgeFinset.card) m ≤ 2 * siteC d * (κ * (classes G κ).card) := by
-  have hn : Nonempty (Fin n) := hgeo.conn.nonempty
-  have h1 : LS B κ K mu (fun s => (xc G κ s.1 : ℝ) / G.edgeFinset.card) m ≤
-      2 * siteC d * (crossEdges G κ).card :=
-    exit_count_le hgeo.conn (by simpa using hgeo.two) B hd.a_ge (hgeo.c1.trans hκ) rfl
-      (by exact_mod_cast hκE) hd.lam_pos hd.lam_lt hmu0 hmu m
-  have h2 : ((crossEdges G κ).card : ℝ) ≤ κ * (classes G κ).card := by
-    exact_mod_cast (card_crossEdges_le G κ).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _))
-  exact h1.trans (mul_le_mul_of_nonneg_left h2 (mul_nonneg zero_le_two (siteC_nonneg hd)))
-
-/-- The exits, weighted by `Rw` and summed over all starts, are at most a constant times `κ` times the number of
-classes. The constant does not depend on the graph. -/
-theorem exit_load_le (hd : d.Valid) {g β b₁ C₂ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) : ∃ Cx : ℝ, 0 ≤ Cx ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K J TB : ℕ} {C₁ : ℝ}
-      {eps : ℕ → ℝ} {epsK : ℝ} {b : ℕ → Fin n → ℝ} (_ : WeightHyp Y c K J TB g β b₁ C₁ C₂ eps epsK b),
-      Geo d G c K → ∀ κ : ℕ, c ≤ κ → κ ≤ G.edgeFinset.card → ∀ m,
-        LS Y.B κ K mu (fun s => Rw J eps epsK b s.1 * (xc G κ s.1 / G.edgeFinset.card)) m ≤
-          Cx * (κ * (classes G κ).card) := by
-  classical
-  have hsC := siteC_nonneg hd
-  set Cv := 2 / g * (β ^ d.a * d.mult + 2 * siteC d) with hCv
-  have hβ0 : 0 < β := by linarith
-  have hCv0 : 0 ≤ Cv := by positivity
-  refine ⟨4 * (2 * siteC d) + Cv * |C₂|, by positivity, ?_⟩
-  intro n G _ Y c K J TB C₁ eps epsK b hW hgeo κ hκ hκE m
-  have hE := hgeo.E_pos
-  have hmug := hmu.trans (min_le_left _ _)
-  have hmul := hmu.trans (min_le_right _ _)
-  have h1 := cross_load_le hd Y.B hgeo hκ hκE hmu0.le hmul m
-  have hr : (1 : ℝ) ≤ (classes G κ).card := by exact_mod_cast hgeo.classes_pos κ
-  set T : ℝ := κ * (classes G κ).card with hT
-  have hcT : (c : ℝ) ≤ T := by
-    have : (c : ℝ) ≤ κ := by exact_mod_cast hκ
-    exact this.trans (le_mul_of_one_le_right (Nat.cast_nonneg _) hr)
-  -- one weight
-  have hw : ∀ j ≤ J, LS Y.B κ K mu (fun s => (prodW (b j) s.1 - 1) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card)) m ≤
-      Cv * ∑ x, (deg G x : ℝ) * (b j x - 1) := by
-    intro j hj
-    refine (LS_mono hd hE Y.B hmu0.le (fun s _ => ?_) m).trans (weighted_exit_le hgeo.conn
-      (by simpa using hgeo.two) Y.B hd.a_ge (hgeo.c1.trans hκ) rfl (by exact_mod_cast hκE) hd.lam_pos hd.lam_lt
-      hmu0.le hmul hg hmug (hW.b_mem j) (fun A hA => hW.weight j hj A hA.1 hA.2.1.le) m)
-    refine mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right ?_ hE.le)
-      (sub_nonneg.2 (prodW_bounds (hW.b_mem j) _).1)
-    exact_mod_cast card_filter_le _ _
-  -- decomposition of `R`
-  have hdec : ∀ s : State (Fin n), Rw J eps epsK b s.1 * ((xc G κ s.1 : ℝ) / G.edgeFinset.card) =
-      (1 + ∑ j ∈ range J, eps j + epsK) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card) +
-      (∑ j ∈ range J, eps j * ((prodW (b (j + 1)) s.1 - 1) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card)) +
-        epsK * ((prodW (b J) s.1 - 1) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card))) := by
-    intro s
-    have : ∑ j ∈ range J, eps j * ((prodW (b (j + 1)) s.1 - 1) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card)) =
-        (∑ j ∈ range J, eps j * prodW (b (j + 1)) s.1 - ∑ j ∈ range J, eps j) *
-          ((xc G κ s.1 : ℝ) / G.edgeFinset.card) := by
-      rw [← sum_sub_distrib, sum_mul]
-      exact sum_congr rfl fun j _ => by ring
-    rw [this, Rw]
-    ring
-  rw [funext hdec, LS_add, LS_add, LS_const_mul, LS_const_mul, LS_sum]
-  simp only [LS_const_mul]
-  obtain ⟨he0, heK⟩ := hW.eps_nonneg
-  obtain ⟨hes, heK1⟩ := hW.eps_sum
-  have h2 : ∑ j ∈ range J, eps j * LS Y.B κ K mu
-      (fun s => (prodW (b (j + 1)) s.1 - 1) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card)) m ≤
-      Cv * ∑ j ∈ range J, eps j * ∑ x, (deg G x : ℝ) * (b (j + 1) x - 1) := by
-    rw [mul_sum]
-    refine sum_le_sum fun j hj => ?_
-    have := mul_le_mul_of_nonneg_left (hw (j + 1) (mem_range.1 hj)) (he0 j)
-    linarith
-  have h3 := mul_le_mul_of_nonneg_left (hw J le_rfl) heK
-  have h4 := mul_le_mul_of_nonneg_left hW.vol_sum hCv0
-  have h5 : C₂ * c ≤ |C₂| * T :=
-    mul_le_mul (le_abs_self _) hcT (Nat.cast_nonneg _) (abs_nonneg _)
-  have h6 := mul_le_mul_of_nonneg_left h5 hCv0
-  have hT0 : 0 ≤ T := (Nat.cast_nonneg _).trans hcT
-  have h7 := mul_le_mul_of_nonneg_left h1
-    (add_nonneg (add_nonneg zero_le_one (sum_nonneg fun j _ => he0 j)) heK : 0 ≤ 1 + ∑ j ∈ range J, eps j + epsK)
-  have h8 := mul_le_mul_of_nonneg_right (by linarith : 1 + ∑ j ∈ range J, eps j + epsK ≤ 4)
-    (by positivity : 0 ≤ 2 * siteC d * T)
-  linarith
 
 /-! ## Constant weights -/
 
@@ -307,120 +152,7 @@ theorem stop_class_one (hd : d.Valid) {g β b₁ mu : ℝ} (hg : 0 < g) (hg1 : g
         have e := linked_equivalence G κ
         exact e.trans (e.symm (mem_cls.1 (hu.2.1 hp1))) (mem_cls.1 hin)
 
-/-- At most `|S|²` blocks lie in `S`. -/
-theorem card_blocks_in_le (B : Blocks G d.a d.mult) (S : Finset (Fin n)) :
-    (G.edgeFinset.filter fun f => B.A f ⊆ S).card ≤ S.card ^ 2 := by
-  classical
-  have hs : (G.edgeFinset.filter fun f => B.A f ⊆ S) ⊆ (S ×ˢ S).image fun p => s(p.1, p.2) := by
-    intro f hf
-    obtain ⟨hfE, hfS⟩ := mem_filter.1 hf
-    have hc := (B.conn f hfE).2.1
-    have hself := B.self f hfE
-    induction f using Sym2.ind with
-    | _ u v =>
-      exact mem_image.2 ⟨(u, v), mem_product.2 ⟨hfS ((hc u).2 ⟨_, hself, Sym2.mem_mk_left u v⟩),
-        hfS ((hc v).2 ⟨_, hself, Sym2.mem_mk_right u v⟩)⟩, rfl⟩
-  refine (card_le_card hs).trans (card_image_le.trans ?_)
-  rw [card_product, ← sq]
-
-/-- `m² ρ^m` is bounded for `0 ≤ ρ < 1`. -/
-theorem exists_sq_mul_pow_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ, (m : ℝ) ^ 2 * ρ ^ m ≤ C := by
-  have h := tendsto_pow_const_mul_const_pow_of_abs_lt_one 2 (by rwa [abs_of_nonneg h0] : |ρ| < 1)
-  obtain ⟨C, hC⟩ := h.bddAbove_range
-  have hC' : ∀ m : ℕ, (m : ℝ) ^ 2 * ρ ^ m ≤ C := fun m => hC ⟨m, rfl⟩
-  exact ⟨C, by simpa using hC' 0, hC'⟩
-
-/-- Stops that fill a class of at most `K` sites, with the weight `b₁^|A|` and summed over all starts, are at most a
-constant times the number of classes. -/
-theorem stop_class_load_le (hd : d.Valid) {g β b₁ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) : ∃ Cs : ℝ, 0 ≤ Cs ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (B : Blocks G d.a d.mult) {c K : ℕ},
-      (∀ A : Finset (Fin n), g * (bd G A).card ≤ ∑ _p ∈ bd G A, (1 - d.lam / 2 * (β + 1 / β))) →
-      Geo d G c K → ∀ κ : ℕ, c ≤ κ → ∀ m,
-        LS B κ K mu (stopClass d G κ K b₁) m ≤ Cs * (classes G κ).card := by
-  classical
-  have hβ0 : 0 < β := by linarith
-  have hβ1 : 1 ≤ β := by linarith
-  obtain ⟨C, hC0, hC⟩ := exists_sq_mul_pow_le (ρ := b₁ / β) (by positivity) ((div_lt_one hβ0).2 hβ)
-  refine ⟨C * β ^ d.a, by positivity, ?_⟩
-  intro n G _ B c K hwc hgeo κ hκ m
-  have hmug := hmu.trans (min_le_left _ _)
-  have h1 : ∀ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-      gLev G κ K d.lam G.edgeFinset.card mu (stopClass d G κ K b₁) m (start G B f) ≤
-        ∑ S ∈ classes G κ, if B.A f ⊆ S then (b₁ / β) ^ S.card * β ^ d.a else 0 := by
-    intro f hf
-    obtain ⟨hfE, hfA⟩ := mem_filter.1 hf
-    obtain ⟨z, hz⟩ := hfA.2.2
-    refine (stop_class_one hd hg hg1 hb₁ hβ hmu0 hmug hwc hgeo hκ m (s := start G B f) hfA hz).trans ?_
-    refine le_trans ?_ (single_le_sum (f := fun S => if B.A f ⊆ S then (b₁ / β) ^ S.card * β ^ d.a else 0)
-      (fun S _ => by split_ifs <;> positivity) (cls_mem_classes κ z))
-    simp only [ite_eq_left hz.1]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hβ1 (B.card_le f hfE)) (by positivity)
-  refine (sum_le_sum h1).trans ?_
-  rw [sum_comm]
-  calc _ ≤ ∑ S ∈ classes G κ, C * β ^ d.a := by
-        refine sum_le_sum fun S _ => ?_
-        rw [← sum_filter, sum_const, nsmul_eq_mul]
-        have h2 : (((G.edgeFinset.filter (fun f => Act G κ K (B.A f))).filter fun f => B.A f ⊆ S).card : ℝ) ≤
-            (S.card : ℝ) ^ 2 := by
-          exact_mod_cast (card_le_card (filter_subset_filter _ (filter_subset _ _))).trans (card_blocks_in_le B S)
-        calc _ ≤ (S.card : ℝ) ^ 2 * ((b₁ / β) ^ S.card * β ^ d.a) := mul_le_mul_of_nonneg_right h2 (by positivity)
-          _ = (S.card : ℝ) ^ 2 * (b₁ / β) ^ S.card * β ^ d.a := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_right (hC _) (by positivity)
-    _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
-
-/-- Stops at size `K`, with the weight `b₁^|A|` and summed over all starts, are at most a constant times
-`E (b₁/β)^K`. -/
-theorem stop_size_load_le (hd : d.Valid) {g β b₁ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) : ∃ Cs : ℝ, 0 ≤ Cs ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (B : Blocks G d.a d.mult) {c K : ℕ},
-      (∀ A : Finset (Fin n), g * (bd G A).card ≤ ∑ _p ∈ bd G A, (1 - d.lam / 2 * (β + 1 / β))) →
-      Geo d G c K → ∀ κ : ℕ, c ≤ κ → ∀ m,
-        LS B κ K mu (stopSize d G κ K b₁) m ≤ Cs * (G.edgeFinset.card * (b₁ / β) ^ K) := by
-  classical
-  have hβ0 : 0 < β := by linarith
-  have hβ1 : 1 ≤ β := by linarith
-  refine ⟨β ^ d.a, by positivity, ?_⟩
-  intro n G _ B c K hwc hgeo κ hκ m
-  have hE := hgeo.E_pos
-  have hmug := hmu.trans (min_le_left _ _)
-  have hc0 : 0 ≤ d.lam / (2 * G.edgeFinset.card) := div_nonneg hd.lam_pos.le (by positivity)
-  have hpt : ∀ u : State (Fin n), Act G κ K u.1 → stopSize d G κ K b₁ u ≤ (b₁ / β) ^ K *
-      (d.lam / (2 * G.edgeFinset.card) * ∑ p ∈ (bd G u.1).filter
-        (fun p => Linked G κ p.1 p.2 ∧ ¬ Act G κ K (insert p.2 u.1)), β ^ (insert p.2 u.1).card) := by
-    intro u _
-    rw [stopSize, mul_left_comm]
-    refine mul_le_mul_of_nonneg_left ?_ hc0
-    rw [mul_sum]
-    calc _ = ∑ p ∈ (bd G u.1).filter (fun p => Linked G κ p.1 p.2 ∧ (insert p.2 u.1).card = K),
-          (b₁ / β) ^ K * β ^ (insert p.2 u.1).card := by
-          refine sum_congr rfl fun p hp => ?_
-          rw [(mem_filter.1 hp).2.2, div_pow, div_mul_cancel₀ _ (by positivity)]
-      _ ≤ _ := by
-          refine sum_le_sum_of_subset_of_nonneg (fun p hp => ?_) fun _ _ _ => by positivity
-          obtain ⟨h1, h2, h3⟩ := mem_filter.1 hp
-          exact mem_filter.2 ⟨h1, h2, fun h => by have := h.2.1; omega⟩
-  refine (LS_mono hd hE B hmu0.le hpt m).trans ?_
-  rw [LS_const_mul]
-  have h1 : LS B κ K mu (fun u => d.lam / (2 * G.edgeFinset.card) * ∑ p ∈ (bd G u.1).filter
-      (fun p => Linked G κ p.1 p.2 ∧ ¬ Act G κ K (insert p.2 u.1)), β ^ (insert p.2 u.1).card) m ≤
-      G.edgeFinset.card * β ^ d.a := by
-    calc _ ≤ ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)), β ^ d.a := by
-          refine sum_le_sum fun f hf => ?_
-          obtain ⟨hfE, hfA⟩ := mem_filter.1 hf
-          exact (stop_const_le hd hg hg1 hβ1 le_rfl hmu0 hmug hwc hgeo hκ m (s := start G B f) hfA).2.trans
-            (pow_le_pow_right₀ hβ1 (B.card_le f hfE))
-      _ ≤ _ := by
-          rw [sum_const, nsmul_eq_mul]
-          exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_filter_le _ _) (by positivity)
-  have := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ (b₁ / β) ^ K)
-  linarith
-
 /-! ## Source -/
-
-/-- The total load on one edge, with the constants of (E1) and (E2). -/
-def srcC (d : DC) : ℝ := countConst d.lam * d.mult * d.a * (d.cS * d.cD)
 
 /-- `(a + 1) x^a ≤ 1` for `0 ≤ x ≤ 1/2`. -/
 theorem succ_mul_pow_le_one {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) (a : ℕ) : ((a : ℝ) + 1) * x ^ a ≤ 1 := by
@@ -473,28 +205,5 @@ theorem stepInv_good (κ K : ℕ) :
     StepInv G (fun p => Linked G κ p.1 p.2) (Act G κ K)
       (fun s : State (Fin n) => Act G κ K s.1 ∧ GoodSet G s.2.1 s.1) := fun _ hs _ hp _ =>
   ⟨fun h => ⟨h, (goodSet_step hs.2 hp).2⟩, fun h => ⟨h, (goodSet_step hs.2 hp).1⟩⟩
-
-/-- The source, summed over all starts, is at most `srcC d` times the sum of the edge entropies. -/
-theorem src_load_le (hd : d.Valid) (Y : DecayData d G) {c K κ : ℕ} {mu : ℝ} (hgeo : Geo d G c K) (hκ : c ≤ κ)
-    (hκE : κ ≤ G.edgeFinset.card) (hmu0 : 0 ≤ mu) (hmu : mu ≤ (1 - √d.lam) / 2) (t m : ℕ) :
-    LS Y.B κ K mu (srcS Y t) m ≤ srcC d * ∑ z ∈ G.edgeFinset, Y.jj t z := by
-  classical
-  have hE := hgeo.E_pos
-  have h1 : LS Y.B κ K mu (srcS Y t) m ≤
-      LS Y.B κ K mu (fun s => ∑ z ∈ G.edgeFinset, d.cS * d.cD * Y.jj t z * sig G G.edgeFinset.card z s) m := by
-    refine sum_le_sum fun f hf => ?_
-    obtain ⟨hfE, hfA⟩ := mem_filter.1 hf
-    exact gsum_mono hd.lam_pos.le hE (by positivity) bd_le_E (stepInv_good κ K) (fun s hs => srcS_le hd Y t hs.2) m
-      ⟨hfA, Y.B.sub f hfE, _, Y.B.conn f hfE, Subset.rfl⟩
-  refine h1.trans ?_
-  rw [LS_sum, mul_sum]
-  refine sum_le_sum fun z _ => ?_
-  rw [LS_const_mul]
-  have h2 := load_edge_le hgeo.conn (by simpa using hgeo.two) (K := K) Y.B hd.a_ge (hgeo.c1.trans hκ) rfl
-    (by exact_mod_cast hκE) hd.lam_pos hd.lam_lt hmu0 hmu z m
-  have h3 := mul_le_mul_of_nonneg_left h2 (mul_nonneg (mul_nonneg hd.nonneg.1 hd.nonneg.2.1.le) (Y.jj_nonneg t z))
-  refine h3.trans (le_of_eq ?_)
-  unfold srcC
-  ring
 
 end StrongKDesign.ScaleChain

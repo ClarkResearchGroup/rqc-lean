@@ -21,7 +21,6 @@ noncomputable section
 namespace StrongDesign
 
 open StrongKDesign
-open SharpLower (sum_halves)
 
 variable {n : ℕ}
 

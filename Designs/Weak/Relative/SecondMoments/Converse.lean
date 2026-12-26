@@ -1,27 +1,33 @@
 import Designs.TwoCopies.Criteria.ScheduleAverages
+import Designs.TwoCopies.FlipRatio.OneGate
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.Weak.Relative.SecondMoments.CriterionStatement
+import Designs.Weak.Relative.SecondMoments.SignChain.GateSplit
+import Designs.Weak.Relative.SecondMoments.SignChain.Labels
 import Results.Weak.Relative.SecondMoments
 
 /-!
 # A 2-design with bounded relative error needs blocks of large crossing rate
 
 Proof of `RelativeConverse`: if `R` independent copies of a random block `B` satisfy the upper bound `MomentLe` with
-error `1/4`, then `R ≥ 1/(8 crossingRate B)`.
+error `1/4`, then `R ≥ 3/(8 crossingRate B)`. For every error `ε ≤ 1` the bound is `R ≥ (1 - ε)/(2 crossingRate B)`.
 
 The hypothesis is applied to the projectors `Q_τ` (products of symmetric and antisymmetric site projectors). It gives
-`E P_S(σ, τ) ≤ (5/4) π(τ | sector of σ)` for the sign kernel `P_S` of the circuit. Let `𝒜` consist of `k` disjoint
-nonempty sets of sites that do not cover everything. Draw `σ` from the product measure `π` and `τ` from `P_S(σ, ·)`. The
-probability that `σ` and `τ` have the same parity on every set of `𝒜` is `2^{-k} ∑_T E χ_T(σ) χ_T(τ)`, with `T` over the
-unions of sets of `𝒜`. All terms are nonnegative, and they are all `1` when no gate crosses a set of `𝒜`. For the Haar
-kernel the sum is at most `7/5` if `k = 1` and `(5/4)^{k+1}` in general. This bounds the probability that no
-gate crosses a set of `𝒜` by `(7/8)^k`, and for independent copies this probability is a power.
+`E P_S(σ, τ) ≤ (1 + ε) Π(σ, τ)` for the sign kernel `P_S` of the circuit and the kernel `Π` of Haar. One row of this
+inequality is enough. Let `A_1, …, A_k` be disjoint nonempty sets of sites that do not cover everything, `A_0` the rest,
+and `W(τ) = ∏_{j ≤ k} (1 - χ_{A_j}(τ))`, which is `0` or `2^{k+1}`. If no gate of `S` crosses a set, then `P_S W = W`;
+for every other schedule `P_S W ≥ 0`. In a row `σ` with `W(σ) = 2^{k+1}` this gives
+`2^{k+1} P(no gate crosses a set) ≤ (1 + ε) ∑_τ Π(σ, τ) W(τ)`, and the sum is at most `2`, because the characters are
+independent under the product measure. So the probability is at most `(1 + ε)/2^k ≤ ((1 + ε)/2)^k`, and for independent
+copies it is a power.
 
 ## Main results
 
 * `mean_schedKernel_le_of_momentLe`: `MomentLe` bounds the averaged sign kernel by the one of Haar;
-* `mean_noCross_le`: the probability that no gate crosses any of `k` sets is at most `(7/8)^k`;
-* `relativeConverse : RelativeConverse`.
+* `mean_noCross_le`: the probability that no gate crosses any of `k` sets is at most `(b/2)^k` if the channel is at most
+  `b` times that of Haar;
+* `le_mul_crossingRate_of_momentLe`: the converse for every error `ε ≤ 1`;
+* `relativeConverse : RelativeConverse`, the case `ε = 1/4`.
 -/
 
 open Matrix MeasureTheory Finset
@@ -132,385 +138,238 @@ theorem mean_schedKernel_le_of_momentLe (hn : 1 ≤ n) (hq : 2 ≤ q) {X : Rando
 
 /-! ## Characters under the product measure -/
 
-private theorem spin_mul_self (b : Bool) : spin b * spin b = 1 := by cases b <;> norm_num [spin]
-
-private theorem charF_mul_self (T : Finset (Fin n)) (x : Config n) : charF T x * charF T x = 1 := by
-  unfold charF
-  rw [← Finset.prod_mul_distrib]
-  exact Finset.prod_eq_one fun i _ => spin_mul_self _
-
-private theorem sum_pi_prod (r : ℝ) (f : Fin n → Bool → ℝ) :
-    ∑ x : Config n, piWeight r x * ∏ i, f i (x i) = ∏ i, ∑ b, (1 + spin b / r) / 2 * f i b := by
-  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
-  exact Finset.sum_congr rfl fun x _ => Finset.prod_mul_distrib.symm
-
-private theorem charF_eq_prod (T : Finset (Fin n)) (x : Config n) :
-    charF T x = ∏ i, if i ∈ T then spin (x i) else 1 := by
-  rw [Finset.prod_ite_mem, Finset.univ_inter, charF]
-
 private theorem sum_pi_charF {r : ℝ} (T : Finset (Fin n)) :
     ∑ x, piWeight r x * charF T x = (1 / r) ^ T.card := by
-  simp_rw [charF_eq_prod]
-  rw [sum_pi_prod r fun i b => if i ∈ T then spin b else 1]
-  have h : ∀ i, ∑ b, (1 + spin b / r) / 2 * (if i ∈ T then spin b else 1) = if i ∈ T then 1 / r else 1 := by
+  have h1 : ∀ x : Config n, piWeight r x * charF T x =
+      ∏ i, (1 + spin (x i) / r) / 2 * (if i ∈ T then spin (x i) else 1) := by
+    intro x
+    rw [Finset.prod_mul_distrib, Finset.prod_ite_mem, Finset.univ_inter]
+    rfl
+  have h2 := Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset Bool))
+    (fun i b => (1 + spin b / r) / 2 * (if i ∈ T then spin b else 1))
+  rw [Fintype.piFinset_univ] at h2
+  have h3 : ∀ i, ∑ b, (1 + spin b / r) / 2 * (if i ∈ T then spin b else 1) = if i ∈ T then 1 / r else 1 := by
     intro i
     split_ifs <;> simp [spin] <;> ring
-  simp_rw [h]
+  simp_rw [h1]
+  rw [← h2]
+  simp_rw [h3]
   rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
 
-private theorem sum_pi_charF_mul_nonneg {r : ℝ} (hr : 1 < r) (T T' : Finset (Fin n)) :
-    0 ≤ ∑ x, piWeight r x * (charF T x * charF T' x) := by
-  simp_rw [charF_eq_prod, ← Finset.prod_mul_distrib]
-  rw [sum_pi_prod r fun i b => (if i ∈ T then spin b else 1) * if i ∈ T' then spin b else 1]
-  have h0 : 0 < 1 / r := by positivity
-  refine Finset.prod_nonneg fun i _ => ?_
-  split_ifs <;> simp [spin] <;> ring_nf <;> norm_num <;> linarith [h0, one_div r]
+/-- `W(x) = ∏ (1 - χ_A(x))` over the sets `A` of a family: `2^k` where all `k` characters are `-1`, and `0`
+elsewhere. -/
+private def testFn (𝒜 : Finset (Finset (Fin n))) (x : Config n) : ℝ := ∏ A ∈ 𝒜, (1 - charF A x)
 
-/-! ## Characters along a schedule -/
+private theorem testFn_nonneg (𝒜 : Finset (Finset (Fin n))) (x : Config n) : 0 ≤ testFn 𝒜 x := by
+  refine Finset.prod_nonneg fun A _ => ?_
+  rcases charF_cases A x with h | h <;> rw [h] <;> norm_num
 
-private theorem sched_append (r : ℝ) (S : List (Gate n)) (e : Gate n) :
-    schedKernel r (S ++ [e]) = schedKernel r S * BlockEquilibration.gateKernel r e := by
-  simp [schedKernel]
-
-private theorem corr_nonneg {r : ℝ} (hr : 1 < r) (S : List (Gate n)) (T' T : Finset (Fin n)) :
-    0 ≤ ∑ x, piWeight r x * (charF T' x * (schedKernel r S).mulVec (charF T) x) := by
-  induction S using List.reverseRecOn generalizing T with
-  | nil => simpa [schedKernel] using sum_pi_charF_mul_nonneg hr T' T
-  | append_singleton S e ih =>
-    have he : (BlockEquilibration.gateKernel r e).mulVec (charF T) =
-        ((if Crosses T (e.fst, e.snd) then eta r else 1) / 2) •
-          (charF (pullback T e.fst e.snd) + charF (pullback T e.snd e.fst)) := by
-      funext x
-      rw [gate_char hr]
-      simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-      ring
-    have hc : 0 ≤ (if Crosses T (e.fst, e.snd) then eta r else 1) / 2 := by
-      have : 0 ≤ eta r := div_nonneg (by linarith) (by positivity)
-      split_ifs <;> linarith
-    rw [sched_append, ← Matrix.mulVec_mulVec, he, Matrix.mulVec_smul, Matrix.mulVec_add]
-    have := mul_nonneg hc (add_nonneg (ih (pullback T e.fst e.snd)) (ih (pullback T e.snd e.fst)))
-    refine this.trans_eq ?_
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+/-- Characters of disjoint sets are independent under the product measure. -/
+private theorem sum_pi_testFn {r : ℝ} {𝒜 : Finset (Finset (Fin n))}
+    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) :
+    ∑ x, piWeight r x * testFn 𝒜 x = ∏ A ∈ 𝒜, (1 - (1 / r) ^ A.card) := by
+  have hT : ∀ 𝒯 ∈ 𝒜.powerset, ∑ x, piWeight r x * ∏ A ∈ 𝒯, (-1 * charF A x) = ∏ A ∈ 𝒯, (-1 * (1 / r) ^ A.card) := by
+    intro 𝒯 h𝒯
+    have hd' : (𝒯 : Set (Finset (Fin n))).PairwiseDisjoint id :=
+      hd.subset (Finset.coe_subset.2 (Finset.mem_powerset.1 h𝒯))
+    have h1 : ∀ x : Config n, ∏ A ∈ 𝒯, charF A x = charF (𝒯.biUnion id) x := fun x =>
+      (Finset.prod_biUnion hd').symm
+    have h2 : ∏ A ∈ 𝒯, (1 / r) ^ A.card = (1 / r) ^ (𝒯.biUnion id).card := by
+      have hc : (𝒯.biUnion id).card = ∑ A ∈ 𝒯, A.card :=
+        Finset.card_biUnion fun A hA B hB hne => hd' hA hB hne
+      rw [hc, Finset.prod_pow_eq_pow_sum]
+    rw [Finset.prod_mul_distrib, h2, ← sum_pi_charF, Finset.mul_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
-    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+    rw [Finset.prod_mul_distrib, h1]
     ring
+  have e : ∀ c : ℝ, 1 - c = 1 + -1 * c := fun c => by ring
+  unfold testFn
+  simp_rw [e, Finset.prod_one_add, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl hT
 
-private theorem pullback_eq {T : Finset (Fin n)} {u v : Fin n} (h : u ∈ T ↔ v ∈ T) : pullback T u v = T := by
-  ext i
-  rw [pullback, Finset.mem_filter, and_iff_right (Finset.mem_univ i)]
-  by_cases hi : i = u
-  · subst hi
-    rw [relabel, Function.update_self, h]
-  · rw [relabel, Function.update_of_ne hi, id]
+/-- Some configuration has all characters of the family equal to `-1`. -/
+private theorem exists_testFn_eq {r : ℝ} (hr : 1 < r) {𝒜 : Finset (Finset (Fin n))} (h0 : ∀ A ∈ 𝒜, A.Nonempty)
+    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) : ∃ s : Config n, testFn 𝒜 s = 2 ^ 𝒜.card := by
+  have hr0 : 0 < r := by linarith
+  have h1 : ∑ x, piWeight r x * testFn 𝒜 x ≠ 0 := by
+    rw [sum_pi_testFn hd]
+    refine Finset.prod_ne_zero_iff.2 fun A hA => (sub_pos.2 ?_).ne'
+    exact pow_lt_one₀ (by positivity) ((div_lt_one hr0).2 hr) (h0 A hA).card_pos.ne'
+  obtain ⟨s, -, hs⟩ := Finset.exists_ne_zero_of_sum_ne_zero h1
+  have h2 : ∀ A ∈ 𝒜, 1 - charF A s ≠ 0 := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hs)
+  refine ⟨s, ?_⟩
+  unfold testFn
+  rw [← Finset.prod_const]
+  refine Finset.prod_congr rfl fun A hA => ?_
+  rcases charF_cases A s with h | h
+  · exact absurd (by rw [h, sub_self]) (h2 A hA)
+  · rw [h]
+    norm_num
 
-private theorem sched_char_eq {r : ℝ} (hr : 1 < r) {T : Finset (Fin n)} (S : List (Gate n))
-    (h : ∀ e ∈ S, ¬ Crosses T (e.fst, e.snd)) : (schedKernel r S).mulVec (charF T) = charF T := by
+/-- A row of the Haar kernel, applied to the test function of a nonempty family. -/
+private theorem sum_sectorKernel_testFn_le (hn : 1 ≤ n) (hq : 2 ≤ q) {𝒜 : Finset (Finset (Fin n))}
+    (hne : 𝒜.Nonempty) (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) (s : Config n) :
+    ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒜 t ≤ 2 := by
+  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have hc0 : 0 ≤ 1 / (q : ℝ) := by positivity
+  have hc1 : 1 / (q : ℝ) ≤ 1 := ((div_lt_one (by linarith)).2 hq').le
+  have hD : 0 < 1 - (1 / (q : ℝ)) ^ n :=
+    sub_pos.2 (pow_lt_one₀ hc0 ((div_lt_one (by linarith)).2 hq') (by omega))
+  have hle : ∀ t : Config n, sectorKernel (q : ℝ) s t ≤ 2 / (1 - (1 / (q : ℝ)) ^ n) * piWeight (q : ℝ) t := by
+    intro t
+    have hp := piWeight_pos hq' t
+    have hm : (1 - (1 / (q : ℝ)) ^ n) / 2 ≤ (1 + parity t / (q : ℝ) ^ n) / 2 := by
+      have h0 : 0 < ((q : ℝ) ^ n)⁻¹ := by positivity
+      rw [one_div, inv_pow, div_eq_mul_inv (parity t)]
+      rcases parity_cases t with h | h <;> rw [h] <;> linarith
+    unfold sectorKernel sectorWeight
+    split_ifs
+    · rw [sector_sum hq t]
+      refine (div_le_div_of_nonneg_left hp.le (half_pos hD) hm).trans_eq ?_
+      rw [div_div_eq_mul_div]
+      ring
+    · exact (mul_pos (div_pos two_pos hD) hp).le
+  have hprod : ∏ A ∈ 𝒜, (1 - (1 / (q : ℝ)) ^ A.card) ≤ 1 - (1 / (q : ℝ)) ^ n := by
+    obtain ⟨A, hA⟩ := hne
+    have h0 : ∀ B : Finset (Fin n), 0 ≤ 1 - (1 / (q : ℝ)) ^ B.card := fun B => sub_nonneg.2 (pow_le_one₀ hc0 hc1)
+    have h1 : ∀ B : Finset (Fin n), 1 - (1 / (q : ℝ)) ^ B.card ≤ 1 := fun B => sub_le_self 1 (pow_nonneg hc0 _)
+    rw [← Finset.mul_prod_erase 𝒜 _ hA]
+    refine (mul_le_of_le_one_right (h0 A) (Finset.prod_le_one₀ (fun B _ => h0 B) fun B _ => h1 B)).trans ?_
+    exact sub_le_sub_left
+      (pow_le_pow_of_le_one hc0 hc1 ((Finset.card_le_univ A).trans_eq (Fintype.card_fin n))) 1
+  calc ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒜 t
+      ≤ ∑ t, 2 / (1 - (1 / (q : ℝ)) ^ n) * (piWeight (q : ℝ) t * testFn 𝒜 t) := by
+        refine Finset.sum_le_sum fun t _ => ?_
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_right (hle t) (testFn_nonneg 𝒜 t)
+    _ = 2 / (1 - (1 / (q : ℝ)) ^ n) * ∏ A ∈ 𝒜, (1 - (1 / (q : ℝ)) ^ A.card) := by
+        rw [← Finset.mul_sum, sum_pi_testFn hd]
+    _ ≤ 2 / (1 - (1 / (q : ℝ)) ^ n) * (1 - (1 / (q : ℝ)) ^ n) :=
+        mul_le_mul_of_nonneg_left hprod (div_pos two_pos hD).le
+    _ = 2 := div_mul_cancel₀ _ hD.ne'
+
+/-! ## The test function along a schedule -/
+
+/-- Gates whose pair flips do not change `f` fix `f`. -/
+private theorem sched_mulVec_eq {r : ℝ} (hr : 1 < r) {f : Config n → ℝ} (S : List (Gate n))
+    (h : ∀ e ∈ S, ∀ x, f (e.flip x) = f x) : (schedKernel r S).mulVec f = f := by
   induction S with
   | nil => simp [schedKernel]
   | cons e S ih =>
     have hk : schedKernel r (e :: S) = BlockEquilibration.gateKernel r e * schedKernel r S := by simp [schedKernel]
-    have he := h e List.mem_cons_self
-    have hiff : e.fst ∈ T ↔ e.snd ∈ T := not_not.1 he
     rw [hk, ← Matrix.mulVec_mulVec, ih fun e' h' => h e' (List.mem_cons_of_mem _ h')]
     funext x
-    rw [gate_char hr, ite_eq_right he, pullback_eq hiff, pullback_eq hiff.symm]
+    rw [mulVec_gate_eq hr, h e List.mem_cons_self]
     ring
 
-/-! ## The correlation of the Haar kernel -/
-
-private theorem parity_eq (T : Finset (Fin n)) (x : Config n) : charF T x * parity x = charF Tᶜ x := by
-  have h : parity x = charF T x * charF Tᶜ x := (Finset.prod_mul_prod_compl T fun i => spin (x i)).symm
-  rw [h, ← mul_assoc, charF_mul_self, one_mul]
-
-private theorem sectorKernel_formula (hn : 1 ≤ n) (hq : 2 ≤ q) (σ τ : Config n) :
-    sectorKernel (q : ℝ) σ τ * (1 - ((1 / (q : ℝ)) ^ n) ^ 2) =
-      piWeight (q : ℝ) τ * (1 + parity σ * parity τ - (1 / (q : ℝ)) ^ n * (parity σ + parity τ)) := by
-  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-  have hD1 : (1 / (q : ℝ)) ^ n < 1 := pow_lt_one₀ (by positivity) ((div_lt_one (by linarith)).2 hq') (by omega)
-  have hD0 : 0 < (1 / (q : ℝ)) ^ n := by positivity
-  have hs : ∑ y : Config n with parity y = parity τ, piWeight (q : ℝ) y = (1 + parity τ * (1 / (q : ℝ)) ^ n) / 2 := by
-    rw [sector_sum hq τ, one_div, inv_pow]
-    rfl
-  unfold sectorKernel sectorWeight
-  rw [hs]
-  generalize (1 / (q : ℝ)) ^ n = D at *
-  have h1 : (1 + 1 * D) / 2 ≠ 0 := by linarith
-  have h2 : (1 + -1 * D) / 2 ≠ 0 := by linarith
-  rcases parity_cases σ with h | h <;> rcases parity_cases τ with h' | h' <;> rw [h, h']
-  · rw [ite_eq_left rfl, div_mul_eq_mul_div, div_eq_iff h1]
-    ring
-  · rw [ite_eq_right (by norm_num)]
-    ring
-  · rw [ite_eq_right (by norm_num)]
-    ring
-  · rw [ite_eq_left rfl, div_mul_eq_mul_div, div_eq_iff h2]
-    ring
-
-/-- `∑_{σ,τ} π(σ) Π(σ,τ) χ_T(σ) χ_T(τ)` for the Haar kernel `Π`. -/
-private def haarCorr (q : ℕ) (T : Finset (Fin n)) : ℝ :=
-  ∑ σ, ∑ τ, piWeight (q : ℝ) σ * sectorKernel (q : ℝ) σ τ * (charF T σ * charF T τ)
-
-private theorem haarCorr_eq (hn : 1 ≤ n) (hq : 2 ≤ q) (T : Finset (Fin n)) :
-    haarCorr q T * (1 - (1 / (q : ℝ) ^ 2) ^ T.card * (1 / (q : ℝ) ^ 2) ^ Tᶜ.card) =
-      (1 / (q : ℝ) ^ 2) ^ T.card + (1 / (q : ℝ) ^ 2) ^ Tᶜ.card -
-        2 * ((1 / (q : ℝ) ^ 2) ^ T.card * (1 / (q : ℝ) ^ 2) ^ Tᶜ.card) := by
-  have hc : T.card + Tᶜ.card = n := by rw [Finset.card_add_card_compl, Fintype.card_fin]
-  have ha := sum_pi_charF (r := (q : ℝ)) T
-  have hb := sum_pi_charF (r := (q : ℝ)) Tᶜ
-  have hsq : ∀ m : ℕ, (1 / (q : ℝ) ^ 2) ^ m = ((1 / (q : ℝ)) ^ m) ^ 2 := by
-    intro m
-    rw [← pow_mul, mul_comm m 2, pow_mul, one_div_pow (q : ℝ) 2]
-  have hD : (1 / (q : ℝ)) ^ n = (1 / (q : ℝ)) ^ T.card * (1 / (q : ℝ)) ^ Tᶜ.card := by rw [← pow_add, hc]
-  have key : haarCorr q T * (1 - ((1 / (q : ℝ)) ^ n) ^ 2) =
-      (∑ x, piWeight (q : ℝ) x * charF T x) * (∑ x, piWeight (q : ℝ) x * charF T x) +
-      (∑ x, piWeight (q : ℝ) x * charF Tᶜ x) * (∑ x, piWeight (q : ℝ) x * charF Tᶜ x) -
-      (1 / (q : ℝ)) ^ n * ((∑ x, piWeight (q : ℝ) x * charF Tᶜ x) * (∑ x, piWeight (q : ℝ) x * charF T x) +
-        (∑ x, piWeight (q : ℝ) x * charF T x) * (∑ x, piWeight (q : ℝ) x * charF Tᶜ x)) := by
-    simp only [haarCorr, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => ?_
-    rw [← parity_eq T σ, ← parity_eq T τ]
-    linear_combination piWeight (q : ℝ) σ * (charF T σ * charF T τ) * sectorKernel_formula hn hq σ τ
-  rw [ha, hb, hD] at key
-  rw [hsq, hsq]
-  linear_combination key
-
-private theorem card_bounds (hq : 2 ≤ q) : 0 < 1 / (q : ℝ) ^ 2 ∧ 1 / (q : ℝ) ^ 2 ≤ 1 / 4 := by
-  have h2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  refine ⟨by positivity, ?_⟩
-  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith
-
-private theorem haarCorr_den (hn : 1 ≤ n) (hq : 2 ≤ q) (T : Finset (Fin n)) :
-    (1 / (q : ℝ) ^ 2) ^ T.card * (1 / (q : ℝ) ^ 2) ^ Tᶜ.card < 1 := by
-  have hc : T.card + Tᶜ.card = n := by rw [Finset.card_add_card_compl, Fintype.card_fin]
-  obtain ⟨h0, h1⟩ := card_bounds hq
-  rw [← pow_add, hc]
-  exact pow_lt_one₀ h0.le (by linarith) (by omega)
-
-private theorem haarCorr_le (hn : 1 ≤ n) (hq : 2 ≤ q) (T : Finset (Fin n)) :
-    haarCorr q T ≤ (1 / (q : ℝ) ^ 2) ^ T.card + (1 / (q : ℝ) ^ 2) ^ Tᶜ.card := by
-  obtain ⟨h0, h1⟩ := card_bounds hq
-  have he := haarCorr_eq hn hq T
-  have hd := haarCorr_den hn hq T
-  have hx0 : 0 ≤ (1 / (q : ℝ) ^ 2) ^ T.card := pow_nonneg h0.le _
-  have hy0 : 0 ≤ (1 / (q : ℝ) ^ 2) ^ Tᶜ.card := pow_nonneg h0.le _
-  have hx1 : (1 / (q : ℝ) ^ 2) ^ T.card ≤ 1 := pow_le_one₀ h0.le (by linarith)
-  have hy1 : (1 / (q : ℝ) ^ 2) ^ Tᶜ.card ≤ 1 := pow_le_one₀ h0.le (by linarith)
-  generalize (1 / (q : ℝ) ^ 2) ^ T.card = x at *
-  generalize (1 / (q : ℝ) ^ 2) ^ Tᶜ.card = y at *
-  refine le_of_mul_le_mul_right ?_ (sub_pos.2 hd)
-  rw [he]
-  nlinarith [mul_nonneg (mul_nonneg hx0 hy0) (by linarith : 0 ≤ 2 - x - y)]
-
-private theorem haarCorr_le_two_fifths (hq : 2 ≤ q) {T : Finset (Fin n)} (hT : T.Nonempty)
-    (hT' : T ≠ Finset.univ) : haarCorr q T ≤ 2 / 5 := by
-  obtain ⟨h0, h1⟩ := card_bounds hq
-  have hT0 : 0 < T.card := hT.card_pos
-  have hTc : 0 < Tᶜ.card := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 fun h => hT' (by simpa using h))
-  have hn : 1 ≤ n := hT0.trans_le ((Finset.card_le_univ T).trans_eq (Fintype.card_fin n))
-  have he := haarCorr_eq hn hq T
-  have hd := haarCorr_den hn hq T
-  have hx1 : (1 / (q : ℝ) ^ 2) ^ T.card ≤ 1 / 4 :=
-    (pow_le_of_le_one h0.le (by linarith) hT0.ne').trans h1
-  have hy1 : (1 / (q : ℝ) ^ 2) ^ Tᶜ.card ≤ 1 / 4 :=
-    (pow_le_of_le_one h0.le (by linarith) hTc.ne').trans h1
-  generalize (1 / (q : ℝ) ^ 2) ^ T.card = x at *
-  generalize (1 / (q : ℝ) ^ 2) ^ Tᶜ.card = y at *
-  refine le_of_mul_le_mul_right ?_ (sub_pos.2 hd)
-  rw [he]
-  nlinarith [mul_nonneg (sub_nonneg.2 hx1) (sub_nonneg.2 hy1)]
-
-private theorem haarCorr_empty (hn : 1 ≤ n) (hq : 2 ≤ q) : haarCorr (n := n) q ∅ = 1 := by
-  have he := haarCorr_eq hn hq ∅
-  have hd := haarCorr_den hn hq ∅
-  refine mul_right_cancel₀ (sub_pos.2 hd).ne' (he.trans ?_)
-  rw [Finset.card_empty, pow_zero]
-  ring
-
-/-! ## The bound for a family of disjoint sets -/
-
-private theorem charF_biUnion {𝒜 𝒯 : Finset (Finset (Fin n))} (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id)
-    (h𝒯 : 𝒯 ⊆ 𝒜) (x : Config n) : charF (𝒯.biUnion id) x = ∏ A ∈ 𝒯, charF A x :=
-  Finset.prod_biUnion (hd.subset (Finset.coe_subset.2 h𝒯))
-
-private theorem weight_eq {𝒜 : Finset (Finset (Fin n))} (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id)
-    (σ τ : Config n) :
-    ∏ A ∈ 𝒜, (1 + charF A σ * charF A τ) =
-      ∑ 𝒯 ∈ 𝒜.powerset, charF (𝒯.biUnion id) σ * charF (𝒯.biUnion id) τ := by
-  rw [Finset.prod_one_add]
-  refine Finset.sum_congr rfl fun 𝒯 h => ?_
-  rw [charF_biUnion hd (Finset.mem_powerset.1 h), charF_biUnion hd (Finset.mem_powerset.1 h),
-    Finset.prod_mul_distrib]
-
-private theorem weight_nonneg (𝒜 : Finset (Finset (Fin n))) (σ τ : Config n) :
-    0 ≤ ∏ A ∈ 𝒜, (1 + charF A σ * charF A τ) := by
-  refine Finset.prod_nonneg fun A _ => ?_
-  rcases mul_self_eq_one_iff.1 (charF_mul_self A σ) with h | h <;>
-    rcases mul_self_eq_one_iff.1 (charF_mul_self A τ) with h' | h' <;> rw [h, h'] <;> norm_num
+private theorem sched_mulVec_nonneg {r : ℝ} (hr : 1 < r) {f : Config n → ℝ} (hf : ∀ x, 0 ≤ f x) (S : List (Gate n)) :
+    ∀ x, 0 ≤ (schedKernel r S).mulVec f x := by
+  induction S with
+  | nil => simpa [schedKernel] using hf
+  | cons e S ih =>
+    have hk : schedKernel r (e :: S) = BlockEquilibration.gateKernel r e * schedKernel r S := by simp [schedKernel]
+    rw [hk, ← Matrix.mulVec_mulVec]
+    exact mulVec_gate_nonneg hr e ih
 
 open Classical in
 /-- Indicator that no gate of `S` crosses a set of `𝒜`. -/
 private def noCross (𝒜 : Finset (Finset (Fin n))) (S : List (Edge n)) : ℝ :=
   if ∃ A ∈ 𝒜, ∃ e ∈ S, IsConflict A e then 0 else 1
 
-private theorem noCross_le_corr {r : ℝ} (hr : 1 < r) {𝒜 𝒯 : Finset (Finset (Fin n))} (h𝒯 : 𝒯 ⊆ 𝒜)
-    (S : List (Edge n)) :
-    noCross 𝒜 S ≤ ∑ x, piWeight r x * (charF (𝒯.biUnion id) x *
-      (schedKernel r (toGateList S.get)).mulVec (charF (𝒯.biUnion id)) x) := by
+/-- The sets of `𝒜` and the sites outside them. -/
+private def withRest (𝒜 : Finset (Finset (Fin n))) : Finset (Finset (Fin n)) := insert (𝒜.biUnion id)ᶜ 𝒜
+
+private theorem noCross_le_mulVec {r : ℝ} (hr : 1 < r) (𝒜 : Finset (Finset (Fin n))) {s : Config n}
+    (hs : testFn (withRest 𝒜) s = 2 ^ (withRest 𝒜).card) (S : List (Edge n)) :
+    2 ^ (withRest 𝒜).card * noCross 𝒜 S ≤
+      (schedKernel r (toGateList S.get)).mulVec (testFn (withRest 𝒜)) s := by
   unfold noCross
   split_ifs with h
-  · exact corr_nonneg hr _ _ _
-  · have hS : ∀ e ∈ toGateList S.get, ¬ Crosses (𝒯.biUnion id) (e.fst, e.snd) := by
-      intro e he
+  · rw [mul_zero]
+    exact sched_mulVec_nonneg hr (testFn_nonneg _) _ s
+  · have hfix : (schedKernel r (toGateList S.get)).mulVec (testFn (withRest 𝒜)) = testFn (withRest 𝒜) := by
+      refine sched_mulVec_eq hr _ fun e he x => ?_
       simp only [toGateList, List.mem_reverse, List.mem_ofFn] at he
       obtain ⟨k, rfl⟩ := he
-      unfold Crosses
-      rw [not_not]
-      have hA : ∀ A ∈ 𝒯, ((toGate (S.get k)).fst ∈ A ↔ (toGate (S.get k)).snd ∈ A) := by
+      have hA : ∀ A ∈ 𝒜, ((toGate (S.get k)).fst ∈ A ↔ (toGate (S.get k)).snd ∈ A) := by
         intro A hA
         by_contra hne
-        refine h ⟨A, h𝒯 hA, S.get k, List.get_mem _ _, ?_⟩
+        refine h ⟨A, hA, S.get k, List.get_mem _ _, ?_⟩
         unfold IsConflict
         change ¬ ((S.get k).1.1 ∈ A ↔ (S.get k).1.2 ∈ A) at hne
         tauto
-      simp only [Finset.mem_biUnion, id]
-      exact ⟨fun ⟨A, h1, h2⟩ => ⟨A, h1, (hA A h1).1 h2⟩, fun ⟨A, h1, h2⟩ => ⟨A, h1, (hA A h1).2 h2⟩⟩
-    rw [sched_char_eq hr _ hS]
-    simp_rw [charF_mul_self]
-    have := sum_pi_charF (r := r) (∅ : Finset (Fin n))
-    simp only [charF, Finset.prod_empty, Finset.card_empty, pow_zero] at this
-    exact this.ge
+      have hU : (toGate (S.get k)).fst ∈ (𝒜.biUnion id)ᶜ ↔ (toGate (S.get k)).snd ∈ (𝒜.biUnion id)ᶜ := by
+        simp only [Finset.mem_compl, Finset.mem_biUnion, id]
+        exact not_congr ⟨fun ⟨A, h1, h2⟩ => ⟨A, h1, (hA A h1).1 h2⟩, fun ⟨A, h1, h2⟩ => ⟨A, h1, (hA A h1).2 h2⟩⟩
+      unfold testFn
+      refine Finset.prod_congr rfl fun A hA' => ?_
+      have hiff : (toGate (S.get k)).fst ∈ A ↔ (toGate (S.get k)).snd ∈ A := by
+        rcases Finset.mem_insert.1 hA' with h' | h'
+        · rw [h']
+          exact hU
+        · exact hA A h'
+      rw [SLab.charF_flip_inv (toGate (S.get k)) A x hiff]
+    rw [mul_one, hfix]
+    exact hs.ge
 
-/-- The probability that no gate crosses a set of `𝒜`, in terms of the correlations of the Haar kernel. -/
-private theorem two_pow_mul_noCross_le (hn : 1 ≤ n) (hq : 2 ≤ q) {X : RandomSchedule n} {b : ℝ}
-    (h : X.MomentLe q b) {𝒜 : Finset (Finset (Fin n))}
-    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) :
-    2 ^ 𝒜.card * X.mean (noCross 𝒜) ≤ b * ∑ 𝒯 ∈ 𝒜.powerset, haarCorr q (𝒯.biUnion id) := by
+/-- If the two-copy channel is at most `b` times the Haar one, the probability that no gate crosses any of `k` disjoint
+nonempty sets that do not cover everything is at most `b/2^k`. -/
+private theorem two_pow_mul_noCross_le (hn : 1 ≤ n) (hq : 2 ≤ q) {X : RandomSchedule n} {b : ℝ} (hb : 0 ≤ b)
+    (h : X.MomentLe q b) {𝒜 : Finset (Finset (Fin n))} (h0 : ∀ A ∈ 𝒜, A.Nonempty)
+    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) (hU : 𝒜.biUnion id ≠ Finset.univ) :
+    2 ^ 𝒜.card * X.mean (noCross 𝒜) ≤ b := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-  have h1 : 2 ^ 𝒜.card * X.mean (noCross 𝒜) ≤ X.mean fun S => ∑ 𝒯 ∈ 𝒜.powerset,
-      ∑ x, piWeight (q : ℝ) x * (charF (𝒯.biUnion id) x *
-        (schedKernel (q : ℝ) (toGateList S.get)).mulVec (charF (𝒯.biUnion id)) x) := by
+  obtain ⟨x, hx⟩ := not_forall.1 fun h => hU (Finset.eq_univ_iff_forall.2 h)
+  have hx' : x ∈ (𝒜.biUnion id)ᶜ := Finset.mem_compl.2 hx
+  have hcard : (withRest 𝒜).card = 𝒜.card + 1 :=
+    Finset.card_insert_of_notMem fun hm => hx (Finset.mem_biUnion.2 ⟨_, hm, hx'⟩)
+  have hd' : (withRest 𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id := by
+    unfold withRest
+    rw [Finset.coe_insert]
+    exact hd.insert fun A hA _ => Finset.disjoint_left.2 fun i hi hiA =>
+      Finset.mem_compl.1 hi (Finset.mem_biUnion.2 ⟨A, Finset.mem_coe.1 hA, hiA⟩)
+  have h0' : ∀ A ∈ withRest 𝒜, A.Nonempty := by
+    intro A hA
+    rcases Finset.mem_insert.1 hA with h' | h'
+    · rw [h']
+      exact ⟨x, hx'⟩
+    · exact h0 A h'
+  obtain ⟨s, hs⟩ := exists_testFn_eq hq' h0' hd'
+  have h1 : 2 ^ (withRest 𝒜).card * X.mean (noCross 𝒜) ≤
+      ∑ t, X.mean (fun S => schedKernel (q : ℝ) (toGateList S.get) s t) * testFn (withRest 𝒜) t := by
     rw [← X.mean_const_mul]
-    refine X.mean_mono fun S => ?_
-    have := Finset.card_nsmul_le_sum 𝒜.powerset (fun 𝒯 => ∑ x, piWeight (q : ℝ) x * (charF (𝒯.biUnion id) x *
-      (schedKernel (q : ℝ) (toGateList S.get)).mulVec (charF (𝒯.biUnion id)) x)) (noCross 𝒜 S)
-      fun 𝒯 h𝒯 => noCross_le_corr hq' (Finset.mem_powerset.1 h𝒯) S
-    rw [Finset.card_powerset, nsmul_eq_mul] at this
-    exact_mod_cast this
-  have hw : ∀ K : Config n → Config n → ℝ,
-      ∑ 𝒯 ∈ 𝒜.powerset, ∑ σ, ∑ τ, piWeight (q : ℝ) σ * K σ τ *
-        (charF (𝒯.biUnion id) σ * charF (𝒯.biUnion id) τ) =
-      ∑ σ, ∑ τ, piWeight (q : ℝ) σ * K σ τ * ∏ A ∈ 𝒜, (1 + charF A σ * charF A τ) := by
-    intro K
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun τ _ => ?_
-    rw [weight_eq hd, Finset.mul_sum]
-  have h2 : (X.mean fun S => ∑ 𝒯 ∈ 𝒜.powerset, ∑ x, piWeight (q : ℝ) x * (charF (𝒯.biUnion id) x *
-        (schedKernel (q : ℝ) (toGateList S.get)).mulVec (charF (𝒯.biUnion id)) x)) =
-      ∑ σ, ∑ τ, piWeight (q : ℝ) σ * X.mean (fun S => schedKernel (q : ℝ) (toGateList S.get) σ τ) *
-        ∏ A ∈ 𝒜, (1 + charF A σ * charF A τ) := by
-    have e1 : ∀ S : List (Edge n), ∑ 𝒯 ∈ 𝒜.powerset, ∑ x, piWeight (q : ℝ) x * (charF (𝒯.biUnion id) x *
-        (schedKernel (q : ℝ) (toGateList S.get)).mulVec (charF (𝒯.biUnion id)) x) =
-        ∑ σ, ∑ τ, (piWeight (q : ℝ) σ * ∏ A ∈ 𝒜, (1 + charF A σ * charF A τ)) *
-          schedKernel (q : ℝ) (toGateList S.get) σ τ := by
-      intro S
-      refine Eq.trans ?_ ((hw (schedKernel (q : ℝ) (toGateList S.get))).trans ?_)
-      · refine Finset.sum_congr rfl fun 𝒯 _ => Finset.sum_congr rfl fun σ _ => ?_
-        simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun τ _ => by ring
-      · exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => by ring
-    simp_rw [e1, X.mean_sum, X.mean_const_mul]
-    exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => by ring
-  refine h1.trans ?_
-  rw [h2]
-  unfold haarCorr
-  rw [hw, Finset.mul_sum]
-  refine Finset.sum_le_sum fun σ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun τ _ => ?_
-  have := mul_le_mul_of_nonneg_left (mean_schedKernel_le_of_momentLe hn hq h σ τ)
-    (mul_nonneg (piWeight_pos hq' σ).le (weight_nonneg 𝒜 σ τ))
+    refine (X.mean_mono fun S => noCross_le_mulVec hq' 𝒜 hs S).trans_eq ?_
+    simp only [Matrix.mulVec, dotProduct]
+    rw [X.mean_sum]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    simp only [mul_comm _ (testFn (withRest 𝒜) t), RandomSchedule.mean_const_mul]
+  have h2 : ∑ t, X.mean (fun S => schedKernel (q : ℝ) (toGateList S.get) s t) * testFn (withRest 𝒜) t ≤ b * 2 := by
+    calc _ ≤ ∑ t, b * (sectorKernel (q : ℝ) s t * testFn (withRest 𝒜) t) := by
+          refine Finset.sum_le_sum fun t _ => ?_
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right (mean_schedKernel_le_of_momentLe hn hq h s t) (testFn_nonneg _ t)
+      _ = b * ∑ t, sectorKernel (q : ℝ) s t * testFn (withRest 𝒜) t := (Finset.mul_sum _ _ _).symm
+      _ ≤ b * 2 := mul_le_mul_of_nonneg_left
+          (sum_sectorKernel_testFn_le hn hq ⟨_, Finset.mem_insert_self _ _⟩ hd' s) hb
+  rw [hcard, pow_succ] at h1
   linarith
 
-/-- The sum of the Haar correlations over all unions of sets of `𝒜`. -/
-private theorem sum_haarCorr_le (hq : 2 ≤ q) (hn : 1 ≤ n) {𝒜 : Finset (Finset (Fin n))}
-    (h0 : ∀ A ∈ 𝒜, A.Nonempty) (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id)
-    (hU : 𝒜.biUnion id ≠ Finset.univ) :
-    ∑ 𝒯 ∈ 𝒜.powerset, haarCorr q (𝒯.biUnion id) ≤ 5 / 4 * (5 / 4) ^ 𝒜.card := by
-  obtain ⟨hc0, hc1⟩ := card_bounds hq
-  set c : ℝ := 1 / (q : ℝ) ^ 2 with hc
-  have hprod : ∏ A ∈ 𝒜, (1 + c ^ A.card) ≤ (5 / 4) ^ 𝒜.card := by
-    rw [← Finset.prod_const]
-    refine Finset.prod_le_prod₀ (fun A _ => by positivity) fun A hA => ?_
-    have := pow_le_of_le_one hc0.le (by linarith) (h0 A hA).card_pos.ne'
-    linarith
-  have hcard : ∀ 𝒯 ⊆ 𝒜, (𝒯.biUnion id).card = ∑ A ∈ 𝒯, A.card := fun 𝒯 h =>
-    Finset.card_biUnion fun A hA B hB hne => hd (h hA) (h hB) hne
-  have hUc : (𝒜.biUnion id).card < n := by
-    have := Finset.card_lt_univ_of_notMem (s := 𝒜.biUnion id)
-      (Classical.choose_spec (not_forall.1 fun h => hU (Finset.eq_univ_iff_forall.2 h)))
-    simpa using this
-  have hterm : ∀ 𝒯 ∈ 𝒜.powerset, haarCorr q (𝒯.biUnion id) ≤
-      ∏ A ∈ 𝒯, c ^ A.card + c * ((∏ _A ∈ 𝒯, (1 : ℝ)) * ∏ A ∈ 𝒜 \ 𝒯, c ^ A.card) := by
-    intro 𝒯 h
-    have hs := Finset.mem_powerset.1 h
-    refine (haarCorr_le hn hq _).trans (add_le_add ?_ ?_)
-    · rw [hcard 𝒯 hs, Finset.prod_pow_eq_pow_sum]
-    · rw [Finset.prod_const_one, one_mul, Finset.prod_pow_eq_pow_sum, ← pow_succ']
-      refine pow_le_pow_of_le_one hc0.le (by linarith) ?_
-      have h1 := Finset.sum_sdiff (f := Finset.card) hs
-      rw [← hcard 𝒜 subset_rfl, ← hcard 𝒯 hs] at h1
-      rw [Finset.card_compl, Fintype.card_fin]
-      omega
-  refine (Finset.sum_le_sum hterm).trans ?_
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.prod_one_add, ← Finset.prod_add]
-  have hp : 0 ≤ ∏ A ∈ 𝒜, (1 + c ^ A.card) := Finset.prod_nonneg fun A _ => by positivity
-  nlinarith
-
 open Classical in
-/-- If the two-copy channel is at most `5/4` times the Haar one, then for `k` disjoint nonempty sets of sites that do
-not cover everything, the probability that no gate crosses any of them is at most `(7/8)^k`. -/
-theorem mean_noCross_le (hn : 1 ≤ n) (hq : 2 ≤ q) {X : RandomSchedule n} (h : X.MomentLe q (5 / 4))
+/-- If the two-copy channel is at most `b ≥ 1` times the Haar one, then for `k` disjoint nonempty sets of sites that do
+not cover everything, the probability that no gate crosses any of them is at most `(b/2)^k`. -/
+theorem mean_noCross_le (hn : 1 ≤ n) (hq : 2 ≤ q) {X : RandomSchedule n} {b : ℝ} (hb : 1 ≤ b) (h : X.MomentLe q b)
     {𝒜 : Finset (Finset (Fin n))} (h0 : ∀ A ∈ 𝒜, A.Nonempty)
     (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) (hU : 𝒜.biUnion id ≠ Finset.univ) :
-    X.mean (fun S => if ∃ A ∈ 𝒜, ∃ e ∈ S, IsConflict A e then 0 else 1) ≤ (7 / 8) ^ 𝒜.card := by
+    X.mean (fun S => if ∃ A ∈ 𝒜, ∃ e ∈ S, IsConflict A e then 0 else 1) ≤ (b / 2) ^ 𝒜.card := by
   change X.mean (noCross 𝒜) ≤ _
-  have h1 := two_pow_mul_noCross_le hn hq h hd
-  rcases Nat.lt_trichotomy 𝒜.card 1 with hk | hk | hk
-  · have hk0 : 𝒜.card = 0 := by omega
-    rw [hk0, pow_zero]
+  rcases Nat.eq_zero_or_pos 𝒜.card with hk | hk
+  · rw [hk, pow_zero]
     refine (X.mean_mono fun S => ?_).trans_eq (X.mean_const 1)
     unfold noCross
     split_ifs <;> norm_num
-  · obtain ⟨A, rfl⟩ := Finset.card_eq_one.1 hk
-    have hA := h0 A (Finset.mem_singleton_self A)
-    have hA' : A ≠ Finset.univ := by simpa using hU
-    have h2 := haarCorr_le_two_fifths hq hA hA'
-    have hp : ({A} : Finset (Finset (Fin n))).powerset = {∅, {A}} := by
-      ext 𝒯
-      simp [Finset.subset_singleton_iff]
-    have h3 : ∑ 𝒯 ∈ ({A} : Finset (Finset (Fin n))).powerset, haarCorr q (𝒯.biUnion id) = 1 + haarCorr q A := by
-      rw [hp, Finset.sum_pair (Finset.singleton_ne_empty A).symm, Finset.biUnion_empty,
-        Finset.singleton_biUnion, haarCorr_empty hn hq, id]
-    rw [h3, Finset.card_singleton, pow_one] at h1
-    rw [Finset.card_singleton, pow_one]
-    linarith
-  · have h2 := sum_haarCorr_le hq hn h0 hd hU
-    obtain ⟨j, hj⟩ : ∃ j, 𝒜.card = j + 2 := ⟨𝒜.card - 2, by omega⟩
-    rw [hj] at h1 h2 ⊢
-    have h3 : (5 / 4 : ℝ) ^ j ≤ (7 / 4) ^ j := pow_le_pow_left₀ (by norm_num) (by norm_num) _
-    have h4 : (7 / 4 : ℝ) ^ j = 2 ^ j * (7 / 8) ^ j := by rw [← mul_pow]; norm_num
-    have h5 : (0 : ℝ) < 2 ^ (j + 2) := by positivity
-    have h6 : (0 : ℝ) < (7 / 4) ^ j := by positivity
-    refine le_of_mul_le_mul_left ?_ h5
-    have e : (2 : ℝ) ^ (j + 2) * (7 / 8) ^ (j + 2) = (7 / 4) ^ j * (49 / 16) := by rw [h4]; ring
-    have e2 : (5 / 4 : ℝ) ^ (j + 2) = (5 / 4) ^ j * (25 / 16) := by ring
-    rw [e2] at h2
-    rw [e]
-    linarith
+  · rw [div_pow, le_div_iff₀ (by positivity), mul_comm]
+    exact (two_pow_mul_noCross_le hn hq (by linarith) h h0 hd hU).trans (le_self_pow₀ hb hk.ne')
 
 /-! ## Independent copies -/
 
@@ -538,49 +397,60 @@ private theorem mean_noCross_replicate (𝒜 : Finset (Finset (Fin n))) (B : Ran
     simp_rw [mul_comm (noCross 𝒜 _), RandomSchedule.mean_const_mul]
     rw [pow_succ]
 
-/-- **Converse of the relative-error criterion.** If `R` independent copies of `B` satisfy the upper bound with error
-`1/4`, then `R ≥ 1/(8 crossingRate B)`. -/
-theorem relativeConverse : RelativeConverse := by
-  intro n q _ hq hn B R h
-  have hbound := fun 𝒜 h0 hd hU => mean_noCross_le (𝒜 := 𝒜) (by omega) hq h h0 hd hU
+/-- If `R` independent copies of `B` satisfy the upper bound with error `ε ≤ 1`, then
+`R ≥ (1 - ε)/(2 crossingRate B)`. -/
+theorem le_mul_crossingRate_of_momentLe [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (B : RandomSchedule n) (R : ℕ) {ε : ℝ}
+    (hε : 0 ≤ ε) (hε1 : ε ≤ 1) (h : (RandomSchedule.concat (List.replicate R B)).MomentLe q (1 + ε)) :
+    (1 - ε) / 2 ≤ R * B.crossingRate := by
+  have hbound := fun (𝒜 : Finset (Finset (Fin n))) h0 hd hU =>
+    mean_noCross_le (𝒜 := 𝒜) (by omega) hq (by linarith : (1 : ℝ) ≤ 1 + ε) h h0 hd hU
   rcases Nat.eq_zero_or_pos R with rfl | hR
-  · exfalso
-    let i : Fin n := ⟨0, by omega⟩
+  · let i : Fin n := ⟨0, by omega⟩
     have hU : ({{i}} : Finset (Finset (Fin n))).biUnion id ≠ Finset.univ := by
       intro hu
-      rw [Finset.singleton_biUnion, id] at hu
+      simp only [Finset.singleton_biUnion, id] at hu
       have := congrArg Finset.card hu
       rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at this
       omega
     have h1 := hbound {{i}} (by simp) (by simp) hU
-    rw [List.replicate_zero, RandomSchedule.mean_concat_nil] at h1
-    norm_num at h1
+    rw [List.replicate_zero, RandomSchedule.mean_concat_nil, Finset.card_singleton, pow_one] at h1
+    have h2 : (1 : ℝ) ≤ (1 + ε) / 2 := by simpa using h1
+    rw [Nat.cast_zero, zero_mul]
+    linarith
   · have hR0 : (0 : ℝ) < R := by exact_mod_cast hR
     have hR1 : (1 : ℝ) ≤ R := by exact_mod_cast hR
-    have hκ1 : 1 / (8 * (R : ℝ)) ≤ 1 := by
-      rw [div_le_one (by positivity)]
+    obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, κ = (1 - ε) / (2 * (R : ℝ)) := ⟨_, rfl⟩
+    have hκ0 : 0 ≤ κ := by
+      rw [hκ]
+      exact div_nonneg (by linarith) (by positivity)
+    have hκ1 : κ ≤ 1 := by
+      rw [hκ, div_le_one (by positivity)]
       linarith
-    have hbern : (7 / 8 : ℝ) ≤ (1 - 1 / (8 * (R : ℝ))) ^ R := by
-      have := one_add_mul_le_pow (a := -(1 / (8 * (R : ℝ)))) (by linarith) R
-      have e : 1 + (R : ℝ) * -(1 / (8 * (R : ℝ))) = 7 / 8 := by
-        field_simp
-        norm_num
-      rw [e, ← sub_eq_add_neg] at this
-      exact this
-    have hcross : B.CrossesJointly (1 / (8 * (R : ℝ))) := by
+    have hRκ : (R : ℝ) * κ = (1 - ε) / 2 := by
+      rw [hκ, ← mul_div_assoc, mul_comm (R : ℝ) (1 - ε), mul_div_mul_right _ _ hR0.ne']
+    have hbern : (1 + ε) / 2 ≤ (1 - κ) ^ R := by
+      have := one_add_mul_le_pow (a := -κ) (by linarith) R
+      rw [mul_neg, hRκ, ← sub_eq_add_neg, ← sub_eq_add_neg] at this
+      linarith
+    have hcross : B.CrossesJointly κ := by
       intro 𝒜 h0 hd hU
-      have h1 : (RandomSchedule.concat (List.replicate R B)).mean (noCross 𝒜) ≤ (7 / 8) ^ 𝒜.card :=
+      have h1 : (RandomSchedule.concat (List.replicate R B)).mean (noCross 𝒜) ≤ ((1 + ε) / 2) ^ 𝒜.card :=
         hbound 𝒜 h0 hd hU
       rw [mean_noCross_replicate] at h1
       change B.mean (noCross 𝒜) ≤ _
-      have hnn : 0 ≤ 1 - 1 / (8 * (R : ℝ)) := by linarith
-      refine le_of_pow_le_pow_left₀ hR.ne' (pow_nonneg hnn _) (h1.trans ?_)
+      refine le_of_pow_le_pow_left₀ hR.ne' (pow_nonneg (by linarith) _) (h1.trans ?_)
       rw [← pow_mul, mul_comm 𝒜.card R, pow_mul]
-      exact pow_le_pow_left₀ (by norm_num) hbern _
-    have hle : 1 / (8 * (R : ℝ)) ≤ B.crossingRate :=
-      le_csSup ⟨1, fun κ hκ => hκ.2.1⟩ ⟨by positivity, hκ1, hcross⟩
-    have := mul_le_mul_of_nonneg_left hle hR0.le
-    have e : (R : ℝ) * (1 / (8 * (R : ℝ))) = 1 / 8 := by field_simp
-    rwa [e] at this
+      exact pow_le_pow_left₀ (by linarith) hbern _
+    have hle : κ ≤ B.crossingRate := le_csSup ⟨1, fun κ hκ => hκ.2.1⟩ ⟨hκ0, hκ1, hcross⟩
+    rw [← hRκ]
+    exact mul_le_mul_of_nonneg_left hle hR0.le
+
+/-- **Converse of the relative-error criterion.** If `R` independent copies of `B` satisfy the upper bound with error
+`1/4`, then `R ≥ 3/(8 crossingRate B)`. -/
+theorem relativeConverse : RelativeConverse := by
+  intro n q _ hq hn B R h
+  have h1 := le_mul_crossingRate_of_momentLe hq hn B R (ε := 1 / 4) (by norm_num) (by norm_num)
+    (by rwa [show (1 + 1 / 4 : ℝ) = 5 / 4 by norm_num])
+  linarith
 
 end StrongDesign

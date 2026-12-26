@@ -10,7 +10,7 @@ import Results.Definitions.Laws
 
 * `RandomEdgeAllToAllConstCasc`: every gate on a uniformly random pair of sites,
   `3 · 10⁷ (1 + log q)² · n k log(2k) log(2nk/ε)` gates.
-* `RandomEdgeStarConstCasc`: random edges of a star, `350 middleC q k · n log (n/ε)` gates.
+* `RandomEdgeStarConstCasc`: random edges of a star, `2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates.
 -/
 
 noncomputable section
@@ -27,12 +27,12 @@ def RandomEdgeAllToAllConstCasc : Prop :=
     3 * 10 ^ 7 * (1 + Real.log q) ^ 2 * n * k * Real.log (2 * k) * Real.log (2 * n * k / ε) ≤ T →
       IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε
 
-/-- **Random edges of a star**: `T ≥ 350 · middleC q k · n log (n/ε)` gates form a strong `ε`-approximate
-`k`-design. -/
+/-- **Random edges of a star**: `T ≥ 2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates form a strong
+`ε`-approximate `k`-design. -/
 def RandomEdgeStarConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
     ∀ (n : ℕ) (c : Fin n) (ε : ℝ) (T : ℕ), 2 ≤ n → 0 < ε → ε ≤ 1 →
-      350 * middleC q k * (n * Real.log (n / ε)) ≤ T →
+      2 * randomEdgePolyC q * (n * rowA k n ε) ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW (starGraph c)) T) k ε
 
 end StrongKDesign

@@ -170,7 +170,7 @@ theorem influence_lower_haar [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : Rando
       (1 - 1 / (q : ℝ) ^ (2 * V.card)) / (1 - 1 / (q : ℝ) ^ (2 * n)) - ∑ v ∈ V, X.influenceFor Q₂ a u v ≤
         X.advantage Q₁ Q₂ x := by
   obtain ⟨b, hb, h⟩ := influence_lower_set (n := n) hq (by omega)
-  obtain ⟨x, hx⟩ := h X Q₁ Q₂ hQ u V
+  obtain ⟨-, x, -, hx⟩ := h X Q₁ Q₂ hQ u V
   refine ⟨x, le_of_eq_of_le ?_ hx⟩
   congr 1
   refine Finset.sum_congr rfl fun v _ => ?_
@@ -210,23 +210,38 @@ theorem influenceLower : InfluenceLower := by
 
 /-! ## Connectivity criterion -/
 
-theorem theta_bounds (hq : 2 ≤ q) :
-    0 ≤ 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ∧ 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 1 := by
+theorem sameVal_rate_bounds (hq : 2 ≤ q) :
+    0 ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ∧ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 1 := by
   refine ⟨by positivity, ?_⟩
   rw [div_le_one (by positivity)]
   nlinarith only [sq_nonneg ((q : ℝ) - 1)]
 
+/-- A weaker form of the rate, used where a statement has `4q/(q + 1)²`. -/
+theorem sameVal_rate_le (q : ℕ) : 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 := by
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith only [mul_nonneg (Nat.cast_nonneg q : (0 : ℝ) ≤ q) (sq_nonneg ((q : ℝ) - 1))]
+
+/-- The same comparison for the rate of `ConnectivityTheorem`. -/
+theorem mergeRate_le (q : ℕ) :
+    ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) :=
+  div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
+    (by nlinarith only [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)])
+
 theorem rate_eq (q : ℕ) (c : ℝ) :
-    1 - (1 - 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) * c / 2 =
-      1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)) := by
-  have h : (q : ℝ) + 1 ≠ 0 := by positivity
-  field_simp
+    1 - (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) * c / 2 =
+      1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) := by
+  have h0 : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
+  have h : 1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) = ((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1) := by
+    rw [eq_div_iff h0, sub_mul, div_mul_cancel₀ _ h0]
+    ring
+  rw [h]
+  generalize (q : ℝ) ^ 2 + 1 = D
   ring
 
 /-- Proof of `ConnectivityTheorem`. -/
 theorem connectivityTheorem : ConnectivityTheorem := by
   intro n q _ hq hn Bs R c hc hR Q₁ Q₂ hQ α _ _ x
-  obtain ⟨h0, h1⟩ := theta_bounds hq
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
   have hf := mean_concat_sameVal_le_of_crossesCuts hn h0 h1 hc Bs hR
   have hb := mean_concat_rev_sameVal_le_of_crossesCuts hn h0 h1 hc Bs hR
   rw [rate_eq] at hf hb
@@ -239,7 +254,7 @@ theorem connectivityTheorem : ConnectivityTheorem := by
 /-- Proof of `ConnectivityWindows`. -/
 theorem connectivityWindows : ConnectivityWindows := by
   intro n q _ hq hn Bs R hR Q₁ Q₂ hQ α _ _ x
-  obtain ⟨h0, h1⟩ := theta_bounds hq
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
   have hf := mean_concat_sameVal_le_of_alwaysConnected hn h0 h1 Bs hR
   have hb := mean_concat_rev_sameVal_le_of_alwaysConnected hn h0 h1 Bs hR
   cases Q₂
@@ -313,13 +328,13 @@ theorem influenceBlocks : InfluenceBlocks := by
   have hy0 : 0 ≤ y := pow_nonneg (by linarith only [hc1]) R
   by_cases hQ : Q₁.forward = Q₂.forward
   · refine (connectivityTheorem n q hq hn Bs R c hc (hR.trans (countBlocks_mono hcut Bs)) Q₁ Q₂ hQ α x).trans ?_
-    have hr0 : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) := by
+    have hr0 : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) := by
       rw [div_le_div_iff₀ (by norm_num) (by positivity)]
       nlinarith only [hq', mul_nonneg (sub_nonneg.2 hq') (sub_nonneg.2 hq')]
-    have hr1 : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 := by
+    have hr1 : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) ≤ 1 := by
       rw [div_le_one (by positivity)]
       nlinarith only [hq']
-    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
+    set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))
     have h1 := mul_le_mul_of_nonneg_left hr0 hc
     have h2 := mul_le_mul_of_nonneg_left hr1 hc
     have hp : (1 - c * r) ^ R ≤ y :=

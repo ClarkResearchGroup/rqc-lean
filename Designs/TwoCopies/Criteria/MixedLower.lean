@@ -503,11 +503,14 @@ open MixedLower in
 /-- **Lower bound for a set of target sites.** For a suitable non-scalar `a`, every random schedule, every pair of
 one forward and one backward query, every site `u` and every set `V` of sites, some experiment has advantage at least
 `(1 - q^(-2|V|)) / (1 - q^(-2n)) - ∑_{v ∈ V} Y.influence a u v`, with `Y = X` if the last query is `U†` or `Uᵀ`
-and `Y = X.rev` otherwise. -/
+and `Y = X.rev` otherwise. The experiment accepts a unitary `U` with the weight of `U† P U` (last query `U†` or `Uᵀ`) or
+`U P U†` (otherwise) on the Pauli strings that are trivial on `V`, for a Pauli string `P = P_{s₀}`. -/
 theorem influence_lower_set {n q : ℕ} [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) :
     ∃ a : Matrix (Fin q) (Fin q) ℂ, NotScalar a ∧
       ∀ (X : RandomSchedule n) (Q₁ Q₂ : Query), Q₁.forward ≠ Q₂.forward → ∀ (u : Fin n) (V : Finset (Fin n)),
-        ∃ x : Experiment n q (Reg n q),
+        ∃ (s₀ : PString n q) (x : Experiment n q (Reg n q)),
+          (∀ U ∈ unitary (Matrix (Reg n q) (Reg n q) ℂ), accept Q₁ Q₂ x U =
+            ∑ s ∈ trivialOn q V, ‖pc ((if Q₂ = .adj ∨ Q₂ = .trans then tw1 else tw2) s₀ U) s‖ ^ 2) ∧
           (1 - 1 / (q : ℝ) ^ (2 * V.card)) / (1 - 1 / (q : ℝ) ^ (2 * n)) -
               ∑ v ∈ V, (if Q₂ = .adj ∨ Q₂ = .trans then X else X.rev).influence a u v ≤
             X.advantage Q₁ Q₂ x := by
@@ -537,7 +540,7 @@ theorem influence_lower_set {n q : ℕ} [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n)
     rw [hs₀, Function.update_self] at this
     exact hl0 this
   obtain ⟨x, hacc, hhaar⟩ := hasExp_of_mixed hq hn s₀ (trivialOn q V) Q₁ Q₂ hQ
-  refine ⟨x, ?_⟩
+  refine ⟨s₀, x, hacc, ?_⟩
   -- the denominator of the influence
   have hden : hsSq (siteOp (n := n) u (weyl q l₀) - siteAvg u (siteOp u (weyl q l₀))) = (q : ℝ) ^ n := by
     have h1 : s₀ u ≠ 0 := by rw [hs₀, Function.update_self]; exact hl0

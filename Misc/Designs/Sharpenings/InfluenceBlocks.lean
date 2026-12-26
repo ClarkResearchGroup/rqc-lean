@@ -79,7 +79,7 @@ theorem influenceBlocksSharp : InfluenceBlocksSharp := by
     have := mul_le_mul_of_nonneg_left (show ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 - 1 / (q : ℝ) ^ 2 by
       linarith only [hg, hsq]) hc
     linarith only [this]
-  have hpow : 0 ≤ s ^ R ∧ s ^ R ≤ r ^ R := by
+  have hpow : 0 ≤ s ^ R ∧ s ^ R ≤ r ^ R ∧ (1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)))) ^ R ≤ r ^ R := by
     rcases Nat.eq_zero_or_pos R with rfl | hpos
     · simp
     · obtain ⟨B, hB⟩ := exists_of_countBlocks_pos (hpos.trans_le hR)
@@ -87,8 +87,14 @@ theorem influenceBlocksSharp : InfluenceBlocksSharp := by
       have hs0 : 0 ≤ s := by
         rw [hs]
         nlinarith only [mul_nonneg hc hsq0.le, hc1]
-      exact ⟨pow_nonneg hs0 R, pow_le_pow_left₀ hs0 hsr R⟩
-  have hr0 : 0 ≤ r ^ R := hpow.1.trans hpow.2
+      have hr1 : ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) ≤ 1 := by
+        rw [div_le_one (by positivity)]
+        nlinarith only [hq']
+      have h1 := mul_le_mul_of_nonneg_left hr1 hc
+      have h2 := mul_le_mul_of_nonneg_left (mergeRate_le q) hc
+      exact ⟨pow_nonneg hs0 R, pow_le_pow_left₀ hs0 hsr R,
+        pow_le_pow_left₀ (by linarith only [h1, hc1]) (by linarith only [h2, hr]) R⟩
+  have hr0 : 0 ≤ r ^ R := hpow.1.trans hpow.2.1
   have hmix : Q₁.forward ≠ Q₂.forward →
       (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤ (n : ℝ) ^ 2 * s ^ R := by
     intro hQ
@@ -109,8 +115,9 @@ theorem influenceBlocksSharp : InfluenceBlocksSharp := by
   refine ⟨?_, hmix⟩
   by_cases hQ : Q₁.forward = Q₂.forward
   · refine (connectivityTheorem n q hq hn Bs R c hc hRc Q₁ Q₂ hQ α x).trans ?_
+    refine (mul_le_mul_of_nonneg_left hpow.2.2 (by linarith only [hn'])).trans ?_
     exact mul_le_mul_of_nonneg_right (by nlinarith only [hn']) hr0
-  · exact (hmix hQ).trans (mul_le_mul_of_nonneg_left hpow.2 (by positivity))
+  · exact (hmix hQ).trans (mul_le_mul_of_nonneg_left hpow.2.1 (by positivity))
 
 end StrongDesign
 

@@ -1,4 +1,3 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
 import Misc.Designs.Architectures.RandomEdges.MatchedConstArith
 import Misc.Designs.Architectures.RandomEdges.MatchedExpanderStatement
 import Misc.Designs.Architectures.RandomEdges.MatchedFree
@@ -18,6 +17,7 @@ import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SeedLower
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
+import Misc.Designs.Architectures.RandomEdges.MatchedExpanderLower
 
 /-!
 # Matched strong additive reduction on expanders and the complete graph: proofs
@@ -30,7 +30,7 @@ edges, `h` the edge expansion, `d` the maximum degree, `d ≤ A h`.
 * **Upper bound at accuracy `1/4`** (`me_mid`): the sparsest-cut 2-design seed (`me_sparsestT2_le`) at accuracy
   polynomial in `1/n`, then the middle theorem on a `c`-edge-connected graph, take at most `meMid (E/h) (log n + 1)`
   gates.
-* **Lower bound** (`me_lower`, `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderLower.lean`): the bound
+* **Lower bound** (`me_lower`, `Misc/Designs/Architectures/RandomEdges/MatchedExpanderLower.lean`): the bound
   `(E/(4d)) (log n − 9) ≤ T₂` from sites of low degree and `E (diam G + log 4) ≤ 36 d T₂` give
   `(E/d) (log n + 1) ≤ 202 T₂` for `n ≥ 3`. On two sites one gate is Haar.
 * **Smaller `θ`**: repetition of the forward error (`mc_amplify`) for the middle blocks and of the parallel 2-error

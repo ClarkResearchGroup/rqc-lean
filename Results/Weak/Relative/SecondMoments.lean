@@ -48,12 +48,12 @@ def RelativeCriterion : Prop :=
     (RandomSchedule.concat Bs).MomentGe q (1 - ε) ∧ (RandomSchedule.concat Bs).MomentLe q (1 + ε)
 
 /-- **Lower bound that matches `RelativeCriterion` up to a logarithm**, `k = 2`. If the two-copy channel of `R`
-independent copies of the block `B` is at most `5/4` times that of Haar, then `R · crossingRate B ≥ 1/8`. So a weak
-2-design with relative error at most `1/4` needs `R ≥ 1/(8 crossingRate B)` blocks, and no number of blocks is enough
+independent copies of the block `B` is at most `5/4` times that of Haar, then `R · crossingRate B ≥ 3/8`. So a weak
+2-design with relative error at most `1/4` needs `R ≥ 3/(8 crossingRate B)` blocks, and no number of blocks is enough
 if the crossing rate is `0`. -/
 def RelativeConverse : Prop :=
   ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (B : RandomSchedule n) (R : ℕ),
-    (RandomSchedule.concat (List.replicate R B)).MomentLe q (5 / 4) → 1 / 8 ≤ R * B.crossingRate
+    (RandomSchedule.concat (List.replicate R B)).MomentLe q (5 / 4) → 3 / 8 ≤ R * B.crossingRate
 
 end StrongDesign
 

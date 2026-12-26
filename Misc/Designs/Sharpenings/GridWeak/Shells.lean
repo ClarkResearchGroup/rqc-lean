@@ -18,7 +18,6 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 open private tilt tilt_add tilt_const_mul from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}

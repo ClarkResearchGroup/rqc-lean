@@ -64,13 +64,13 @@ theorem crossesCuts_of_charges {g : ℕ → ℝ} {β : ℝ} {B : RandomSchedule 
 def voterPart (q : ℕ) (S : List (Edge n)) : ℝ := ∑ y, Coins.ex q S {y} Coins.notAbs
 
 /-- The partition part of the bound for the schedule `S`. -/
-def classPart (q : ℕ) (S : List (Edge n)) : ℝ := sameVal (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) S ⊥
+def classPart (q : ℕ) (S : List (Edge n)) : ℝ := sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S ⊥
 
 theorem voterPart_nonneg (S : List (Edge n)) : 0 ≤ voterPart q S :=
   Finset.sum_nonneg fun y _ => Coins.ex_nonneg q S {y} fun D => by unfold Coins.notAbs; split_ifs <;> norm_num
 
 theorem classPart_nonneg (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) : 0 ≤ classPart q S := by
-  obtain ⟨h0, h1⟩ := theta_bounds hq
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   unfold classPart
   generalize (⊥ : Setoid (Fin n)) = t
@@ -113,8 +113,8 @@ theorem mean_voterPart_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hg : ∀ k, 1 ≤ k →
   push_cast
   linarith only [h, hG]
 
-theorem same_rate (hq : 2 ≤ q) : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ∧
-    ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2) ≤ 1 := by
+theorem same_rate (hq : 2 ≤ q) : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) ∧
+    ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) ≤ 1 := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   constructor
   · rw [div_le_div_iff₀ (by norm_num) (by positivity)]
@@ -124,9 +124,9 @@ theorem same_rate (hq : 2 ≤ q) : 1 / 18 ≤ ((q : ℝ) - 1) ^ 2 / (2 * ((q : �
 
 theorem connectivity_exp (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
     (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts β) Bs) (h : 18 * L ≤ β * R) :
-    ((n : ℝ) - 1) * (1 - β * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2))) ^ R ≤ 2 * n * Real.exp (-L) := by
+    ((n : ℝ) - 1) * (1 - β * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)))) ^ R ≤ 2 * n * Real.exp (-L) := by
   obtain ⟨r0, r1⟩ := same_rate hq
-  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2)
+  set r := ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hpow : 0 ≤ (1 - β * r) ^ R ∧ (1 - β * r) ^ R ≤ Real.exp (-L) := by
     rcases Nat.eq_zero_or_pos R with rfl | hpos
@@ -148,7 +148,7 @@ theorem connectivity_exp (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
 theorem mean_classPart_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
     (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts β) Bs) (h : 18 * L ≤ β * R) :
     (concat Bs).mean (classPart q) ≤ 2 * n * Real.exp (-L) := by
-  obtain ⟨h0, h1⟩ := theta_bounds hq
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
   have hf := mean_concat_sameVal_le_of_crossesCuts hn h0 h1 hβ Bs hR
   rw [rate_eq] at hf
   exact hf.trans (connectivity_exp hq hn hβ hR h)
@@ -156,7 +156,7 @@ theorem mean_classPart_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
 theorem mean_classPart_reverse_le (hq : 2 ≤ q) (hn : 2 ≤ n) (hβ : 0 ≤ β)
     (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts β) Bs) (h : 18 * L ≤ β * R) :
     (concat Bs).mean (fun S => classPart q S.reverse) ≤ 2 * n * Real.exp (-L) := by
-  obtain ⟨h0, h1⟩ := theta_bounds hq
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
   have hb := mean_concat_rev_sameVal_le_of_crossesCuts hn h0 h1 hβ Bs hR
   rw [rate_eq, mean_rev] at hb
   exact hb.trans (connectivity_exp hq hn hβ hR h)

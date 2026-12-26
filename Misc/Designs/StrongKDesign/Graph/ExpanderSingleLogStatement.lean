@@ -5,6 +5,7 @@ import Designs.Model.PathGapStatement
 import Designs.Model.MiddleWinStatement
 import Designs.Model.WindowsStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
+import Misc.Designs.StrongKDesign.PairLevels.ConstantsStatement
 
 /-!
 # Single-log strong `k`-designs on bounded-degree expanders for graph-window schedules: constants: superseded part

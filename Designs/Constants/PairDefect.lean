@@ -1,12 +1,18 @@
 import Designs.KCopies.Step6DefectShrinks.StartValue
 
 /-!
-# Explicit constants of the single-sector Bell-defect bound
+# Explicit constants for the decay of the relative entropy in one mixed sector
 
-The real-arithmetic inequalities that show that the explicit closed-form constants `rsR`, `rsB0`, `rsCSk`, `rsC7k`,
-`rsBk`, `rsP1`, `rsM`, `rsAS`, `rsC0`, `rsMuInv`, `rsZ0`, `rsY`, `rsL`, `rsEta`, `rsNQ` (defined in
-`Results/ConstantsInternal.lean` and `Designs/Constants/PairDefectStatement.lean`) dominate the quantities of the
-single-sector argument.
+The real-arithmetic inequalities that show that the closed-form constants of `Results/ConstantsInternal.lean` dominate
+the quantities of the argument. `Δ > 0` is a lower bound on the path gap (`PathGapGe q k Δ`,
+`Designs/Model/PathGapStatement.lean`). The constants:
+
+* Local comparison on a connected edge set (`Designs/KCopies/Step2GatesToRegion/RelativeEntropyForm.lean`):
+  `lcC q k Δ M = (2 log 4 + 4 M k log q)/Δ + 4`, `lcE q k Δ b = 2 arbK4 · lcC q k Δ b` (shared twirl on `b` sites),
+  `lcF q k Δ = 2 e^{33/32} · lcE q k Δ (32 pfW q k)` (independent twirl, any number of sites).
+* One-gate inequality and boundary values: `rsR = 2^97 − 1`, `rsB0 = 128 k log q`, `rsCSk`, `rsBk`.
+* Block scale: `rsM q k Δ = max (32 pfW q k) ⌈log₂ rsP1⌉`, of order `log k + log (1/Δ)`; blocks have between
+  `2 rsM` and `9 rsM + 1` sites. `rsC7k q k M` bounds the coefficient of the static bound on such blocks.
 
 ## Main results
 
@@ -15,9 +21,7 @@ single-sector argument.
 * `seed_le_rsBk`, `rsBk_pos`: the boundary constants are at most `rsBk`;
 * `rsM_ge`, `sixteen_le_rsM`, `rsP1_le_two_pow`, positivity of the constants;
 * `small1_rs`: the smallness condition on the first correction term;
-* `rs_mu`: the bounds on `1 / rsMuInv`;
-* `amax_lt_rsL`, `rsL_div_le`: the size of the cutoff `rsL`;
-* `term2_rs`, `term1_rs`: the two remainder terms are each at most `midTmin / 2`.
+* `term2_arith`: the arithmetic of the second remainder term.
 -/
 
 noncomputable section
@@ -192,55 +196,9 @@ theorem rsP1_le_two_pow {q k : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ : ℝ} (h�
     rsP1 q k Δ ≤ 2 ^ rsM q k Δ :=
   two_pow_ge_of_logb (rsP1_pos hq hk hΔ) (le_max_right _ _)
 
-theorem rsAS_nonneg {q : ℕ} (hq : 2 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) : 0 ≤ rsAS q k Δ :=
-  mul_nonneg (by norm_num) (lcE_pos' hq k hΔ _).le
-
 theorem rsM_pos (q k : ℕ) (Δ : ℝ) : (0 : ℝ) < rsM q k Δ := by
   have := sixteen_le_rsM q k Δ
   exact_mod_cast (by omega : 0 < rsM q k Δ)
-
-theorem rsC0_pos (q k : ℕ) (Δ : ℝ) : 0 < rsC0 q k Δ := by
-  unfold rsC0
-  have := rsM_pos q k Δ
-  have := pfGamma_pos'
-  positivity
-
-theorem forty_le_rsMuInv {q : ℕ} (hq : 2 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) : 40 ≤ rsMuInv q k Δ := by
-  unfold rsMuInv
-  have := rsAS_nonneg hq k hΔ
-  have := (rsC0_pos q k Δ).le
-  have : 0 ≤ 4 * rsAS q k Δ * rsC0 q k Δ := by positivity
-  linarith
-
-theorem rsMuInv_pos {q : ℕ} (hq : 2 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) : 0 < rsMuInv q k Δ := by
-  have := forty_le_rsMuInv hq k hΔ
-  linarith
-
-theorem rsZ0_pos {n q k : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ : ℝ} (hΔ : 0 < Δ) :
-    0 < rsZ0 n q k Δ := by
-  unfold rsZ0
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hlog := rs_log_q_pos hq
-  have hAS := rsAS_nonneg hq k hΔ
-  have hC0 := rsC0_pos q k Δ
-  have h7 := rsC7k_pos hq hk (rsM q k Δ)
-  have hB := rsBk_pos hq k
-  have h1 : 0 ≤ 2 * rsAS q k Δ * k * Real.log q := by positivity
-  have h2 : 0 < 14 * rsC7k q k (rsM q k Δ) * rsBk q k := by positivity
-  have h3 : 0 < 2 * rsAS q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k := by linarith
-  positivity
-
-theorem rsY_pos {n q k : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ θ : ℝ} (hΔ : 0 < Δ)
-    (hθ : 0 < θ) : 0 < rsY n q k Δ θ := by
-  unfold rsY
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hC0 := rsC0_pos q k Δ
-  have h7 := rsC7k_pos hq hk (rsM q k Δ)
-  have hB := rsBk_pos hq k
-  have hmu := rsMuInv_pos hq k hΔ
-  have hT := midTmin_pos (k := k) hθ
-  positivity
 
 /-! ## C5: smallness of the first correction -/
 
@@ -336,44 +294,6 @@ theorem small1_rs {q k r r' : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ : ℝ} (hΔ
       (1 / (1 / (25 * ((rsM q k Δ : ℕ) : ℝ) ^ 2)))) ≤ 1 / 4 :=
   small1_rs_aux hq hk hΔ hrk (sixteen_le_rsM q k Δ) (rsP1_le_two_pow hq hk hΔ)
 
-/-! ## C6: the spectral constant -/
-
-theorem rs_mu {q : ℕ} (hq : 2 ≤ q) (k : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) :
-    0 < 1 / rsMuInv q k Δ ∧ 1 / rsMuInv q k Δ ≤ 1 / 40 ∧
-      6 * lcE q k Δ (9 * rsM q k Δ + 1) * (pfGamma * (3 * rsM q k Δ)) * (1 / rsMuInv q k Δ) ≤ 1 / 4 := by
-  have h40 := forty_le_rsMuInv hq k hΔ
-  have hpos := rsMuInv_pos hq k hΔ
-  refine ⟨by positivity, ?_, ?_⟩
-  · exact one_div_le_one_div_of_le (by norm_num) h40
-  · have hAS := rsAS_nonneg hq k hΔ
-    have hC0 := (rsC0_pos q k Δ).le
-    have e : 6 * lcE q k Δ (9 * rsM q k Δ + 1) * (pfGamma * (3 * rsM q k Δ)) =
-        rsAS q k Δ * rsC0 q k Δ := by
-      unfold rsAS rsC0; rfl
-    rw [e, mul_one_div, div_le_iff₀ hpos]
-    unfold rsMuInv
-    nlinarith [mul_nonneg hAS hC0]
-
-/-! ## C7: the cutoff -/
-
-theorem amax_lt_rsL (n q k : ℕ) (Δ θ : ℝ) : 9 * rsM q k Δ + 1 < rsL n q k Δ θ := by
-  unfold rsL
-  have := le_max_right ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1)
-  omega
-
-theorem rsL_div_le {n q k : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ θ : ℝ} (hΔ : 0 < Δ)
-    (hθ : 0 < θ) :
-    ((rsL n q k Δ θ : ℝ) + 1) / (q : ℝ) ^ rsL n q k Δ θ ≤ 2 / rsY n q k Δ θ := by
-  have hY := rsY_pos hn hq hk hΔ hθ
-  have h2 : 2 * ⌈Real.logb q (rsY n q k Δ θ)⌉₊ ≤ rsL n q k Δ θ := by
-    unfold rsL
-    have := le_max_left ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1)
-    omega
-  have h1 := succ_div_pow_le hq h2
-  have h3 : rsY n q k Δ θ ≤ (q : ℝ) ^ ⌈Real.logb q (rsY n q k Δ θ)⌉₊ :=
-    pow_le_of_logb_le hq hY le_rfl
-  exact h1.trans (div_le_div_of_nonneg_left (by norm_num) hY h3)
-
 /-! ## C8, C9: the two remainder terms -/
 
 theorem term2_arith {c0 c7 nn mu bk t : ℝ} (h0 : 0 < c0) (h7 : 0 < c7) (hn : 0 < nn) (hm : 0 < mu)
@@ -381,61 +301,5 @@ theorem term2_arith {c0 c7 nn mu bk t : ℝ} (h0 : 0 < c0) (h7 : 0 < c7) (hn : 0
     20 * c0 * c7 * nn * mu * (bk * (2 / (80 * c0 * c7 * nn * mu * bk / t))) = t / 2 := by
   field_simp
   ring
-
-theorem term2_rs {n q k : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ θ : ℝ} (hΔ : 0 < Δ)
-    (hθ : 0 < θ) :
-    20 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ *
-      (rsBk q k * ((rsL n q k Δ θ : ℝ) + 1) / (q : ℝ) ^ rsL n q k Δ θ) ≤ midTmin k θ / 2 := by
-  have hn0 : (0 : ℝ) < (n : ℝ) ^ 4 := by
-    have : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-    positivity
-  have hC0 := rsC0_pos q k Δ
-  have h7 := rsC7k_pos hq hk (rsM q k Δ)
-  have hB := rsBk_pos hq k
-  have hmu := rsMuInv_pos hq k hΔ
-  have hT := midTmin_pos (k := k) hθ
-  have hd := rsL_div_le hn hq hk hΔ hθ
-  have hK : 0 ≤ 20 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ := by positivity
-  have h1 : rsBk q k * ((rsL n q k Δ θ : ℝ) + 1) / (q : ℝ) ^ rsL n q k Δ θ ≤
-      rsBk q k * (2 / rsY n q k Δ θ) := by
-    rw [mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left hd hB.le
-  have h2 := mul_le_mul_of_nonneg_left h1 hK
-  have h3 := term2_arith hC0 h7 hn0 hmu hB hT
-  have h4 : rsY n q k Δ θ = 80 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ *
-      rsBk q k / midTmin k θ := rfl
-  rw [h4] at h2
-  linarith
-
-theorem term1_rs {n q k E T : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) {Δ θ : ℝ} (hΔ : 0 < Δ)
-    (hθ : 0 < θ) (hE : 1 ≤ E) (hT : rsNQ n q k E Δ θ ≤ T) :
-    rsZ0 n q k Δ / (1 + 1 / rsMuInv q k Δ / (E : ℝ)) ^ T ≤ midTmin k θ / 2 := by
-  have hmu := rsMuInv_pos hq k hΔ
-  have h40 := forty_le_rsMuInv hq k hΔ
-  have hZ := rsZ0_pos hn hq hk hΔ
-  have hTm := midTmin_pos (k := k) hθ
-  have hE1 : (1 : ℝ) ≤ E := by exact_mod_cast hE
-  have hE0 : (0 : ℝ) < E := by linarith
-  set u : ℝ := 1 / rsMuInv q k Δ / (E : ℝ) with hu
-  have hu0 : 0 < u := by positivity
-  have hu1 : u ≤ 1 := by
-    rw [hu, div_le_one hE0]
-    have : 1 / rsMuInv q k Δ ≤ 1 := by
-      rw [div_le_one hmu]; linarith
-    linarith
-  have hX : 0 < 2 * rsZ0 n q k Δ / midTmin k θ := by positivity
-  have hT' : 2 / u * Real.log (2 * rsZ0 n q k Δ / midTmin k θ) ≤ T := by
-    have e : 2 / u = 2 * (E : ℝ) * rsMuInv q k Δ := by
-      rw [hu]; field_simp
-    rw [e]
-    have h1 := Nat.le_ceil (2 * (E : ℝ) * rsMuInv q k Δ * Real.log (2 * rsZ0 n q k Δ / midTmin k θ))
-    have h2 : ((rsNQ n q k E Δ θ : ℕ) : ℝ) ≤ T := by exact_mod_cast hT
-    unfold rsNQ at h2
-    linarith
-  have hmain := le_one_add_pow hu0 hu1 hX hT'
-  have hpow : 0 < (1 + u) ^ T := by positivity
-  rw [div_le_iff₀ hpow]
-  have := (div_le_iff₀ hTm).mp hmain
-  linarith
 
 end StrongKDesign

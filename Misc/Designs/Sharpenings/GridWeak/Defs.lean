@@ -1,13 +1,13 @@
 import Designs.Graphs.GridDBrick
-import Designs.LowerBounds.WeakDepth.Chain
 import Designs.LowerBounds.WeakRelative.Characters
 import Designs.TwoCopies.FlipRatio.CircuitBound
 import Designs.TwoCopies.FlipRatio.OneGate
-import Designs.TwoCopies.LabelChain.GateLists
-import Designs.TwoCopies.LabelChain.TotalVariation
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.TwoCopies.VoterReduction.LightConeProof
 import Designs.Weak.Relative.SecondMoments.CrossingRate
 import Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
+import Misc.Designs.Sharpenings.LabelChain.GateLists
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 
 /-!
 # Grid brickwork, two copies, weak relative error: definitions
@@ -25,9 +25,17 @@ namespace StrongDesign.GridWeak
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
 open StrongDesign.WeakRelativeLower (gateAct schedAct)
-open StrongKDesign.WeakLower (cone cone_cons subset_cone)
 
 variable {n L D : ℕ}
+
+/-- The cone of `A` along `c`, head first: `lcStep` over the gates of `c` in order. -/
+def cone (c : List (Edge n)) (A : Finset (Fin n)) : Finset (Fin n) := c.foldl (fun T e => lcStep e T) A
+
+theorem cone_cons (e : Edge n) (c : List (Edge n)) (A : Finset (Fin n)) : cone (e :: c) A = cone c (lcStep e A) := rfl
+
+theorem subset_cone : ∀ (c : List (Edge n)) (A : Finset (Fin n)), A ⊆ cone c A
+  | [], _ => subset_rfl
+  | e :: c, A => (fun _ h => mem_lcStep.mpr (Or.inl h)).trans (subset_cone c _)
 
 /-- `(M_R g_X)(σ)`, where `M_R` applies the gates of `R`, head first. -/
 def val (q : ℝ) (σ : Config n) (R : List (Edge n)) (X : SLab n) : ℝ :=

@@ -19,7 +19,6 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open StrongKDesign.WeakLower (cone)
 
 variable {n L D : ℕ}
 

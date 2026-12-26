@@ -56,6 +56,7 @@ import RqcLean.Entropy.JensenShannon.Metric
 import RqcLean.Entropy.JensenShannon.Route
 import RqcLean.Entropy.JensenShannon.SDivergence
 import RqcLean.Entropy.JensenShannon.Skew
+import RqcLean.Entropy.JensenShannon.SkewHellinger
 import RqcLean.Entropy.Klein
 import RqcLean.Entropy.Pinching.Binary
 import RqcLean.Entropy.Pinching.BlockCE
@@ -114,7 +115,6 @@ import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.CasimirBound
-import RqcLean.Haar.Weingarten.CasimirSpread
 import RqcLean.Haar.Weingarten.CasimirWeights
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2

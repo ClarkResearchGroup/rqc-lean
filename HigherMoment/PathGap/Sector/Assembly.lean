@@ -96,7 +96,6 @@ theorem fixed_relations {q : ℕ} (hq : 2 ≤ q) (hα : Fintype.card α = q) (h�
   rw [theta_eq hq'] at e1 e2
   rw [theta_eq hq', varConst_eq, div_self h0, mul_one, ← mul_pow] at e3 e4
   rw [theta_eq hq', varConst_eq, ← sq, ← mul_pow] at e5
-  have : Nonempty α := Fintype.card_pos_iff.1 (by omega)
   have e6 := quarticBounds (by rw [Fintype.card_prod]; exact hn) R hv.norm_eq hv.left hv.right hv.casimir
   rw [Fintype.card_prod, hα, hμ, hγ, Nat.cast_mul, ← sq] at e6
   exact ⟨e1, e2, e3, e4, e5, e6⟩

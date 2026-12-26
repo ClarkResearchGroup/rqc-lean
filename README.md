@@ -36,7 +36,7 @@ Most architectures form a relative-error weak 2-design in depth O(log n). A stro
 
 Most of the strong additive-error bounds go through two criteria for fixed or random schedules (`Results/Strong/Additive/SecondMoments/Criteria.lean`). For one forward and one backward query, the error is controlled above and below by how far a local operator at one site has spread to each other site (`influenceUpper`, `influenceLower`). For two queries in the same direction, it is enough that independent blocks each cross every cut with probability at least c (`connectivityTheorem`). `blockCriterion` turns both into one condition on independent blocks of gates. For repeated copies of any random block, the 2-design time equals the time in which a local operator spreads to every site, up to a factor O(log(n/ε)) (`influenceTime`). Versions with better constants and separate proofs are in `Misc/Designs/Sharpenings/`.
 
-For relative error there is a criterion for two copies only (`Results/Weak/Relative/SecondMoments.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 1/(8R) (`relativeConverse`); it says nothing about k > 2. The crossing rate, a number between 0 and 1, measures how likely a block is to have a gate across every cut.
+For relative error there is a criterion for two copies only (`Results/Weak/Relative/SecondMoments.lean`): enough independent blocks of crossing rate at least κ form a weak 2-design with relative error ε (`relativeCriterion`), and a block repeated R times with upper error at most 1/4 has κ ≥ 3/(8R) (`relativeConverse`); it says nothing about k > 2. The crossing rate, a number between 0 and 1, measures how likely a block is to have a gate across every cut.
 
 | Circuit | Weak 2-design with relative error ε after | Lean (`StrongDesign`) |
 |---|---|---|
@@ -51,7 +51,7 @@ For a connected graph G on n sites, further strong 2-design counts are in the na
 |---|---|---|
 | Sweeps of any connected graph, maximum degree Δ | 24 Δ Σ_G + 26 log(2n/ε) sweeps | `profileK2` |
 | Sweeps, maximum degree at most Δ ≠ q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = min(1, log q² / log(Δ − 1)); so α = 1 for Δ ≤ q² | `diameterDesign` |
-| One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
+| Consecutive sweeps with every edge exactly once, in any order, any maximum degree Δ | the same count; the order may differ from sweep to sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | 136 log(2n/ε) layers | `StrongDesign.twoDesignMatchings` |
 | Independent random perfect matchings, n ≥ 10 even, ε ≤ 1 | (2 log n + log(2/ε))/log(1/ρ) layers, ρ = 1/2 + 2u/3 − u²/6 with u = 2/(q² + 1); for qubits 6.64 log n + 3.32 log(1/ε) + 2.31 | `StrongDesign.twoDesignPerfectMatchings` |
@@ -72,24 +72,23 @@ In the proofs of the theorems below the circuit is cut into two halves. Each hal
 `cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
 2-design count T₂ is multiplied by a constant that depends on q and k.
 
-Counts are for fixed q, k and ε unless ε appears. In the table below, except for `randomEdgeMatchedLogLog`, the constants are explicit functions of q and k (and of D or g where these appear). They contain the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).
+Counts are for fixed q, k and ε unless ε appears. In the table below the constants are explicit functions of q and k (and of D or g where these appear). That of `windowsKDesign` contains the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).
 
 | Circuit | Strong k-design after | Lean (`StrongKDesign`) |
 |---|---|---|
-| Random edges of any graph with E edges and edge expansion h | O((E/h) log(n/ε)) gates | `randomEdgeExpansionConstCasc` |
-| – Random edges of a star | O(n log(n/ε)) gates | `randomEdgeStarConstCasc` |
-| – Random edges of a graph of maximum degree d and edge expansion h | O((d/h) n log(n/ε)) gates | `randomEdgeExpansionDegConstCasc` |
-| Random edges of a connected graph of maximum degree at most q² | O(E (diameter + log(1/ε))) gates | `randomEdgeDiamConstCasc` |
-| Random edges of any connected graph with E edges and minimum cut c | C(q, k) (T₂ + (E/c) log n) gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogConstCasc` |
+| Random edges of any graph with E edges and edge expansion h | 2 C(q) (E/h) k log(2k) log(2nk/ε) gates | `randomEdgeExpansionConstCasc` |
+| – Random edges of a star | 2 C(q) n k log(2k) log(2nk/ε) gates | `randomEdgeStarConstCasc` |
+| – Random edges of a graph of maximum degree d and edge expansion h | C(q) (d/h) n k log(2k) log(2nk/ε) gates | `randomEdgeExpansionDegConstCasc` |
+| Random edges of a connected graph of maximum degree at most q² | C′(q) k log(2k) E (diameter + log(2k/ε)) gates | `randomEdgeDiamConstCasc` |
 | Random edges of any connected graph with E edges and minimum cut c | 2 T₂ + C(q) (E/c) k log(2k) log(2nk/ε) gates, T₂ the 2-design count at error ε⁴/(160000 k⁶), ε ≤ 1/4 | `randomEdgeSharpDesign` |
 | – with the same error ε for T₂ | C(q) k log²(2k) (T₂ + (E/c) log n) gates | `randomEdgeMatchedLogPoly` |
 | – at maximum degree D | C(q) (D + 1) k log²(2k) T₂ gates, T₂ at the same error ε | `randomEdgeMatchedDegAnyPoly` |
-| Random edges of any connected graph | C(q, k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
-| Random edges of any connected graph | C(q, k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
-| Random edges of a connected graph of maximum degree D | C(q, k, D) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedDegAnyConstCasc` |
+| Random edges of any connected graph | C(q) k log²(2k) (1 + log(1 + log n)) T₂ gates, T₂ the 2-design count at the same error ε ≤ 1/4 | `randomEdgeMatchedLogLog` |
+| – with T₁ the 2-design count at error ε⁴/(160000 k⁶) and T₂ at error 1/4 | 2 T₁ + C(q) k log(2k) ((1 + log(1 + log n)) T₂ + (E/c) log(2k/ε)) gates | `randomEdgeSharpLogLog` |
+| Random edges of any connected graph | 625 C(q) k log²(2k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-The constant of `randomEdgeMatchedLogLog` is only shown to exist. In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the same middle part as `randomEdgeMatchedLogConstCasc`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
+In the rows for random edges C(q) = 10¹² (1 + log q)³, up to a numerical factor in the rows with T₂. In the two rows with log log n it is of order (1 + log q)⁴ instead (`randomEdgeLogLogC`). In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the middle part of `randomEdgeSharpDesign`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 
@@ -111,11 +110,11 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in th
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:
-- Every circuit of two-site Haar gates on n sites, with a fixed or random schedule and on any geometry, needs at least n (log n − 9)/(4 log(q² + 1)) gates to be a weak k-design, k ≥ 2, with error at most 1/4 (`gateCountLower`). For a random schedule the bound is on its largest number of gates. Random maximum matchings need (log n − 9)/(2 log(q² + 1)) layers (`matchingDepthLower`).
+- Every circuit of two-site Haar gates on n sites, with a fixed or random schedule and on any geometry, needs at least n (log n − 9)/(4 log((q² + 1)/2)) gates to be a weak k-design, k ≥ 2, with error at most 1/4 (`gateCountLower`). For a random schedule the bound is on its largest number of gates. Random maximum matchings need (log n − 9)/(2 log((q² + 1)/2)) layers (`matchingDepthLower`).
 - A schedule of gates fixed in advance that is a weak k-design with error ε < 1, with k ≤ q^n and q^(−nk) ≤ (1 − ε)⁴, needs depth at least k log q / ((q⁴ − 1) log(2k)) (`OrderLower.orderDepthLower`).
 - The same rank count for random circuits, with k ≤ q^n: if T uniformly random edges of a graph with E edges are a weak k-design with error ε < 1, then T ((q⁴ − 1) log(k + 1) + log(2E)) ≥ n k log q + 2 log(1 − ε) (`OrderLower.orderGraphLower`). For T random maximum matchings of the complete graph, T ((q⁴ − 1) log(k + 1) + 2 log n) ≥ 2 k log q + (4/n) log(1 − ε) (`OrderLower.orderMatchingLower`). At fixed q and ε these are of order nk/log(kE) gates and k/log(kn) layers.
-- Random edges of a graph with E edges, weak or strong k-design with k ≥ 2, error at most ε ≤ 1/4 and n ≥ 3 (`randomEdgeLower`): at least (E/24c) log(1/ε) gates if some cut has c edges, and (E/4d)(log m − 9) gates if m sites have degree at most d. For strong designs on connected graphs of maximum degree D also (log 2/8)(E/D) · diameter. Hence order n log n gates for all pairs and for the star, and order n² for the path (strong), which match the upper bounds in n for every fixed k (`randomEdgeLowerComplete`, `randomEdgeLowerStar`, `randomEdgeLowerPath`).
-- Graphs with bottlenecks: let f assign an integer level to each site and change by at most 1 along every edge of a graph with E edges, and let at most B_i > 0 edges join levels i and i + 1. If T uniformly random edges are a strong k-design, k ≥ 2, with error at most 1/4, then T ≥ (E/10) Σ 1/B_i, summed over the levels between any two sites (`nestedCuts_design`). A chain of r cliques joined by single edges needs order rE gates.
+- Random edges of a graph with E edges, weak or strong k-design with k ≥ 2, error at most ε ≤ 1/4 and n ≥ 3 (`randomEdgeLower`): at least (E/4c) log(1/ε) gates if some cut has c edges, and (E/4d)(log m − 9) gates if m sites have degree at most d. For strong designs on connected graphs of maximum degree D also (log 2/4)(E/D) · diameter. Hence order n log n gates for all pairs and for the star, and order n² for the path (strong), which match the upper bounds in n for every fixed k (`randomEdgeLowerComplete`, `randomEdgeLowerStar`, `randomEdgeLowerPath`).
+- Graphs with bottlenecks: let f assign an integer level to each site and change by at most 1 along every edge of a graph with E edges, and let at most B_i > 0 edges join levels i and i + 1. If T uniformly random edges are a strong k-design, k ≥ 2, with error at most 1/4, then T ≥ (log 2/3) E Σ 1/B_i, summed over the levels between any two sites (`nestedCuts_design`). A chain of r cliques joined by single edges needs order rE gates.
 - On the complete b-ary qubit tree with b ≥ 17, at most exp(c √(log n)) repetitions of one sweep are not a strong k-design for any k ≥ 2 and any fixed error below 1, on tall enough trees; c depends on b (`StrongDesign.TreeSlow.treeSlowDesign`).
 
 ### Strong k-designs with relative error
@@ -148,7 +147,7 @@ Lower bounds for relative error, which use only the upper half of the condition:
 - Linear growth with k: if T uniformly random edges of a graph with E edges are a weak k-design with relative error ε, with 1 ≤ k ≤ q^n, and m edges cross some cut, then m T ≥ (E − m) ((k − 1) log(16/15) − log(1 + ε)) (`RelativeOrder.relRandomEdgeOrderLower` with C = 1 + ε).
 - The same for fixed circuits: in a weak k-design with relative error ε ≤ 1, every cut with at least log_q k sites on both sides is crossed by at least (k − 1)/(2(q⁴ − 1)) gates, for k ≥ 120 (`RelativeOrder.relCutOrderLower`). One-dimensional brickwork therefore needs at least (k − 1)/(q⁴ − 1) − 1 layers, for 120 ≤ k ≤ q^⌊n/2⌋ (`RelativeOrder.relBrickworkOrderLower`).
 - One query to U and one to Ū: relative error with constant C (circuit at most C times Haar) forces at least ((n − 1) log q² − log C)/log(q² + 1) gates at every site, for every fixed circuit, and on average for every random one (`mixedFixedBound`, `mixedRandomBound`). So for relative error in this sense no architecture reaches depth of order log n.
-- Strong k-designs with relative error: for 1 ≤ k and 2k ≤ t, a strong t-design with relative error ε needs at least (k(2(n−1) log q − log 4k) − log(1+ε))/(2(q⁴−1) log(k+1)) gates at every site of a fixed circuit and at least that depth for any circuit of layers (`strongRelFixedOrder`, `strongRelDepthOrder`); gates on random pairs of sites need order n²k gates (`strongRelRandomPairsOrder`).
+- Strong k-designs with relative error: for 1 ≤ k and 2k ≤ t, a strong t-design with relative error ε needs at least (k(2(n−1) log q − log 4k) − log(1+ε))/(2(q⁴−1) log(k+1)) gates at every site of a fixed circuit and at least that depth for any circuit of layers (`strongRelFixedOrder`, `strongRelDepthOrder`); gates on random pairs of sites need order n²k gates (`strongRelRandomPairsOrder`), and on random edges of a connected graph with E edges and smallest cut c at least (log q / 54)(E/c) n t (`strongRelMinCutOrder`).
 
 Depth of order log n is necessary, already for additive error (`weakDepthNecessary`, and `gateCountLower` for random schedules). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and the path gap, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
 

@@ -26,7 +26,7 @@ edge `z`. In a sector with one family of copies `H = D = P = 0` and `jj = dd = e
 
 ## What is proved from it
 
-`engine_decay` (`Engine.lean`): for `DecayData d G` with `d.Valid` on a connected graph
+`engine_decay_explicit` (`LogLogPolynomialInK/Engine.lean`): for `DecayData d G` with `d.Valid` on a connected graph
 with `n` sites, `E` edges and minimum cut at least `c`, and `0 < v ≤ 1`, one has `y N ≤ v` for every
 `N ≥ C (X (1 + log (1 + log n)) + (E/c) (1 + log K + log (1/v)))`. Here `K` is a size cut-off of order
 `1 + log n + log (1/v)` with `4 K ≤ n`, and `X` bounds `E/c` and `(E/κ) log |classes G κ|` for all `c ≤ κ ≤ E`.

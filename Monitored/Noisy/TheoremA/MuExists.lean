@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 `NoisyA.MuEx.muExists : MuExists` (alias `NoisyA.muExists`). Source: `moment_theorem.tex`, Lemma 9(5). Route: Theorem A(a) for an explicit auxiliary family gives,
 for every `n`, a finite list `x ≥ 0` (the spectrum of `d X_t / tr X_t` at one good path) whose empirical moments are
 within `1/(n+1)` of `m_k(τ, λ)` for all `k ≤ 2n`; a cluster point of the empirical laws clamped to `[0, 2R]`
-(`R = 4e^{τ+λ}`, compactness of `ProbabilityMeasure` on a compact space, Mathlib `Prokhorov`) has the right moments.
+(`R = 4 m_2(τ, λ)`, compactness of `ProbabilityMeasure` on a compact space, Mathlib `Prokhorov`) has the right moments.
 
 ## Contents
 1. `exists_measure_of_lists` (deterministic): if `m_k ≤ R^k` (`R ≥ 1`) and for every `n` there is a list `x ≥ 0` with
@@ -23,7 +23,8 @@ within `1/(n+1)` of `m_k(τ, λ)` for all `k ≤ 2n`; a cluster point of the emp
 3. `lists_of_theoremA`: from `TheoremA_a` (with `T = τ + λ`), `E ∑_{2 ≤ k ≤ 2n} (m̃_k(X_t) − m_k(τ,λ))²` is small for
    some index; a path avoiding the null set `{tr X_t = 0}` with the sum below its mean
    (`exists_notMem_null_le_integral`) gives the list `x = specVec X_t` (`SpectralConvergence.mt_eq_sum`; `k = 0, 1` exact).
-4. `muExists`: assembly, with `m_k(τ, λ) ≤ 4^{k−1} e^{k(τ+λ)} ≤ (4e^{τ+λ})^k` (`IsHier.le_four_exp`).
+4. `muExists`: assembly, with `m_k(τ, λ) ≤ Cat_{k-1} m_2(τ, λ)^{k-1} ≤ (4 m_2(τ, λ))^k` (`IsHier.le_catalan`,
+   `statSup_le_pow`).
 -/
 
 open Matrix MeasureTheory Filter Topology
@@ -593,17 +594,11 @@ theorem muExists : MuExists := by
   have key : ∀ τ l, 0 ≤ τ → 0 ≤ l → ∃ μ : Measure ℝ,
       IsProbabilityMeasure μ ∧ μ (Set.Iio 0) = 0 ∧ ∀ k : ℕ, ∫ x, x ^ k ∂μ = m τ l k 1 := by
     intro τ l hτ hl
-    have hR : 1 ≤ 4 * Real.exp (τ + l) := by
-      have := Real.add_one_le_exp (τ + l)
-      linarith
-    refine exists_measure_of_lists hR (fun k => ?_)
-      (lists_of_theoremA MomentProof.theoremA_a m hm τ l hτ hl)
     have hhier := hm τ l hτ hl
-    refine (hhier.le_four_exp hτ hl zero_le_one (by linarith : τ * 1 ≤ τ + l) k).trans ?_
-    calc (4 : ℝ) ^ (k - 1) * Real.exp (k * (τ + l)) ≤ 4 ^ k * Real.exp (k * (τ + l)) :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _))
-            (Real.exp_pos _).le
-      _ = (4 * Real.exp (τ + l)) ^ k := by rw [mul_pow, Real.exp_nat_mul]
+    have h2 : 1 ≤ m τ l 2 1 := hhier.one_le hτ hl 2 1 zero_le_one
+    exact exists_measure_of_lists (by linarith : 1 ≤ 4 * m τ l 2 1)
+      (fun k => (hhier.le_catalan hτ hl k 1 zero_le_one).trans (statSup_le_pow h2 k))
+      (lists_of_theoremA MomentProof.theoremA_a m hm τ l hτ hl)
   have key' : ∀ τ l : ℝ, ∃ μ : Measure ℝ, 0 ≤ τ → 0 ≤ l →
       IsProbabilityMeasure μ ∧ μ (Set.Iio 0) = 0 ∧ ∀ k : ℕ, ∫ x, x ^ k ∂μ = m τ l k 1 := by
     intro τ l

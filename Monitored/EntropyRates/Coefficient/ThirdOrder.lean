@@ -1,12 +1,12 @@
 import EntropyRates.Coefficient.ThirdOrderIdent
 
 /-!
-# Rate note 2, Lemma 4.4: the seven third-order bounds
+# Rate note 2, Lemma 4.4: the four third-order bounds
 
 `o3_of` is the consequence part of Lemma 4.4 (l. 390): from the identity `(e^ξ−1)^k(F−P) = h`
 (`ThirdOrderIdent`), the kernel-checked computation (`ThirdOrderData.check_*`), `ExpPoly.check_spec` and
 `ExpPoly.abs_eval_le` (Lemma 4.3, `ρ = 3/16 ≥ ξ + ι` on `𝖡 = (0, 1/8] × (0, 1/16]`), and `e^ξ − 1 ≥ ξ`:
-`|F − P| ≤ C_F (ξ + ι)³`. The seven instances `o3_VB … o3_E1` are the table of Lemma 4.4.
+`|F − P| ≤ C_F (ξ + ι)³`. The instances `o3_VB`, `o3_K`, `o3_E0c`, `o3_E1c` are the table of `ThirdOrderData.lean`.
 All proofs here are glue; the inputs `ExpPoly.check_spec` and `ExpPoly.abs_eval_le` (`Coefficient/ExpPoly.lean`) and the
 `ThirdOrderData.check_*` computations are proved, so nothing in this file is open.
 -/
@@ -68,21 +68,6 @@ theorem o3_E0c : |FE0c ξ ι - (ξ ^ 2 / 4 + ξ * ι - ι ^ 2 / 2)| ≤ 0.982 * 
 theorem o3_E1c : |FE1c ξ ι - (ι ^ 2 - ξ * ι) / 2| ≤ 0.332 * (ξ + ι) ^ 3 := by
   have h := o3_of (F := FE1c) (P := fun ξ ι => (ι ^ 2 - ξ * ι) / 2) (by norm_num)
     check_E1c (fun ξ ι hξ hι => by simpa using id_E1c ξ ι hξ hι) hξ hξ8 hι hι16
-  norm_num at h ⊢; exact h
-
-theorem o3_K2 : |FK2 ξ ι - -(ξ ^ 2 / 2)| ≤ 0.467 * (ξ + ι) ^ 3 := by
-  have h := o3_of (F := FK2) (P := fun ξ _ => -(ξ ^ 2 / 2)) (by norm_num) check_K2
-    (fun ξ ι _ hι => by simpa using id_K2 ξ ι hι) hξ hξ8 hι hι16
-  norm_num at h ⊢; exact h
-
-theorem o3_E0 : |FE0 ξ ι - (ξ * ι - ξ ^ 2) / 2| ≤ 1.856 * (ξ + ι) ^ 3 := by
-  have h := o3_of (F := FE0) (P := fun ξ ι => (ξ * ι - ξ ^ 2) / 2) (by norm_num) check_E0
-    (fun ξ ι hξ hι => by simpa using id_E0 ξ ι hξ hι) hξ hξ8 hι hι16
-  norm_num at h ⊢; exact h
-
-theorem o3_E1 : |FE1 ξ ι - -(ξ * ι / 2)| ≤ 0.670 * (ξ + ι) ^ 3 := by
-  have h := o3_of (F := FE1) (P := fun ξ ι => -(ξ * ι / 2)) (by norm_num) check_E1
-    (fun ξ ι hξ hι => by simpa using id_E1 ξ ι hξ hι) hξ hξ8 hι hι16
   norm_num at h ⊢; exact h
 
 end pieces

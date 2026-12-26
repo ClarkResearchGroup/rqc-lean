@@ -3,16 +3,14 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.StepLoads
 /-!
 # Change of the cut level
 
-The operator sums `DD` of two consecutive cut levels are compared. The operators differ by the exits from the classes
-of the finer level and by the stops that fill such a class.
+The process at two consecutive cut levels is compared. The operators differ by the exits from the classes of the finer
+level and by the stops that fill such a class.
 
 ## Main results
 
-* `change_of_scale`: `DD` at cut level `κ` is at most `DD` at cut level `2 κ` plus a constant times the number of
-  classes at cut level `2 κ`.
-* `DD_le`, `DD_nonneg`: `0 ≤ DD ≤ C n²` at every cut level.
-* `gLev_geom_le`, `gLev_R_le`: the operator sum of the Bell defects from one active set `A` is at most
-  `C (E/κ) b₁^|A|`, and after the time `TB` at most `C (E/κ) Rw(A)`.
+* `QK_compare`: the inner operator at the coarser level against the finer level, with the correction `chgO`.
+* `gLev_compare`: the same for the operator sums from one active set.
+* `change_arith`: the arithmetic of the change of level in `LogLogPolynomialInK/LevelStep.lean`.
 -/
 
 noncomputable section
@@ -22,79 +20,6 @@ namespace StrongKDesign.ScaleChain
 open Finset StrongDesign SetChain
 
 variable {n : ℕ} {d : DC} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-
-/-! ## Bounds of the operator sums of `H` -/
-
-/-- The operator sum of the Bell defects from one active set `A` is at most `Cg (E/κ) b₁^|A|`, at all times. -/
-theorem gLev_geom_le (hd : d.Valid) {g β b₁ C₁ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) : ∃ Cg : ℝ, 0 ≤ Cg ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K : ℕ},
-      (∀ A : Finset (Fin n), g * (bd G A).card ≤ ∑ _p ∈ bd G A, (1 - d.lam / 2 * (β + 1 / β))) →
-      (∀ t A, Y.H t A ≤ C₁ * b₁ ^ A.card) →
-      Geo d G c K → ∀ κ : ℕ, c ≤ κ → ∀ t m, ∀ s : State (Fin n), Act G κ K s.1 →
-        gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m s ≤
-          Cg * (G.edgeFinset.card / κ) * b₁ ^ s.1.card := by
-  classical
-  refine ⟨|C₁| * (2 / g), by positivity, ?_⟩
-  intro n G _ Y c K hwc hH hgeo κ hκ t m s hs
-  have hb0 : ∀ a : ℕ, 0 ≤ b₁ ^ a := fun a => pow_nonneg (by linarith) a
-  have h1 := (stop_const_le hd hg hg1 hb₁ hβ.le hmu0 (hmu.trans (min_le_left _ _)) hwc hgeo hκ m hs).1
-  have h2 : gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m s ≤
-      gLev G κ K d.lam G.edgeFinset.card mu (fun s => |C₁| * b₁ ^ s.1.card) m s :=
-    gsum_mono hd.lam_pos.le hgeo.E_pos (by positivity) bd_le_E (stepInv_act κ K) (fun u _ => (hH t u.1).trans
-      (mul_le_mul_of_nonneg_right (le_abs_self _) (hb0 _))) m hs
-  have h3 : gLev G κ K d.lam G.edgeFinset.card mu (fun s => |C₁| * b₁ ^ s.1.card) m s =
-      |C₁| * gLev G κ K d.lam G.edgeFinset.card mu (fun s => b₁ ^ s.1.card) m s := gsum_const_mul _ _ _ _ _ _ _
-  rw [h3] at h2
-  refine h2.trans ((mul_le_mul_of_nonneg_left h1 (abs_nonneg _)).trans (le_of_eq ?_))
-  rw [mul_div_mul_comm]
-  ring
-
-/-- The operator sum of the Bell defects from one active set `A` is at most `Cg (E/κ) Rw(A)`, for all times
-`t ≥ TB`. -/
-theorem gLev_R_le (hd : d.Valid) {g β b₁ C₂ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) : ∃ Cg : ℝ, 0 ≤ Cg ∧
-    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K J TB : ℕ} {C₁ : ℝ}
-      {eps : ℕ → ℝ} {epsK : ℝ} {b : ℕ → Fin n → ℝ} (_ : WeightHyp Y c K J TB g β b₁ C₁ C₂ eps epsK b),
-      Geo d G c K → ∀ κ : ℕ, c ≤ κ → ∀ t m, TB ≤ t → ∀ s : State (Fin n), Act G κ K s.1 →
-        gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m s ≤
-          Cg * (G.edgeFinset.card / κ) * Rw J eps epsK b s.1 := by
-  classical
-  refine ⟨|C₂| * (2 / g), by positivity, ?_⟩
-  intro n G _ Y c K J TB C₁ eps epsK b hW hgeo κ hκ t m ht s hs
-  have hE := hgeo.E_pos
-  have hmug := hmu.trans (min_le_left _ _)
-  set Q : ℝ := 2 * G.edgeFinset.card / (g * κ) with hQ
-  have hone := (stop_const_le hd hg hg1 le_rfl (hb₁.trans hβ.le) hmu0 hmug hW.weight_const hgeo hκ m hs).1
-  simp only [one_pow, mul_one] at hone
-  have hw : ∀ j ≤ J, gLev G κ K d.lam G.edgeFinset.card mu (fun u => prodW (b j) u.1) m s ≤ Q * prodW (b j) s.1 :=
-    fun j hj => (stop_sum_le hd.lam_pos.le hE (hgeo.c1.trans hκ) hg bd_le_E hmu0.le hmug
-      (fun x => zero_lt_one.trans_le (hW.b_mem j x).1)
-      (fun A hA => hW.weight j hj A hA.1 hA.2.1.le) m hs).1
-  have h2 : gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m s ≤
-      gLev G κ K d.lam G.edgeFinset.card mu (fun u => |C₂| * ((1 + ∑ j ∈ range J, eps j * prodW (b (j + 1)) u.1) +
-        epsK * prodW (b J) u.1)) m s :=
-    gsum_mono hd.lam_pos.le hE (by positivity) bd_le_E (stepInv_act κ K) (fun u hu =>
-      (hW.H_le_R t ht u.1 hu.1 hu.2.1.le).trans (mul_le_mul_of_nonneg_right (le_abs_self _)
-        (zero_le_one.trans (hW.one_le_R u.1)))) m hs
-  refine h2.trans ?_
-  unfold gLev at hone hw ⊢
-  rw [gsum_const_mul, gsum_add, gsum_add, gsum_sum, gsum_const_mul]
-  simp only [gsum_const_mul]
-  have h3 : ∑ j ∈ range J, eps j * gsum G (fun p => Linked G κ p.1 p.2) (Act G κ K) d.lam G.edgeFinset.card
-      (1 + mu * κ / G.edgeFinset.card) (fun u => prodW (b (j + 1)) u.1) m s ≤
-      Q * ∑ j ∈ range J, eps j * prodW (b (j + 1)) s.1 := by
-    rw [mul_sum]
-    refine sum_le_sum fun j hj => ?_
-    have := mul_le_mul_of_nonneg_left (hw (j + 1) (mem_range.1 hj)) (hW.eps_nonneg.1 j)
-    linarith
-  have h4 := mul_le_mul_of_nonneg_left (hw J le_rfl) hW.eps_nonneg.2
-  have e : |C₂| * (2 / g) * (G.edgeFinset.card / κ) * Rw J eps epsK b s.1 = |C₂| * (Q * Rw J eps epsK b s.1) := by
-    rw [hQ, mul_div_mul_comm]; ring
-  rw [e]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  unfold Rw
-  linarith
 
 /-! ## Comparison of two cut levels -/
 
@@ -274,49 +199,7 @@ theorem gLev_compare (hd : d.Valid) {κ κ' K : ℕ} (hκ : κ ≤ κ') (hκE : 
   unfold chgO
   linarith only [h3, h4, h5]
 
-open Classical in
-/-- Change of cut level: the starts that are active at both levels. -/
-theorem both_active_le (hd : d.Valid) (B : Blocks G d.a d.mult) {κ κ' K : ℕ} (hE : (0 : ℝ) < G.edgeFinset.card)
-    {mu M β b₁ : ℝ} (hmu0 : 0 ≤ mu) (hM : 0 ≤ M) (hb₁ : 0 ≤ b₁) (hβ : 0 ≤ β) {R : Finset (Fin n) → ℝ}
-    (hR0 : ∀ A, 0 ≤ R A) {σ F : State (Fin n) → ℝ} (hσ : ∀ u, 0 ≤ σ u) (m : ℕ)
-    (hF : ∀ s, Act G κ' K s.1 → F s ≤
-      gLev G κ' K d.lam G.edgeFinset.card mu (fun u => σ u + chgO d G κ' K b₁ β M R u) m s) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ Act G κ' K (B.A f)), F (start G B f) ≤
-      LS B κ' K mu σ m +
-        (2 * (1 + β) * M * LS B κ' K mu (fun u => R u.1 * (xc G κ' u.1 / G.edgeFinset.card)) m +
-          2 * M * LS B κ' K mu (stopClass d G κ' K b₁) m) := by
-  rw [← LS_const_mul, ← LS_const_mul, ← LS_add, ← LS_add]
-  calc _ ≤ ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ Act G κ' K (B.A f)),
-        gLev G κ' K d.lam G.edgeFinset.card mu (fun u => σ u + chgO d G κ' K b₁ β M R u) m (start G B f) :=
-        sum_le_sum fun f hf => hF _ (mem_filter.1 hf).2.2
-    _ ≤ _ := by
-        refine sum_le_sum_of_subset_of_nonneg (fun f hf => ?_) fun f hf _ => ?_
-        · obtain ⟨h1, h2⟩ := mem_filter.1 hf
-          exact mem_filter.2 ⟨h1, h2.2⟩
-        · exact gLev_nonneg hd.lam_pos.le hE hmu0 bd_le_E (stepInv_act κ' K)
-            (fun s _ => add_nonneg (hσ s) (chgO_nonneg hd κ' K hM hb₁ hβ hR0 s)) m (mem_filter.1 hf).2
-
-open Classical in
-/-- Change of cut level: the starts that are active at the lower level only. -/
-theorem one_active_le [Nonempty (Fin n)] (B : Blocks G d.a d.mult) {κ κ' K : ℕ} (hκ' : 1 ≤ κ') (haK : d.a < K)
-    {F : State (Fin n) → ℝ} {T : ℝ} (hT : 0 ≤ T)
-    (hF : ∀ f ∈ G.edgeFinset, Act G κ K (B.A f) → F (start G B f) ≤ T) :
-    ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ ¬ Act G κ' K (B.A f)), F (start G B f) ≤
-      (d.mult + d.a ^ 2) * (κ' * (classes G κ').card) * T := by
-  have hcard : ((G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ ¬ Act G κ' K (B.A f))).card : ℝ) ≤
-      (d.mult + d.a ^ 2) * (κ' * (classes G κ').card) := by
-    have h1 := card_inactive_le (κ := κ') B hκ' haK
-    have h2 : (G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ ¬ Act G κ' K (B.A f))).card ≤
-        (G.edgeFinset.filter (fun f => ¬ Act G κ' K (B.A f))).card :=
-      card_le_card fun f hf => mem_filter.2 ⟨(mem_filter.1 hf).1, (mem_filter.1 hf).2.2⟩
-    exact_mod_cast h2.trans h1
-  calc _ ≤ ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f) ∧ ¬ Act G κ' K (B.A f)), T :=
-        sum_le_sum fun f hf => hF f (mem_filter.1 hf).1 (mem_filter.1 hf).2.1
-    _ ≤ _ := by
-        rw [sum_const, nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right hcard hT
-
-/-- The final arithmetic of `change_of_scale`. -/
+/-- The final arithmetic of the change of level. -/
 theorem change_arith {E κ Cg β Cx Cs r m₀ P S₁ S₂ I₁ I₂ L : ℝ} (hE : 0 < E) (hκ : 1 ≤ κ) (hCg : 0 ≤ Cg) (hβ : 0 ≤ β)
     (hCs : 0 ≤ Cs) (hr : 0 ≤ r)
     (h1 : S₁ ≤ L + (2 * (1 + β) * (Cg * (E / κ)) * I₁ + 2 * (Cg * (E / κ)) * I₂))
@@ -336,107 +219,5 @@ theorem change_arith {E κ Cg β Cx Cs r m₀ P S₁ S₂ I₁ I₂ L : ℝ} (hE
   rw [e1] at a1
   rw [e2] at h2
   linarith
-
-/-- **Change of scale.** The passage from cut level `2 κ` to cut level `κ` increases `DD` by at most a constant times
-the number of classes at level `2 κ`. The constant does not depend on the graph. -/
-theorem change_of_scale (hd : d.Valid) {g β b₁ C₁ C₂ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) :
-    ∃ C₅ : ℝ, 0 < C₅ ∧
-      ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K J TB : ℕ}
-        {eps : ℕ → ℝ} {epsK : ℝ} {b : ℕ → Fin n → ℝ} (_ : WeightHyp Y c K J TB g β b₁ C₁ C₂ eps epsK b),
-        G.Connected → 2 ≤ n → d.a < K → K < n → 1 ≤ c →
-        (∀ A : Finset (Fin n), A.Nonempty → A ≠ univ → c ≤ (bd G A).card) →
-        ∀ κ : ℕ, c ≤ κ → 2 * κ ≤ G.edgeFinset.card → ∀ t m, TB ≤ t →
-          DD Y κ K mu t m ≤ DD Y (2 * κ) K mu t m + C₅ * (classes G (2 * κ)).card := by
-  classical
-  have hβ1 : 1 ≤ β := hb₁.trans hβ.le
-  obtain ⟨Ca, hCa, ha⟩ := gLev_geom_le (C₁ := C₁) hd hg hg1 hb₁ hβ hmu0 hmu
-  obtain ⟨Cb, hCb, hb⟩ := gLev_R_le (C₂ := C₂) hd hg hg1 hb₁ hβ hmu0 hmu
-  obtain ⟨Cx, hCx, hx⟩ := exit_load_le (C₂ := C₂) hd hg hg1 hb₁ hβ hmu0 hmu
-  obtain ⟨Cs, hCs, hst⟩ := stop_class_load_le hd hg hg1 hb₁ hβ hmu0 hmu
-  have hCg0 : 0 ≤ max Ca Cb := hCa.trans (le_max_left _ _)
-  refine ⟨2 * (1 + β) * max Ca Cb * (2 * Cx) + 2 * max Ca Cb * Cs +
-    (d.mult + d.a ^ 2) * 2 * (max Ca Cb * (4 * β ^ d.a)) + 1, by positivity, ?_⟩
-  intro n G _ Y c K J TB eps epsK b hW hconn hn haK hKn hc hcut κ hκ hκE t m ht
-  have hgeo : Geo d G c K := ⟨hconn, hn, haK, hKn, hc, hcut⟩
-  have hne : Nonempty (Fin n) := hconn.nonempty
-  have hE := hgeo.E_pos
-  have hκE' : κ ≤ G.edgeFinset.card := by omega
-  have hκ1 : (1 : ℝ) ≤ κ := by exact_mod_cast hc.trans hκ
-  have hmu1 : mu ≤ 1 := by have := hmu.trans (min_le_left _ _); linarith
-  have hEκ : (0 : ℝ) ≤ G.edgeFinset.card / κ := by positivity
-  have hM0 : 0 ≤ max Ca Cb * (G.edgeFinset.card / κ) := mul_nonneg hCg0 hEκ
-  have hR0 : ∀ A, 0 ≤ Rw J eps epsK b A := fun A => zero_le_one.trans (hW.one_le_R A)
-  have hF1 : ∀ m u, Act G κ K u.1 → gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m u ≤
-      max Ca Cb * (G.edgeFinset.card / κ) * Rw J eps epsK b u.1 := fun m u hu =>
-    (hb Y hW hgeo κ hκ t m ht u hu).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_max_right _ _) hEκ) (hR0 _))
-  have hF2 : ∀ m u, Act G κ K u.1 → gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m u ≤
-      max Ca Cb * (G.edgeFinset.card / κ) * b₁ ^ u.1.card := fun m u hu =>
-    (ha Y hW.weight_const hW.H_geom hgeo κ hκ t m u hu).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) hEκ) (by positivity))
-  have hA := both_active_le (κ := κ) (κ' := 2 * κ) hd Y.B hE hmu0.le hM0 (by linarith) (by linarith) hR0
-    (σ := fun s => Y.H t s.1) (fun u => Y.H_nonneg t u.1) m
-    (fun s hs => gLev_compare hd (Nat.le_mul_of_pos_left κ two_pos) hκE' hE hmu0.le hmu1 hM0 (by linarith)
-      (by linarith) hR0 hW.R_erase_le (hW.R_insert_le hβ1) (fun u => Y.H_nonneg t u.1) hF1 hF2 m hs)
-  have hB := one_active_le (κ := κ) (κ' := 2 * κ) (K := K) Y.B (by omega) haK
-    (F := gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m)
-    (T := max Ca Cb * (G.edgeFinset.card / κ) * (4 * β ^ d.a)) (mul_nonneg hM0 (by positivity))
-    (fun f hf h => (hF1 m _ h).trans (mul_le_mul_of_nonneg_left (hW.R_le_pow hβ1 (Y.B.card_le f hf)) hM0))
-  have h1 := hx Y hW hgeo (2 * κ) (by omega) hκE m
-  have h2 := hst Y.B hW.weight_const hgeo (2 * κ) (by omega) m
-  have hsplit : LS Y.B κ K mu (fun s => Y.H t s.1) m =
-      ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (Y.B.A f) ∧ Act G (2 * κ) K (Y.B.A f)),
-        gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m (start G Y.B f) +
-      ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (Y.B.A f) ∧ ¬ Act G (2 * κ) K (Y.B.A f)),
-        gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m (start G Y.B f) := by
-    rw [← filter_filter, ← filter_filter, sum_filter_add_sum_filter_not]
-    rfl
-  have hcast : ((2 * κ : ℕ) : ℝ) = 2 * κ := by push_cast; rfl
-  rw [hcast] at h1 hB
-  rw [DD_eq, DD_eq, hsplit]
-  exact change_arith hE hκ1 hCg0 (by linarith) hCs (Nat.cast_nonneg _) hA h1 h2 hB
-
-/-- A crude bound: `DD` is at most a constant times `n²`, at all times and cut levels. It starts the induction over
-the scales. -/
-theorem DD_le (hd : d.Valid) {g β b₁ C₁ C₂ mu : ℝ} (hg : 0 < g) (hg1 : g < 1) (hb₁ : 1 ≤ b₁) (hβ : b₁ < β)
-    (hmu0 : 0 < mu) (hmu : mu ≤ min (g / 2) ((1 - √d.lam) / 2)) :
-    ∃ C₇ : ℝ, 0 < C₇ ∧
-      ∀ {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (Y : DecayData d G) {c K J TB : ℕ}
-        {eps : ℕ → ℝ} {epsK : ℝ} {b : ℕ → Fin n → ℝ} (_ : WeightHyp Y c K J TB g β b₁ C₁ C₂ eps epsK b),
-        G.Connected → 2 ≤ n → d.a < K → K < n → 1 ≤ c →
-        (∀ A : Finset (Fin n), A.Nonempty → A ≠ univ → c ≤ (bd G A).card) →
-        ∀ κ : ℕ, c ≤ κ → ∀ t m, DD Y κ K mu t m ≤ C₇ * (n : ℝ) ^ 2 := by
-  classical
-  obtain ⟨Ca, hCa, ha⟩ := gLev_geom_le (C₁ := C₁) hd hg hg1 hb₁ hβ hmu0 hmu
-  refine ⟨Ca * b₁ ^ d.a + 1, by positivity, ?_⟩
-  intro n G _ Y c K J TB eps epsK b hW hconn hn haK hKn hc hcut κ hκ t m
-  have hgeo : Geo d G c K := ⟨hconn, hn, haK, hKn, hc, hcut⟩
-  have hE := hgeo.E_pos
-  have hκ1 : (1 : ℝ) ≤ κ := by exact_mod_cast hc.trans hκ
-  rw [DD_eq, div_le_iff₀ hE]
-  have hterm : ∀ f ∈ G.edgeFinset.filter (fun f => Act G κ K (Y.B.A f)),
-      gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m (start G Y.B f) ≤
-        (Ca * b₁ ^ d.a + 1) * (n : ℝ) ^ 2 := by
-    intro f hf
-    obtain ⟨h1, h2⟩ := mem_filter.1 hf
-    refine (ha Y hW.weight_const hW.H_geom hgeo κ hκ t m _ h2).trans ?_
-    have h3 : (G.edgeFinset.card : ℝ) / κ ≤ (n : ℝ) ^ 2 := (div_le_self hE.le hκ1).trans E_le_sq
-    have h4 : b₁ ^ (start G Y.B f).1.card ≤ b₁ ^ d.a := pow_le_pow_right₀ hb₁ (Y.B.card_le f h1)
-    calc _ ≤ Ca * (n : ℝ) ^ 2 * b₁ ^ d.a :=
-          mul_le_mul (mul_le_mul_of_nonneg_left h3 hCa) h4 (by positivity) (by positivity)
-      _ ≤ _ := by nlinarith only [sq_nonneg (n : ℝ)]
-  calc _ ≤ ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (Y.B.A f)), (Ca * b₁ ^ d.a + 1) * (n : ℝ) ^ 2 :=
-        sum_le_sum hterm
-    _ ≤ (G.edgeFinset.card : ℝ) * ((Ca * b₁ ^ d.a + 1) * (n : ℝ) ^ 2) := by
-        rw [sum_const, nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_filter_le _ _) (by positivity)
-    _ = _ := mul_comm _ _
-
-/-- `DD` is nonnegative. -/
-theorem DD_nonneg (hd : d.Valid) (hE : (0 : ℝ) < G.edgeFinset.card) (Y : DecayData d G) (κ K : ℕ) {mu : ℝ}
-    (hmu : 0 ≤ mu) (t m : ℕ) : 0 ≤ DD Y κ K mu t m := by
-  rw [DD_eq]
-  exact div_nonneg (LS_nonneg hd hE Y.B hmu (fun s _ => Y.H_nonneg t s.1) m) hE.le
 
 end StrongKDesign.ScaleChain

@@ -1,8 +1,7 @@
 import Misc.Designs.Architectures.Expander.BlockSweep
-import Designs.Graphs.TileQuotient
-import Designs.Graphs.ConnectedTiles
 import Misc.Designs.Architectures.Expander.ExpanderLogStatement
 import Misc.Designs.Architectures.Expander.Quotient
+import Misc.Designs.Architectures.Expander.Tiles
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.StrongKDesign.Graph.Expander.Sweep
 

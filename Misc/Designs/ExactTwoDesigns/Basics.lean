@@ -1,4 +1,4 @@
-import Designs.CutBounds.OneCutNorm
+import Designs.CutBounds.WallOperator
 import Designs.KCopies.Averages.DisjointGates
 import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Misc.Designs.ExactTwoDesigns.Statement

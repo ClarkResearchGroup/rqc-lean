@@ -1,6 +1,6 @@
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
-import Designs.TwoCopies.LabelChain.TotalVariation
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Designs.Weak.Relative.SecondMoments.ChannelComparison
 import Misc.Designs.Sharpenings.MatchingsRelative.BurnIn
 import Misc.Designs.Sharpenings.MatchingsRelative.Giant

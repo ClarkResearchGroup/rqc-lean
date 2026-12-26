@@ -165,12 +165,12 @@ theorem same_of_drift [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → �
     (hB : F n ≤ B) (hB0 : 0 < B) (hε : 0 < ε) (T : ℕ) (hT : log (B / ε) ≤ r / 9 * T)
     (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α] [DecidableEq α]
     (x : Experiment n q α) : annAdvantage (q := q) w T Q₁ Q₂ x ≤ ε := by
-  set th : ℝ := 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 with hth
+  set th : ℝ := 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) with hth
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hth0 : 0 ≤ th := by positivity
   have hth1 : th ≤ 8 / 9 := by
     rw [hth, div_le_iff₀ (by positivity)]
-    nlinarith only [mul_nonneg (sub_nonneg.2 hq') (by linarith only [hq'] : (0 : ℝ) ≤ 2 * q - 1)]
+    nlinarith only [mul_nonneg (sub_nonneg.2 hq') (by linarith only [hq'] : (0 : ℝ) ≤ 2 * q - 1), hq']
   have h := (concat (List.replicate T (edgeBlock w h0 h1))).advantage_same_le hq hn Q₁ Q₂ hQ x
   rw [← annAdvantage_eq_concat w h0 h1, mean_concat_edgeBlock] at h
   have hrev : ∑ S : Fin T → Edge n, schedWeight w S * sameVal th (lastSched Q₂ (List.ofFn S)) ⊥ =

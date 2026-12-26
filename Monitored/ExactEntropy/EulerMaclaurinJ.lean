@@ -1,20 +1,16 @@
 import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Tools.EulerMaclaurinKernel
+import RqcLean.Analysis.Monotone
 
 /-!
-# The Euler–Maclaurin constant `K̃` (rate note 4, Lemma 4.1, l. 301–314)
+# The error of `D(τ) + δD(τ)/d²` as an approximation of `EDEM(τ,d)`
 
-`g⁗(u) = −∫₀^τ s⁴e^{−su} ds = −24 R(τu)/u⁵ ≤ 0` (`EulerMaclaurin.g4`, `EulerMaclaurin.R_nonneg`), so
-`∫₀¹ |g⁗| = −(g‴(1) − g‴(0)) = J(τ)`; `EulerMaclaurin.EDbound_of_integral_bound` (the proof of `EulerMaclaurin.EDbound`
-for any bound `M` of `∫₀¹ |g⁗|`) with `M = J(τ)` then gives `K̃(τ)/d⁴`.
+`EDEM − D − δD/d² = EDgap + phiRem` (`EulerMaclaurin.EDEM_sub_eq`), where `EDgap(0) = 0` and the derivative of `EDgap` in `τ`
+is `phiRem`. With `J(τ) = ∫₀^τ s³(1 − e^{−s}) ds` the bound `|phiRem| ≤ (4/3)J′(τ)/(720 d⁴)` gives `|EDgap| ≤ (4/3)J(τ)/(720 d⁴)`.
 
-* `Jt` (`J(τ) = ∫₀^τ s³(1 − e^{−s}) ds`, l. 89), `Ktilde` (`K̃`, l. 88);
-* `iteratedDeriv_four_g_nonpos`: `g⁗(u) ≤ 0` on `[0, ∞)`; `integral_abs_g4_eq`: `∫₀¹ |g⁗| = J(τ)`;
-* `Jt_nonneg`, `Jt_le`, `Ktilde_nonneg`, `Ktilde_le`, `abs_six_sub_eq_Jt` (`|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| = J(τ)`),
-  `Ktilde_le_K`, `EDbound_tilde`.
-
-The file imports nothing from the rate notes; the mean-value theorem
-`LogFree.mean_all_tau` uses it.
+* `Jt` (`J`), `Ktilde` (`K̃(τ) = (2J(τ) + (4/3)(1 − e^{−τ})τ³)/720`), `Jt_nonneg`, `Jt_le`, `Ktilde_nonneg`, `Ktilde_le`;
+* **`EDbound_tilde`**: `|EDEM − D − δD/d²| ≤ K̃(τ)/d⁴` for `τ > 0`, `d ≥ 1`;
+* **`EDbound`**: the same with `K(τ)`, by `Ktilde_le_K`; `abs_six_sub_eq_Jt` (`|6 − τ⁴/4 − e^{−τ}(6+6τ+3τ²+τ³)| = J(τ)`).
 -/
 
 open Real
@@ -23,59 +19,11 @@ noncomputable section
 
 namespace EulerMaclaurin
 
-/-- `J(τ) = τ⁴/4 − 6 + e^{−τ}(6 + 6τ + 3τ² + τ³)` (`= ∫₀^τ s³(1 − e^{−s}) ds = ∫₀¹ |g⁗|`) -/
+/-- `J(τ) = τ⁴/4 − 6 + e^{−τ}(6 + 6τ + 3τ² + τ³)` (`= ∫₀^τ s³(1 − e^{−s}) ds`) -/
 def Jt (τ : ℝ) : ℝ := τ ^ 4 / 4 - 6 + exp (-τ) * (6 + 6 * τ + 3 * τ ^ 2 + τ ^ 3)
 
 /-- `K̃(τ) = (2J(τ) + (4/3)(1 − e^{−τ})τ³)/720` -/
 def Ktilde (τ : ℝ) : ℝ := (2 * Jt τ + 4 / 3 * (1 - exp (-τ)) * τ ^ 3) / 720
-
-/-- `g⁗ ≤ 0` on `[0, ∞)` -/
-theorem iteratedDeriv_four_g_nonpos (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 ≤ u) :
-    iteratedDeriv 4 (EulerMaclaurin.g τ) u ≤ 0 := by
-  rcases eq_or_lt_of_le hu with h0 | h0
-  · rw [← h0, EulerMaclaurin.iteratedDeriv_g_zero]
-    have hτ5 : (0 : ℝ) ≤ τ ^ 5 := by positivity
-    have heq : (-τ) ^ (4 + 1) = -(τ ^ 5) := by ring
-    rw [heq]
-    apply div_nonpos_iff.mpr
-    right
-    constructor
-    · linarith
-    · positivity
-  · rw [EulerMaclaurin.iteratedDeriv_four_g τ h0.ne']
-    have hR : EulerMaclaurin.g4 τ u = -24 * EulerMaclaurin.R (τ * u) / u ^ 5 := by
-      unfold EulerMaclaurin.g4 EulerMaclaurin.R; ring_nf
-    rw [hR]
-    have hRnn : 0 ≤ EulerMaclaurin.R (τ * u) := EulerMaclaurin.R_nonneg (by positivity)
-    apply div_nonpos_iff.mpr
-    right
-    constructor
-    · nlinarith
-    · positivity
-
-/-- `∫₀¹ |g⁗| = J(τ)` -/
-theorem integral_abs_g4_eq (τ : ℝ) (hτ : 0 < τ) :
-    ∫ x in (0 : ℝ)..1, |iteratedDeriv 4 (EulerMaclaurin.g τ) x| = Jt τ := by
-  have hnp : Set.EqOn (fun x => |iteratedDeriv 4 (EulerMaclaurin.g τ) x|)
-      (fun x => -iteratedDeriv 4 (EulerMaclaurin.g τ) x) (Set.uIcc (0 : ℝ) 1) := by
-    intro x hx
-    rw [Set.uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at hx
-    exact abs_of_nonpos (iteratedDeriv_four_g_nonpos τ hτ hx.1)
-  rw [intervalIntegral.integral_congr hnp, intervalIntegral.integral_neg]
-  have hderiv : ∀ x ∈ Set.uIcc (0:ℝ) 1, HasDerivAt (iteratedDeriv 3 (EulerMaclaurin.g τ))
-      (iteratedDeriv 4 (EulerMaclaurin.g τ) x) x :=
-    fun x _ => EulerMaclaurin.hasDerivAt_iteratedDeriv_g τ 3 x
-  have hcont : IntervalIntegrable (iteratedDeriv 4 (EulerMaclaurin.g τ)) MeasureTheory.volume 0 1 :=
-    (EulerMaclaurin.continuous_iteratedDeriv_g τ 4).intervalIntegrable 0 1
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont]
-  have v30 : iteratedDeriv 3 (EulerMaclaurin.g τ) 0 = τ ^ 4 / 4 := by
-    rw [EulerMaclaurin.iteratedDeriv_g_zero]; push_cast; ring
-  have v31 : iteratedDeriv 3 (EulerMaclaurin.g τ) 1
-      = -6 * (exp (-τ) * (1 + τ + τ ^ 2 / 2 + τ ^ 3 / 6) - 1) := by
-    rw [EulerMaclaurin.iteratedDeriv_three_g τ one_ne_zero, EulerMaclaurin.g3]; simp
-  rw [v30, v31]
-  unfold Jt
-  ring
 
 /-- `J'(τ) = τ³(1 − e^{−τ})`, as a function of `τ` (all real `τ`, needed for `nonneg_of_deriv_nonneg`). -/
 private lemma hasDerivAt_Jt (τ : ℝ) :
@@ -172,23 +120,66 @@ theorem abs_six_sub_eq_Jt (τ : ℝ) (hτ : 0 ≤ τ) :
     unfold Jt; ring
   rw [heq, abs_neg, abs_of_nonneg (Jt_nonneg τ hτ)]
 
-/-- `K̃ ≤ K` (`J ≤ τ⁵/5` from `1 − e^{−s} ≤ s`; l. 312–313; comparison only, not used downstream) -/
+/-- `K̃ ≤ K` (`J ≤ τ⁵/5` from `1 − e^{−s} ≤ s`; l. 312–313) -/
 theorem Ktilde_le_K (τ : ℝ) (hτ : 0 ≤ τ) : Ktilde τ ≤ EulerMaclaurin.K τ := by
   have h5 := Jt_le_five τ hτ
   unfold Ktilde EulerMaclaurin.K
   rw [abs_six_sub_eq_Jt τ hτ]
   linarith
 
-/-- **Lemma 4.1** (`v2` Thm. 38 with `K̃`): `|EDEM − D − δD/d²| ≤ K̃(τ)/d⁴`
-(`EulerMaclaurin.EDbound_of_integral_bound` with `M = ∫₀¹ |g⁗| = J(τ)`) -/
+/-- `|EDgap(τ)| ≤ (4/3)J(τ)/(720 d⁴)`: both sides vanish at `0`, and `|EDgap'| = |phiRem|` is at most the derivative
+of the right side. -/
+private lemma abs_EDgap_le (τ : ℝ) (hτ : 0 ≤ τ) (d : ℕ) (hd : 1 ≤ d) :
+    |EDgap τ d| ≤ 4 / 3 * Jt τ / (720 * d ^ 4) := by
+  have hJ : ∀ x : ℝ, HasDerivAt (fun y : ℝ => 4 / 3 * Jt y / (720 * (d : ℝ) ^ 4))
+      (4 / 3 * (x ^ 3 * (1 - exp (-x))) / (720 * (d : ℝ) ^ 4)) x := fun x =>
+    ((hasDerivAt_Jt x).const_mul (4 / 3)).div_const (720 * (d : ℝ) ^ 4)
+  have hb : ∀ x : ℝ, 0 < x →
+      |EDgap' x d| ≤ 4 / 3 * (x ^ 3 * (1 - exp (-x))) / (720 * (d : ℝ) ^ 4) := fun x hx => by
+    rw [EDgap'_eq x d hx hd]
+    exact abs_phiRem_le x d hx hd
+  have hJ0 : Jt 0 = 0 := by unfold Jt; norm_num
+  have h1 : 0 ≤ 4 / 3 * Jt τ / (720 * (d : ℝ) ^ 4) - EDgap τ d :=
+    Rqc.nonneg_Ici_of_hasDerivAt_nonneg (a := 0)
+      (f := fun y : ℝ => 4 / 3 * Jt y / (720 * (d : ℝ) ^ 4) - EDgap y d)
+      (f' := fun x : ℝ => 4 / 3 * (x ^ 3 * (1 - exp (-x))) / (720 * (d : ℝ) ^ 4) - EDgap' x d)
+      (fun x _ => (hJ x).sub (hasDerivAt_EDgap d x))
+      (fun x hx => sub_nonneg.2 (abs_le.1 (hb x hx)).2) (by simp [hJ0, EDgap_zero]) hτ
+  have h2 : 0 ≤ 4 / 3 * Jt τ / (720 * (d : ℝ) ^ 4) + EDgap τ d :=
+    Rqc.nonneg_Ici_of_hasDerivAt_nonneg (a := 0)
+      (f := fun y : ℝ => 4 / 3 * Jt y / (720 * (d : ℝ) ^ 4) + EDgap y d)
+      (f' := fun x : ℝ => 4 / 3 * (x ^ 3 * (1 - exp (-x))) / (720 * (d : ℝ) ^ 4) + EDgap' x d)
+      (fun x _ => (hJ x).add (hasDerivAt_EDgap d x))
+      (fun x hx => by
+        have h := (abs_le.1 (hb x hx)).1
+        show 0 ≤ 4 / 3 * (x ^ 3 * (1 - exp (-x))) / (720 * (d : ℝ) ^ 4) + EDgap' x d
+        linarith)
+      (by simp [hJ0, EDgap_zero]) hτ
+  exact abs_le.2 ⟨by linarith, by linarith⟩
+
+/-- **Lemma 4.1** (`v2` Thm. 38 with `K̃`): `|EDEM − D − δD/d²| ≤ K̃(τ)/d⁴` -/
 theorem EDbound_tilde (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / d ^ 2|
       ≤ Ktilde τ / d ^ 4 := by
-  have h := EulerMaclaurin.EDbound_of_integral_bound τ hτ d hd (integral_abs_g4_eq τ hτ).le
-  rw [abs_six_sub_eq_Jt τ hτ.le] at h
-  refine h.trans_eq ?_
-  unfold Ktilde
-  field_simp
-  ring
+  rw [EDEM_sub_eq τ d hτ hd]
+  have h1 := abs_add_le (EDgap τ d) (phiRem τ d)
+  have h2 := abs_EDgap_le τ hτ.le d hd
+  have h3 := abs_phiRem_le τ d hτ hd
+  have h4 : 0 ≤ 2 / 3 * Jt τ / (720 * (d : ℝ) ^ 4) :=
+    div_nonneg (mul_nonneg (by norm_num) (Jt_nonneg τ hτ.le)) (by positivity)
+  have e : Ktilde τ / (d : ℝ) ^ 4 = 4 / 3 * Jt τ / (720 * (d : ℝ) ^ 4)
+      + 4 / 3 * (τ ^ 3 * (1 - exp (-τ))) / (720 * (d : ℝ) ^ 4) + 2 / 3 * Jt τ / (720 * (d : ℝ) ^ 4) := by
+    unfold Ktilde
+    ring
+  rw [e]
+  linarith
+
+/-- **Theorem EDbound.**  For `τ > 0` and `d ≥ 1`, `|EDEM(τ,d) − D(τ) − δD(τ)/d²| ≤ K(τ)/d⁴`.
+(The paper assumes `d ≥ max(2, τ/π)`; the condition `d ≥ τ/π` is not needed because the bound
+`phi_tail` holds for all `x > 0`.) -/
+theorem EDbound (τ : ℝ) (hτ : 0 < τ) (d : ℕ) (hd : 1 ≤ d) :
+    |EDEM τ d - D τ - δD τ / d ^ 2| ≤ K τ / d ^ 4 :=
+  (EDbound_tilde τ hτ d hd).trans
+    (div_le_div_of_nonneg_right (Ktilde_le_K τ hτ.le) (by positivity))
 
 end EulerMaclaurin

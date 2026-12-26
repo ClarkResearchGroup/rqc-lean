@@ -1,4 +1,4 @@
-import Designs.CutBounds.OneCutNorm
+import Designs.CutBounds.WallOperator
 import Designs.Operational.Relative
 import Designs.TwoCopies.VoterReduction.MixedTwirl
 

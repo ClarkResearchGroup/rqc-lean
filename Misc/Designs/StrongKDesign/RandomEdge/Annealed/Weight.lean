@@ -9,7 +9,7 @@ channel and
 version of a per-schedule statement of `Misc/Designs/StrongKDesign/Brickwork/Middle/Reduction.lean`,
 `Middle/Lemma52.lean`, `Middle/Lemma52Bridge.lean`,
 `Middle/LocalProj.lean`, `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean` and
-`Designs/Strong/Additive/HigherMoments/Criteria/Coherence.lean`, with `chanList (List.ofFn S)` replaced by `Φ^T` and the
+`Misc/Designs/StrongKDesign/PairLevels/Coherence.lean`, with `chanList (List.ofFn S)` replaced by `Φ^T` and the
 law `lawAvg S` by `iidLaw n q T`.
 
 * **Reduction.** Pinsker plus density for `Φ^T` (`Φ^T` maps positive definite states to positive definite states,

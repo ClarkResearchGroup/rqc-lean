@@ -34,8 +34,9 @@ Loewner-modulus results are stated for `Fin d`.
   `Drel_le_sym`, `Drel_le_log`;
 * the exact split `vnEntropy_sub_eq`, `vnEntropy_sub_eq_unnorm` (with `vnEntropyL X = mlog (X/tr X) + S(X) I`);
 * the two-sided bound `klein_diff_vec`, `cs_step`, `klein2 : S(X') − S(X) ≤ √(vnGradSq X · affSq X (X'−X)) · tr X / tr X'`;
-* Loewner modulus of the entropy: `vnEntropy_loewner_one`, `vnEntropy_loewner`, `vnEntropy_loewner_log :
-  |S X − S Y| ≤ (b/a − a/b) log d`, with `entAbsDev` (`Σ ρᵢ |log ρᵢ + S|`).
+* state-dependent Loewner modulus of the entropy: `vnEntropy_loewner_one`, `vnEntropy_loewner`, in terms of `entAbsDev`
+  (`Σ ρᵢ |log ρᵢ + S|`); the bound by `log d` is `vnEntropy_loewner_log` in `Entropy/Basic`;
+* `ent_nonneg_le_log`: `0 ≤ −Σ ρᵢ log ρᵢ ≤ log d` for a probability vector.
 -/
 
 noncomputable section
@@ -734,8 +735,9 @@ theorem entAbsDev_eig_smul {d : ℕ} {X : Matrix (Fin d) (Fin d) ℂ} (hX : X.Is
     Rqc.entAbsDev hcX.eigenvalues = Rqc.entAbsDev hX.eigenvalues := by
   rw [entAbsDev_eq_of_multiset (eig_multiset_smul hX hcX), entAbsDev_smul hc.ne']
 
-/-! ## `entAbsDev ≤ 2 S ≤ 2 log d` -/
+/-! ## Bounds on the entropy of a probability vector -/
 
+/-- `0 ≤ −Σ ρᵢ log ρᵢ ≤ log d` for a probability vector `ρ` on `d` points -/
 theorem ent_nonneg_le_log {d : ℕ} (hd : 0 < d) (ρ : Fin d → ℝ) (h0 : ∀ i, 0 ≤ ρ i)
     (h1 : ∑ i, ρ i = 1) :
     0 ≤ -∑ i, ρ i * Real.log (ρ i) ∧ -∑ i, ρ i * Real.log (ρ i) ≤ Real.log d := by
@@ -760,29 +762,6 @@ theorem ent_nonneg_le_log {d : ℕ} (hd : 0 < d) (ρ : Fin d → ℝ) (h0 : ∀ 
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
     have : (d : ℝ) * (1 / d) = 1 := by field_simp
     linarith
-
-theorem entAbsDev_le_two_log {d : ℕ} (hd : 0 < d) (lam : Fin d → ℝ) (h0 : ∀ i, 0 ≤ lam i)
-    (hpos : 0 < ∑ i, lam i) : Rqc.entAbsDev lam ≤ 2 * Real.log d := by
-  set T := ∑ j, lam j with hT
-  have hρ0 : ∀ i, 0 ≤ lam i / T := fun i => div_nonneg (h0 i) hpos.le
-  have hρ1 : ∑ i, lam i / T = 1 := by rw [← Finset.sum_div]; exact div_self hpos.ne'
-  have hle : ∀ i, lam i / T ≤ 1 := fun i => hρ1 ▸ Finset.single_le_sum (fun j _ => hρ0 j)
-    (Finset.mem_univ i)
-  obtain ⟨hS0, hSd⟩ := ent_nonneg_le_log hd (fun i => lam i / T) hρ0 hρ1
-  have hS : entVec lam = -∑ i, lam i / T * Real.log (lam i / T) := rfl
-  set S := entVec lam
-  have term : ∀ i, lam i / T * |Real.log (lam i / T) + S|
-      ≤ -(lam i / T * Real.log (lam i / T)) + lam i / T * S := by
-    intro i
-    have hl := Real.log_nonpos (hρ0 i) (hle i)
-    have : |Real.log (lam i / T) + S| ≤ -Real.log (lam i / T) + S :=
-      abs_le.mpr ⟨by linarith, by linarith⟩
-    have := mul_le_mul_of_nonneg_left this (hρ0 i)
-    linarith
-  have hsum := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => term i)
-  rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, ← Finset.sum_mul, hρ1] at hsum
-  unfold Rqc.entAbsDev
-  linarith
 
 /-! ## The scalar heart of the Loewner modulus -/
 
@@ -921,7 +900,7 @@ theorem vnEntropy_loewner_one {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin 
   rw [inv_div] at hsc
   linarith
 
-/-! ## The Loewner modulus of the entropy -/
+/-! ## The state-dependent Loewner modulus of the entropy -/
 
 /-- **Loewner modulus of `vnEntropy`**: `a X ⪯ Y ⪯ b X` ⇒ `|S X - S Y| ≤ (b/a - a/b)/2 · M` for any `M`
 dominating `entAbsDev` of both spectra. -/
@@ -952,20 +931,6 @@ theorem vnEntropy_loewner {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) �
   constructor
   · nlinarith [mul_le_mul_of_nonneg_left hMY hw]
   · nlinarith [mul_le_mul_of_nonneg_left hMX hw]
-
-/-- `|S X - S Y| ≤ (b/a - a/b) · log d`. -/
-theorem vnEntropy_loewner_log {d : ℕ} (hd : 0 < d) {X Y : Matrix (Fin d) (Fin d) ℂ}
-    (hX : X.PosDef) (hY : Y.PosDef) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
-    (h1 : (Y - a • X).PosSemidef) (h2 : (b • X - Y).PosSemidef) :
-    |Rqc.vnEntropy X - Rqc.vnEntropy Y| ≤ (b / a - a / b) * Real.log d := by
-  have key : ∀ {Z : Matrix (Fin d) (Fin d) ℂ} (hZ : Z.PosDef),
-      Rqc.entAbsDev hZ.1.eigenvalues ≤ 2 * Real.log d := by
-    intro Z hZ
-    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-    exact entAbsDev_le_two_log hd _ (fun i => (hZ.eigenvalues_pos i).le)
-      (Finset.sum_pos (fun i _ => hZ.eigenvalues_pos i) Finset.univ_nonempty)
-  have := vnEntropy_loewner hd hX hY ha hab h1 h2 (key hX) (key hY)
-  linarith
 
 end
 

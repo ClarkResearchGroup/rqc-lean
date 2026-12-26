@@ -1,4 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Random gates drawn from a weight `w`: sector bounds, engine, transport

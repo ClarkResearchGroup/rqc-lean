@@ -1,5 +1,5 @@
-import Designs.TwoCopies.LabelChain.EdgeCoupling
-import Designs.TwoCopies.LabelChain.TotalVariation
+import Misc.Designs.Sharpenings.LabelChain.EdgeCoupling
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Misc.Designs.Sharpenings.PairsStrong.EdgeClasses
 
 /-!

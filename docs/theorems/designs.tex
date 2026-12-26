@@ -208,8 +208,8 @@ the gates, except in (d).
 \item[(c)] $34(n-1)\log\frac{2n}\varepsilon$ gates on independent, uniformly random edges of a star.
 \item[(d)] $34\frac Eh\log\frac{8n}{\varepsilon\delta}$ gates on independent, uniformly random edges of $G$: one sample of the schedule
   is good with probability at least $1-\delta$, for $0<\delta\le1$.
-\item[(e)] Brickwork of depth $2D\bigl(67D^2n^{1/D}+26\log\frac{2n}\varepsilon+1\bigr)$ on the $D$-dimensional grid of side
-  $n^{1/D}\ge2$, or any circuit with $67D^2n^{1/D}+26\log\frac{2n}\varepsilon$ disjoint blocks of gates on grid edges that each apply every grid edge.
+\item[(e)] Brickwork of depth $2D\bigl(34D^2n^{1/D}+26\log\frac{2n}\varepsilon+1\bigr)$ on the $D$-dimensional grid of side
+  $n^{1/D}\ge2$, or any circuit with $34D^2n^{1/D}+26\log\frac{2n}\varepsilon$ disjoint blocks of gates on grid edges that each apply every grid edge.
 \item[(f)] $24\bigl(1+\log\frac n2\bigr)+26\log\frac{2n}\varepsilon$ independent blocks on the hypercube with $n=2^d$ sites, each one
   layer per direction, in any order.
 \item[(g)] $136\log\frac{2n}\varepsilon$ layers, each on an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs.
@@ -265,7 +265,7 @@ $p\in\{0,1\}$, the layer $(i,p)$ applies independent Haar-random two-qudit gates
 $x_i\equiv p\pmod 2$. A brickwork circuit of depth $T$ applies $T$ such layers, cycling through the $2D$ layers
 $(i,p)$ in a fixed order. If $0<\varepsilon\le1$ and
 \[
-T\;\ge\;2D\Bigl(67\,D^2n^{1/D}+26\log\frac{2n}{\varepsilon}+1\Bigr),
+T\;\ge\;2D\Bigl(34\,D^2n^{1/D}+26\log\frac{2n}{\varepsilon}+1\Bigr),
 \]
 the circuit is a strong $\varepsilon$-approximate 2-design. If $T<D(n^{1/D}-1)$, it is not a strong $\varepsilon$-approximate
 2-design for any $\varepsilon<1-q^{-2}$. So for fixed $D$ the required depth is $\Theta(n^{1/D})$ up to the additive
@@ -275,7 +275,7 @@ $\log(n/\varepsilon)$.
 \texttt{gridDBrickworkDepthLower} (lower bound, for any order of the layers,
 \texttt{Results/LowerBounds/Geometry.lean}), with grid side $L=n^{1/D}$. The two bounds follow from more
 general statements that count disjoint \emph{rounds}, stretches of the circuit that apply a gate to every
-nearest-neighbour pair at least once in any order: $R\ge67D^2n^{1/D}+26\log(2n/\varepsilon)$ rounds suffice
+nearest-neighbour pair at least once in any order: $R\ge34D^2n^{1/D}+26\log(2n/\varepsilon)$ rounds suffice
 (\texttt{twoDesignBrickworkWindows}), and any $2D$ consecutive brickwork layers form a round. The
 lower bound holds for any nearest-neighbour circuit of depth less than $D(n^{1/D}-1)$ (\texttt{gridDLightcone}). Earlier
 upper bounds with larger constants are in \texttt{Misc/Designs/Architectures/Grid/} (\texttt{gridDBrickworkDepthMeas},
@@ -379,7 +379,7 @@ Logarithms are natural, and depth is counted in layers.
 Architecture & Relative error & Strong (upper) & Strong (lower) \\
 \hline
 1D brickwork & $4.48\log\frac n\varepsilon+30$ & $6.2\,n+9\log\frac n\varepsilon$ & $n-1$ \\
-$D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $134D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
+$D$-dim.\ brickwork & $34D\log\frac n\varepsilon$ & $68D^3n^{1/D}+O(D\log\frac n\varepsilon)$ & $D(n^{1/D}-1)$ \\
 Hypercube, $n=2^d$ & $O(\log^2n+\log\frac1\varepsilon)$ & $d\,(24\log n+26\log\frac{2n}\varepsilon+8)$ & $d$ \\
 Random matchings & $51\log\frac n\varepsilon$ (typical) & $136\log\frac{2n}\varepsilon$ & $\log_2n$ \\
 Complete graph, random pairs & $10n\log\frac{16qn^2}\varepsilon$ gates & $17\,n\log\frac{2n}\varepsilon$ gates & $\Omega(n\log\frac n\varepsilon)$ gates \\
@@ -404,15 +404,16 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \begin{itemize}
 \item \emph{Relative error.} A round is a connected block, so $\kappa$ rounds suffice (Theorem~\ref{thm:designcor}): depth
   $2D\kappa\approx34D(\log n+\log\frac1\varepsilon)$, independent of the side length.
-\item \emph{Strong.} Corollary~\ref{cor:brickwork}: $67D^2n^{1/D}+26\log\frac{2n}\varepsilon$ rounds. The proof (Lean,
+\item \emph{Strong.} Corollary~\ref{cor:brickwork}: $34D^2n^{1/D}+26\log\frac{2n}\varepsilon$ rounds. The proof (Lean,
   \texttt{Designs/Strong/Additive/SecondMoments/Sweeps/Grid/MatchingIsoperimetry.lean} for the matching bound and the sum, \texttt{Designs/Strong/Additive/SecondMoments/Architectures.lean} for the
   conclusion) runs as follows. Let $A$ be a set with $m=\min(|A|,n-|A|)$. A discrete Loomis--Whitney inequality bounds $m^{(D-1)/D}$ by the
   number of lines in some coordinate direction that meet $A$. A line that meets $A$ either lies inside $A$ (at most
   $m/L\le2^{-1/D}m^{(D-1)/D}$ such lines, as $m\le L^D/2$) or contains a grid edge along the line with exactly one end
   in $A$. Edges on distinct parallel lines are disjoint, so the boundary contains a matching of at least
-  $(1-2^{-1/D})m^{(D-1)/D}$ edges. The wall cost is at least half the size of such a matching, so Theorem~\ref{thm:wall} applies with
-  $f(s)=\max(1,\frac12(1-2^{-1/D})s^{(D-1)/D})$ and $\sum_{s\le n/2}1/f(s)\le2DL/(2^{1/D}-1)\le2D^2L/\log2$; finally
-  $32/(\log2)^2\le67$.
+  $(1-2^{-1/D})m^{(D-1)/D}$ edges. The sites that change along a cheapest run of the wall-cost process meet every one of these edges
+  (\texttt{matching\_le\_wallCost}), so the wall cost is at least the size of the matching, and Theorem~\ref{thm:wall} applies with
+  $f(s)=\max(1,(1-2^{-1/D})s^{(D-1)/D})$ and $\sum_{s\le n/2}1/f(s)\le DL/(2^{1/D}-1)\le D^2L/\log2$; finally
+  $16/(\log2)^2\le34$.
 \item \emph{Lower bound.} The diameter of the grid is $D(L-1)$, so depth less than $D(L-1)$ fails
   (Theorem~\ref{thm:depthlb}(a)). Strong depth is $\Theta(n^{1/D})$ for fixed $D$, up to the additive
   $\log(n/\varepsilon)$.
@@ -423,7 +424,9 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A sweep is a connected block, so $\kappa$ sweeps suffice: depth $d\kappa=O(\log n\log\frac
   n\varepsilon)$. With the layers cycling through the directions, Theorem~\ref{thm:layers}(b) improves this to
   $O(\log^2n+\log\frac1\varepsilon)$.
-\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}), so
+\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}): if every
+  gate replaces the values of a function at its two sites by their mean, a sweep makes the function constant, and a block with this
+  property has at least $\min(|A|,n-|A|)$ conflicts from $A$ (\texttt{mul\_min\_card\_le\_wallCost}). So
   Theorem~\ref{thm:wall} applies with $f(s)=s$: $24(1+\log\frac n2)+26\log\frac{2n}\varepsilon$ sweeps
   (\texttt{twoDesignHypercube}), depth $O(\log n\,\log\frac n\varepsilon)$.
 \item \emph{Lower bound.} Depth $d=\log_2n$ (Theorem~\ref{thm:depthlb}(b), or (a) with diameter $d$). The upper bound
