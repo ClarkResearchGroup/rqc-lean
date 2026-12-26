@@ -1,10 +1,10 @@
+import Designs.KCopies.Averages.Circuit
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.Operational.Relative
 import Designs.Strong.Relative.Contraction
-import Designs.Strong.Relative.Layers.GateMoment
-import Designs.Strong.Relative.Layers.LayerInvariance
 import Designs.Weak.Relative.HigherMoments.Merging.Count
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Results.Weak.Relative.HigherMoments
 
 /-!
@@ -84,6 +84,18 @@ theorem re_trace_mul_measChoi (ν : Measure (UG (Reg n q))) [IsProbabilityMeasur
   rfl
 
 /-! ## The forms of matrices -/
+
+theorem norm_trace_le_card (ι : Type*) [Fintype ι] [DecidableEq ι] (U : UG ι) :
+    ‖(U : Matrix ι ι ℂ).trace‖ ≤ Fintype.card ι := by
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary U.2 i i).trans (le_of_eq ?_))
+  simp
+
+/-- `|tr (U^{⊗p} ⊗ Ū^{⊗p'})| = |tr U|^(p + p')`. -/
+theorem norm_trace_parRep (U : Matrix (Reg n q) (Reg n q) ℂ) : ‖(parRep p p' U).trace‖ = ‖U.trace‖ ^ (p + p') := by
+  have h : (parRep p p' U).trace = U.trace ^ p * star U.trace ^ p' := by
+    simp only [Matrix.trace, Matrix.diag_apply, parRep, Matrix.of_apply]
+    rw [Fintype.sum_prod_type, star_sum, Fintype.sum_pow, Fintype.sum_pow, Finset.sum_mul_sum]
+  rw [h, norm_mul, norm_pow, norm_pow, norm_star, pow_add]
 
 theorem secForm_matrix (A : Matrix (PReg n q p p') (PReg n q p p') ℂ) (U : Matrix (Reg n q) (Reg n q) ℂ) :
     secForm (fun s => A s.1 s.2) U = (Aᴴ * parRep p p' U).trace := by
@@ -358,24 +370,22 @@ theorem isStrongRelativeDesign_of_burnIn (hq : 1 ≤ q) {ν ν₁ : Measure (UG 
 
 /-! ## The norm after the burn-in in terms of `relCount` -/
 
-/-- The constant of the burn-in, `2 (1 + log q)`. -/
-def burnC (q : ℕ) : ℝ := 2 * (1 + Real.log q)
-
-theorem burnC_nonneg (hq : 1 ≤ q) : 0 ≤ burnC q :=
-  mul_nonneg two_pos.le (add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast hq)))
-
 theorem relCount_one (k n : ℕ) :
     relCount k n 1 = k * (Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
   rw [relCount, div_one, Real.log_one, add_zero, mul_assoc]
 
-/-- `1 ≤ 3 relCount k n 1`. -/
-theorem one_le_relCount {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) : 1 ≤ 3 * relCount k n 1 := by
+/-- `1 ≤ 6 log(q) relCount k n 1`. -/
+theorem one_le_log_mul_relCount (hq : 2 ≤ q) {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    1 ≤ 6 * (Real.log q * relCount k n 1) := by
   have h := one_add_log_le hk hn
   have h1 := Real.log_nonneg (show (1 : ℝ) ≤ n by exact_mod_cast hn)
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  rw [relCount_one]
-  have h2 : 1 ≤ 3 * (Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by linarith only [h, h1]
-  linarith only [h2, one_le_mul_of_one_le_of_one_le hk' h2]
+  have h2 : 1 ≤ 3 * relCount k n 1 := by
+    rw [relCount_one, mul_left_comm]
+    exact one_le_mul_of_one_le_of_one_le hk' (by linarith only [h, h1])
+  have h3 := mul_le_mul_of_nonneg_right (half_le_log_q hq)
+    (show 0 ≤ relCount k n 1 by linarith only [h2])
+  linarith only [h2, h3]
 
 /-- `k log (2k)` or `k n` is at most `2 relCount k n 1`. -/
 theorem le_relCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
@@ -423,40 +433,40 @@ theorem formAvg_sectorVec_le_pow (hq : 1 ≤ q) {ν : Measure (UG (Reg n q))} [I
   refine (integral_mono_of_nonneg (.of_forall fun U => by positivity) (integrable_const _) (.of_forall h1)).trans_eq ?_
   simp
 
-/-- **The norm after the burn-in**: `tr J² ≤ exp (burnC q · relCount k n 1)²`, if the forms at the `R(V)` are at most `4 k!`. -/
-theorem hsN_measChoi_le_exp (hq : 1 ≤ q) {ν : Measure (UG (Reg n q))} [IsProbabilityMeasure ν] {k : ℕ} (hk : 1 ≤ k)
+/-- **The norm after the burn-in**: `tr J² ≤ exp (6 log(q) relCount k n 1)²`, if the forms at the `R(V)` are at most `4 k!`. -/
+theorem hsN_measChoi_le_exp (hq : 2 ≤ q) {ν : Measure (UG (Reg n q))} [IsProbabilityMeasure ν] {k : ℕ} (hk : 1 ≤ k)
     (hp : p + p' ≤ k)
     (h : ∀ V : UG (Reg n q), formAvg ν (sectorVec p p' (V : Matrix (Reg n q) (Reg n q) ℂ)) ≤ 4 * (k.factorial : ℝ)) :
-    hsN (measChoi p p' ν) ≤ Real.exp (burnC q * relCount k n 1) ^ 2 := by
-  have hlq := Real.log_nonneg (show (1 : ℝ) ≤ q by exact_mod_cast hq)
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  have hc : burnC q * relCount k n 1 = (1 + Real.log q) * (2 * relCount k n 1) := by rw [burnC]; ring
-  rw [hc]
+    hsN (measChoi p p' ν) ≤ Real.exp (6 * (Real.log q * relCount k n 1)) ^ 2 := by
+  have hq1 : 1 ≤ q := by omega
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq1
+  have hlq : 1 ≤ 3 * Real.log q := by linarith only [half_le_log_q hq]
+  rw [show 6 * (Real.log q * relCount k n 1) = 3 * Real.log q * (2 * relCount k n 1) by ring]
   rcases le_relCount hk n with h1 | h1
   · refine (hsN_measChoi_le h).trans ((four_mul_factorial_le hk).trans
       (pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.2 ?_) 2))
     have h4 : 0 ≤ (k : ℝ) * Real.log (2 * k) :=
       mul_nonneg (Nat.cast_nonneg _) ((Real.log_nonneg one_le_two).trans (log_two_le_log_two_mul hk))
-    exact h1.trans (le_mul_of_one_le_left (h4.trans h1) (by linarith only [hlq]))
-  · refine (hsN_measChoi_le fun V => formAvg_sectorVec_le_pow hq hp V).trans
+    exact h1.trans (le_mul_of_one_le_left (h4.trans h1) hlq)
+  · refine (hsN_measChoi_le fun V => formAvg_sectorVec_le_pow hq1 hp V).trans
       (pow_le_pow_left₀ (by positivity) ?_ 2)
     have h4 : (0 : ℝ) ≤ k * n := by positivity
     have e : (q : ℝ) ^ (k * n) = Real.exp (((k * n : ℕ) : ℝ) * Real.log q) := by
       rw [Real.exp_nat_mul, Real.exp_log hq0]
     rw [e, Nat.cast_mul, mul_comm]
-    exact Real.exp_le_exp.2 (mul_le_mul (by linarith only []) h1 h4 (by linarith only [hlq]))
+    exact Real.exp_le_exp.2 (mul_le_mul (by linarith only [hlq]) h1 h4 (by linarith only [hlq]))
 
 /-- **The count**: a burn-in, and then a part that contracts by `exp (−D)` with
-`D ≥ n k log q + log (1/ε) + burnC q · relCount k n 1`. -/
-theorem isStrongRelativeDesign_of_burnIn_count (hq : 1 ≤ q) {ν ν₁ : Measure (UG (Reg n q))} [IsProbabilityMeasure ν]
+`D ≥ n k log q + log (1/ε) + 6 log(q) relCount k n 1`. -/
+theorem isStrongRelativeDesign_of_burnIn_count (hq : 2 ≤ q) {ν ν₁ : Measure (UG (Reg n q))} [IsProbabilityMeasure ν]
     [IsProbabilityMeasure ν₁] {k : ℕ} (hk : 1 ≤ k) {D ε : ℝ} (hε : 0 < ε)
     (hburn : ∀ p p' : ℕ, p + p' ≤ k → ∀ V : UG (Reg n q),
       formAvg ν₁ (sectorVec p p' (V : Matrix (Reg n q) (Reg n q) ℂ)) ≤ 4 * (k.factorial : ℝ))
     (h : ∀ p p' : ℕ, p + p' ≤ k →
       hsN (measChoi p p' ν - measChoi p p' (haar (Reg n q))) ≤ Real.exp (-D) ^ 2 * hsN (measChoi p p' ν₁))
-    (hD : n * k * Real.log q + Real.log (1 / ε) + burnC q * relCount k n 1 ≤ D) : IsStrongRelativeDesign ν k ε := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  refine isStrongRelativeDesign_of_hsN hq (η := Real.exp (-D) * Real.exp (burnC q * relCount k n 1)) (by positivity)
+    (hD : n * k * Real.log q + Real.log (1 / ε) + 6 * (Real.log q * relCount k n 1) ≤ D) : IsStrongRelativeDesign ν k ε := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  refine isStrongRelativeDesign_of_hsN (by omega) (η := Real.exp (-D) * Real.exp (6 * (Real.log q * relCount k n 1))) (by positivity)
     (fun p p' hp => (h p p' hp).trans ?_) ?_
   · rw [mul_pow]
     exact mul_le_mul_of_nonneg_left (hsN_measChoi_le_exp hq hk hp (hburn p p' hp)) (sq_nonneg _)

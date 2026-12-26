@@ -1,6 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.Middle
 import Designs.Strong.Relative.MatchingDesign
-import Designs.Strong.Relative.Layers.Conversion
+import Misc.Designs.Sharpenings.LayerMoment.Conversion
 
 /-!
 # From the contraction of random matching layers to relative error

@@ -1,8 +1,8 @@
-import Designs.Strong.Relative.Matchings.Conversion
 import Designs.Strong.Relative.Matchings.LayerNorm
+import Misc.Designs.Sharpenings.LayerMoment.MatchingConversion
 
 /-!
-# The number of random matching layers
+# Independent random matchings without a burn-in
 
 For `r > 2 / (q² + 1)`, `k ≥ 2`, `ε ≤ 1` and all `n ≥ n₀(q, r)`,
 `T ≥ (n (k log q + (1/2) log m_k) + log (1/ε)) / log (1/r)` random matching layers form a strong `k`-design with relative
@@ -17,7 +17,8 @@ do not grow with `n`; the difference between `κ` and `r` pays for them, because
 ## Main results
 
 * `layerFactor_pow_mul_le_moment`: the count;
-* **`exists_matchingRelDesign_moment`**: the design.
+* **`matchingRelDesignMoment : MatchingRelDesignMoment`**: the design. The values of the moment `gateTraceMoment` are in
+  `GateMoment.lean`.
 -/
 
 open Matrix MeasureTheory Finset
@@ -28,7 +29,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (IsStrongRelativeDesign scheduleLaw)
 
 /-- **The count.** For `n` large in terms of `q`, `κ` and `r`, the bound on `T` gives `T ≥ 2` and
 `κ^(T − 2) q^(nk) q^k b^(n/2) ≤ ε`. -/
@@ -99,14 +99,9 @@ theorem layerFactor_pow_mul_le_moment {q k n T : ℕ} {ε κ r b : ℝ} (hq : 2 
   push_cast
   linarith only [hT', h4, h5, h6, h7, h8]
 
-/-- **Strong relative-error `k`-designs from random matchings, for many sites.** -/
-theorem exists_matchingRelDesign_moment {q : ℕ} {r : ℝ} (hq : 2 ≤ q)
-    (hr : 2 / ((q : ℝ) ^ 2 + 1) < r) (hr1 : r < 1) :
-    ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 2 ≤ k → 0 < ε → ε ≤ 1 →
-      ∀ T : ℕ, (n * (k * Real.log q + 1 / 2 * Real.log (∫ u : UG (Fin q × Fin q),
-          ‖(u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ).trace‖ ^ k ∂haar (Fin q × Fin q))) + Real.log (1 / ε)) /
-            Real.log (1 / r) ≤ T →
-        IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε := by
+/-- **Strong relative-error `k`-designs from random matchings without a burn-in, for many sites.** -/
+theorem matchingRelDesignMoment : MatchingRelDesignMoment := by
+  intro q r hq hr hr1
   have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
   obtain ⟨κ, hκ, hκr⟩ := exists_between hr
   have hκ0 : 0 < κ := lt_of_le_of_lt (by positivity) hκ

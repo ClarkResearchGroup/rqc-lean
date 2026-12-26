@@ -1,7 +1,7 @@
 import Designs.KCopies.Averages.DisjointGates
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
-import Designs.Strong.Relative.Layers.GateMoment
-import Designs.Strong.Relative.Layers.InvariantNorm
+import Misc.Designs.Sharpenings.LayerMoment.GateMoment
+import Misc.Designs.Sharpenings.LayerMoment.InvariantNorm
 
 /-!
 # One layer of disjoint gates and the global twirl on positive matrices
@@ -167,13 +167,6 @@ def layerRep {L : ℕ} (S : Fin L → Edge n) (hS : ∀ i j, i ≠ j → ¬ Touc
     show parRep p p' (circuit S (g * h)) = parRep p p' (circuit S g) * parRep p p' (circuit S h)
     rw [circuit_mul_circuit S hS, parRep_mul])
   continuous_toFun := (continuous_parRep p p' (continuous_circuit S)).subtype_mk _
-
-/-- `|tr (U^{⊗p} ⊗ Ū^{⊗p'})| = |tr U|^(p + p')`. -/
-theorem norm_trace_parRep (U : Matrix (Reg n q) (Reg n q) ℂ) : ‖(parRep p p' U).trace‖ = ‖U.trace‖ ^ (p + p') := by
-  have h : (parRep p p' U).trace = U.trace ^ p * star U.trace ^ p' := by
-    simp only [Matrix.trace, Matrix.diag_apply, parRep, Matrix.of_apply]
-    rw [Fintype.sum_prod_type, star_sum, Fintype.sum_pow, Fintype.sum_pow, Finset.sum_mul_sum]
-  rw [h, norm_mul, norm_pow, norm_pow, norm_star, pow_add]
 
 /-- The average of `|tr|` over the group of a layer. -/
 theorem integral_norm_trace_layer (hq : 1 ≤ q) {L : ℕ} (S : Fin L → Edge n)

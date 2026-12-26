@@ -1,41 +1,42 @@
+import Designs.Graphs.Staircase
 import Designs.Strong.Relative.BrickworkNorm
-import Designs.Operational.Relative
-import Designs.Strong.Relative.Contraction
-import Designs.Strong.Relative.Layers.Conversion
+import Designs.Strong.Relative.BurnIn.General
+import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 
 /-!
 # Strong relative-error `k`-designs from one-dimensional brickwork
 
 `T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)` and
-`q ≥ 2`, form a strong `k`-design with two-sided relative error `ε ≤ 1`, `k ≥ 2`, if
-`T ≥ 1 + ((n + 2) k log q + ((n − 2) / 2) log m_k + log (1/ε)) / brickRate q`. Here `m_k` is the average of `|tr u|^k` over
-`U(q²)`; for `k = 2` the first two terms are `(2 n + 4) log q`. The matching lower bound is in `Results/Strong/Relative.lean`.
+`q ≥ 2`, form a strong `k`-design with two-sided relative error `ε ≤ 1` if
+`T ≥ (n k log q + log (1/ε)) / brickRate q + 10¹² log(q) relCount k n 1`. The matching lower bound is in
+`Results/Strong/Relative.lean`.
 
 ## Proof
 
 By `hsN_chainBrickwork_sub_haarCE_le` the averaged channel of the circuit differs from the global twirl by at most
-`exp (− brickRate q (T − 1))` in Hilbert–Schmidt operator norm, in every sector and for every reference. The first and
-the last layer consist of `L ≥ (n − 2) / 2` disjoint gates, so by `strongRelLe_of_layers` the relative error is at most
-`q^(nk) q^((n − 2L) k) m_k^L` times this. Since `m_k ≤ q^(2k)`, this factor is largest for `L = (n − 2) / 2`.
+`exp (− brickRate q (T − 1))` in Hilbert–Schmidt operator norm, in every sector and for every reference. Two consecutive
+layers contain every edge of the chain, so they are a window. Hence `2 K` layers contain `K` windows, and with
+`K ≥ 4 · 10¹¹ log(q) relCount k n 1` they are a weak `k`-design with relative error `1` (`relKDesign`). With these layers as a
+burn-in, `isStrongRelativeDesign_of_burnIn_count` gives the count.
 
-For all `k` and all `ε > 0` the criterion `strongRelLe_of_chanList_contraction` gives the same with `q^(2nk)` as the factor.
+For all `k` and all `ε > 0` the criterion `strongRelLe_of_chanList_contraction`, without a burn-in, has the factor `q^(2nk)`.
 
 ## Main results
 
-* `length_chainLayer`: the number of gates in a layer;
+* `measChoi_circuitLaw`: the Choi matrix of a fixed circuit as the value of its averaged channel;
+* `hasWindowsL_chainBrickwork`: `2 K` layers contain `K` windows;
 * **`brickworkRelDesign : BrickworkRelDesign`**: the strong `k`-design with relative error `ε`;
-* `brickwork_count_le`, `brickwork_count_le_all`: bounds on the count that contain no moment;
 * **`brickworkRelDesign_all : BrickworkRelDesignAll`**: a larger number of layers, for all `k` and all `ε > 0`.
 -/
 
 open Matrix MeasureTheory
-open scoped ComplexOrder
 
 noncomputable section
 
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsRelativeDesign circuitLaw)
 
 /-! ## The rate of a layer -/
 
@@ -48,6 +49,16 @@ theorem brickRate_pos {q : ℕ} (hq : 2 ≤ q) : 0 < brickRate q := by
   refine Real.log_pos ?_
   rw [one_lt_div (by linarith)]
   nlinarith only [hq']
+
+/-- The rate is at least `1/5`. -/
+theorem one_le_five_mul_brickRate {q : ℕ} (hq : 2 ≤ q) : 1 ≤ 5 * brickRate q := by
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h := Real.one_sub_inv_le_log_of_pos (show 0 < ((q : ℝ) ^ 2 + 1) / (2 * q) by positivity)
+  have h1 : (((q : ℝ) ^ 2 + 1) / (2 * q))⁻¹ ≤ 4 / 5 := by
+    rw [inv_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith only [hq']
+  rw [brickRate]
+  linarith only [h, h1]
 
 /-- The contraction factor of a brickwork layer is `2 q / (q² + 1) = exp (− brickRate q)`. -/
 theorem exp_neg_brickRate {q : ℕ} (hq : 2 ≤ q) :
@@ -70,25 +81,7 @@ theorem brickFactor_pow_mul_le {q k n T : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hε : 
   push_cast
   linarith
 
-/-! ## The first and the last layer -/
-
-/-- A layer of brickwork on `n` sites with parity `r` has `⌊(n − r) / 2⌋` gates. -/
-theorem length_chainLayer (n : ℕ) {r : ℕ} (hr : r < 2) : (chainLayer n r).length = (n - r) / 2 := by
-  have key : ∀ m : ℕ, ((List.finRange m).filter fun i => i.1 % 2 = r).length = (m + 1 - r) / 2 := fun m => by
-    induction m with
-    | zero =>
-      rw [List.finRange_zero, List.filter_nil, List.length_nil]
-      omega
-    | succ m ih =>
-      have e : ((fun i : Fin (m + 1) => decide (i.1 % 2 = r)) ∘ Fin.castSucc) = fun i : Fin m => decide (i.1 % 2 = r) := rfl
-      rw [List.finRange_succ_last, List.filter_append, List.length_append, List.filter_map, List.length_map, e, ih]
-      by_cases h : m % 2 = r
-      · rw [List.filter_cons_of_pos (by simpa using h), List.filter_nil, List.length_singleton]
-        omega
-      · rw [List.filter_cons_of_neg (by simpa using h), List.filter_nil, List.length_nil]
-        omega
-  rw [chainLayer, List.length_map, key]
-  omega
+/-! ## The windows of brickwork -/
 
 /-- Brickwork with `T + 1` layers is one layer followed by brickwork with `T` layers. -/
 theorem chainBrickwork_succ' (n s T : ℕ) :
@@ -99,102 +92,76 @@ theorem chainBrickwork_succ' (n s T : ℕ) :
   rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
   exact congrArg (fun f => chainLayer n (s % 2) ++ (List.range T).flatMap f) e
 
-/-- `log m_k ≤ 2 (k − 2) log q`. -/
-theorem log_gateTraceMoment_le {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) :
-    Real.log (gateTraceMoment q k) ≤ 2 * ((k : ℝ) - 2) * Real.log q := by
-  have h := Real.log_le_log (one_pos.trans_le (one_le_gateTraceMoment hq hk)) (gateTraceMoment_le_pow hq hk)
-  rw [Real.log_pow, Nat.cast_mul, Nat.cast_sub hk] at h
-  exact_mod_cast h
-
-/-- The constant of a layer of `L` gates is largest for `L = (n − 2) / 2`. -/
-theorem layerConst_le_exp {q k n L : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) (h1 : 2 * L ≤ n) (h2 : n ≤ 2 * L + 2) :
-    (q : ℝ) ^ (k * n) * ((q : ℝ) ^ ((n - 2 * L) * k) * gateTraceMoment q k ^ L) ≤
-      Real.exp ((n + 2) * k * Real.log q + (n - 2) / 2 * Real.log (gateTraceMoment q k)) := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hQ : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hb : 0 < gateTraceMoment q k := one_pos.trans_le (one_le_gateTraceMoment (by omega) hk)
-  have h3 := log_gateTraceMoment_le (by omega : 1 ≤ q) hk
-  have a1 := pow_pos hq0 (k * n)
-  have a2 := pow_pos hq0 ((n - 2 * L) * k)
-  have a3 := pow_pos hb L
-  rw [← Real.log_le_iff_le_exp (mul_pos a1 (mul_pos a2 a3)), Real.log_mul a1.ne' (mul_pos a2 a3).ne',
-    Real.log_mul a2.ne' a3.ne', Real.log_pow, Real.log_pow, Real.log_pow, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub h1]
-  have h2' : (n : ℝ) ≤ 2 * L + 2 := by exact_mod_cast h2
-  have h4 : 0 ≤ (2 * (L : ℝ) + 2 - n) * (2 * k * Real.log q - Real.log (gateTraceMoment q k)) :=
-    mul_nonneg (by linarith only [h2']) (by linarith only [h3, hQ])
-  push_cast
-  linarith only [h4]
-
-/-! ## The count -/
-
-/-- The count of `BrickworkRelDesign`: `(n + 2) k log q + ((n − 2) / 2) log m_k ≤ (2 n (k − 1) + 4) log q`. -/
-theorem brickwork_count_le {q k n : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) :
-    (n + 2) * k * Real.log q + (n - 2) / 2 * Real.log (gateTraceMoment q k) ≤
-      (2 * n * ((k : ℝ) - 1) + 4) * Real.log q := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have h := mul_le_mul_of_nonneg_left (log_gateTraceMoment_le hq hk) (by linarith only [hn'] : (0 : ℝ) ≤ ((n : ℝ) - 2) / 2)
-  linarith only [h]
-
-/-- The count of `BrickworkRelDesign` is at most the one of `BrickworkRelDesignAll`, for every `n ≥ 2` and `k ≥ 2`. -/
-theorem brickwork_count_le_all {q k n : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) :
-    (n + 2) * k * Real.log q + (n - 2) / 2 * Real.log (gateTraceMoment q k) ≤ 2 * n * k * Real.log q := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hQ : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have h := mul_nonneg (sub_nonneg.2 hn') hQ
-  linarith only [h, brickwork_count_le hq hk hn]
+/-- `2 K` layers of brickwork contain `K` windows. -/
+theorem hasWindowsL_chainBrickwork {n : ℕ} (hn : 2 ≤ n) (K : ℕ) :
+    ∀ s : ℕ, HasWindowsL (chainBrickwork n s (2 * K)) K IsWindow := by
+  induction K with
+  | zero => exact fun s => hasWindowsL_zero _ _
+  | succ K ih =>
+    intro s
+    refine hasWindowsL_succ.2 ⟨[], chainLayer n (s % 2) ++ chainLayer n ((s + 1) % 2), _,
+      SimpleGraph.Connected.mono (SimpleGraph.fromEdgeSet_mono ?_) (stair_isWindow hn), ih (s + 2), ?_⟩
+    · rintro z ⟨e, he, rfl⟩
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.1 he
+      have hm : ∀ r, i.1 % 2 = r → stairGate n i ∈ chainLayer n r := fun r h =>
+        List.mem_map.2 ⟨i, List.mem_filter.2 ⟨List.mem_finRange i, by simpa using h⟩, rfl⟩
+      exact ⟨_, List.mem_append.2 ((by omega : i.1 % 2 = s % 2 ∨ i.1 % 2 = (s + 1) % 2).imp (hm _) (hm _)), rfl⟩
+    · rw [show 2 * (K + 1) = 2 * K + 1 + 1 by ring, chainBrickwork_succ', chainBrickwork_succ', List.nil_append,
+        List.append_assoc]
 
 /-! ## The strong design -/
 
-/-- **Strong relative-error `k`-designs from one-dimensional brickwork**: for `k ≥ 2` and `ε ≤ 1`, `T` alternating layers on
-an open chain of `n ≥ 2` sites form a strong `k`-design with relative error `ε` if
-`T ≥ 1 + ((n + 2) k log q + ((n − 2) / 2) log m_k + log (1/ε)) / brickRate q`. -/
+/-- The Choi matrix of the circuit with gate list `l` is the image of the entangled state under its averaged channel. -/
+theorem measChoi_circuitLaw {n q : ℕ} (p p' : ℕ) (l : List (Edge n)) :
+    measChoi p p' (circuitLaw q l.get) = chanList p p' (PReg n q p p') l (bellOmega (PReg n q p p')) := by
+  rw [← (isLawOf_circuitLaw l.get).secChoi_eq p p', secChoi_lawAvg]
+  exact secChoi_circuitAvgC q p p' l
+
+/-- **Strong relative-error `k`-designs from one-dimensional brickwork**, with the first layers as a burn-in. -/
 theorem brickworkRelDesign : BrickworkRelDesign := by
   intro q k n s ε hq hk hn hε hε1 T hT
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hQ : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hB : 0 ≤ Real.log (gateTraceMoment q k) := Real.log_nonneg (one_le_gateTraceMoment (by omega) hk)
+  have hρ := brickRate_pos hq
+  have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  obtain ⟨N, hN⟩ : ∃ N : ℝ, N = (n + 2) * k * Real.log q + (n - 2) / 2 * Real.log (gateTraceMoment q k) := ⟨_, rfl⟩
-  have hN0 : 0 ≤ N := by
-    have h1 : 0 ≤ ((n : ℝ) + 2) * k * Real.log q := by positivity
-    have h2 : 0 ≤ ((n : ℝ) - 2) / 2 * Real.log (gateTraceMoment q k) := mul_nonneg (by linarith only [hn']) hB
-    linarith only [hN, h1, h2]
-  change 1 + (_ + Real.log (1 / ε)) / brickRate q ≤ T at hT
-  rw [← hN] at hT
-  have hT1 : 1 ≤ T := by
-    have h : (1 : ℝ) ≤ T := by linarith only [hT, div_nonneg (add_nonneg hN0 hE) (brickRate_pos hq).le]
-    exact_mod_cast h
-  obtain ⟨T, rfl⟩ : ∃ T', T = T' + 1 := ⟨T - 1, by omega⟩
-  -- the contraction times the constant of the layers
-  have hcount : (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ (T + 1 - 1) * Real.exp N ≤ ε := by
-    have h : (N + Real.log (1 / ε)) / brickRate q ≤ T := by
-      push_cast at hT
-      linarith only [hT]
-    rw [div_le_iff₀ (brickRate_pos hq), one_div, Real.log_inv] at h
-    rw [Nat.add_sub_cancel, ← exp_neg_brickRate hq, ← Real.exp_nat_mul, ← Real.exp_add]
-    refine (Real.exp_le_exp.2 ?_).trans (Real.exp_log hε).le
-    linarith only [h]
-  have hlayer : ∀ (r : ℕ), r < 2 → ∀ p p' : ℕ, p + p' ≤ k →
-      ∀ Y : Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ, Y.PosSemidef →
-        hsN (chanList p p' (PReg n q p p') (chainLayer n r) Y) ≤ Real.exp N * hsN (haarCE p p' (PReg n q p p') Y) := by
-    intro r hr p p' hpk Y hY
-    have hlen := length_chainLayer n hr
-    refine (hsN_chanList_le_haarCE_of_pairwise p p' _ (by omega) hpk hk (pairwise_chainLayer n r) (by omega) hY).trans ?_
-    rw [hN]
-    exact mul_le_mul_of_nonneg_right (layerConst_le_exp hq hk (by omega) (by omega)) (hsN_nonneg _)
-  refine (isStrongRelativeDesign_circuitLaw_iff (by omega) _ k ε).2 (strongRelLe_of_layers
-    (l₀ := chainLayer n (s % 2)) (l₁ := chainLayer n ((s + T) % 2)) (pairwise_chainLayer n _) (fun p p' X => ?_)
-    (fun p p' X => ?_) (by positivity) (Real.exp_pos N).le
-    (fun p p' _ X => hsN_chainBrickwork_sub_haarCE_le p p' _ hq hn s (T + 1) X)
-    (hlayer _ (Nat.mod_lt _ two_pos)) (hlayer _ (Nat.mod_lt _ two_pos)) hcount)
-  · rw [chainBrickwork_succ', chanList_append, chanList_append,
-      chanList_chanList_of_subset (pairwise_chainLayer n _) (fun _ he => he)]
-  · rw [chainBrickwork_succ, chanList_append]
-    exact chanList_chanList_of_subset (pairwise_chainLayer n _) (fun _ he => he) _
+  have hQ : 0 ≤ n * k * Real.log q := mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  change (n * k * Real.log q + Real.log (1 / ε)) / brickRate q + _ ≤ (T : ℝ) at hT
+  rw [mul_assoc (10 ^ 12 : ℝ)] at hT
+  set K := ⌈4 * 10 ^ 11 * Real.log q * relCount k n 1⌉₊ with hK
+  rw [mul_assoc] at hK
+  set W := Real.log q * relCount k n 1 with hWdef
+  have hK1 : (K : ℝ) < 4 * 10 ^ 11 * W + 1 := hK ▸ Nat.ceil_lt_add_one (by linarith only [hW])
+  have hmain : (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q + (2 * K + 1) ≤ T := by
+    have h1 : 6 * W / brickRate q ≤ 30 * W := by
+      rw [div_le_iff₀ hρ]
+      have := mul_le_mul_of_nonneg_left (one_le_five_mul_brickRate hq) (by linarith only [hW] : 0 ≤ 6 * W)
+      linarith only [this]
+    rw [add_div]
+    linarith only [hK1, hW, h1, hT]
+  have h0 : 0 ≤ (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q :=
+    div_nonneg (by linarith only [hQ, hE, hW]) hρ.le
+  obtain ⟨T₁, rfl⟩ : ∃ T₁, T = 2 * K + (T₁ + 1) := by
+    have h1 : 2 * K + 1 ≤ T := by
+      have : ((2 * K + 1 : ℕ) : ℝ) ≤ T := by push_cast; linarith only [hmain, h0]
+      exact_mod_cast this
+    exact ⟨T - (2 * K + 1), by omega⟩
+  have hburn : IsRelativeDesign (circuitLaw q (chainBrickwork n s (2 * K)).get) k 1 :=
+    relKDesign q k n _ K _ 1 hq hk hn one_pos le_rfl ((hasWindows_get_iff _ _ _).2 (hasWindowsL_chainBrickwork hn K s))
+      (Nat.le_ceil _)
+  have := nonempty_reg (n := n) (show 1 ≤ q by omega)
+  refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * brickRate q) hq hk hε (fun p p' hp V =>
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
+  · have h := hsN_chainBrickwork_sub_haarCE_le p p' (PReg n q p p') hq hn (s + 2 * K) (T₁ + 1)
+      (measChoi p p' (circuitLaw q (chainBrickwork n s (2 * K)).get))
+    rw [← exp_neg_brickRate hq, ← Real.exp_nat_mul, Nat.add_sub_cancel, mul_neg, measChoi_circuitLaw, ← chanList_append,
+      ← chainBrickwork_add, haarCE_chanList, ← measChoi_haar] at h
+    rwa [measChoi_circuitLaw, measChoi_circuitLaw]
+  · rw [← div_le_iff₀ hρ]
+    push_cast at hmain
+    linarith only [hmain]
 
 /-- **Strong relative-error `k`-designs from one-dimensional brickwork, for every `k` and every `ε > 0`**, in depth
-`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. For `k ≥ 2` and `ε ≤ 1`, `BrickworkRelDesign`
-(`Results/Strong/Relative.lean`) has a smaller depth (`brickwork_count_le_all`). -/
+`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. `BrickworkRelDesign` (`Results/Strong/Relative.lean`) has half of the
+main term, and a burn-in. -/
 def BrickworkRelDesignAll : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →

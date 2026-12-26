@@ -1,4 +1,4 @@
-import Misc.Designs.Sharpenings.BurnIn.General
+import Designs.Strong.Relative.BurnIn.General
 
 /-!
 # The product of a burn-in and an independent second part

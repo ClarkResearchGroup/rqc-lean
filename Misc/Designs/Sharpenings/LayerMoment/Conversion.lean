@@ -1,7 +1,7 @@
 import Designs.Graphs.EdgeColouring
 import Designs.Strong.Additive.HigherMoments.Matchings.OneLayer
 import Designs.Strong.Relative.Contraction
-import Designs.Strong.Relative.Layers.LayerInvariance
+import Misc.Designs.Sharpenings.LayerMoment.LayerInvariance
 
 /-!
 # Relative error of a circuit whose first and last gates form layers of disjoint gates

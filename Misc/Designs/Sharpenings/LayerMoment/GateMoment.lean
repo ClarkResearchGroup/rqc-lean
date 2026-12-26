@@ -1,8 +1,8 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import RqcLean.Haar.Index
 import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.Model.TwoQueries.CircuitMeasure
-import Results.Strong.Relative
+import Designs.Strong.Relative.BurnIn.General
+import Misc.Designs.Sharpenings.LayerMoment.Statement
+import RqcLean.Haar.Index
 
 /-!
 # Moments of the trace of a Haar unitary
@@ -115,10 +115,6 @@ theorem one_le_integral_norm_trace_pow [Nonempty ι] {k : ℕ} (hk : 2 ≤ k) :
   rw [← integral_norm_trace_sq ι]
   exact integral_norm_trace_pow_mono ι hk hk
 
-theorem norm_trace_le_card (U : UG ι) : ‖(U : Matrix ι ι ℂ).trace‖ ≤ Fintype.card ι := by
-  refine (norm_sum_le _ _).trans ((sum_le_sum fun i _ => entry_norm_bound_of_unitary U.2 i i).trans (le_of_eq ?_))
-  simp
-
 /-- `∫ |tr U|^k ≤ d^(k − 2)` for `k ≥ 2`. -/
 theorem integral_norm_trace_pow_le_card [Nonempty ι] {k : ℕ} (hk : 2 ≤ k) :
     ∫ U : UG ι, ‖(U : Matrix ι ι ℂ).trace‖ ^ k ∂haar ι ≤ (Fintype.card ι : ℝ) ^ (k - 2) := by
@@ -192,7 +188,7 @@ theorem one_le_gateTraceMoment {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) : 1 ≤
   have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
   exact one_le_integral_norm_trace_pow (Fin q × Fin q) hk
 
-/-- The count of `MatchingRelDesign` per site: `k log q + (1/2) log m_k ≤ 2 (k − 1) log q` for `k ≥ 2`. -/
+/-- The count of `MatchingRelDesignMoment` per site: `k log q + (1/2) log m_k ≤ 2 (k − 1) log q` for `k ≥ 2`. -/
 theorem moment_count_le {q k : ℕ} (hq : 1 ≤ q) (hk : 2 ≤ k) :
     k * Real.log q + 1 / 2 * Real.log (gateTraceMoment q k) ≤ 2 * ((k : ℝ) - 1) * Real.log q := by
   have h := Real.log_le_log (one_pos.trans_le (one_le_gateTraceMoment hq hk)) (gateTraceMoment_le_pow hq hk)
