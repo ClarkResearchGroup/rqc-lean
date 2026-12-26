@@ -2593,3 +2593,27 @@ one-site Pauli operator through the circuit exactly, by the voter chain. Both co
 Deleted with the old proofs: `hsForm*`, `pow_mul_le_moment`, `wall_arith`, `wall_proj_le`, `survival_le`, `wallDev*`, `wallZ*`,
 `haarCE_wallDev`, `gateCE_wallDev`, `trace_one_sub_wallOp`, `wallTest_adv` (one cut); `coneSites`, `isTriv_circuit_conj`, `coneVec`, `coneTest`,
 `parProb_coneTest*`, `haarLaw_coneTest_le`, `haar_normSq_conj_pauli`, `embedGate_eq_sum`, `commute_embedGate`, `zAt` and their lemmas (distance).
+
+## Gate count and weak depth from one exponential moment (26 Dec 2026)
+
+The gate count and the depth of weak designs both use the sum of the swap signs of the `n` sites, with a bound on its exponential moment
+that holds for every list of gates. The gate count therefore holds for every error below 1 (`gateCount_general`), and its rate improves.
+`Designs/LowerBounds/WeakDepth/Statement.lean` and `WeakDepthNecessary` are unchanged.
+
+| statement | now | earlier version |
+|---|---|---|
+| `GateCountLower`, `gateCount_of_weakErrLe` | `n (log n − 9) / (4 log((q² + 1)/2)) ≤ L` | `n (log n − 9) / (4 log(q² + 1)) ≤ L` |
+| `MatchingDepthLower`, `matchingDepth_of_weakErrLe` | `(log n − 9) / (2 log((q² + 1)/2)) ≤ T` | `(log n − 9) / (2 log(q² + 1)) ≤ T` |
+| `GateCount.sum_accept_haar_le` | Haar accepts with probability at most `2 e^{−g²/(16V)}` | at most `1/5` |
+| `GateCount.le_sum_accept` | the circuit accepts with probability at least `1 − e^{−g²/(16V)}` | at least `3/5` |
+
+| old name | new name |
+|---|---|
+| module `Designs/CutBounds/CollisionTest` | `Misc/Designs/StrongKDesign/RandomEdge/Matched/CollisionTest` |
+| `WeakLower.{gateKernel_nonneg, gateKernel_off, gateKernel_on}` | the same names in `StrongKDesign.RelativeMixed` (`Designs/LowerBounds/RelativeMixed/Proof`) |
+
+Deleted with the old proofs: `GateCount.{sum_siteDeg, gval*, one_div_le_gval, prod_le_pull, stepL_sq_sub_le, variance_char_le,
+variance_sites_le, sum_siteSum_signLaw, sum_siteSum_sq_signLaw, haarSum, haarSum_le, le_sum_pow_siteDeg}`; the module
+`Designs/LowerBounds/WeakDepth/Chain` with the lightcones (`cone*`, `layersCone`, `exists_packing`) and the weights of diagonal Pauli strings
+(`dmass*`, `suppIn*`, `kappa`, `rho`); in `Designs/LowerBounds/WeakDepth/Proof` the law of the measured strings (`ket0`, `lawAvg_zsq`,
+`haarLaw_zsq`, `pLaw`, `moment_pLaw`, `collStat`, `circuit_moment`, `gam`, `weakLowerExp_le` and their lemmas).

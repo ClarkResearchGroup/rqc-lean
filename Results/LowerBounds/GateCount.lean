@@ -43,8 +43,8 @@ def GateCountLower : Prop :=
     (n : ℝ) * (Real.log n - 9) / (4 * Real.log (((q : ℝ) ^ 2 + 1) / 2)) ≤ L
 
 /-- **Depth of random matchings.** If `T` layers, each an independent uniformly random maximum matching of the
-complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then `T ≥ (log n − 9) / (2 log((q² + 1)/2))`.
--/
+complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then
+`T ≥ (log n − 9) / (2 log((q² + 1)/2))`. -/
 def MatchingDepthLower : Prop :=
   ∀ (n q k T : ℕ), 2 ≤ q → 2 ≤ k →
     IsWeakDesign (scheduleLaw q (matchingSchedule n T)) k (1 / 4) →

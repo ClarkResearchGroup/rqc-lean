@@ -16,8 +16,9 @@ gate first (`r`). With `a = q/(q²+1)`, one gate maps the means `f B` of the pro
 Let `X` be a sum of products of signs `∑_B c_B χ_B` with `c_B ≥ 0` in which the sets that contain a given site have
 total weight at most `1`; the sum of all signs is an example. Take off the last gate, and let `κ ≤ 2` be the weight of
 the sets that it splits. Given the signs before it, `X` takes one of two values, which differ by at most `2κ`. By
-Hoeffding's lemma the conditional mean of `e^{θX}` is at most `e^{θ²κ}` times `e^{θX'}`, `X'` the conditional mean of `X`. Now `X'`
-is again such a sum, and its total weight is smaller by `(1 − 2a) κ`. So the sum of all `κ` is `(∑ c_B − 𝔼X)/(1 − 2a)`.
+Hoeffding's lemma the conditional mean of `e^{θX}` is at most `e^{θ²κ}` times `e^{θX'}`, `X'` the conditional mean
+of `X`. Now `X'` is again such a sum, and its total weight is smaller by `(1 − 2a) κ`. So the sum of all `κ` is
+`(∑ c_B − 𝔼X)/(1 − 2a)`.
 
 ## Main results
 
