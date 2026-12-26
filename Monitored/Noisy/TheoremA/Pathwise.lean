@@ -31,8 +31,7 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 `Y = BσB + 𝒩(σ)`, `n ≥ 1`):
 * `pathwise_step1` (eq:step1 in `C_B` form): `|T − d^{n−1}(tr σⁿ + c₁ + c₂ + noiseL)| ≤ C(ε³ + εη + η²) T₀`;
 * `pathwise_zeroth` (eq:T2/eq:Tbd): `|T − T₀| ≤ C(ε + η) T₀`;
-* `pathwise_first`: `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C(ε² + η) T₀` (Lemma 5 Step 3b, multiplied by `|ξ|`, and Lemma 6);
-* `pathwise_monC`: `d^{n−1}|c₁| ≤ C ε T₀`, `d^{n−1}|c₂| ≤ C ε² T₀`.
+* `pathwise_first`: `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C(ε² + η) T₀` (Lemma 5 Step 3b, multiplied by `|ξ|`, and Lemma 6).
 
 Proof: three applications of `coeff_bound` (via `IsPolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
 on `[0, 1/(3ε)]` by `trace_pow_mono`), `s ↦ tr(BσB + s𝒩(σ))ⁿ` (`fam2_tail`, bound `5ⁿ tr σⁿ` on `[0, 1/η]` by
@@ -420,47 +419,6 @@ theorem first_core {σ B : 𝕄} {K : ι → 𝕄} {ε η : ℝ} (hP : PWh B K �
     nlinarith
   linarith
 
-/-- coefficient bounds (core form): `|c₁| ≤ C ε tr σⁿ`, `|c₂| ≤ C ε² tr σⁿ` -/
-theorem monC_core {σ B : 𝕄} {ε : ℝ} (hσ : σ.PosSemidef) (hB : B.IsHermitian) (hε0 : 0 ≤ ε)
-    (hε : ε ≤ 1 / 3) (hlo : (B - 1 + ε • (1 : 𝕄)).PosSemidef)
-    (hhi : (ε • (1 : 𝕄) - (B - 1)).PosSemidef) {n : ℕ} (hn : 1 ≤ n) :
-    |monC1 n σ (B * B - 1)| ≤ polyTailConst n * 2 ^ n * 6 * ε * (σ ^ n).trace.re ∧
-      |monC2 n σ (B * B - 1)| ≤ polyTailConst n * 2 ^ n * 18 * ε ^ 2 * (σ ^ n).trace.re := by
-  have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
-  set F := frame hσ
-  have hF : F * Fᴴ = σ := frame_mul_conjTranspose hσ
-  have e1 := fam1_tail hF hσ hB hε0 hε hlo hhi n (j := 1) le_rfl
-  have e2 := fam1_tail hF hσ hB hε0 hε hlo hhi n (j := 2) (by norm_num)
-  have e3 := fam1_tail hF hσ hB hε0 hε hlo hhi n (j := 3) (by norm_num)
-  simp only [sum_range_succ, sum_range_zero, zero_add, frame_coef_zero hF, frame_coef_one hF _ hn,
-    frame_coef_two hF] at e1 e2 e3
-  have hK : 0 ≤ polyTailConst n := polyTailConst_nonneg n
-  set K := polyTailConst n * (2 ^ n * (σ ^ n).trace.re)
-  have hK0 : 0 ≤ K := by positivity
-  have hε2 : (3 * ε) ^ 2 ≤ 3 * ε := by nlinarith
-  have hε3 : (3 * ε) ^ 3 ≤ (3 * ε) ^ 2 := by nlinarith [pow_nonneg hε0 2]
-  constructor
-  · have hc := abs_sub (((B * σ * B) ^ n).trace.re - (σ ^ n).trace.re)
-      (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1)))
-    have e : ((B * σ * B) ^ n).trace.re - (σ ^ n).trace.re -
-        (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1))) =
-        monC1 n σ (B * B - 1) := by ring
-    rw [e] at hc
-    have : K * (3 * ε) ^ 2 ≤ K * (3 * ε) := mul_le_mul_of_nonneg_left hε2 hK0
-    calc _ ≤ _ := hc
-      _ ≤ K * (3 * ε) ^ 1 + K * (3 * ε) ^ 2 := add_le_add e1 e2
-      _ ≤ _ := by simp only [K] at this ⊢; nlinarith
-  · have hc := abs_sub (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1)))
-      (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1)))
-    have e : ((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1)) -
-        (((B * σ * B) ^ n).trace.re - ((σ ^ n).trace.re + monC1 n σ (B * B - 1) +
-          monC2 n σ (B * B - 1))) = monC2 n σ (B * B - 1) := by ring
-    rw [e] at hc
-    have : K * (3 * ε) ^ 3 ≤ K * (3 * ε) ^ 2 := mul_le_mul_of_nonneg_left hε3 hK0
-    calc _ ≤ _ := hc
-      _ ≤ K * (3 * ε) ^ 2 + K * (3 * ε) ^ 3 := add_le_add e2 e3
-      _ ≤ _ := by simp only [K] at this ⊢; nlinarith
-
 /-! ## Main statements (with the factor `d^{n−1}`) -/
 
 /-- **(eq:step1), `C_B` form.** `T = d^{n−1}[tr σⁿ + c₁ + c₂ + n tr(σⁿ⁻¹𝒩(σ))] + R`,
@@ -504,30 +462,5 @@ theorem pathwise_first (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   · intro d ι _ B K σ ε η hP hσ hε0 hε hη0 hη1
     have h := scale_d (D := (d : ℝ) ^ (n - 1)) (by positivity) (first_core hP hσ hε0 hε hη0 hη1 hn)
     simpa only [mul_assoc] using h
-
-/-- **Monitoring coefficients, pathwise.** `d^{n−1}|c₁| ≤ C_n ε T₀`, `d^{n−1}|c₂| ≤ C_n ε² T₀`. -/
-theorem pathwise_monC (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
-    ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
-      PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 →
-      (d : ℝ) ^ (n - 1) * |monC1 n σ (B * B - 1)| ≤ C * ε * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) ∧
-      (d : ℝ) ^ (n - 1) * |monC2 n σ (B * B - 1)| ≤
-        C * ε ^ 2 * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
-  refine ⟨polyTailConst n * 2 ^ n * 18, by have := polyTailConst_nonneg n; positivity, ?_⟩
-  intro d ι _ B K σ ε η hP hσ hε0 hε
-  obtain ⟨h1, h2⟩ := monC_core hσ hP.herm hε0 hε hP.eps_lo hP.eps_hi hn
-  have hD : (0 : ℝ) ≤ (d : ℝ) ^ (n - 1) := by positivity
-  have hT0 : 0 ≤ (σ ^ n).trace.re := trace_pow_nonneg hσ n
-  have hK : 0 ≤ polyTailConst n := polyTailConst_nonneg n
-  constructor
-  · have : polyTailConst n * 2 ^ n * 6 * ε * (σ ^ n).trace.re ≤
-        polyTailConst n * 2 ^ n * 18 * ε * (σ ^ n).trace.re := by
-      have : 0 ≤ polyTailConst n * 2 ^ n * ε * (σ ^ n).trace.re := by positivity
-      nlinarith
-    calc _ ≤ (d : ℝ) ^ (n - 1) * (polyTailConst n * 2 ^ n * 18 * ε * (σ ^ n).trace.re) :=
-          mul_le_mul_of_nonneg_left (h1.trans this) hD
-      _ = _ := by ring
-  · calc _ ≤ (d : ℝ) ^ (n - 1) * (polyTailConst n * 2 ^ n * 18 * ε ^ 2 * (σ ^ n).trace.re) :=
-          mul_le_mul_of_nonneg_left h2 hD
-      _ = _ := by ring
 
 end NoisyA

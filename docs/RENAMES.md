@@ -2577,5 +2577,5 @@ Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(
 
 `NoisyA.Fluct.fluct_sq` keeps the first-order noise term in the remainder (`pathwise_first`), since `Δ₂` contains `η²`. Statements unchanged.
 
-Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`;
+Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`, `pathwise_monC`, `monC_core`;
 from `Noisy/TheoremA/Fluct`: `LNf`, `continuous_LNf`, `pow4_le`; `sq_add4_le` is replaced by the three-term `sq_add3_le`.

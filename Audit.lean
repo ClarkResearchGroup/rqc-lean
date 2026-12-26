@@ -511,7 +511,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.pathwise_step1
 #print axioms NoisyA.pathwise_zeroth
 #print axioms NoisyA.pathwise_first
-#print axioms NoisyA.pathwise_monC
 
 -- Noisy/TheoremA/ProductHierarchy.lean
 #print axioms NoisyA.mem_PW
