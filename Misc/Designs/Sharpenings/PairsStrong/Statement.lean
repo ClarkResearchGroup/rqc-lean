@@ -11,9 +11,9 @@ import Results.Definitions.ScheduleLaw
 
 For fixed `q` and `n → ∞` the leading terms are `(q² + 1)/(2 (q² - 1)) · n ((3/2) log n + log (1/ε))` gates, for qubits
 `1.25 n log n + 0.83 n log (1/ε)`. Both constants are those of the lower bound `TwoDesignPairsLower`
-(`Results/LowerBounds/TwoDesignsSharp`), which holds up to a factor `1 - δ`, for `ε ≤ 1/8` and `log (2/ε)` at most a
-small multiple of `n`. The other terms are `n log A / G`, at most of order `n log log (n/ε)`, then `n log (700 q) / G`,
-and a factor `1 + O(1/√n)`.
+(`Results/LowerBounds/TwoDesignsSharp`), `(q² + 1)/(2 (q² - 1)) · n ((3/2) log n + log (1/ε) - ½ log log (2/ε) - 8)`
+gates for `ε ≤ 1/8` and `log (2/ε) ≤ n/432`. The other terms are `n log A / G`, at most of order `n log log (n/ε)`,
+then `n log (700 q) / G`, and a factor `1 + O(1/√n)`.
 
 `TwoDesignAllToAllHalf` (`Misc/Designs/Sharpenings/PairsStarStatement`) has `4.5 n log (8n/ε)`, for every `n ≥ 2`.
 -/
