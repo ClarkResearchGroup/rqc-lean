@@ -218,7 +218,7 @@ private theorem bondGate_mul (i : Fin (n - 1)) (g g' : UG (Fin q × Fin q)) :
 private theorem not_touches_bond {i j : Fin (n - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1) :
     ¬ Touches (pathEdge n i) (pathEdge n j) := by
   refine not_touches_iff.2 ⟨fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_⟩
-  · have h1 : i.1 = j.1 := congrArg Fin.val e
+  · have h1 : i.1 = j.1 := (congrArg Fin.val e :)
     omega
   · have h1 : i.1 = j.1 + 1 := congrArg Fin.val e
     omega
@@ -393,27 +393,27 @@ private def bitShear : Equiv.Perm (Fin 2 × Fin 2) where
     decide +kernel
 
 /-- The three choices for the gate `g` of a dressed gate: identity, swap, perfect tensor. -/
-private def pairPerm : Fin 3 → Equiv.Perm (Fin 4 × Fin 4) := ![Equiv.refl _, Equiv.prodComm _ _, fourPerm]
+private def choicePerm : Fin 3 → Equiv.Perm (Fin 4 × Fin 4) := ![Equiv.refl _, Equiv.prodComm _ _, fourPerm]
 
 /-- The gates on qubits for the three choices: `bitGate c` in the first and the third layer, its inverse in the second
 layer. -/
 private def bitGate : Fin 3 → Equiv.Perm (Fin 2 × Fin 2) := ![Equiv.refl _, Equiv.prodComm _ _, bitShear]
 
 private theorem choice_eq : ∀ c : Fin 3,
-    (![1, swapTwo 4, permGate fourPerm] : Fin 3 → UG (Fin 4 × Fin 4)) c = permGate (pairPerm c)
+    (![1, swapTwo 4, permGate fourPerm] : Fin 3 → UG (Fin 4 × Fin 4)) c = permGate (choicePerm c)
   | 0 => Subtype.ext (Matrix.ext fun a b =>
       show (1 : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ) a b = if a = b then 1 else 0 from Matrix.one_apply)
   | 1 => rfl
   | 2 => rfl
 
-/-- On four bits `a, b | d, e`: the map `pairPerm c` is `bitGate c` on the middle bits, then its inverse on the first
+/-- On four bits `a, b | d, e`: the map `choicePerm c` is `bitGate c` on the middle bits, then its inverse on the first
 two and on the last two bits, then `bitGate c` on the middle bits. -/
 private theorem bits_three : ∀ (c : Fin 3) (a b d e : Fin 2),
-    fourBits (pairPerm c (fourBits.symm (a, b), fourBits.symm (d, e))).1 =
+    fourBits (choicePerm c (fourBits.symm (a, b), fourBits.symm (d, e))).1 =
         (((bitGate c).symm (a, (bitGate c (b, d)).1)).1,
           (bitGate c (((bitGate c).symm (a, (bitGate c (b, d)).1)).2,
             ((bitGate c).symm ((bitGate c (b, d)).2, e)).1)).1) ∧
-      fourBits (pairPerm c (fourBits.symm (a, b), fourBits.symm (d, e))).2 =
+      fourBits (choicePerm c (fourBits.symm (a, b), fourBits.symm (d, e))).2 =
         ((bitGate c (((bitGate c).symm (a, (bitGate c (b, d)).1)).2,
             ((bitGate c).symm ((bitGate c (b, d)).2, e)).1)).2,
           ((bitGate c).symm ((bitGate c (b, d)).2, e)).2) := by
@@ -430,10 +430,10 @@ private theorem pairHom_mapOp (F : Reg m 4 → Reg m 4) :
   rw [mapOp_apply, mapOp_apply]
   exact if_congr (pairBits m).symm_apply_eq rfl rfl
 
-/-- The map `pairPerm c` on the pairs `(j, j + 1)` in terms of the qubits. -/
+/-- The map `choicePerm c` on the pairs `(j, j + 1)` in terms of the qubits. -/
 private theorem pairBits_bondMap {j : Fin (m - 1)} {i₀ i₁ i₂ : Fin (2 * m - 1)} (h₀ : i₀.1 = 2 * j.1)
     (h₁ : i₁.1 = 2 * j.1 + 1) (h₂ : i₂.1 = 2 * j.1 + 2) (c : Fin 3) (y : Reg (2 * m) 2) :
-    pairBits m (bondMap j (pairPerm c) ((pairBits m).symm y)) = bondMap i₁ (bitGate c)
+    pairBits m (bondMap j (choicePerm c) ((pairBits m).symm y)) = bondMap i₁ (bitGate c)
       (bondMap i₀ (bitGate c).symm (bondMap i₂ (bitGate c).symm (bondMap i₁ (bitGate c) y))) := by
   have hj := j.2
   -- the four qubits and the two pairs
@@ -469,13 +469,13 @@ private theorem pairBits_bondMap {j : Fin (m - 1)} {i₀ i₁ i₂ : Fin (2 * m 
   have d2 : bondMap i₁ (bitGate c) z3 s2 = (bitGate c (z3 s1, z3 s2)).2 := bondMap_snd _ _ (by omega) (by omega)
   have d3 : bondMap i₁ (bitGate c) z3 s3 = z3 s3 := bondMap_off _ _ (by omega) (by omega)
   -- the gate on the pairs
-  obtain ⟨X, hX⟩ : ∃ X, X = bondMap j (pairPerm c) ((pairBits m).symm y) := ⟨_, rfl⟩
+  obtain ⟨X, hX⟩ : ∃ X, X = bondMap j (choicePerm c) ((pairBits m).symm y) := ⟨_, rfl⟩
   rw [← hX]
   have y0 : (pairBits m).symm y J0 = fourBits.symm (y s0, y s1) := pairBits_symm_apply y (by omega) (by omega)
   have y1 : (pairBits m).symm y J1 = fourBits.symm (y s2, y s3) := pairBits_symm_apply y (by omega) (by omega)
-  have x0 : X J0 = (pairPerm c (fourBits.symm (y s0, y s1), fourBits.symm (y s2, y s3))).1 := by
+  have x0 : X J0 = (choicePerm c (fourBits.symm (y s0, y s1), fourBits.symm (y s2, y s3))).1 := by
     rw [hX, bondMap_fst (a := J0) (b := J1) _ _ f0 f1, y0, y1]
-  have x1 : X J1 = (pairPerm c (fourBits.symm (y s0, y s1), fourBits.symm (y s2, y s3))).2 := by
+  have x1 : X J1 = (choicePerm c (fourBits.symm (y s0, y s1), fourBits.symm (y s2, y s3))).2 := by
     rw [hX, bondMap_snd (a := J0) (b := J1) _ _ f0 f1, y0, y1]
   obtain ⟨B1, B2⟩ := bits_three c (y s0) (y s1) (y s2) (y s3)
   have p0 : pairBits m X s0 = (fourBits (X J0)).1 := pairBits_even X (by omega)
@@ -511,7 +511,7 @@ private theorem pairBits_bondMap {j : Fin (m - 1)} {i₀ i₁ i₂ : Fin (2 * m 
 
 private theorem reindex_choice {j : Fin (m - 1)} {i₀ i₁ i₂ : Fin (2 * m - 1)} (h₀ : i₀.1 = 2 * j.1)
     (h₁ : i₁.1 = 2 * j.1 + 1) (h₂ : i₂.1 = 2 * j.1 + 2) (c : Fin 3) :
-    pairHom m (bondGate j (permGate (pairPerm c))) = bondGate i₁ (permGate (bitGate c)) *
+    pairHom m (bondGate j (permGate (choicePerm c))) = bondGate i₁ (permGate (bitGate c)) *
       (bondGate i₀ (permGate (bitGate c).symm) * bondGate i₂ (permGate (bitGate c).symm)) *
         bondGate i₁ (permGate (bitGate c)) := by
   rw [bondGate_permGate j, bondGate_permGate i₀, bondGate_permGate i₁, bondGate_permGate i₂, pairHom_mapOp, mapOp_mul,
@@ -686,7 +686,7 @@ private theorem commute_ops (r : ℕ) (c : Fin (m - 1) → Fin 3) {i j : Fin (m 
     exact ⟨Commute.one_right _, Commute.one_right _⟩
 
 private theorem reindex_choiceLayer (r : ℕ) (c : Fin (m - 1) → Fin 3) :
-    pairHom m (chainGates r fun j => permGate (pairPerm (c j))) =
+    pairHom m (chainGates r fun j => permGate (choicePerm (c j))) =
       chainGates 1 (outerGates r c) * chainGates 0 (innerGates r c) * chainGates 1 (outerGates r c) := by
   have h1 : (List.ofFn fun j => outerOp r c j * innerOp r c j).prod =
       (List.ofFn (outerOp r c)).prod * (List.ofFn (innerOp r c)).prod :=
@@ -727,7 +727,7 @@ private theorem reindex_layer (r : ℕ) (d : Fin (m - 1) → GateData) :
         (chainGates 1 (outerGates r fun j => (d j).2.1) * chainGates 0 (innerGates r fun j => (d j).2.1) *
           chainGates 1 (outerGates r fun j => (d j).2.1)) * chainGates 0 (evenGates r fun j => (d j).2.2) := by
   have h : (fun j => ofData (permGate fourPerm) (d j)) = (fun j => localGate (d j).1) *
-      (fun j => permGate (pairPerm (d j).2.1)) * fun j => localGate (d j).2.2 := by
+      (fun j => permGate (choicePerm (d j).2.1)) * fun j => localGate (d j).2.2 := by
     funext j
     exact congrArg (fun g => localGate (d j).1 * g * localGate (d j).2.2) (choice_eq (d j).2.1)
   rw [h, chainGates_mul, chainGates_mul, map_mul, map_mul, reindex_localLayer r fun j => (d j).1,
@@ -853,6 +853,13 @@ private theorem measurable_choice (G : ℕ → (Fin (m - 1) → Fin 3) → Fin (
   (measurable_of_finite (G r)).comp (measurable_pi_iff.2 fun j =>
     measurable_fst.comp (measurable_snd.comp (measurable_pi_apply j)))
 
+private theorem measurable_mul_gates {Ω : Type*} [MeasurableSpace Ω] {N : ℕ} {v u : Ω → Fin N → UG (Fin 2 × Fin 2)}
+    (hv : Measurable v) (hu : Measurable u) : Measurable fun ω => v ω * u ω := by
+  have hm : Continuous fun p : UG (Fin 2 × Fin 2) × UG (Fin 2 × Fin 2) => p.1 * p.2 :=
+    continuous_fst.mul continuous_snd
+  exact measurable_pi_iff.2 fun i => hm.measurable.comp
+    (((measurable_pi_apply i).comp hv).prodMk ((measurable_pi_apply i).comp hu))
+
 private theorem measurable_qubitGates (t : ℕ) :
     Measurable fun ω : Fin m → Fin (m - 1) → GateData => qubitGates ω t := by
   have hv : ∀ k, Measurable fun ω : Fin m → Fin (m - 1) → GateData => vGates ω k :=
@@ -867,9 +874,7 @@ private theorem measurable_qubitGates (t : ℕ) :
   unfold qubitGates
   by_cases h0 : t % 4 = 0
   · simp only [ite_eq_left h0]
-    have hm : Continuous fun p : (Fin (2 * m - 1) → UG (Fin 2 × Fin 2)) ×
-        (Fin (2 * m - 1) → UG (Fin 2 × Fin 2)) => p.1 * p.2 := continuous_fst.mul continuous_snd
-    exact hm.measurable.comp ((hv (t / 4)).prodMk (hu (t / 4)))
+    exact measurable_mul_gates (hv (t / 4)) (hu (t / 4))
   · by_cases h2 : t % 4 = 2
     · simp only [ite_eq_right h0, ite_eq_left h2]
       exact measurable_gates (F := fun r d => innerGates r fun j => (d j).2.1) (measurable_choice innerGates) (t / 4)
@@ -939,8 +944,15 @@ private theorem measurable_factors (W : UG (Fin 4 × Fin 4)) : Measurable
     measurable_fst.prodMk ((hG.comp (measurable_fst.comp measurable_snd)).prodMk (measurable_snd.comp measurable_snd))
   exact h
 
-private theorem measurable_ofData (W : UG (Fin 4 × Fin 4)) : Measurable (ofData W) :=
-  continuous_dressed.measurable.comp (measurable_factors W)
+private theorem ofData_eq (W : UG (Fin 4 × Fin 4)) : ofData W =
+    (fun x : (UG (Fin 4) × UG (Fin 4)) × (UG (Fin 4 × Fin 4) × (UG (Fin 4) × UG (Fin 4))) =>
+      localGate x.1 * x.2.1 * localGate x.2.2) ∘ Prod.map id (Prod.map ![1, swapTwo 4, W] id) := by
+  funext d
+  rfl
+
+private theorem measurable_ofData (W : UG (Fin 4 × Fin 4)) : Measurable (ofData W) := by
+  rw [ofData_eq]
+  exact continuous_dressed.measurable.comp (measurable_factors W)
 
 private theorem map_ofData (W : UG (Fin 4 × Fin 4)) {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     (dataLaw b).map (ofData W) = dressedGate W b := by
