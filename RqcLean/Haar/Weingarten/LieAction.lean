@@ -1,5 +1,6 @@
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Matrix.Adjoint
+import RqcLean.Matrix.HilbertSchmidt.Norm
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
 /-!
@@ -8,7 +9,9 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 A `LieAction ι H` consists of a continuous unitary representation `R` of the unitary group of `ℂ^ι` on a
 finite-dimensional complex inner product space `H`, and of its infinitesimal version `rho`: a linear map from matrices
 to operators on `H` that turns commutators into commutators and adjoints into adjoints, and vanishes on the identity
-matrix. The main example is `H` = operators on `t` copies, on which a matrix acts by commutators.
+matrix. The two are linked by covariance (`R_conj`) and by the condition that a projection `p` acts by zero on every
+vector that is fixed by all unitaries `1 + (z - 1) p`, `‖z‖ = 1` (`rho_eq_zero_of_fixed`). The main example is `H` =
+operators on `t` copies, on which a matrix acts by commutators (`copiesAction` in `Weingarten/LieActionCopies`).
 
 For a splitting `e : ι ≃ κ × σ` of the index type, matrices on `κ` act by `M ⊗ 1`. This gives a `LieAction κ H`
 (`LieAction.restrict`), so everything proved about the Casimir operator of the whole index type holds for the Casimir
@@ -30,10 +33,16 @@ operator `casOn e` of a tensor factor.
   `commute_R_embFst_casOn`, `commute_R_embSnd_casOn`;
 * `LieAction.commute_casOn_casOn_of_nested`, `LieAction.commute_casOn_prodComm`: Casimir operators of nested and of
   complementary factors commute;
+* **`LieAction.casOn_apply_eq_zero_of_fixed`**, `LieAction.V_apply_eq_zero_of_fixed`: a vector that is fixed by the
+  unitaries of a tensor factor is annihilated by the Casimir operator of that factor;
+* `LieAction.casOn_eq_cas_of_unique`: if the complementary factor is one-dimensional, `casOn e` is `cas`;
 * `LieAction.sum_rho_mul_star_eq_cas`: the Casimir operator can be computed in every orthonormal basis of matrices;
-* **`LieAction.norm_commutator_quadQ_le`**: on the eigenspace of the Casimir operator with eigenvalue `|κ| v`, `v > 0`,
-  the commutator of two operators `quadQ` with `h, h', k, k'` of Hilbert–Schmidt norm at most `1` has norm at most
-  `8 v^(-1/2)`; `norm_commutator_quadQ_le_sqrt` is the sharper bound `8 (|δ| v)^(-1/2)`;
+* **`LieAction.norm_commutator_quadQ_le`**: on the eigenspace of the Casimir operator with eigenvalue `|α × δ| v`,
+  `v > 0`, the commutator of two operators `quadQ` with `h, h', k, k'` of Hilbert–Schmidt norm at most `1` has norm at
+  most `8 v^(-1/2)`; `norm_commutator_quadQ_le_sqrt` is the sharper bound `8 (|δ| v)^(-1/2)`;
+* `LieAction.commute_quadQ_casOn_fst`, `LieAction.norm_quadQ_apply_le`: `quadQ` commutes with the Casimir operator of
+  the first factor, and does not increase the norm on the eigenspace of the Casimir operator with eigenvalue `c > 0` if
+  `h, k` have Hilbert–Schmidt norm at most `1`;
 * `LieAction.quadQ_self_nonneg`, `LieAction.sum_quadQ_traceless`: positivity of `quadQ c h h`, and its sum over an
   orthonormal basis of the traceless matrices.
 -/
@@ -70,6 +79,13 @@ theorem entrySq_sub_le (M N : Matrix κ κ ℂ) : entrySq (M - N) ≤ 2 * (entry
   have h0 := norm_nonneg (M r.1 r.2 - N r.1 r.2)
   rw [Matrix.sub_apply]
   nlinarith only [h, h0, sq_nonneg (‖M r.1 r.2‖ - ‖N r.1 r.2‖), norm_nonneg (M r.1 r.2), norm_nonneg (N r.1 r.2)]
+
+/-- `entrySq` is the squared Hilbert–Schmidt norm `hsN M = re tr(Mᴴ M)`. -/
+theorem entrySq_eq_hsN (M : Matrix κ κ ℂ) : entrySq M = StrongKDesign.hsN M := by
+  rw [StrongKDesign.hsN_eq_sum, entrySq_eq_sum_sum, Finset.sum_comm]
+
+theorem entrySq_eq_one_of_trace {M : Matrix κ κ ℂ} (h : (Mᴴ * M).trace = 1) : entrySq M = 1 := by
+  rw [entrySq_eq_hsN, StrongKDesign.hsN, h, Complex.one_re]
 
 theorem trace_mul_eq_sum_prod (M N : Matrix κ κ ℂ) : (M * N).trace = ∑ r : κ × κ, M r.1 r.2 * N r.2 r.1 := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fintype.sum_prod_type]
@@ -473,10 +489,80 @@ theorem embFst_embFst {κ₁ κ₂ : Type*} [DecidableEq κ₂] (e : ι ≃ κ �
 
 end Embedding
 
+/-! ## Projections -/
+
+section Projections
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+/-- For an orthogonal projection `p` and `‖z‖ = 1` the matrix `1 + (z - 1) p` is unitary. -/
+theorem one_add_smul_mem_unitaryGroup {p : Matrix κ κ ℂ} (hp : pᴴ = p) (hpp : p * p = p) {z : ℂ} (hz : ‖z‖ = 1) :
+    1 + (z - 1) • p ∈ Matrix.unitaryGroup κ ℂ := by
+  have hz' : z * star z = 1 := by
+    rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hz]
+    norm_num
+  have h1 : (1 + (z - 1) • p) * (1 + (star z - 1) • p) = 1 + (z * star z - 1) • p := by
+    simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_smul_comm, hpp]
+    module
+  rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.conjTranspose_add, Matrix.conjTranspose_one,
+    Matrix.conjTranspose_smul, hp, star_sub, star_one, h1, hz', sub_self, zero_smul, add_zero]
+
+/-- Orthogonal projections span the space of all matrices. -/
+theorem mem_of_projections (L : Submodule ℂ (Matrix κ κ ℂ))
+    (hL : ∀ p : Matrix κ κ ℂ, pᴴ = p → p * p = p → p ∈ L) (M : Matrix κ κ ℂ) : M ∈ L := by
+  have hd : ∀ a : κ, Matrix.single a a (1 : ℂ) ∈ L := fun a =>
+    hL _ (by rw [Matrix.conjTranspose_single, star_one]) (by rw [Matrix.single_mul_single_same, one_mul])
+  have ho : ∀ a b : κ, Matrix.single a b (1 : ℂ) ∈ L := by
+    intro a b
+    rcases eq_or_ne a b with rfl | hab
+    · exact hd a
+    -- the projection onto the vector `(e_a + z̄ e_b) / √2`
+    have hp : ∀ z : ℂ, z * star z = 1 → (1 / 2 : ℂ) • (Matrix.single a a (1 : ℂ) + Matrix.single b b 1 +
+        z • Matrix.single a b 1 + star z • Matrix.single b a 1) ∈ L := by
+      intro z hz
+      refine hL _ ?_ ?_
+      · have h2 : star (1 / 2 : ℂ) = 1 / 2 := by simp
+        simp only [Matrix.conjTranspose_smul, Matrix.conjTranspose_add, Matrix.conjTranspose_single, star_one,
+          star_star, h2]
+        congr 1
+        abel
+      · have h3 : (Matrix.single a a (1 : ℂ) + Matrix.single b b 1 + z • Matrix.single a b 1 +
+            star z • Matrix.single b a 1) * (Matrix.single a a (1 : ℂ) + Matrix.single b b 1 +
+            z • Matrix.single a b 1 + star z • Matrix.single b a 1) = (2 : ℂ) • (Matrix.single a a (1 : ℂ) +
+            Matrix.single b b 1 + z • Matrix.single a b 1 + star z • Matrix.single b a 1) := by
+          simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, Matrix.single_mul_single_same,
+            Matrix.single_mul_single_of_ne _ _ _ _ hab, Matrix.single_mul_single_of_ne _ _ _ _ hab.symm, mul_one,
+            smul_zero, add_zero, zero_add]
+          match_scalars <;> first | ring1 | linear_combination hz
+        rw [smul_mul_smul_comm, h3, smul_smul]
+        norm_num
+    have h1 := hp 1 (by simp)
+    have h2 := hp Complex.I (by simp)
+    have e : Matrix.single a b (1 : ℂ) = (1 / 2 : ℂ) • (Matrix.single a a (1 : ℂ) + Matrix.single b b 1 +
+        (1 : ℂ) • Matrix.single a b 1 + star (1 : ℂ) • Matrix.single b a 1) + (-Complex.I) • (1 / 2 : ℂ) •
+        (Matrix.single a a (1 : ℂ) + Matrix.single b b 1 + Complex.I • Matrix.single a b 1 +
+          star Complex.I • Matrix.single b a 1) +
+        (-(1 - Complex.I) / 2) • (Matrix.single a a (1 : ℂ) + Matrix.single b b 1) := by
+      have hI : -Complex.I * (1 / 2 * Complex.I) = 1 / 2 := by linear_combination (-1 / 2 : ℂ) * Complex.I_mul_I
+      have hI' : -Complex.I * (1 / 2 * star Complex.I) = -(1 / 2) := by
+        rw [Complex.star_def, Complex.conj_I]
+        linear_combination (1 / 2 : ℂ) * Complex.I_mul_I
+      simp only [smul_add, smul_smul, hI, hI', star_one]
+      module
+    rw [e]
+    exact L.add_mem (L.add_mem h1 (L.smul_mem _ h2)) (L.smul_mem _ (L.add_mem (hd a) (hd b)))
+  rw [Matrix.matrix_eq_sum_single M]
+  refine L.sum_mem fun a _ => L.sum_mem fun b _ => ?_
+  have h := L.smul_mem (M a b) (ho a b)
+  rwa [Matrix.smul_single, smul_eq_mul, mul_one] at h
+
+end Projections
+
 /-! ## The structure -/
 
 /-- A continuous unitary representation `R` of the unitary group of `ℂ^ι` on `H` together with its infinitesimal version
-`rho`, extended linearly to all matrices. The identity matrix acts by zero. -/
+`rho`, extended linearly to all matrices. The identity matrix acts by zero. The last field links `rho` to `R`: it says,
+for the one-parameter group of a projection, that fixed vectors are annihilated by the infinitesimal action. -/
 structure LieAction (ι H : Type*) [Fintype ι] [DecidableEq ι] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] [CompleteSpace H] where
   /-- the infinitesimal action -/
@@ -494,6 +580,10 @@ structure LieAction (ι H : Type*) [Fintype ι] [DecidableEq ι] [NormedAddCommG
   /-- the infinitesimal action is covariant -/
   R_conj : ∀ (g : Matrix.unitaryGroup ι ℂ) (X : Matrix ι ι ℂ),
     (R g : H →L[ℂ] H) * rho X * star (R g : H →L[ℂ] H) = rho ((g : Matrix ι ι ℂ) * X * (g : Matrix ι ι ℂ)ᴴ)
+  /-- a projection `p` acts by zero on the vectors fixed by all unitaries `1 + (z - 1) p`, `‖z‖ = 1` -/
+  rho_eq_zero_of_fixed : ∀ p : Matrix ι ι ℂ, pᴴ = p → p * p = p → ∀ φ : H,
+    (∀ (g : Matrix.unitaryGroup ι ℂ) (z : ℂ), ‖z‖ = 1 → (g : Matrix ι ι ℂ) = 1 + (z - 1) • p →
+      (R g : H →L[ℂ] H) φ = φ) → rho p φ = 0
 
 namespace LieAction
 
@@ -621,6 +711,21 @@ theorem cas_rho_apply (M : Matrix ι ι ℂ) {c : ℂ} {φ : H} (h : P.cas φ = 
   simp only [mul_apply_eq_comp] at h1
   rw [← h1, h, map_smul]
 
+/-! ### Fixed vectors of the unitary representation -/
+
+/-- **A vector fixed by the unitary representation is annihilated by the infinitesimal action.** -/
+theorem rho_apply_eq_zero_of_fixed {φ : H} (h : ∀ g, (P.R g : H →L[ℂ] H) φ = φ) (M : Matrix ι ι ℂ) :
+    P.rho M φ = 0 := by
+  let L : Submodule ℂ (Matrix ι ι ℂ) :=
+    LinearMap.ker ((ContinuousLinearMap.apply ℂ H φ).toLinearMap ∘ₗ P.rho)
+  exact LinearMap.mem_ker.mp (mem_of_projections L (fun p hp hpp =>
+    LinearMap.mem_ker.mpr (P.rho_eq_zero_of_fixed p hp hpp φ fun g _ _ _ => h g)) M)
+
+/-- A vector fixed by the unitary representation is annihilated by the Casimir operator. -/
+theorem cas_apply_eq_zero_of_fixed {φ : H} (h : ∀ g, (P.R g : H →L[ℂ] H) φ = φ) : P.cas φ = 0 := by
+  simp only [cas, _root_.sum_apply, mul_apply_eq_comp, P.rho_apply_eq_zero_of_fixed h, map_zero,
+    Finset.sum_const_zero]
+
 /-! ### Independence of the orthonormal basis -/
 
 /-- `∑_u rho(T_u) rho(T_u)*`, expanded in matrix units -/
@@ -696,6 +801,13 @@ noncomputable def restrict (e : ι ≃ κ × σ) : LieAction κ H where
   continuous_R := P.continuous_R.comp (continuous_embFstU e)
   R_conj g X := by
     simp only [MonoidHom.comp_apply, LinearMap.comp_apply, P.R_conj, coe_embFstU, embFst_mul, embFst_conjTranspose]
+  rho_eq_zero_of_fixed p hp hpp φ h := by
+    refine P.rho_eq_zero_of_fixed (embFst e p) (by rw [← embFst_conjTranspose, hp]) (by rw [← embFst_mul, hpp]) φ
+      fun g z hz hg => ?_
+    have h1 : g = embFstU e ⟨_, one_add_smul_mem_unitaryGroup hp hpp hz⟩ := Subtype.ext (by
+      rw [hg, coe_embFstU, map_add, map_smul, embFst_one])
+    rw [h1]
+    exact h _ z hz rfl
 
 @[simp] theorem restrict_rho (e : ι ≃ κ × σ) (M : Matrix κ κ ℂ) : (P.restrict e).rho M = P.rho (embFst e M) := rfl
 
@@ -728,6 +840,40 @@ theorem V_nonneg (e : ι ≃ κ × σ) : 0 ≤ P.V e := by
   exact smul_sum_mul_star_nonneg (by positivity) _
 
 theorem isSelfAdjoint_V (e : ι ≃ κ × σ) : IsSelfAdjoint (P.V e) := IsSelfAdjoint.of_nonneg (P.V_nonneg e)
+
+/-- **A vector fixed by the unitaries of a tensor factor is annihilated by the Casimir operator of that factor.** -/
+theorem casOn_apply_eq_zero_of_fixed (e : ι ≃ κ × σ) {φ : H}
+    (h : ∀ u, (P.R (embFstU e u) : H →L[ℂ] H) φ = φ) : P.casOn e φ = 0 :=
+  (P.restrict e).cas_apply_eq_zero_of_fixed h
+
+/-- A vector fixed by the unitaries of a tensor factor is annihilated by `V e`. -/
+theorem V_apply_eq_zero_of_fixed (e : ι ≃ κ × σ) {φ : H}
+    (h : ∀ u, (P.R (embFstU e u) : H →L[ℂ] H) φ = φ) : P.V e φ = 0 := by
+  rw [V, _root_.smul_apply, P.casOn_apply_eq_zero_of_fixed e h, smul_zero]
+
+omit [Fintype ι] [Fintype κ] [Fintype σ] in
+/-- if the second factor is one-dimensional, `e_ab ⊗ 1` is a matrix unit -/
+theorem embFst_single_of_unique [Unique σ] (e : ι ≃ κ × σ) (a b : κ) : embFst e (Matrix.single a b (1 : ℂ)) =
+    Matrix.single (e.symm (a, default)) (e.symm (b, default)) 1 := by
+  have h : ∀ (x : ι) (c : κ), e.symm (c, default) = x ↔ c = (e x).1 := fun x c => by
+    rw [Equiv.symm_apply_eq, Prod.ext_iff]
+    exact ⟨fun h => h.1, fun h => ⟨h, Subsingleton.elim _ _⟩⟩
+  ext i j
+  simp only [embFst_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Matrix.single_apply, h,
+    Matrix.one_apply, Subsingleton.elim (e i).2 (e j).2, ite_true, mul_one]
+
+/-- If the second factor is one-dimensional, the Casimir operator of the first factor is that of the whole index
+type. -/
+theorem casOn_eq_cas_of_unique [Unique σ] (e : ι ≃ κ × σ) : P.casOn e = P.cas := by
+  let f : κ ≃ ι := (Equiv.prodUnique κ σ).symm.trans e.symm
+  rw [casOn_eq_sum, cas]
+  simp only [embFst_single_of_unique]
+  refine Fintype.sum_equiv f _ _ fun a => ?_
+  exact Fintype.sum_equiv f _ _ fun b => rfl
+
+theorem V_eq_of_unique [Unique σ] (e : ι ≃ κ × σ) :
+    P.V e = (((Fintype.card ι : ℝ)⁻¹ : ℝ) : ℂ) • P.cas := by
+  rw [V, P.casOn_eq_cas_of_unique e, Fintype.card_congr (e.trans (Equiv.prodUnique κ σ))]
 
 /-- An operator that commutes with `casOn e` commutes with `V e`. -/
 theorem _root_.Commute.lieAction_V {P : LieAction ι H} {e : ι ≃ κ × σ} {A : H →L[ℂ] H}
@@ -1013,6 +1159,53 @@ theorem commute_quadS_cas : Commute (P.quadS c h k) P.cas := by
 theorem commute_quadQ_cas : Commute (P.quadQ c h k) P.cas :=
   ((P.commute_quadS_cas c h k).add_left (P.commute_quadS_cas c k h)).smul_left _
 
+/-- `quadS` commutes with the infinitesimal action of the first factor. -/
+theorem commute_rho_kronecker_one_quadS (M : Matrix α α ℂ) :
+    Commute (P.rho (M ⊗ₖ (1 : Matrix δ δ ℂ))) (P.quadS c h k) := by
+  obtain ⟨B, hB⟩ : ∃ B : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ →ₗ[ℂ] (H →L[ℂ] H),
+      ∀ X Y, B X Y = P.rho (X ⊗ₖ h) * P.rho (Y ⊗ₖ kᴴ) :=
+    let K : Matrix δ δ ℂ → Matrix α α ℂ →ₗ[ℂ] Matrix (α × δ) (α × δ) ℂ := fun N =>
+      { toFun := fun A => A ⊗ₖ N
+        map_add' := fun _ _ => Matrix.add_kronecker _ _ _
+        map_smul' := fun _ _ => Matrix.smul_kronecker _ _ _ }
+    ⟨(LinearMap.mul ℂ (H →L[ℂ] H)).compl₁₂ (P.rho ∘ₗ K h) (P.rho ∘ₗ K kᴴ), fun _ _ => rfl⟩
+  have h1 := sum_bilin_mul_left B M
+  have h2 := sum_bilin_mul_right B M
+  have hstep : ∀ X Y : Matrix α α ℂ, P.rho (M ⊗ₖ (1 : Matrix δ δ ℂ)) * (P.rho (X ⊗ₖ h) * P.rho (Y ⊗ₖ kᴴ)) -
+      P.rho (X ⊗ₖ h) * P.rho (Y ⊗ₖ kᴴ) * P.rho (M ⊗ₖ (1 : Matrix δ δ ℂ)) =
+      (B (M * X) Y - B (X * M) Y) + (B X (M * Y) - B X (Y * M)) := by
+    intro X Y
+    have e1 := P.map_lie (M ⊗ₖ (1 : Matrix δ δ ℂ)) (X ⊗ₖ h)
+    have e2 := P.map_lie (M ⊗ₖ (1 : Matrix δ δ ℂ)) (Y ⊗ₖ kᴴ)
+    rw [map_sub, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one] at e1 e2
+    rw [hB, hB, hB, hB, ← sub_mul, ← mul_sub, e1, e2]
+    noncomm_ring
+  have hS : P.quadS c h k = ((c⁻¹ : ℝ) : ℂ) • ∑ a : α, ∑ b : α,
+      P.rho (Matrix.single a b (1 : ℂ) ⊗ₖ h) * P.rho (Matrix.single b a (1 : ℂ) ⊗ₖ kᴴ) := by
+    simp only [quadS, Fintype.sum_prod_type, ← P.map_conjTranspose, Matrix.conjTranspose_kronecker,
+      Matrix.conjTranspose_single, star_one]
+  simp only [hB] at h1 h2
+  rw [hS]
+  refine Commute.smul_right ?_ _
+  rw [commute_iff_eq, ← sub_eq_zero, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib, hstep]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, hB]
+  rw [h1, h2]
+  abel
+
+/-- `quadQ` commutes with the infinitesimal action of the first factor. -/
+theorem commute_rho_kronecker_one_quadQ (M : Matrix α α ℂ) :
+    Commute (P.rho (M ⊗ₖ (1 : Matrix δ δ ℂ))) (P.quadQ c h k) :=
+  ((P.commute_rho_kronecker_one_quadS c h k M).add_right (P.commute_rho_kronecker_one_quadS c k h M)).smul_right _
+
+/-- `quadS` commutes with the Casimir operator of the first factor. -/
+theorem commute_quadS_casOn_fst : Commute (P.quadS c h k) (P.casOn (Equiv.refl (α × δ))) :=
+  P.commute_casOn_of_forall _ fun M => (P.commute_rho_kronecker_one_quadS c h k M).symm
+
+/-- `quadQ` commutes with the Casimir operator of the first factor. -/
+theorem commute_quadQ_casOn_fst : Commute (P.quadQ c h k) (P.casOn (Equiv.refl (α × δ))) :=
+  P.commute_casOn_of_forall _ fun M => (P.commute_rho_kronecker_one_quadQ c h k M).symm
+
 /-- Conjugation by `R(1 ⊗ g)` conjugates the arguments of `quadS` by `g`. -/
 theorem conj_quadS (g : Matrix.unitaryGroup δ ℂ) :
     (P.R (embSndU (Equiv.refl (α × δ)) g) : H →L[ℂ] H) * P.quadS c h k *
@@ -1044,6 +1237,57 @@ theorem quadQ_self_nonneg (hc : 0 ≤ c) : 0 ≤ P.quadQ c h h := by
   exact smul_sum_mul_star_nonneg (inv_nonneg.mpr hc) _
 
 variable {h' k' : Matrix δ δ ℂ} {ψ : H}
+
+/-- On the eigenspace of the Casimir operator with eigenvalue `c > 0`, `quadS c h k` does not increase the norm if `h`
+and `k` have Hilbert–Schmidt norm at most `1`. -/
+theorem norm_quadS_apply_le (hc : 0 < c) (hh : entrySq h ≤ 1) (hk : entrySq k ≤ 1) (hψ : P.cas ψ = (c : ℂ) • ψ) :
+    ‖P.quadS c h k ψ‖ ≤ ‖ψ‖ := by
+  have e : ∀ η : H, ⟪η, P.quadS c h k ψ⟫_ℂ = ((c⁻¹ : ℝ) : ℂ) * ∑ u : α × α,
+      ⟪P.rho (Matrix.single u.1 u.2 (1 : ℂ) ⊗ₖ h)ᴴ η, P.rho (Matrix.single u.1 u.2 (1 : ℂ) ⊗ₖ k)ᴴ ψ⟫_ℂ := by
+    intro η
+    simp only [quadS, _root_.smul_apply, _root_.sum_apply, mul_apply_eq_comp, inner_smul_right, inner_sum,
+      ← P.map_conjTranspose, P.inner_rho_conjTranspose]
+  have hχ : P.cas (P.quadS c h k ψ) = (c : ℂ) • P.quadS c h k ψ := by
+    have h1 := congrArg (fun S : H →L[ℂ] H => S ψ) (P.commute_quadS_cas c h k).eq
+    simp only [mul_apply_eq_comp] at h1
+    rw [← h1, hψ, map_smul]
+  specialize e (P.quadS c h k ψ)
+  revert e hχ
+  generalize P.quadS c h k ψ = χ
+  intro e hχ
+  have b1 := P.sum_norm_rho_sq_le (isSmallFamily_single_kronecker (α := α) hh).conjTranspose hχ
+  have b2 := P.sum_norm_rho_sq_le (isSmallFamily_single_kronecker (α := α) hk).conjTranspose hψ
+  have hs : ∀ φ : H, √(c * ‖φ‖ ^ 2) = √c * ‖φ‖ := fun φ => by
+    rw [Real.sqrt_mul hc.le, Real.sqrt_sq (norm_nonneg _)]
+  have h6 : ‖χ‖ * ‖χ‖ ≤ ‖ψ‖ * ‖χ‖ := by
+    have h7 : ‖χ‖ * ‖χ‖ = ‖⟪χ, χ⟫_ℂ‖ := by
+      rw [inner_self_eq_norm_sq_to_K, norm_pow, sq]
+      simp
+    rw [h7, e, norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hc.le)]
+    calc _ ≤ c⁻¹ * ∑ u : α × α, ‖P.rho (Matrix.single u.1 u.2 (1 : ℂ) ⊗ₖ h)ᴴ χ‖ *
+          ‖P.rho (Matrix.single u.1 u.2 (1 : ℂ) ⊗ₖ k)ᴴ ψ‖ := by
+          gcongr
+          exact norm_sum_le_of_le _ fun u _ => norm_inner_le_norm _ _
+      _ ≤ c⁻¹ * ((√c * ‖χ‖) * (√c * ‖ψ‖)) := by
+          gcongr
+          refine (Real.sum_mul_le_sqrt_mul_sqrt _ _ _).trans ?_
+          rw [← hs, ← hs]
+          exact mul_le_mul (Real.sqrt_le_sqrt b1) (Real.sqrt_le_sqrt b2) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      _ = c⁻¹ * (√c * √c) * (‖ψ‖ * ‖χ‖) := by ring
+      _ = _ := by rw [Real.mul_self_sqrt hc.le, inv_mul_cancel₀ hc.ne', one_mul]
+  rcases (norm_nonneg χ).eq_or_lt with h0 | h0
+  · rw [← h0]
+    exact norm_nonneg _
+  · exact le_of_mul_le_mul_right h6 h0
+
+/-- **`quadQ` is a contraction on the eigenspace.** On the eigenspace of the Casimir operator with eigenvalue `c > 0`,
+`quadQ c h k` does not increase the norm if `h` and `k` have Hilbert–Schmidt norm at most `1`. -/
+theorem norm_quadQ_apply_le (hc : 0 < c) (hh : entrySq h ≤ 1) (hk : entrySq k ≤ 1) (hψ : P.cas ψ = (c : ℂ) • ψ) :
+    ‖P.quadQ c h k ψ‖ ≤ ‖ψ‖ := by
+  have h2 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
+  rw [quadQ, _root_.smul_apply, norm_smul, _root_.add_apply, h2]
+  linarith only [norm_add_le (P.quadS c h k ψ) (P.quadS c k h ψ), P.norm_quadS_apply_le hc hh hk hψ,
+    P.norm_quadS_apply_le hc hk hh hψ]
 
 /-- The commutator bound for `quadS`. -/
 theorem norm_commutator_quadS_le (hc : 0 ≤ c) (hh : entrySq h ≤ 1) (hh' : entrySq h' ≤ 1) (hk : entrySq k ≤ 1)

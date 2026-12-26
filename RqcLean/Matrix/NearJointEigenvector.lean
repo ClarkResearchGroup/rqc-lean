@@ -20,6 +20,11 @@ All operators act on a finite-dimensional complex Hilbert space `H`.
   `norm_commutator_cfc_affine_rpow_neg_le` is the version for `(h + b * Q) ^ (-r)` with `Q ≥ 0`.
 * `continuous_cfc_of_spectrum_subset`, `continuous_cfc_rpow`, `continuous_cfc_affine_rpow`,
   `continuousOn_cfc_rpow`: continuity of `g ↦ cfc f (Q g)` when `Q` is continuous.
+* `cfc_apply_of_eigenvector`: `A v = μ v` gives `cfc f A v = f μ • v`; `norm_cfc_apply_sub_smul_le`: if `f` is
+  Lipschitz with constant `K`, then `‖cfc f A φ - f y φ‖ ≤ K * ‖A φ - y φ‖`.
+* `cfc_comp_isometry`: the functional calculus commutes with the inclusion of an invariant subspace.
+* `integral_le_smul_one`, `norm_commutator_integral_le`: an average of operators is at most `b • 1` if the averages
+  of its quadratic forms are at most `b`, and its commutators are bounded by those of the operators.
 -/
 
 namespace Rqc
@@ -835,5 +840,157 @@ theorem continuousOn_cfc_rpow {h : ℝ} (hh : 0 < h) (p : ℝ) :
   exact continuous_cfc_rpow continuous_subtype_val hh (fun T => T.2) p
 
 end Continuity
+
+/-! ### The functional calculus at one vector
+
+On a finite-dimensional space the spectrum is finite, so every real function is continuous on it and no continuity
+hypothesis is needed. -/
+
+section Vector
+
+variable [FiniteDimensional ℂ H] [CompleteSpace H]
+
+/-- The real spectrum of an operator on a finite-dimensional space is finite. -/
+theorem finite_real_spectrum_operator (A : H →L[ℂ] H) : (spectrum ℝ A).Finite := by
+  have h : (spectrum ℂ A).Finite := by
+    rw [ContinuousLinearMap.spectrum_eq]
+    exact Module.End.finite_spectrum _
+  rw [← spectrum.preimage_algebraMap ℂ]
+  exact h.preimage (FaithfulSMul.algebraMap_injective ℝ ℂ).injOn
+
+/-- On a finite-dimensional space every real function is continuous on the spectrum. -/
+theorem continuousOn_real_spectrum (A : H →L[ℂ] H) (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ A) :=
+  (finite_real_spectrum_operator A).continuousOn f
+
+/-- `(f(A) - f(y)) φ = g(A) (A - y) φ` with the difference quotient `g(x) = (f(x) - f(y)) / (x - y)`. -/
+theorem cfc_apply_sub_smul {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) (f : ℝ → ℝ) (y : ℝ) (φ : H) :
+    cfc f A φ - (f y : ℂ) • φ = cfc (fun x : ℝ => (f x - f y) / (x - y)) A (A φ - (y : ℂ) • φ) := by
+  have hc := continuousOn_real_spectrum A
+  have h1 : cfc (fun x : ℝ => (f x - f y) / (x - y)) A * (A - algebraMap ℝ (H →L[ℂ] H) y)
+      = cfc f A - algebraMap ℝ (H →L[ℂ] H) (f y) := by
+    have h2 : cfc (fun x : ℝ => x - y) A = A - algebraMap ℝ (H →L[ℂ] H) y := by
+      rw [cfc_sub (fun x : ℝ => x) (fun _ => y) A (hc _) (hc _), cfc_id' ℝ A hA, cfc_const y A hA]
+    have h3 : cfc (fun x : ℝ => f x - f y) A = cfc f A - algebraMap ℝ (H →L[ℂ] H) (f y) := by
+      rw [cfc_sub f (fun _ => f y) A (hc _) (hc _), cfc_const (f y) A hA]
+    rw [← h2, ← h3, ← cfc_mul _ _ A (hc _) (hc _)]
+    refine cfc_congr fun x _ => ?_
+    rcases eq_or_ne x y with rfl | h
+    · simp
+    · exact div_mul_cancel₀ _ (sub_ne_zero.2 h)
+  have h5 : ∀ c : ℝ, (algebraMap ℝ (H →L[ℂ] H) c) φ = (c : ℂ) • φ := fun c => by
+    rw [Algebra.algebraMap_eq_smul_one]
+    simp
+  rw [← h5, ← h5]
+  exact (congrArg (fun T : H →L[ℂ] H => T φ) h1).symm
+
+/-- **The functional calculus at an eigenvector.** If `A` is self-adjoint and `A v = μ v`, then `f(A) v = f(μ) v`,
+for every function `f`. -/
+theorem cfc_apply_of_eigenvector {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) {v : H} {μ : ℝ}
+    (hv : A v = (μ : ℂ) • v) (f : ℝ → ℝ) : cfc f A v = (f μ : ℂ) • v := by
+  have h := cfc_apply_sub_smul hA f μ v
+  rwa [hv, sub_self, map_zero, sub_eq_zero] at h
+
+/-- If `|f(x) - f(y)| ≤ K |x - y|` for all `x` in the spectrum of the self-adjoint operator `A`, then
+`‖f(A) φ - f(y) φ‖ ≤ K ‖A φ - y φ‖` for every vector `φ`. -/
+theorem norm_cfc_apply_sub_smul_le {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) {f : ℝ → ℝ} {y K : ℝ} (hK : 0 ≤ K)
+    (hf : ∀ x ∈ spectrum ℝ A, |f x - f y| ≤ K * |x - y|) (φ : H) :
+    ‖cfc f A φ - (f y : ℂ) • φ‖ ≤ K * ‖A φ - (y : ℂ) • φ‖ := by
+  rw [cfc_apply_sub_smul hA]
+  refine ContinuousLinearMap.le_of_opNorm_le _ (norm_cfc_le hK fun x hx => ?_) _
+  rw [Real.norm_eq_abs, abs_div]
+  exact div_le_of_le_mul₀ (abs_nonneg _) hK (hf x hx)
+
+/-- If a linear map `J` satisfies `A J = J A'` for self-adjoint `A` and `A'`, then `f(A) J = J f(A')`. -/
+theorem cfc_apply_of_intertwine {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] [CompleteSpace E] (J : E →ₗ[ℂ] H) {A : H →L[ℂ] H} {A' : E →L[ℂ] E}
+    (hA : IsSelfAdjoint A) (hA' : IsSelfAdjoint A') (h : ∀ x, A (J x) = J (A' x)) (f : ℝ → ℝ) (x : E) :
+    cfc f A (J x) = J (cfc f A' x) := by
+  have hs : (A' : E →ₗ[ℂ] E).IsSymmetric := fun x y => hA'.isSymmetric x y
+  let b := hs.eigenvectorBasis rfl
+  have key : ((cfc f A : H →L[ℂ] H) : H →ₗ[ℂ] H) ∘ₗ J = J ∘ₗ ((cfc f A' : E →L[ℂ] E) : E →ₗ[ℂ] E) := by
+    refine b.toBasis.ext fun i => ?_
+    have hi : A' (b i) = ((hs.eigenvalues rfl i : ℝ) : ℂ) • b i := hs.apply_eigenvectorBasis rfl i
+    simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, OrthonormalBasis.coe_toBasis]
+    rw [cfc_apply_of_eigenvector hA' hi f, cfc_apply_of_eigenvector hA (by rw [h, hi, map_smul]) f, map_smul]
+  exact LinearMap.congr_fun key x
+
+/-- **The functional calculus and restriction to an invariant subspace.** Let `J : E → H` be a linear isometry, for
+example the inclusion of a subspace, and let `A J = J A'` with `A` and `A'` self-adjoint. Then
+`f(A) J = J f(A')` for every function `f`. -/
+theorem cfc_comp_isometry {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [CompleteSpace E] (J : E →ₗᵢ[ℂ] H) {A : H →L[ℂ] H} {A' : E →L[ℂ] E} (hA : IsSelfAdjoint A)
+    (hA' : IsSelfAdjoint A') (h : ∀ x, A (J x) = J (A' x)) (f : ℝ → ℝ) (x : E) :
+    cfc f A (J x) = J (cfc f A' x) :=
+  cfc_apply_of_intertwine J.toLinearMap hA hA' h f x
+
+end Vector
+
+/-! ### Upper bounds by a multiple of the identity, and averages -/
+
+section Average
+
+/-- `B ≤ b • 1` gives `re ⟪ψ, B ψ⟫ ≤ b` for unit vectors `ψ`. -/
+theorem re_inner_le_of_le_smul_one {B : H →L[ℂ] H} {b : ℝ} (hB : B ≤ b • (1 : H →L[ℂ] H)) {ψ : H}
+    (hψ : ‖ψ‖ = 1) : (⟪ψ, B ψ⟫_ℂ).re ≤ b := by
+  have h1 := (ContinuousLinearMap.le_def.1 hB).re_inner_nonneg_right ψ
+  have h2 : (b • (1 : H →L[ℂ] H)) ψ = (b : ℂ) • ψ := by simp
+  rw [sub_apply, h2, inner_sub_right, inner_smul_right, RCLike.re_eq_complex_re, sub_re,
+    Complex.re_ofReal_mul, show (⟪ψ, ψ⟫_ℂ).re = ‖ψ‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) ψ, hψ] at h1
+  linarith only [h1]
+
+/-- If `B` is self-adjoint and `re ⟪ψ, B ψ⟫ ≤ b` for all unit vectors `ψ`, then `B ≤ b • 1`. -/
+theorem le_smul_one_of_re_inner_le [CompleteSpace H] {B : H →L[ℂ] H} (hB : IsSelfAdjoint B) {b : ℝ}
+    (h : ∀ ψ : H, ‖ψ‖ = 1 → (⟪ψ, B ψ⟫_ℂ).re ≤ b) : B ≤ b • (1 : H →L[ℂ] H) := by
+  rw [ContinuousLinearMap.le_def, ContinuousLinearMap.isPositive_def']
+  refine ⟨((IsSelfAdjoint.all b).smul (IsSelfAdjoint.one (H →L[ℂ] H))).sub hB, fun x => ?_⟩
+  have h2 : (b • (1 : H →L[ℂ] H)) x = (b : ℂ) • x := by simp
+  rw [ContinuousLinearMap.reApplyInnerSelf_apply, ← inner_re_symm, sub_apply, h2, inner_sub_right,
+    inner_smul_right, RCLike.re_eq_complex_re, sub_re, Complex.re_ofReal_mul,
+    show (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) x, sub_nonneg]
+  by_cases hx : x = 0
+  · simp [hx]
+  have hpos : 0 < ‖x‖ := norm_pos_iff.2 hx
+  have h3 := h (((‖x‖⁻¹ : ℝ) : ℂ) • x) (by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 hpos.le), inv_mul_cancel₀ hpos.ne'])
+  rw [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, Complex.re_ofReal_mul,
+    Complex.re_ofReal_mul, ← mul_assoc, ← sq, inv_pow, inv_mul_le_iff₀ (by positivity)] at h3
+  linarith only [h3]
+
+open MeasureTheory
+
+variable [CompleteSpace H] {G : Type*} [MeasurableSpace G] {μ : Measure G}
+
+/-- The quadratic form of an average is the average of the quadratic forms. -/
+theorem re_inner_integral_apply {F : G → H →L[ℂ] H} (hF : Integrable F μ) (ψ : H) :
+    (⟪ψ, (∫ g, F g ∂μ) ψ⟫_ℂ).re = ∫ g, (⟪ψ, F g ψ⟫_ℂ).re ∂μ := by
+  let L : (H →L[ℂ] H) →L[ℝ] ℝ :=
+    Complex.reCLM ∘L (((innerSL ℂ ψ) ∘L (ContinuousLinearMap.apply ℂ H ψ)).restrictScalars ℝ)
+  exact (L.integral_comp_comm hF).symm
+
+/-- An average of self-adjoint operators is self-adjoint. -/
+theorem isSelfAdjoint_integral {F : G → H →L[ℂ] H} (hF : ∀ g, IsSelfAdjoint (F g)) :
+    IsSelfAdjoint (∫ g, F g ∂μ) := by
+  have h := (starL' ℝ : (H →L[ℂ] H) ≃L[ℝ] (H →L[ℂ] H)).integral_comp_comm (μ := μ) F
+  refine h.symm.trans ?_
+  exact integral_congr_ae (.of_forall fun g => hF g)
+
+/-- An average of self-adjoint operators `F g` is at most `b • 1` as soon as the average of `re ⟪ψ, F g ψ⟫` is at
+most `b` for every unit vector `ψ`. -/
+theorem integral_le_smul_one {F : G → H →L[ℂ] H} (hF : Integrable F μ) (hsa : ∀ g, IsSelfAdjoint (F g)) {b : ℝ}
+    (h : ∀ ψ : H, ‖ψ‖ = 1 → ∫ g, (⟪ψ, F g ψ⟫_ℂ).re ∂μ ≤ b) : ∫ g, F g ∂μ ≤ b • (1 : H →L[ℂ] H) :=
+  le_smul_one_of_re_inner_le (isSelfAdjoint_integral hsa) fun ψ hψ =>
+    (re_inner_integral_apply hF ψ).trans_le (h ψ hψ)
+
+/-- **Commutator with an average.** If `‖Y * F g - F g * Y‖ ≤ C` for all `g`, then the average of `F` over a
+probability space satisfies the same bound. -/
+theorem norm_commutator_integral_le [IsProbabilityMeasure μ] {F : G → H →L[ℂ] H} (hF : Integrable F μ)
+    (Y : H →L[ℂ] H) {C : ℝ} (hC : ∀ g, ‖Y * F g - F g * Y‖ ≤ C) :
+    ‖Y * (∫ g, F g ∂μ) - (∫ g, F g ∂μ) * Y‖ ≤ C := by
+  rw [← integral_const_mul_of_integrable hF, ← integral_mul_const_of_integrable hF,
+    ← integral_sub (hF.const_mul Y) (hF.mul_const Y)]
+  refine (norm_integral_le_of_norm_le_const (.of_forall hC)).trans_eq ?_
+  simp
+
+end Average
 
 end Rqc

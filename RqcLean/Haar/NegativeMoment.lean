@@ -914,48 +914,48 @@ theorem mul_symJ_mul_transpose_apply_self (v : Matrix ι₄ ι₄ ℂ) (i : ι�
   exact self_eq_neg.1 h1
 
 /-- the projection onto the conjugate of the first row of `v` -/
-def rowProj (v : UGι ι₄) : Matrix ι₄ ι₄ ℂ := (v : Matrix ι₄ ι₄ ℂ)ᴴ * basisProj * (v : Matrix ι₄ ι₄ ℂ)
+def gateRowProj (v : UGι ι₄) : Matrix ι₄ ι₄ ℂ := (v : Matrix ι₄ ι₄ ℂ)ᴴ * basisProj * (v : Matrix ι₄ ι₄ ℂ)
 
 /-- `2 P_u - 1`, where `P_u` is the projection onto the span of `u` and `J ū`, for `u` the conjugate of the first row
 of `v` -/
-def rowReflection (v : UGι ι₄) : Matrix ι₄ ι₄ ℂ := symPart ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1)
+def rowReflection (v : UGι ι₄) : Matrix ι₄ ι₄ ℂ := symPart ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1)
 
 theorem continuous_rowReflection : Continuous rowReflection := by
-  have h1 : Continuous fun v => rowProj v :=
+  have h1 : Continuous fun v => gateRowProj v :=
     (continuous_subtype_val.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul continuous_subtype_val
-  have h3 : Continuous fun v => (2 : ℂ) • rowProj v :=
+  have h3 : Continuous fun v => (2 : ℂ) • gateRowProj v :=
     (continuous_const_smul (2 : ℂ)).comp h1
   have h4 : Continuous fun _ : UGι ι₄ => (1 / 2 : ℂ) • (1 : Matrix ι₄ ι₄ ℂ) := continuous_const
-  have h2 : Continuous fun v => (2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1 := h3.sub h4
+  have h2 : Continuous fun v => (2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1 := h3.sub h4
   exact h2.sub ((continuous_const.matrix_mul h2.matrix_transpose).matrix_mul continuous_const)
 
-theorem trace_rowProj (v : UGι ι₄) : (rowProj v).trace = 1 := by
+theorem trace_gateRowProj (v : UGι ι₄) : (gateRowProj v).trace = 1 := by
   change (pulled basisProj v).trace = 1
   rw [trace_pulled, basisProj, trace_diagonal]
   simp
 
-theorem rowProj_isHermitian (v : UGι ι₄) : (rowProj v).IsHermitian := by
+theorem gateRowProj_isHermitian (v : UGι ι₄) : (gateRowProj v).IsHermitian := by
   refine pulled_isHermitian (ω := basisProj) ?_ v
   rw [basisProj, Matrix.IsHermitian, diagonal_conjTranspose]
   congr 1
   ext i
   simp [apply_ite]
 
-theorem rowProj_mul_self (v : UGι ι₄) : rowProj v * rowProj v = rowProj v := by
+theorem gateRowProj_mul_self (v : UGι ι₄) : gateRowProj v * gateRowProj v = gateRowProj v := by
   have h := mul_conjTranspose_self_of_mem_unitaryGroup v.2
   have hE : basisProj * basisProj = basisProj := by
     rw [basisProj, diagonal_mul_diagonal]
     congr 1
     ext i
     split_ifs <;> simp
-  calc rowProj v * rowProj v = (v : Matrix ι₄ ι₄ ℂ)ᴴ * basisProj *
+  calc gateRowProj v * gateRowProj v = (v : Matrix ι₄ ι₄ ℂ)ᴴ * basisProj *
         ((v : Matrix ι₄ ι₄ ℂ) * (v : Matrix ι₄ ι₄ ℂ)ᴴ) * basisProj * (v : Matrix ι₄ ι₄ ℂ) := by
-        simp only [rowProj, Matrix.mul_assoc]
+        simp only [gateRowProj, Matrix.mul_assoc]
     _ = (v : Matrix ι₄ ι₄ ℂ)ᴴ * (basisProj * basisProj) * (v : Matrix ι₄ ι₄ ℂ) := by
         rw [h, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = _ := by rw [hE, rowProj]
+    _ = _ := by rw [hE, gateRowProj]
 
-theorem rowProj_symJ (v : UGι ι₄) : rowProj v * symJ * (rowProj v)ᵀ = 0 := by
+theorem gateRowProj_symJ (v : UGι ι₄) : gateRowProj v * symJ * (gateRowProj v)ᵀ = 0 := by
   have hE : basisProj * ((v : Matrix ι₄ ι₄ ℂ) * symJ * (v : Matrix ι₄ ι₄ ℂ)ᵀ) * basisProj = 0 := by
     ext i j
     rw [basisProj, mul_diagonal, diagonal_mul]
@@ -965,28 +965,28 @@ theorem rowProj_symJ (v : UGι ι₄) : rowProj v * symJ * (rowProj v)ᵀ = 0 :=
       · simp [hj]
     · simp [hi]
   have hEt : basisProjᵀ = basisProj := diagonal_transpose _
-  calc rowProj v * symJ * (rowProj v)ᵀ = (v : Matrix ι₄ ι₄ ℂ)ᴴ *
+  calc gateRowProj v * symJ * (gateRowProj v)ᵀ = (v : Matrix ι₄ ι₄ ℂ)ᴴ *
         (basisProj * ((v : Matrix ι₄ ι₄ ℂ) * symJ * (v : Matrix ι₄ ι₄ ℂ)ᵀ) * basisProj) *
           (v : Matrix ι₄ ι₄ ℂ)ᴴᵀ := by
-        simp only [rowProj, transpose_mul, hEt, Matrix.mul_assoc]
+        simp only [gateRowProj, transpose_mul, hEt, Matrix.mul_assoc]
     _ = 0 := by rw [hE]; simp
 
-theorem symRho_row (v : UGι ι₄) : symRho ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1) = 1 := by
-  have ht := trace_rowProj v
+theorem symRho_row (v : UGι ι₄) : symRho ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1) = 1 := by
+  have ht := trace_gateRowProj v
   have hone : (1 : Matrix ι₄ ι₄ ℂ).trace = 4 := by rw [trace_one]; norm_num
-  have h1 : (((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1) * ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1)).trace = 3 := by
-    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, rowProj_mul_self, Matrix.mul_one,
+  have h1 : (((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1) * ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1)).trace = 3 := by
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, gateRowProj_mul_self, Matrix.mul_one,
       Matrix.one_mul, trace_sub, trace_smul, ht, hone, smul_eq_mul]
     norm_num
-  have h2 : (((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1) * symJ * ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • 1)ᵀ *
+  have h2 : (((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1) * symJ * ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • 1)ᵀ *
       symJ).trace = 1 := by
-    have e1 : (rowProj v * symJ * symJ).trace = -1 := by
+    have e1 : (gateRowProj v * symJ * symJ).trace = -1 := by
       rw [Matrix.mul_assoc, symJ_mul_self, Matrix.mul_neg, Matrix.mul_one, trace_neg, ht]
-    have e2 : (symJ * (rowProj v)ᵀ * symJ).trace = -1 := by
+    have e2 : (symJ * (gateRowProj v)ᵀ * symJ).trace = -1 := by
       rw [Matrix.trace_mul_cycle, symJ_mul_self, Matrix.neg_mul, Matrix.one_mul, trace_neg, trace_transpose, ht]
     have e3 : (symJ * symJ).trace = -4 := by rw [symJ_mul_self, trace_neg, hone]
     simp only [transpose_sub, transpose_smul, transpose_one, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
-      Matrix.mul_smul, rowProj_symJ, Matrix.mul_one, Matrix.one_mul, trace_sub, trace_smul, e1, e2, e3, smul_eq_mul,
+      Matrix.mul_smul, gateRowProj_symJ, Matrix.mul_one, Matrix.one_mul, trace_sub, trace_smul, e1, e2, e3, smul_eq_mul,
       Matrix.zero_mul, trace_zero]
     norm_num
   rw [symRho_eq, h1, h2]
@@ -996,12 +996,12 @@ theorem symRho_row (v : UGι ι₄) : symRho ((2 : ℂ) • rowProj v - (1 / 2 :
 theorem exists_unitary_rowReflection (v : UGι ι₄) :
     ∃ U : UGι ι₄, rowReflection v =
       (U : Matrix ι₄ ι₄ ℂ) * diagonal (fun i => (signZ i : ℂ)) * (U : Matrix ι₄ ι₄ ℂ)ᴴ := by
-  have hB : ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • (1 : Matrix ι₄ ι₄ ℂ)).IsHermitian := by
-    rw [Matrix.IsHermitian, conjTranspose_sub, conjTranspose_smul, conjTranspose_smul, (rowProj_isHermitian v).eq,
+  have hB : ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • (1 : Matrix ι₄ ι₄ ℂ)).IsHermitian := by
+    rw [Matrix.IsHermitian, conjTranspose_sub, conjTranspose_smul, conjTranspose_smul, (gateRowProj_isHermitian v).eq,
       conjTranspose_one]
     simp
-  have htr : ((2 : ℂ) • rowProj v - (1 / 2 : ℂ) • (1 : Matrix ι₄ ι₄ ℂ)).trace = 0 := by
-    rw [trace_sub, trace_smul, trace_smul, trace_rowProj, trace_one]
+  have htr : ((2 : ℂ) • gateRowProj v - (1 / 2 : ℂ) • (1 : Matrix ι₄ ι₄ ℂ)).trace = 0 := by
+    rw [trace_sub, trace_smul, trace_smul, trace_gateRowProj, trace_one]
     norm_num
   have h1 := (symPart_sq hB htr).2
   rw [symRho_row] at h1
@@ -1020,13 +1020,13 @@ theorem trace_pulled_mul_rowReflection {ω : Matrix ι₄ ι₄ ℂ} (hω : ω.I
   obtain ⟨U, hU⟩ := exists_unitary_of_sq signZ_eq sum_signZ (symPart_isHermitian hB) hsq
     (by rw [trace_symPart, hBt, mul_zero])
   refine ⟨U, fun v => ?_⟩
-  have h1 : (pulled ω g * rowReflection v).trace = 2 * (symPart (pulled ω g) * rowProj v).trace := by
+  have h1 : (pulled ω g * rowReflection v).trace = 2 * (symPart (pulled ω g) * gateRowProj v).trace := by
     rw [rowReflection, ← trace_symPart_mul, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, trace_sub,
       trace_smul, trace_smul, trace_symPart, hBt]
     simp
-  have h2 : (symPart (pulled ω g) * rowProj v).trace =
+  have h2 : (symPart (pulled ω g) * gateRowProj v).trace =
       ((v : Matrix ι₄ ι₄ ℂ) * symPart (pulled ω g) * (v : Matrix ι₄ ι₄ ℂ)ᴴ) (0, 0) (0, 0) := by
-    rw [rowProj, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, basisProj,
+    rw [gateRowProj, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, basisProj,
       Matrix.trace]
     simp [Matrix.diag_apply, mul_diagonal]
   have h3 : (v : Matrix ι₄ ι₄ ℂ) * symPart (pulled ω g) * (v : Matrix ι₄ ι₄ ℂ)ᴴ =
