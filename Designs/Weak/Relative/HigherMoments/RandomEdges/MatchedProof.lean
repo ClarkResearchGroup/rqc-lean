@@ -20,7 +20,7 @@ This file proves the statements of `Results/Weak/Relative/HigherMoments.lean`.
 * `weakRelLe_of_parErrLe_two`: if the 2-fold channel of `T₂` random edges has error at most `ε ≤ 1/4`, then
   `C k log (2 k) (1 + log (1 + log n)) T₂` random edges have weak relative error `ε` of order `k`.
 * `relRandomEdgeMatchedAdd`: the same from a weak `ε`-approximate 2-design.
-* `relRandomEdgeMatched`: the same for relative 2-error `ε`.
+* `relRandomEdgeMatched`: the same for relative 2-error `ε`, a corollary.
 * `relIidDesignLe_of_classes`: relative error from the bounds `E / c ≤ X` and `(E / κ) log |classes G κ| ≤ X`.
 
 **Proof idea.** The 2-design gives the same bounds on the graph as in the proof of `RandomEdgeMatchedLogLog`: `E / c`
@@ -184,26 +184,15 @@ theorem relRandomEdgeMatchedAdd : RelRandomEdgeMatchedAdd := by
     (H k n ε G T₂ T hk hn hε hε4 hconn
       (ApproxDesign.parErrLe_iidLawW_of_isWeakDesign (by omega) (reW_nonneg G) h₂) hT)
 
-/-- Relative `r`-error `ε` of random gates bounds the weak additive `r`-error. -/
-theorem parErrLe_of_relIidDesignLe {n q r T : ℕ} (hq : 1 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e)
-    (hw1 : ∑ e, w e = 1) {ε : ℝ} (hε : 0 ≤ ε) (h : RelIidDesignLe q r w T ε) : ParErrLe (iidLawW n q w T) r 0 ε := by
-  have := nonempty_reg (n := n) (q := q) hq
-  refine parErrLe_of_wordErrLe (wordErrLe_iidLawW_of_choi_lower hw0 hw1 T true (parWord r 0) (fun j => ?_) hε h.1)
-  have hj : parWord r 0 j = Query.fwd := Fin.append_left (fun _ : Fin r => Query.fwd) (fun _ : Fin 0 => Query.conj) j
-  rw [hj]
-  rfl
-
-/-- **Matched weak reduction with relative error**: the proof of `RelRandomEdgeMatched`. -/
+/-- **Matched weak reduction with relative error**: the proof of `RelRandomEdgeMatched`. A 2-design with relative error
+`ε` is one with additive error `ε/2` (`IsRelativeDesign.isWeakDesign`). -/
 theorem relRandomEdgeMatched : RelRandomEdgeMatched := by
   intro q hq
-  obtain ⟨C, hC, H⟩ := weakRelLe_of_parErrLe_two hq
+  obtain ⟨C, hC, H⟩ := relRandomEdgeMatchedAdd q hq
   refine ⟨C, hC, fun k n ε G _ T₂ T hk hn hε hε4 hconn h₂ hT => ?_⟩
-  have hw0 := reW_nonneg G
-  have hw1 := sum_reW (G := G) (reE_pos hn hconn)
-  have h₂' := (isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T₂ 2 ε).1 h₂
-  exact (isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T k ε).2
-    (H k n ε G T₂ T hk hn hε hε4 hconn (parErrLe_of_relIidDesignLe (by omega) hw0 hw1 hε.le
-      ((forall_relIidDesignLe_iff_weakRelLe (q := q) (reW G) T₂ 2 ε).2 h₂' 2 le_rfl)) hT)
+  have h₂' := ApproxDesign.IsRelativeDesign.isWeakDesign h₂
+  exact H k n ε G T₂ T hk hn hε hε4 hconn
+    ⟨h₂'.1, fun x hx guess => (h₂'.2 x hx guess).trans (by linarith only [hε])⟩ hT
 
 end StrongKDesign
 
