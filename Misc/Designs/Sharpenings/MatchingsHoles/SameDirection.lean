@@ -1,17 +1,23 @@
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameDirection
+import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Misc.Designs.Sharpenings.MatchingsHoles.EdgeStep
 import Misc.Designs.Sharpenings.MatchingsHoles.Layer
+import Misc.Designs.Sharpenings.MatchingsHoles.SameLayer
 
 /-!
 # Random perfect matchings: two queries in the same direction, sharper rate
 
-The argument of `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/` with the potential `1 + (S/N)⁴` in place of
-`1 + (S/N)²`. After a layer `S/N` is close to `μ = η (1 + (S/N)²)/2` for almost every matching, so the fourth power is
-bounded by a parabola around `μ` and two moments suffice. For large `n` a layer reduces the potential by the factor `1/m`,
-`m = 2 - u`, `u = 2/(q² + 1)`.
+By `advantage_same_le_labelKernel` the advantage is at most the total variation distance between the rows of the
+averaged label chain and the sector projection. Two label strings of equal parity are joined by at most `n/2` steps
+that each change two labels. One such step is followed through the layers with the potential `1 + (S/N)⁴`, `S` the sum
+of the labels at the other `N = n - 2` sites. After a layer `S/N` is close to `μ = η (1 + (S/N)²)/2` for almost every
+matching, so the fourth power is bounded by a parabola around `μ` and two moments suffice. For large `n` a layer
+reduces the potential by the factor `1/m`, `m = 2 - u`, `u = 2/(q² + 1)`.
 
 ## Main results
 
+* `labelKernel_matchingSchedule`: the label chain of `T` layers is the `T`-th power of that of one layer.
+* `everyTouched_matchSched`: a perfect matching touches every site.
 * `quartic_le`: the inequality in the limit of large `n`, with a margin `u/48`.
 * `layer_typeP_quartic`, `layerMean_typeP_quartic`: one matching, and the mean over the matchings.
 * `matchingSameDirection_sharp`: the advantage is at most `(q² + 1) n / m^T`.
@@ -26,6 +32,69 @@ namespace StrongDesign
 open BlockEquilibration StrongKDesign
 
 variable {n q : ℕ}
+
+/-! ## The label chain of the random matchings -/
+
+theorem labelKernel_matchingBlock (g : Config n → ℝ) :
+    labelKernel q (matchingBlock n) *ᵥ g = layerMean (q : ℝ) g := by
+  funext x
+  simp only [Matrix.mulVec, dotProduct, labelKernel_apply, layerMean, RandomSchedule.mean, Finset.sum_mul,
+    Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun y _ => ?_
+  change 1 / (n.factorial : ℝ) * schedKernel (q : ℝ) ((matchLayer σ).map toGate) x y * g y = _
+  ring
+
+/-- The gates of a layer are disjoint, so their order does not matter. -/
+theorem labelKernel_matchingBlock_rev (hq : 2 ≤ q) :
+    labelKernel q (matchingBlock n).rev = labelKernel q (matchingBlock n) := by
+  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have key : ∀ σ : Equiv.Perm (Fin n), schedKernel (q : ℝ) ((matchLayer σ).reverse.map toGate) =
+      schedKernel (q : ℝ) ((matchLayer σ).map toGate) := fun σ => by
+    have h := pairwise_gateAt σ _ (List.nodup_finRange (n / 2))
+    rw [← layer_toGate] at h
+    exact (schedKernel_perm hq' ((List.reverse_perm (matchLayer σ)).symm.map toGate) h).symm
+  ext x y
+  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
+  exact Finset.sum_congr rfl fun σ _ => congrArg (_ * · x y) (key σ)
+
+theorem labelKernel_matchingSchedule (T : ℕ) :
+    labelKernel q (matchingSchedule n T) = labelKernel q (matchingBlock n) ^ T := by
+  rw [← labelKernel_concat_replicate]
+  ext x y
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.map toGate) x y).symm
+
+theorem labelKernel_matchingSchedule_rev (hq : 2 ≤ q) (T : ℕ) :
+    labelKernel q (matchingSchedule n T).rev = labelKernel q (matchingBlock n) ^ T := by
+  rw [← labelKernel_matchingBlock_rev hq, ← labelKernel_concat_replicate]
+  ext x y
+  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
+  have h := RandomSchedule.mean_rev_concat (List.replicate T (matchingBlock n))
+    fun S => schedKernel (q : ℝ) (S.map toGate) x y
+  rw [List.map_replicate, List.reverse_replicate] at h
+  rw [← h, RandomSchedule.mean_rev]
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.reverse.map toGate) x y).symm
+
+/-- A perfect matching touches every site. -/
+theorem everyTouched_matchSched (hn : Even n) {T : ℕ} (hT : 1 ≤ T) (σ : Fin T → Equiv.Perm (Fin n)) :
+    EveryTouched (matchSched σ).get := by
+  intro k
+  set j := (σ ⟨0, hT⟩).symm k with hj
+  have hk : σ ⟨0, hT⟩ j = k := by simp [hj]
+  have hmem : ∃ e ∈ matchLayer (σ ⟨0, hT⟩), e.1.1 = k ∨ e.1.2 = k := by
+    refine ⟨_, List.mem_map.2 ⟨pairOf hn j, List.mem_finRange _, rfl⟩, ?_⟩
+    rcases Nat.mod_two_eq_zero_or_one j.val with h | h
+    · left
+      rw [← hk]
+      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
+    · right
+      rw [← hk]
+      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
+  obtain ⟨e, he, h⟩ := hmem
+  have he' : e ∈ matchSched σ :=
+    List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨⟨0, hT⟩, rfl⟩, he⟩
+  obtain ⟨i, rfl⟩ := List.mem_iff_get.1 he'
+  exact ⟨i, h⟩
 
 /-! ## The inequality for large `n` -/
 
@@ -303,8 +372,9 @@ theorem fibSum_quarticStep {k k' a b : Fin n} (hn : Even n) (h : ¬ SamePair k k
   generalize (η * (1 + z) / 2) ^ 4 = m
   set N : ℝ := (n : ℝ) - 2
   clear_value N
-  have e : (fun σ : Equiv.Perm (Fin n) => p * ((1 + η ^ 2 * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))))) / 2 *
-        (1 + m) + θ + Λ * (3 * (eqOn (restGates σ k k') x / N - (1 + z) / 2) ^ 2 + 4 / N)) +
+  have e : (fun σ : Equiv.Perm (Fin n) =>
+      p * ((1 + η ^ 2 * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))))) / 2 * (1 + m) + θ +
+        Λ * (3 * (eqOn (restGates σ k k') x / N - (1 + z) / 2) ^ 2 + 4 / N)) +
         s * ((1 - η ^ 2 * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))))) / 2)) = fun σ =>
       (p * ((1 + m) / 2 + θ + Λ * (3 * (1 + z) ^ 2 / 4 + 4 / N)) + s / 2) * 1 +
         (((p * (1 + m) - s) * η ^ 2 / 2) * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k')))) +
@@ -316,6 +386,12 @@ theorem fibSum_quarticStep {k k' a b : Fin n} (hn : Even n) (h : ¬ SamePair k k
   simp only [fibSum_add, fibSum_const_mul]
   rw [a0, a1, a2, a3]
   ring
+
+theorem large_sub_two (hq : 2 ≤ q) (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2)) :
+    300000 ≤ (n : ℝ) - 2 ∧ 2 ≤ n := by
+  have h1 : 0 < (n : ℝ) - 2 := pos_of_mul_pos_right (lt_of_lt_of_le (by norm_num) hnq) (sq_nonneg _)
+  have h2 := hnq.trans (mul_le_of_le_one_left h1.le (pow_le_one₀ (oneSiteProb_pos q).le (oneSiteProb_le_one hq)))
+  exact ⟨h2, by exact_mod_cast (show (2 : ℝ) ≤ n by linarith only [h1])⟩
 
 /-- One layer, a difference of type P. -/
 theorem layerMean_typeP_quartic (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2))
@@ -331,18 +407,8 @@ theorem layerMean_typeP_quartic (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ o
     ring
   have hu0 := oneSiteProb_pos q
   have hu1 := oneSiteProb_le hq
-  have hN5 : 300000 ≤ (n : ℝ) - 2 := by
-    have h1 : oneSiteProb q ^ 2 ≤ 1 := pow_le_one₀ hu0.le (by linarith only [hu1])
-    have h2 : 0 < (n : ℝ) - 2 := by
-      by_contra h
-      have := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (oneSiteProb q)) (not_lt.1 h)
-      linarith only [this, hnq]
-    have := mul_le_mul_of_nonneg_right h1 h2.le
-    linarith only [this, hnq]
+  obtain ⟨hN5, hn2⟩ := large_sub_two hq hnq
   have hN8 : 8 ≤ (n : ℝ) - 2 := by linarith only [hN5]
-  have hn2 : 2 ≤ n := by
-    have : (2 : ℝ) ≤ n := by linarith only [hN5]
-    exact_mod_cast this
   obtain ⟨a, b, hab⟩ := e
   simp only at hx ⊢
   have hYN := abs_spinSum_sub_le x hab
@@ -370,8 +436,8 @@ theorem layerMean_typeP_quartic (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ o
   rw [layerMean_sub, hS]
   refine (abs_inv_factorial_mul_sum_le _).trans (key.trans ?_)
   rw [hS] at hYN
-  rw [hfrac, labelMoment_two hN8, labelMoment_four hN8, div_pow S, show ((n : ℝ) - 2) ^ 4 = (((n : ℝ) - 2) ^ 2) ^ 2 by ring,
-    show S ^ 4 = (S ^ 2) ^ 2 by ring, ← div_pow (S ^ 2)]
+  rw [hfrac, labelMoment_two hN8, labelMoment_four hN8, div_pow S,
+    show ((n : ℝ) - 2) ^ 4 = (((n : ℝ) - 2) ^ 2) ^ 2 by ring, show S ^ 4 = (S ^ 2) ^ 2 by ring, ← div_pow (S ^ 2)]
   have hW := quarticStep_le hη2 hu0 hu1 hN8 hnq (sq_nonneg S) hYN
   have h2 := flipProb_le hN8 hu0.le hu1 (sq_nonneg S)
   rw [show 2 * oneSiteProb q - oneSiteProb q ^ 2 = eta (q : ℝ) ^ 2 by rw [hη2]; ring] at h2
@@ -394,11 +460,7 @@ theorem layerMean_typeP_quartic (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ o
 
 theorem sameRate_eq (hq : 2 ≤ q) : (q : ℝ) ^ 2 * (sameRate q - 1 / 2) = 1 / 2 := by
   have h : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
-  have h1 : 2 - oneSiteProb q = 2 * (q : ℝ) ^ 2 / ((q : ℝ) ^ 2 + 1) := by
-    unfold oneSiteProb
-    field_simp
-    ring
-  rw [sameRate, h1]
+  rw [sameRate, two_sub_oneSiteProb]
   field_simp
   ring
 
@@ -408,21 +470,27 @@ theorem sameRate_ge (hq : 2 ≤ q) : 1 / 2 ≤ sameRate q := by
     pos_of_mul_pos_right (show 0 < (q : ℝ) ^ 2 * (sameRate q - 1 / 2) by rw [sameRate_eq hq]; norm_num) (sq_nonneg _)
   linarith only [h1]
 
+theorem spinSum_div_pow_four_le (e : Gate n) (z : Config n) :
+    ((spinSum z - spin (z e.fst) - spin (z e.snd)) / ((n : ℝ) - 2)) ^ 4 ≤ 1 := by
+  have h := div_le_one_of_le₀ (abs_spinSum_sub_le z e.ne) (sq_nonneg _)
+  rw [← div_pow] at h
+  have h1 := pow_le_one₀ (n := 2) (sq_nonneg _) h
+  rwa [← pow_mul] at h1
+
 /-- **One step after `T` layers.** -/
 theorem edge_after_layers_sharp (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2))
-    (hn2 : 2 ≤ n) {f : Config n → ℝ} (hf : ∀ z, 0 ≤ f z ∧ f z ≤ 1) (T : ℕ) (e : Gate n) (z : Config n) :
+    {f : Config n → ℝ} (hf : ∀ z, 0 ≤ f z ∧ f z ≤ 1) (T : ℕ) (e : Gate n) (z : Config n) :
     |((labelKernel q (matchingBlock n) ^ T) *ᵥ f) z - ((labelKernel q (matchingBlock n) ^ T) *ᵥ f) (e.flip z)| ≤
       quarticBound (((q : ℝ) ^ 2 + 1) * sameRate q ^ T - (q : ℝ) ^ 2 * (1 / 2) ^ T) ((1 / 2) ^ T) ((n : ℝ) - 2) z
         e.fst e.snd := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have hn2 := (large_sub_two hq hnq).2
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
   have hρ := sameRate_ge hq
   induction T generalizing e z with
   | zero =>
     rw [pow_zero, Matrix.one_mulVec, pow_zero, pow_zero]
-    obtain ⟨h1, h2⟩ := hf z
-    obtain ⟨h3, h4⟩ := hf (e.flip z)
-    have h5 : |f z - f (e.flip z)| ≤ 1 := abs_le.2 ⟨by linarith only [h1, h4], by linarith only [h2, h3]⟩
+    have h5 := abs_sub_le_of_nonneg_of_le (hf z).1 (hf z).2 (hf (e.flip z)).1 (hf (e.flip z)).2
     unfold quarticBound
     split_ifs
     · have : 0 ≤ ((spinSum z - spin (z e.fst) - spin (z e.snd)) / ((n : ℝ) - 2)) ^ 4 := by positivity
@@ -449,13 +517,8 @@ theorem edge_after_layers_sharp (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ o
         refine (ih e y).trans ?_
         unfold quarticBound edgeBound
         split_ifs
-        · have h1 : ((spinSum y - spin (y e.fst) - spin (y e.snd)) / ((n : ℝ) - 2)) ^ 4 ≤ 1 := by
-            have h2 := div_le_one_of_le₀ (abs_spinSum_sub_le y e.ne) (sq_nonneg _)
-            rw [← div_pow] at h2
-            have h3 := pow_le_one₀ (n := 2) (sq_nonneg _) h2
-            rwa [← pow_mul] at h3
-          have h4 : 0 ≤ (spinSum y - spin (y e.fst) - spin (y e.snd)) ^ 2 / ((n : ℝ) - 2) ^ 2 := by positivity
-          have h5 := mul_le_mul_of_nonneg_left h1 hp
+        · have h4 : 0 ≤ (spinSum y - spin (y e.fst) - spin (y e.snd)) ^ 2 / ((n : ℝ) - 2) ^ 2 := by positivity
+          have h5 := mul_le_mul_of_nonneg_left (spinSum_div_pow_four_le e y) hp
           have h6 := mul_nonneg hp h4
           linarith only [h5, h6]
         · exact le_rfl
@@ -467,7 +530,7 @@ theorem edge_after_layers_sharp (hq : 2 ≤ q) (hn : Even n) (hnq : 300000 ≤ o
 
 /-- The distance of the rows of the averaged label chain from the sector projection. -/
 theorem sum_pos_sector_sub_matching_le_sharp (hq : 2 ≤ q) (hn : Even n)
-    (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2)) (hn2 : 2 ≤ n) (T : ℕ) (σ : Config n) :
+    (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2)) (T : ℕ) (σ : Config n) :
     ∑ τ, max (sectorKernel (q : ℝ) σ τ - (labelKernel q (matchingBlock n) ^ T) σ τ) 0 ≤
       ((q : ℝ) ^ 2 + 1) * n * sameRate q ^ T := by
   have hq1 : (1 : ℝ) < q := by exact_mod_cast hq
@@ -481,19 +544,14 @@ theorem sum_pos_sector_sub_matching_le_sharp (hq : 2 ≤ q) (hn : Even n)
   have hedge : ∀ (e : Gate n) (z : Config n), |((labelKernel q (matchingBlock n) ^ T) *ᵥ f) z -
       ((labelKernel q (matchingBlock n) ^ T) *ᵥ f) (e.flip z)| ≤ 2 * (((q : ℝ) ^ 2 + 1) * sameRate q ^ T) := by
     intro e z
-    refine (edge_after_layers_sharp hq hn hnq hn2 hf T e z).trans ?_
+    refine (edge_after_layers_sharp hq hn hnq hf T e z).trans ?_
     have hsT : (0 : ℝ) ≤ (1 / 2) ^ T := by positivity
     have hle : (1 / 2 : ℝ) ^ T ≤ sameRate q ^ T := pow_le_pow_left₀ (by norm_num) hρ T
     have h0 := mul_le_mul_of_nonneg_left hle (sq_nonneg (q : ℝ))
     have h00 := mul_nonneg (sq_nonneg (q : ℝ)) hsT
     unfold quarticBound
     split_ifs
-    · have h1 : ((spinSum z - spin (z e.fst) - spin (z e.snd)) / ((n : ℝ) - 2)) ^ 4 ≤ 1 := by
-        have h2 := div_le_one_of_le₀ (abs_spinSum_sub_le z e.ne) (sq_nonneg _)
-        rw [← div_pow] at h2
-        have h3 := pow_le_one₀ (n := 2) (sq_nonneg _) h2
-        rwa [← pow_mul] at h3
-      have h3 := mul_le_mul_of_nonneg_left h1
+    · have h3 := mul_le_mul_of_nonneg_left (spinSum_div_pow_four_le e z)
         (show 0 ≤ ((q : ℝ) ^ 2 + 1) * sameRate q ^ T - (q : ℝ) ^ 2 * (1 / 2) ^ T by linarith only [hsT, hle, h0])
       linarith only [h3, h00]
     · linarith only [hle, hρT, h0, h00]
@@ -503,14 +561,15 @@ theorem sum_pos_sector_sub_matching_le_sharp (hq : 2 ≤ q) (hn : Even n)
 
 /-- **Two queries in the same direction.** -/
 theorem matchingSameDirection_sharp [NeZero q] (hq : 2 ≤ q) (hn : Even n)
-    (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2)) (hn2 : 2 ≤ n) {T : ℕ} (hT : 1 ≤ T)
+    (hnq : 300000 ≤ oneSiteProb q ^ 2 * ((n : ℝ) - 2)) {T : ℕ} (hT : 1 ≤ T)
     {Q₁ Q₂ : Query} (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     (matchingSchedule n T).advantage Q₁ Q₂ x ≤ ((q : ℝ) ^ 2 + 1) * n * sameRate q ^ T := by
   classical
+  have hn2 := (large_sub_two hq hnq).2
   have h := advantage_same_le_labelKernel hq (by omega) (matchingSchedule n T) Q₁ Q₂ hQ x
     (δ := ((q : ℝ) ^ 2 + 1) * n * sameRate q ^ T)
-    (by rw [labelKernel_matchingSchedule]; exact sum_pos_sector_sub_matching_le_sharp hq hn hnq hn2 T)
-    (by rw [labelKernel_matchingSchedule_rev hq]; exact sum_pos_sector_sub_matching_le_sharp hq hn hnq hn2 T)
+    (by rw [labelKernel_matchingSchedule]; exact sum_pos_sector_sub_matching_le_sharp hq hn hnq T)
+    (by rw [labelKernel_matchingSchedule_rev hq]; exact sum_pos_sector_sub_matching_le_sharp hq hn hnq T)
   refine h.trans (le_of_eq ?_)
   rw [add_eq_left]
   refine Finset.sum_eq_zero fun σ _ => ?_

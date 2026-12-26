@@ -4,7 +4,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Annealed.Const
 /-!
 # Constants of the single-log all-to-all theorem
 
-This file holds the part of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean` that only superseded
+This file holds the part of `Misc/Designs/StrongKDesign/PairLevels/WitnessLength.lean` that only superseded
 results use.
 
 Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/RandomEdge/AllToAllWitnessStatement.lean` (`witW`,

@@ -89,7 +89,7 @@ theorem layerOp_var_le (hq : 2 ≤ q) (hn : Even n) (hn4 : 4 ≤ n) {V : Finset 
   have hp0 := oneSiteProb_pos q
   have hp1 := oneSiteProb_le_one hq
   have hw := card_eq_one_or V hV
-  have hvar := permAvg_var_pairIn_le hn hn4 hw
+  have hvar := permAvg_var_pairIn_le hn4 hw
   have hM := two_mul_half hn
   have hwn : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)
   have hw1 : 1 ≤ (V.card : ℝ) := by
@@ -130,7 +130,7 @@ theorem layerOp_var_le (hq : 2 ≤ q) (hn : Even n) (hn4 : 4 ≤ n) {V : Finset 
   have g6 : p * (1 - p) * ((V.card : ℝ) - c) ≤ p * (1 - p) * n :=
     mul_le_mul_of_nonneg_left (by linarith only [hwn, hc0]) g2
   have g7 := mul_le_mul_of_nonneg_right g3 (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
-  linarith only [g4, g5, g6, g7, hM]
+  linarith only [g4, g5, g6, g7, hM, hM0]
 
 /-! ## The drift -/
 

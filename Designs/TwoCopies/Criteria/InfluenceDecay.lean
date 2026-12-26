@@ -33,13 +33,6 @@ variable {n q : ℕ}
 
 /-! ## Linearity, commutation and monotonicity -/
 
-private theorem ex_finset_sum {ι : Type*} (S : List (Edge n)) (V : Finset (Fin n)) (s : Finset ι)
-    (F : ι → Finset (Fin n) → ℝ) : ex q S V (fun D => ∑ i ∈ s, F i D) = ∑ i ∈ s, ex q S V (F i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [ex_const]
-  | insert a s ha ih => simp only [sum_insert ha, ex_add, ih]
-
 private theorem ex_sub (S : List (Edge n)) (V : Finset (Fin n)) (F G : Finset (Fin n) → ℝ) :
     ex q S V (fun D => F D - G D) = ex q S V F - ex q S V G := by
   have h := ex_add q S V (fun D => F D - G D) G

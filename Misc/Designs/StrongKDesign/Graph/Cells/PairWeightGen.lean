@@ -1,9 +1,9 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Misc.Designs.StrongKDesign.PairLevels.WitnessWeight
 
 /-!
 # The product weight lemma with a parameter `λ` and blocks of at least `m` sites
 
-The generalisation of the union bound of `Designs/Strong/Additive/HigherMoments/Criteria/WitnessWeight.lean` (Lemma W,
+The generalisation of the union bound of `Misc/Designs/StrongKDesign/PairLevels/WitnessWeight.lean` (Lemma W,
 step (d)) used by the cells of the expander single-log theorem. Sector `(r + 1, r' + 1)`, `P = (r + 1)(r' + 1)`. `J b`,
 `b < M`, are pairwise disjoint blocks of at least `m` sites, `Q_b = latQ (J b)` the projector onto "no pair on the block
 `b`", `Ω^x_B = latPair B i j` the pair projector of the region `B`. For a state `σ ⪰ 0` whose pair weights are capped,

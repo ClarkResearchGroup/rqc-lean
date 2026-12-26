@@ -586,9 +586,10 @@ theorem exists_half (q Δ : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
         refine tvLe_of_effClose' ?_ (effClose_mono h' (show θ ^ 2 / 8 ≤ θ by nlinarith only [hθ, hθ2]))
         rw [trace_chanList, (isCondExp_haarCE 0 0 α).trace]
       · have hcontr : HsContr n q p r (fun _ : Unit => 1) (fun _ => F) (sweepRate (2 * D) γ ^ N) := by
-          have h := hsContr_sweeps (q := q) (k := k) hγ hgap hr hpr hg hn (List.replicate N T)
-            (fun T' hT' => (List.eq_of_mem_replicate hT') ▸ hTs.1.1)
-          rwa [List.length_replicate] at h
+          refine hsContr_sweeps (q := q) (k := k) hγ hgap hr hpr hg hn (hasWindowsL_of_tiled (tiled_iff.2
+            ⟨List.replicate N T, List.length_replicate, fun T' hT' => ?_, hF⟩))
+          rw [List.eq_of_mem_replicate hT']
+          exact hTs.1.1
         exact tvLe_of_harm_effClose hq1 hpr (List.ofFn S0 ++ W) F hθ.le (by positivity) le_rfl
           (pow_nonneg (sweepRate_nonneg _ _) _) (sweepRate_pow_mul_le hg hγ (by omega) hθ le_rfl) hcontr
           (fun P R hPR β _ _ ξ hξ hh => hharm P R hPR β ξ hξ hh) ρ hρ

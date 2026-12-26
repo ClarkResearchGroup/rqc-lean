@@ -1,14 +1,11 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorReduction
 import Designs.KCopies.Pairs.GlobalPairsCentral
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Mix
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Bell
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 
 /-!
-# Sector induction for mixtures of circuits (row K2) (part not on the main line)
-
-Split off from `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/SectorReduction.lean`, which keeps what
-the main line uses.
+# Sector induction for mixtures of circuits (row K2)
 
 Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`; `P = winP A`,
 `U = winAvg u`, `S = (P U)^j P` (the seed), `E` the global twirl. Let `L` be a mixture of mass one that maps coarse

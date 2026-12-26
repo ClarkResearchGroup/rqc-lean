@@ -4,7 +4,7 @@ import Designs.TwoCopies.VoterReduction.SameTypes
 import Designs.Model.TwoQueries.CircuitTwirl
 import Designs.TwoCopies.VoterReduction.MixedTypes
 import Designs.Model.TwoQueries.WindowStatement
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.TwoCopies.VoterReduction.Coins
 import Designs.Model.TwoQueries.WindowLists
 
 /-!

@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.FromLevels
+import Designs.Strong.Additive.HigherMoments.Criteria.ReversedCircuit
 import Designs.Model.TwoCopies
 import Designs.Model.MiddleStatement
 import RqcLean.Channel.Index
@@ -7,7 +7,8 @@ import Designs.Model.ErrorStatement
 import Designs.Model.ChoiAdaptive
 import Designs.Model.Windows
 import Designs.Model.GraphWindowStatement
-import Designs.Strong.Additive.HigherMoments.Criteria.Constants
+import Designs.Strong.Additive.HigherMoments.Criteria.RouteConstants
+import Results.Constants
 import Designs.Constants.AnyGraph
 import Designs.KCopies.Step3RegionsToAll.Bisection
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums

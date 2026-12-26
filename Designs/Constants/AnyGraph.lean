@@ -11,7 +11,7 @@ constants of `BasicStatement.lean` at `L = n`, `D = 1`, except for the sweep fac
 ## Main results
 
 * bridges `arbEll_eq`, `arbKblk_eq`, `arbLam_eq`, `etaArb_eq` to the brickwork constants at `L = n`, `D = 1`;
-* `one_le_arbEll`, `two_mul_sq_le_pow_arbEll`, `arbLam_pos`, `etaArb_pos`;
+* `one_le_arbEll`, `two_mul_sq_le_pow_arbEll`, `arbLam_pos`, `etaArb_pos`, `etaArb_le_one`;
 * `arbKblk_ge_four`, `arbK4_ge_four`, `arbPsweep_nonneg`, `arbA0_nonneg`, `arbA0_le_arbA`, `two_mul_arbA0_le_arbA`;
 * the rate-generic counts `arbNordG`, `arbNqG`, `NarbG` (rate `a0` a variable), the `rfl` bridges `arbNord_eq_G`, `arbNq_eq_G`,
   `Narb_eq_G`, and `le_arbNordG`, `le_arbNqG`, `arbNordG_le_NarbG`, `arbNqG_le_NarbG`, `one_le_arbNordG`;
@@ -131,6 +131,20 @@ theorem one_le_arbNord (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < �
 theorem etaArb_pos (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) : 0 < etaArb n q k θ := by
   rw [etaArb_eq]
   exact etaMid_pos hq hk hn hθ
+
+theorem etaArb_le_one (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    etaArb n q k θ ≤ 1 := by
+  unfold etaArb
+  have h4 : (1 : ℝ) ≤ 4 ^ k := one_le_pow₀ (by norm_num)
+  have hk3 : (1 : ℝ) ≤ (k : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hk)
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hlq := half_le_log_q hq
+  have hden : (1 : ℝ) ≤ 64 * 4 ^ k * (k : ℝ) ^ 3 * (n : ℝ) * Real.log q := by
+    calc (1 : ℝ) ≤ 64 * 1 * 1 * 2 * (1 / 2) := by norm_num
+      _ ≤ 64 * 4 ^ k * (k : ℝ) ^ 3 * (n : ℝ) * Real.log q := by gcongr
+  have hθ4 : θ ^ 4 ≤ 1 := pow_le_one₀ hθ.le (by linarith)
+  rw [div_le_one (by linarith)]
+  linarith
 
 end ArbArith
 

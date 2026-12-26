@@ -14,8 +14,8 @@ occurs in `I`, minus how often it occurs in `J`. Order `ι` by an injective heig
 one, `Y`, that is supported on a single weight and is annihilated by `genAct a b` for all `h a < h b`. Since `Y` is
 traceless, `∑_{a, b} A_ab Y A_ba = 0` for the infinitesimal actions `A_ab` of the matrix units; each summand has a
 nonnegative Hilbert–Schmidt product with `Y`, so each product vanishes, and the summands `a = b` show that no `a` occurs
-both in `I` and in `J` when `Y I J ≠ 0`. The eigenvalue is then an explicit function of the weight, which
-`casimir_weight_ge` and `sum_lt_sub_ge` bound from below.
+both in `I` and in `J` when `Y I J ≠ 0`. The weight of one nonzero entry gives a lower bound for the eigenvalue of any
+eigenvector (`le_casimir_of_weight`), and `casimir_weight_ge` and `sum_abs_sub_ge` bound this expression from below.
 
 ## Main definitions
 
@@ -28,8 +28,8 @@ both in `I` and in `J` when `Y I J ≠ 0`. The eigenvalue is then an explicit fu
 * `genAct_weightPart`, `casimir_weightPart`, `IsTraceless.weightPart`: compatibility with the weight decomposition;
 * `exists_highest_weight`: the eigenvector `Y`;
 * `slotCount_mul_eq_zero`: the row and column indices of a nonzero entry of `Y` are disjoint;
-* `casimir_eigenvalue_eq`: the eigenvalue in terms of the weight;
-* `exists_antitone_weight_of_isTraceless`: the eigenvalue as a function of an antitone weight on `Fin |ι|`;
+* `le_casimir_of_weight`: if `casimir X = L X` and the entry `X I J` is not zero, then the weight `m` of `(I, J)`
+  satisfies `∑ a, m a ^ 2 + ½ ∑ a, ∑ b, |m a - m b| ≤ L`;
 * **`casimir_ge_of_isTraceless`**: the lower bound `2 t₀ |ι| - 2 t₀ (t₀ - 1)`, if `2 t₀ ≤ |ι|`;
 * **`casimir_ge_card_mul_of_isTraceless`**: the lower bound `t |ι|`, for every `t` and `|ι|`.
 -/
@@ -305,94 +305,96 @@ theorem slotCount_mul_eq_zero {h : ι → ℤ} (hinj : Function.Injective h) {Y 
   have h5 : ‖Y I J‖ ^ 2 ≠ 0 := by simpa using hIJ
   exact_mod_cast (mul_eq_zero.1 h4).resolve_right h5
 
-/-! ## The eigenvalue -/
+/-! ## The eigenvalue from one weight -/
 
-/-- For `h a < h b`, `genAct a b (genAct b a Y) = (lam a - lam b) Y` on a highest vector `Y` of weight `lam`. -/
-theorem genAct_genAct_of_highest {h : ι → ℤ} {Y : Matrix (Fin t → ι) (Fin t → ι) ℂ} {lam : ι → ℤ}
-    (hw : ∀ I J, Y I J ≠ 0 → ∀ a, weight I J a = lam a) (hY : ∀ a b, h a < h b → genAct a b Y = 0) {a b : ι}
-    (hab : h a < h b) : genAct a b (genAct b a Y) = ((lam a - lam b : ℤ) : ℂ) • Y := by
+/-- `‖e_ba Y‖² - ‖e_ab Y‖² = (lam a - lam b) ‖Y‖²` for an operator `Y` of weight `lam`. -/
+theorem hsRe_genAct_sub {Y : Matrix (Fin t → ι) (Fin t → ι) ℂ} {lam : ι → ℤ}
+    (hw : ∀ I J, Y I J ≠ 0 → ∀ a, weight I J a = lam a) (a b : ι) :
+    hsRe (genAct b a Y) (genAct b a Y) - hsRe (genAct a b Y) (genAct a b Y) = ((lam a : ℝ) - lam b) * hsRe Y Y := by
   have h1 := genAct_genAct_sub a b b a Y
-  rw [hY a b hab, ← genActL_apply b a 0, map_zero, sub_zero, ite_eq_left rfl, ite_eq_left rfl, genAct_self_of_weight hw,
-    genAct_self_of_weight hw, ← sub_smul] at h1
-  rw [h1, Int.cast_sub]
+  rw [ite_eq_left rfl, ite_eq_left rfl, genAct_self_of_weight hw, genAct_self_of_weight hw] at h1
+  have h2 : (Yᴴ * (genAct a b (genAct b a Y) - genAct b a (genAct a b Y))).trace =
+      ((lam a : ℂ) - lam b) * (Yᴴ * Y).trace := by
+    rw [h1, ← sub_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+  have h3 := congrArg Complex.re h2
+  rw [Matrix.mul_sub, Matrix.trace_sub, ← trace_genAct_conjTranspose_mul b a Y (genAct b a Y),
+    ← trace_genAct_conjTranspose_mul a b Y (genAct a b Y), Complex.sub_re] at h3
+  have h4 : ((lam a : ℂ) - lam b) = (((lam a : ℝ) - lam b : ℝ) : ℂ) := by push_cast; rfl
+  rw [h4, Complex.re_ofReal_mul] at h3
+  exact h3
 
-/-- The weight of a highest vector is antitone. -/
-theorem weight_le_of_highest {h : ι → ℤ} {Y : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hne : Y ≠ 0) {lam : ι → ℤ}
-    (hw : ∀ I J, Y I J ≠ 0 → ∀ a, weight I J a = lam a) (hY : ∀ a b, h a < h b → genAct a b Y = 0) {a b : ι}
-    (hab : h a < h b) : lam b ≤ lam a := by
-  have h1 : 0 ≤ hsRe Y (genAct a b (genAct b a Y)) := by
-    rw [hsRe, ← trace_genAct_conjTranspose_mul]
-    exact hsRe_self_nonneg _
-  rw [genAct_genAct_of_highest hw hY hab, hsRe, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
-    ← Complex.ofReal_intCast, Complex.re_ofReal_mul] at h1
-  have h2 := nonneg_of_mul_nonneg_left h1 (hsRe_self_pos hne)
-  have h3 : 0 ≤ lam a - lam b := by exact_mod_cast h2
+/-- **Weight bound for the Casimir operator.** If `casimir X = L X` and `X I J ≠ 0`, then the weight `m` of the entry
+`(I, J)` satisfies `∑ a, m a ^ 2 + ½ ∑ a, ∑ b, |m a - m b| ≤ L`. -/
+theorem le_casimir_of_weight {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} {L : ℝ} (hX : casimir X = (L : ℂ) • X)
+    {I J : Fin t → ι} (h : X I J ≠ 0) :
+    ∑ a, (weight I J a : ℝ) ^ 2 + (∑ a, ∑ b, |(weight I J a : ℝ) - weight I J b|) / 2 ≤ L := by
+  set lam := weight I J with hlam
+  set Y := weightPart lam X with hY
+  have hw : ∀ I' J', Y I' J' ≠ 0 → ∀ a, weight I' J' a = lam a := fun I' J' h0 => by
+    by_contra hne
+    exact h0 (by simp [hY, weightPart, hne])
+  have hY0 : Y ≠ 0 := fun h0 => h (by
+    have := congrFun (congrFun h0 I) J
+    simpa [hY, weightPart, hlam] using this)
+  have hS : 0 < hsRe Y Y := hsRe_self_pos hY0
+  have hcY : casimir Y = (L : ℂ) • Y := by
+    rw [hY, casimir_weightPart, hX]
+    ext I' J'
+    simp [weightPart]
+  set N : ι → ι → ℝ := fun a b => hsRe (genAct a b Y) (genAct a b Y) with hN
+  have hN0 : ∀ a b, 0 ≤ N a b := fun a b => hsRe_self_nonneg _
+  have hsum : ∑ a, ∑ b, N b a = L * hsRe Y Y := by
+    have h1 : (Yᴴ * casimir Y).trace = (L : ℂ) * (Yᴴ * Y).trace := by
+      rw [hcY, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+    have h2 := congrArg Complex.re h1
+    rw [Complex.re_ofReal_mul] at h2
+    rw [hsRe, ← h2]
+    simp only [casimir, Finset.mul_sum, Matrix.trace_sum, Complex.re_sum, hN, hsRe, trace_genAct_conjTranspose_mul]
+  have hsum' : ∑ a, ∑ b, N a b = L * hsRe Y Y := by rw [Finset.sum_comm]; exact hsum
+  have hdiag : ∀ a, N a a = (lam a : ℝ) ^ 2 * hsRe Y Y := fun a => by
+    have h1 : genAct a a Y = (((lam a : ℝ) : ℂ)) • Y := by rw [genAct_self_of_weight hw]; simp
+    simp only [hN, h1, hsRe, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul,
+      smul_eq_mul, Complex.star_def, Complex.conj_ofReal, Complex.re_ofReal_mul]
+    ring
+  have hterm : ∀ a b, (if a = b then (lam a : ℝ) ^ 2 * hsRe Y Y else 0) + |(lam a : ℝ) - lam b| / 2 * hsRe Y Y ≤
+      (N a b + N b a) / 2 := fun a b => by
+    split_ifs with hab
+    · subst hab; rw [hdiag, sub_self, abs_zero]; linarith
+    · have h1 := hsRe_genAct_sub hw a b
+      have h2 : |(lam a : ℝ) - lam b| * hsRe Y Y = |N b a - N a b| := by
+        simp only [hN]; rw [h1, abs_mul, abs_of_pos hS]
+      have h3 : |N b a - N a b| ≤ N a b + N b a :=
+        abs_sub_le_iff.mpr ⟨by linarith [hN0 a b], by linarith [hN0 b a]⟩
+      linarith
+  have h5 := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => Finset.sum_le_sum fun b (_ : b ∈ Finset.univ) => hterm a b
+  simp only [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+    ← Finset.sum_mul] at h5
+  rw [hsum, hsum'] at h5
+  refine le_of_mul_le_mul_right ?_ hS
   linarith
-
-/-- The eigenvalue of the Casimir operator on a highest vector of weight `lam`. -/
-theorem casimir_eigenvalue_eq {h : ι → ℤ} (hinj : Function.Injective h)
-    {Y : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hne : Y ≠ 0) {lam : ι → ℤ}
-    (hw : ∀ I J, Y I J ≠ 0 → ∀ a, weight I J a = lam a) (hY : ∀ a b, h a < h b → genAct a b Y = 0) {z : ℂ}
-    (hz : casimir Y = z • Y) :
-    z = ((∑ a, lam a ^ 2 + ∑ a, ∑ b, if h a < h b then lam a - lam b else 0 : ℤ) : ℂ) := by
-  have hterm : ∀ a b, genAct a b (genAct b a Y) =
-      (((if a = b then lam a ^ 2 else 0) + if h a < h b then lam a - lam b else 0 : ℤ) : ℂ) • Y := by
-    intro a b
-    rcases lt_trichotomy (h a) (h b) with hab | hab | hab
-    · have hne' : a ≠ b := fun e => hab.ne (congrArg h e)
-      rw [genAct_genAct_of_highest hw hY hab, ite_eq_right hne', ite_eq_left hab, zero_add]
-    · obtain rfl := hinj hab
-      rw [genAct_self_of_weight hw, ← genActL_apply, map_smul, genActL_apply, genAct_self_of_weight hw, smul_smul,
-        ite_eq_left rfl, ite_eq_right (lt_irrefl _), add_zero, Int.cast_pow, pow_two]
-    · have hne' : a ≠ b := fun e => hab.ne' (congrArg h e)
-      rw [hY b a hab, ← genActL_apply, map_zero, ite_eq_right hne', ite_eq_right hab.not_gt,
-        add_zero, Int.cast_zero, zero_smul]
-  have h1 : casimir Y = ((∑ a, lam a ^ 2 + ∑ a, ∑ b, if h a < h b then lam a - lam b else 0 : ℤ) : ℂ) • Y := by
-    simp only [casimir, hterm, ← Finset.sum_smul, ← Int.cast_sum, Finset.sum_add_distrib, Finset.sum_ite_eq,
-      Finset.mem_univ, ite_true]
-  exact smul_left_injective ℂ hne (hz.symm.trans h1)
 
 /-! ## The bound -/
 
-/-- The eigenvalue `L` of a traceless eigenvector on `t` copies is the Casimir eigenvalue of an antitone weight `mu - nu`
-on `Fin |ι|`, where `mu` and `nu` have disjoint supports and both have sum `t`. -/
-theorem exists_antitone_weight_of_isTraceless {t : ℕ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0)
+/-- For a traceless eigenvector on `t` copies with eigenvalue `L` there is a weight `lam = mu - nu`, where `mu` and `nu` have
+disjoint supports and both have sum `t`, with `∑ a, lam a ^ 2 + ½ ∑ a, ∑ b, |lam a - lam b| ≤ L`. The statement is twice
+this inequality. -/
+theorem exists_weight_le_of_isTraceless {t : ℕ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0)
     (htr : IsTraceless X) {L : ℝ} (hL : casimir X = (L : ℂ) • X) :
-    ∃ mu nu : Fin (Fintype.card ι) → ℕ, ∑ i, mu i = t ∧ ∑ i, nu i = t ∧ (∀ i, mu i * nu i = 0) ∧
-      (∀ i j, i < j → (mu j : ℤ) - nu j ≤ (mu i : ℤ) - nu i) ∧
-      L = ((∑ i, ((mu i : ℤ) - nu i) ^ 2 +
-        ∑ i, ∑ j, if i < j then ((mu i : ℤ) - nu i) - ((mu j : ℤ) - nu j) else 0 : ℤ) : ℝ) := by
-  let e := Fintype.equivFin ι
-  let h : ι → ℤ := fun a => ((e a : ℕ) : ℤ)
-  have hinj : Function.Injective h := fun a b hab => e.injective (Fin.ext (Int.ofNat_injective hab))
-  obtain ⟨Y, lam, hne, hYtr, hYL, hw, hY⟩ := exists_highest_weight h hX htr hL
+    ∃ mu nu : ι → ℕ, ∑ a, mu a = t ∧ ∑ a, nu a = t ∧ (∀ a, mu a * nu a = 0) ∧
+      ((2 * ∑ a, ((mu a : ℤ) - nu a) ^ 2 + ∑ a, ∑ b, |((mu a : ℤ) - nu a) - ((mu b : ℤ) - nu b)| : ℤ) : ℝ) ≤
+        2 * L := by
+  let h : ι → ℤ := fun a => ((Fintype.equivFin ι a : ℕ) : ℤ)
+  have hinj : Function.Injective h := fun a b hab =>
+    (Fintype.equivFin ι).injective (Fin.ext (Int.ofNat_injective hab))
+  obtain ⟨Y, _, hne, hYtr, hYL, _, hY⟩ := exists_highest_weight h hX htr hL
   obtain ⟨I, J, hIJ⟩ : ∃ I J, Y I J ≠ 0 := by
     by_contra h0
     push Not at h0
     exact hne (Matrix.ext h0)
-  have hlam : ∀ a, (slotCount I a : ℤ) - slotCount J a = lam a := hw I J hIJ
-  have hlt : ∀ i j, h (e.symm i) < h (e.symm j) ↔ i < j := by
-    intro i j
-    simp only [h, Equiv.apply_symm_apply, Nat.cast_lt, Fin.lt_def]
-  have hsum : ∑ a, lam a ^ 2 + ∑ a, ∑ b, (if h a < h b then lam a - lam b else 0) =
-      ∑ i, lam (e.symm i) ^ 2 + ∑ i, ∑ j, if i < j then lam (e.symm i) - lam (e.symm j) else 0 := by
-    rw [← Equiv.sum_comp e.symm, ← Equiv.sum_comp e.symm (fun a => ∑ b, if h a < h b then lam a - lam b else 0)]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Equiv.sum_comp e.symm]
-    simp only [hlt]
-  have hval := casimir_eigenvalue_eq hinj hne hw hY hYL
-  refine ⟨fun i => slotCount I (e.symm i), fun i => slotCount J (e.symm i),
-    (Equiv.sum_comp e.symm (slotCount I)).trans (sum_slotCount I),
-    (Equiv.sum_comp e.symm (slotCount J)).trans (sum_slotCount J),
-    fun i => slotCount_mul_eq_zero hinj hYtr hY hIJ _, fun i j hij => ?_, ?_⟩
-  · simp only [hlam]
-    exact weight_le_of_highest hne hw hY ((hlt i j).2 hij)
-  · simp only [hlam]
-    rw [← hsum]
-    apply Complex.ofReal_injective
-    rw [Complex.ofReal_intCast]
-    exact hval
+  refine ⟨slotCount I, slotCount J, sum_slotCount I, sum_slotCount J, slotCount_mul_eq_zero hinj hYtr hY hIJ, ?_⟩
+  change ((2 * ∑ a, weight I J a ^ 2 + ∑ a, ∑ b, |weight I J a - weight I J b| : ℤ) : ℝ) ≤ 2 * L
+  push_cast [Int.cast_abs]
+  linarith [le_casimir_of_weight hYL hIJ]
 
 /-- **Lower bound for the Casimir operator.** A traceless eigenvector on `t ≥ t₀` copies has eigenvalue at least
 `2 t₀ |ι| - 2 t₀ (t₀ - 1)`, if `2 t₀ ≤ |ι|`. -/
@@ -400,29 +402,29 @@ theorem casimir_ge_of_isTraceless {t t₀ : ℕ} (h1 : 1 ≤ t₀) (h2 : t₀ �
     {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0) (htr : IsTraceless X) {L : ℝ}
     (hL : casimir X = (L : ℂ) • X) :
     2 * t₀ * (Fintype.card ι : ℝ) - 2 * t₀ * ((t₀ : ℝ) - 1) ≤ L := by
-  obtain ⟨mu, nu, hmu, hnu, hdisj, hanti, rfl⟩ := exists_antitone_weight_of_isTraceless hX htr hL
-  have hbound := casimir_weight_ge hmu hnu hdisj hanti h1 h2 (by rwa [Fintype.card_fin])
-  rw [Fintype.card_fin] at hbound
-  exact_mod_cast hbound
+  obtain ⟨mu, nu, hmu, hnu, hdisj, hle⟩ := exists_weight_le_of_isTraceless hX htr hL
+  have hbound := ((Int.cast_le (R := ℝ)).2 (casimir_weight_ge hmu hnu hdisj h1 h2 h3)).trans hle
+  push_cast at hbound
+  linarith only [hbound]
 
 /-- **Lower bound for the Casimir operator, for every number of copies.** A traceless eigenvector on `t` copies has
 eigenvalue at least `t |ι|`. Unlike `casimir_ge_of_isTraceless` this has no condition that relates `t` and `|ι|`. -/
 theorem casimir_ge_card_mul_of_isTraceless {t : ℕ} {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} (hX : X ≠ 0)
     (htr : IsTraceless X) {L : ℝ} (hL : casimir X = (L : ℂ) • X) : (t : ℝ) * Fintype.card ι ≤ L := by
-  obtain ⟨mu, nu, hmu, hnu, hdisj, hanti, rfl⟩ := exists_antitone_weight_of_isTraceless hX htr hL
-  have hS := sum_lt_sub_ge hmu hnu hdisj hanti
-  have hsq : 0 ≤ ∑ i, ((mu i : ℤ) - nu i) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
-  have hkl : ∑ i, (if 0 < mu i then (1 : ℤ) else 0) + ∑ i, (if 0 < nu i then (1 : ℤ) else 0) ≤ Fintype.card ι := by
-    have hN : (Fintype.card ι : ℤ) = ∑ _i : Fin (Fintype.card ι), (1 : ℤ) := by simp
-    rw [← Finset.sum_add_distrib, hN]
-    refine Finset.sum_le_sum fun i _ => ?_
-    rcases Nat.mul_eq_zero.mp (hdisj i) with h | h <;> rw [h] <;> split_ifs <;> omega
-  rw [Fintype.card_fin] at hS
+  obtain ⟨mu, nu, hmu, hnu, hdisj, hle⟩ := exists_weight_le_of_isTraceless hX htr hL
+  have hS := sum_abs_sub_ge hmu hnu hdisj
+  have hsq : 0 ≤ ∑ a, ((mu a : ℤ) - nu a) ^ 2 := Finset.sum_nonneg fun a _ => sq_nonneg _
+  have hkl : ∑ a, (if 0 < mu a then (1 : ℤ) else 0) + ∑ a, (if 0 < nu a then (1 : ℤ) else 0) ≤ Fintype.card ι := by
+    rw [← Finset.sum_add_distrib, Fintype.card_eq_sum_ones, Nat.cast_sum]
+    refine Finset.sum_le_sum fun a _ => ?_
+    rcases Nat.mul_eq_zero.mp (hdisj a) with h | h <;> rw [h] <;> split_ifs <;> simp_all
   have hmul := mul_le_mul_of_nonneg_left hkl (Int.natCast_nonneg t)
-  have hle : (t : ℤ) * Fintype.card ι ≤ ∑ i, ((mu i : ℤ) - nu i) ^ 2 +
-      ∑ i, ∑ j, if i < j then ((mu i : ℤ) - nu i) - ((mu j : ℤ) - nu j) else 0 := by
+  have hbound : 2 * ((t : ℤ) * Fintype.card ι) ≤ 2 * ∑ a, ((mu a : ℤ) - nu a) ^ 2 +
+      ∑ a, ∑ b, |((mu a : ℤ) - nu a) - ((mu b : ℤ) - nu b)| := by
     linarith only [hS, hsq, hmul]
-  exact_mod_cast hle
+  have hbound' := ((Int.cast_le (R := ℝ)).2 hbound).trans hle
+  push_cast at hbound'
+  linarith only [hbound']
 
 end Rqc.Weingarten
 

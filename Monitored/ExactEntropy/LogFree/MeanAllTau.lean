@@ -15,7 +15,7 @@ import RqcLean.Spectral.Psi
 /-!
 # o(d) upgrade: the mean for all `τ`, log-free
 
-* `LogFree.mean_vs_D_gen_tilde`: `MeanChannel.mean_vs_D_gen` with the Euler–Maclaurin constant `K` replaced by `K̃`
+* `LogFree.mean_vs_D_gen_tilde`: `MeanChannel.mean_vs_D_gen` with the constant `K` replaced by `K̃`
   (`EulerMaclaurin.EDbound_tilde`, valid for all `τ > 0`).
 * `LogFree.ED_all_tau`: `|E D̂ − D(τ)| ≤ (τ²+10τ+2)/(24d²) + (τ⁴/1440 + τ³/540)/d⁴ + 1.11ε + τε/d² + τε²/(10d)`.
 * `LogFree.mean_all_tau`: combined with `LogFree.mean_offset_le'`, `Fluct.varZ_le` (via `Fluct.intZsq_le`) and a hypothesis
@@ -52,7 +52,6 @@ theorem mean_vs_D_gen_tilde (hB : IsUnit B.det)
     Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτpos : 0 < τ := by positivity
   have h1 := MeanChannel.comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
-  rw [Brownian.ED_brownian (by omega)] at h1
   have h2 := EulerMaclaurin.EDbound_tilde τ hτpos (k + 1) (by omega)
   have h3 : |EulerMaclaurin.δD τ / ((k + 1 : ℕ) : ℝ) ^ 2|
       = |EulerMaclaurin.δD τ| / ((k + 1 : ℕ) : ℝ) ^ 2 := by

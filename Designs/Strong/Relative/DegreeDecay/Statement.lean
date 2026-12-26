@@ -29,9 +29,9 @@ even `i`, and for odd `s` with those with odd `i`. For `n = 2` the layer `r = 1`
 * `BrickworkDegreeDecay q C c`: the bound `C (1 + j)^(-c)` for the product of the two layers on traceless operators;
 * `StrongRelOfDegreeDecay`: this bound implies that brickwork is a strong `k`-design with relative error `ε` in depth
   `1 + 5 n k log q (g + log C) / (c g log (1 + k)) + log (1/ε) / g`, where `g = log ((q² + 1) / (2 q))`;
-* `Theorem19`: the bound holds for qubits, for some `C` and `c > 0`;
-* `StrongRelBrickworkQubits`: qubit brickwork of depth `C (n k / log (1 + k) + log (1/ε))` is a strong `k`-design with
-  relative error `ε`.
+* `Theorem19`: the bound holds for qubits, for some `C` and `c > 0`.
+
+The consequence for qubits, `StrongRelBrickworkQubits`, is stated in `Results/Strong/Relative.lean`.
 -/
 
 open Matrix
@@ -80,14 +80,6 @@ def StrongRelOfDegreeDecay : Prop :=
 sites or on `j`. -/
 def Theorem19 : Prop :=
   ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ BrickworkDegreeDecay 2 C c
-
-/-- **Strong relative-error `k`-designs from qubit brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** There
-is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first layer,
-`T ≥ C (n k / log (1 + k) + log (1/ε))` layers form a strong `k`-design with relative error `ε`. -/
-def StrongRelBrickworkQubits : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
-    C * (n * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ T →
-    IsStrongRelativeDesign (circuitLaw 2 (chainBrickwork n s T).get) k ε
 
 end StrongKDesign
 

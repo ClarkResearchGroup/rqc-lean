@@ -1,7 +1,7 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.NoGlobalPair
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
@@ -30,6 +30,23 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k d : ℕ} {h : ℝ}
+
+/-! ## The logarithm at accuracy `min ε (1/4)` -/
+
+/-- `log n + 1 + log (1/θ) ≤ 5 log (n/ε)` for `θ = min ε (1/4)`. -/
+theorem ex_log_le (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log n + 1 + Real.log (1 / min ε (1 / 4)) ≤ 5 * Real.log (n / ε) := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have h2 : Real.log 2 ≤ Real.log n := Real.log_le_log (by norm_num) hn2
+  have hl := Real.log_two_gt_d9
+  norm_num at hl
+  have hε0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
+  have e1 : Real.log (n / ε) = Real.log n + Real.log (1 / ε) := by
+    rw [div_eq_mul_one_div, Real.log_mul hn0.ne' (by positivity)]
+  have h4 := ex_log_min_le hε hε1
+  rw [e1]
+  linarith [ma_log_four.2]
 
 /-! ## The forward error at accuracy `1/4` -/
 

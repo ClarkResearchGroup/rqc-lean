@@ -1,4 +1,5 @@
 import Designs.Model.LayeredSweepStatement
+import Designs.Model.SweepStatement
 import Designs.Operational.TwoQuery
 import Designs.Strong.Additive.SecondMoments.Architectures
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPath
@@ -10,7 +11,7 @@ import Results.Definitions.Laws
 import Results.Strong.Additive.SecondMoments.Sweeps.AnyGraph
 
 /-!
-# Repeated sweeps of a bounded-degree graph: proofs
+# Sweeps of a bounded-degree graph: proofs
 
 Proofs of `Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean`, and of `DiameterSweeps` and `PathPowerK2` from
 them.
@@ -147,20 +148,20 @@ theorem windows_above [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : q ^ 2 + 1 < Δ
   exact advantage_le_of_consensus hq hn S hε (StrongDesign.hasWindows_mono (fun _ => isWindow_of_coversG hG) hW) h9
     (fun y => path_alpha_le hq hΔ hn hG hdeg hD hε0' hε1' hR' hW hadjl y) Q₁ Q₂ x
 
-/-- Part (ii): one fixed layered sweep repeated, up to degree `q² + 1`. -/
-theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)}
-    [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)}
-    (hB : LayeredSweep G χ B₀) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n)
-    (hlist : List.ofFn S = (List.replicate R B₀).flatten) (hR : 3 * diamC q Δ χ * diamCount q Δ G ε ≤ R) :
+/-- Part (ii): consecutive sweeps with every edge once, up to degree `q² + 1`. -/
+theorem sweeps_below [NeZero q] {Δ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)}
+    [DecidableRel G.Adj] (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {ε : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1) {R M : ℕ} (S : Fin M → Edge n) (hS : Tiled R (FiresOnce G) (List.ofFn S))
+    (hR : 3 * diamC q Δ * diamCount q Δ G ε ≤ R) :
     ApproxDesign.IsStrongDesign (ApproxDesign.circuitLaw q S) 2 ε := by
   rw [diamCount_of_le hΔ] at hR
   have hl := log_div_pos hn hε hε1
-  have hwindow : IsWindow B₀ :=
-    isWindow_of_coversG hG fun u v huv => List.mem_map.1 (hB.2.1 u v huv)
+  obtain ⟨Bw, hBw, hlist⟩ := hS
   have hW : HasWindows S R IsWindow := by
-    refine ⟨fun _ => [], fun _ => B₀, fun _ => hwindow, ?_⟩
-    simp [hlist, List.ofFn_const]
-  have hC := diamC_bound hq Δ χ
+    have h := hw_flatten (Pw := FiresOnce G) (Q := IsWindow)
+      (fun B h => isWindow_of_coversG hG fun u v huv => List.mem_map.1 (h.2.1 u v huv)) R Bw hBw
+    rwa [← hlist] at h
+  have hC := diamC_bound hq Δ
   have h9 : 9 * Real.log ((n : ℝ) / ε) ≤ R := by
     refine le_trans ?_ hR
     exact mul_le_mul (by linarith only [hC]) (le_add_of_nonneg_left (Nat.cast_nonneg _)) hl.le
@@ -171,7 +172,7 @@ theorem repeated_below [NeZero q] {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   refine advantage_le_of_consensus hq hn S hε hW h9 (fun y => ?_) Q₁ Q₂ x
   rw [hlist]
-  exact alpha_le hq hΔ hn hG hdeg hB hε0' hε1' hR' y
+  exact alpha_le hq hΔ hn hG hdeg hBw hε0' hε1' hR' y
 
 end StrongKDesign.Diam
 
@@ -182,7 +183,7 @@ open StrongDesign StrongDesign.Coins Diam
 /-- **The diameter bound for repeated sweeps, at every degree.** -/
 theorem diameterDesign : DiameterDesign := by
   intro q Δ _ hq
-  refine ⟨fun hne => ?_, fun hΔ χ => ?_⟩
+  refine ⟨fun hne => ?_, fun hΔ => ?_⟩
   · by_cases hΔ : Δ ≤ q ^ 2
     · refine ⟨max (diamSweepsC q) 1, lt_max_of_lt_right one_pos, ?_⟩
       intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR
@@ -199,37 +200,35 @@ theorem diameterDesign : DiameterDesign := by
       refine ⟨3 * pathC q Δ, by linarith only [pathC_ge hq hgt], ?_⟩
       intro n G _ ε R M S hn hG hdeg hε hε1 hadj hW hR
       exact windows_above hq hgt hn hG hdeg hε hε1 S hadj hW hR
-  · refine ⟨3 * diamC q Δ χ, by linarith only [diamC_bound hq Δ χ], ?_⟩
-    intro n G _ B₀ ε R M S hn hG hdeg hB hε hε1 hlist hR
-    exact repeated_below hq hΔ.le hn hG hdeg hB hε hε1 S hlist hR
+  · refine ⟨3 * diamC q Δ, by linarith only [diamC_bound hq Δ], ?_⟩
+    intro n G _ ε R M S hn hG hdeg hε hε1 hS hR
+    exact sweeps_below hq hΔ.le hn hG hdeg hε hε1 S hS hR
 
-/-- **One fixed layered sweep repeated, at every degree.** -/
+/-- **Consecutive sweeps with every edge once, in any order, at every degree.** -/
 theorem repeatedSweepDesign : RepeatedSweepDesign := by
-  intro q Δ χ _ hq
+  intro q Δ _ hq
   by_cases hΔ : Δ = q ^ 2 + 1
-  · exact (diameterDesign q Δ hq).2 hΔ χ
+  · exact (diameterDesign q Δ hq).2 hΔ
   obtain ⟨C, hC, H⟩ := (diameterDesign q Δ hq).1 hΔ
-  refine ⟨C, hC, fun n G _ B₀ ε R M S hn hG hdeg hB hε hε1 hlist hR => ?_⟩
-  refine H n G ε R M S hn hG hdeg hε hε1 (fun i => hB.1 _ ?_) ?_ hR
-  · have h : S i ∈ (List.replicate R B₀).flatten := hlist ▸ List.mem_ofFn.2 ⟨i, rfl⟩
+  refine ⟨C, hC, fun n G _ ε R M S hn hG hdeg hε hε1 hS hR => ?_⟩
+  obtain ⟨Bw, hBw, hlist⟩ := hS
+  refine H n G ε R M S hn hG hdeg hε hε1 (fun i => ?_) ?_ hR
+  · have h : S i ∈ (List.ofFn Bw).flatten := hlist ▸ List.mem_ofFn.2 ⟨i, rfl⟩
     obtain ⟨l, hl, hil⟩ := List.mem_flatten.1 h
-    exact List.eq_of_mem_replicate hl ▸ hil
-  · have h := hw_flatten (Pw := fun B => B = B₀) (Q := CoversG G)
-      (fun B h u v huv => h ▸ List.mem_map.1 (hB.2.1 u v huv)) R (fun _ => B₀) fun _ => rfl
-    rwa [List.ofFn_const, ← hlist] at h
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hl
+    exact (hBw k).1 _ hil
+  · have h := hw_flatten (Pw := FiresOnce G) (Q := CoversG G)
+      (fun B h u v huv => List.mem_map.1 (h.2.1 u v huv)) R Bw hBw
+    rwa [← hlist] at h
 
-/-- **Strong `2`-designs from repetitions of one sweep, in depth `O (D + log (n / ε))`.** -/
+/-- **Strong `2`-designs from sweeps with every edge once, in depth `O (D + log (n / ε))`.** -/
 theorem diameterSweeps : DiameterSweeps := by
-  intro q Δ χ hq hΔ
+  intro q Δ hq hΔ
   have : NeZero q := ⟨by omega⟩
-  obtain ⟨C, hC, H⟩ := repeatedSweepDesign q Δ χ hq
+  obtain ⟨C, hC, H⟩ := repeatedSweepDesign q Δ hq
   refine ⟨C, hC, ?_⟩
-  intro n G _ B₀ hn hG hdeg hB ε hε hε1 R M S hS hR
-  have hlist : List.ofFn S = (List.replicate R B₀).flatten := by
-    obtain ⟨Bw, hBw, h⟩ := hS
-    have : Bw = fun _ => B₀ := funext hBw
-    rw [h, this, List.ofFn_const]
-  refine H n G B₀ ε R M S hn hG hdeg hB hε hε1 hlist ?_
+  intro n G _ hn hG hdeg ε hε hε1 R M S hS hR
+  refine H n G ε R M S hn hG hdeg hε hε1 hS ?_
   rw [diamCount_of_le hΔ]
   exact hR
 

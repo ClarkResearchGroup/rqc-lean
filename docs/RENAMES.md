@@ -2556,6 +2556,490 @@ in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (n
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
 
+## The second-order mean entropy without the third moment (26 Dec 2026)
+
+Deleted without replacement, because no theorem uses them: `Covariance.covDZ_eq`, `Covariance.Lambda_labL` and `Covariance.covB_eq_brownian`
+(they identified the two covariances used inside the proof with their textbook forms).
+
+`Main.main_eps4` is proved from the concentration of the entropy (`AllTau.entropy_split`, new file `EntropyRates/AllTau/Concentration`).
+`Main.main_eps4`, `main_eps4_phi`, `main_eps4_envelope`, `main_eps4_all` have `9.5ε²` in place of `15.4ε²` and a smaller `AllTau.R4`; `Theorem4` is unchanged.
+
+| old place | new place |
+|---|---|
+| `Main.main_eps2`, `main_eps2_envelope`, `fluct_eps2`; `FirstOrderTerm.{Rprime, Rprime_le, log_sq_bound}`; `Coefficient.{Rm, Rcoef, Rcoef_le, EDEM_bound}`; `Covariance.K_le_rate` | `Misc/EntropyRates/FifthPowerRemainder` (same names; now derived from `Main.main_eps4`) |
+| `ExactEntropy/OneStep/Zeta3` | `Misc/ExactEntropy/OneStep/Zeta3` |
+| `Coefficient.Mb_le_MT` (`Coefficient/Decomposition`) | `AllTau.Mb_le_MT` (`AllTau/Concentration`) |
+| `Coefficient.tau3` (`Coefficient/BrownianComparisonBulk`) | `Coefficient/Defs` |
+
+Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(Z−1)³]`: `AllTau/{Cubic, Holder, LogZ, LogZStep, Pointwise, Renyi, XiBound}`,
+`Coefficient/{BrownianComparison, BrownianComparisonBulk, Bulk, BulkLabels, Decomposition, Deriv3, Deriv3Haar, Deriv3Scalar, ExactT2, Master2, Weights2}`,
+`Covariance/{KBound, LogRatioBound}`, `FirstOrderTerm/{BoundaryG, BoundaryGAux, BulkInst, BulkInstScalar, Main, Theta}`. `FirstOrderTerm.bulk_gamma` is now in
+`FirstOrderTerm/Bulk`, proved directly; the generic `bulk_comparison` is deleted.
+
+## One-step fluctuations of the noisy chain (26 Dec 2026)
+
+`NoisyA.Fluct.fluct_sq` keeps the first-order noise term in the remainder (`pathwise_first`), since `Δ₂` contains `η²`. Statements unchanged.
+
+Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`, `pathwise_monC`, `monC_core`;
+from `Noisy/TheoremA/Fluct`: `LNf`, `continuous_LNf`, `pow4_le`; `sq_add4_le` is replaced by the three-term `sq_add3_le`.
+## Shorter fourth-order bounds in `HigherMoment/PathGap/Sector` (26 Dec 2026)
+
+The exact formula for the two weights and the trace corrections are replaced by two inequalities. `boundOne`, `QuarticBounds`, `quartic_arith`,
+`quarticBounds`, `QuarticBounds.scaled` and `certificate_combine` keep their names; the constants in them changed.
+
+| old name | new name |
+|---|---|
+| `LieRep.weight_eq`, `sum_sq_tracelessPart` | `LieRep.weight_le`, `sum_sq_tracelessPart_le` (upper bounds) |
+| `UnitFamily.quad_ge`, `UnitFamily.sum_contract_quad_le` | `UnitFamily.swap_ge_quad` (in `QuarticSwap`) |
+| `boundTwo` | `- a * L`, written out |
+
+Deleted, with the module `PathGap.Sector.QuarticDefect`: `kappa`, `gammaC`, `slPart`, `sum_slPart`, `quadA`, `quadB`, `sum_quadA`, `sum_quadB`,
+`UnitFamily.sum_partial_ge`, `UnitFamily.trace_left`, `UnitFamily.sum_quad_left`, `UnitFamily.sum_quad_right`, `UnitFamily.sum_sq_quad_left`,
+`UnitFamily.sum_sq_quad_right`, the fields `nonneg_S`, `nonneg_A` of `QuarticBounds`, and the lemmas that only these used.
+## One contracting block for general windows (26 Dec 2026)
+
+The middle part of `WindowsKDesign` has a new proof. The form of the statement is the same; its constants are different.
+
+| constant | new definition | old definition |
+|---|---|---|
+| `NarbP` | `arbNordR + arbNcon` | `NarbLvl = arbNordR + midJ k * arbNlvlP` (Misc) |
+| `etaArbP` | `etaArb` | `etaArbLvl = min etaArb etaLvl` (Misc) |
+
+New in `Results/ConstantsInternal`: `arbNcon`. The definitions `lvlM`, `lvlS`, `lvlK`, `lvlAc`, `lvlA`, `lvlN`, `arbNlvlP`, `etaLvl` moved from there to
+`Misc/Designs/StrongKDesign/PairLevels/ConstantsStatement`, next to `NarbLvl` and `etaArbLvl`. Theorems of `Misc` that used the old values name
+`NarbLvl` and `etaArbLvl`, except `ArbBlocksKGapP` and `ArbWindowsKGapP`, which hold with the new `NarbP` and `etaArbP`.
+
+| old module | new module |
+|---|---|
+| `Designs/Strong/Additive/HigherMoments/Criteria/{Levels, CellCoherence, CellCost, Coherence, WitnessBlocks, WitnessLength, WitnessWeight, Constants, FromLevels}` | the same names in `Misc/Designs/StrongKDesign/PairLevels/` |
+| `Designs/KCopies/Pairs/{LocalPairs, NoPair, PairInsertion, PairSupport, Pinching, Sectors}`, `Designs/KCopies/Averages/RegionSplit` (lemmas that only the removal of pairs uses) | `Misc/Designs/StrongKDesign/PairLevels/SectorLemmas` |
+
+| moved declaration | new file |
+|---|---|
+| `middleWinAt_of_entropy` | `Designs/Strong/Additive/HigherMoments/Criteria/ReversedCircuit` |
+| `etaArb_le_one` | `Designs/Constants/AnyGraph` |
+| `hsN_chanList_le_hsN` | `Designs/KCopies/HilbertSchmidt/Sweep` |
+| `CohLeR`, `coh_const_le` | `Misc/Designs/StrongKDesign/PairLevels/Coherence` |
+
+| old name | new name |
+|---|---|
+| `NarbP_le_NarbR`, `NarbP_pathGap_le_NarbR` | `NarbLvl_le_NarbR`, `NarbLvl_pathGap_le_NarbR` |
+| `etaArbP_eq_etaArb`, `etaArbP_le_etaArb`, `etaArbP_le_etaLvl`, `etaArbP_pos` | `etaArbLvl_eq_etaArb`, `etaArbLvl_le_etaArb`, `etaArbLvl_le_etaLvl`, `etaArbLvl_pos` |
+| `reEtaMid_le_etaArbP`, `mc_log_inv_etaArbP`, `mc_etaArbP_le_one` | `reEtaMid_le_etaArbLvl`, `mc_log_inv_etaArbLvl`, `mc_etaArbLvl_le_one` |
+
+`hsContr_sweeps` allows any gates between the sweeps. `middleWinAt_largeP`, `middleGSweep_explicitP` and `middleGSweep_pathGapP` assume `2 ≤ k`.
+Deleted: `cohStep_of_condExp`, `cohStep_of_winCoh`, `lvlA_nonneg`, `arbNordR_le_NarbP`, `etaArbP_le_one`.
+## Random edges: constants polynomial in `k` (26 Dec 2026)
+
+The theorems for random edges of a graph follow from `sErrLe_of_seed_polyK` and `matchedLogPoly_of_aFwdLe`
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design`). `P = randomEdgePolyC q = 10¹² (1 + log q)³`, `rowA k n ε = k log(2k) log(2nk/ε)`.
+
+Statements in `Results/` that changed under the same name:
+
+| statement | count | earlier count |
+|---|---|---|
+| `RandomEdgeMatchedErrDivNConst` | `625 P k log²(2k) T₂` | `1250 middleC q k T₂` |
+| `RandomEdgeExpansionConstCasc` | `2 P (E/h) rowA k n ε` | `350 middleC q k (E/h) log(n/ε)` |
+| `RandomEdgeExpansionDegConstCasc` | `P (d/h) n rowA k n ε` | `350 middleC q k (d/h) n log(n/ε)` |
+| `RandomEdgeStarConstCasc` | `2 P n rowA k n ε` | `350 middleC q k n log(n/ε)` |
+| `RandomEdgeDiamConstCasc` | `2 (1 + q²) (mcS q + P) k log(2k) E (diam G + log(2k/ε))` | `6 (1 + q²) (mcS q + 1) middleC q k E (diam G + log(1/ε))` |
+
+The old counts for stars and in terms of the diameter are not kept; those for edge expansion are `randomEdgeExpansion_middleC` and
+`randomEdgeExpansionDeg_middleC` (`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof`). Deleted: `parErrLe_of_relIidDesignLe`.
+
+Moved, with the same names:
+
+| old module | declarations | new module |
+|---|---|---|
+| `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` | `randomEdgePolyC` | `Results/Constants` |
+| `Results/Constants` | `middleC` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph` | `RandomEdgeMatchedLogConstCasc`, `RandomEdgeMatchedDegAnyConstCasc` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Design` | `middleC_pos`, `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount` | `depthCasc_core` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CascProof` |
+| `Results/ConstantsInternal` | `rsAS`, `rsC0`, `rsMuInv`, `rsZ0`, `rsY` | `Misc/Designs/StrongKDesign/RandomEdge/SingleStatement` |
+| `Results/ConstantsInternal` | `maCQ`, `maCL`, `maCY` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Results/ConstantsInternal` | `mlAK`, `mlA`, `mlAMK`, `mlMidCK` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/ConstStatement` |
+| `Designs/Constants/PairDefectStatement` (deleted) | `rsL`, `rsEta`, `rsNQ` | `Misc/Designs/StrongKDesign/RandomEdge/SingleStatement` |
+| `Designs/Constants/PairDefect` | `rsAS_nonneg`, `rsC0_pos`, `forty_le_rsMuInv`, `rsMuInv_pos`, `rsZ0_pos`, `rsY_pos`, `rs_mu`, `amax_lt_rsL`, `rsL_div_le`, `term1_rs`, `term2_rs` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleConst` |
+| `Designs/Model/MinCutStatement` | `rcNQ` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountDefs` | `rcN0` | `Misc/Designs/StrongKDesign/RandomEdge/CutStatement` |
+| `Designs/KCopies/Step3RegionsToAll/IntervalBlocks` (deleted) | `Drel_latIndepCE_univ_le_blocks`, `Drel_haarCE_le_blocks` | `Misc/Designs/StrongKDesign/Tools/BellDefect/BlockGlue` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step3RegionsToAll/BlockSums` | `static_blocks`, `haarCE_le_family`, `haarCE_le_family_mix` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleStatic` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/MixedDecay` | `sd_static`, `qsec_decay_of_family_cap` | `Misc/Designs/StrongKDesign/Tools/BellDefect/SingleDecay` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step7SetProcess/Mixed` | `term1_rc`, `qsec_cut_of_cap` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CutQSector` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair` | `ml_qblk` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/CutQSector` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Step4PairsAreRare/Growth` | `growth_gap_pos`, `growth_gap_le_one`, `re_trace_latPair_gateCE_of_not_cross`, `growth_cross_arith`, `re_trace_latPair_gateCE_cross_le`, `re_trace_latPair_avgGateCEw_le`, `re_trace_latPair_univ_annChanW`, `latPair_annChanW_growth`, `growth_transient_le`, `bellK_annChanW_le_of_weight`, `bellK_annChanW_cap_of_weight` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Growth` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith` | `midTmin_scale`, `ma_log_scale`, `ma_le_abs_mul`, `arbLam_scale`, `arbLam_le_maCL`, `log_rsZ0_le_maCQ`, `rsL_le_maCY`, `maCQ_nonneg`, `maCL_nonneg`, `maCY_ge`, `rcN0_le` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Counts` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Arith` | `mlK`, `mlK_spec`, `mlT0`, `ml_count` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/Arith` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Middle` | `one_le_log_mlDelAt`, `matchedLog_middleK` | `Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/MiddleAt` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountTools` | `ex_log_le` | `Misc/Designs/Architectures/RandomEdges/Depth` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement` (deleted) | all | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascStatement` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/Expander` (deleted) | all | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascProof` |
+| `Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderLower` (deleted) | `me_lower` | `Misc/Designs/Architectures/RandomEdges/MatchedExpanderLower` |
+## Sweeps in any order at degree `q² + 1` (26 Dec 2026)
+
+| statement | new form | old form |
+|---|---|---|
+| `DiameterDesign`, part (ii), `Δ = q² + 1` | consecutive sweeps that each fire every edge exactly once (`Tiled R (FiresOnce G)`), in any order, which may differ from sweep to sweep; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated `R` times; constant `C(q, Δ, χ)` |
+| `RepeatedSweepDesign` | the same hypotheses, every `Δ`; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated; constant `C(q, Δ, χ)` |
+| `DiameterSweeps` | the same hypotheses, `Δ ≤ q² + 1`; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated; constant `C(q, Δ, χ)` |
+
+A layered sweep fires every edge once: `LayeredSweep.firesOnce`, now in `Designs/Model/LayeredSweep`.
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.IntervalProj.FiresOnce` (in `Misc/Designs/StrongKDesign/IntervalProj/SweepContraction`) | `StrongKDesign.FiresOnce` (in `Designs/Model/LayeredSweepStatement`) |
+| `Diam.repeated_below` | `Diam.sweeps_below` |
+| `Diam.block_contract` | `Diam.sweep_contract`, for one sweep and the potential `Diam.aheadMass` |
+
+Deleted: the module `Designs/Strong/Additive/SecondMoments/Sweeps/DiamRestart` (`lyapunov_pow`, `lyapunov_tail`, `pow_entry_nonneg`,
+`restart_contracts`) and, in `StrongKDesign.Diam`, `exists_layers`, `second_le_first`, `trace_le`, `sweep_two_le`, `ex_sum`, `cTwo`,
+`cU`, `ex_ind_le`, `ex_ind_after`, `ind_step_self`, `Simple.sublist`.
+## Lower bounds from a cut and from a distance (26 Dec 2026)
+
+The bound from one cut compares the outcomes of a swap test for two inputs with the same Haar value, and the bound from a distance follows a
+one-site Pauli operator through the circuit exactly, by the voter chain. Both constants improve.
+
+| statement | now | earlier version |
+|---|---|---|
+| `RandomEdgeForwardBounds` (cut), and with it `RandomEdgeLower` | `(1/4) (E/b) log(1/ε)` | `(1/24) (E/b) log(1/ε)` |
+| `RandomEdgeLowerComplete` | `(n/8) log(1/ε)` | `(n/48) log(1/ε)` |
+| `RandomEdgeLowerStar` | `((n−1)/4) log(1/ε)` | `((n−1)/24) log(1/ε)` |
+| `RandomEdgeDiameterBound`, and with it `RandomEdgeLower` | `(log 2 / 4) (E/D) diam G` | `(log 2 / 8) (E/D) diam G` |
+| `RandomEdgeLowerPath` | `(log 2 / 8) (n−1)²` | `(log 2 / 16) (n−1)²` |
+| `NestedCutsDesign`, `NestedCutsGraphSum`, `NestedCutsSum` | `(log 2 / 3) E ∑ 1/B_i`, `(log 2 / 3) ∑ 1/b_i` | `(E/10) ∑ 1/B_i`, `(1/10) ∑ 1/b_i` |
+| `NestedCutsGraphUniform`, `NestedCutsUniform` | `(E/(2B)) (f y − f x)`, `(f y − f x)/(2b)` | `(E/(4B)) (f y − f x)`, `(f y − f x)/(4b)` |
+| `cut_lower_of_parErrLe`, `graph_cut_lower_of_parErrLe` | `(1/2) (1 − c)^t ≤ ε` | `(3/10) (1 − c)^t ≤ ε` |
+| `one_le_of_parErrLe` | for `ε < 1/2` | for `ε < 3/10` |
+| `log_le_of_parErrLe` | `log(1/ε) ≤ 4 c t` | `log(1/ε) ≤ 24 c t` |
+| `cone_lower_general` | `1 − 1/q² − ε` | `1 − 1/q − ε` |
+| `cone_lower_dist` | `(log 2 / 4) (E/d) dist(x, y)` | `(log 2 / 8) (E/d) dist(x, y)` |
+| `cone_lower_log`, `cone_lower_dist_exp`, `cone_lower_diam_exp` | additive constant `log 2` | additive constant `log 4` |
+
+`graph_log_lower_of_parErrLe`, `cone_lower_diam` and `mc_lower` keep their constants `1/24`, `log 2 / 8` and `36`; the sharper versions are
+`graph_log_lower_quarter`, `cone_lower_diam_quarter` and `diam_add_log_le`. `influence_lower_set` also states what its experiment measures.
+
+| old name | new name |
+|---|---|
+| module `Designs/CutBounds/OneCutNorm` | `Designs/CutBounds/WallOperator` |
+| `cone_error_lower` | `one_sub_le_hit` |
+| `sum_schedWeight_potential_le`, `sum_schedWeight_coneSites_le` | `annVoter_potential_le`, `hit_mul_pow_dist_le` |
+| `NestedCutsProof.sum_level_step_le`, `quarter_le_reach`, `reach_mul_le` | `annVoter_level_step_le`, `half_le_hit`, `hit_mul_le` |
+| `NestedCutsProof.sum_coneSites_le_mul`, `sum_coneSites_le_add` | `annVoter_pow_apply_le_mul`, `annVoter_pow_apply_le_add` (`Designs/TwoCopies/Criteria/RandomEdgeLyapunov`) |
+| `ConeLower.{sum_agree, siteOp_mul_apply, mul_siteOp_apply, IsTriv, isTriv_embedGate}` | the same names in `StrongKDesign.StrongRelativeOrder` (`Designs/LowerBounds/StrongRelativeOrder/SiteTest`) |
+| `ConeLower.siteOp` | `StrongDesign.siteOp` |
+| `ConeLower.{siteOp_mul_siteOp_apply, embedGate_eq_sum, commute_embedGate}` | the same names in `StrongKDesign.StrongRelativeOrder` (`Designs/LowerBounds/StrongRelativeOrder/CutProof`) |
+| `StrongRelativeOrder.coneSites_of_uncrossed` | `isTriv_conj_circuit_of_uncrossed` |
+
+Deleted with the old proofs: `hsForm*`, `pow_mul_le_moment`, `wall_arith`, `wall_proj_le`, `survival_le`, `wallDev*`, `wallZ*`,
+`haarCE_wallDev`, `gateCE_wallDev`, `trace_one_sub_wallOp`, `wallTest_adv` (one cut); `coneSites`, `isTriv_circuit_conj`, `coneVec`, `coneTest`,
+`parProb_coneTest*`, `haarLaw_coneTest_le`, `haar_normSq_conj_pauli`, `zAt` and their lemmas (distance).
+
+## Gate count and weak depth from one exponential moment (26 Dec 2026)
+
+The gate count and the depth of weak designs both use the sum of the swap signs of the `n` sites, with a bound on its exponential moment
+that holds for every list of gates. The gate count therefore holds for every error below 1 (`gateCount_general`), and its rate improves.
+`Designs/LowerBounds/WeakDepth/Statement.lean` and `WeakDepthNecessary` are unchanged.
+
+| statement | now | earlier version |
+|---|---|---|
+| `GateCountLower`, `gateCount_of_weakErrLe` | `n (log n − 9) / (4 log((q² + 1)/2)) ≤ L` | `n (log n − 9) / (4 log(q² + 1)) ≤ L` |
+| `MatchingDepthLower`, `matchingDepth_of_weakErrLe` | `(log n − 9) / (2 log((q² + 1)/2)) ≤ T` | `(log n − 9) / (2 log(q² + 1)) ≤ T` |
+| `GateCount.sum_accept_haar_le` | Haar accepts with probability at most `2 e^{−g²/(16V)}` | at most `1/5` |
+| `GateCount.le_sum_accept` | the circuit accepts with probability at least `1 − e^{−g²/(16V)}` | at least `3/5` |
+
+| old name | new name |
+|---|---|
+| module `Designs/CutBounds/CollisionTest` | `Misc/Designs/StrongKDesign/RandomEdge/Matched/CollisionTest` |
+| `WeakLower.{gateKernel_nonneg, gateKernel_off, gateKernel_on}` | the same names in `StrongKDesign.RelativeMixed` (`Designs/LowerBounds/RelativeMixed/Proof`) |
+
+Deleted with the old proofs: `GateCount.{sum_siteDeg, gval*, one_div_le_gval, prod_le_pull, stepL_sq_sub_le, variance_char_le,
+variance_sites_le, sum_siteSum_signLaw, sum_siteSum_sq_signLaw, haarSum, haarSum_le, le_sum_pow_siteDeg}`; the module
+`Designs/LowerBounds/WeakDepth/Chain` with the lightcones (`cone*`, `layersCone`, `exists_packing`) and the weights of diagonal Pauli strings
+(`dmass*`, `suppIn*`, `kappa`, `rho`); in `Designs/LowerBounds/WeakDepth/Proof` the law of the measured strings (`ket0`, `lawAvg_zsq`,
+`haarLaw_zsq`, `pLaw`, `moment_pLaw`, `collStat`, `circuit_moment`, `gam`, `weakLowerExp_le` and their lemmas).
+## The chosen schedule for 2-designs from a spanning tree (26 Dec 2026)
+
+The statement `TwoDesignChosen` is unchanged. Its proof uses the families (a site and its children) of a breadth-first tree in place of connected
+tiles: new modules `Designs/Graphs/FamilyWeights` and `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Families`.
+
+| old module | new module |
+|---|---|
+| `Designs/Graphs/ConnectedTiles` | `Misc/Designs/Architectures/Expander/Tiles` |
+| `Designs/Graphs/ConnectedTilesDefs` | `Misc/Designs/Architectures/Expander/TileDefs` |
+| `Designs/Graphs/TileQuotient` | added to `Misc/Designs/Architectures/Expander/Quotient` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Tiles` | deleted |
+
+| old name | new name |
+|---|---|
+| `Chosen.spans_blockEdges` | `Chosen.spans_fam` |
+| `Chosen.exists_params` | `Chosen.exists_repetitions` |
+| `Chosen.TileRound.round_contract`, `Chosen.TileRound.tile_tail` | `Families.Phi_contract`, `Families.families_tail` |
+| `Moving.Fires`, `Moving.Fires.out_le`, `Moving.fires_gate` | `Moving.gate_out_le` |
+
+`Chosen.GoodRound` has the factor 3 in place of 2, asks for a connected gate list (`IsWindow`) in place of `CoversG`, and says nothing about the
+reversed round. In `Designs/TwoCopies/WeightFunction/MovingWeights`, `flow_le`, `list_le`, `window_le`, `below`, `pot` and `pot_contract` are about gates
+on sites; the arguments `st`, `W`, `p` and `Q` of the general form are gone. `ex_finset_sum` (private in
+`Designs/TwoCopies/Criteria/InfluenceDecay`) is now in `Designs/TwoCopies/VoterReduction/Coins`.
+
+Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen.Params` with its lemmas, `Chosen.tileRho`, `Chosen.tileRho_bounds`,
+`Chosen.connIn_pair`, `Chosen.exists_colouring`, `Chosen.shuf_flatMap`, `Chosen.round_small`, `Chosen.round_large`, `Chosen.blockGates_reverse`,
+`Chosen.Shuf.reverse`.
+
+## The entropy modulus from concavity (26 Dec 2026)
+
+| name | old bound | new bound |
+|---|---|---|
+| `Rqc.vnEntropy_loewner_log` (moved from `RqcLean/Entropy/Klein` to `RqcLean/Entropy/Basic`) | `(b/a − a/b) log d` | `(1 − a/b) log d` |
+| `Variance.Modulus`, and the hypothesis of `Variance.g_lipschitz` | `(b/a − a/b) M` | `(1 − a/b) M` |
+| `Variance.g_lipschitz` | `8εM / ((1 − ε)(1 − (2ε/(1 − ε))²))` | `4εM / (1 − ε)` |
+| `Variance.var_S_logSq` | `138 t ε² log² d / d` | `35 t ε² log² d / d` |
+
+The statements `TheoremVar1` and `TheoremVar1Final` in `Misc/ExactEntropy` keep the constant 138. Deleted: `Rqc.entAbsDev_le_two_log`.
+
+## The Casimir lower bound from the weight of one entry (26 Dec 2026)
+
+| old name | new name |
+|---|---|
+| module `RqcLean/Haar/Weingarten/CasimirSpread` (`le_casimir_of_weight`, `hsRe_genAct_sub`) | `RqcLean/Haar/Weingarten/CasimirBound` |
+| `Rqc.Weingarten.sum_lt_sub_ge` | `Rqc.Weingarten.sum_abs_sub_ge` |
+
+`Rqc.Weingarten.casimir_weight_ge` is about `∑ a, lam a ^ 2 + ½ ∑ a, ∑ b, |lam a - lam b|` (written with both sides doubled) for any weight `lam`; it
+was about `∑ a, lam a ^ 2 + ∑ a < b, (lam a - lam b)` for an antitone `lam` on a linear order, where the two expressions agree. Deleted:
+`Rqc.Weingarten.{genAct_genAct_of_highest, weight_le_of_highest, casimir_eigenvalue_eq}`.
+
+## The half moment of the log-free variance bound from the exact formula (26 Dec 2026)
+
+`LogFree.EdG_le` and `LogFree.Gam3` are unchanged. The input on `tr X^{1/2}` is `LogFree.sqrt_mul_E_halfTr_le` with `LogFree.E_invZSq_le`
+(`Monitored/ExactEntropy/LogFree/HalfMoment.lean`).
+
+| old | new |
+|---|---|
+| module `ExactEntropy/LogFree/StepMh` (`Emhn_le`, `P1_mhn_le`, ...) | deleted; `ExactEntropy/LogFree/HalfMoment` |
+| module `ExactEntropy/Tools/SqrtResolvent` (namespace `SqrtResolvent`) | deleted |
+| `LogFree.mhn` and its lemmas (`LogFree/Normalised`) | deleted; `LogFree.halfTr`, not normalised by the trace, and `LogFree.invZSq` |
+
+Changed statements, same names: `LogFree.centring`, `LogFree.dG_le_P`, `LogFree.dGm_le_P_mat`, `LogFree.gam_scalar`. Deleted as unused:
+`LogFree.log_sq_le_sqrt`, `LogFree.specSum_spectral`, and from `LogFree/Scalar` `ylog_sq_le`, `w`, `w_half_ge`, `mhalf`, `muhalf`, `nash_half`,
+`bern_step`, `ode_step`, `betaH`, `inv_sqrt_taylor`, `gammaH`, `c1H`, `betaH_le`, `gamma_le`, `c1_ge`, `lam_le`, `ch_ge`, `bracket_le`.
+
+## Random perfect matchings, two queries in the same direction, one class at a time (26 Dec 2026)
+
+The bound follows one class of the partition behind `sameVal` through a layer (`Designs/TwoCopies/Criteria/ClassValue`, `oneClassVal`), and
+the connectivity criterion `mean_sameVal_le_of_crossesCuts` uses the same lemma. `TwoDesignPerfectMatchings` is unchanged.
+
+| statement | now | earlier version |
+|---|---|---|
+| `MatchingSameDirection`, `matchingSameDirection` | advantage at most `(n − 1) ρ^T` for even `n ≥ 2` and all `T` | at most `2 (n − 1)² ρ^T` for even `n ≥ 10` and `T ≥ 1` |
+
+| old module | new module |
+|---|---|
+| `Designs/TwoCopies/LabelChain/{GateLists, EdgeCoupling, TotalVariation}` | `Misc/Designs/Sharpenings/LabelChain/` (same file names) |
+| `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/{SameMoments, SamePairs, SameLayer}` | `Misc/Designs/Sharpenings/MatchingsHoles/` (same file names) |
+| `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/SameInequality` | the lemmas still used (`labM2`, `labM4`, `flipProb_le`) are in `Misc/Designs/Sharpenings/MatchingsHoles/SameLayer` |
+
+| old name | new name |
+|---|---|
+| `labelKernel_matchingBlock`, `labelKernel_matchingBlock_rev`, `labelKernel_matchingSchedule`, `labelKernel_matchingSchedule_rev`, `everyTouched_matchSched` (`Matchings/Sharp/SameDirection`) | the same names in `Misc/Designs/Sharpenings/MatchingsHoles/SameDirection` |
+| `StrongDesign.SharpLower.sum_halves` (real values) | `StrongDesign.sum_halves` (any commutative monoid, `Matchings/MatchingLayer`) |
+| `classSet`, `Crossed`, `numClasses_joinGates_add_le` (private in `Designs/TwoCopies/Criteria/SameValue`) | private in `Misc/Designs/Sharpenings/Connectivity` |
+
+Deleted with the old proof: `spinOn_congr`, `abs_rest_sub_le`, `siteBound`, `potP`, `sum_siteBound`, `layer_typeP`, `meanPot`, `cubic_nonneg`,
+`potC*`, `potB*_nonneg`, `labM6`, `meanPot_eq`, `meanPot_le`, `fibSum_potP`, `labelMoment_six`, `layerMean_typeP`, `layerMean_edgeBound`,
+`matchingRate_mem`, `edge_after_layers`, `sum_pos_sector_sub_matching_le`.
+
+## Theorem A for the noisy chain with one budget (26 Dec 2026)
+
+The statements `TheoremA_a`, `TheoremA_b`, `TheoremA_entropy_a`, `TheoremA_entropy_b`, `HierExists` and `MuExists` are unchanged, and so are the
+definitions `hA` and `hB`. The proof treats both cases together: it assumes a budget `(v + γ) ∑_{s<t} (1 − γ)^s ≤ H` and uses induction on the order of
+the moment, for one system with small errors (`Apriori.SmallErr`). There is no Euler scheme and no hierarchy for products of moments.
+
+| old module | new module |
+|---|---|
+| `Noisy/TheoremA/ProductHierarchy`, `Noisy/TheoremA/ProductRecursion`, `Noisy/TheoremA/ChainVsEuler`, `Noisy/TheoremA/EulerVsExact` | deleted; `Noisy/TheoremA/MomentProof` does not need them |
+
+| old name | new name |
+|---|---|
+| `NoisyA.ChainVsEuler.{errScale, errScale_nonneg, Delta_le_errScale, vg_le_errScale, errScale_le}` | the same names in `NoisyA.Rates` |
+| `NoisyA.ProductRecursion.mt_mono` | `NoisyA.mt_mono` (`ChainMarkov`) |
+| `NoisyA.IsHier.{le_stat, le_exp, le_four_exp}` | `NoisyA.IsHier.le_catalan` (`m_n ≤ Cat_{n-1} m_2^{n-1}`), `IsHier.le_of_budget`, `hier_family_le` |
+| `NoisyA.Apriori.{apriori, apriori_a', apriori_b'}` | `NoisyA.Apriori.Emt_le_of_budget` |
+| `NoisyA.MomentProof.{bound_a, bound_b}` | `NoisyA.MomentProof.moment_claim` |
+| `NoisyA.MomentProof.limits` | `NoisyA.MomentProof.errScale_tendsto` (second half), `eventually_smallErr` |
+| `Rqc.{rec_stat, contr_le, tri_gronwall_unif, tri_gronwall_fin, fin_bound_le_exp, tri_gronwall_linear_unif, tri_gronwall_linear_fin}` | `Rqc.rec_budget` |
+
+Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_eq`, `eul_zero`, `eul_one`, `eul_basic`, `eul_nonneg`,
+`hB_eul_nonpos`, `statSup_super`, `eul_le_stat`, `noiseSup`, `hA_noiseSup`, `eul_le_noiseless`, `eul_le_noiseless_exp`; from `HierODE`: `expSup`,
+`hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
+`boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas; from `MomentProof`:
+`pair_mem_PW`, `single_mem_PW`, `final_bound`, `small_rates`.
+
+## Random matchings: designs from the relative-error theorems (26 Dec 2026)
+
+`MatchingRelDesign` is unchanged. Its proof takes the burn-in from `relMatching`; it does not count disjoint windows.
+
+| old module | new module |
+|---|---|
+| `Designs/Strong/Relative/Matchings/Windows` (`matchAvg_fail_le`, `matchAvg_noWindow_le`, `permAvg_noCross_sq_le`, `failInd`, ...) | deleted |
+
+Deleted from `Designs/Strong/Relative/Matchings/Design`: `formAvg_scheduleLaw`, `formAvg_matching_le`.
+
+`aFwdLe_matchLaw_small` (few sites, additive error) is unchanged. It follows from `matchingRelDesign_all` and
+`ApproxDesign.IsStrongRelativeDesign.isStrongDesign`: relative error `ε` implies additive error `ε / 2`. Deleted with its old proof:
+`tv_matchOut_le`, `matchOut_natural` (`Matchings/SmallSystems`), `trace_matchOut` (`Matchings/SetAverages`).
+
+## Matchings of conflicts without the factor 2 (26 Dec 2026)
+
+A block has at least as many conflicts as it has pairwise disjoint gates in conflict (`matching_le_wallCost`). The constant of
+`TwoDesignBrickwork` and `TwoDesignBrickworkWindows` is `34 D² L`; it was `67 D² L`.
+
+| old | new |
+|---|---|
+| module `Designs/TwoCopies/ConflictCounts/MatchingConflicts` | `runC`, `runC_nil`, `runC_cons`, `runC_shift` in `Misc/Designs/StrongDesign/Theorem3bRun`; `Thm3b.matching_le_conflicts` (without the factor 2) in `Misc/Designs/StrongDesign/WallBasic` |
+| `StrongDesign.card_le_two_mul_minConf` (`ConflictCounts/WallCost`) | `StrongDesign.matching_le_wallCost` (`ConflictCounts/Conflicts`) |
+
+Deleted: `StrongDesign.exists_runC_eq_minConf`, `Thm3b.isConflict_step_iff`, `Thm3b.card_filter_mem_le_one`.
+
+## Hypercube blocks from pairwise averaging (26 Dec 2026)
+
+`HypercubeWall` and `TwoDesignHypercube` are unchanged. The proof compares the conflict count with pairwise averaging along the gates
+(`Designs/TwoCopies/ConflictCounts/PairAveraging`: `pairAvg`, `listAvg`, `AveragesWithin`, `mul_min_card_le_wallCost`).
+
+Deleted from `StrongDesign.Hypercube` (`Designs/Strong/Additive/SecondMoments/Sweeps/HypercubeWall`): `GDisj`, `LOut`, `confCount`,
+`isConflict_iff`, `isConflict_congr`, `layer_aux`, `LayerSpec` and its lemmas, `hcLayer_spec`, `Bs`, `fib`, `gg`, `Phi` and their lemmas,
+`sum_split`, `step_base`, `sum_cb_le`, `phi_le_minConf`, `phi_full`, `minConf_hypercube`, `flp_bit_ne`.
+
+## Lower bound from many cuts by conditioning on the gates (26 Dec 2026)
+
+The statements `manyCuts_lower`, `lowDegree_lower`, `lowDegree_lower_maxDeg` and `classes_log_le` are unchanged. The proof conditions on the list of
+gates and counts the sets that no gate crosses; it uses the site swap test and the exponential tail bound of the gate-count lower bound.
+
+| statement | now | earlier version |
+|---|---|---|
+| `card_le_of_parErrLe` | `card · ρ² ≤ 3600` | `card · ρ² ≤ 4000/3` |
+
+| old place | new place (names unchanged) |
+|---|---|
+| `Designs/CutBounds/ManyCuts`: `wallOp_mul_wallOp`, `wallOp_univ`, `siteAnti`, `patSet`, `signLaw`, `siteTest` and their lemmas; `haar_mean`, `haarSwap_le_one`, `haarSwap_le` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/GateCount/Proof`: `sum_filter_le_of_variance`, `sum_sub_le_tv`, `sum_filter_le_exp`, `listState` and its lemmas, `tv_siteTest_le` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/ErrorDependence/SwapMean`: `gateOp_sub`, `gateOp_haarSwap`, `pull_cons_sub`, `haarSwap_le_pull` | `Designs/CutBounds/SiteTest` |
+| `Designs/LowerBounds/GateCount/Sign`: `gateOp`, `pull`, the chain `flipP`, `stepL`, `evL`, and the exponential moment `char`, ..., `evL_exp_char_le` | `Designs/CutBounds/SignChain` |
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.ScaleChain.sum_deg_eq` (any finite type) | `StrongKDesign.sum_deg_eq` (`Fin n`, `Designs/CutBounds/ManyCuts`) |
+| `GateCount.evL_exp_siteSum_le` | `GateCount.evL_exp_sum_le` (any family of disjoint sets) |
+
+Deleted with the old proof: from `CutBounds/SignChain` the lemmas on `Qe` (`sum_nbr_eq_two_mul_bd`, `deg_le_card_edgeFinset`, `lazy`, `QeL`,
+`monotone_Qe`, `iterate_Qe_*`, `Qe_sum_le`, `sum_iterate_Qe_le`, `Qe_one`, `sum_split_le`, ...) and the second-moment chain (`signOp`, `splitI`,
+`signOp_variance_le`, ...); from `CutBounds/SwapOperators`: `trace_wallOp_avgGateCEw`, `trace_wallOp_annChanW`; from `CutBounds/ManyCuts`:
+`circuit_mean`, `circuit_variance`, `pow_mul_le_iterate_Qe`, `iterate_Qe_haarSwap`, `mean_diff_ge`, `mean_diff_sq_le`; from
+`LowerBounds/GateCount/Sign`: `evL_const`, `siteSum_eq_sum`, `evL_exp_siteSum_eq`.
+
+## The entropy variance with the later gates fixed (26 Dec 2026)
+
+`ThetaFree.cvar_step_le`, `ThetaFree.pvar_le_steps`, `ThetaFree.hs_Dinc_le`, `ThetaFree.D_hs_le` and all constants are unchanged. The proof of
+`cvar_step_le` applies the Poincaré coupling to the entropy at fixed later gates, after removing its linear part, and then averages over these gates.
+
+| old module | new module |
+|---|---|
+| `ExactEntropy/ThetaFree/RUpperGrad` | deleted; `ExactEntropy/ThetaFree/EntropyPath` (`remS`, `gradR`, `pathGrad_remS`, `var_remS_le`) takes its place |
+| `ExactEntropy/Tools/SchurTest` | deleted; the bound for the logarithm term is in `ExactEntropy/ThetaFree/Increment` |
+
+| old name | new name |
+|---|---|
+| `SchurTest.logterm_hs_le` | `ThetaFree.logterm_hs_le`, without the hypothesis `C ≤ ε` |
+| `SchurTest.{schur_weight_le, schur_bound}` | `ThetaFree.log_sandwich_le` (`tr((log B − log A) A (log B − log A) B) ≤ ‖B − A‖₂²`) |
+| `ThetaFree.{unitary_one_add, conj_add_smul, conj_sub_smul}` (`StepVar`) | the same names in `EntropyPath`, stated with `cj u C` |
+| `ThetaFree.mink_two` (`Assembly`) | the same name in `StepVar` |
+| `ThetaFree.int_Phi_le` | `ThetaFree.int_Dinc_sq_le` (one fixed frame `F`) |
+| `ThetaFree.var_RR_le` | `ThetaFree.var_frame_le`, `ThetaFree.var_average_le` |
+
+Deleted: `Cu` and `cj_eq_Cu` (use `Rqc.cj u C`), `Nst`, `hR`, `RR`, `GammaR`, `hs_pb` and the lemmas about them; from `Gradient`: `gradPk`,
+`continuous_gradPk_integrand`, `continuousOn_gradPk`, `trace_mul_gradPk`, `Nw_gradPk_le`, `jensen_N`; from `StepVar`: `mint_conjTranspose`,
+`gradPk_herm`, `Zbar_herm`, `trace_Zbar`, `trace_Zbar_sq_le`, `int_ellR_sq`, `push_Nst`, `Phi`, `Phi_eq`, `Phi_nonneg`, `hsp_sq`, `continuous_hsp`.
+
+## Relative error in the sector (1, 1): one bound for every set (26 Dec 2026)
+
+`mixedCutBound` and `chainRelLower` are both read off `RelativeMixed.mean_avoid_le` (`Designs/LowerBounds/RelativeMixed/Proof`), the bound on
+the probability that the voter model started from the complement of `A` avoids `T ⊆ A`. The statements are unchanged.
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.mixedChoi` (`Designs/LowerBounds/RelativeMixed/Proof`) | the same name in `Misc/Designs/LowerBounds/RelErrorForms` |
+| `ChainWall.sum_circuitKernel_inside` (one site) | `RelativeMixed.sum_inside_circuitKernel` (any set) |
+| `ChainWall.mean_inside_le` | `RelativeMixed.mean_avoid_le` |
+
+Deleted with the old proofs: from `RelativeMixed` the quadratic forms `continuous_entry`, `entryFun`, `continuous_entryFun`, `mk_integral`,
+`quad_eq`, `quad_integral`, `mixedChoi_haar`, `quad_haar`, `integrable_entry`, `mixedChoi_rand`, `quad_rand` (use `IsLawOf.secRelUpper_iff`),
+and the counting of Pauli strings `gateKernel_nonneg`, `gateKernel_off`, `gateKernel_on`, `card_le_sum_gate`, `sum_gate_inside`, `imass`,
+`imass_nonneg`, `le_imass`, `le_sum_integral`; from `ChainWall`: `mem_inside_singleton`, `suppMap_eq_singleton_iff`.
+
+## The log-free variance bound: second moment from the third (26 Dec 2026)
+
+The bound on `E m̃₂` follows from that on `E m̃₃` by `m̃₂² ≤ m̃₃`, without a one-step analysis of `m̃₂`; the pointwise bound on `d G` splits the square
+with weights `5`, `5/4`. The constants in `Gam3` and `VS3` (in `ExactEntropyStatement` and in `LogFree`) get better.
+
+| statement | now | earlier version |
+|---|---|---|
+| `Gam3 d τ` | `48 (1+τ) e^{6.65 τ/d}` | `56.44 (1+τ) e^{6.65 τ/d}` |
+| `VS3 d ε τ` | `τ Gam3 d τ (1 + 2.12 ε)²/d²` | `τ Gam3 d τ (1 + 2.04 ε)²/d²` |
+| `LogFree.Em3n_le` | `E m̃₃ ≤ e^{6.65 τ/d} (1 + 1.6285 τ)²` | `E m̃₃ ≤ 1.732 (1+τ)² e^{6.65 τ/d}` |
+| `LogFree.Em2n_le` (`LogFree/StepM3`) | `E m̃₂ ≤ e^{6.65 τ/d} (1 + 1.6285 τ)` | `E m̃₂ ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)` |
+
+Other changed statements, same names: `LogFree.Em3n_le_prod`, `LogFree.centring`, `LogFree.dG_le_P`, `LogFree.dGm_le_P_mat`, `LogFree.gam_scalar`,
+`LogFree.Gam3_ge`, `LogFree.kappa0_le`, `LogFree.scalar_bound`, `Variance.Pointwise.term_pw` (weights as parameters), `ExactEntropyStatement.gLim`.
+
+| old name | new name |
+|---|---|
+| module `ExactEntropy/LogFree/StepM2` | `ExactEntropy/LogFree/StepTools` (the lemmas that do not concern `m̃₂`) |
+| `LogFree.frame_facts` | `LogFree.re_trace_Gam_sq_le_one` (only `tr Γ² ≤ 1`) |
+| `LogFree.dG_centred` | `Variance.Pointwise.dG_centred`, with weights as parameters |
+| `LogFree.iter_quad` | `LogFree.iter_sq` |
+| `LogFree.m2_to_M` | `LogFree.exp_mul_le_Gam3` |
+
+Deleted from `LogFree`: `m2_scalar`, `re_trace_quad`, `m2n_path_le`, `m2_final`, `P1_m2n_le`, `Em2n_le_prod`, `m2n_one`, `m2n_step_centred`,
+`trace_add_sq`, `re_trace_GMGM_nonneg`, `b3fn`, `b3_le`, `m3_poly_le`, `beta2_le`.
+
+## The mean entropy against its limit by a derivative in τ (26 Dec 2026)
+
+`EulerMaclaurin.EDbound_tilde` and `EulerMaclaurin.EDbound` are unchanged. The proof compares derivatives in `τ`
+(`EDgap`, `phiRem` in `ExactEntropy/EulerMaclaurin`) and does not use the Euler-Maclaurin formula. The core file
+`RqcLean/Analysis/EulerMaclaurin` is unchanged and has no user.
+
+| statement | now | earlier version |
+|---|---|---|
+| `MeanChannel.gap`, `MeanChannel.comparison` | `E D̂_t − EulerMaclaurin.EDEM τ d` | `E D̂_t − Brownian.EDhatB d τ` (equal, by `Brownian.ED_brownian`) |
+
+| old place | new place |
+|---|---|
+| `EulerMaclaurin.EDbound` (`ExactEntropy/EulerMaclaurin`) | `ExactEntropy/EulerMaclaurinJ` (same name) |
+| `DBounds.DBounds_hasDerivAt_g`, `DBounds_integral_expNeg` (private) | `EulerMaclaurin.hasDerivAt_g_tau`, `integral_exp_neg_mul` (`ExactEntropy/EulerMaclaurin`) |
+| `ExactEntropy/Brownian/Model` (namespace `Brownian`) | deleted |
+
+Deleted from the namespace `EulerMaclaurin`: `EDbound_of_integral_bound`, `iteratedDeriv_four_g_nonpos`, `integral_abs_g4_eq`,
+`integral_abs_g4_le`, `iteratedDeriv_four_g_bound`, `g4_bound`, `g_one`, `iteratedDeriv_g_zero`, `iteratedDeriv_{one, two, three, four}_g`,
+`hasDerivAt_iteratedDeriv_g`, `continuous_iteratedDeriv_g`, `g2`, `g3`, `g4`, `hasDerivAt_g1`, `hasDerivAt_g2`, `hasDerivAt_g3`, `R`,
+`hasDerivAt_R`, `R_nonneg`, `R_le`.
+
+## Finite-`d` against limiting first-order profile with a cruder constant (26 Dec 2026)
+
+`Main.main_eps4`, `main_eps4_all`, `main_eps2`, `main_eps2_all` and the propositions `Theorem3`, `Theorem3'`, `Theorem4` are unchanged.
+The proof of the profile comparison bounds `|f''|` and the correction sum termwise, without the sign change of `f''`.
+
+| statement | now | earlier version |
+|---|---|---|
+| `Profiles.abs_Phi_add_phiC_le` | `|φ_d − φ| ≤ τ(2.6 + τ/4)/d²` | `≤ τ/(2d²)` |
+| `Profiles.PhiGap.trap_bounds` | `|S − φ/τ| ≤ (1/2 + τ/4)/D²` | `−1/4 ≤ D²(S − φ/τ) ≤ 1/8` |
+| `AllTau.absorb4` | `16 ≤ d`, `c ≤ τ(2.6 + τ/4)`; `c` does not occur on the right | `1 ≤ d`, any `c ≥ 0`; `(P(1+log d) + c)²/(2d⁴)` on the right |
+| `AllTau.d4_coeff_le` | `P²(1+L)²/2 + K̃ ≤ 9(1+τ)⁴(1+L)²` | `(P(1+L) + τ/2)²/2 + K̃ ≤` the same |
+| `Main.main_eps4_phi` | the right-hand side of `main_eps4` | `(P(1+log d) + τ/2)²/2` in place of `P²(1+log d)²/2` |
+| `Main.main_eps2_phi` (`Misc`) | `≤ 15.4ε² + R′(τ)/d³`, from `main_eps4_phi` | the same plus `τε/(2d²)`, from `main_eps2` |
+
+New: `PhiGap.abs_f2_le`, `abs_cell_le`, `abs_Q_le`; `FirstOrderTerm.eps4_rhs_le` (`Misc/EntropyRates/FifthPowerRemainder`, a step of the proof of
+`main_eps2`). Deleted from `Profiles.PhiGap`: `integral_f2`, `f1_zero`, `f1_one`, `cell_upper`, `cell_lower`, `neg_f1_le`, `f2_nonpos_of_le_one`,
+`xi`, `xi_facts`, `integral_pos_neg_parts`, `sum_Icc_sq`, `Sw_nonneg`, `sumB_sub_Sw_ge`.
+
 ## 26 December: relative error with `k + log n`
 
 `relCount` in `Results/Weak/Relative/HigherMoments` is now `k * min (log (2k)) n + log (2k) * log n + log (1/ε)`; the theorems that use it
@@ -2582,3 +3066,48 @@ earlier one use.
 | `potential_step`, `change_of_scale` | `LogLogPolynomialInK/LevelStep`: `level_step`, `level_change` |
 | `scale_static` | `LogLogPolynomialInK/LevelBlocks`: `exists_levelBlocks`, `static_c` |
 | `decayData_single` | `LogLogPolynomialInK/Instances`: `exists_treeData_oneKind` |
+
+## Poincaré inequality for upper gradients, Euler–Maclaurin formula: moved to `Misc` (26 December 2026)
+
+No main-line result uses them. Namespaces and declaration names are unchanged, and so is the body of `Rqc.PoincareU`.
+
+| old | new |
+|---|---|
+| `RqcLean/Analysis/EulerMaclaurin` | `Misc/RqcLean/Analysis/EulerMaclaurin` |
+| `RqcLean/Haar/Poincare/{Defs, Main, Mollifier, Smooth}` | `Misc/RqcLean/Haar/Poincare/` (same names) |
+| `RqcLean/Haar/Poincare/Path`: `frobSq_diagonal`, `hs_exp_sub_one_le`, `hs_pathU_sub_le`, `hs_pathU_mul_IK`, `ug_path_slope`, `ug_path` | `Misc/RqcLean/Haar/Poincare/UpperGradientPath` |
+| `varU`, `exists_bound` (`Poincare/Mollifier`) | `RqcLean/Haar/Poincare/Coupling` |
+| `conjTranspose_exp_path`, `reTrCLM` (`Poincare/Smooth`) | `RqcLean/Haar/Poincare/Path` |
+| `Monitored/ExactEntropy/Variance/{AffSq, LipschitzStep, LogSqBound, UpperGrad, ExpectedGradient}` | `Misc/ExactEntropy/Variance/` (same names) |
+| the lemmas in these files that the main line uses: `step_swap`, `walk_setup`, `isUnit_det_of_BB`, `step_posDef`, `integrable_comp_step`, `WinReg` and its lemmas, `tower_W`, `var_telescope_W`, `IsSpectral.Pk`, `Pk_nonneg`, ... | `Monitored/ExactEntropy/Variance/SpectralWindows` |
+
+## Random pairs: corollary on the main line, best constants in `Misc` (26 December 2026)
+
+Statements that changed:
+
+| statement | now | earlier version |
+|---|---|---|
+| `RandomEdgeAllToAllConstCasc` (`Results/Strong/Additive/HigherMoments/RandomEdges/Architectures`) | `2 randomEdgePolyC q · n k log(2k) log(2nk/ε)` gates, a corollary of `RandomEdgeExpansionConstCasc`; proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount` | `3·10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates; `kDesignPairsSharp` is better |
+| `RandomPairsLargeK`, `randomPairsLargeK` (`Misc/Designs/Sharpenings/PairsLargeK/`) | `KDesignPairsSharp`, `kDesignPairsSharp`: every `n ≥ 2`, count `pairsKCount` | `n ≥ 100 Λ` only |
+
+Moved. Below, `RandomEdges/` is `Designs/Strong/Additive/HigherMoments/RandomEdges/` and `MatchedLog/` is
+`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/`.
+
+| old | new |
+|---|---|
+| `RandomEdges/AllToAll/{Count, Decay, Middle, OneState, Ordinary, PairWeight}` | `Misc/Designs/Sharpenings/PairsLargeK/` (same names) |
+| `card_bd_top`, `reE_top`, `reE_top_pos` (`AllToAll/Count`), `isEdgeConnected_top`, `reE_top_div`, `connected_top` (`AllToAll/Middle`), `permAvg_posEdge_eq` (`AllToAll/OneState`) | `RandomEdges/Law/CompleteGraph` |
+| `mixChan_schedWeight`, `isMixWeight_sched`, `Drel_annChanW_le_of_mixId` (`AllToAll/Middle`) | `RandomEdges/Law/MixedChannel` |
+| `locC_fifth`, `staticC_fifth`, `crossC_le`, `log_mqK_fifth` (`Matchings/Constants`), `mqB_fifth_le` (`AllToAll/Middle`) | `Misc/Designs/Sharpenings/PairsLargeK/Constants` |
+| `setAvg_two_le_staticY` (`Matchings/OneState`) | `Misc/Designs/Sharpenings/PairsLargeK/OneState` |
+| `RandomEdges/Step4PairsAreRare/{PatternLaw, Filter}`, `RandomEdges/Step8PairsBack/{SectorReduction, SectorStep}`, `RandomEdges/NoGlobalPair` | `MatchedLog/` (same names) |
+| `RandomEdges/Middle` | `MatchedLog/BlockAccuracy` |
+
+Deleted: `aFwdLe_allToAll_small`, `middleAllToAll`, `staticLe_lcC`, `mqC_fifth`, and the proof of the earlier count (`RandomEdges/AllToAll/Design`).
+
+## Constant for random edges, polynomial in `k` (26 December 2026)
+
+| name | new | old |
+|---|---|---|
+| `randomEdgePolyC q` (`Results/Constants`) | `2·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
+| the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `2·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |

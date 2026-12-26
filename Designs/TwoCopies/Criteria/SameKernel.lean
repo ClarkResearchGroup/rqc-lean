@@ -6,7 +6,7 @@ import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 # Same-direction experiments on a given schedule: the bound by the expected number of classes
 
 For two forward or two backward queries, the advantage of an experiment against the circuit of a schedule `S` is at
-most `sameVal θ T ⊥` with `θ = 4q/(q + 1)²`, where `T` is `S` if the last query is `U†` or `Uᵀ` and the reversal
+most `sameVal η T ⊥` with `η = 2q/(q² + 1)`, where `T` is `S` if the last query is `U†` or `Uᵀ` and the reversal
 of `S` if it is `U` or `Ū` (`lastSched`). The order of the gates is the same as in the bound for mixed queries.
 
 Both cases are the same statement about the sign chain. The second moment of the circuit is the measure-and-prepare
@@ -20,7 +20,7 @@ schedule. A schedule leaving a site untouched has `sameVal ≥ 1`.
 
 ## Main results
 
-* `sum_pos_sector_sub_le`: the row sums of `(Π - P)₊` are at most `avgDir R.reverse (Fval θ · ⊥)`;
+* `sum_pos_sector_sub_le`: the row sums of `(Π - P)₊` are at most `avgDir R.reverse (Fval η · ⊥)`;
 * `avgDir_Fval_eq_sameVal`: that average is `sameVal` of the gates in firing order;
 * `advantage_same_le_sameVal`: the bound for a fixed schedule;
 * `RandomSchedule.advantage_same_le`, `advantage_bwd_le`, `advantage_fwd_le`: the bounds for random schedules.
@@ -77,157 +77,60 @@ private theorem eta_bounds {r : ℝ} (hr : 1 < r) : 0 < eta r ∧ eta r < 1 := b
   refine ⟨div_pos (by linarith) (by positivity), (div_lt_one (by positivity)).2 ?_⟩
   nlinarith [sq_pos_of_pos (sub_pos.2 hr)]
 
-private theorem sum_ZFun (η : ℝ) (D : List (Fin n × Fin n)) (σ : Config n) :
-    ∑ τ, ZFun η D σ τ = (2 : ℝ) ^ n := by
-  have hchar : ∀ T : Finset (Fin n), ∑ τ : Config n, charF T τ = if T = ∅ then (2 : ℝ) ^ n else 0 := by
-    intro T
-    have h := fun y : Config n => indicator_expansion (fun _ => true) y
-    have h1 : ∀ y : Config n, charF T (fun _ : Fin n => true) = 1 := fun _ => by simp [charF, spin]
-    split_ifs with hT
-    · subst hT; simp [charF]
-    · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.2 hT
-      have h2 := Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset Bool))
-        (fun i b => if i ∈ T then spin b else 1)
-      rw [Fintype.piFinset_univ] at h2
-      have h3 : ∀ τ : Config n, charF T τ = ∏ i, if i ∈ T then spin (τ i) else 1 := fun τ => by
-        unfold charF
-        rw [Finset.prod_ite_mem, Finset.univ_inter]
-      simp_rw [h3]
-      rw [← h2]
-      refine Finset.prod_eq_zero (Finset.mem_univ a) ?_
-      simp [ha, spin]
-  have hz : ∀ (T : Finset (Fin n)) (τ : Config n), ∏ a ∈ T, zeta (labels D id) σ τ a =
-      charF T τ * ∏ a ∈ T, ∏ x with labels D id x = a, spin (σ x) := by
-    intro T τ
-    unfold zeta charF
-    rw [Finset.prod_mul_distrib]
-  unfold ZFun
-  rw [Finset.sum_comm]
-  simp_rw [hz, ← Finset.mul_sum, ← Finset.sum_mul, hchar, ite_mul, zero_mul, mul_ite, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ ∅, ite_eq_left (Finset.mem_univ _)]
-  simp [Crosses]
+private theorem avgDir_const (R : List (Gate n)) (c : ℝ) : avgDir R (fun _ => c) = c := by
+  induction R with
+  | nil => rfl
+  | cons e R ih =>
+    simp only [avgDir, ih]
+    ring
+
+theorem sum_sectorKernel {r : ℝ} (hr : 1 < r) (σ : Config n) : ∑ τ, sectorKernel r σ τ = 1 := by
+  have hpos : 0 < ∑ y : Config n with parity y = parity σ, piWeight r y :=
+    Finset.sum_pos (fun y _ => piWeight_pos hr y) ⟨σ, by simp⟩
+  have h : ∀ τ, sectorKernel r σ τ = if parity τ = parity σ then
+      piWeight r τ / ∑ y : Config n with parity y = parity σ, piWeight r y else 0 := by
+    intro τ
+    unfold sectorKernel sectorWeight
+    by_cases h : parity σ = parity τ
+    · rw [ite_eq_left h, ite_eq_left h.symm, h]
+    · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
+  simp_rw [h]
+  rw [← Finset.sum_filter, ← Finset.sum_div, div_self hpos.ne']
 
 /-- The row sums of `(Π - P)₊`, `P` the kernel of the gate list `R`. -/
 theorem sum_pos_sector_sub_le {r : ℝ} (hr : 1 < r) (hn : 2 ≤ n) (R : List (Gate n)) (σ : Config n) :
     ∑ τ, max (sectorKernel r σ τ - schedKernel r R σ τ) 0 ≤
-      avgDir R.reverse (fun D => Fval (theta r) D (⊥ : Setoid (Fin n))) := by
+      avgDir R.reverse (fun D => Fval (eta r) D (⊥ : Setoid (Fin n))) := by
   obtain ⟨hη0, hη1⟩ := eta_bounds hr
-  set C : Config n → ℝ := fun τ => avgDir R.reverse (fun D => Zeq (eta r) D σ τ) / (2 : ℝ) ^ n with hC
   have h2 : (0 : ℝ) < 2 ^ n := by positivity
-  have hP : ∀ σ' τ, schedKernel r R σ' τ = avgDir R.reverse (fun D => ZFun (eta r) D σ' τ) / (2 : ℝ) ^ n := by
-    intro σ' τ
-    rw [← voter_identity hr, mul_div_cancel_left₀ _ h2.ne']
-  have hCP : ∀ σ' τ, parity σ' = parity σ → C τ ≤ schedKernel r R σ' τ := by
-    intro σ' τ h
-    rw [hP]
-    refine div_le_div_of_nonneg_right (avgDir_mono fun D _ => ?_) h2.le
-    rw [Zeq_parity _ D h.symm]
-    exact Zeq_le hη0 hη1 D σ' τ
-  have hCsum : 1 - avgDir R.reverse (fun D => Fval (theta r) D (⊥ : Setoid (Fin n))) ≤ ∑ τ, C τ := by
-    have hsum : ∀ (A : List (Gate n)) (Φ : Config n → List (Fin n × Fin n) → ℝ),
-        ∑ τ, avgDir A (Φ τ) = avgDir A (fun D => ∑ τ, Φ τ D) := by
-      intro A
-      induction A with
-      | nil => intro Φ; rfl
-      | cons e A ih =>
-        intro Φ
-        simp only [avgDir]
-        rw [← Finset.sum_div, Finset.sum_add_distrib, ih, ih]
-    have hconst : ∀ A : List (Gate n), avgDir A (fun _ => (1 : ℝ)) = 1 := by
-      intro A
-      induction A with
-      | nil => rfl
-      | cons e A ih => simp only [avgDir, ih]; norm_num
-    have h1 : 1 - avgDir R.reverse (fun D => Fval (theta r) D (⊥ : Setoid (Fin n))) =
-        avgDir R.reverse (fun D => 1 - Fval (theta r) D (⊥ : Setoid (Fin n))) := by
-      have := avgDir_linear R.reverse 1 (-1) (fun _ => 1) (fun D => Fval (theta r) D (⊥ : Setoid (Fin n)))
-      simp only [one_mul, neg_mul, ← sub_eq_add_neg, hconst] at this
-      exact this.symm
+  set C : Config n → ℝ := fun τ => avgDir R.reverse (fun D => Zeq (eta r) D σ τ) / (2 : ℝ) ^ n with hC
+  have hCP : ∀ y τ, parity y = parity σ → C τ ≤ schedKernel r R y τ := by
+    intro y τ h
     simp only [hC]
-    rw [← Finset.sum_div, hsum, le_div_iff₀ h2, h1, mul_comm,
-      show ∀ c : ℝ, c * avgDir R.reverse (fun D => 1 - Fval (theta r) D (⊥ : Setoid (Fin n))) =
-          avgDir R.reverse (fun D => c * (1 - Fval (theta r) D (⊥ : Setoid (Fin n)))) from fun c => by
-        have := avgDir_linear R.reverse c 0 (fun D => 1 - Fval (theta r) D (⊥ : Setoid (Fin n))) (fun _ => 0)
-        simpa using this.symm]
+    rw [div_le_iff₀ h2, mul_comm, voter_identity hr]
     refine avgDir_mono fun D _ => ?_
-    have := Finset.sum_le_sum (s := Finset.univ) fun τ (_ : τ ∈ Finset.univ) =>
-      le_Zeq hn hr (δ := Fval (theta r) D (⊥ : Setoid (Fin n))) le_rfl σ τ
-    rw [← Finset.mul_sum, sum_ZFun, mul_comm] at this
-    exact this
-  set F := univ.filter fun y : Config n => parity y = parity σ with hF
-  have hFm : ∀ y ∈ F, parity y = parity σ := fun y hy => (Finset.mem_filter.mp hy).2
-  set Z := ∑ y ∈ F, piWeight r y with hZ
-  have hZpos : 0 < Z := Finset.sum_pos (fun y _ => piWeight_pos hr y) ⟨σ, by simp [hF]⟩
-  set lam : Config n → ℝ := fun y => piWeight r y / Z with hlam
-  have hlam0 : ∀ y, 0 ≤ lam y := fun y => div_nonneg (piWeight_pos hr y).le hZpos.le
-  have hlam1 : ∑ y ∈ F, lam y = 1 := by
-    simp only [hlam]
-    rw [← Finset.sum_div, ← hZ, div_self hZpos.ne']
-  have hmix : ∀ τ, parity σ = parity τ →
-      sectorKernel r σ τ = ∑ y ∈ F, lam y * schedKernel r R y τ := by
-    intro τ h
-    have hst : ∑ y ∈ F, piWeight r y * schedKernel r R y τ = piWeight r τ := by
-      rw [← sched_stationary hr R τ, hF, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun y _ => ?_
-      split_ifs with hy
-      · rfl
-      · rw [sched_parity hr R (fun e => hy (e.trans h.symm)), mul_zero]
-    have hs : sectorWeight r τ = piWeight r τ / Z := by
-      rw [hZ, hF, h]
-      rfl
-    rw [sectorKernel, ite_eq_left h, hs, ← hst, Finset.sum_div]
-    exact Finset.sum_congr rfl fun y _ => by simp only [hlam]; ring
-  have hrow : ∀ y ∈ F, ∑ τ, (if parity σ = parity τ then schedKernel r R y τ - C τ else 0) ≤
-      avgDir R.reverse (fun D => Fval (theta r) D (⊥ : Setoid (Fin n))) := by
-    intro y hy
-    have h1 : ∑ τ, schedKernel r R y τ = 1 := by
-      simp_rw [hP]
-      have hs : ∀ (A : List (Gate n)) (Φ : Config n → List (Fin n × Fin n) → ℝ),
-          ∑ τ, avgDir A (Φ τ) = avgDir A (fun D => ∑ τ, Φ τ D) := by
-        intro A
-        induction A with
-        | nil => intro Φ; rfl
-        | cons e A ih =>
-          intro Φ
-          simp only [avgDir]
-          rw [← Finset.sum_div, Finset.sum_add_distrib, ih, ih]
-      have hc : ∀ (A : List (Gate n)) (c : ℝ), avgDir A (fun _ => c) = c := by
-        intro A c
-        induction A with
-        | nil => rfl
-        | cons e A ih => simp only [avgDir, ih]; ring
-      rw [← Finset.sum_div, hs]
-      simp_rw [sum_ZFun]
-      rw [hc, div_self h2.ne']
-    have h3 : ∑ τ, (if parity σ = parity τ then schedKernel r R y τ - C τ else 0) ≤
-        ∑ τ, (schedKernel r R y τ - C τ) := by
-      refine Finset.sum_le_sum fun τ _ => ?_
-      split_ifs with h
-      · exact le_rfl
-      · have h0 : schedKernel r R y τ = 0 := sched_parity hr R (fun e => h ((hFm y hy).symm.trans e))
-        have := hCP y τ (hFm y hy)
-        linarith
-    rw [Finset.sum_sub_distrib, h1] at h3
-    linarith
-  have hpt : ∀ τ, max (sectorKernel r σ τ - schedKernel r R σ τ) 0 ≤
-      ∑ y ∈ F, lam y * (if parity σ = parity τ then schedKernel r R y τ - C τ else 0) := by
+    rw [Zeq_parity _ D h.symm]
+    exact Zeq_le hη0 hη1 D y τ
+  have hCS : ∀ τ, C τ ≤ sectorKernel r σ τ := by
     intro τ
-    by_cases h : parity σ = parity τ
-    · simp only [ite_eq_left h]
-      have e : ∑ y ∈ F, lam y * (schedKernel r R y τ - C τ) = sectorKernel r σ τ - C τ := by
-        simp_rw [mul_sub]
-        rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hlam1, one_mul, hmix τ h]
-      rw [e]
-      refine max_le (by linarith [hCP σ τ rfl]) ?_
-      rw [← e]
-      exact Finset.sum_nonneg fun y hy => mul_nonneg (hlam0 y) (sub_nonneg.2 (hCP y τ (hFm y hy)))
-    · simp only [ite_eq_right h, mul_zero, Finset.sum_const_zero, sectorKernel, sched_parity hr R h, sub_zero,
-        max_self, le_refl]
-  refine (Finset.sum_le_sum fun τ _ => hpt τ).trans ?_
-  rw [Finset.sum_comm]
-  refine (Finset.sum_le_sum fun y hy => ?_).trans_eq (by rw [← Finset.sum_mul, hlam1, one_mul])
-  rw [← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left (hrow y hy) (hlam0 y)
+    unfold sectorKernel
+    split_ifs with h
+    · exact le_sectorWeight hr R τ fun y hy => hCP y τ (hy.trans h.symm)
+    · exact (hCP σ τ rfl).trans_eq (sched_parity hr R h)
+  have hCsum : 1 - avgDir R.reverse (fun D => Fval (eta r) D (⊥ : Setoid (Fin n))) ≤ ∑ τ, C τ := by
+    have h3 : avgDir R.reverse (fun D => (2 : ℝ) ^ n * 1 + -(2 : ℝ) ^ n * Fval (eta r) D (⊥ : Setoid (Fin n))) ≤
+        avgDir R.reverse (fun D => ∑ τ, Zeq (eta r) D σ τ) :=
+      avgDir_mono fun D _ => by linarith [le_sum_Zeq (by omega) hη0 hη1 D σ]
+    rw [avgDir_linear R.reverse ((2 : ℝ) ^ n) (-(2 : ℝ) ^ n) (fun _ => 1)
+      (fun D => Fval (eta r) D (⊥ : Setoid (Fin n))), avgDir_const, avgDir_sum] at h3
+    simp only [hC]
+    rw [← Finset.sum_div, le_div_iff₀ h2]
+    linarith
+  calc ∑ τ, max (sectorKernel r σ τ - schedKernel r R σ τ) 0
+      ≤ ∑ τ, (sectorKernel r σ τ - C τ) :=
+        Finset.sum_le_sum fun τ _ => max_le (sub_le_sub_left (hCP σ τ rfl) _) (sub_nonneg.2 (hCS τ))
+    _ = 1 - ∑ τ, C τ := by rw [Finset.sum_sub_distrib, sum_sectorKernel hr]
+    _ ≤ _ := by linarith
 
 /-! ## Reversibility -/
 
@@ -272,19 +175,6 @@ theorem sector_balance {r : ℝ} (x y : Config n) :
   · rw [ite_eq_left h, ite_eq_left h.symm, h]
     ring
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_zero, mul_zero]
-
-theorem sum_sectorKernel {r : ℝ} (hr : 1 < r) (σ : Config n) : ∑ τ, sectorKernel r σ τ = 1 := by
-  have hpos : 0 < ∑ y : Config n with parity y = parity σ, piWeight r y :=
-    Finset.sum_pos (fun y _ => piWeight_pos hr y) ⟨σ, by simp⟩
-  have h : ∀ τ, sectorKernel r σ τ = if parity τ = parity σ then
-      piWeight r τ / ∑ y : Config n with parity y = parity σ, piWeight r y else 0 := by
-    intro τ
-    unfold sectorKernel sectorWeight
-    by_cases h : parity σ = parity τ
-    · rw [ite_eq_left h, ite_eq_left h.symm, h]
-    · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
-  simp_rw [h]
-  rw [← Finset.sum_filter, ← Finset.sum_div, div_self hpos.ne']
 
 private theorem sum_pi_sectorKernel {r : ℝ} (hr : 1 < r) (τ : Config n) :
     ∑ σ, piWeight r σ * sectorKernel r σ τ = piWeight r τ := by
@@ -724,14 +614,14 @@ theorem toGateList_get (S : List (Edge n)) : toGateList S.get = (S.map toGate).r
 gates taken in the order of `lastSched Q₂ S`. -/
 theorem advantage_same_le_sameVal [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) (Q₁ Q₂ : Query)
     (hQ : Q₁.forward = Q₂.forward) {α : Type*} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
-    advantage S.get Q₁ Q₂ x ≤ sameVal (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) (lastSched Q₂ S) ⊥ := by
+    advantage S.get Q₁ Q₂ x ≤ sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) (lastSched Q₂ S) ⊥ := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
-  set th : ℝ := 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 with hth
+  set th : ℝ := 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) with hth
   have hth0 : 0 ≤ th := by positivity
   have hth1 : th ≤ 1 := by
     rw [hth, div_le_one (by positivity)]
     nlinarith [sq_nonneg ((q : ℝ) - 1)]
-  have htheta : theta (q : ℝ) = th := rfl
+  have heta : eta (q : ℝ) = th := rfl
   by_cases hS : EveryTouched S.get
   swap
   · have hy : ∃ y : Fin n, ∀ e ∈ S, e.1.1 ≠ y ∧ e.1.2 ≠ y := by
@@ -757,10 +647,10 @@ theorem advantage_same_le_sameVal [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (S : 
   set K : Config n → Config n → ℝ := fun σ τ => max (Qk σ τ - P σ τ) 0 with hK
   have hK0 : ∀ σ τ, 0 ≤ K σ τ := fun σ τ => le_max_right _ _
   have hF : ∀ T : List (Edge n),
-      avgDir ((T.map toGate).reverse).reverse (fun D => Fval (theta (q : ℝ)) D (⊥ : Setoid (Fin n))) =
+      avgDir ((T.map toGate).reverse).reverse (fun D => Fval (eta (q : ℝ)) D (⊥ : Setoid (Fin n))) =
         sameVal th T ⊥ := by
     intro T
-    rw [List.reverse_reverse, htheta, avgDir_Fval_eq_sameVal]
+    rw [List.reverse_reverse, heta, avgDir_Fval_eq_sameVal]
   have hbound : ∀ y : Experiment n q α, kernelVal Q₁ Q₂ y 1 K ≤ sameVal th (lastSched Q₂ S) ⊥ := by
     intro y
     have rows : (∀ p : Reg n q × Reg n q, Q₂.idx p = p.swap) → lastSched Q₂ S = S →
@@ -824,7 +714,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem advantage_same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (Q₁ Q₂ : Query)
     (hQ : Q₁.forward = Q₂.forward) (x : Experiment n q α) :
     X.advantage Q₁ Q₂ x ≤
-      X.mean fun S => sameVal (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) (lastSched Q₂ S) ⊥ := by
+      X.mean fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) (lastSched Q₂ S) ⊥ := by
   have hH : ∫ U : UG (Reg n q), accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) =
       X.mean fun _ => ∫ U : UG (Reg n q), accept Q₁ Q₂ x (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) :=
     (X.mean_const _).symm
@@ -838,14 +728,14 @@ theorem advantage_same_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSc
 /-- Two backward queries, the last one `U†`, or two forward queries, the last one `Uᵀ`. -/
 theorem advantage_bwd_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (Q₁ Q₂ : Query)
     (hQ : Q₁.forward = Q₂.forward) (h : Q₂ = .adj ∨ Q₂ = .trans) (x : Experiment n q α) :
-    X.advantage Q₁ Q₂ x ≤ X.mean fun S => sameVal (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) S ⊥ := by
+    X.advantage Q₁ Q₂ x ≤ X.mean fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S ⊥ := by
   refine (X.advantage_same_le hq hn Q₁ Q₂ hQ x).trans_eq ?_
   rcases h with rfl | rfl <;> rfl
 
 /-- The last query is `U` or `Ū`: the bound holds for the reversed schedule. -/
 theorem advantage_fwd_le [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule n) (Q₁ Q₂ : Query)
     (hQ : Q₁.forward = Q₂.forward) (h : Q₂ = .fwd ∨ Q₂ = .conj) (x : Experiment n q α) :
-    X.advantage Q₁ Q₂ x ≤ X.rev.mean fun S => sameVal (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) S ⊥ := by
+    X.advantage Q₁ Q₂ x ≤ X.rev.mean fun S => sameVal (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) S ⊥ := by
   refine (X.advantage_same_le hq hn Q₁ Q₂ hQ x).trans_eq ?_
   rw [mean_rev]
   rcases h with rfl | rfl <;> rfl

@@ -3,25 +3,23 @@ import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
 import Results.Constants
 import Results.Strong.Additive.HigherMoments.RandomEdges.AnyGraph
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 
 /-!
-# Matched reduction for random edges through the cascade lift: proofs
+# Matched reduction for random edges: accuracy of the cascade and the lower bound on `T₂`
 
-Proofs of `RandomEdgeMatchedLogConstCasc` and `RandomEdgeMatchedDegAnyConstCasc`
-(`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`). The middle
-`matchedLog_middleK` is run at the accuracy `β = θ² / (2 (4k + 2)²)` and `randomEdgeStrongOfParallel` with `j = 1`
-turns two halves of it into strong error `θ`. The lower bound on the path gap is `pathGapGe_value`.
+Two lemmas for the proofs of the matched theorems in `PolynomialInK/Design.lean` and `LogLogPolynomialInK/`.
+`randomEdgeStrongOfParallel` with `j = 1` turns two circuits of parallel error
+`β = θ² / (2 (4k + 2)²)` into one of strong error `θ`.
 
 ## Main results
 
 * `casc_beta_facts`: `0 < β ≤ θ`, `log (1/β) ≤ maKCasc k · log (1/θ)` and `(4k + 2) √(2β) = θ`.
-* `middleC_pos`, `ml_div_mul_log_le_of_aFwdLe`.
-* `matchedLog_of_aFwdLe`, `matchedDegAny_of_aFwdLe`: the matched reductions from the parallel 2-error in every sector.
-* **`randomEdgeMatchedLogConstCasc`**: `RandomEdgeMatchedLogConstCasc`.
-* **`randomEdgeMatchedDegAnyConstCasc`**: `RandomEdgeMatchedDegAnyConstCasc`.
+* `ml_div_mul_log_le_of_aFwdLe`: `(E/c) log n ≤ (16 (D + 1) + 209) T₂` at maximum degree at most `D`, if `T₂` gates have
+  parallel error at most `1/4` in every sector `p + p' ≤ 2`.
 -/
 
 noncomputable section
@@ -71,12 +69,6 @@ theorem maKCasc_nonneg (k : ℕ) : 0 ≤ maKCasc k := by
   have hb : (1 : ℝ) ≤ 2 * (4 * (k : ℝ) + 2) ^ 2 := by nlinarith only [hk0]
   unfold maKCasc
   have h1 := div_nonneg (Real.log_nonneg hb) (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4))
-  linarith
-
-theorem middleC_pos {q k : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) : 0 < middleC q k := by
-  have h := (matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
-    (maKCasc_nonneg k)).1
-  unfold middleC
   linarith
 
 /-- **The term `(E/c) log n` is at most a multiple of `T₂`** on graphs of maximum degree at most `D`,
@@ -139,86 +131,6 @@ theorem ml_div_mul_log_le_of_aFwdLe {n q : ℕ} {G : SimpleGraph (Fin n)} [Decid
       have h8 : (reE G : ℝ) / c * Real.log n ≤ (reE G : ℝ) / c * 12 :=
         mul_le_mul_of_nonneg_left h12.le hEc0
       linarith
-
-/-- **Matched reduction from the parallel 2-error, additive `log n`.** If `T₂` random edges have parallel error at most
-`θ ≤ 1/4` in every sector `p + p' ≤ 2`, then `T ≥ 50 · middleC q k · (T₂ + (E/c) log n)` have strong `k`-error at
-most `θ`. -/
-theorem matchedLog_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] (T₂ T : ℕ) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hconn : G.Connected)
-    (hc : IsMinCut G c) (hA2 : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
-    (hT : 50 * middleC q k * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) k θ := by
-  obtain ⟨hC, hmid⟩ := matchedLog_middleK hq hk (pathGapGe_value_pos hq) (pathGapGe_value hq k)
-    (maKCasc_nonneg k)
-  unfold middleC at hT
-  set C := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k)
-  obtain ⟨hc1, hcE, -⟩ := hc.bounds hconn
-  have hw0 := reW_nonneg G
-  have hw1 := sum_reW (G := G) (reE_pos hn hconn)
-  have hX : 1 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
-  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
-  have hW : 1 ≤ (reE G : ℝ) / c := by
-    rw [le_div_iff₀ hc0, one_mul]
-    exact_mod_cast hcE
-  have hWΛ : 0 ≤ (reE G : ℝ) / c * Real.log n := mul_nonneg (by linarith) (ma_log_n_nonneg n)
-  rcases hn.eq_or_lt with h2 | h3
-  · -- two sites: one gate is Haar
-    subst h2
-    have hT2 : (1 : ℝ) ≤ T₂ := by
-      exact_mod_cast one_le_of_parErrLe hq le_rfl hw0 hw1 (by linarith) (hA2 2 0 (by omega))
-    have h5 : ((1 : ℕ) : ℝ) ≤ T := by
-      refine le_trans ?_ hT
-      rw [Nat.cast_one]
-      exact one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
-  · have hlow : 1 / 24 * ((reE G : ℝ) / c) * Real.log (1 / θ) ≤ T₂ := by
-      obtain ⟨-, A, hA, hA', hcard⟩ := hc
-      exact graph_log_lower_of_parErrLe hq h3 hA hA' hcard hθ4 (hA2 2 0 (by omega))
-    obtain ⟨hβ0, hβθ, hβlog, hβ⟩ := casc_beta_facts hθ hθ4 k
-    set β : ℝ := θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)
-    set W : ℝ := (reE G : ℝ) / c with hWdef
-    set S : ℝ := (T₂ : ℝ) + W * (Real.log n + Real.log (1 / θ)) with hSdef
-    have hWX : 1 ≤ W * Real.log (1 / θ) := one_le_mul_of_one_le_of_one_le hW hX
-    have hT₂0 : (0 : ℝ) ≤ T₂ := Nat.cast_nonneg _
-    have hSe : S = T₂ + W * Real.log n + W * Real.log (1 / θ) := by rw [hSdef]; ring
-    have hS1 : 1 ≤ S := by linarith
-    have hS25 : S ≤ 25 * (T₂ + W * Real.log n) := by linarith
-    have hM : AFwdLe (iidLawW n q (reW G) ⌈C * S⌉₊) k β :=
-      hmid n c θ β G T₂ _ hn hθ hθ4 hβ0 hβθ hβlog hconn hc.1 hc1 hcE (hA2 1 1 (by omega)) (Nat.le_ceil _)
-    have h2M : 2 * (1 * ⌈C * S⌉₊) ≤ T := by
-      have h1 := ma_ceil_le (le_refl (C * S)) (by positivity)
-      have h2 := mul_le_mul_of_nonneg_left hS25 (by linarith : 0 ≤ C + 1)
-      have h4 : ((2 * (1 * ⌈C * S⌉₊) : ℕ) : ℝ) ≤ T := by
-        refine le_trans ?_ hT
-        push_cast
-        linarith
-      exact_mod_cast h4
-    have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl hM h2M
-    rwa [hβ] at h
-
-/-- **Matched reduction from the parallel 2-error at any bounded degree.** -/
-theorem matchedDegAny_of_aFwdLe (q k D : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] (T₂ T : ℕ) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) (hconn : G.Connected)
-    (hD : MaxDegLe G D) (hA : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
-    (hT : 50 * (16 * (D : ℝ) + 226) * middleC q k * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k θ := by
-  obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine matchedLog_of_aFwdLe q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc hA (le_trans ?_ hT)
-  have h := mul_le_mul_of_nonneg_left (ml_div_mul_log_le_of_aFwdLe hq hn hconn hc hD hθ hθ4 hA) (middleC_pos hq hk).le
-  linarith only [h]
-
-/-- **Matched reduction through the cascade, additive `log n`.** -/
-theorem randomEdgeMatchedLogConstCasc : RandomEdgeMatchedLogConstCasc := by
-  intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLog_of_aFwdLe q k hq hk n c θ G T₂ T hn hθ hθ4 hconn hc
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
-
-/-- **Matched reduction through the cascade at any bounded degree.** -/
-theorem randomEdgeMatchedDegAnyConstCasc : RandomEdgeMatchedDegAnyConstCasc := by
-  intro q k D hq hk n θ G _ T₂ T hn hθ hθ4 hconn hD hS hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedDegAny_of_aFwdLe q k D hq hk n θ G T₂ T hn hθ hθ4 hconn hD
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
 
 end StrongKDesign
 

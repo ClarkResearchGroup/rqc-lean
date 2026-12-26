@@ -30,7 +30,6 @@ import Designs.LowerBounds.StrongRelativeOrder.Haar
 import Designs.LowerBounds.StrongRelativeOrder.Proof
 import Designs.LowerBounds.StrongRelativeOrder.SiteTest
 import Designs.LowerBounds.StrongRelativeOrder.Statement
-import Designs.LowerBounds.WeakDepth.Chain
 import Designs.LowerBounds.WeakDepth.Proof
 import Designs.LowerBounds.WeakDepth.Statement
 import Designs.LowerBounds.WeakRelative.Characters

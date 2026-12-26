@@ -1,5 +1,5 @@
 import Designs.Model.GraphWindowStatement
-import Designs.Strong.Additive.HigherMoments.Criteria.Constants
+import Misc.Designs.StrongKDesign.PairLevels.Constants
 import Designs.Constants.AnyGraph
 import Designs.KCopies.Step3RegionsToAll.Bisection
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogStatement

@@ -1,12 +1,10 @@
 import Designs.Model.MinCutStatement
 
 /-!
-# Gate counts in the matched reduction
+# The 2-design count on a graph of bounded degree
 
-Definitions only. The constants of the theorems are in `Results/ConstantsInternal.lean`.
+Definition only.
 
-* `rcN0`: gates for the ordinary and `Q` sectors on a `c`-edge-connected graph, used in the middle theorem
-  `matchedLog_middleK`.
 * `rgT2Deg`: the 2-design count on a graph of bounded degree and given diameter, bounded in `mc_rgT2Deg`
   (`Designs/Strong/Additive/HigherMoments/RandomEdges/BoundedDegree.lean`).
 -/
@@ -16,10 +14,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-- Gates for the ordinary and `Q` sectors on a `c`-edge-connected graph. -/
-def rcN0 (n q k E c : ℕ) (Δ θ : ℝ) : ℕ :=
-  max (rcNQ n q k E c Δ θ) ⌈(1 + rcAord q k E c Δ) * arbLam n q k θ⌉₊
 
 /-- Gates of the bounded-degree `k = 2` seed at accuracy `η` for uniform edges (`w_min = 1/E`) on a graph of
 maximum degree `d` and diameter `D`: the threshold of `StrongDesignRandomEdgeDeg`

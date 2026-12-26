@@ -1,3 +1,4 @@
+import Designs.LowerBounds.SharpTwoDesign.Matchings
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeLayer
 import Misc.Designs.Sharpenings.MatchingsHoles.Gates
 
@@ -5,19 +6,19 @@ import Misc.Designs.Sharpenings.MatchingsHoles.Gates
 # One layer of a random perfect matching as an operator on functions of the support
 
 `layerOp q F V` is the mean of `F` after one layer of gates on a uniformly random perfect matching, for the support
-chain that starts from `V`. `PsiLip L F` says that `|F V - F W| ≤ L (ψ |V| - ψ |W|)` for nonempty `V ⊆ W`, where
-`ψ(w) = 1/(w - 2/3)`.
+chain that starts from `V` (`Designs/LowerBounds/SharpTwoDesign/Matchings.lean`). `PsiLip L F` says that
+`|F V - F W| ≤ L (ψ |V| - ψ |W|)` for nonempty `V ⊆ W`, where `ψ(w) = 1/(w - 2/3)`.
 
 ## Main results
 
-* `matchAvg_suppEx_eq_iterate`: `T` layers are the `T`-th iterate of `layerOp`.
-* `PsiLip.layerOp`: a layer reduces the constant `L` by the factor `(1 + 128/n)/(2 - u)`, `u = 2/(q² + 1)`.
+* `PsiLip.layerOp`: a layer reduces the constant `L` by the factor `(1 + 32/n)/(2 - u)`, `u = 2/(q² + 1)`.
 * `psiLip_of_mem_unit`: every function with values in `[0, 1]` has the constant `n²`.
-* `psiLip_layerOp_card`: after one layer a bounded function of the size has the constant `3 q n^(3/2)`.
+* `abs_layerOp_card_sub_le`: after one layer a bounded function of the size changes by at most `3 q/√|V|` per
+  site.
 
-The factor `1 + 128/n` comes from the average over the matching: `ψ` of the number `o` of pairs that meet `V` is
-compared with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and for the
-rest the mean of `|V| - o ≤ |V|²/(n - 1)` is enough.
+The factor `1 + 32/n` comes from the average over the matching: `ψ` of the number `o` of pairs that meet `V` is
+compared with `ψ |V|`. The part `1/w` of `ψ` satisfies the comparison without loss (`PairCount.invOcc_sub_le`), and
+for the rest it is enough that `|V| - o` has mean at most `|V|²/(2n)`.
 -/
 
 open Finset
@@ -27,6 +28,8 @@ noncomputable section
 namespace StrongDesign
 
 open Graphical StrongKDesign LayerGates PairCount
+
+export SharpLower (layerOp matchAvg_suppEx_eq_iterate suppEx_size oneSiteProb_le)
 
 variable {n q : ℕ}
 
@@ -217,64 +220,28 @@ theorem card_le_two_mul_meetCount (hn : Even n) (σ : Equiv.Perm (Fin n)) (V : F
 
 /-- The number of sites of `V` minus the number of pairs that meet `V`, in the mean. -/
 theorem permAvg_card_sub_meetCount_le (hn : Even n) (h2 : 2 ≤ n) (V : Finset (Fin n)) :
-    permAvg n (fun σ => (V.card : ℝ) - meetCount V (matchLayer σ)) ≤ 2 * (V.card : ℝ) ^ 2 / n := by
-  classical
-  have hpt : ∀ σ : Equiv.Perm (Fin n), (V.card : ℝ) - meetCount V (matchLayer σ) ≤
-      ∑ x ∈ V, ∑ y ∈ V.erase x, if half (σ.symm x) = half (σ.symm y) then (1 : ℝ) else 0 := by
-    intro σ
-    rw [meetCount_eq_card_image hn]
-    set f : Fin n → ℕ := fun x => half (σ.symm x)
-    have h1 : #{x ∈ V | ∀ y ∈ V.erase x, f x ≠ f y} ≤ (V.image f).card := by
-      rw [← card_image_of_injOn (f := f)]
-      · exact card_le_card (image_subset_image (filter_subset _ _))
-      · intro a ha b hb hab
-        by_contra hne
-        have ha' := (mem_filter.1 (mem_coe.1 ha)).2 b
-          (mem_erase.2 ⟨fun h => hne h.symm, (mem_filter.1 (mem_coe.1 hb)).1⟩)
-        exact ha' hab
-    have h3 : (#{x ∈ V | ¬∀ y ∈ V.erase x, f x ≠ f y} : ℝ) ≤
-        ∑ x ∈ V, ∑ y ∈ V.erase x, if f x = f y then (1 : ℝ) else 0 := by
-      rw [← sum_boole]
-      refine sum_le_sum fun x _ => ?_
-      split_ifs with h
-      · exact sum_nonneg fun y _ => by split_ifs <;> norm_num
-      · push Not at h
-        obtain ⟨y, hy, hxy⟩ := h
-        refine le_trans ?_ (single_le_sum (f := fun y => if f x = f y then (1 : ℝ) else 0)
-          (fun y _ => by split_ifs <;> norm_num) hy)
-        simp [hxy]
-    have h4 := card_filter_add_card_filter_not (s := V) fun x => ∀ y ∈ V.erase x, f x ≠ f y
-    have h1' : (#{x ∈ V | ∀ y ∈ V.erase x, f x ≠ f y} : ℝ) ≤ (V.image f).card := by exact_mod_cast h1
-    have h4' : (#{x ∈ V | ∀ y ∈ V.erase x, f x ≠ f y} : ℝ) + #{x ∈ V | ¬∀ y ∈ V.erase x, f x ≠ f y} = V.card := by
-      exact_mod_cast h4
-    linarith only [h1', h3, h4']
-  refine (permAvg_mono hpt).trans ?_
+    permAvg n (fun σ => (V.card : ℝ) - meetCount V (matchLayer σ)) ≤ (V.card : ℝ) ^ 2 / (2 * n) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast h2
-  simp only [permAvg_sum]
-  have h5 : ∀ x ∈ V, ∑ y ∈ V.erase x, permAvg n (fun σ => if half (σ.symm x) = half (σ.symm y) then (1 : ℝ) else 0) ≤
-      V.card * (2 / n) := by
-    intro x _
-    refine (sum_le_card_nsmul _ _ (2 / (n : ℝ)) fun y hy => ?_).trans ?_
-    · refine (permAvg_matched_le h2 (mem_erase.1 hy).1).trans ?_
-      rw [div_le_div_iff₀ (by linarith only [hn']) (by linarith only [hn'])]
-      linarith only [hn']
-    · rw [nsmul_eq_mul]
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      exact_mod_cast card_le_card (erase_subset x V)
-  refine (sum_le_card_nsmul _ _ _ h5).trans_eq ?_
-  rw [nsmul_eq_mul]
-  ring
+  have hv : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)
+  have e : ((n / 2 : ℕ) : ℝ) = n / 2 := by linarith only [SharpLower.two_mul_half hn]
+  simp only [SharpLower.meetCount_eq hn, sub_sub_cancel]
+  rw [SharpLower.permAvg_sum_pairIn, SharpLower.pairProb, e, div_mul_div_comm,
+    div_le_div_iff₀ (mul_pos two_pos (mul_pos (by linarith only [hn']) (by linarith only [hn'])))
+      (by linarith only [hn'])]
+  have h1 := mul_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℝ) V.card) (sub_nonneg.2 hv))
+    (Nat.cast_nonneg (α := ℝ) n)
+  linarith only [h1]
 
 /-- The mean of `ψ` of the number of pairs that meet a set, for two nested sets. -/
 theorem permAvg_psi_meetCount_le (hn : Even n) (h2 : 2 ≤ n) {V W : Finset (Fin n)} (hV : V.Nonempty) (h : V ⊆ W) :
     permAvg n (fun σ => psi (meetCount V (matchLayer σ)) - psi (meetCount W (matchLayer σ))) ≤
-      (1 + 128 / n) * (psi V.card - psi W.card) := by
+      (1 + 32 / n) * (psi V.card - psi W.card) := by
   classical
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   -- one more site
   have hstep : ∀ (A : Finset (Fin n)) (x : Fin n), A.Nonempty → x ∉ A →
       permAvg n (fun σ => psi (meetCount A (matchLayer σ)) - psi (meetCount (insert x A) (matchLayer σ))) ≤
-        (1 + 128 / n) * (psi A.card - psi (A.card + 1)) := by
+        (1 + 32 / n) * (psi A.card - psi (A.card + 1)) := by
     intro A x hA hx
     have hv : 1 ≤ A.card := card_pos.2 hA
     have hv' : (1 : ℝ) ≤ A.card := by exact_mod_cast hv
@@ -317,8 +284,8 @@ theorem permAvg_psi_meetCount_le (hn : Even n) (h2 : 2 ≤ n) {V W : Finset (Fin
       push_cast
       rw [div_le_div_iff₀ (by positivity) (mul_pos (by linarith only [hv']) (by linarith only [hv']))]
       nlinarith only [hv']
-    have h5 := mul_le_mul_of_nonneg_left h4 (show (0 : ℝ) ≤ 128 / n by positivity)
-    have h6 : 64 / (A.card : ℝ) ^ 4 * (2 * (A.card : ℝ) ^ 2 / n) = 128 / n * (1 / (A.card : ℝ) ^ 2) := by
+    have h5 := mul_le_mul_of_nonneg_left h4 (show (0 : ℝ) ≤ 32 / n by positivity)
+    have h6 : 64 / (A.card : ℝ) ^ 4 * ((A.card : ℝ) ^ 2 / (2 * n)) = 32 / n * (1 / (A.card : ℝ) ^ 2) := by
       field_simp
       ring
     rw [hc] at h1 ⊢
@@ -328,7 +295,7 @@ theorem permAvg_psi_meetCount_le (hn : Even n) (h2 : 2 ≤ n) {V W : Finset (Fin
   -- add the sites one by one
   have hall : ∀ D : Finset (Fin n),
       permAvg n (fun σ => psi (meetCount V (matchLayer σ)) - psi (meetCount (V ∪ D) (matchLayer σ))) ≤
-        (1 + 128 / n) * (psi V.card - psi (V ∪ D).card) := by
+        (1 + 32 / n) * (psi V.card - psi (V ∪ D).card) := by
     intro D
     induction D using Finset.induction_on with
     | empty => simp [permAvg]
@@ -345,22 +312,6 @@ theorem permAvg_psi_meetCount_le (hn : Even n) (h2 : 2 ≤ n) {V W : Finset (Fin
   rwa [union_eq_right.2 h] at this
 
 /-! ## The layer as an operator -/
-
-/-- The mean of `F` after one layer of gates on a uniformly random perfect matching. -/
-def layerOp (q : ℕ) (F : Finset (Fin n) → ℝ) (V : Finset (Fin n)) : ℝ :=
-  permAvg n fun σ => suppEx q (matchLayer σ) fun φ => F (φ V)
-
-/-- `T` layers. -/
-theorem matchAvg_suppEx_eq_iterate (q T : ℕ) (F : Finset (Fin n) → ℝ) (V : Finset (Fin n)) :
-    matchAvg n T (fun l => suppEx q l fun φ => F (φ V)) = (layerOp q)^[T] F V := by
-  induction T generalizing V with
-  | zero =>
-    rw [matchAvg_zero, suppEx_nil]
-    rfl
-  | succ T ih =>
-    rw [matchAvg_succ_right, Function.iterate_succ_apply', layerOp]
-    simp only [← ih, suppEx_append, Function.comp_apply]
-    simp only [permAvg, suppEx, markEx, matchAvg_const_mul, matchAvg_sum]
 
 theorem abs_permAvg_le (f : Equiv.Perm (Fin n) → ℝ) : |permAvg n f| ≤ permAvg n fun σ => |f σ| := by
   unfold permAvg
@@ -386,21 +337,34 @@ theorem abs_layerOp_sub_le (hq : 1 ≤ q) (F : Finset (Fin n) → ℝ) (V W : Fi
   rw [layerOp_sub]
   exact (abs_permAvg_le _).trans (permAvg_mono fun σ => abs_suppEx_le hq _ _)
 
-/-- The size after a layer. -/
-theorem suppEx_matchLayer_card (hn : Even n) (q : ℕ) (σ : Equiv.Perm (Fin n)) (V : Finset (Fin n)) (h : ℕ → ℝ) :
-    suppEx q (matchLayer σ) (fun φ => h (φ V).card) = sizeEx (oneSiteProb q) (meetCount V (matchLayer σ)) h := by
-  have := suppEx_card q (matchLayer σ) (matchLayer_pairwise σ) V h
-  rw [freeSites_matchLayer hn, card_empty] at this
-  exact this
+/-- Values in `[0, 1]` stay in `[0, 1]`. -/
+theorem layerOp_mem_unit (hq : 1 ≤ q) {F : Finset (Fin n) → ℝ} (hF : ∀ A, 0 ≤ F A ∧ F A ≤ 1) (A : Finset (Fin n)) :
+    0 ≤ layerOp q F A ∧ layerOp q F A ≤ 1 := by
+  constructor
+  · rw [← permAvg_const (n := n) 0]
+    refine permAvg_mono fun σ => ?_
+    rw [← suppEx_const q (matchLayer σ) 0]
+    exact suppEx_mono_nested hq _ fun φ _ _ => (hF _).1
+  · refine (permAvg_mono fun σ => ?_).trans_eq (permAvg_const (n := n) 1)
+    refine le_trans ?_ (suppEx_const q (matchLayer σ) 1).le
+    exact suppEx_mono_nested hq _ fun φ _ _ => (hF _).2
 
-theorem oneSiteProb_le (hq : 2 ≤ q) : oneSiteProb q ≤ 2 / 5 := by
-  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+theorem iterate_mem_unit (hq : 1 ≤ q) {F : Finset (Fin n) → ℝ} (hF : ∀ A, 0 ≤ F A ∧ F A ≤ 1) (T : ℕ) :
+    ∀ A : Finset (Fin n), 0 ≤ (layerOp q)^[T] F A ∧ (layerOp q)^[T] F A ≤ 1 := by
+  induction T with
+  | zero => exact hF
+  | succ T ih =>
+    rw [Function.iterate_succ_apply']
+    exact layerOp_mem_unit hq ih
+
+/-- The mean factor by which a layer enlarges a small support. -/
+theorem two_sub_oneSiteProb (q : ℕ) : 2 - oneSiteProb q = 2 * (q : ℝ) ^ 2 / ((q : ℝ) ^ 2 + 1) := by
   unfold oneSiteProb
-  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith only [hq']
+  field_simp
+  ring
 
-/-- The factor of one layer, `(1 + 128/n)/(2 - u)`. -/
-def layerRate (n q : ℕ) : ℝ := (1 + 128 / n) / (2 - oneSiteProb q)
+/-- The factor of one layer, `(1 + 32/n)/(2 - u)`. -/
+def layerRate (n q : ℕ) : ℝ := (1 + 32 / n) / (2 - oneSiteProb q)
 
 theorem layerRate_pos (hq : 2 ≤ q) : 0 < layerRate n q :=
   div_pos (by positivity) (by linarith only [oneSiteProb_le hq])
@@ -418,7 +382,7 @@ theorem permAvg_suppEx_psi_sub_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {V
   have hpt : ∀ σ : Equiv.Perm (Fin n), suppEx q (matchLayer σ) (fun φ => psi (φ V).card - psi (φ W).card) ≤
       1 / (2 - oneSiteProb q) * (psi (meetCount V (matchLayer σ)) - psi (meetCount W (matchLayer σ))) := by
     intro σ
-    rw [suppEx_sub, suppEx_matchLayer_card hn, suppEx_matchLayer_card hn]
+    rw [suppEx_sub, suppEx_size hn, suppEx_size hn]
     exact sizeEx_psi_sub_le (oneSiteProb_pos q) hu (meetCount_pos hn σ hV) (meetCount_mono hn σ h)
   refine (permAvg_mono hpt).trans ?_
   rw [permAvg_const_mul]
@@ -457,9 +421,7 @@ theorem psiLip_of_mem_unit {F : Finset (Fin n) → ℝ} (hF : ∀ A, 0 ≤ F A �
   have h1' : (1 : ℝ) ≤ V.card := by exact_mod_cast h1
   have h2' : (V.card : ℝ) + 1 ≤ W.card := by exact_mod_cast h2
   have h3' : (W.card : ℝ) ≤ n := by exact_mod_cast h3
-  have h4 : |F V - F W| ≤ 1 :=
-    abs_le.2 ⟨by linarith only [(hF V).1, (hF W).2], by linarith only [(hF V).2, (hF W).1]⟩
-  refine h4.trans ?_
+  refine (abs_sub_le_of_nonneg_of_le (hF V).1 (hF V).2 (hF W).1 (hF W).2).trans ?_
   have h5 := sub_div_le_psi_sub h1 (by omega : V.card ≤ W.card)
   have h6 : 1 ≤ (n : ℝ) ^ 2 * (((W.card : ℝ) - V.card) / (V.card * W.card)) := by
     rw [mul_div_assoc', le_div_iff₀ (by nlinarith only [h1', h2'])]
@@ -480,23 +442,21 @@ theorem oneSiteProb_mul_ge (hq : 2 ≤ q) : 8 / (9 * (q : ℝ) ^ 2) ≤ oneSiteP
   nlinarith only [h4]
 
 /-- **Smoothing.** After one layer a bounded function of the size of the support varies slowly. -/
-theorem psiLip_layerOp_card (hq : 2 ≤ q) (hn : Even n) {h : ℕ → ℝ} (hh : ∀ w, |h w| ≤ 1) :
-    PsiLip (3 * q * (n * √n)) (layerOp q fun A : Finset (Fin n) => h A.card) := by
+theorem abs_layerOp_card_sub_le (hq : 2 ≤ q) (hn : Even n) {h : ℕ → ℝ} (hh : ∀ w, |h w| ≤ 1) {V W : Finset (Fin n)}
+    (hV : V.Nonempty) (hVW : V ⊆ W) :
+    |layerOp q (fun A : Finset (Fin n) => h A.card) V - layerOp q (fun A : Finset (Fin n) => h A.card) W| ≤
+      ((W.card : ℝ) - V.card) * (3 * q / √(V.card : ℝ)) := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  intro V W hV hVW
   have hv : 1 ≤ V.card := card_pos.2 hV
   have hvw : V.card ≤ W.card := card_le_card hVW
-  have hwn : W.card ≤ n := by simpa using card_le_univ W
   have hv' : (1 : ℝ) ≤ V.card := by exact_mod_cast hv
   have hvw' : (V.card : ℝ) ≤ W.card := by exact_mod_cast hvw
-  have hwn' : (W.card : ℝ) ≤ n := by exact_mod_cast hwn
   have hsv : 0 < √(V.card : ℝ) := Real.sqrt_pos.2 (by linarith only [hv'])
   have hssv := Real.mul_self_sqrt (show (0 : ℝ) ≤ V.card by linarith only [hv'])
-  have hsn : √(V.card : ℝ) ≤ √n := Real.sqrt_le_sqrt (hvw'.trans hwn')
   have hpt : ∀ σ : Equiv.Perm (Fin n), |suppEx q (matchLayer σ) (fun φ => h (φ V).card) -
       suppEx q (matchLayer σ) (fun φ => h (φ W).card)| ≤ ((W.card : ℝ) - V.card) * (3 * q / √(V.card : ℝ)) := by
     intro σ
-    rw [suppEx_matchLayer_card hn, suppEx_matchLayer_card hn]
+    rw [suppEx_size hn, suppEx_size hn]
     have h1 := abs_sizeEx_sub_le (oneSiteProb_pos q) (by linarith only [oneSiteProb_le hq])
       (meetCount_mono hn σ hVW) hh
     have h2 : (meetCount W (matchLayer σ) : ℝ) + V.card ≤ meetCount V (matchLayer σ) + W.card := by
@@ -515,26 +475,9 @@ theorem psiLip_layerOp_card (hq : 2 ≤ q) (hn : Even n) {h : ℕ → ℝ} (hh :
       exact mul_le_mul (by linarith only [h3]) (oneSiteProb_mul_ge hq) (by positivity) (by positivity)
     refine (div_le_div_of_nonneg_left zero_le_two (by positivity) h4).trans_eq ?_
     field_simp
-  have h6 : |layerOp q (fun A : Finset (Fin n) => h A.card) V - layerOp q (fun A : Finset (Fin n) => h A.card) W| ≤
-      ((W.card : ℝ) - V.card) * (3 * q / √(V.card : ℝ)) := by
-    unfold layerOp
-    rw [← permAvg_sub]
-    exact (abs_permAvg_le _).trans ((permAvg_mono hpt).trans_eq (permAvg_const _))
-  refine h6.trans ?_
-  have h7 := mul_le_mul_of_nonneg_left (sub_div_le_psi_sub hv hvw) (show 0 ≤ 3 * (q : ℝ) * (n * √n) by positivity)
-  refine le_trans ?_ h7
-  have h8 : (W.card : ℝ) * √(V.card : ℝ) ≤ n * √n := mul_le_mul hwn' hsn hsv.le (by positivity)
-  have hw0 : (0 : ℝ) < W.card := by linarith only [hv', hvw']
-  have h9 : ((W.card : ℝ) - V.card) * (3 * q / √(V.card : ℝ)) =
-      3 * q * (W.card * √(V.card : ℝ)) * (((W.card : ℝ) - V.card) / (V.card * W.card)) := by
-    have h10 : ∀ s v w Q : ℝ, s * s = v → s ≠ 0 → w ≠ 0 →
-        (w - v) * (3 * Q / s) = 3 * Q * (w * s) * ((w - v) / (v * w)) := by
-      rintro s v w Q rfl hs hw
-      field_simp
-    exact h10 _ _ _ _ hssv hsv.ne' hw0.ne'
-  rw [h9]
-  refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h8 (by positivity)) ?_
-  exact div_nonneg (by linarith only [hvw']) (by positivity)
+  unfold layerOp
+  rw [← permAvg_sub]
+  exact (abs_permAvg_le _).trans ((permAvg_mono hpt).trans_eq (permAvg_const _))
 
 end StrongDesign
 

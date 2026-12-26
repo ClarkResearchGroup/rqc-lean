@@ -227,12 +227,6 @@ theorem haarCE_matchOut (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p 
   simp only [LinearMap.map_smul_of_tower, haarCE_chanList]
   rw [← Finset.sum_smul, sum_matchWeight, one_smul]
 
-theorem trace_matchOut (T : ℕ) (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
-    (matchOut p p' α n T X).trace = X.trace := by
-  rw [matchOut_apply, trace_sum]
-  simp only [trace_smul, trace_chanList]
-  rw [← Finset.sum_smul, sum_matchWeight, one_smul]
-
 /-- **Joint convexity**: the averaged output is as close to the Haar average as the outputs are on average. -/
 theorem Drel_matchOut_le (T : ℕ) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) :
     Rqc.Drel (matchOut p p' α n T ρ) (haarCE p p' α ρ) ≤

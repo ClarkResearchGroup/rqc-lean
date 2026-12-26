@@ -1,21 +1,22 @@
-import Designs.CutBounds.OneCut
+import Designs.CutBounds.WallOperator
+import Designs.Graphs.EdgeWeight
+import Designs.Model.Sanity
 import Designs.KCopies.Step6DefectShrinks.Scaled
-import Designs.CutBounds.SignChain
 
 /-!
 # Swap operators under random gates and under Haar
 
-Quantum input of `manyCuts_lower` (`ManyCuts.lean`). On two copies of the register
-(sector `(2, 0)`), `wallOp Bᶜ` is the swap of the two copies of the sites of `B`.
+Quantum input of `cut_lower_of_parErrLe` (`OneCut.lean`) and `manyCuts_lower` (`ManyCuts.lean`). On two copies of
+the register (sector `(2, 0)`), `wallOp Bᶜ` is the swap of the two copies of the sites of `B`.
 
 ## Main results
 
 * `gateCE_wallOp_cross`: a Haar gate on an edge `xy` that crosses the cut maps `wallOp S` to
   `q/(q²+1) · (wallOp (S ∪ {x, y}) + wallOp (S \ {x, y}))`.
-* `trace_wallOp_avgGateCEw`: the mean of `wallOp Bᶜ` after one random gate is `Qe` of the means before it, with
-  `λ = 2q/(q²+1)`.
-* `trace_wallOp_annChanW`: after `T` gates on an input with all means `1`, the mean of `wallOp Bᶜ` is `(Qe^T 1) B`.
+* `trace_mul_gateCE_wallOp`: a gate on `xy` keeps the mean of the swap on `B` if it does not split `x, y`, and otherwise
+  gives `q/(q²+1)` times the sum of the means before the gate of the swaps on `B \ {x, y}` and `B ∪ {x, y}`.
 * `trace_wallOp_haarCE`: under Haar it is `(q^|B| + q^(n−|B|))/(q^n + 1)`.
+* `trace_wallOp_zero`: all means are `1` on the input `|0…0⟩` (`zeroTwo`).
 -/
 
 open Matrix StrongDesign
@@ -269,10 +270,9 @@ theorem gateCE_wallOp_cross (hq : 2 ≤ q) {S : Finset (Fin n)} {e : Edge n} (he
     ring
   rw [h3, hc, h2, ← smul_add, Matrix.smul_mul, Matrix.add_mul, Matrix.one_mul]
 
-/-! ## Means after random gates -/
+/-! ## Means after a gate -/
 
-variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-
+/-- The mean of the swap on `B` after a Haar gate on `e`. -/
 theorem trace_mul_gateCE_wallOp (hq : 2 ≤ q) (B : Finset (Fin n)) (e : Edge n)
     (X : Matrix (Two n q) (Two n q) ℂ) :
     (wallOp Bᶜ * gateCE 2 0 Unit e X).trace.re =
@@ -291,68 +291,6 @@ theorem trace_mul_gateCE_wallOp (hq : 2 ≤ q) (B : Finset (Fin n)) (e : Edge n)
     push_cast
     rfl
   · rw [gateCE_wallOp _ e fun h' => h (hiff.1 h')]
-
-/-- The mean of a swap after one random gate. -/
-theorem trace_wallOp_avgGateCEw (hq : 2 ≤ q) (hE : 0 < reE G) (B : Finset (Fin n))
-    (X : Matrix (Two n q) (Two n q) ℂ) :
-    (wallOp Bᶜ * avgGateCEw 2 0 Unit (reW G) X).trace.re =
-      SetChain.Qe G (2 * q / ((q : ℝ) ^ 2 + 1)) (reE G) (fun A => (wallOp Aᶜ * X).trace.re) B := by
-  set f : Finset (Fin n) → ℝ := fun A => (wallOp Aᶜ * X).trace.re with hf
-  set F : Fin n × Fin n → ℝ := fun p => (q : ℝ) / ((q : ℝ) ^ 2 + 1) * (f (B.erase p.1) + f (insert p.2 B)) with hF
-  have hEr : (reE G : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hE.ne'
-  have h1 : (wallOp Bᶜ * avgGateCEw 2 0 Unit (reW G) X).trace.re =
-      ∑ e, reW G e * (wallOp Bᶜ * gateCE 2 0 Unit e X).trace.re := by
-    rw [avgGateCEw_apply, Matrix.mul_sum, trace_sum, Complex.re_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-  have h2 : ∀ e : Edge n, reW G e * (wallOp Bᶜ * gateCE 2 0 Unit e X).trace.re =
-      1 / (2 * (reE G : ℝ)) * ((if G.Adj e.1.1 e.1.2 then f B else 0) +
-        (if e.1.1 ∈ B ∧ e.1.2 ∉ B ∧ G.Adj e.1.1 e.1.2 then F e.1 - f B else 0) +
-        (if e.1.2 ∈ B ∧ e.1.1 ∉ B ∧ G.Adj e.1.1 e.1.2 then F (e.1.2, e.1.1) - f B else 0)) := by
-    intro e
-    have e1 : ∀ {x y : Fin n}, y ∉ B → B \ {x, y} = B.erase x := by
-      intro x y hy
-      ext k
-      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-      constructor
-      · tauto
-      · rintro ⟨h1, h2⟩
-        exact ⟨h2, fun h => h.elim h1 fun h => hy (h ▸ h2)⟩
-    have e2 : ∀ {x y : Fin n}, x ∈ B → B ∪ {x, y} = insert y B := by
-      intro x y hx
-      ext k
-      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · rintro (h | h | h)
-        exacts [Or.inr h, Or.inr (h ▸ hx), Or.inl h]
-      · tauto
-    rw [trace_mul_gateCE_wallOp hq, reW]
-    by_cases ha : G.Adj e.1.1 e.1.2
-    · by_cases hx : e.1.1 ∈ B <;> by_cases hy : e.1.2 ∈ B
-      · simp [IsConflict, hx, hy, ha, hf]
-      · rw [e1 hy, e2 hx]
-        simp [IsConflict, hx, hy, ha, hF, hf]
-      · rw [Finset.pair_comm, e1 hx, e2 hy]
-        simp [IsConflict, hx, hy, ha, hF, hf]
-      · simp [IsConflict, hx, hy, ha, hf]
-    · simp [ha]
-  rw [h1, Finset.sum_congr rfl fun e _ => h2 e, sum_edge_bound, SetChain.Qe, Finset.sum_sub_distrib, hF,
-    ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
-  field_simp
-  ring
-
-/-- The mean of the wall operator after `T` gates; `wallOp Bᶜ` is the swap on the sites of `B`. -/
-theorem trace_wallOp_annChanW (hq : 2 ≤ q) (hE : 0 < reE G) (B : Finset (Fin n)) (T : ℕ)
-    (ρ₀ : Matrix (Two n q) (Two n q) ℂ) (hρ₀ : ∀ S : Finset (Fin n), (wallOp S * ρ₀).trace.re = 1) :
-    (wallOp Bᶜ * annChanW 2 0 Unit (reW G) T ρ₀).trace.re =
-      ((SetChain.Qe G (2 * q / ((q : ℝ) ^ 2 + 1)) (reE G))^[T] fun _ => 1) B := by
-  induction T generalizing B with
-  | zero => rw [annChanW_zero]; exact hρ₀ _
-  | succ T ih =>
-    rw [annChanW_succ, trace_wallOp_avgGateCEw hq hE, Function.iterate_succ_apply']
-    congr 1
-    funext A
-    exact ih A
 
 /-! ## Means under Haar -/
 
@@ -394,6 +332,33 @@ theorem trace_wallOp_haarCE (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n))
     rw [eq_div_iff hN1, h3]
   rw [← hE.trace_mul, hxy, Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, trace_add, trace_smul,
     trace_smul, smul_eq_mul, smul_eq_mul, h1, h0, mul_one, mul_one, hsum, Complex.ofReal_re]
+
+/-! ## The input `|0…0⟩` -/
+
+section Zero
+
+variable [NeZero q]
+
+/-- `|0…0⟩` on both copies. -/
+def zeroTwo (n q : ℕ) [NeZero q] : Two n q := siteE n q fun _ => (0, 0)
+
+theorem wallPerm_zeroTwo (S : Finset (Fin n)) : wallPerm S (zeroTwo n q) = zeroTwo n q := by
+  refine Prod.ext (Prod.ext ?_ rfl) rfl
+  funext i k
+  by_cases h : k ∈ S <;> fin_cases i <;> simp [wallPerm, h, zeroTwo, siteE] <;> rfl
+
+theorem trace_wallOp_zero (S : Finset (Fin n)) : (wallOp S * pure (zeroTwo n q)).trace = 1 := by
+  rw [Matrix.trace, Finset.sum_eq_single (zeroTwo n q)]
+  · rw [Matrix.diag_apply, wallOp_mul_apply, wallPerm_zeroTwo]
+    simp [pure]
+  · intro x _ hx
+    rw [Matrix.diag_apply, wallOp_mul_apply]
+    have h : wallPerm S x ≠ zeroTwo n q := fun h => hx (by
+      rw [← wallPerm_wallPerm S x, h, wallPerm_zeroTwo])
+    simp [pure, Matrix.diagonal_apply, h]
+  · simp
+
+end Zero
 
 end StrongKDesign
 

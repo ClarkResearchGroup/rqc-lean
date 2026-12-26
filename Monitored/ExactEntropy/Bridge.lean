@@ -6,7 +6,7 @@ import ExactEntropy.Setting
 import ExactEntropy.Walk.Process
 import ExactEntropy.Variance.Spectral
 import ExactEntropy.Variance.Telescope
-import ExactEntropy.Variance.UpperGrad
+import ExactEntropy.Variance.SpectralWindows
 import RqcLean.Probability.Integrable
 import RqcLean.Spectral.PowerSums
 

@@ -37,16 +37,19 @@ at most `t/2` once `q^(L/2) ≥ Y`. -/
 def pkY (n q k : ℕ) (Δ t : ℝ) : ℝ :=
   1280 * pkA q k Δ * rsC7k q k (rsM q k Δ) * rsBk q k * (n : ℝ) ^ 4 / t
 
-/-- The largest size of a set of sites whose Bell weights are used, `L = 2 max ⌈log_q Y⌉ (5 M + 1)`. -/
-def pkL (n q k : ℕ) (Δ t : ℝ) : ℕ := 2 * max ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5 * rsM q k Δ + 1)
+/-- The largest size of a set of sites whose Bell weights are used, `L = 2 max ⌈log_q Y⌉ (1000 (5 M + 1))`. The proof
+needs `L ≥ 10 M + 2` only. The factor `1000` makes `log n ≥ 14` whenever `L ≤ n`, so that the additive constant in the
+logarithm of `pkDecay` is a small multiple of `log n`. -/
+def pkL (n q k : ℕ) (Δ t : ℝ) : ℕ := 2 * max ⌈Real.logb q (pkY n q k Δ t)⌉₊ (1000 * (5 * rsM q k Δ + 1))
 
-/-- The start value `4 n⁴ (2 a k log q + 14 C₇ B)` of the decaying quantity. -/
-def pkZ (n q k : ℕ) (Δ : ℝ) : ℝ :=
-  4 * (n : ℝ) ^ 4 * (2 * pkA q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)
+/-- The start value `12 n⁴ a k log q` of the decaying quantity. It bounds `4 n⁴ (2 a k log q + 14 C₇ B / q^(2M))`: the
+blocks have at least `2 M` sites, and `q^(2M)` is much larger than `C₇ B`. -/
+def pkZ (n q k : ℕ) (Δ : ℝ) : ℝ := 12 * (n : ℝ) ^ 4 * (pkA q k Δ * k * Real.log q)
 
-/-- Gates of the entropy decay, `⌈16 a Es log (2 Z / t)⌉`. -/
+/-- Gates of the entropy decay, `⌈(41/5) a Es log (2 Z / t)⌉`. One gate divides the decaying quantity by
+`1 + 1/(8 a Es)`, and `log (1 + u) ≥ (40/41) u` for `u ≤ 1/40`. -/
 def pkDecay (n q k E c : ℕ) (Δ t : ℝ) : ℕ :=
-  ⌈16 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t)⌉₊
+  ⌈41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t)⌉₊
 
 /-- Gates until the Bell weights on at most `L` sites are below their cap, `⌈(25 k/9) Es (log D₀ + 2 L log q)⌉`. -/
 def pkGrowth (n q k E c : ℕ) (Δ t D₀ : ℝ) : ℕ :=
@@ -63,7 +66,7 @@ def pkCount (n q k E c : ℕ) (Δ β : ℝ) : ℕ :=
   else ⌈mlSmallC q k Δ * ((E : ℝ) / c * (n + Real.log (1 / β)))⌉₊
 
 theorem ten_mul_rsM_le_pkL (n q k : ℕ) (Δ t : ℝ) : 10 * rsM q k Δ + 2 ≤ pkL n q k Δ t := by
-  have h := le_max_right ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5 * rsM q k Δ + 1)
+  have h := le_max_right ⌈Real.logb q (pkY n q k Δ t)⌉₊ (1000 * (5 * rsM q k Δ + 1))
   unfold pkL
   omega
 

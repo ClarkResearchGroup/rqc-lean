@@ -1,6 +1,6 @@
 import Designs.Constants.AnyGraph
 import Designs.Constants.GateStep
-import Designs.Constants.PairDefectStatement
+import Designs.Constants.AnyGraphStatement
 import Results.ConstantsInternal
 
 /-!

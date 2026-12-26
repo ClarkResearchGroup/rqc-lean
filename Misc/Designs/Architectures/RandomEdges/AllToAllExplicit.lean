@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCount
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.CascProof
 
 /-!
 # All-to-all random circuits: a strong `k`-design with an explicit constant
@@ -6,9 +6,9 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCount
 * `randomEdgeAllToAllExplicit`: `T ≥ 700 middleC q k · n log (n/ε)` gates on uniformly random pairs of sites form a
   strong `ε`-approximate `k`-design.
 
-`randomEdgeAllToAllConstCasc` needs `3·10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates. That count has the same order in `n` and
+`randomEdgeAllToAllConstCasc` needs `4·10⁹ (1 + log q)² n k log(2k) log(2nk/ε)` gates. That count has the same order in `n` and
 `ε` and a far better dependence on `k`; the constant here is very large and grows very fast with `k` (see `middleC`). The proof is the bound for graphs with an expansion constant,
-`randomEdgeExpansionDegConstCasc`, applied to the complete graph.
+`randomEdgeExpansionDeg_middleC`, applied to the complete graph.
 -/
 
 noncomputable section
@@ -30,7 +30,7 @@ def RandomEdgeAllToAllExplicit : Prop :=
 theorem randomEdgeAllToAllExplicit : RandomEdgeAllToAllExplicit := by
   intro q k hq hk n ε T hn hε hε1 hT
   have hC : 0 < 350 * middleC q k := mul_pos (by norm_num) (middleC_pos hq hk)
-  have H := randomEdgeExpansionDegConstCasc q k hq hk
+  have H := randomEdgeExpansionDeg_middleC hq hk
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hL : 0 ≤ Real.log (n / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)

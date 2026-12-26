@@ -1,13 +1,13 @@
-import ExactEntropy.Variance.ExpectedGradient
+import Misc.ExactEntropy.Variance.ExpectedGradient
 import RqcLean.Spectral.Master
-import ExactEntropy.Variance.LogSqBound
+import ExactEntropy.Variance.SpectralWindows
 import Misc.ExactEntropy.Variance.Moments
 import ExactEntropy.Fluct.VarZ
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Analysis.Entropy
 import RqcLean.Entropy.Klein
 import RqcLean.Spectral.PowerSums
-import RqcLean.Haar.Poincare.Defs
+import Misc.RqcLean.Haar.Poincare.Defs
 
 /-!
 # The moment variance bound: Theorem B of `variance_note.tex` (eq. (Bsimple))

@@ -1,6 +1,5 @@
 import Designs.CutBounds.CutFacts
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Engine
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Instances

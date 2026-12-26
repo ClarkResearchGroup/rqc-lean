@@ -16,6 +16,8 @@ depends on `q`, `k` and the path gap only and without any assumption on the seed
 * `secLeW_smallN`: `D(Φ^s ρ‖E Φ^s ρ) ≤ (1 − mlGap)^s · 2 R log R` with `R = q^{2nk}`, in every sector `p + p' ≤ k`.
 * `aFwdLe_iidLawW_of_secLeW`: `SecLeW` at `2 θ²` in every sector with `p + p' ≤ k` gives
   `AFwdLe (iidLawW n q w T) k θ`.
+* `aFwdLe_of_mlGap`: `s` gates with `mlGap · s ≥ 4 n k log q + 2 log (1/θ)` have parallel error at most `θ` in every sector
+  `p + p' ≤ k`.
 * `aFwdLe_smallN`: `s ≥ mlSmallC · (E/c) (n + log (1/θ))` gates have parallel error at most `θ` in every sector
   `p + p' ≤ k`; `aFwdLe_smallN_of_le`: the case `n ≤ B log (1/θ)`.
 * `ml_le_log_of_le`: `n ≤ B (1 + log n + x)` and `x ≥ 1` imply `n ≤ 2 B (2 + log (2B)) x`.
@@ -106,37 +108,20 @@ theorem le_mlGap (Δ : ℝ) (E c : ℕ) : Δ ^ 2 * c / (4 * E) ≤ mlGap Δ E c 
   rw [h1, mlGap]
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h (sq_nonneg _)) (by positivity)
 
-/-- **Accuracy `θ` on `n` sites after `mlSmallC · (E/c) (n + log (1/θ))` gates**, in every sector `p + p' ≤ k`. -/
-theorem aFwdLe_smallN (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
-    (hconn : G.Connected) (hc : G.IsEdgeConnected c) (hc1 : 1 ≤ c) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) {s : ℕ}
-    (hs : mlSmallC q k Δ * ((reE G : ℝ) / c * (n + Real.log (1 / θ))) ≤ s) :
+/-- **Accuracy `θ` from the Hilbert–Schmidt gap**: `s` gates with `mlGap · s ≥ 4 n k log q + 2 log (1/θ)`, in every sector
+`p + p' ≤ k`. -/
+theorem aFwdLe_of_mlGap (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
+    (hconn : G.Connected) (hc : G.IsEdgeConnected c) {θ : ℝ} (hθ : 0 < θ) {s : ℕ}
+    (hs : 4 * (n * k * Real.log q) + 2 * Real.log (1 / θ) ≤ mlGap Δ (reE G) c * s) :
     AFwdLe (iidLawW n q (reW G) s) k θ := by
-  have hE := reE_pos hn hconn
-  have hE0 : (0 : ℝ) < reE G := by exact_mod_cast hE
-  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hlq := Real.log_natCast_nonneg q
-  have hL : 0 ≤ Real.log (1 / θ) := Real.log_nonneg (by rw [le_div_iff₀ hθ]; linarith)
   have hg1 := mlGap_le_one hq hk hΔ hgap hn hconn hc
-  refine aFwdLe_iidLawW_of_secLeW (reW_nonneg G) (sum_reW hE) hθ.le fun p p' hpk =>
+  refine aFwdLe_iidLawW_of_secLeW (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hθ.le fun p p' hpk =>
     (secLeW_smallN hq hk hΔ hgap hn hconn hc hpk s).mono ?_
   set R : ℝ := ((q : ℝ) ^ (n * k)) ^ 2 with hRdef
   have hR0 : 0 < R := by positivity
   have hlR : Real.log R = 2 * (n * k * Real.log q) := by
     rw [hRdef, Real.log_pow, Real.log_pow]; push_cast; ring
-  -- the exponent
-  have hexp : 4 * (n * k * Real.log q) + 2 * Real.log (1 / θ) ≤ mlGap Δ (reE G) c * s := by
-    have h1 : Δ ^ 2 * c / (4 * reE G) * (mlSmallC q k Δ * ((reE G : ℝ) / c * (n + Real.log (1 / θ)))) =
-        (4 * k * Real.log q + 2) * (n + Real.log (1 / θ)) := by
-      unfold mlSmallC
-      field_simp
-    have h2 : (4 * k * Real.log q + 2) * (n + Real.log (1 / θ)) ≤ mlGap Δ (reE G) c * s := by
-      rw [← h1]
-      exact mul_le_mul (le_mlGap Δ _ c) hs
-        (mul_nonneg (mlSmallC_pos q k hΔ).le (by positivity)) (mlGap_nonneg _ _ _)
-    have h3 : 0 ≤ 4 * k * Real.log q * Real.log (1 / θ) := by positivity
-    have h4 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
   have hpow : (1 - mlGap Δ (reE G) c) ^ s ≤ Real.exp (-(mlGap Δ (reE G) c * s)) := by
     calc (1 - mlGap Δ (reE G) c) ^ s ≤ Real.exp (-mlGap Δ (reE G) c) ^ s :=
           pow_le_pow_left₀ (sub_nonneg.2 hg1) (Real.one_sub_le_exp_neg _) s
@@ -151,13 +136,35 @@ theorem aFwdLe_smallN (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathG
     rw [sq]
     exact mul_le_mul_of_nonneg_left (by linarith [Real.log_le_sub_one_of_pos hR0]) hR0.le
   have h5 : (1 - mlGap Δ (reE G) c) ^ s ≤ Real.exp (-(4 * (n * k * Real.log q) + 2 * Real.log (1 / θ))) :=
-    hpow.trans (Real.exp_le_exp.2 (by linarith))
+    hpow.trans (Real.exp_le_exp.2 (by linarith only [hs]))
   calc (1 - mlGap Δ (reE G) c) ^ s * (2 * R * Real.log R)
       ≤ (1 - mlGap Δ (reE G) c) ^ s * (2 * R ^ 2) :=
         mul_le_mul_of_nonneg_left (by linarith) (pow_nonneg (sub_nonneg.2 hg1) s)
     _ ≤ Real.exp (-(4 * (n * k * Real.log q) + 2 * Real.log (1 / θ))) * (2 * R ^ 2) :=
         mul_le_mul_of_nonneg_right h5 (by positivity)
     _ = 2 * θ ^ 2 := by rw [← hval]; ring
+
+/-- **Accuracy `θ` on `n` sites after `mlSmallC · (E/c) (n + log (1/θ))` gates**, in every sector `p + p' ≤ k`. -/
+theorem aFwdLe_smallN (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
+    (hconn : G.Connected) (hc : G.IsEdgeConnected c) (hc1 : 1 ≤ c) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) {s : ℕ}
+    (hs : mlSmallC q k Δ * ((reE G : ℝ) / c * (n + Real.log (1 / θ))) ≤ s) :
+    AFwdLe (iidLawW n q (reW G) s) k θ := by
+  have hE0 : (0 : ℝ) < reE G := by exact_mod_cast reE_pos hn hconn
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
+  have hlq := Real.log_natCast_nonneg q
+  have hL : 0 ≤ Real.log (1 / θ) := Real.log_nonneg (by rw [le_div_iff₀ hθ]; linarith)
+  refine aFwdLe_of_mlGap hq hk hΔ hgap hn hconn hc hθ ?_
+  have h1 : Δ ^ 2 * c / (4 * reE G) * (mlSmallC q k Δ * ((reE G : ℝ) / c * (n + Real.log (1 / θ)))) =
+      (4 * k * Real.log q + 2) * (n + Real.log (1 / θ)) := by
+    unfold mlSmallC
+    field_simp
+  have h2 : (4 * k * Real.log q + 2) * (n + Real.log (1 / θ)) ≤ mlGap Δ (reE G) c * s := by
+    rw [← h1]
+    exact mul_le_mul (le_mlGap Δ _ c) hs
+      (mul_nonneg (mlSmallC_pos q k hΔ).le (by positivity)) (mlGap_nonneg _ _ _)
+  have h3 : 0 ≤ 4 * k * Real.log q * Real.log (1 / θ) := by positivity
+  have h4 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  linarith
 
 /-- **Small systems, `n ≤ B log (1/θ)`**: `mlSmallC (B + 1) (E/c) log (1/θ)` gates give accuracy `θ`. -/
 theorem aFwdLe_smallN_of_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)

@@ -36,9 +36,10 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
      (`Designs/KCopies/Step1EntropyGrows/SweepStates`, `Designs/KCopies/Step1EntropyGrows/Production`).
    - *Ordinary sectors* (`p = 0` or `p' = 0`). The path gap bounds the entropy of a block of sites by the gate defects in it
      (`Designs/KCopies/Step3RegionsToAll/Bisection`, `Designs/KCopies/Step2GatesToRegion/VirtualPairs`), and blocks are joined with a gluing inequality (`Designs/Strong/Additive/HigherMoments/Criteria/AdditiveGluing`, `Designs/KCopies/Step3RegionsToAll/Chain`).
-   - *Mixed sectors.* The part of the state in which some forward copy and some conjugate copy are maximally entangled reduces to the
-     sector `(p − 1, p' − 1)`; the rest is handled like the ordinary sectors, using that the 2-design block made the weight of
-     such pairs small (`RqcLean/Haar/Mixed/Pairing`, `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`, `Designs/KCopies/Pairs/Pinching`, `Designs/Strong/Additive/HigherMoments/Criteria/Levels`).
+   - *Mixed sectors.* The part of the state in which no forward copy is maximally entangled with a conjugate copy is handled like the
+     ordinary sectors, using that the 2-design block made the weight of such pairs small (`RqcLean/Haar/Mixed/Pairing`,
+     `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`). The parts with such pairs are put back together with further gates
+     that contract the Hilbert–Schmidt distance to Haar (`Designs/KCopies/Step8PairsBack/Reassembly`).
 3. **Lift.** `cascadeLift` (stated in `Results/Strong/Additive/HigherMoments/Criteria.lean`, proved in `Designs/KCopies/TwoHalves/Proof`): if a circuit `S` has error at most `η₁` in every sector with
    `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
    `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent
@@ -81,8 +82,7 @@ The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle
 | Any fixed circuit with enough connected windows that are `g`-sweeps (theorem `windowsKDesign`) | `Designs/Strong/Additive/HigherMoments/Criteria/` | `O(log² n)` windows (`NarbP`) |
 | Sweeps of a connected graph, brickwork in any dimension (`sweepSharpDesign`, `periodicDesign`, `rowGrid`, `rowExpander`) | `Designs/Strong/Additive/HigherMoments/Sweeps/` | `O(log n)` sweeps |
 | Independent random maximum matchings of the complete graph (`matchingDesign`) | `Designs/Strong/Additive/HigherMoments/Matchings/` | `O(log n)` layers |
-| Random edges of any connected graph with minimum cut `c` (theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/` without `LogLog/`, `LogLogPolynomialInK/` and `PolynomialInK/` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
-| Random edges of any connected graph, polynomial in `k` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
+| Random edges of any connected graph, polynomial in `k` with minimum cut `c` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, and the theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
 | Random edges of any connected graph (`randomEdgeMatchedLogLog`, `randomEdgeSharpLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/`, with lemmas from `LogLog/`, `Designs/CutBounds/{ManyCuts, SignChain}` | `C(q) k log²(2k) (1 + log(1 + log n))` times the 2-design count |
 
 Parts that several of these proofs share have their own folders: `Designs/Constants/` (polynomial bounds on the constants; the constants that occur in the
@@ -98,25 +98,26 @@ theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second facto
 `Designs/Constants/{AnyGraph, AnyGraphStatement}` and `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants`
 hold constants and lemmas that this theorem uses.
 
-**Random edges.** `randomEdgeMatchedLogConstCasc` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Design`) turns a 2-design count `T₂` into a strong
-`k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; the proof needs only the parallel error of two copies for `T₂` (`matchedLog_of_aFwdLe`). It uses the
-lower bounds on `T₂` in `Designs/CutBounds/`. At maximum degree `D` the second term is absorbed, at the price of a constant that depends on
-`D` (`randomEdgeMatchedDegAnyConstCasc`). The gate counts for all-to-all circuits, stars, expanders and graphs of degree at most `q²`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
-`Designs/Strong/Additive/HigherMoments/RandomEdges/Middle`). All these constants are explicit.
+**Random edges.** `randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) gives a strong
+`k`-design after `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` gates, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`. The 2-design is used
+twice: as a first part of the circuit that makes the weight of every pair of copies small, and in the lift from forward queries to all
+queries. The proof needs only the parallel error of two copies for `T₂` (`sErrLe_of_seed_polyK`).
 
-`randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) has the factor `k log(2k)` in place of
-`middleC q k`, which grows doubly exponentially in `k²`. The 2-design is used twice: as a first part of the circuit that makes the
-weight of every pair of copies small, and in the lift from forward queries to all queries. `randomEdgeMatchedLogPoly` and
-`randomEdgeMatchedDegAnyPoly` are the versions with the same error on both sides.
+`randomEdgeMatchedLogPoly` is the version with the same error on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. The first part
+repeats the `T₂` gates. At maximum degree `D` a lower bound on `T₂` (`Designs/CutBounds/`) absorbs the second term, at the price of a
+constant that depends on `D` (`randomEdgeMatchedDegAnyPoly`).
+
+The gate counts for stars, expanders and graphs of degree at most `q²` (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`)
+combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pairs are the complete graph, with expansion `n/2`. A separate
+proof with a smaller constant is in `Misc/Designs/Sharpenings/PairsLargeK/`. All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
-term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph.
+term `(E/c) log n`: `625 C(q) k log²(2k) T₂(θ/n)` gates on any connected graph.
 
 `randomEdgeMatchedLogLog` gives `C(q) k log²(2k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
 additive error on both sides and no term `(E/c) log n`. Its proof, too, needs only the parallel error of two copies for `T₂` (`matchedLogLogSum_of_aFwdLe`). The proof runs through the cut levels `κ = 2^j c` from large to small
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Scales/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`Designs/CutBounds/ManyCuts`). The
-constant is existential.
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/Scales/`), and `T₂` pays for each level through a lower bound from many disjoint cuts (`Designs/CutBounds/ManyCuts`).
+`randomEdgeSharpLogLog` puts the factor `log log n` only on the count of a 2-design of constant error.
 
 ## Strong relative-error designs
 
@@ -127,7 +128,7 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HS
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
 Half of the factor `q^(2nk)` can be saved by a burn-in (`Designs/Strong/Relative/BurnIn`). If the first part of the circuit is a weak `k`-design with relative
-error `1`, which costs `O(k min(L, n) + L log n)` layers, `L = log(2k)`, by `relKDesign` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
+error `1`, which costs `O(k min(L, n) + L log n)` layers, `L = log(2k)`, by `relKDesign`, `relMatching` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
 `q^(nk) √(2 k!) δ`. This gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`), `matchingRelDesign` (`Designs/Strong/Relative/Matchings/Design`) and
 `randomPairsRelDesign` (`Designs/Strong/Relative/RandomPairsDesign`), with explicit constants. The contraction rates are:
 

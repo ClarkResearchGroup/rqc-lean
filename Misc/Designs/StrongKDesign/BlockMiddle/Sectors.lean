@@ -5,6 +5,7 @@ import Misc.Designs.StrongKDesign.BlockMiddle.GlueChain
 import Misc.Designs.StrongKDesign.BlockMiddle.MixedIndep
 import Misc.Designs.StrongKDesign.BlockMiddle.Tv
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # The sectors of a block middle in total variation

@@ -55,7 +55,7 @@ def reBd {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Finset (F
 /-- Three lower bounds on the number `T` of uniformly random edges of `G`, with `E = reE G` edges in total. They hold
 already for queries to `U` only.
 
-* Cut: `T ≥ (1/24) (E/b) log(1/ε)` if `b` edges leave some nonempty proper set of sites.
+* Cut: `T ≥ (1/4) (E/b) log(1/ε)` if `b` edges leave some nonempty proper set of sites.
 * Low degree: `T ≥ (E/(4d)) (log m − 9)` if `m` sites have at most `d` neighbours each.
 * Many cuts: `T ≥ (E/(4b)) (log r − 9)` if there are `r` disjoint nonempty proper sets of sites with at most `b` edges
   leaving each.
@@ -63,16 +63,16 @@ already for queries to `U` only.
 A quotient with denominator `0` is `0` in Lean, so the first two bounds say nothing for `b = 0` or `d = 0`. -/
 def RandomEdgeForwardBounds {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ) (ε : ℝ) : Prop :=
   (∀ S : Finset (Fin n), S.Nonempty → S ≠ Finset.univ →
-    1 / 24 * ((reE G : ℝ) / reBd G S) * Real.log (1 / ε) ≤ T) ∧
+    1 / 4 * ((reE G : ℝ) / reBd G S) * Real.log (1 / ε) ≤ T) ∧
   (∀ (F : Finset (Fin n)) (d : ℕ), (∀ v ∈ F, (Finset.univ.filter fun u => G.Adj v u).card ≤ d) →
     (reE G : ℝ) / (4 * d) * (Real.log F.card - 9) ≤ T) ∧
   (∀ (r b : ℕ) (B : Fin r → Finset (Fin n)), 0 < b → (∀ i, (B i).Nonempty) → (∀ i, B i ≠ Finset.univ) →
     (∀ i j, i ≠ j → Disjoint (B i) (B j)) → (∀ i, reBd G (B i) ≤ b) →
     (reE G : ℝ) / (4 * b) * (Real.log r - 9) ≤ T)
 
-/-- Diameter bound on the number `T` of gates: `T ≥ (log 2 / 8) (E/D) diam G` if all degrees are at most `D`. -/
+/-- Diameter bound on the number `T` of gates: `T ≥ (log 2 / 4) (E/D) diam G` if all degrees are at most `D`. -/
 def RandomEdgeDiameterBound {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T : ℕ) : Prop :=
-  ∀ D : ℕ, MaxDegLe G D → Real.log 2 / 8 * ((reE G : ℝ) / D) * G.diam ≤ T
+  ∀ D : ℕ, MaxDegLe G D → Real.log 2 / 4 * ((reE G : ℝ) / D) * G.diam ≤ T
 
 /-- **Lower bounds for random edges of any graph.** Let `T` uniformly random edges of `G` form an `ε`-approximate
 `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, `q ≥ 2`, `n ≥ 3`. A weak design satisfies the cut, low-degree and
@@ -85,37 +85,37 @@ def RandomEdgeLower : Prop :=
       RandomEdgeForwardBounds G T ε ∧ (G.Connected → RandomEdgeDiameterBound G T))
 
 /-- **Random pairs of sites.** If `T` gates on uniformly random pairs form a weak `k`-design with additive error
-`ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (n/48) log(1/ε)` and `T ≥ (n/8) (log n − 9)`. -/
+`ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ (n/8) log(1/ε)` and `T ≥ (n/8) (log n − 9)`. -/
 def RandomEdgeLowerComplete : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
     IsWeakDesign (randomEdgeLaw q (reW (⊤ : SimpleGraph (Fin n))) T) k ε →
-      (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 8 * (Real.log n - 9) ≤ T
+      (n : ℝ) / 8 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 8 * (Real.log n - 9) ≤ T
 
 /-- **Random edges of a star** with any centre `c`. If `T` of them form a weak `k`-design with additive error
-`ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ ((n−1)/24) log(1/ε)` and `T ≥ ((n−1)/4) (log(n−1) − 9)`. -/
+`ε ≤ 1/4`, `k ≥ 2`, `n ≥ 3`, then `T ≥ ((n−1)/4) log(1/ε)` and `T ≥ ((n−1)/4) (log(n−1) − 9)`. -/
 def RandomEdgeLowerStar : Prop :=
   ∀ (n q k T : ℕ) (c : Fin n) (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
     IsWeakDesign (randomEdgeLaw q (reW (starGraph c)) T) k ε →
-      ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 4 * (Real.log ((n : ℝ) - 1) - 9) ≤ T
+      ((n : ℝ) - 1) / 4 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 4 * (Real.log ((n : ℝ) - 1) - 9) ≤ T
 
 /-- **Random edges of a path.** If `T` of them form a strong `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`,
-`n ≥ 3`, then `T ≥ (log 2 / 16) (n−1)²`. -/
+`n ≥ 3`, then `T ≥ (log 2 / 8) (n−1)²`. -/
 def RandomEdgeLowerPath : Prop :=
   ∀ (n q k T : ℕ) [DecidableRel (SimpleGraph.pathGraph n).Adj] (ε : ℝ), 2 ≤ q → 2 ≤ k → 3 ≤ n → ε ≤ 1 / 4 →
     IsStrongDesign (randomEdgeLaw q (reW (SimpleGraph.pathGraph n)) T) k ε →
-      Real.log 2 / 16 * ((n : ℝ) - 1) ^ 2 ≤ T
+      Real.log 2 / 8 * ((n : ℝ) - 1) ^ 2 ≤ T
 
 /-- **Random edges of a graph with several small cuts in a row.** Assign to every site a level `f`, a natural number
 that changes by at most `1` along every edge of `G`, and let at most `B i > 0` edges join the levels `i` and `i + 1`.
 If `T` uniformly random edges of `G` form a strong `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, then
-`T ≥ (E / 10) ∑_{f x ≤ i < f y} 1 / B i` for any two sites `x` and `y`, where `E` is the number of edges. The sum is
-empty if `f y ≤ f x`. -/
+`T ≥ (log 2 / 3) E ∑_{f x ≤ i < f y} 1 / B i` for any two sites `x` and `y`, where `E` is the number of edges. The sum
+is empty if `f y ≤ f x`. -/
 def NestedCutsDesign : Prop :=
   ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (f : Fin n → ℕ) (B : ℕ → ℝ) (ε : ℝ) (x y : Fin n),
     2 ≤ q → 2 ≤ k → (∀ u v, G.Adj u v → f u ≤ f v + 1) → (∀ i ∈ Finset.Ico (f x) (f y), 0 < B i) →
     (∀ i ∈ Finset.Ico (f x) (f y), (levelE G f i : ℝ) ≤ B i) → ε ≤ 1 / 4 →
     IsStrongDesign (randomEdgeLaw q (reW G) T) k ε →
-    (reE G : ℝ) / 10 * ∑ i ∈ Finset.Ico (f x) (f y), 1 / B i ≤ T
+    Real.log 2 / 3 * (reE G : ℝ) * ∑ i ∈ Finset.Ico (f x) (f y), 1 / B i ≤ T
 
 /-- **One sweep of the star, repeated.** Let `B₀` have every edge of the star with centre `c` once, in any order, and
 no other gates. If `R` repetitions of `B₀` form a strong `k`-design with additive error `ε`, `k ≥ 2`, `q ≥ 2`, `n ≥ 2`,

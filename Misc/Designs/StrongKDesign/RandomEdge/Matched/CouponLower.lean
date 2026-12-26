@@ -1,7 +1,7 @@
+import Misc.Designs.StrongKDesign.RandomEdge.Matched.CollisionTest
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.UntouchedSites
 import Designs.Graphs.EdgeWeight
 import Designs.Model.Sanity
-import Designs.CutBounds.CollisionTest
 
 /-!
 # Coupon-collector lower bound for random edges at constant error: every graph

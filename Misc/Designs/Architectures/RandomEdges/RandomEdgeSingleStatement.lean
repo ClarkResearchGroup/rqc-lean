@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
-import Designs.Constants.PairDefectStatement
+import Misc.Designs.StrongKDesign.RandomEdge.SingleStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 
@@ -7,7 +7,7 @@ import Misc.Designs.StrongKDesign.Middle.PathGap
 # Strong `k`-designs from random edges of any connected graph, single-log middle: statements
 
 This file imports only Mathlib (through the Statement files `Designs/Model/GraphWeightStatement.lean` and
-`Designs/Constants/PairDefectStatement.lean`) and is part of the audit surface. The proofs are in
+`Misc/Designs/StrongKDesign/RandomEdge/SingleStatement.lean`) and is part of the audit surface. The proofs are in
 `Misc/Designs/Architectures/RandomEdges/RandomEdgeSingleFree.lean`. Write-up: `Notes/13_12_single_log_middle_any_graph.tex`,
 Section 9.
 
@@ -20,11 +20,11 @@ degree condition. Errors are in the half norm (`SErrLe`). No path-gap hypothesis
 
 ## What is new
 
-The middle count `reNarb = O(E log² n)` of `RandomEdgeGraphStatement.lean` has two factors `log n` in the `Q`
-sectors. Here the `Q` sectors take `rsNQ = O(E log n)` gates (`Designs/Constants/PairDefectStatement.lean`), on
+The middle count `reNarb = O(E log² n)` of `RandomEdgeGraphStatement.lean` has two factors `log n` in the `Q` sectors.
+Here the `Q` sectors take `rsNQ = O(E log n)` gates (`Misc/Designs/StrongKDesign/RandomEdge/SingleStatement.lean`), on
 systems with `rsL ≤ n`, where `rsL = O(log n)`. The dependence on the other parameters is
-`rsNQ = O(E k² M² Δ⁻² log (n k/(θ Δ)))` with `M = rsM = O(log k + log (1/Δ))`; the constants are explicit and
-large, so `rsNmid` below takes the smaller of the two counts.
+`rsNQ = O(E k² M² Δ⁻² log (n k/(θ Δ)))` with `M = rsM = O(log k + log (1/Δ))`; the constants are explicit and large,
+so `rsNmid` below takes the smaller of the two counts.
 
 ## Constants
 
@@ -32,7 +32,7 @@ With `Δ` the lower bound on the path gap and `θ` the half-norm target of the m
 * `RsLarge n q k Δ θ`: `rsL ≤ n` and `2 arbEll ≤ n`, the system sizes on which the single-log count applies;
 * `rsN0 = max rsNQ ⌈(1 + reAord) arbLam⌉`: gates for the `Q` sectors and the ordinary sectors;
 * `rsNstar = rsN0 + midJ k · lvlN (reAlvlArb) k θ`: the single-log middle count, with seed accuracy
-  `rsEtaStar = min rsEta etaArbP`;
+  `rsEtaStar = min rsEta etaArbLvl`;
 * `rsNmid`, `rsEtaMid`: the middle on every system size (`min rsNstar reNarb` under `RsLarge`, else `reNarb`);
 * `rsSeedEta n q k Δ ε = min (kEpsTwo 136 ε k) (rsEtaMid …)` with `θ = kTheta 136 ε k`: accuracy of the `k = 2` seed;
 * `rsDepthLift n q k E T₂ Δ ε = (k − 1) T₂ + (k − 2) rsNmid`.
@@ -62,7 +62,7 @@ def rsN0 (n q k E : ℕ) (Δ θ : ℝ) : ℕ := max (rsNQ n q k E Δ θ) ⌈(1 +
 def rsNstar (n q k E : ℕ) (Δ θ : ℝ) : ℕ := rsN0 n q k E Δ θ + midJ k * lvlN (reAlvlArb n q k E Δ θ) k θ
 
 /-- The seed accuracy of the single-log middle. -/
-def rsEtaStar (n q k : ℕ) (Δ θ : ℝ) : ℝ := min (rsEta n q k Δ θ) (etaArbP n q k θ)
+def rsEtaStar (n q k : ℕ) (Δ θ : ℝ) : ℝ := min (rsEta n q k Δ θ) (etaArbLvl n q k θ)
 
 /-- Gates of the middle for every `n`: `min rsNstar reNarb` under `RsLarge`, else `reNarb`. -/
 def rsNmid (n q k E : ℕ) (Δ θ : ℝ) : ℕ := by
@@ -70,7 +70,7 @@ def rsNmid (n q k E : ℕ) (Δ θ : ℝ) : ℕ := by
 
 /-- Seed accuracy of the middle for every `n`. -/
 def rsEtaMid (n q k : ℕ) (Δ θ : ℝ) : ℝ := by
-  classical exact if RsLarge n q k Δ θ then min (rsEtaStar n q k Δ θ) (etaArbP n q k θ) else etaArbP n q k θ
+  classical exact if RsLarge n q k Δ θ then min (rsEtaStar n q k Δ θ) (etaArbLvl n q k θ) else etaArbLvl n q k θ
 
 /-- Seed accuracy of the lift. -/
 def rsSeedEta (n q k : ℕ) (Δ ε : ℝ) : ℝ := min (kEpsTwo 136 ε k) (rsEtaMid n q k Δ (kTheta 136 ε k))

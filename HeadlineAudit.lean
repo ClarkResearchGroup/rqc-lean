@@ -126,8 +126,6 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeSharpLogLog
-#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 #print axioms StrongKDesign.randomEdgeSharpDesign
 #print axioms StrongKDesign.randomEdgeMatchedLogPoly
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyPoly
@@ -150,6 +148,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.brickworkRelDesign
+#print axioms StrongKDesign.strongRelBrickworkQubits
 #print axioms StrongKDesign.weakToStrongRelative
 #print axioms StrongKDesign.strongRelKDesign
 #print axioms StrongKDesign.strongRelRandomEdge
@@ -238,6 +237,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.twoDesignPerfectMatchingsLower
 #print axioms StrongDesign.twoDesignPairsLower
 
+/-! ### `Results/LowerBounds/WeakAdditiveBrickwork.lean` -/
+
+#print axioms StrongKDesign.chainWeakDepthLower
+#print axioms StrongKDesign.brickworkWeakDepthLower
+
 /-! ### `Results/LowerBounds/WeakRelativeError.lean` -/
 
 #print axioms StrongKDesign.relativeGatesLowerSharp
@@ -287,8 +291,6 @@ example : StrongKDesign.RowDaryTree := StrongKDesign.rowDaryTree
 example : StrongKDesign.RowExpander := StrongKDesign.rowExpander
 example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
 example : StrongKDesign.RandomEdgeSharpLogLog := StrongKDesign.randomEdgeSharpLogLog
-example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
-example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 example : StrongKDesign.RandomEdgeSharpDesign := StrongKDesign.randomEdgeSharpDesign
 example : StrongKDesign.RandomEdgeMatchedLogPoly := StrongKDesign.randomEdgeMatchedLogPoly
 example : StrongKDesign.RandomEdgeMatchedDegAnyPoly := StrongKDesign.randomEdgeMatchedDegAnyPoly
@@ -302,6 +304,7 @@ example : StrongKDesign.MatchingDesign := StrongKDesign.matchingDesign
 example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
 example : StrongKDesign.RandomPairsRelDesign := StrongKDesign.randomPairsRelDesign
 example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
+example : StrongKDesign.StrongRelBrickworkQubits := StrongKDesign.strongRelBrickworkQubits
 example : StrongKDesign.WeakToStrongRelative := StrongKDesign.weakToStrongRelative
 example : StrongKDesign.StrongRelKDesign := StrongKDesign.strongRelKDesign
 example : StrongKDesign.StrongRelRandomEdge := StrongKDesign.strongRelRandomEdge
@@ -359,6 +362,8 @@ example : StrongKDesign.StrongRelRandomPairsOrder := StrongKDesign.strongRelRand
 example : StrongKDesign.StrongRelMinCutOrder := StrongKDesign.strongRelMinCutOrder
 example : StrongDesign.TwoDesignPerfectMatchingsLower := StrongDesign.twoDesignPerfectMatchingsLower
 example : StrongDesign.TwoDesignPairsLower := StrongDesign.twoDesignPairsLower
+example : StrongKDesign.ChainWeakDepthLower := StrongKDesign.chainWeakDepthLower
+example : StrongKDesign.BrickworkWeakDepthLower := StrongKDesign.brickworkWeakDepthLower
 example : StrongKDesign.RelativeGatesLowerSharp := StrongKDesign.relativeGatesLowerSharp
 example : StrongKDesign.RelativeDepthLowerSharp := StrongKDesign.relativeDepthLowerSharp
 example : StrongKDesign.RelativeDepthLowerCircuit := StrongKDesign.relativeDepthLowerCircuit

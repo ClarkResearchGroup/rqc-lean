@@ -32,6 +32,11 @@ theorem randomEdgePolyC_pos (hq : 2 ≤ q) : 0 < randomEdgePolyC q := by
   unfold randomEdgePolyC
   positivity
 
+theorem le_randomEdgePolyC (hq : 2 ≤ q) : 2 * 10 ^ 9 ≤ randomEdgePolyC q := by
+  have h1 : (1 : ℝ) ≤ (1 + Real.log q) ^ 2 := one_le_pow₀ (by linarith [log_nonneg_of_two_le hq])
+  unfold randomEdgePolyC
+  exact le_mul_of_one_le_right (by norm_num) h1
+
 /-- **From the seed to a strong design.** -/
 theorem sErrLe_of_seed_polyK (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {c : ℕ} (hc : IsMinCut G c) {T₁ T : ℕ}
@@ -69,10 +74,7 @@ theorem matchedLogPoly_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (h
     subst h2
     have hT2 : (1 : ℝ) ≤ T₂ := by
       exact_mod_cast one_le_of_parErrLe hq le_rfl hw0 hw1 (by linarith) (hA 2 0 (by omega))
-    have hC : 1 ≤ randomEdgePolyC q := by
-      have h1 : (1 : ℝ) ≤ (1 + Real.log q) ^ 3 := one_le_pow₀ (by linarith [log_nonneg_of_two_le hq])
-      unfold randomEdgePolyC
-      linarith
+    have hC : 1 ≤ randomEdgePolyC q := le_trans (by norm_num) (le_randomEdgePolyC hq)
     have hl : 1 ≤ Real.log (2 * k) := by
       have h4 : Real.log 4 ≤ Real.log (2 * k) := Real.log_le_log (by norm_num) (by linarith)
       linarith [ma_log_four.1]

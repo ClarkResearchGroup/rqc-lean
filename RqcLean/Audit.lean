@@ -15,10 +15,8 @@ import RqcLean
 #print axioms Rqc.abs_mul_log_le
 #print axioms Rqc.sum_div_mul_log_div
 #print axioms Rqc.neg_Sent_le
-#print axioms Rqc.rec_stat
 #print axioms Rqc.rec_growth
-#print axioms Rqc.tri_gronwall_linear_fin
-#print axioms Rqc.tri_gronwall_linear_unif
+#print axioms Rqc.rec_budget
 #print axioms Rqc.LogConvex.cheb_weighted
 #print axioms Rqc.LogConvex.momentMean_mono
 #print axioms Rqc.LogConvex.one_le_momentMean
@@ -43,8 +41,6 @@ import RqcLean
 #print axioms Rqc.hasDerivAt_integral_mul_of_bounded
 #print axioms Rqc.hasDerivAt_integral_mul_rpow
 #print axioms Rqc.hasDerivAt_integral_mul_specSum_rpow
-#print axioms Rqc.EulerMaclaurin.euler_maclaurin_eq
-#print axioms Rqc.EulerMaclaurin.euler_maclaurin_bound
 #print axioms Rqc.eigenvalues_mem
 #print axioms Rqc.specSum_pow
 #print axioms Rqc.specSum_polynomial
@@ -136,7 +132,6 @@ import RqcLean
 #print axioms Rqc.vnGradSq_eq_specSum
 #print axioms Rqc.continuousOn_vnGradSq
 #print axioms Rqc.klein2
-#print axioms Rqc.entAbsDev_le_two_log
 #print axioms Rqc.vnEntropy_loewner
 #print axioms Rqc.vnEntropy_loewner_log
 #print axioms Rqc.gradS_eq_eig
@@ -209,22 +204,14 @@ import RqcLean
 #print axioms Rqc.pivots_upperTriangular_conj
 #print axioms Rqc.exists_QR
 
--- Poincaré inequality on U(d): headline results, expected `[propext, Classical.choice, Quot.sound]`
-#print axioms Rqc.PoincareU_lip
+-- the coupling bound for path gradients on U(d), expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.Poincare.exists_short_log
 #print axioms Rqc.Poincare.Bd_le
-#print axioms Rqc.Poincare.hs_pathU_sub_le
 #print axioms Rqc.Poincare.hasDerivAt_pathU
 #print axioms Rqc.Poincare.continuous_pathUG
 #print axioms Rqc.Poincare.exp_conj_unitary_I
 #print axioms Rqc.Poincare.pathU_add
-#print axioms Rqc.Poincare.ug_path
-#print axioms Rqc.Poincare.int_ΓSm_sq_le
-#print axioms Rqc.Poincare.tendsto_varU_gSm
 #print axioms Rqc.Poincare.var_le_of_pathGrad
-#print axioms Rqc.Poincare.pathGrad_gSm
-#print axioms Rqc.Poincare.var_le_of_upperGrad
-#print axioms Rqc.poincareU
 
 -- degree-3 twirl table, diagonal moment tables, Dirichlet moments: headline results, expected `[propext, Classical.choice, Quot.sound]`
 #print axioms Rqc.Cubic.m3_eq

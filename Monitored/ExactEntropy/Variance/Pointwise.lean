@@ -13,6 +13,8 @@ For `l : Fin d → ℝ` with `l i > 0`, `∑ l i = 1` (eigenvalues of the normal
 * `Sent l = -∑ l i log (l i)`, `G l = ∑ (l i)^2 (log (l i) + S)^2`, `mt n l = (1/d) ∑ (d l i)^n`.
 * `G_le_Gbar` (note Lemma `lem:Gmax`, second claim): for `d ≥ 2`,
   `G l ≤ (4/27) log²(d-1) + (log 2 / 2) log(d-1) + log² 2 + 4 e⁻²`.
+* `dG_centred`: for every `a > 0` and weights `p > 1`, `(p-1)(q-1) = 1`,
+  `d · G l ≤ 0.5325 p (a + m̃₃/a) + q m̃₂ (log a - (log d - S))²`; `LogFree/Renyi` uses it with `p = 5`.
 * `dG_pointwise` (note Lemma `lem:pointwise`): for every `a > 0`,
   `d · G l ≤ 1.065 a + 2.148 · m̃₃ / a + 2 m̃₂ log² a`.
   Constant `1.065 ≥ 2κ₁` is obtained from `u² ≤ 1.065 cosh u` (Taylor polynomial of `cosh` of degree 10 plus
@@ -68,10 +70,19 @@ theorem ysq_logsq_le (y : ℝ) (hy : 0 < y) :
     field_simp; ring
   linarith [e]
 
-/-- pointwise inequality with a free scale `a`. -/
-theorem term_pw (x a c : ℝ) (hx : 0 < x) (ha : 0 < a) :
+/-- `(u + v)² ≤ p u² + q v²` for conjugate weights `(p-1)(q-1) = 1`, `p > 1`. -/
+theorem add_sq_le_weighted {p q : ℝ} (hp : 1 < p) (hpq : (p - 1) * (q - 1) = 1) (u v : ℝ) :
+    (u + v) ^ 2 ≤ p * u ^ 2 + q * v ^ 2 := by
+  have e : (p - 1) * (p * u ^ 2 + q * v ^ 2) - (p - 1) * (u + v) ^ 2 = ((p - 1) * u - v) ^ 2 := by
+    linear_combination v ^ 2 * hpq
+  have h := sq_nonneg ((p - 1) * u - v)
+  rw [← e] at h
+  exact le_of_mul_le_mul_left (sub_nonneg.1 h) (sub_pos.2 hp)
+
+/-- pointwise inequality with a free scale `a` and conjugate weights `p`, `q`. -/
+theorem term_pw (x a c : ℝ) (hx : 0 < x) (ha : 0 < a) {p q : ℝ} (hp : 1 < p) (hpq : (p - 1) * (q - 1) = 1) :
     x ^ 2 * (Real.log x - c) ^ 2
-      ≤ (1065 / 1000 : ℝ) * (a * x + x ^ 3 / a) + 2 * (x ^ 2 * (Real.log a - c) ^ 2) := by
+      ≤ p * ((5325 / 10000 : ℝ) * (a * x + x ^ 3 / a)) + q * (x ^ 2 * (Real.log a - c) ^ 2) := by
   have h := ysq_logsq_le (x / a) (div_pos hx ha)
   have hl : Real.log (x / a) = Real.log x - Real.log a := Real.log_div hx.ne' ha.ne'
   have h2 := mul_le_mul_of_nonneg_left h (sq_nonneg a)
@@ -79,10 +90,15 @@ theorem term_pw (x a c : ℝ) (hx : 0 < x) (ha : 0 < a) :
     field_simp
   have e2 : a ^ 2 * ((x / a) ^ 2 * Real.log (x / a) ^ 2) = x ^ 2 * (Real.log x - Real.log a) ^ 2 := by
     rw [hl]; field_simp
-  have hsq : (Real.log x - c) ^ 2 ≤ 2 * (Real.log x - Real.log a) ^ 2 + 2 * (Real.log a - c) ^ 2 := by
-    nlinarith [sq_nonneg (Real.log x - Real.log a - (Real.log a - c))]
-  have := mul_le_mul_of_nonneg_left hsq (sq_nonneg x)
-  nlinarith [e, e2, h2, this]
+  rw [e2, e] at h2
+  have hsq := add_sq_le_weighted hp hpq (Real.log x - Real.log a) (Real.log a - c)
+  rw [sub_add_sub_cancel] at hsq
+  calc x ^ 2 * (Real.log x - c) ^ 2
+      ≤ x ^ 2 * (p * (Real.log x - Real.log a) ^ 2 + q * (Real.log a - c) ^ 2) :=
+        mul_le_mul_of_nonneg_left hsq (sq_nonneg x)
+    _ = p * (x ^ 2 * (Real.log x - Real.log a) ^ 2) + q * (x ^ 2 * (Real.log a - c) ^ 2) := by ring
+    _ ≤ p * ((5325 / 10000 : ℝ) * (a * x + x ^ 3 / a)) + q * (x ^ 2 * (Real.log a - c) ^ 2) :=
+        add_le_add (mul_le_mul_of_nonneg_left h2 (by linarith)) le_rfl
 
 /-! ### Sums -/
 
@@ -294,6 +310,48 @@ theorem mt_two_sq_le : mt l 2 ^ 2 ≤ mt l 3 := by
   rw [mt_eq_logConvex l 2, mt_eq_logConvex l 3, sq]
   exact h
 
+/-- pointwise bound with the entropy left in the last term, for conjugate weights `p`, `q`:
+`d G ≤ 0.5325 p (a + m̃₃/a) + q m̃₂ (log a - (log d - S))²`. -/
+theorem dG_centred (a : ℝ) (ha : 0 < a) {p q : ℝ} (hp : 1 < p) (hpq : (p - 1) * (q - 1) = 1) :
+    (d : ℝ) * Rqc.sqLogVar l ≤ p * ((5325 / 10000 : ℝ) * (a + mt l 3 / a))
+      + q * (mt l 2 * (Real.log a - (Real.log d - Sent l)) ^ 2) := by
+  have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  set c := Real.log d - Sent l with hc
+  have hx : ∀ i, 0 < (d : ℝ) * l i := fun i => by have := hpos i; positivity
+  have hG : (d : ℝ) * Rqc.sqLogVar l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
+    unfold Rqc.sqLogVar
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro i _
+    have hl := hpos i
+    rw [Real.log_mul hd'.ne' hl.ne', hc]
+    field_simp; ring
+  have hb := Finset.sum_le_sum (s := Finset.univ) (fun i _ => term_pw ((d : ℝ) * l i) a c (hx i) ha hp hpq)
+  have hs1 : ∑ i, (d : ℝ) * l i = d := sum_mul_eq_dim hsum
+  have hs3 : ∑ i, ((d : ℝ) * l i) ^ 3 = (d : ℝ) * mt l 3 := by
+    unfold mt; field_simp
+  have hs2 : ∑ i, ((d : ℝ) * l i) ^ 2 = (d : ℝ) * mt l 2 := by
+    unfold mt; field_simp
+  have hg : ∑ i, (p * ((5325 / 10000 : ℝ) * (a * ((d : ℝ) * l i) + ((d : ℝ) * l i) ^ 3 / a))
+        + q * (((d : ℝ) * l i) ^ 2 * (Real.log a - c) ^ 2))
+      = (d : ℝ) * (p * ((5325 / 10000 : ℝ) * (a + mt l 3 / a)) + q * (mt l 2 * (Real.log a - c) ^ 2)) := by
+    have h : ∀ i, p * ((5325 / 10000 : ℝ) * (a * ((d : ℝ) * l i) + ((d : ℝ) * l i) ^ 3 / a))
+        + q * (((d : ℝ) * l i) ^ 2 * (Real.log a - c) ^ 2)
+        = (p * (5325 / 10000 : ℝ) * a) * ((d : ℝ) * l i) + (p * (5325 / 10000 : ℝ) / a) * ((d : ℝ) * l i) ^ 3
+          + (q * (Real.log a - c) ^ 2) * ((d : ℝ) * l i) ^ 2 := fun i => by ring
+    have t1 : ∑ i, (p * (5325 / 10000 : ℝ) * a) * ((d : ℝ) * l i) = (p * (5325 / 10000 : ℝ) * a) * d := by
+      rw [← Finset.mul_sum, hs1]
+    have t2 : ∑ i, (p * (5325 / 10000 : ℝ) / a) * ((d : ℝ) * l i) ^ 3
+        = (p * (5325 / 10000 : ℝ) / a) * ((d : ℝ) * mt l 3) := by rw [← Finset.mul_sum, hs3]
+    have t3 : ∑ i, (q * (Real.log a - c) ^ 2) * ((d : ℝ) * l i) ^ 2
+        = (q * (Real.log a - c) ^ 2) * ((d : ℝ) * mt l 2) := by rw [← Finset.mul_sum, hs2]
+    rw [Finset.sum_congr rfl (fun i _ => h i), Finset.sum_add_distrib, Finset.sum_add_distrib,
+      t1, t2, t3]
+    ring
+  rw [hg] at hb
+  rw [hG, one_div]
+  exact (inv_mul_le_iff₀ hd').2 hb
+
 /-- **`lem:pointwise`**: for every `a > 0`,
 `d G ≤ 1.065 a + 2.148 m̃₃/a + 2 m̃₂ log² a`. -/
 theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
@@ -301,9 +359,9 @@ theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
       + 2 * mt l 2 * Real.log a ^ 2 := by
   have hd := Rqc.dim_pos_of_sum_eq_one hpos hsum
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  have h := dG_centred hpos hsum a ha (p := 2) (q := 2) (by norm_num) (by norm_num)
   set c := Real.log d - Sent l with hc
   have hc0 : 0 ≤ c := by rw [hc]; linarith [Sent_le_log hpos hsum]
-  have hx : ∀ i, 0 < (d : ℝ) * l i := fun i => by have := hpos i; positivity
   have hm2e : mt l 2 = (d : ℝ) * ∑ i, l i ^ 2 := by
     unfold mt; rw [Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro i _; field_simp
@@ -313,53 +371,15 @@ theorem dG_pointwise (a : ℝ) (ha : 0 < a) :
   have hcm : c ≤ Real.log (mt l 2) := by
     rw [hm2e, Real.log_mul hd'.ne' hsq.ne', hc]
     linarith [neg_Sent_le hpos hsum]
-  -- rewrite dG in x-form
-  have hG : (d : ℝ) * Rqc.sqLogVar l = (1 / (d : ℝ)) * ∑ i, ((d : ℝ) * l i) ^ 2 * (Real.log ((d : ℝ) * l i) - c) ^ 2 := by
-    unfold Rqc.sqLogVar
-    rw [Finset.mul_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro i _
-    have hl := hpos i
-    rw [Real.log_mul hd'.ne' hl.ne', hc]
-    field_simp; ring
-  -- termwise
-  have hb := Finset.sum_le_sum (s := Finset.univ) (fun i _ => term_pw ((d : ℝ) * l i) a c (hx i) ha)
-  have hs1 : ∑ i, (d : ℝ) * l i = d := sum_mul_eq_dim hsum
-  have hs3 : ∑ i, ((d : ℝ) * l i) ^ 3 = (d : ℝ) * mt l 3 := by
-    unfold mt; field_simp
-  have hs2 : ∑ i, ((d : ℝ) * l i) ^ 2 = (d : ℝ) * mt l 2 := by
-    unfold mt; field_simp
-  have hg : ∑ i, ((1065 / 1000 : ℝ) * (a * ((d : ℝ) * l i) + ((d : ℝ) * l i) ^ 3 / a)
-        + 2 * (((d : ℝ) * l i) ^ 2 * (Real.log a - c) ^ 2))
-      = (1065 / 1000 : ℝ) * a * d + ((1065 / 1000 : ℝ) / a) * ((d : ℝ) * mt l 3)
-        + (2 * (Real.log a - c) ^ 2) * ((d : ℝ) * mt l 2) := by
-    have : ∀ i, (1065 / 1000 : ℝ) * (a * ((d : ℝ) * l i) + ((d : ℝ) * l i) ^ 3 / a)
-        + 2 * (((d : ℝ) * l i) ^ 2 * (Real.log a - c) ^ 2)
-        = ((1065 / 1000 : ℝ) * a) * ((d : ℝ) * l i) + ((1065 / 1000 : ℝ) / a) * ((d : ℝ) * l i) ^ 3
-          + (2 * (Real.log a - c) ^ 2) * ((d : ℝ) * l i) ^ 2 := fun i => by ring
-    have t1 : ∑ i, ((1065 / 1000 : ℝ) * a) * ((d : ℝ) * l i) = ((1065 / 1000 : ℝ) * a) * d := by
-      rw [← Finset.mul_sum, hs1]
-    have t2 : ∑ i, ((1065 / 1000 : ℝ) / a) * ((d : ℝ) * l i) ^ 3
-        = ((1065 / 1000 : ℝ) / a) * ((d : ℝ) * mt l 3) := by rw [← Finset.mul_sum, hs3]
-    have t3 : ∑ i, (2 * (Real.log a - c) ^ 2) * ((d : ℝ) * l i) ^ 2
-        = (2 * (Real.log a - c) ^ 2) * ((d : ℝ) * mt l 2) := by rw [← Finset.mul_sum, hs2]
-    rw [Finset.sum_congr rfl (fun i _ => this i), Finset.sum_add_distrib, Finset.sum_add_distrib,
-      t1, t2, t3]
-  rw [hg] at hb
   have hsec := second_term (mt l 2) (mt l 3) a c ha (mt_pos hpos hsum 2) hc0 hcm (mt_two_sq_le hpos hsum)
   have hm3 := mt_pos hpos hsum 3
-  have hexp := exp_neg_two_le
   have hdiv : 0 ≤ mt l 3 / a := by positivity
   have e8 : 8 * exp (-2) * mt l 3 / a = 8 * exp (-2) * (mt l 3 / a) := by ring
   have e21 : (2148 / 1000 : ℝ) * mt l 3 / a = (2148 / 1000 : ℝ) * (mt l 3 / a) := by ring
-  have hbb := mul_le_mul_of_nonneg_left hb (by positivity : (0 : ℝ) ≤ 1 / (d : ℝ))
-  rw [hG]
-  have e5 : (1 / (d : ℝ)) * ((1065 / 1000 : ℝ) * a * d + ((1065 / 1000 : ℝ) / a) * ((d : ℝ) * mt l 3)
-        + (2 * (Real.log a - c) ^ 2) * ((d : ℝ) * mt l 2))
-      = (1065 / 1000 : ℝ) * a + (1065 / 1000 : ℝ) * (mt l 3 / a) + 2 * mt l 2 * (Real.log a - c) ^ 2 := by
-    field_simp
-  rw [e5] at hbb
-  have := mul_le_mul_of_nonneg_right hexp hdiv
-  linarith [hbb, hsec, hexp, hdiv, e8, e21, this]
+  have h8 := mul_le_mul_of_nonneg_right exp_neg_two_le hdiv
+  rw [e8] at hsec
+  rw [e21]
+  linarith only [h, hsec, h8, hdiv]
 
 end
 end Pointwise

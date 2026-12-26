@@ -1,6 +1,7 @@
 import Designs.Constants.PolynomialBounds
 import Designs.Graphs.MinCuts
 import Designs.CutBounds.ManyCuts
+import Designs.CutBounds.OneCut
 
 /-!
 # Edge cuts and the gate count of a 2-design

@@ -1,9 +1,8 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
 import Designs.Strong.Relative.BurnIn
 import Designs.Strong.Relative.Matchings.LayerNorm
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
 import Results.Strong.Relative
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 
 /-!
 # Strong relative-error `k`-designs from uniformly random pairs of sites

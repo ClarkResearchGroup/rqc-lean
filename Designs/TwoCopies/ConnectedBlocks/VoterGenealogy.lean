@@ -49,7 +49,7 @@ theorem avgDir_congr {R : List (Gate n)} {Φ Ψ : List (Fin n × Fin n) → ℝ}
     (h : ∀ D, Oriented R D → Φ D = Ψ D) : avgDir R Φ = avgDir R Ψ :=
   le_antisymm (avgDir_mono fun D hD => (h D hD).le) (avgDir_mono fun D hD => (h D hD).ge)
 
-private theorem avgDir_const_mul (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n × Fin n) → ℝ) :
+theorem avgDir_const_mul (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n × Fin n) → ℝ) :
     avgDir R (fun D => c * Φ D) = c * avgDir R Φ := by
   induction R generalizing Φ with
   | nil => rfl
@@ -58,7 +58,7 @@ private theorem avgDir_const_mul (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n
     rw [ih, ih]
     ring
 
-private theorem avgDir_sum {ι : Type*} (s : Finset ι) (R : List (Gate n))
+theorem avgDir_sum {ι : Type*} (s : Finset ι) (R : List (Gate n))
     (Φ : ι → List (Fin n × Fin n) → ℝ) :
     avgDir R (fun D => ∑ t ∈ s, Φ t D) = ∑ t ∈ s, avgDir R (Φ t) := by
   induction R generalizing Φ with
@@ -157,7 +157,7 @@ private theorem mulVec_char {q : ℝ} (hq : 1 < q) (R : List (Gate n)) (l : Fin 
     rw [hc]
     ring
 
-private theorem prod_zeta (l : Fin n → Fin n) (σ τ : Config n) (T : Finset (Fin n)) :
+theorem prod_zeta (l : Fin n → Fin n) (σ τ : Config n) (T : Finset (Fin n)) :
     ∏ a ∈ T, zeta l σ τ a = charF T τ * charF (univ.filter fun i => l i ∈ T) σ := by
   unfold zeta charF
   rw [Finset.prod_mul_distrib]

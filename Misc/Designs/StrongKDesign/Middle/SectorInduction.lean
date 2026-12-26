@@ -10,6 +10,7 @@ import Misc.Designs.StrongKDesign.Middle.PathBlock
 import Misc.Designs.StrongKDesign.Middle.Recursion
 import Misc.Designs.StrongKDesign.MiddleConst
 import Misc.Designs.StrongKDesign.MiddleConstStatement
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # The induction on `min(p, p')` (Eisert §6) and `MiddleBrickwork` with explicit constants: superseded part

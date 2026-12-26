@@ -1,5 +1,5 @@
 import ExactEntropy.Fluct.Process
-import ExactEntropy.Variance.LogSqBound
+import ExactEntropy.Variance.SpectralWindows
 import ExactEntropy.Walk.Moments
 
 /-!

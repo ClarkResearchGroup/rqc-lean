@@ -2,6 +2,7 @@ import RqcLean.Entropy.Pinching.Family
 import Misc.RqcLean.Graph.ClusterWalk
 import Designs.Graphs.ExpansionStatement
 import Designs.KCopies.Pairs.NoPair
+import Misc.Designs.StrongKDesign.PairLevels.SectorLemmas
 
 /-!
 # Cells of an order, the cell graph, leaves and the bad-pattern projector of a leaf

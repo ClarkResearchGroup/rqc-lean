@@ -33,13 +33,12 @@ general finite Kraus family `K : ι → Mat d` (apply with `K := kraus B K'`, `�
   `mt k X = 0`, as `x / 0 = 0`), `one_le_mt` (`1 ≤ mt k X` when `tr X > 0`);
 * `mt_eq_logConvex`: for `X ⪰ 0`, `tr X > 0`, `k ≥ 1`, `mt k X = Rqc.LogConvex.momentMean x k` with `x_i = d λ_i(X)/tr X`
   (`x ≥ 0`, `∑ x = d`), so all of `Rqc.LogConvex` applies;
-* `mtProd κ X = ∏_{k ∈ κ} mt k X` (multiset of indices): `measurable_mtProd`, `mtProd_nonneg`,
-  `mtProd_le` (`≤ d^{∑ (k−1)}`), `one_le_mtProd`, `mtProd_le_mt` (anchored log-convexity `≤ mt (1 + ∑ (k−1)) X`);
-* along the chain: `integrable_mt_chain`, `integrable_mtProd_chain`, `ae_one_le_mt_chain`.
+* `mt_mono`, `mt_mul_le`, `mt_pow_le`: `m̃_i ≤ m̃_j` (`1 ≤ i ≤ j`), `m̃_a m̃_b ≤ m̃_{a+b-1}` (anchored log-convexity),
+  `m̃_k^p ≤ m̃_{pk}`;
+* `integrable_mt_chain`, `integrable_step_of_bdd`: integrability along the chain and over one step.
 
 ## Tower property
-* `tower_mt`, `tower_mtProd`: `E[mtProd κ (X_{t+1})] = E[(Pstep K (mtProd κ))(X_t)]`, with `integrable_Pstep_mtProd_chain`
-  and the bounds `0 ≤ Pstep K (mtProd κ) Y ≤ d^{∑ (k−1)}` (`Pstep_mtProd_nonneg`, `Pstep_mtProd_le`) for `Y ⪰ 0`.
+* `tower_mt`: `E[m̃_k(X_{t+1})] = E[(Pstep K m̃_k)(X_t)]`.
 -/
 
 open Matrix MeasureTheory Rqc
@@ -227,71 +226,36 @@ theorem abs_mt_le {X : Mat d} (hX : X.PosSemidef) {k : ℕ} (hk : 1 ≤ k) : |mt
   rw [abs_of_nonneg (mt_nonneg hX k)]
   exact mt_le_pow hX hk
 
-/-! ### Products of moments -/
+theorem dim_pos_of_trace {X : Mat d} (hT : 0 < X.trace.re) : 0 < d := by
+  rcases Nat.eq_zero_or_pos d with h | h
+  · subst h; simp at hT
+  · exact h
 
-/-- `∏_{k ∈ κ} m̃_k(X/tr X)` for a multiset `κ` of indices -/
-def mtProd (κ : Multiset ℕ) (X : Mat d) : ℝ := (κ.map fun k => mt k X).prod
+/-- `k ↦ m̃_k(X)` is nondecreasing on `k ≥ 1` (for `X ⪰ 0`, `tr X > 0`) -/
+theorem mt_mono {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) :
+    mt i X ≤ mt j X := by
+  rw [mt_eq_logConvex hX hT hi, mt_eq_logConvex hX hT (hi.trans hij)]
+  exact Rqc.LogConvex.momentMean_monotone (dim_pos_of_trace hT) (eigNorm_nonneg hX) (eigNorm_sum hX hT) hij
 
-theorem measurable_mtProd (κ : Multiset ℕ) : Measurable (mtProd κ : Mat d → ℝ) := by
-  induction κ using Multiset.induction_on with
-  | empty =>
-    have : (mtProd 0 : Mat d → ℝ) = fun _ => 1 := by funext X; simp [mtProd]
-    rw [this]
-    exact measurable_const
-  | cons a κ ih =>
-    have : (mtProd (a ::ₘ κ) : Mat d → ℝ) = fun X => mt a X * mtProd κ X := by
-      funext X; simp [mtProd]
-    rw [this]
-    exact (measurable_mt a).mul ih
+/-- anchored log-convexity (`Rqc.LogConvex.momentMean_mul_le`): `m̃_a m̃_b ≤ m̃_{a+b-1}` for `a, b ≥ 1` -/
+theorem mt_mul_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    mt a X * mt b X ≤ mt (a + b - 1) X := by
+  rw [mt_eq_logConvex hX hT ha, mt_eq_logConvex hX hT hb, mt_eq_logConvex hX hT (by omega : 1 ≤ a + b - 1)]
+  exact Rqc.LogConvex.momentMean_mul_le (dim_pos_of_trace hT) (eigNorm_nonneg hX) (eigNorm_sum hX hT) ha hb
 
-theorem mtProd_nonneg {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ) : 0 ≤ mtProd κ X :=
-  Multiset.prod_nonneg fun a ha => by
-    obtain ⟨k, _, rfl⟩ := Multiset.mem_map.mp ha
-    exact mt_nonneg hX k
-
-/-- `∏ m̃_{k_i} ≤ d^{∑ (k_i − 1)}` on the positive semidefinite cone (all `k_i ≥ 1`) -/
-theorem mtProd_le {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ) (hκ : ∀ k ∈ κ, 1 ≤ k) :
-    mtProd κ X ≤ (d : ℝ) ^ (κ.map (· - 1)).sum := by
-  induction κ using Multiset.induction_on with
-  | empty => simp [mtProd]
-  | cons a κ ih =>
-    have ih' := ih fun k hk => hκ k (Multiset.mem_cons_of_mem hk)
-    have ha := hκ a (Multiset.mem_cons_self a κ)
-    have e : mtProd (a ::ₘ κ) X = mt a X * mtProd κ X := by simp [mtProd]
-    rw [e, Multiset.map_cons, Multiset.sum_cons, pow_add]
-    exact mul_le_mul (mt_le_pow hX ha) ih' (mtProd_nonneg hX κ) (pow_nonneg (Nat.cast_nonneg d) _)
-
-theorem abs_mtProd_le {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ) (hκ : ∀ k ∈ κ, 1 ≤ k) :
-    |mtProd κ X| ≤ (d : ℝ) ^ (κ.map (· - 1)).sum := by
-  rw [abs_of_nonneg (mtProd_nonneg hX κ)]
-  exact mtProd_le hX κ hκ
-
-/-- `1 ≤ ∏ m̃_{k_i}` when `tr X > 0` -/
-theorem one_le_mtProd {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) : 1 ≤ mtProd κ X := by
-  induction κ using Multiset.induction_on with
-  | empty => simp [mtProd]
-  | cons a κ ih =>
-    have ih' := ih fun k hk => hκ k (Multiset.mem_cons_of_mem hk)
-    have ha := one_le_mt hX hT (hκ a (Multiset.mem_cons_self a κ))
-    have e : mtProd (a ::ₘ κ) X = mt a X * mtProd κ X := by simp [mtProd]
-    rw [e]
-    nlinarith
-
-/-- anchored log-convexity (`Rqc.LogConvex.multiset_prod_momentMean_le`) for matrices:
-`∏ m̃_{k_i}(X) ≤ m̃_{1 + ∑ (k_i − 1)}(X)` for `X ⪰ 0` with `tr X > 0` -/
-theorem mtProd_le_mt {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) : mtProd κ X ≤ mt (1 + (κ.map (· - 1)).sum) X := by
-  have hd : 0 < d := by
-    rcases Nat.eq_zero_or_pos d with h | h
-    · subst h; simp at hT
-    · exact h
-  have h := Rqc.LogConvex.multiset_prod_momentMean_le hd (eigNorm_nonneg hX) (eigNorm_sum hX hT) κ hκ
-  have e : κ.map (Rqc.LogConvex.momentMean (eigNorm X hX.1)) = κ.map fun k => mt k X :=
-    Multiset.map_congr rfl fun k hk => (mt_eq_logConvex hX hT (hκ k hk)).symm
-  rw [e] at h
-  rw [mt_eq_logConvex hX hT (by omega : 1 ≤ 1 + (κ.map (· - 1)).sum)]
-  exact h
+/-- `m̃_k^{p+1} ≤ m̃_{(p+1)k}` for `k ≥ 1` -/
+theorem mt_pow_le {X : Mat d} (hX : X.PosSemidef) (hT : 0 < X.trace.re) {k : ℕ} (hk : 1 ≤ k) (p : ℕ) :
+    mt k X ^ (p + 1) ≤ mt ((p + 1) * k) X := by
+  induction p with
+  | zero => exact le_of_eq (by rw [zero_add, pow_one, one_mul])
+  | succ p ih =>
+    have h1 : 1 ≤ (p + 1) * k := Nat.mul_pos (Nat.succ_pos p) hk
+    have e : (p + 1 + 1) * k = (p + 1) * k + k := by ring
+    rw [pow_succ, e]
+    generalize (p + 1) * k = N at ih h1 ⊢
+    calc mt k X ^ (p + 1) * mt k X ≤ mt N X * mt k X := mul_le_mul_of_nonneg_right ih (mt_nonneg hX k)
+      _ ≤ mt (N + k - 1) X := mt_mul_le hX hT h1 hk
+      _ ≤ mt (N + k) X := mt_mono hX hT (by omega) (Nat.sub_le _ _)
 
 /-! ### Along the chain -/
 
@@ -299,10 +263,14 @@ theorem integrable_mt_chain (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) {
     Integrable (fun V => mt k (chain K t X V)) (pathMeasure t) :=
   integrable_chain_of_bdd K (measurable_mt k) (fun _ hY => abs_mt_le hY hk) hX t
 
-theorem integrable_mtProd_chain (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) (t : ℕ) :
-    Integrable (fun V => mtProd κ (chain K t X V)) (pathMeasure t) :=
-  integrable_chain_of_bdd K (measurable_mtProd κ) (fun _ hY => abs_mtProd_le hY κ hκ) hX t
+/-- a measurable function, bounded on the positive semidefinite cone, is integrable over one step -/
+theorem integrable_step_of_bdd (K : ι → Mat d) {f : Mat d → ℝ} (hf : Measurable f) {C : ℝ}
+    (hC : ∀ Y : Mat d, Y.PosSemidef → |f Y| ≤ C) {X : Mat d} (hX : X.PosSemidef) :
+    Integrable (fun u => f (effStep K u X)) (haarU (d := d)) := by
+  have hm : Measurable fun u : UG d => effStep K u X :=
+    (continuous_effStep_comp K continuous_id continuous_const).measurable
+  exact Integrable.of_bound (hf.comp hm).aestronglyMeasurable C
+    (ae_of_all _ fun u => by rw [Real.norm_eq_abs]; exact hC _ (effStep_posSemidef K u hX))
 
 /-- almost surely along the chain started at `1`: `1 ≤ m̃_k(X_t)` -/
 theorem ae_one_le_mt_chain (hd : 2 ≤ d) (K : ι → Mat d) (hL : (Lst K).trace.re = d) {k : ℕ} (hk : 1 ≤ k)
@@ -311,27 +279,6 @@ theorem ae_one_le_mt_chain (hd : 2 ≤ d) (K : ι → Mat d) (hL : (Lst K).trace
   exact one_le_mt (chain_posSemidef K t 1 V Matrix.PosSemidef.one) hV hk
 
 /-! ## Tower property -/
-
-theorem Pstep_mtProd_nonneg (K : ι → Mat d) (κ : Multiset ℕ) {Y : Mat d} (hY : Y.PosSemidef) :
-    0 ≤ Pstep K (mtProd κ) Y :=
-  Pstep_nonneg K (fun _ hZ => mtProd_nonneg hZ κ) hY
-
-theorem Pstep_mtProd_le (K : ι → Mat d) (κ : Multiset ℕ) (hκ : ∀ k ∈ κ, 1 ≤ k) {Y : Mat d}
-    (hY : Y.PosSemidef) : Pstep K (mtProd κ) Y ≤ (d : ℝ) ^ (κ.map (· - 1)).sum := by
-  refine le_trans (le_abs_self _) (Pstep_abs_le K (fun _ hZ => abs_mtProd_le hZ κ hκ) hY)
-
-theorem integrable_Pstep_mtProd_chain (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) (t : ℕ) :
-    Integrable (fun V => Pstep K (mtProd κ) (chain K t X V)) (pathMeasure t) :=
-  integrable_Pstep_chain K (measurable_mtProd κ) (fun _ hY => abs_mtProd_le hY κ hκ) hX t
-
-/-- **Tower property** for products of normalised moments:
-`E[∏_{k∈κ} m̃_k(X_{t+1})] = E[(P ∏ m̃_k)(X_t)]`. -/
-theorem tower_mtProd (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) (κ : Multiset ℕ)
-    (hκ : ∀ k ∈ κ, 1 ≤ k) (t : ℕ) :
-    ∫ V, mtProd κ (chain K (t + 1) X V) ∂(pathMeasure (t + 1))
-      = ∫ W, Pstep K (mtProd κ) (chain K t X W) ∂(pathMeasure t) :=
-  integral_chain_succ K (measurable_mtProd κ) (fun _ hY => abs_mtProd_le hY κ hκ) hX t
 
 /-- tower property for a single normalised moment -/
 theorem tower_mt (K : ι → Mat d) {X : Mat d} (hX : X.PosSemidef) {k : ℕ} (hk : 1 ≤ k) (t : ℕ) :

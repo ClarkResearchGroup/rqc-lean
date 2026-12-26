@@ -1,4 +1,4 @@
-import Designs.CutBounds.ManyCuts
+import Designs.CutBounds.SiteTest
 import Designs.LowerBounds.GateCount.Sign
 
 /-!
@@ -6,19 +6,20 @@ import Designs.LowerBounds.GateCount.Sign
 
 Input `|0…0⟩` on two copies, then a fixed list `r` of Haar averaged two-site gates (latest gate first), then the swap of
 the two copies of the sites in `B`. Its mean is `pull a r B` with `a = q/(q²+1)`
-(`Designs/LowerBounds/GateCount/Sign.lean`), and under Haar it is `haarSwap n q |B|`
+(`Designs/CutBounds/SignChain.lean`), and under Haar it is `haarSwap n q |B|`
 (`Designs/CutBounds/SwapOperators.lean`). This file bounds the difference from below.
 
 ## Proof
 
 Both functions of `B` obey the rule `gateOp a e` for one gate on the edge `e`, the Haar one because a gate does not
-change the Haar average (`gateOp_haarSwap`). So the difference `E_r` obeys it as well, it is nonnegative, and it takes
-the same value on `B` and on its complement. For the empty list it is at least `1/3` on nonempty proper sets if `n ≥ 3`
-(`haarSwap_le_two_thirds`). A gate `{x, y}` with `x ∈ B`, `y ∉ B` gives
-`E_{e::r}(B) = a (E_r(B \ {x}) + E_r(B ∪ {y}))`, and one of the two terms may be dropped. For `v ∈ B` with `p` other
-sites in `B`, drop `B ∪ {y}` if `x ≠ v`: one factor `a` and one site less. If `x = v`, drop `B \ {v}`: one factor `a`
-and one site more, which costs another factor `a` later. If `B ∪ {y}` is the set of all sites, use instead that
-`B \ {v}` has the complement `{v, y}`. This gives `E_r(B) ≥ (1/3) a^(2 t_v + p)` with `t_v` the number of gates at `v`.
+change the Haar average (`gateOp_haarSwap`). So the difference `E_r` obeys it as well (`pull_cons_sub`), it is
+nonnegative (`haarSwap_le_pull`; all three in `Designs/CutBounds/SiteTest.lean`), and it takes the same value on `B` and
+on its complement. For the empty list it is at least `1/3` on nonempty proper sets if `n ≥ 3`
+(`haarSwap_le_two_thirds`). A gate `{x, y}` with `x ∈ B`, `y ∉ B` gives `E_{e::r}(B) = a (E_r(B \ {x}) + E_r(B ∪ {y}))`,
+and one of the two terms may be dropped. For `v ∈ B` with `p` other sites in `B`, drop `B ∪ {y}` if `x ≠ v`: one factor
+`a` and one site less. If `x = v`, drop `B \ {v}`: one factor `a` and one site more, which costs another factor `a`
+later. If `B ∪ {y}` is the set of all sites, use instead that `B \ {v}` has the complement `{v, y}`. This gives
+`E_r(B) ≥ (1/3) a^(2 t_v + p)` with `t_v` the number of gates at `v`.
 
 ## Main results
 
@@ -35,11 +36,6 @@ namespace StrongKDesign.GateCount
 variable {n q : ℕ}
 
 /-! ## The rule for one gate -/
-
-theorem gateOp_sub (a : ℝ) (e : Edge n) (f g : Finset (Fin n) → ℝ) (B : Finset (Fin n)) :
-    gateOp a e f B - gateOp a e g B = gateOp a e (fun A => f A - g A) B := by
-  simp only [gateOp]
-  split_ifs <;> ring
 
 theorem gateOp_compl (a : ℝ) (e : Edge n) {f : Finset (Fin n) → ℝ}
     (hf : ∀ A : Finset (Fin n), f Aᶜ = f A) (B : Finset (Fin n)) : gateOp a e f Bᶜ = gateOp a e f B := by
@@ -104,48 +100,7 @@ theorem haarSwap_le_two_thirds (hq : 2 ≤ q) (hn : 3 ≤ n) {b : ℕ} (hb : 1 �
   · exact Or.inl (hp4 b h)
   · exact Or.inr (hp4 (n - b) (by omega))
 
-/-- One gate does not change the Haar means. -/
-theorem gateOp_haarSwap (hq : 2 ≤ q) (hn : 1 ≤ n) (e : Edge n) (B : Finset (Fin n)) :
-    gateOp ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) e (fun A => haarSwap n q A.card) B = haarSwap n q B.card := by
-  have : NeZero q := ⟨by omega⟩
-  have h : ∀ A : Finset (Fin n),
-      (wallOp Aᶜ * haarCE 2 0 Unit (pure (zeroTwo n q))).trace.re = haarSwap n q A.card :=
-    fun A => trace_wallOp_haarCE hq hn A _ (trace_pure _) (trace_wallOp_zero _)
-  have h1 := trace_mul_gateCE_wallOp hq B e (haarCE 2 0 Unit (pure (zeroTwo n q)))
-  rw [gateCE_haarCE] at h1
-  simp only [h] at h1
-  exact h1.symm
-
 /-! ## The difference from the Haar means -/
-
-/-- The difference of the means follows the rule for one gate. -/
-theorem pull_cons_sub (hq : 2 ≤ q) (hn : 1 ≤ n) (e : Edge n) (r : List (Edge n)) (B : Finset (Fin n)) :
-    pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) (e :: r) B - haarSwap n q B.card =
-      gateOp ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) e
-        (fun A => pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r A - haarSwap n q A.card) B := by
-  have h := gateOp_sub ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) e (pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r)
-    (fun A => haarSwap n q A.card) B
-  rw [gateOp_haarSwap hq hn] at h
-  exact h
-
-/-- The mean after any list of gates is at least the Haar mean. -/
-theorem haarSwap_le_pull (hq : 2 ≤ q) (hn : 1 ≤ n) (r : List (Edge n)) (B : Finset (Fin n)) :
-    haarSwap n q B.card ≤ pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r B := by
-  induction r generalizing B with
-  | nil =>
-    have hB : B.card ≤ n := by simpa using card_le_univ B
-    show haarSwap n q B.card ≤ 1
-    exact haarSwap_le_one hq hB
-  | cons e r ih =>
-    refine sub_nonneg.1 ?_
-    rw [pull_cons_sub hq hn, gateOp]
-    have h : ∀ A : Finset (Fin n), 0 ≤ pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r A - haarSwap n q A.card :=
-      fun A => sub_nonneg.2 (ih A)
-    by_cases hc : IsConflict B e
-    · rw [ite_eq_left hc]
-      exact mul_nonneg (by positivity) (add_nonneg (h _) (h _))
-    · rw [ite_eq_right hc]
-      exact h B
 
 /-- **The induction.** Let `E r B` follow the rule `gateOp a e` for one gate, `0 ≤ a ≤ 1`, let it be nonnegative and
 equal on a set and its complement, and at least `c ≥ 0` on nonempty proper sets for the empty list. If `n ≥ 3`, then

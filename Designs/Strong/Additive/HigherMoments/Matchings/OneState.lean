@@ -15,8 +15,7 @@ import Designs.Graphs.BlockFamily
 * **`permAvg_staticY_le`**: after one uniform matching layer,
   `E y(ρ_σ) ≤ staticC q γ · k · B · (D(ρ‖Eρ) − E D(ρ_σ‖Eρ)) + E z(ρ_σ)`, `z = staticZ`, the part
   `(n / B) avg_A D(E_A ρ‖F_A ρ)`; `permAvg_staticYH_le` is the same with the Haar twirls and no last term;
-* `matchAvg_staticY_succ_le`, `matchAvg_staticYH_succ_le`: the same along a history of layers;
-* `setAvg_two_le_staticY`: a uniform pair of sites, `avg_{|U| = 2} D(ρ‖F_U ρ) ≤ (B / n) y`.
+* `matchAvg_staticY_succ_le`, `matchAvg_staticYH_succ_le`: the same along a history of layers.
 -/
 
 open Matrix
@@ -146,24 +145,6 @@ theorem staticY_le (hq : 1 ≤ q) (hpk : p + p' ≤ k) (hB : 1 ≤ B) (hn : 3 * 
     push_cast
     nlinarith [mul_le_mul_of_nonneg_right hk (show (0 : ℝ) ≤ 6 * B * Real.log q by positivity)]
   refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
-  field_simp
-
-/-- **A uniform pair of sites**: `avg_{|U| = 2} D(ρ‖F_U ρ) ≤ (B / n) y`. -/
-theorem setAvg_two_le_staticY (hq : 1 ≤ q) (hB : 1 ≤ B) (hn : 3 * B ≤ n)
-    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
-    setAvg n 2 (fun U => Rqc.Drel ρ (latIndepCE p p' α U ρ)) ≤ (B : ℝ) / n * staticY p p' α B ρ := by
-  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
-  have hnR : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  obtain ⟨J, -, hJ⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n))) (n := 3 * B)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact hn)
-  obtain ⟨U, hUJ, hU⟩ := Finset.exists_subset_card_eq (s := J) (n := 2) (by omega)
-  have h : permAvg n (fun v => Rqc.Drel ρ (latIndepCE p p' α (U.map v.toEmbedding) ρ)) ≤
-      permAvg n (fun v => Rqc.Drel ρ (latIndepCE p p' α (J.map v.toEmbedding) ρ)) :=
-    permAvg_mono fun v => Drel_latIndepCE_mono_static hq (Finset.map_subset_map.2 hUJ) hρ htr
-  rw [permAvg_map_eq_setAvg U fun A => Rqc.Drel ρ (latIndepCE p p' α A ρ),
-    permAvg_map_eq_setAvg J fun A => Rqc.Drel ρ (latIndepCE p p' α A ρ), hU, hJ] at h
-  refine h.trans (le_of_eq ?_)
-  unfold staticY
   field_simp
 
 /-! ## One layer -/

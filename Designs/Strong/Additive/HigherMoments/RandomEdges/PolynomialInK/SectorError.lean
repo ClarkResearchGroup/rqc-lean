@@ -1,6 +1,6 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
 import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.SeedMarginals
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MixedChannel
 
 /-!
 # The error of one sector from the decay of traceless states

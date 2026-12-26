@@ -1,6 +1,6 @@
 import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Quiet
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorReduction
 import Misc.Designs.StrongKDesign.RandomEdge.Window.Defs
 import Misc.Designs.StrongKDesign.RandomEdge.Window.GateMix
 import Misc.Designs.StrongKDesign.RandomEdge.Window.MapErr

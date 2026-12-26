@@ -1,11 +1,11 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.NoGlobalPair
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Degree
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Filter
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 import Designs.KCopies.Averages.TwoSites
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
@@ -23,14 +23,13 @@ import Misc.Designs.StrongKDesign.Cells.Ladder
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Arith
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.CutQSector
 
 /-!
 # Matched reduction for random edges with `k − 1` strong 2-designs
 
-The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair.lean` that the main line does not use.
-
 The main line proves these results through the cascade lift, with a weaker hypothesis on `T₂`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/Design.lean`).
+(`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean`).
 
 ## Main results
 

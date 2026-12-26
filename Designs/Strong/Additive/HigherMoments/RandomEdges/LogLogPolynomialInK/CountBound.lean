@@ -445,11 +445,16 @@ theorem polyC_mul_rowA_le_of_lt (hq : 2 ≤ q) (hk : 2 ≤ k) (hθ : 0 < θ) (h�
   have h2 : 0 ≤ (x - 1 / 2) * (T - 277 / 100) :=
     mul_nonneg (by linarith only [hx]) (by linarith only [hT])
   have h3 : N + T ≤ 10 * ((1 + x) * T) := by linarith only [h1, h2, hx, hT]
-  have h4 : 0 ≤ 10 ^ 12 * (1 + x) ^ 3 * y :=
-    mul_nonneg (mul_nonneg (by norm_num) (pow_nonneg (by linarith only [hx]) 3)) hy
-  calc 10 ^ 12 * (1 + x) ^ 3 * (y * (N + T)) = 10 ^ 12 * (1 + x) ^ 3 * y * (N + T) := by ring
-    _ ≤ 10 ^ 12 * (1 + x) ^ 3 * y * (10 * ((1 + x) * T)) := mul_le_mul_of_nonneg_left h3 h4
-    _ = 10 ^ 13 * (1 + x) ^ 4 * (y * T) := by ring
+  have hx0 : 0 ≤ 1 + x := by linarith only [hx]
+  have hyT : 0 ≤ y * T := mul_nonneg hy (by linarith only [hT])
+  have h4 : 0 ≤ 2 * 10 ^ 9 * (1 + x) ^ 2 * y := mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg _)) hy
+  have h5 : (1 + x) ^ 3 ≤ (1 + x) ^ 4 := pow_le_pow_right₀ (by linarith only [hx]) (by norm_num)
+  have h6 : 2 * 10 ^ 10 * (1 + x) ^ 3 ≤ 10 ^ 13 * (1 + x) ^ 4 :=
+    mul_le_mul (by norm_num) h5 (pow_nonneg hx0 3) (by norm_num)
+  calc 2 * 10 ^ 9 * (1 + x) ^ 2 * (y * (N + T)) = 2 * 10 ^ 9 * (1 + x) ^ 2 * y * (N + T) := by ring
+    _ ≤ 2 * 10 ^ 9 * (1 + x) ^ 2 * y * (10 * ((1 + x) * T)) := mul_le_mul_of_nonneg_left h3 h4
+    _ = 2 * 10 ^ 10 * (1 + x) ^ 3 * (y * T) := by ring
+    _ ≤ 10 ^ 13 * (1 + x) ^ 4 * (y * T) := mul_le_mul_of_nonneg_right h6 hyT
 
 end Main
 

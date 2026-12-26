@@ -2,11 +2,11 @@ import Designs.Graphs.GraphPacking
 import Designs.Graphs.GridDAdj
 import Designs.Graphs.GridDBrick
 import Designs.Model.Windows
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
 import Designs.Strong.Relative.FromWeak
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
 import Results.Strong.Relative
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 
 /-!
 # Strong relative-error `k`-designs on every architecture
