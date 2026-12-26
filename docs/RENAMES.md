@@ -2579,3 +2579,17 @@ Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(
 
 Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`, `pathwise_monC`, `monC_core`;
 from `Noisy/TheoremA/Fluct`: `LNf`, `continuous_LNf`, `pow4_le`; `sq_add4_le` is replaced by the three-term `sq_add3_le`.
+## Shorter fourth-order bounds in `HigherMoment/PathGap/Sector` (26 Dec 2026)
+
+The exact formula for the two weights and the trace corrections are replaced by two inequalities. `boundOne`, `QuarticBounds`, `quartic_arith`,
+`quarticBounds`, `QuarticBounds.scaled` and `certificate_combine` keep their names; the constants in them changed.
+
+| old name | new name |
+|---|---|
+| `LieRep.weight_eq`, `sum_sq_tracelessPart` | `LieRep.weight_le`, `sum_sq_tracelessPart_le` (upper bounds) |
+| `UnitFamily.quad_ge`, `UnitFamily.sum_contract_quad_le` | `UnitFamily.swap_ge_quad` (in `QuarticSwap`) |
+| `boundTwo` | `- a * L`, written out |
+
+Deleted, with the module `PathGap.Sector.QuarticDefect`: `kappa`, `gammaC`, `slPart`, `sum_slPart`, `quadA`, `quadB`, `sum_quadA`, `sum_quadB`,
+`UnitFamily.sum_partial_ge`, `UnitFamily.trace_left`, `UnitFamily.sum_quad_left`, `UnitFamily.sum_quad_right`, `UnitFamily.sum_sq_quad_left`,
+`UnitFamily.sum_sq_quad_right`, the fields `nonneg_S`, `nonneg_A` of `QuarticBounds`, and the lemmas that only these used.

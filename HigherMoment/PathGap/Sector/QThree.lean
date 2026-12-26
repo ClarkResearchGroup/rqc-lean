@@ -42,24 +42,20 @@ theorem re_gram_six_nonneg {V : Type*} [NormedAddCommGroup V] [InnerProductSpace
 
 /-- The fourth-order bounds for `q = 3`, divided by `L²`, with `s = tS / (12 L²)`, `l = tA / (6 L²)` and `e = 1 / L`. -/
 theorem QuarticBounds.scaled {L tS tA : ℝ} (hL : 0 < L) (h : QuarticBounds 3 (3 ^ 2) L tS tA) :
-    0 ≤ tS / (12 * L ^ 2) ∧ 0 ≤ tA / (6 * L ^ 2) ∧
-      12 * (tS / (12 * L ^ 2)) + 6 * (tA / (6 * L ^ 2)) ≤ 79 / 80 + 203 / 6 * L⁻¹ ∧
-      15 * (tS / (12 * L ^ 2)) + 39 / 2 * (tA / (6 * L ^ 2)) ≤
-        9 / 4 * (79 / 80 + 203 / 6 * L⁻¹) + 21 / 2 * L⁻¹ - 1 / 720 := by
-  have hS := h.nonneg_S
-  have hA := h.nonneg_A
+    12 * (tS / (12 * L ^ 2)) + 6 * (tA / (6 * L ^ 2)) ≤ 1 + 81 / 2 * L⁻¹ ∧
+      15 * (tS / (12 * L ^ 2)) + 39 / 2 * (tA / (6 * L ^ 2)) ≤ 9 / 4 * (1 + 81 / 2 * L⁻¹) - 3 * L⁻¹ := by
   have h1 := h.one
   have h2 := h.two
-  simp only [boundOne, boundTwo, kappa, gammaC] at h1 h2
+  rw [boundOne] at h1 h2
   have hi : 0 ≤ (L⁻¹) ^ 2 := by positivity
-  refine ⟨by positivity, by positivity, ?_, ?_⟩
+  have hLi : L * L⁻¹ = 1 := mul_inv_cancel₀ hL.ne'
+  constructor
   · have k := mul_le_mul_of_nonneg_right h1 hi
     have e1 : 12 * (tS / (12 * L ^ 2)) + 6 * (tA / (6 * L ^ 2)) = (tS + tA) * (L⁻¹) ^ 2 := by
       field_simp
     rw [e1]
     refine k.trans (le_of_eq ?_)
-    field_simp
-    ring
+    linear_combination (L * L⁻¹ + 1 + 81 / 2 * L⁻¹) * hLi
   · have k := mul_le_mul_of_nonneg_right h2 hi
     have e1 : 15 * (tS / (12 * L ^ 2)) + 39 / 2 * (tA / (6 * L ^ 2)) =
         (((3 : ℝ) ^ 2 / 4 - 1) * tS + ((3 : ℝ) ^ 2 / 4 + 1) * tA) * (L⁻¹) ^ 2 := by
@@ -67,8 +63,7 @@ theorem QuarticBounds.scaled {L tS tA : ℝ} (hL : 0 < L) (h : QuarticBounds 3 (
       ring
     rw [e1]
     refine k.trans (le_of_eq ?_)
-    field_simp
-    ring
+    linear_combination (9 / 4 * (L * L⁻¹ + 1 + 81 / 2 * L⁻¹) - 3 * L⁻¹) * hLi
 
 /-- The quadratic form of the real Gram matrix of `y`, `v` and the four normalised images, for `q = 3`, is nonnegative
 on every real coefficient vector. Here `e = 1 / L`, `w = Re ⟨y, Cv⟩ / L`, `g = Re ⟨Cy, Cv⟩ / L²`, and `s, l, s', l'` are
@@ -183,13 +178,13 @@ theorem certificate_one {e z w g s l s' l' : ℝ} (H : FormNonneg e z w g s l s'
     (1/46010855000 : ℝ) * H 0 0 14179 439 (-14179) (-439) +
     (4504877/6316744500 : ℝ) * H 0 0 0 1 0 (-1))
 
-/-- The two certificates, interpolated in `τ = 264 e`, and the fourth-order bounds exclude `z ≥ 3 / 10`. -/
+/-- The two certificates, interpolated in `τ = 264 e`, and the fourth-order bounds exclude `z ≥ 3 / 10`: the combination
+of the hypotheses with the multipliers in the last step reads `0 ≤ -1`. -/
 theorem certificate_combine {e z w g s l s' l' : ℝ} (H : FormNonneg e z w g s l s' l') (he : 0 ≤ e)
-    (he' : 264 * e ≤ 1) (hs : 0 ≤ s) (hl : 0 ≤ l) (hs' : 0 ≤ s') (hl' : 0 ≤ l')
-    (h₁ : 12 * s + 6 * l ≤ 79 / 80 + 203 / 6 * e)
-    (h₂ : 15 * s + 39 / 2 * l ≤ 9 / 4 * (79 / 80 + 203 / 6 * e) + 21 / 2 * e - 1 / 720)
-    (h₁' : 12 * s' + 6 * l' ≤ 79 / 80 + 203 / 6 * e)
-    (h₂' : 15 * s' + 39 / 2 * l' ≤ 9 / 4 * (79 / 80 + 203 / 6 * e) + 21 / 2 * e - 1 / 720) : z < 3 / 10 := by
+    (he' : 264 * e ≤ 1) (h₁ : 12 * s + 6 * l ≤ 1 + 81 / 2 * e)
+    (h₂ : 15 * s + 39 / 2 * l ≤ 9 / 4 * (1 + 81 / 2 * e) - 3 * e)
+    (h₁' : 12 * s' + 6 * l' ≤ 1 + 81 / 2 * e)
+    (h₂' : 15 * s' + 39 / 2 * l' ≤ 9 / 4 * (1 + 81 / 2 * e) - 3 * e) : z < 3 / 10 := by
   by_contra! hz
   obtain ⟨t, rfl⟩ : ∃ t, e = t / 264 := ⟨264 * e, by ring⟩
   have ht : 0 ≤ t := by linarith only [he]
@@ -199,14 +194,16 @@ theorem certificate_combine {e z w g s l s' l' : ℝ} (H : FormNonneg e z w g s 
   have T₁ := mul_nonneg ht (certificate_one H)
   have C₁ := add_nonneg (sub_nonneg.2 h₁) (sub_nonneg.2 h₁')
   have C₂ := add_nonneg (sub_nonneg.2 h₂) (sub_nonneg.2 h₂')
-  have hS := add_nonneg hs hs'
-  have hA := add_nonneg hl hl'
   have B₀ := mul_nonneg ht' ht'
   have B₁ := mul_nonneg ht ht'
   have B₂ := mul_nonneg ht ht
-  linarith only [T₀, T₁, mul_nonneg ht' C₁, mul_nonneg ht C₁, mul_nonneg ht' C₂, mul_nonneg ht C₂,
-    B₀, B₁, B₂, mul_nonneg B₀ Z, mul_nonneg B₁ Z, mul_nonneg B₂ Z, mul_nonneg ht' hS, mul_nonneg ht hS,
-    mul_nonneg ht' hA, mul_nonneg ht hA]
+  have key : (0 : ℝ) ≤ -1 := by
+    linear_combination T₀ + (1/99 : ℝ) * T₁ +
+      (6020/81 : ℝ) * mul_nonneg ht' C₁ + (17810/243 : ℝ) * mul_nonneg ht C₁ +
+      (560/9 : ℝ) * mul_nonneg ht' C₂ + (14360/243 : ℝ) * mul_nonneg ht C₂ +
+      (57331/405 : ℝ) * B₀ + (2247038/13365 : ℝ) * B₁ + (776/81 : ℝ) * B₂ +
+      (2684 : ℝ) * mul_nonneg B₀ Z + (530516/99 : ℝ) * mul_nonneg B₁ Z + (258400/99 : ℝ) * mul_nonneg B₂ Z
+  linarith only [key]
 
 /-- **The bound for `q = 3`.** If two unit vectors with overlap `z` satisfy the relations `SectorGram 3 L z` and
 `L ≥ 264`, then `z < 3 / 10 = q / (q² + 1)`. -/
@@ -214,11 +211,11 @@ theorem SectorGram.lt_of_three {V : Type*} [NormedAddCommGroup V] [InnerProductS
     {L z : ℝ} {y v My Cy Mv Cv : V} {tS tA tS' tA' : ℝ} (hL : 264 ≤ L)
     (h : SectorGram 3 L z y v My Cy Mv Cv tS tA tS' tA') : z < 3 / 10 := by
   have hL0 : 0 < L := by linarith only [hL]
-  obtain ⟨p₁, p₂, p₃, p₄⟩ := h.quartic_v.scaled hL0
-  obtain ⟨p₁', p₂', p₃', p₄'⟩ := h.quartic_y.scaled hL0
+  obtain ⟨p₁, p₂⟩ := h.quartic_v.scaled hL0
+  obtain ⟨p₁', p₂'⟩ := h.quartic_y.scaled hL0
   have he : 264 * L⁻¹ ≤ 1 := by rwa [← div_eq_mul_inv, div_le_one hL0]
   exact certificate_combine (h.gram_form_nonneg hL0 rfl rfl rfl rfl rfl rfl rfl) (inv_nonneg.2 hL0.le) he
-    p₁ p₂ p₁' p₂' p₃ p₄ p₃' p₄'
+    p₁ p₂ p₁' p₂'
 
 end PathGap
 

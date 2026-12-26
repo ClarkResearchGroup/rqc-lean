@@ -170,7 +170,7 @@ statements use.
 | `OpRep.lean` | the action on operators on `t` copies |
 | `CrossSums.lean`, `Cross.lean` | inner products between the images of the two vectors |
 | `Theta.lean`, `TracelessProj.lean`, `Variance.lean` | norms of the images of one vector in terms of two weights |
-| `QuarticUnits.lean`, `QuarticTotal.lean`, `QuarticSwap.lean`, `QuarticProj.lean`, `QuarticDefect.lean`, `QuarticWeights.lean`, `Quartic.lean` | the fourth-order bounds on the two weights |
+| `QuarticUnits.lean`, `QuarticTotal.lean`, `QuarticSwap.lean`, `QuarticProj.lean`, `QuarticWeights.lean`, `Quartic.lean` | the fourth-order bounds on the two weights |
 | `Assembly.lean` | the two vectors satisfy `SectorGram` |
 | `LargeQ.lean`, `QThree.lean` | the relations bound the overlap, for `q ≥ 4` and for `q = 3` |
 | `SectorBound.lean` | `casimirSectorBound_of_four_le`, `casimirSectorBound_three` |
