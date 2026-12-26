@@ -290,7 +290,7 @@ def firstCopyE (e : I ≃ (Fin (t + 1) → κ) × S) : I ≃ (Fin 1 → κ) × (
     · exact (congrArg (fun z : (Fin (t + 1) → κ) × S => z.1 0) h).trans
         (h0.trans (congrArg p.1 (Subsingleton.elim 0 i)))
     · exact (congrArg (fun z : (Fin (t + 1) → κ) × S => z.1 j.succ) h).trans (hs j)
-    · exact congrArg Prod.snd h
+    · exact (congrArg Prod.snd h :)
 
 omit [Fintype κ] [DecidableEq κ] [Fintype S] [DecidableEq S] [Fintype I] [DecidableEq I] in
 /-- Two indices agree on the spectator of the first copy if and only if they agree on the other copies and on `S`. -/
@@ -299,7 +299,7 @@ theorem firstCopyE_snd_eq_iff (e : I ≃ (Fin (t + 1) → κ) × S) (x y : I) :
       (∀ i : Fin (t + 1), i ≠ 0 → (e x).1 i = (e y).1 i) ∧ (e x).2 = (e y).2 := by
   constructor
   · intro h
-    refine ⟨fun i hi => ?_, congrArg Prod.snd h⟩
+    refine ⟨fun i hi => ?_, (congrArg Prod.snd h :)⟩
     rcases Fin.eq_zero_or_eq_succ i with h0 | ⟨j, hj⟩
     · exact absurd h0 hi
     · rw [hj]
@@ -328,7 +328,7 @@ theorem permCopies_fst (e : I ≃ (Fin (t + 1) → κ) × S) (σ : Equiv.Perm (F
 omit [Fintype κ] [DecidableEq κ] [Fintype S] [DecidableEq S] [Fintype I] [DecidableEq I] in
 theorem permCopies_snd (e : I ≃ (Fin (t + 1) → κ) × S) (σ : Equiv.Perm (Fin (t + 1))) (x : I) :
     (e (permCopies e σ x)).2 = (e x).2 :=
-  congrArg Prod.snd (e.apply_symm_apply ((e x).1 ∘ σ, (e x).2))
+  (congrArg Prod.snd (e.apply_symm_apply ((e x).1 ∘ σ, (e x).2)) :)
 
 omit [Fintype κ] [DecidableEq κ] [Fintype S] [DecidableEq S] [Fintype I] [DecidableEq I] in
 theorem permCopies_permCopies (e : I ≃ (Fin (t + 1) → κ) × S) (σ τ : Equiv.Perm (Fin (t + 1))) (x : I) :
