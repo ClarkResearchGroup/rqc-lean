@@ -1266,6 +1266,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.nestedCuts_graph_uniform
 #print axioms StrongKDesign.nestedCuts_graph_sum
 #print axioms StrongKDesign.nestedCuts_design
+#print axioms StrongKDesign.starSweepsLower
 #print axioms StrongKDesign.mixedCutBound
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.mixedRandomBound
@@ -1295,6 +1296,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelIidOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelRandomEdgeOrder
 #print axioms StrongKDesign.strongRelRandomPairsOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelIidCutOrder
+#print axioms StrongKDesign.StrongRelativeOrder.strongRelGraphCutOrder
+#print axioms StrongKDesign.strongRelMinCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelStayBound
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelOrderMean
 #print axioms StrongKDesign.strongRelFixedOrder
