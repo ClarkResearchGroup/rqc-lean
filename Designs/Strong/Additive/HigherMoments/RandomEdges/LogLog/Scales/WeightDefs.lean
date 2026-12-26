@@ -2,11 +2,10 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.Data
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.ExitLoad
 
 /-!
-# The potential and the weight hypotheses of the scale argument
+# The weight hypotheses of the scale argument
 
-Definitions only. `DD` is the second part of the potential `y + tau * DD` at one cut level. `Rw` is the size function
-that bounds the Bell defects after a wait, and `WeightHyp` lists what the analysis of the Bell weights supplies for the
-one-gate inequality and the change of scale.
+Definitions only. `Rw` is the size function that bounds the Bell defects after a wait, and `WeightHyp` lists what the
+analysis of the Bell weights supplies for the one-gate inequality and the change of scale.
 -/
 
 noncomputable section
@@ -21,12 +20,6 @@ variable {n : ℕ} {d : DC} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 finest scale. -/
 def Rw (J : ℕ) (eps : ℕ → ℝ) (epsK : ℝ) (b : ℕ → Fin n → ℝ) (A : Finset (Fin n)) : ℝ :=
   1 + ∑ j ∈ range J, eps j * prodW (b (j + 1)) A + epsK * prodW (b J) A
-
-open Classical in
-/-- The averaged operator sum of the Bell defects over the active blocks, at cut level `κ` with `m` remaining gates. -/
-def DD (Y : DecayData d G) (κ K : ℕ) (mu : ℝ) (t m : ℕ) : ℝ :=
-  1 / G.edgeFinset.card * ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (Y.B.A f)),
-    gLev G κ K d.lam G.edgeFinset.card mu (fun s => Y.H t s.1) m (start G Y.B f)
 
 /-- What the analysis of the Bell weights supplies for all times `t ≥ TB`. -/
 structure WeightHyp (Y : DecayData d G) (c K J TB : ℕ) (g β b₁ C₁ C₂ : ℝ) (eps : ℕ → ℝ) (epsK : ℝ)

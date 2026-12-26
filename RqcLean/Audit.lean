@@ -977,9 +977,11 @@ import RqcLean
 #print axioms StrongKDesign.sectorDefectData_mixedCE
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le
 #print axioms StrongKDesign.Drel_mixedCE_indepCE_le'
--- Entropy/JensenShannon/{Skew, Hellinger}.lean, Entropy/Factorization/JensenShannon.lean (Jensen-Shannon divergence
--- against the relative entropy and the Hellinger distance; block factorisation)
+-- Entropy/JensenShannon/{Skew, SkewHellinger, Hellinger}.lean, Entropy/Factorization/JensenShannon.lean
+-- (Jensen-Shannon divergence against the relative entropy and the Hellinger distance; block factorisation)
 #print axioms Rqc.qjs_skew_le
+#print axioms Rqc.qjs_skew_le_hell_add_drelU
+#print axioms Rqc.one_add_mul_qjs_skew_le
 #print axioms Rqc.drelU_le_six_qjs_add_log_mul_hell
 #print axioms Rqc.drelU_le_six_qjs_of_le_two
 #print axioms Rqc.drelU_le_six_qjs_add_log_mul_hell_of_one_le

@@ -1,11 +1,11 @@
 import Designs.CutBounds.CutFacts
+import Designs.CutBounds.ManyCuts
 import Designs.KCopies.Averages.TwoSites
 import Designs.Model.GraphWeightStatement
 import Designs.Model.RandomEdgeStatement
 import Designs.Operational.Graph
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
 import Results.Definitions.DesignVariants
 import Results.Definitions.Laws
@@ -57,7 +57,7 @@ theorem exists_scale_count (n : ℕ) : ∃ J : ℕ, 1 + Real.log n ≤ 2 ^ J ∧
 /-- **Relative error from the edge cuts.** Let `c` be a lower bound on all cuts of `G`, and let `X` bound `E / c` and
 `(E / κ) log |classes G κ|` for all `κ ≥ c`. Then `C (X log (2 k) (k + log (1 + log n)) + (E / c) log (1 / ε))` random
 edges have relative error `ε` for every `t ≤ k`. The constant `C` depends on `q` only. The hypotheses on the graph are
-those of `ScaleChain.engine_decay`. -/
+those of `ScaleChain.engine_decay_explicit`. -/
 theorem relIidDesignLe_of_classes {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c : ℕ) (ε X : ℝ) (T : ℕ), 1 ≤ k → 2 ≤ n →
       G.Connected → 1 ≤ c →
