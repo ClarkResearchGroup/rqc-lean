@@ -37,21 +37,20 @@ All are stated in terms of Mathlib only, in the Statement files below (namespace
 theorem `Rqc.poincareU`; `PoincareU'_iff : PoincareU' d ↔ Rqc.PoincareU d` is `Iff.rfl` (`Misc/ExactEntropy/VarianceConditionalProof.lean`).
 On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_full` (`Misc/ExactEntropy/Main.lean`; Theorem 1 and Theorem 2 with the
 `O(1/d)` error term) and `Main.main_clean_all` (`Misc/ExactEntropy/MainCleanAll.lean`; Theorem 1 for all `τ`). The second-order assemblies
-`Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2`, `Main.main_eps4`, `Main.main_eps4_envelope` are in `EntropyRates` (`main_eps2`, ... through `Misc/EntropyRates/Profiles/Main.lean`).
+`Main.main_eps4`, `Main.main_eps4_envelope` are in `EntropyRates`; `Main.main_eps2`, `Main.main_eps2_envelope`, `Main.fluct_eps2` in `Misc/EntropyRates/FifthPowerRemainder.lean`.
 
 ## Dependencies: the spine and the leaf
 
-- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 134 modules (72 here, 62 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 9; not `Pivots`, `Zeta3`),
+- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 134 modules (72 here, 62 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
   the `Tools/` files, `Variance/`, `ThetaFree/`, all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
-- **Not on the spine, still here:** `OneStep/{Pivots, Zeta3}`, `Fluct/EntropyBounds` and `Analysis/DBounds`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
+- **Not on the spine, still here:** `OneStep/Pivots`, `Fluct/EntropyBounds` and `Analysis/DBounds`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
 - **Moved to `Misc/ExactEntropy/`:** the proofs of Theorems 1 and 2 (`Proof`, `Main`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
   unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
   (`Misc/ExactEntropy/Variance/{Moments, MomentsScalar, MomentBound}`, `Misc/ExactEntropy/ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
-- **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (62 files) are the library
+- **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (39 files) are the library
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need are here:
-  `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `OneStep/Zeta3` (the degree-three partition values),
-  `Fluct/EntropyBounds`, `Analysis/DBounds`; the label identities behind the split are the core module `RqcLean/Spectral/PartitionPivots`.
+  `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `Fluct/EntropyBounds`, `Analysis/DBounds`; the label identities behind the split are the core module `RqcLean/Spectral/PartitionPivots`.
 - Generations of variance bounds: the `log²` and moment bounds (`Variance/`, conditional on Poincaré; the unconditional proof and the moment bounds are in `Misc/`), the θ-free bound (`ThetaFree/`; the final assembly is in `Misc/`), the log-free bound
   (`LogFree/`). `theoremVar3_final` calls helper lemmas of the earlier generations but none of their theorems; see `../../INVENTORY.md`
   for open follow-up work.
@@ -108,8 +107,8 @@ The Haar moments of degree ≤ 3 are `Rqc.Cubic.*` (`RqcLean/Haar/Twirl3.lean`) 
 - `OneStep/PivotRel.lean` — Proposition `relnew` (per-step eigenvalue via the pivot formula), `ρmP`.
 - `OneStep/PivotM1.lean` — the label `m = 1` (`m1P_rel`, `ρ₁P`, `ρ₁P_term`).
 - `OneStep/Rel.lean` — `prop:rel` and `lem:m1` on the concrete process.
-- `OneStep/Pivots.lean` — the pivots `π_m(I + C̃)` of `V diag(y_A) V†` (`OneStep.piv`, `piv_one`, `continuous_piv`, `diag_stepEig`, `cj_stepEig`; shared by `Zeta3`, `Misc/ExactEntropy/Variance/Moments` and the rate notes in `EntropyRates`).
-- `OneStep/Zeta3.lean` — the degree-three partition values `ζ₍₃₎, ζ₍₂,₁₎, ζ₍₁³₎` of the step operator, their pivot-integral forms and closed forms (`OneStep.zeta3_val`, ...); used by `Misc/ExactEntropy/Variance/Moments` and `EntropyRates/Coefficient/*`.
+- `OneStep/Pivots.lean` — the pivots `π_m(I + C̃)` of `V diag(y_A) V†` (`OneStep.piv`, `piv_one`, `continuous_piv`, `diag_stepEig`, `cj_stepEig`; shared by `Misc/ExactEntropy/OneStep/Zeta3`, `Misc/ExactEntropy/Variance/Moments` and the rate notes in `EntropyRates`).
+- `Misc/ExactEntropy/OneStep/Zeta3.lean` — the degree-three partition values `ζ₍₃₎, ζ₍₂,₁₎, ζ₍₁³₎` of the step operator, their pivot-integral forms and closed forms (`OneStep.zeta3_val`, ...); used by `Misc/ExactEntropy/Variance/Moments`.
 
 ## §4 The Brownian model (`sec:brownian`)
 - `EulerMaclaurin.lean` — `EDEM`, `D(τ)`, `δD`, `K(τ)` (the one definition of `δD` and `K`; `CleanFromExplicit` states its bounds for them, and `Misc/ExactEntropy/Proof.lean` bridges them to the copies in `Misc/ExactEntropy/Statement.lean` by `δD_eq`, `K_eq`), `EDbound_of_integral_bound` (one proof for any bound `M` of `∫₀¹ |g⁗|`), `EDbound` (`M = τ⁵/5`); the generic Euler–Maclaurin formula is in `RqcLean/Analysis/EulerMaclaurin.lean`,
@@ -146,10 +145,10 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 - `Tools/EulerMaclaurinKernel.lean` (namespace `EulerMaclaurin`) — the exponential kernel `g(τ,u)`, `H`, `Φ`, `Γ`, `φ` and the bound
   `|g⁗| ≤ τ⁵/5` (used by `EulerMaclaurin`, `EulerMaclaurinJ`, `Walk/Moments`, `Brownian/Model`, `Analysis/DClosedForm`, `Analysis/DBounds` and the rate notes), and the
   harmonic-number bounds for `H` (wrappers `H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add` of the core module
-  `RqcLean/Analysis/Harmonic.lean`, and the elementary values `H_one`, `H_two`, `H_three`; used by `EntropyRates/Covariance/CovCompScalar`, `Covariance/Master1`, `Coefficient/Weights2`, `FirstOrderTerm/BoundaryGAux`; `Covariance/CovB` and `FirstOrderTerm/Sums` use the core lemmas directly).
+  `RqcLean/Analysis/Harmonic.lean`, and the elementary values `H_one`, `H_two`, `H_three`; used by `EntropyRates/Covariance/CovCompScalar`, `Covariance/Master1`; `Covariance/CovB` and `FirstOrderTerm/Sums` use the core lemmas directly).
 - `Tools/PowerSumBounds.lean` (namespace `PowerSums`) — `κ_le_eps`: `κ ≤ 1.004 ε²` for `d ≥ 16` (a short case of the core `Rqc.PowerSums.κ_le_mul`; used by `Main`, `MeanChannel/Process`, `LogFree/MeanAllTau` and the rate notes).
 - `Tools/ConfluentWeights.lean` (namespace `Spherical`) — the node-shift weights `cOne`, `Rfac` near `n = 1` and their derivatives
-  (used by `Walk/Moments`, `Brownian/Model`, `EntropyRates/Covariance/Master1`, `EntropyRates/Coefficient/Weights2`).
+  (used by `Walk/Moments`, `Brownian/Model`, `EntropyRates/Covariance/Master1`).
 - `Tools/DetFloor.lean` — `DetFloor.*` (determinant floor) and `LogRatioBound.*` (used by `Fluct/Scalar`, `Fluct/Process`).
 - `Tools/ChebSplit.lean` — `ChebSplit.*`, the Chebyshev split of the fluctuation channel, including `fluct` (used by `Fluct/Process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (used by
