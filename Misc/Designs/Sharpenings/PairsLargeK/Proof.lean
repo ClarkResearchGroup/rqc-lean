@@ -161,16 +161,16 @@ theorem isStrongDesign_pairs_all {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤
     rw [pairsKLog_eq hq hk hε]
     linarith only [hl2, hlk, hlq, hy0, ha0, hn']
   generalize (n : ℝ) + pairsKLog q k n ε = S at hS hS1 hT
-  set x := Real.log q with hx
+  have e1 : mlSmallC q k (1 / 5) = 100 * (4 * (k * Real.log q) + 2) := by
+    unfold mlSmallC
+    ring
+  set x := Real.log q
   have hK : 1.38 ≤ (k : ℝ) * x := by
     have h := mul_le_mul hk' (show 0.69 ≤ x by linarith only [hl2, hlq]) (by norm_num) (by linarith only [hk'])
     linarith only [h]
   have hU : 1 ≤ (n : ℝ) * S := one_le_mul_of_one_le_of_one_le (by linarith only [hn']) hS1
   have hKU := mul_le_mul_of_nonneg_right hK (show 0 ≤ (n : ℝ) * S by linarith only [hU])
   have hTT : (T : ℝ) ≤ 2 * ((T / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : T ≤ 2 * (T / 2) + 1)
-  have e1 : mlSmallC q k (1 / 5) = 100 * (4 * (k * x) + 2) := by
-    unfold mlSmallC
-    ring
   have h1 : mlSmallC q k (1 / 5) * ((n : ℝ) / 2 * (n + w)) ≤ 100 * (4 * (k * x) + 2) * (n / 2 * S) := by
     rw [e1]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hS (by linarith only [hn'])) (by linarith only [hK])
