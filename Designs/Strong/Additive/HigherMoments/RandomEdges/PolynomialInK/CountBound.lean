@@ -18,7 +18,7 @@ Notation: `ℓ = 1 + log q`, `λ = log (2k) ≥ 1.38`, `X = log (2nk/θ) ≥ log
   `D₀ = max 4 (64 k²/β²) ≤ 160000 k⁶/θ⁴`, so `log D₀ ≤ 9.5 X`.
 * `2 Z/t = 128 n⁴ (2 a k log q + 14 C₇ B)/β²`, so `log (2 Z/t) ≤ 38 ℓ X` (the numerical factor is dominated by
   `log (14 · 504000 · 2⁹⁹) ≤ 84.5`, and `ℓ X ≥ 5.8`).
-* `Y = 18432 a C₇ B n⁴/β²`, so `log Y ≤ 45 ℓ X`.
+* `Y = 20480 a C₇ B n⁴/β²`, so `log Y ≤ 45 ℓ X`.
 * `L = 2 max ⌈log Y/log q⌉ (5 M + 1)`: `L ≤ 6300 ℓ² X` and `L log q ≤ 4300 ℓ² X` (from `M ≤ 400 ℓ λ` and `λ ≤ X`).
 * decay: `16 a Es log (2 Z/t) ≤ 16 · 4·10⁷ · 38 ℓ³ k λ Es X ≤ 2.44·10¹⁰ ℓ³ k λ Es X`.
 * growth: `(25 k/9) Es (log D₀ + 2 L log q) ≤ 2.4·10⁴ ℓ² k Es X`.

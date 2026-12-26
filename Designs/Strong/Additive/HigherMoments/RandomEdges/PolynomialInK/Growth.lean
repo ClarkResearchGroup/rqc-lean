@@ -1,6 +1,7 @@
 import Designs.Graphs.GraphPacking
 import Designs.KCopies.Averages.RandomEdge
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
 import Designs.Strong.Additive.HigherMoments.Sweeps.SeedFilter
 
 /-!

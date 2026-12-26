@@ -32,9 +32,10 @@ namespace StrongKDesign
 /-- The coefficient `a = 3 locC q Δ · k · (9 M + 1)` of the static bound. -/
 def pkA (q k : ℕ) (Δ : ℝ) : ℝ := 3 * locC q Δ * k * ((9 * rsM q k Δ + 1 : ℕ) : ℝ)
 
-/-- `Y = 1152 a C₇ B n⁴ / t`; the second remainder term is at most `t/2` once `q^(L/2) ≥ Y`. -/
+/-- `Y = 1280 a C₇ B n⁴ / t`; the second remainder term, bounded in `rs_second_le` with the factor `320 = 20 · 2 · 8`, is
+at most `t/2` once `q^(L/2) ≥ Y`. -/
 def pkY (n q k : ℕ) (Δ t : ℝ) : ℝ :=
-  1152 * pkA q k Δ * rsC7k q k (rsM q k Δ) * rsBk q k * (n : ℝ) ^ 4 / t
+  1280 * pkA q k Δ * rsC7k q k (rsM q k Δ) * rsBk q k * (n : ℝ) ^ 4 / t
 
 /-- The largest size of a set of sites whose Bell weights are used, `L = 2 max ⌈log_q Y⌉ (5 M + 1)`. -/
 def pkL (n q k : ℕ) (Δ t : ℝ) : ℕ := 2 * max ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5 * rsM q k Δ + 1)

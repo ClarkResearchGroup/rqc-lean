@@ -1,3 +1,4 @@
+import Designs.KCopies.Step2GatesToRegion.ConnectedRegion
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 
 /-!
