@@ -11,7 +11,7 @@ otherwise. It is stated as an inductive predicate, so that each use is an induct
 
 ## Main results
 
-* `setRun_append`, `setRun_mono`, `setRun_permAvg`, `setRun_matchAvg`: `setRun` is a monotone linear map, and circuits
+* `setRun_append`, `setRun_mono`, `setRun_matchAvg`: `setRun` is a monotone linear map, and circuits
   compose.
 * `Dom.mul`, `Dom.setRun`, `Dom.permAvg`, `Dom.matchAvg`: products, circuits and averages preserve domination.
 * `Dom.apply_empty_le`: a dominating function is nonnegative and least at the empty set.
@@ -133,12 +133,6 @@ private theorem setRun_sum {ι : Type*} (q : ℝ) (s : Finset ι) (φ : ι → F
       funext fun _ => sum_insert hi
     exact (congrArg (fun ψ => setRun q ψ S A) h).trans
       ((setRun_add q (φ i) (fun B => ∑ j ∈ s, φ j B) S A).trans (by rw [ih, sum_insert hi]))
-
-theorem setRun_permAvg (q : ℝ) (φ : Equiv.Perm (Fin n) → Finset (Fin n) → ℝ) (S : List (Edge n))
-    (A : Finset (Fin n)) :
-    setRun q (fun B => permAvg n fun v => φ v B) S A = permAvg n fun v => setRun q (φ v) S A :=
-  (setRun_const_mul q (n.factorial : ℝ)⁻¹ (fun B => ∑ v, φ v B) S A).trans
-    (congrArg (fun x => (n.factorial : ℝ)⁻¹ * x) (setRun_sum q univ φ S A))
 
 theorem setRun_matchAvg (q : ℝ) (t : ℕ) (φ : List (Edge n) → Finset (Fin n) → ℝ) (S : List (Edge n))
     (A : Finset (Fin n)) :

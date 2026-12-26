@@ -65,8 +65,7 @@ theorem matchingAdvantage_sharp [NeZero q] (hq : 2 ≤ q) (hn : Even n) (hnq : (
     (Q₁ Q₂ : Query) {α : Type} [Fintype α] [DecidableEq α] (x : Experiment n q α) :
     (matchingSchedule n (j + (s + 2))).advantage Q₁ Q₂ x ≤ 285 * (q : ℝ) ^ 2 * n * lateRate n q ^ j := by
   by_cases hQ : Q₁.forward = Q₂.forward
-  · have hn2 : 2 ≤ n := le_trans (le_trans (by omega) (Nat.le_self_pow (by norm_num) (20 * q))) hnq
-    refine (matchingSameDirection_sharp hq hn (large_sites hq hnq) hn2 (by omega) hQ x).trans ?_
+  · refine (matchingSameDirection_sharp hq hn (large_sites hq hnq) (by omega) hQ x).trans ?_
     have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have hm : 0 < 2 - oneSiteProb q := by linarith only [oneSiteProb_le hq]
     have hr := (lateRate_pos (n := n) hq).le
@@ -84,10 +83,6 @@ theorem matchingAdvantage_sharp [NeZero q] (hq : 2 ≤ q) (hn : Even n) (hnq : (
 /-- The constant of the statement absorbs two layers. -/
 theorem sq_growth_mul_le (hq : 2 ≤ q) : (2 - oneSiteProb q) ^ 2 * (285 * (q : ℝ) ^ 2) ≤ 375 * (q : ℝ) ^ 3 := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have e : 2 - oneSiteProb q = 2 * (q : ℝ) ^ 2 / ((q : ℝ) ^ 2 + 1) := by
-    unfold oneSiteProb
-    field_simp
-    ring
   have h1 : 1140 * (q : ℝ) ^ 3 ≤ 375 * ((q : ℝ) ^ 2 + 1) ^ 2 := by
     rcases (show q = 2 ∨ q = 3 ∨ 4 ≤ q by omega) with rfl | rfl | h4
     · norm_num
@@ -95,7 +90,7 @@ theorem sq_growth_mul_le (hq : 2 ≤ q) : (2 - oneSiteProb q) ^ 2 * (285 * (q : 
     · have h4' : (4 : ℝ) ≤ q := by exact_mod_cast h4
       have h5 : 4 * (q : ℝ) ^ 3 ≤ q * q ^ 3 := mul_le_mul_of_nonneg_right h4' (by positivity)
       nlinarith only [h5, sq_nonneg (q : ℝ), pow_nonneg (show (0 : ℝ) ≤ q by positivity) 3]
-  rw [e, div_pow, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  rw [two_sub_oneSiteProb, div_pow, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith only [mul_le_mul_of_nonneg_right h1 (show 0 ≤ (q : ℝ) ^ 3 by positivity)]
 
 /-- **Random perfect matchings on many sites.** -/

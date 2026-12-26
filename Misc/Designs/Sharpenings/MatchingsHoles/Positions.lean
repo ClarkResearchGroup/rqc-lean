@@ -119,6 +119,11 @@ theorem suppEx_append_singleton (q : ℕ) (B : List (Edge n)) (e : Edge n)
   rw [suppEx_append, suppEx_cons]
   simp only [suppEx_nil, Function.comp_id]
 
+theorem suppEx_card_nonneg (hq : 1 ≤ q) {h : ℕ → ℝ} (h0 : ∀ w, 1 ≤ w → 0 ≤ h w) (B : List (Edge n))
+    {V : Finset (Fin n)} (hV : V.Nonempty) : 0 ≤ suppEx q B fun φ => h (φ V).card := by
+  rw [← suppEx_const q B 0]
+  exact suppEx_mono_nested hq B fun φ _ hne => h0 _ (card_pos.2 (hne V hV))
+
 open Classical in
 /-- **A given site after a layer of disjoint gates.** For a nonnegative antitone function `h` of the size, the event
 that `x` is occupied costs a factor `1 - u/2`, and it is impossible unless the gate at `x` meets `V`. -/
@@ -126,13 +131,6 @@ theorem suppEx_mem_le (hq : 1 ≤ q) {h : ℕ → ℝ} (h0 : ∀ w, 1 ≤ w → 
     {x : Fin n} (B : List (Edge n)) : B.Pairwise GDisj → (∃ e ∈ B, e.1.1 = x ∨ e.1.2 = x) →
     ∀ V : Finset (Fin n), V.Nonempty → suppEx q B (fun φ => if x ∈ φ V then h (φ V).card else 0) ≤
       (if HitAt B V x then coefP q else 0) * suppEx q B fun φ => h (φ V).card := by
-  have hnn : ∀ (B : List (Edge n)) (V : Finset (Fin n)), V.Nonempty → 0 ≤ suppEx q B fun φ => h (φ V).card := by
-    intro B V hV
-    rw [← suppEx_const q B 0]
-    exact suppEx_mono_nested hq B fun φ _ hne => h0 _ (card_pos.2 (hne V hV))
-  have hP : 0 ≤ coefP q := by
-    rw [coefP_eq]
-    exact add_nonneg (coefA_nonneg hq) (coefB_nonneg q)
   induction B using List.reverseRecOn with
   | nil =>
     rintro - ⟨e, he, -⟩
@@ -206,8 +204,8 @@ theorem suppEx_mem_le (hq : 1 ≤ q) {h : ℕ → ℝ} (h0 : ∀ w, 1 ≤ w → 
           · rw [gateS, mem_setPair_snd]
             fin_cases mk <;> simp [suppOut, bits, htf]
         simp only [hnot, ↓reduceIte, mul_zero, sum_const_zero]
-        refine mul_nonneg (by split_ifs <;> [exact hP; exact le_rfl]) (sum_nonneg fun mk _ => ?_)
-        exact mul_nonneg (wt_nonneg hq mk) (hnn B _ (gateS_nonempty e mk hV))
+        refine mul_nonneg (by split_ifs <;> [exact Coins.coefP_nonneg q; exact le_rfl]) (sum_nonneg fun mk _ => ?_)
+        exact mul_nonneg (wt_nonneg hq mk) (suppEx_card_nonneg hq h0 B (gateS_nonempty e mk hV))
     · -- a gate elsewhere
       have hx' : ∃ g ∈ B, g.1.1 = x ∨ g.1.2 = x := by
         obtain ⟨g, hg, hgx⟩ := hx
@@ -305,7 +303,7 @@ theorem suppEx_psi_le (hq : 2 ≤ q) (hn : Even n) (σ : Equiv.Perm (Fin n)) {V 
   have h2 : (V.card : ℝ) ≤ 2 * meetCount V (matchLayer σ) := by exact_mod_cast card_le_two_mul_meetCount hn σ V
   have hv : (0 : ℝ) < V.card := by exact_mod_cast card_pos.2 hV
   have hm : (0 : ℝ) < meetCount V (matchLayer σ) := by exact_mod_cast h1
-  rw [suppEx_matchLayer_card hn]
+  rw [suppEx_size hn]
   refine (sizeEx_mono (g := fun _ => 6 / (V.card : ℝ)) (oneSiteProb_pos q).le (oneSiteProb_le_one hq) _
     fun w hw => ?_).trans_eq (sizeEx_const _ _ _)
   refine (psi_anti h1 hw).trans ((psi_le h1).trans ?_)
@@ -334,11 +332,6 @@ theorem permAvg_suppEx_mem_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {V : F
   have hq1 : 1 ≤ q := le_trans (by norm_num) hq
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast h2
   have hv : (0 : ℝ) < V.card := by exact_mod_cast card_pos.2 hV
-  have hP1 : coefP q ≤ 1 := by
-    have h1 := coefA_add_two_coefB q
-    have h3 := coefB_nonneg q
-    rw [coefP_eq]
-    linarith only [h1, h3]
   have hpt : ∀ σ : Equiv.Perm (Fin n), suppEx q (matchLayer σ) (fun φ => if y ∈ φ V then psi (φ V).card else 0) ≤
       6 / V.card * ∑ z ∈ V, if half (σ.symm y) = half (σ.symm z) then (1 : ℝ) else 0 := by
     intro σ
@@ -354,13 +347,9 @@ theorem permAvg_suppEx_mem_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {V : F
           (fun z _ => by split_ifs <;> norm_num) hz)
         simp [hyz]
       have h5 := suppEx_psi_le hq hn σ hV
-      have h6 : 0 ≤ suppEx q (matchLayer σ) fun φ => psi (φ V).card := by
-        rw [← suppEx_const q (matchLayer σ) 0]
-        exact suppEx_mono_nested hq1 _ fun φ _ hne => (psi_pos (card_pos.2 (hne V hV))).le
-      calc coefP q * suppEx q (matchLayer σ) (fun φ => psi (φ V).card)
-          ≤ 1 * suppEx q (matchLayer σ) (fun φ => psi (φ V).card) := mul_le_mul_of_nonneg_right hP1 h6
-        _ ≤ 6 / V.card * 1 := by rw [one_mul, mul_one]; exact h5
-        _ ≤ _ := mul_le_mul_of_nonneg_left h4 (by positivity)
+      have h6 := suppEx_card_nonneg hq1 (fun w hw => (psi_pos hw).le) (matchLayer σ) hV
+      exact (mul_le_of_le_one_left h6 (Coins.coefP_le_one q)).trans
+        (h5.trans (le_mul_of_one_le_right (by positivity) h4))
     · rw [zero_mul]
       exact mul_nonneg (by positivity) h3
   refine (permAvg_mono hpt).trans ?_
@@ -416,12 +405,7 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {D : �
     rw [coefP_eq]
     have h3 : coefB q = 1 / ((q : ℝ) ^ 2 + 1) := rfl
     linarith only [h1, h3]
-  have hP0 : 0 ≤ coefP q := by
-    rw [coefP_eq]
-    exact add_nonneg (coefA_nonneg hq1) (coefB_nonneg q)
-  have hP1 : coefP q ≤ 1 := by
-    rw [hP]
-    linarith only [show 0 ≤ 1 / ((q : ℝ) ^ 2 + 1) by positivity]
+  have hP0 := Coins.coefP_nonneg q
   have hx1 : permAvg n (fun σ => suppEx q (matchLayer σ) fun φ => if x ∈ φ V then psi (φ V).card else 0) ≤
       coefP q * (layerRate n q * psi V.card + 6 / n) := by
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (permAvg_suppEx_psi_le hq hn h2 hV) hP0)
@@ -432,8 +416,7 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {D : �
     · split_ifs
       · exact le_rfl
       · exact hP0
-    · rw [← suppEx_const q (matchLayer σ) 0]
-      exact suppEx_mono_nested hq1 _ fun φ _ hne => (psi_pos (card_pos.2 (hne V hV))).le
+    · exact suppEx_card_nonneg hq1 (fun w hw => (psi_pos hw).le) _ hV
   have hy1 := permAvg_suppEx_mem_le hq hn h2 hV hy
   -- `18/n` is small against `ψ(|V|) / (q² + 1)`
   have hrate : 1 / 2 ≤ layerRate n q := by
@@ -448,7 +431,7 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {D : �
       (by linarith only [hrate])) (by positivity))
     rw [one_div_mul_one_div, one_div_mul_one_div, div_le_div_iff₀ hnpos (by positivity)]
     linarith only [hVn]
-  have h8 : coefP q * (6 / (n : ℝ)) ≤ 6 / n := mul_le_of_le_one_left (by positivity) hP1
+  have h8 : coefP q * (6 / (n : ℝ)) ≤ 6 / n := mul_le_of_le_one_left (by positivity) (Coins.coefP_le_one q)
   have h9 : permAvg n (fun σ => suppEx q (matchLayer σ) fun φ => if x ∈ φ V then psi (φ V).card else 0) +
       permAvg n (fun σ => suppEx q (matchLayer σ) fun φ => if y ∈ φ V then psi (φ V).card else 0) ≤
         layerRate n q * psi V.card := by
@@ -484,9 +467,7 @@ theorem swapLip_iterate (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {g : Finset 
     rcases le_total (n : ℝ) (36 * ((q : ℝ) ^ 2 + 1) * V.card) with h | h
     · exact hlarge 0 V x y h hx hy
     · have hv : 1 ≤ V.card := card_pos.2 ⟨x, hx⟩
-      have h3 : |g V - g (V.map (Equiv.swap x y).toEmbedding)| ≤ 1 := abs_le.2
-        ⟨by linarith only [(hg V).1, (hg (V.map (Equiv.swap x y).toEmbedding)).2],
-          by linarith only [(hg V).2, (hg (V.map (Equiv.swap x y).toEmbedding)).1]⟩
+      have h3 := abs_sub_le_of_nonneg_of_le (hg V).1 (hg V).2 (hg (V.map (Equiv.swap x y).toEmbedding)).1 (hg _).2
       have hv' : (0 : ℝ) < V.card := by exact_mod_cast hv
       have hvn : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)
       have h4 : 1 / (n : ℝ) ≤ psi V.card := (one_div_le_one_div_of_le hv' hvn).trans (inv_le_psi hv)
@@ -585,8 +566,8 @@ theorem relabelMean_eq_card (g : Finset (Fin n) → ℝ) (hg : ∀ A, 0 ≤ g A 
     rw [powersetCard_eq_empty.2 (by simpa using hw)]
     simp
 
-/-- **The support chain forgets its start.** The numbers `s` and `s + 2` are the length of the last phase, in which the
-number of differences between nested supports decays by the factor `u` per layer. -/
+/-- **The support chain forgets its start.** The last phase, in which the number of differences between nested supports
+decays by the factor `u` per layer, has `s + 2` layers, with `s` as in `exists_scale`. -/
 theorem abs_iterate_sub_le (hq : 2 ≤ q) (hn : Even n) (hnq : (20 * q) ^ 4 ≤ n) {g : Finset (Fin n) → ℝ}
     (hg : ∀ A, 0 ≤ g A ∧ g A ≤ 1) {s : ℕ} (hs : 1 ≤ oneSiteProb q ^ s * √n) (hs' : oneSiteProb q ^ (s + 1) * √n ≤ 1)
     (j : ℕ) {V W : Finset (Fin n)} (hV : V.Nonempty) (hW : W.Nonempty) :

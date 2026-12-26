@@ -1,4 +1,3 @@
-import Designs.LowerBounds.SharpTwoDesign.MatchingMoments
 import Misc.Designs.Sharpenings.MatchingsHoles.Layer
 
 /-!
@@ -40,6 +39,9 @@ theorem permAvg_mul_le_of_antivary {f g : Equiv.Perm (Fin n) → ℝ} (h : Antiv
   have h2 := mul_le_mul_of_nonneg_right h1 h0.le
   linarith only [h2]
 
+theorem cast_card_compl (V : Finset (Fin n)) : ((Vᶜ).card : ℝ) = n - V.card := by
+  rw [compl_eq_univ_sdiff, cast_card_sdiff (subset_univ V), card_univ, Fintype.card_fin]
+
 /-- The number of pairs of the matching with both sites in `V`. -/
 def insideCount (V : Finset (Fin n)) (σ : Equiv.Perm (Fin n)) : ℕ :=
   (univ.filter fun i : Fin (n / 2) => ptA σ i ∈ V ∧ ptB σ i ∈ V).card
@@ -56,15 +58,7 @@ theorem permAvg_pow_insert_comm {V : Finset (Fin n)} {x x' : Fin n} (hx : x ∉ 
   refine Fintype.sum_equiv (Equiv.mulLeft (Equiv.swap x x')) _ _ fun σ => ?_
   have key : ∀ z, Equiv.swap x x' z ∈ insert x' V ↔ z ∈ insert x V := by
     intro z
-    by_cases h1 : z = x
-    · simp [h1]
-    by_cases h2 : z = x'
-    · subst h2
-      rw [Equiv.swap_apply_right]
-      simp only [mem_insert, hx, hx', or_false]
-      exact eq_comm
-    · rw [Equiv.swap_apply_of_ne_of_ne h1 h2]
-      simp [h1, h2]
+    grind
   unfold insideCount
   congr 2
   ext i
@@ -204,11 +198,7 @@ theorem permAvg_pow_insideCount_insert_le (hn : Even n) (h2 : 2 ≤ n) {V : Fins
     have : (2 : ℝ) ≤ n := by exact_mod_cast h2
     linarith only [this]
   have hn0 : (0 : ℝ) < n := by linarith only [hn1]
-  have hc : ((Vᶜ).card : ℝ) = n - V.card := by
-    have := card_add_card_compl V
-    rw [Fintype.card_fin] at this
-    have h : (V.card : ℝ) + (Vᶜ).card = n := by exact_mod_cast this
-    linarith only [h]
+  have hc := cast_card_compl V
   have hpos : (0 : ℝ) < n - V.card := by
     rw [← hc]
     exact_mod_cast card_pos.2 ⟨x, mem_compl.2 hx⟩
@@ -315,7 +305,7 @@ theorem permAvg_suppEx_tail_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) (V : 
       · exact Real.one_le_exp (mul_nonneg hL0 (by linarith only [h]))
       · exact Real.exp_nonneg _
     refine (suppEx_mono_nested (by omega) _ fun φ _ _ => h3 φ).trans (le_of_eq ?_)
-    rw [suppEx_const_mul, suppEx_matchLayer_card hn q σ V fun w => (1 / (1 + μ)) ^ w * 1, sizeEx_pow, mul_one,
+    rw [suppEx_const_mul, suppEx_size hn σ V fun w => (1 / (1 + μ)) ^ w * 1, sizeEx_pow, mul_one,
       mul_assoc, mul_assoc]
     congr 1
     change (1 + μ) ^ n * yy (oneSiteProb q) (1 / (1 + μ)) ^ meetCount V (matchLayer σ) = _
@@ -341,11 +331,7 @@ theorem permAvg_suppEx_tail_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) (V : 
     exact permAvg_mono fun σ => by positivity
   rw [← Real.exp_add, ← Real.exp_add]
   refine Real.exp_le_exp.2 ?_
-  have hc : ((Vᶜ).card : ℝ) = n - V.card := by
-    have := card_add_card_compl V
-    rw [Fintype.card_fin] at this
-    have h : (V.card : ℝ) + (Vᶜ).card = n := by exact_mod_cast this
-    linarith only [h]
+  have hc := cast_card_compl V
   have hc0 : (0 : ℝ) ≤ (Vᶜ).card := Nat.cast_nonneg _
   have h9 : ((Vᶜ).card : ℝ) ^ 2 / (2 * n) ≤ n * x ^ 2 / 2 := by
     rw [div_le_div_iff₀ (by linarith only [hn']) two_pos]
@@ -371,7 +357,7 @@ theorem permAvg_suppEx_card_sub_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {
   have h1 : ∀ σ : Equiv.Perm (Fin n), suppEx q (matchLayer σ) (fun φ => ((φ W).card : ℝ) - (φ V).card) =
       (2 - oneSiteProb q) * ((W.card - insideCount W σ) - (V.card - insideCount V σ)) := by
     intro σ
-    rw [suppEx_sub, suppEx_matchLayer_card hn q σ W fun w => (w : ℝ), suppEx_matchLayer_card hn q σ V fun w => (w : ℝ),
+    rw [suppEx_sub, suppEx_size hn σ W fun w => (w : ℝ), suppEx_size hn σ V fun w => (w : ℝ),
       sizeEx_cast, sizeEx_cast, meetCount_eq hn, meetCount_eq hn, insideCount_cast, insideCount_cast]
     ring
   simp only [h1]

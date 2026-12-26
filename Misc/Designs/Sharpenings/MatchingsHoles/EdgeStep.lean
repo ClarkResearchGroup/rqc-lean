@@ -113,28 +113,15 @@ theorem layer_typeP_of_le (hr : 1 < r) {V : ℝ → ℝ} {c s : ℝ}
     two_gates_put hr h, ← sum_pairBound r c s (x a) (x c') (x d)]
   refine abs_sum_sub_sum_le (fun t => mul_nonneg (outW_nonneg hr _ _ _) (outW_nonneg hr _ _ _))
     (fun t => mul_nonneg (outW_nonneg hr _ _ _) (outW_nonneg hr _ _ _)) (sum_outW r _ _ _ _) (sum_outW r _ _ _ _) ?_
+  -- all labels are now arbitrary; in each case one of the four bounds applies
+  generalize put x a c' b d = P at k1 k2 k3 k4 ⊢
+  clear_value f
   generalize x a = ya
   generalize x c' = yc
   generalize x d = yd
   rintro ⟨t1, t2⟩ ⟨t1', t2'⟩
-  cases t1 <;> cases t1' <;> cases t2 <;> cases t2' <;>
-    simp only [Bool.true_xor, Bool.false_xor, Bool.not_not, ite_true, ite_false, reduceCtorEq]
-  · exact k1 _ _ _ _
-  · simpa using k3 ya yc ya yd
-  · simpa using k3 ya yc (!ya) (!yd)
-  · simpa using k1 ya yc (!ya) (!yd)
-  · simpa using k2 ya yc ya yd
-  · simpa using k4 ya yc ya yd
-  · simpa using k4 ya yc (!ya) (!yd)
-  · simpa using k2 ya yc (!ya) (!yd)
-  · simpa using k2 (!ya) (!yc) ya yd
-  · simpa using k4 (!ya) (!yc) ya yd
-  · simpa using k4 (!ya) (!yc) (!ya) (!yd)
-  · simpa using k2 (!ya) (!yc) (!ya) (!yd)
-  · simpa using k1 (!ya) (!yc) ya yd
-  · simpa using k3 (!ya) (!yc) ya yd
-  · simpa using k3 (!ya) (!yc) (!ya) (!yd)
-  · simpa using k1 (!ya) (!yc) (!ya) (!yd)
+  cases ya <;> cases yc <;> cases yd <;> cases t1 <;> cases t1' <;> cases t2 <;> cases t2' <;>
+    first | exact k1 _ _ _ _ | exact k2 _ _ _ _ | exact k3 _ _ _ _ | exact k4 _ _ _ _
 
 end BlockEquilibration
 

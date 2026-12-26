@@ -11,7 +11,8 @@ Let `u = 2/(q² + 1)` and `m = 2 - u`, the mean factor by which one layer enlarg
 
 The term `33/n` changes the depth by `O(1)` as long as `log (1/ε) = O(n)`. Up to that term the bound is
 `log n / log m + log n / (2 log (1/u)) + log (1/ε) / log m + O_q(1)`. The coefficient of `log n` is the one in the lower
-bound `TwoDesignPerfectMatchingsLower` (`Results/LowerBounds/TwoDesignsSharp`). The first part is the time in which a
+bound `TwoDesignPerfectMatchingsLower` (`Results/LowerBounds/TwoDesignsSharp`); the coefficient of `log (1/ε)` is not
+matched by a lower bound here. The first part is the time in which a
 single site grows to a constant fraction of the system, the second the time in which `√n` differences to the
 stationary support disappear.
 

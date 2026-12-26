@@ -49,12 +49,8 @@ private theorem mean_matchingBlock_eq (f : List (Edge n) → ℝ) :
 private theorem cnt_add_card_le (v : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
     cnt A (matchLayer v) + A.card ≤ n := by
   have h := cnt_matchLayer_le v Aᶜ
-  have e : cnt Aᶜ (matchLayer v) = cnt A (matchLayer v) := by
-    unfold cnt
-    refine List.countP_congr fun g _ => ?_
-    by_cases x : g.1.1 ∈ A <;> by_cases y : g.1.2 ∈ A <;> simp [x, y]
   have hA : A.card ≤ n := (Finset.card_le_univ A).trans_eq (Fintype.card_fin n)
-  rw [e, Finset.card_compl, Fintype.card_fin] at h
+  rw [cnt_compl_eq, Finset.card_compl, Fintype.card_fin] at h
   omega
 
 private theorem permAvg_cutWt_le (hq : 2 ≤ q) (hn : Even n) {r₀ : ℕ} (hr : 21 * r₀ ≤ n) (A : Finset (Fin n)) :

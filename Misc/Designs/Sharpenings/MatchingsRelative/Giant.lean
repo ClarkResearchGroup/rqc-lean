@@ -13,8 +13,6 @@ proof expands the other parts in characters. The kernel of the circuit acts on a
 ## Main results
 
 * `pow_mul_schedKernel_mulVec_charF`: `q^|A| (K χ_A)(σ)` is `setRun` applied to `B ↦ ∏_{i ∈ B} q σ_i`.
-* `Dom.abs_sum_sub_le`: the sum over the sets of parts other than `g` for a function `f` differs from `f ∅ ∏ (1 + w_k)`
-  by at most `∏ (1 + w_k)` times the increase of a dominating function from `∅` to the sites outside part `g`.
 * `matchAvg_kernel_giant_le`: the relative distance to the stationary mean `h` for a partition with a giant part.
 -/
 
@@ -216,6 +214,9 @@ private theorem abs_partSum_up_le (hq : 2 ≤ q) (Y : SLab n) (g : Fin n) {S : F
   · rw [ite_eq_right hk, add_comm _ (1 : ℝ)]
     exact (abs_of_nonneg (weight_bounds hq Y k).1).le
 
+/-- **The remaining parts.** The sum over the sets of labels other than `g` for a function `f` differs from
+`f ∅ ∏ (1 + w_k)` by at most `∏ (1 + w_k)` times the increase of a dominating function `F` from `∅` to the sites outside
+part `g`. -/
 private theorem abs_partSum_sub_le {f F : Finset (Fin n) → ℝ} (h : Dom f F) (hq : 2 ≤ q) (Y : SLab n) (g : Fin n) :
     |partSum q Y g f - f ∅ * restProd q Y g| ≤ restProd q Y g * (F (univ \ Y.fib g) - F ∅) := by
   have hH : 0 ≤ restProd q Y g := prod_nonneg fun k _ => (weight_bounds hq Y k).1
@@ -269,13 +270,6 @@ private theorem abs_partSum_sub_le {f F : Finset (Fin n) → ℝ} (h : Dom f F) 
       _ ≤ C * (restProd q Y g * (F₁ (univ \ Y.fib g) - F₁ ∅)) :=
           mul_le_mul hc ih (abs_nonneg _) ((abs_nonneg c).trans hc)
       _ = restProd q Y g * (C * F₁ (univ \ Y.fib g) - C * F₁ ∅) := by ring
-
-/-- **The remaining parts.** The sum over the sets `D` of labels without `g` for a dominated function `f`. -/
-theorem Dom.abs_sum_sub_le {f F : Finset (Fin n) → ℝ} (h : Dom f F) (hq : 2 ≤ q) (Y : SLab n) (g : Fin n) :
-    |∑ D ∈ (univ.erase g).powerset, (∏ k ∈ D, spin (Y.t k) * q⁻¹ ^ (Y.fib k).card) * f (D.biUnion Y.fib) -
-        f ∅ * ∏ k ∈ univ.erase g, (1 + spin (Y.t k) * q⁻¹ ^ (Y.fib k).card)| ≤
-      (∏ k ∈ univ.erase g, (1 + spin (Y.t k) * q⁻¹ ^ (Y.fib k).card)) * (F (univ \ Y.fib g) - F ∅) :=
-  abs_partSum_sub_le h hq Y g
 
 /-! ## A partition with a giant part -/
 

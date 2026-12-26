@@ -11,12 +11,11 @@ A character `χ_A` pulled back through a gate is a mixture of characters of sets
 the gate (`setStep`). For a layer of disjoint gates the result is a product over the gates. Averaged over the matching,
 the function `ζ ^ |A|` contracts to at most `ζ' ^ |A|`, `ζ' - 1 = (1/(q² + 1) + α) (ζ² - 1)`, as long as
 `|A| ≤ α (n - |A|)`. The last layer dominates all signs, at the price of starting from `ζ = √(q² + 2)`; after that
-`ζ - 1` decreases by the factor `2 (1/(q² + 1) + α)` in every layer. Sets of more than `m` sites are compared with
-`(q²) ^ |A|`, which no gate changes.
+`ζ - 1` is multiplied by `2 (1/(q² + 1) + α) (1 + (ζ - 1)/2)` in every layer, close to `2 (1/(q² + 1) + α)` for `ζ` near
+`1`. Sets of more than `m` sites are compared with `(q²) ^ |A|`, which no gate changes.
 
 ## Main results
 
-* `setRun_matchLayer`: one layer applied to a product function is a product over the gates.
 * `exists_dom_layers`: `t + 1` layers applied to the signed product function of a configuration have a majorant that is
   at most `(1 + 13 λ^(t-1)) ^ |A|`, `λ = 2 (1/(q² + 1) + m/(n - m))`, plus a term for large sets.
 -/
@@ -41,18 +40,8 @@ private theorem gateVal_eq (q : ℝ) (z : Fin n → ℝ) (A : Finset (Fin n)) (e
     gateVal q z A e = if e.1.1 ∈ A ↔ e.1.2 ∈ A then (if e.1.1 ∈ A then z e.1.1 * z e.1.2 else 1)
       else 1 / (q ^ 2 + 1) * (z e.1.1 * z e.1.2) + (1 - 1 / (q ^ 2 + 1)) := by
   unfold gateVal pairWt
-  by_cases h1 : e.1.1 ∈ A
-  · by_cases h2 : e.1.2 ∈ A
-    · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (iff_of_true h1 h2), ite_eq_left h1]
-      ring
-    · have h : ¬(e.1.1 ∈ A ↔ e.1.2 ∈ A) := fun h => h2 (h.1 h1)
-      rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h]
-      ring
-  · by_cases h2 : e.1.2 ∈ A
-    · have h : ¬(e.1.1 ∈ A ↔ e.1.2 ∈ A) := fun h => h1 (h.2 h2)
-      rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h]
-      ring
-    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left (iff_of_false h1 h2), ite_eq_right h1]
+  by_cases h1 : e.1.1 ∈ A <;> by_cases h2 : e.1.2 ∈ A <;>
+    simp only [h1, h2, iff_true, iff_false, not_true_eq_false, ↓reduceIte] <;> ring
 
 /-- The part of the product that belongs to the gate `e`, if the other gates `S` do not touch the sites of `e` and `B`
 differs from `A` at most on these two sites. -/
@@ -120,18 +109,10 @@ private theorem setRun_siteProd (q : ℝ) (z : Fin n → ℝ) (S : List (Edge n)
         free_step h z hB1, free_step h z hB2, ite_eq_left m1, ite_eq_left m2, ite_eq_right m3, ite_eq_right m4]
       ring
 
+/-- **One layer applied to a product function** is a product over the gates. -/
 private theorem setRun_layer (hn : Even n) (q : ℝ) (z : Fin n → ℝ) (v : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
     setRun q (siteProd z) (matchLayer v) A = ((matchLayer v).map (gateVal q z A)).prod := by
   rw [setRun_siteProd q z _ (matchLayer_pairwise v) A, freeSites_matchLayer hn, prod_empty, one_mul]
-
-/-- **One layer applied to a product function.** Each gate contributes a factor that depends on how many of its two
-sites lie in `A`. -/
-theorem setRun_matchLayer (hn : Even n) (q : ℝ) (z : Fin n → ℝ) (v : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
-    setRun q (siteProd z) (matchLayer v) A = ((matchLayer v).map fun e =>
-      if e.1.1 ∈ A ↔ e.1.2 ∈ A then (if e.1.1 ∈ A then z e.1.1 * z e.1.2 else 1)
-      else 1 / (q ^ 2 + 1) * (z e.1.1 * z e.1.2) + (1 - 1 / (q ^ 2 + 1))).prod :=
-  (setRun_layer hn q z v A).trans
-    (congrArg List.prod (List.map_congr_left fun e _ => gateVal_eq q z A e))
 
 /-! ## Powers of the size of the set -/
 
@@ -228,7 +209,7 @@ private theorem permAvg_layer_le (hq : 2 ≤ q) (hn : Even n) {ζ α : ℝ} (h1 
   have hB1 : 1 ≤ 1 + (s + α) * x := by linarith only [hsx, hgB]
   have hgB1 : 1 ≤ (1 + s * x) * (1 + (s + α) * x) := one_le_mul_of_one_le_of_one_le (by linarith only [hsx]) hB1
   refine permAvg_prod_pairWt_le hn (a := α) (by linarith only [hsx]) (by linarith only [hx0]) (by linarith only [hB1])
-    hgB ((mul_le_mul_of_nonneg_right hgB (by linarith only [hB1])).trans hB) ?_ A hA hα0 ha
+    hgB ((mul_le_mul_of_nonneg_right hgB (by linarith only [hB1])).trans hB) ?_ A hA ha
   nlinarith only [mul_nonneg hαx (sub_nonneg.2 hB1), mul_nonneg hα0 (sub_nonneg.2 hgB1)]
 
 /-! ## The bases of the successive layers -/
@@ -319,19 +300,7 @@ private theorem pairWt_expand (s x : ℝ) (A : Finset (Fin n)) (e : Edge n) :
   have h12 : ({e.1.1, e.1.2} : Finset (Fin n)) ⊆ A ↔ e.1.1 ∈ A ∧ e.1.2 ∈ A := by
     rw [insert_subset_iff, singleton_subset_iff]
   simp only [pairWt, singleton_subset_iff, h12]
-  by_cases h1 : e.1.1 ∈ A
-  · by_cases h2 : e.1.2 ∈ A
-    · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left h1, ite_eq_left h2, ite_eq_left (And.intro h1 h2)]
-      ring
-    · have h : ¬(e.1.1 ∈ A ∧ e.1.2 ∈ A) := fun h => h2 h.2
-      rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left h1, ite_eq_right h2, ite_eq_right h]
-      ring
-  · have h : ¬(e.1.1 ∈ A ∧ e.1.2 ∈ A) := fun h => h1 h.1
-    by_cases h2 : e.1.2 ∈ A
-    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h1, ite_eq_left h2, ite_eq_right h]
-      ring
-    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h1, ite_eq_right h2, ite_eq_right h]
-      ring
+  by_cases h1 : e.1.1 ∈ A <;> by_cases h2 : e.1.2 ∈ A <;> simp only [h1, h2, and_true, and_false, ↓reduceIte] <;> ring
 
 private theorem dom_gate {s x y : ℝ} (hs0 : 0 ≤ s) (hs : 2 * s ≤ 1) (h : |x| ≤ y) (e : Edge n) :
     Dom (fun A => pairWt (1 + s * x) (1 + x) A e) fun A => pairWt (1 + s * y) (1 + y) A e := by

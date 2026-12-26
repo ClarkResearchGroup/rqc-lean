@@ -59,7 +59,8 @@ theorem exp_five_half_le : Real.exp (5 / 2) ≤ 49 / 4 := by
   calc Real.exp 1 ^ 5 ≤ 2.7182818286 ^ 5 := pow_le_pow_left₀ (Real.exp_nonneg _) h1.le 5
     _ ≤ _ := by norm_num
 
-/-- The number `s` of layers after which `N` differences are left with `u^s N ≈ 1`. -/
+/-- The number `s` of layers with `u^s N ≥ 1 ≥ u^(s+1) N`: `N` differences that decay by the factor `u` per layer have
+dropped to order `1`. -/
 theorem exists_scale {u N : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 2 / 5) (hN : 1 < N) :
     ∃ s : ℕ, 1 ≤ u ^ s * N ∧ u ^ (s + 1) * N ≤ 1 := by
   have h0 : 0 < N := by linarith only [hN]
@@ -202,8 +203,7 @@ theorem iterate_sub_le_of_good (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {h : 
       have h3 : (0 : ℝ) ≤ ((φ W).card : ℝ) - (φ V).card :=
         sub_nonneg.2 (by exact_mod_cast card_le_card (hmono hVW))
       split_ifs with hbad
-      · have h4 : |F (φ V) - F (φ W)| ≤ 1 := abs_le.2
-          ⟨by linarith only [(hunit (φ V)).1, (hunit (φ W)).2], by linarith only [(hunit (φ V)).2, (hunit (φ W)).1]⟩
+      · have h4 := abs_sub_le_of_nonneg_of_le (hunit (φ V)).1 (hunit (φ V)).2 (hunit (φ W)).1 (hunit (φ W)).2
         have h5 : 0 ≤ (j : ℝ) * ζ := by positivity
         linarith only [h4, h5, mul_nonneg hM0 h3]
       · rw [add_zero]
@@ -232,6 +232,7 @@ theorem iterate_sub_le_of_good (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {h : 
     have h13 := mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left h9 hM0).trans h11) hvw
     push_cast
     linarith only [h6, h7, h8, h13]
+
 /-! ## Nested pairs whose larger set is nearly full -/
 
 /-- The fourth root of the number of sites. -/
@@ -391,9 +392,7 @@ theorem goodLip_start (hq : 2 ≤ q) (hn : Even n) (hnq : (20 * q) ^ 4 ≤ n) {h
     have h8 : (49 * (q : ℝ) + 1) * (W.card - V.card) ≤ 25 * (q : ℝ) ^ 2 * (W.card - V.card) :=
       mul_le_mul_of_nonneg_right (by nlinarith only [hq']) h7
     linarith only [mul_le_mul_of_nonneg_right h3 hn0.le, h4, mul_le_mul_of_nonneg_right h5 h7, h8, hd]
-  · have h3 : |(StrongDesign.layerOp q)^[s + 2] (fun A : Finset (Fin n) => h A.card) V -
-        (StrongDesign.layerOp q)^[s + 2] (fun A : Finset (Fin n) => h A.card) W| ≤ 1 := abs_le.2
-      ⟨by linarith only [(hunit V).1, (hunit W).2], by linarith only [(hunit V).2, (hunit W).1]⟩
+  · have h3 := abs_sub_le_of_nonneg_of_le (hunit V).1 (hunit V).2 (hunit W).1 (hunit W).2
     have e1 : (1 + 1 / 2) / (q : ℝ) ^ 2 * n - 5 / (4 * (q : ℝ) ^ 2) * n = n / (4 * (q : ℝ) ^ 2) := by
       field_simp
       norm_num

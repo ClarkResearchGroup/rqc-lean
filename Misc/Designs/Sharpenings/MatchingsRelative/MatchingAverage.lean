@@ -209,13 +209,13 @@ private theorem wtAvg_le (hn : Even n) {g Z a B : ℝ} (hg : 0 ≤ g) (hZ : 0 �
 /-- The average of the product of the weights over a random perfect matching. -/
 theorem permAvg_prod_pairWt_le (hn : Even n) {g Z a B : ℝ} (hg : 0 ≤ g) (hZ : 0 ≤ Z) (hB : 0 ≤ B) (hgB : g ≤ B)
     (hgZ : g * B ≤ Z) (h : (1 - a) * (g * B) + a * Z ≤ B ^ 2) (A : Finset (Fin n)) (hA : 2 * A.card ≤ n)
-    (ha0 : 0 ≤ a) (ha : ∀ w < A.card, (w : ℝ) ≤ a * (n - w)) :
+    (ha : ∀ w < A.card, (w : ℝ) ≤ a * (n - w)) :
     permAvg n (fun v => ((matchLayer v).map (pairWt g Z A)).prod) ≤ B ^ A.card := by
-  have _ := ha0
   have e := (congrArg (permAvg n) (funext fun v => prod_map_pairWt g Z v A)).trans (permAvg_layerWt g Z A)
   exact e.trans_le (wtAvg_le hn hg hZ hB hgB hgZ h hA ha le_rfl)
 
-private theorem cnt_compl_eq (A : Finset (Fin n)) (S : List (Edge n)) : cnt Aᶜ S = cnt A S := by
+/-- The same gates cross a set and its complement. -/
+theorem cnt_compl_eq (A : Finset (Fin n)) (S : List (Edge n)) : cnt Aᶜ S = cnt A S := by
   unfold cnt
   refine List.countP_congr fun e _ => ?_
   by_cases h1 : e.1.1 ∈ A <;> by_cases h2 : e.1.2 ∈ A <;> simp [h1, h2]
