@@ -2871,3 +2871,13 @@ Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_
 `hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
 `boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas; from `MomentProof`:
 `pair_mem_PW`, `single_mem_PW`, `final_bound`, `small_rates`.
+
+## Random matchings: designs from the relative-error theorems (26 Dec 2026)
+
+`MatchingRelDesign` is unchanged. Its proof takes the burn-in from `relMatching`; it does not count disjoint windows.
+
+| old module | new module |
+|---|---|
+| `Designs/Strong/Relative/Matchings/Windows` (`matchAvg_fail_le`, `matchAvg_noWindow_le`, `permAvg_noCross_sq_le`, `failInd`, ...) | deleted |
+
+Deleted from `Designs/Strong/Relative/Matchings/Design`: `formAvg_scheduleLaw`, `formAvg_matching_le`.

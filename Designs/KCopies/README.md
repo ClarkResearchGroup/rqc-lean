@@ -128,7 +128,7 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HS
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
 Half of the factor `q^(2nk)` can be saved by a burn-in (`Designs/Strong/Relative/BurnIn`). If the first part of the circuit is a weak `k`-design with relative
-error `1`, which costs `O(k L log(1 + n/L))` layers by `relKDesign` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
+error `1`, which costs `O(k L log(1 + n/L))` layers by `relKDesign`, `relMatching` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
 `q^(nk) √(2 k!) δ`. This gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`), `matchingRelDesign` (`Designs/Strong/Relative/Matchings/Design`) and
 `randomPairsRelDesign` (`Designs/Strong/Relative/RandomPairsDesign`), with explicit constants. The contraction rates are:
 
