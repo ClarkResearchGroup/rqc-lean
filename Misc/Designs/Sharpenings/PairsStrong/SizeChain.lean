@@ -12,6 +12,10 @@ the size. The increments `h (w + 1) - h w` evolve by a kernel with nonnegative c
 * `bernstein`: for `h` with values in `[-1, 1]`, `h_j(w)² + h_j(w+1)² + u j/(8 n) · w (h_j(w+1) - h_j(w))²` is at most
   `2 (1 + 8/n)^j` after `j` gates. This is Bernstein's method: one gate lowers the mean of `h²` by its variance, and
   this pays for the growth of the last term.
+* `abs_inc_sizeOp_le`: one gate lowers a bound `A * pot κ w` for the increments by the factor `sizeRate u n κ`, which
+  is `1 - 2 (1 - u)/n` up to the terms in `κ`.
+* `abs_iterate_sub_le_size`: after `t + s` gates, `s ≈ n/8`, the mean of `h` varies by at most
+  `8 √(6/u) · n √n · (κ + 1) · sizeRate ^ t` over the sizes `1, …, n`.
 -/
 
 noncomputable section
@@ -325,6 +329,292 @@ theorem bernstein (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 6 ≤ n) {h : ℕ → �
         refine (le_of_eq ?_).trans k3
         unfold downProb
         ring
+
+/-- After `s ≈ n/8` gates the increment at `w` is at most of order `1/√w`. -/
+theorem abs_inc_iterate_le (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 100 ≤ n) {h : ℕ → ℝ}
+    (hh : ∀ w, 1 ≤ w → w ≤ n → |h w| ≤ 1) {s : ℕ} (hs : n ≤ 8 * s) (hs' : 8 * s ≤ n + 8) {w : ℕ} (hw1 : 1 ≤ w)
+    (hw : w < n) : |inc ((sizeOp u n)^[s] h) w| ≤ 8 * √(6 / (u * w)) := by
+  have hn' : (100 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn']
+  have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw1
+  have hs1 : (n : ℝ) ≤ 8 * s := by exact_mod_cast hs
+  have hs2 : (8 : ℝ) * s ≤ n + 8 := by exact_mod_cast hs'
+  have huw : 0 < u * w := mul_pos hu0 (by linarith only [hw'])
+  have h1 : (1 + 8 / (n : ℝ)) ^ s ≤ 3 := by
+    have k0 : (0 : ℝ) ≤ 8 / n := div_nonneg (by norm_num) hn0.le
+    have k1 : (1 + 8 / (n : ℝ)) ^ s ≤ Real.exp (8 / n) ^ s :=
+      pow_le_pow_left₀ (by linarith only [k0]) (by linarith only [Real.add_one_le_exp (8 / (n : ℝ))]) s
+    have k2 : (s : ℝ) * (8 / n) ≤ 27 / 25 := by
+      rw [← mul_div_assoc, div_le_iff₀ hn0]
+      linarith only [hs2, hn']
+    have k3 : Real.exp (27 / 25) * Real.exp (-(2 / 25)) = Real.exp 1 := by
+      rw [← Real.exp_add, show (27 / 25 + -(2 / 25) : ℝ) = 1 by norm_num]
+    have k4 : (23 / 25 : ℝ) ≤ Real.exp (-(2 / 25)) := by linarith only [Real.add_one_le_exp (-(2 / 25) : ℝ)]
+    have k5 := mul_le_mul_of_nonneg_left k4 (Real.exp_pos (27 / 25)).le
+    have k6 : Real.exp (27 / 25) ≤ 3 := by linarith only [k3, k5, Real.exp_one_lt_d9]
+    calc (1 + 8 / (n : ℝ)) ^ s ≤ Real.exp (8 / n) ^ s := k1
+      _ = Real.exp (s * (8 / n)) := (Real.exp_nat_mul _ s).symm
+      _ ≤ Real.exp (27 / 25) := Real.exp_le_exp.2 k2
+      _ ≤ 3 := k6
+  have h2 := (bernstein hu0 hu (by omega) hh s).2 w hw1 hw
+  obtain ⟨f, hf⟩ : ∃ f, f = (sizeOp u n)^[s] h := ⟨_, rfl⟩
+  rw [← hf] at h2 ⊢
+  have h3 : (1 : ℝ) / 64 ≤ s / (8 * n) := by
+    rw [div_le_div_iff₀ (by norm_num) (by linarith only [hn0])]
+    linarith only [hs1]
+  have h4 := mul_le_mul_of_nonneg_right h3 (mul_nonneg huw.le (sq_nonneg (f (w + 1) - f w)))
+  have h5 : u * s / (8 * n) * w * (f (w + 1) - f w) ^ 2 = s / (8 * n) * (u * w * (f (w + 1) - f w) ^ 2) := by ring
+  have h6 : (f (w + 1) - f w) ^ 2 * (u * w) ≤ 384 := by
+    linarith only [h1, h2, h4, h5, sq_nonneg (f w), sq_nonneg (f (w + 1))]
+  unfold inc
+  refine abs_le.2 (abs_le_of_sq_le_sq' ?_ (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)))
+  rw [mul_pow, Real.sq_sqrt (div_nonneg (by norm_num) huw.le),
+    show (8 : ℝ) ^ 2 * (6 / (u * w)) = 384 / (u * w) by ring, le_div_iff₀ huw]
+  exact h6
+
+/-! ## Contraction -/
+
+/-- The profile of the increments: `1/(w (w - 1))`, and `κ` at `w = 1`. -/
+def pot (κ : ℝ) (w : ℕ) : ℝ := if w = 1 then κ else 1 / (w * (w - 1))
+
+/-- The factor by which one gate lowers increments with the profile `pot κ`. -/
+def sizeRate (u : ℝ) (n : ℕ) (κ : ℝ) : ℝ :=
+  1 - 2 * (1 - u) / n + 2 * (1 - u) / (n * κ) + 4 * u * κ / (n * (n - 1))
+
+theorem pot_one (κ : ℝ) : pot κ 1 = κ := by rw [pot, if_pos rfl]
+
+theorem pot_of_ne {w : ℕ} (hw : w ≠ 1) (κ : ℝ) : pot κ w = 1 / (w * (w - 1)) := by rw [pot, if_neg hw]
+
+theorem pot_succ {w : ℕ} (hw : 1 ≤ w) (κ : ℝ) : pot κ (w + 1) = 1 / ((w + 1) * w) := by
+  rw [pot_of_ne (show w + 1 ≠ 1 by omega), Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
+
+theorem sizeRate_nonneg (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 2 ≤ n) {κ : ℝ} (hκ : 0 < κ) : 0 ≤ sizeRate u n κ := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn']
+  have k1 : 2 * (1 - u) / n ≤ 1 := by
+    rw [div_le_one hn0]
+    linarith only [hu0, hn']
+  have k2 : 0 ≤ 2 * (1 - u) / (n * κ) := div_nonneg (by linarith only [hu]) (mul_pos hn0 hκ).le
+  have k3 : 0 ≤ 4 * u * κ / (n * (n - 1)) :=
+    div_nonneg (mul_nonneg (by linarith only [hu0]) hκ.le) (denom_pos hn).le
+  unfold sizeRate
+  linarith only [k1, k2, k3]
+
+/-- `pot κ` is a supersolution for the kernel of the increments. -/
+theorem pot_step (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 2 ≤ n) {κ : ℝ} (hκ : 2 ≤ κ) {w : ℕ} (hw1 : 1 ≤ w) :
+    upProb u n (w + 1) * pot κ (w + 1) + (1 - upProb u n w - downProb u n (w + 1)) * pot κ w +
+      downProb u n w * pot κ (w - 1) ≤ sizeRate u n κ * pot κ w := by
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hD := denom_pos hn
+  have hκ0 : 0 < κ := by linarith only [hκ]
+  have hnκ : 0 < (n : ℝ) * κ := mul_pos (by linarith only [hn']) hκ0
+  have hG : 0 ≤ 1 - u := by linarith only [hu]
+  have a1 : (n : ℝ) ≠ 0 := (by linarith only [hn'] : (0 : ℝ) < n).ne'
+  have a2 : (n : ℝ) - 1 ≠ 0 := (by linarith only [hn'] : (0 : ℝ) < n - 1).ne'
+  have a3 : κ ≠ 0 := hκ0.ne'
+  have e1 : upProb u n (w + 1) = 2 * (1 - u) * (w + 1) * (n - (w + 1)) / (n * (n - 1)) := by
+    rw [upProb, Nat.cast_add, Nat.cast_one]
+  have e2 : downProb u n (w + 1) = u * (w + 1) * w / (n * (n - 1)) := by
+    rw [downProb, Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
+  rw [e1, e2, pot_succ hw1]
+  refine sub_nonneg.1 ?_
+  obtain h1 | h1 | h1 : w = 1 ∨ w = 2 ∨ 3 ≤ w := by omega
+  · have hx : (w : ℝ) = 1 := by exact_mod_cast h1
+    have d0 : downProb u n w = 0 := by rw [h1, downProb_one]
+    have p0 : pot κ w = κ := by rw [h1, pot_one]
+    have k1 : 0 ≤ u * κ ^ 2 := mul_nonneg hu0.le (sq_nonneg κ)
+    have k2 : 0 ≤ u * κ := mul_nonneg hu0.le hκ0.le
+    have key : 0 ≤ (2 * (1 - u) + 4 * u * κ ^ 2 + 2 * u * κ) / (n * (n - 1)) :=
+      div_nonneg (by linarith only [hG, k1, k2]) hD.le
+    rw [d0, p0, zero_mul, add_zero, upProb, sizeRate, hx]
+    refine key.trans_eq ?_
+    field_simp
+    ring
+  · have hx : (w : ℝ) = 2 := by exact_mod_cast h1
+    have p0 : pot κ w = 1 / 2 := by
+      rw [pot_of_ne (show w ≠ 1 by omega), hx]
+      norm_num
+    have p1 : pot κ (w - 1) = κ := by rw [show w - 1 = 1 by omega, pot_one]
+    have d0 : downProb u n w = 2 * u / (n * (n - 1)) := by
+      rw [downProb, hx]
+      ring
+    have key : 0 ≤ (1 - u) / (n * κ) + 3 * u / (n * (n - 1)) :=
+      add_nonneg (div_nonneg hG hnκ.le) (div_nonneg (by linarith only [hu0]) hD.le)
+    rw [d0, p0, p1, upProb, sizeRate, hx]
+    refine key.trans_eq ?_
+    field_simp
+    ring
+  · have hx : (3 : ℝ) ≤ w := by exact_mod_cast h1
+    have b0 : (w : ℝ) ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w).ne'
+    have b1 : (w : ℝ) - 1 ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w - 1).ne'
+    have b2 : (w : ℝ) - 2 ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w - 2).ne'
+    have b3 : (w : ℝ) + 1 ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w + 1).ne'
+    have p0 : pot κ w = 1 / (w * (w - 1)) := pot_of_ne (show w ≠ 1 by omega) κ
+    have p1 : pot κ (w - 1) = 1 / ((w - 1) * (w - 2)) := by
+      rw [pot_of_ne (show w - 1 ≠ 1 by omega), Nat.cast_sub hw1, Nat.cast_one, show (w : ℝ) - 1 - 1 = w - 2 by ring]
+    have k1 : 2 * (w : ℝ) / (w - 2) ≤ 6 := by
+      rw [div_le_iff₀ (by linarith only [hx])]
+      linarith only [hx]
+    have k2 : 0 ≤ u * (4 * κ - 2 * w / (w - 2)) := mul_nonneg hu0.le (by linarith only [k1, hκ])
+    have key : 0 ≤ (2 * (1 - u) / (n * κ) + u * (4 * κ - 2 * w / (w - 2)) / (n * (n - 1))) / (w * (w - 1)) :=
+      div_nonneg (add_nonneg (div_nonneg (by linarith only [hG]) hnκ.le) (div_nonneg k2 hD.le))
+        (mul_nonneg (by linarith only [hx]) (by linarith only [hx]))
+    rw [p0, p1, upProb, downProb, sizeRate]
+    refine key.trans_eq ?_
+    field_simp
+    ring
+
+/-- One gate lowers increments with the profile `pot κ` by the factor `sizeRate`. -/
+theorem abs_inc_sizeOp_le (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 6 ≤ n) {κ A : ℝ} (hκ : 2 ≤ κ) (hA : 0 ≤ A) {h : ℕ → ℝ}
+    (hh : ∀ w, 1 ≤ w → w < n → |inc h w| ≤ A * pot κ w) {w : ℕ} (hw1 : 1 ≤ w) (hw : w < n) :
+    |inc (sizeOp u n h) w| ≤ A * sizeRate u n κ * pot κ w := by
+  have c1 : 0 ≤ upProb u n (w + 1) := upProb_nonneg hu (by omega) hw
+  have c2 : 0 ≤ 1 - upProb u n w - downProb u n (w + 1) := by
+    linarith only [up_add_down_succ_le hu0 hu hn hw]
+  have c3 : 0 ≤ downProb u n w := downProb_nonneg hu0 (by omega) w
+  have t1 : |upProb u n (w + 1) * inc h (w + 1)| ≤ upProb u n (w + 1) * (A * pot κ (w + 1)) := by
+    rcases Nat.lt_or_ge (w + 1) n with h1 | h1
+    · rw [abs_mul, abs_of_nonneg c1]
+      exact mul_le_mul_of_nonneg_left (hh _ (by omega) h1) c1
+    · have e : upProb u n (w + 1) = 0 := by rw [show w + 1 = n by omega, upProb_self]
+      rw [e, zero_mul, zero_mul, abs_zero]
+  have t2 : |(1 - upProb u n w - downProb u n (w + 1)) * inc h w| ≤
+      (1 - upProb u n w - downProb u n (w + 1)) * (A * pot κ w) := by
+    rw [abs_mul, abs_of_nonneg c2]
+    exact mul_le_mul_of_nonneg_left (hh w hw1 hw) c2
+  have t3 : |downProb u n w * inc h (w - 1)| ≤ downProb u n w * (A * pot κ (w - 1)) := by
+    obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
+    · have e : downProb u n w = 0 := by rw [h1, downProb_one]
+      rw [e, zero_mul, zero_mul, abs_zero]
+    · rw [abs_mul, abs_of_nonneg c3]
+      exact mul_le_mul_of_nonneg_left (hh _ (by omega) (by omega)) c3
+  have k := mul_le_mul_of_nonneg_left (pot_step hu0 hu (by omega : 2 ≤ n) hκ hw1) hA
+  rw [inc_sizeOp h w hw1]
+  refine (abs_add_le _ _).trans ((add_le_add ((abs_add_le _ _).trans (add_le_add t1 t2)) t3).trans ?_)
+  linarith only [k]
+
+/-- The sum of `pot κ` over `1, …, w - 1`. -/
+def potSum (κ : ℝ) (w : ℕ) : ℝ := if w = 1 then 0 else κ + 1 - 1 / (w - 1)
+
+theorem potSum_succ (κ : ℝ) {w : ℕ} (hw : 1 ≤ w) : potSum κ (w + 1) = potSum κ w + pot κ w := by
+  have e : potSum κ (w + 1) = κ + 1 - 1 / w := by
+    rw [potSum, if_neg (show ¬ w + 1 = 1 by omega), Nat.cast_add, Nat.cast_one, show (w : ℝ) + 1 - 1 = w by ring]
+  obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
+  · have hx : (w : ℝ) = 1 := by exact_mod_cast h1
+    have p0 : pot κ w = κ := by rw [h1, pot_one]
+    rw [e, p0, potSum, if_pos h1, hx]
+    ring
+  · have hx : (2 : ℝ) ≤ w := by exact_mod_cast h1
+    have b0 : (w : ℝ) ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w).ne'
+    have b1 : (w : ℝ) - 1 ≠ 0 := (by linarith only [hx] : (0 : ℝ) < w - 1).ne'
+    have a : 1 / ((w : ℝ) - 1) * (w - 1) = 1 := one_div_mul_cancel b1
+    have b : 1 / (w : ℝ) * w = 1 := one_div_mul_cancel b0
+    have c : 1 / ((w : ℝ) - 1) - 1 / w = 1 / (w * (w - 1)) := by
+      rw [eq_div_iff (mul_ne_zero b0 b1)]
+      linear_combination (w : ℝ) * a - ((w : ℝ) - 1) * b
+    rw [e, potSum, if_neg (show ¬ w = 1 by omega), pot_of_ne (show w ≠ 1 by omega), ← c]
+    ring
+
+theorem potSum_mem {κ : ℝ} (hκ : 0 ≤ κ) {w : ℕ} (hw : 1 ≤ w) : 0 ≤ potSum κ w ∧ potSum κ w ≤ κ + 1 := by
+  obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
+  · rw [potSum, if_pos h1]
+    exact ⟨le_rfl, by linarith only [hκ]⟩
+  · have hx : (2 : ℝ) ≤ w := by exact_mod_cast h1
+    have k1 : 0 ≤ 1 / ((w : ℝ) - 1) := div_nonneg zero_le_one (by linarith only [hx])
+    have k2 : 1 / ((w : ℝ) - 1) ≤ 1 := (div_le_one (by linarith only [hx])).2 (by linarith only [hx])
+    rw [potSum, if_neg (show ¬ w = 1 by omega)]
+    exact ⟨by linarith only [k2, hκ], by linarith only [k1]⟩
+
+/-- Increments with the profile `pot κ`, summed. -/
+theorem abs_sub_le_potSum {κ A : ℝ} {h : ℕ → ℝ} (hh : ∀ w, 1 ≤ w → w < n → |inc h w| ≤ A * pot κ w) {v : ℕ}
+    (hv1 : 1 ≤ v) (w : ℕ) (hvw : v ≤ w) : w ≤ n → |h v - h w| ≤ A * (potSum κ w - potSum κ v) := by
+  induction w, hvw using Nat.le_induction with
+  | base =>
+    intro _
+    rw [sub_self, sub_self, mul_zero, abs_zero]
+  | succ w hvw ih =>
+    intro hw
+    have i1 := ih (by omega)
+    have i2 := hh w (by omega) (by omega)
+    have i3 : |h v - h (w + 1)| ≤ |h v - h w| + |h w - h (w + 1)| := abs_sub_le _ _ _
+    rw [abs_sub_comm (h w)] at i3
+    rw [potSum_succ κ (show 1 ≤ w by omega)]
+    unfold inc at i2
+    linarith only [i1, i2, i3]
+
+theorem abs_sub_le_of_inc {κ A : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A) {h : ℕ → ℝ}
+    (hh : ∀ w, 1 ≤ w → w < n → |inc h w| ≤ A * pot κ w) {v w : ℕ} (hv1 : 1 ≤ v) (hv : v ≤ n) (hw1 : 1 ≤ w)
+    (hw : w ≤ n) : |h v - h w| ≤ A * (κ + 1) := by
+  have hv2 := potSum_mem hκ hv1
+  have hw2 := potSum_mem hκ hw1
+  rcases le_total v w with hvw | hvw
+  · exact (abs_sub_le_potSum hh hv1 w hvw hw).trans
+      (mul_le_mul_of_nonneg_left (by linarith only [hv2.1, hw2.2]) hA)
+  · rw [abs_sub_comm]
+    exact (abs_sub_le_potSum hh hw1 v hvw hv).trans
+      (mul_le_mul_of_nonneg_left (by linarith only [hw2.1, hv2.2]) hA)
+
+/-- `1/√w` is below the profile, up to the factor `n √n`. -/
+theorem one_div_sqrt_le {κ : ℝ} (hκ : 1 ≤ κ) {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ n) :
+    1 / √(w : ℝ) ≤ n * √n * pot κ w := by
+  have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw1
+  have hwn : (w : ℝ) ≤ n := by exact_mod_cast hw
+  have hr : √(w : ℝ) * √w = w := Real.mul_self_sqrt (by linarith only [hw'])
+  have hr0 : 0 < √(w : ℝ) := Real.sqrt_pos.2 (by linarith only [hw'])
+  have hrn : √(w : ℝ) ≤ √n := Real.sqrt_le_sqrt hwn
+  have k1 : (w : ℝ) * √w ≤ n * √n := mul_le_mul hwn hrn hr0.le (by linarith only [hw', hwn])
+  obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
+  · have hx : (w : ℝ) = 1 := by exact_mod_cast h1
+    have p0 : pot κ w = κ := by rw [h1, pot_one]
+    rw [hx, Real.sqrt_one, one_mul] at k1
+    rw [p0, hx, Real.sqrt_one, div_one]
+    exact one_le_mul_of_one_le_of_one_le k1 hκ
+  · have hx : (2 : ℝ) ≤ w := by exact_mod_cast h1
+    have hD : 0 < (w : ℝ) * (w - 1) := mul_pos (by linarith only [hx]) (by linarith only [hx])
+    rw [pot_of_ne (show w ≠ 1 by omega), mul_one_div, div_le_div_iff₀ hr0 hD, one_mul]
+    have k2 := mul_le_mul_of_nonneg_right k1 hr0.le
+    have k3 : (w : ℝ) * √w * √w = w * w := by rw [mul_assoc, hr]
+    linarith only [k2, k3, hw']
+
+/-- **The size chain forgets the start**: smoothing for `s ≈ n/8` gates, then contraction. -/
+theorem abs_iterate_sub_le_size (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 100 ≤ n) {κ : ℝ} (hκ : 2 ≤ κ) {h : ℕ → ℝ}
+    (hh : ∀ w, 1 ≤ w → w ≤ n → |h w| ≤ 1) {s t : ℕ} (hs : n ≤ 8 * s) (hs' : 8 * s ≤ n + 8) {v w : ℕ} (hv1 : 1 ≤ v)
+    (hv : v ≤ n) (hw1 : 1 ≤ w) (hw : w ≤ n) :
+    |(sizeOp u n)^[t + s] h v - (sizeOp u n)^[t + s] h w| ≤
+      8 * √(6 / u) * (n * √n) * (κ + 1) * sizeRate u n κ ^ t := by
+  have hκ0 : 0 < κ := by linarith only [hκ]
+  have hR : 0 ≤ sizeRate u n κ := sizeRate_nonneg hu0 hu (by omega) hκ0
+  have h6 : 0 ≤ 6 / u := div_nonneg (by norm_num) hu0.le
+  have hB : 0 ≤ 8 * √(6 / u) := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
+  obtain ⟨A, hAe⟩ : ∃ A, A = 8 * √(6 / u) * (n * √(n : ℝ)) := ⟨_, rfl⟩
+  have hA : 0 ≤ A := by
+    rw [hAe]
+    exact mul_nonneg hB (mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _))
+  have h0 : ∀ x, 1 ≤ x → x < n → |inc ((sizeOp u n)^[s] h) x| ≤ A * pot κ x := fun x hx1 hx => by
+    have k1 := abs_inc_iterate_le hu0 hu hn hh hs hs' hx1 hx
+    have k2 : √(6 / (u * x)) = √(6 / u) * (1 / √(x : ℝ)) := by
+      rw [← div_div, Real.sqrt_div h6, mul_one_div]
+    have k3 := mul_le_mul_of_nonneg_left (one_div_sqrt_le (n := n) (by linarith only [hκ] : 1 ≤ κ) hx1 hx.le) hB
+    rw [k2] at k1
+    rw [hAe]
+    linarith only [k1, k3]
+  rw [Function.iterate_add_apply]
+  obtain ⟨f, hf⟩ : ∃ f, f = (sizeOp u n)^[s] h := ⟨_, rfl⟩
+  rw [← hf] at h0 ⊢
+  have ht : ∀ j x, 1 ≤ x → x < n → |inc ((sizeOp u n)^[j] f) x| ≤ A * sizeRate u n κ ^ j * pot κ x := by
+    intro j
+    induction j with
+    | zero =>
+      intro x hx1 hx
+      rw [Function.iterate_zero, id_eq, pow_zero, mul_one]
+      exact h0 x hx1 hx
+    | succ j ih =>
+      intro x hx1 hx
+      rw [Function.iterate_succ_apply']
+      exact (abs_inc_sizeOp_le hu0 hu (by omega) hκ (mul_nonneg hA (pow_nonneg hR j)) ih hx1 hx).trans_eq (by ring)
+  refine (abs_sub_le_of_inc hκ0.le (mul_nonneg hA (pow_nonneg hR t)) (ht t) hv1 hv hw1 hw).trans_eq ?_
+  rw [hAe]
+  ring
 
 end StrongDesign.PairSize
 
