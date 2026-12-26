@@ -3085,5 +3085,5 @@ No main-line result uses them. Namespaces and declaration names are unchanged, a
 
 | name | new | old |
 |---|---|---|
-| `randomEdgePolyC q` (`Results/Constants`) | `6·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
-| the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `6·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |
+| `randomEdgePolyC q` (`Results/Constants`) | `2·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
+| the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `2·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |

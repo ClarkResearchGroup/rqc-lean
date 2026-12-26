@@ -32,7 +32,7 @@ theorem randomEdgePolyC_pos (hq : 2 ≤ q) : 0 < randomEdgePolyC q := by
   unfold randomEdgePolyC
   positivity
 
-theorem le_randomEdgePolyC (hq : 2 ≤ q) : 6 * 10 ^ 9 ≤ randomEdgePolyC q := by
+theorem le_randomEdgePolyC (hq : 2 ≤ q) : 2 * 10 ^ 9 ≤ randomEdgePolyC q := by
   have h1 : (1 : ℝ) ≤ (1 + Real.log q) ^ 2 := one_le_pow₀ (by linarith [log_nonneg_of_two_le hq])
   unfold randomEdgePolyC
   exact le_mul_of_one_le_right (by norm_num) h1

@@ -141,16 +141,16 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `RandomEdgeMatchedLogPoly` | The same with one error `θ ≤ 1/4` on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedDegAnyPoly` | The same at maximum degree at most `D`: `25 (16 D + 226) C(q) k log²(2k) T₂` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedErrDivNConst` | From a 2-design to a `k`-design of error `θ/n`, constant factor. | `Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN.lean` |
-| `RandomEdgeExpansionConstCasc` | Random edges of a graph with edge expansion at least `h`: `T ≥ 1.2 · 10¹⁰ (1 + log q)² · (E/h) k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
-| `RandomEdgeExpansionDegConstCasc` | Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`: `T ≥ 6 · 10⁹ (1 + log q)² · (d/h) n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
-| `RandomEdgeDiamConstCasc` | Random edges of a connected graph of maximum degree at most `q²`: `T ≥ 2 (1 + q²) (mcS q + 6 · 10⁹ (1 + log q)²) · k log(2k) · E (diam G + log (2k/ε))` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeExpansionConstCasc` | Random edges of a graph with edge expansion at least `h`: `T ≥ 4 · 10⁹ (1 + log q)² · (E/h) k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeExpansionDegConstCasc` | Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`: `T ≥ 2 · 10⁹ (1 + log q)² · (d/h) n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeDiamConstCasc` | Random edges of a connected graph of maximum degree at most `q²`: `T ≥ 2 (1 + q²) (mcS q + 2 · 10⁹ (1 + log q)²) · k log(2k) · E (diam G + log (2k/ε))` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/RandomEdges/Architectures.lean`
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `RandomEdgeAllToAllConstCasc` | All-to-all random circuits. For `q ≥ 2`, `k ≥ 2`, `n ≥ 2` and `ε ≤ 1`, `T ≥ 3·10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/Design.lean` |
-| `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 1.2 · 10¹⁰ (1 + log q)² · n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/Matchings.lean`
 

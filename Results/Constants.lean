@@ -3,7 +3,7 @@ import Results.ConstantsInternal
 /-!
 # The constants and counts that occur in the bounds
 
-* `randomEdgePolyC q = 6 · 10⁹ (1 + log q)²` occurs in the theorems on strong `k`-designs from random edges of a graph.
+* `randomEdgePolyC q = 2 · 10⁹ (1 + log q)²` occurs in the theorems on strong `k`-designs from random edges of a graph.
 * `mcS q` is a factor of the constant in the theorems for random edges of a graph of maximum degree at most `q²`.
 * `NarbP`, `etaArbP` occur in the general theorem on fixed circuits (`WindowsKDesign`,
   `Results/Strong/Additive/HigherMoments/Criteria.lean`): the circuit needs `2 NarbP` windows in addition to those of
@@ -24,9 +24,9 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- The constant `6 · 10⁹ (1 + log q)²` of the theorems on strong `k`-designs from random edges of a graph. It depends on
+/-- The constant `2 · 10⁹ (1 + log q)²` of the theorems on strong `k`-designs from random edges of a graph. It depends on
 `q` only; in these theorems it is multiplied by a power of `k` and logarithms. -/
-def randomEdgePolyC (q : ℕ) : ℝ := 6 * 10 ^ 9 * (1 + Real.log q) ^ 2
+def randomEdgePolyC (q : ℕ) : ℝ := 2 * 10 ^ 9 * (1 + Real.log q) ^ 2
 
 /-- For a connected graph with `E` edges and maximum degree at most `q²`, `mcS q · E · (diam G + log (n/η))` uniformly
 random edges form a strong 2-design with error `η`. For `q = 2` the value is about `7.6 · 10³`. -/
