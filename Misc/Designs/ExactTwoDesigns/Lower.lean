@@ -221,14 +221,13 @@ theorem exactBrickworkLower : ExactBrickworkLower := by
   have hx : x.1 = 0 := rfl
   have hy : y.1 = n - 1 := rfl
   -- a Pauli operator at the first site
-  let l₀ : Fin q × Fin q := (⟨1, hq⟩, 0)
+  obtain ⟨l₀, hl0⟩ : ∃ l : Fin q × Fin q, l ≠ 0 := by
+    refine ⟨(⟨1, hq⟩, 0), fun h => ?_⟩
+    have := congrArg (fun p : Fin q × Fin q => (p.1 : ℕ)) h
+    simp at this
   let s₀ : PString n q := Function.update 0 x l₀
-  have hs0 : s₀ ≠ 0 := by
-    intro h
-    have h1 : l₀ = 0 := by
-      have h2 := congrFun h x
-      rwa [show s₀ x = l₀ from Function.update_self x l₀ 0] at h2
-    exact one_ne_zero (congrArg (fun p : Fin q × Fin q => (p.1 : ℕ)) h1)
+  have hsx : s₀ x = l₀ := Function.update_self _ _ _
+  have hs0 : s₀ ≠ 0 := fun h => hl0 (by rw [← hsx, h]; rfl)
   have hA : ∀ z : Fin n, 0 < z.1 → IsTriv z (pauli s₀) := by
     intro z hz
     have h1 : siteOp x (weyl q l₀) = pauli s₀ := siteOp_weyl x l₀
@@ -249,7 +248,7 @@ theorem exactBrickworkLower : ExactBrickworkLower := by
       ApproxDesign.measureLaw (chainLaw s P) (fun U => accept .fwd .conj e' U) = v := by
     intro e' v hv
     have hc : Continuous fun U : Matrix (Reg n q) (Reg n q) ℂ => accept .fwd .conj e' U :=
-      continuous_accept .fwd .conj e' (Ψ := fun U : Matrix (Reg n q) (Reg n q) ℂ => U) continuous_id
+      StrongDesign.continuous_accept .fwd .conj e' (Ψ := fun U : Matrix (Reg n q) (Reg n q) ℂ => U) continuous_id
     rw [measureLaw_chainLaw s P hc]
     simp only [hv]
     simp
