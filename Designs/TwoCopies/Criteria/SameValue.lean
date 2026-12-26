@@ -1,5 +1,5 @@
 import Designs.TwoCopies.ConnectedBlocks.ClusterProcess
-import Designs.TwoCopies.Criteria.ScheduleAverages
+import Designs.TwoCopies.Criteria.ClassValue
 
 /-!
 # The value `sameVal` of a schedule: connectivity bounds
@@ -13,7 +13,8 @@ gates of `S`. All results below are combinatorics of set partitions, for `0 ≤ 
   classes and `joinGates S t` joins `t` along all gates of `S`.
 * `mean_sameVal_append_le`: a linear bound for a random schedule `Y` composes with any deterministic prefix.
 * `mean_sameVal_le_of_crossesCuts`, `mean_sameVal_le_of_alwaysConnected`: the contraction of one block, with factor
-  `1 - (1 - th) c / 2`, respectively `th`.
+  `1 - (1 - th) c / 2`, respectively `th`. The first one follows one class at a time (`ClassValue.lean`).
+* `mean_concat_replicate_sameVal_le`: `T` independent copies of a block that contracts the value.
 * `mean_concat_sameVal_le_of_crossesCuts`, `mean_concat_sameVal_le_of_alwaysConnected`: `R` such blocks among
   independent blocks give `(n - 1)` times the `R`-th power of the factor.
 * `mean_concat_rev_sameVal_le_of_crossesCuts`, `mean_concat_rev_sameVal_le_of_alwaysConnected`: the same bounds for
@@ -148,117 +149,32 @@ theorem mean_sameVal_append_le {th k : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (Y :
 
 /-! ## One block -/
 
-/-- The class `p` of `t`, as a set of sites. -/
-private def classSet (t : Setoid (Fin n)) (p : Quotient t) : Finset (Fin n) :=
-  letI := Classical.decEq (Quotient t)
-  Finset.univ.filter fun x => Quotient.mk t x = p
-
-private theorem mem_classSet {t : Setoid (Fin n)} {p : Quotient t} {x : Fin n} :
-    x ∈ classSet t p ↔ Quotient.mk t x = p := by
-  simp [classSet]
-
-/-- Some gate of `S` crosses the class `p` of `t`. -/
-private def Crossed (S : List (Edge n)) (t : Setoid (Fin n)) (p : Quotient t) : Prop :=
-  ∃ e ∈ S, IsConflict (classSet t p) e
-
-open Classical in
-/-- A class that is crossed by a gate of `S` is merged with another one, so every two such classes cost at least
-one class. -/
-private theorem numClasses_joinGates_add_le (S : List (Edge n)) (t : Setoid (Fin n)) [Fintype (Quotient t)] :
-    2 * numClasses (joinGates S t) + (Finset.univ.filter (Crossed S t)).card ≤ 2 * numClasses t := by
-  classical
-  set s := joinGates S t with hs
-  let f : Quotient t → Quotient s :=
-    Quotient.lift (Quotient.mk s) (fun _ _ h => Quotient.sound (le_joinGates S t h))
-  have hf : ∀ x, f (Quotient.mk t x) = Quotient.mk s x := fun _ => rfl
-  have hsurj : Function.Surjective f := fun y => by
-    obtain ⟨x, rfl⟩ := Quotient.exists_rep y
-    exact ⟨Quotient.mk t x, rfl⟩
-  set M := Finset.univ.filter (Crossed S t) with hM
-  have key : ∀ y : Quotient s,
-      2 + (M.filter fun p => f p = y).card ≤ 2 * (Finset.univ.filter fun p => f p = y).card := by
-    intro y
-    have hsub : M.filter (fun p => f p = y) ⊆ Finset.univ.filter fun p => f p = y :=
-      Finset.filter_subset_filter _ (Finset.subset_univ M)
-    have hle := Finset.card_le_card hsub
-    have hpos : 0 < (Finset.univ.filter fun p => f p = y).card := by
-      obtain ⟨p, hp⟩ := hsurj y
-      exact Finset.card_pos.2 ⟨p, by simp [hp]⟩
-    rcases (M.filter fun p => f p = y).eq_empty_or_nonempty with h | ⟨p, hp⟩
-    · rw [h, Finset.card_empty]
-      omega
-    obtain ⟨hpM, rfl⟩ := Finset.mem_filter.1 hp
-    obtain ⟨e, he, hc⟩ := (Finset.mem_filter.1 hpM).2
-    have hr : f (Quotient.mk t e.1.1) = f (Quotient.mk t e.1.2) := by
-      rw [hf, hf]
-      exact Quotient.sound (joinGates_rel_of_mem he t)
-    simp only [IsConflict, mem_classSet] at hc
-    have htwo : 1 < (Finset.univ.filter fun p' => f p' = f p).card := by
-      rw [Finset.one_lt_card]
-      rcases hc with ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · refine ⟨p, by simp, Quotient.mk t e.1.2, ?_, fun h => hb h.symm⟩
-        rw [Finset.mem_filter, ← hr, ha]
-        exact ⟨Finset.mem_univ _, rfl⟩
-      · refine ⟨p, by simp, Quotient.mk t e.1.1, ?_, fun h => ha h.symm⟩
-        rw [Finset.mem_filter, hr, hb]
-        exact ⟨Finset.mem_univ _, rfl⟩
-    omega
-  have hsum := Finset.sum_le_sum (s := Finset.univ) fun y _ => key y
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
-  have hfib : ∀ A : Finset (Quotient t), ∑ y : Quotient s, (A.filter fun p => f p = y).card = A.card :=
-    fun A => (Finset.card_eq_sum_card_fiberwise fun _ _ => Finset.mem_univ _).symm
-  rw [hfib, hfib, Finset.sum_const, smul_eq_mul, Finset.card_univ, Finset.card_univ] at hsum
-  rw [numClasses, numClasses, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  omega
-
 /-- One block that crosses every cut with probability at least `c` contracts the value. -/
 theorem mean_sameVal_le_of_crossesCuts (hn : 1 ≤ n) {th c : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (hc : 0 ≤ c)
     {B : RandomSchedule n} (hB : B.CrossesCuts c) (t : Setoid (Fin n)) :
     B.mean (fun S => sameVal th S t) ≤ (1 - (1 - th) * c / 2) * ((numClasses t : ℝ) - 1) := by
   classical
-  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   have h1' : 0 ≤ 1 - th := by linarith
-  have hm : 1 ≤ numClasses t := numClasses_pos t
-  rcases hm.eq_or_lt with hm1 | hm2
-  · refine (B.mean_mono fun S => sameVal_le_excess h0 h1 S t).trans ?_
-    rw [B.mean_const, ← hm1]
-    simp
-  have : Fintype (Quotient t) := Fintype.ofFinite _
-  have hcut : ∀ p : Quotient t, c ≤ B.mean fun S => if Crossed S t p then 1 else 0 := by
-    intro p
-    have hA : (classSet t p).Nonempty ∧ classSet t p ≠ Finset.univ := by
-      refine ⟨?_, fun h => ?_⟩
-      · obtain ⟨x, rfl⟩ := Quotient.exists_rep p
-        exact ⟨x, mem_classSet.2 rfl⟩
-      · have hall : ∀ q : Quotient t, q = p := fun q => by
-          obtain ⟨x, rfl⟩ := Quotient.exists_rep q
-          exact mem_classSet.1 (h ▸ Finset.mem_univ x)
-        have : numClasses t ≤ 1 := by
-          have : Subsingleton (Quotient t) := ⟨fun a b => (hall a).trans (hall b).symm⟩
-          exact Finite.card_le_one_iff_subsingleton.2 this
-        omega
-    refine (hB (classSet t p) hA.1 hA.2).trans_eq (congrArg B.mean (funext fun S => ?_))
-    unfold Crossed
-    split_ifs <;> rfl
-  have hpt : ∀ S : List (Edge n), sameVal th S t ≤
-      ((numClasses t : ℝ) - 1) +
-        (-((1 - th) / 2)) * ∑ p : Quotient t, if Crossed S t p then (1 : ℝ) else 0 := by
-    intro S
-    have hJ := numClasses_joinGates_add_le S t
-    rw [Finset.sum_boole]
-    have hJ' : (2 : ℝ) * numClasses (joinGates S t) +
-        (Finset.univ.filter (Crossed S t)).card ≤ 2 * numClasses t := by
-      exact_mod_cast hJ
-    have := mul_le_mul_of_nonneg_left hJ' (div_nonneg h1' zero_le_two)
-    have := sameVal_le_join h0 h1 S t
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  refine mean_sameVal_le_of_oneClassVal hn h0 h1 (fun A hA => ?_) t
+  by_cases hU : A = Finset.univ
+  · refine (B.mean_mono fun S => (oneClassVal_bounds h0 h1 S A).2).trans ?_
+    rw [B.mean_const, hU, Finset.card_univ, Fintype.card_fin, div_self hn0.ne']
     linarith
+  have hcut : c ≤ B.mean fun S => if ∃ e ∈ S, IsConflict A e then 1 else 0 :=
+    (hB A hA hU).trans_eq (congrArg B.mean (funext fun S => by split_ifs <;> rfl))
+  have hpt : ∀ S : List (Edge n), oneClassVal th S A ≤
+      1 + (-((1 - th) / 2)) * if ∃ e ∈ S, IsConflict A e then (1 : ℝ) else 0 := by
+    intro S
+    split_ifs with h
+    · have := oneClassVal_le_of_crossed h0 h1 h
+      linarith
+    · have := (oneClassVal_bounds h0 h1 S A).2
+      linarith
   refine (B.mean_mono hpt).trans ?_
-  rw [B.mean_add, B.mean_const, B.mean_const_mul, B.mean_sum]
-  have hsum := Finset.sum_le_sum (s := Finset.univ) fun p _ => hcut p
-  rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, nsmul_eq_mul] at hsum
-  change (numClasses t : ℝ) * c ≤ _ at hsum
-  have := mul_le_mul_of_nonneg_left hsum (div_nonneg h1' zero_le_two)
-  have := mul_nonneg h1' hc
+  rw [B.mean_add, B.mean_const, B.mean_const_mul]
+  have := mul_le_mul_of_nonneg_left hcut (div_nonneg h1' zero_le_two)
+  have := mul_nonneg (mul_nonneg h1' hc) (div_nonneg (Nat.cast_nonneg A.card) hn0.le)
   linarith
 
 /-- One block that is connected with probability one contracts the value by `th`. -/
@@ -311,6 +227,21 @@ theorem le_one_of_crossesCuts (hn : 2 ≤ n) {c : ℝ} {B : RandomSchedule n} (h
     omega
   refine (hB _ (Finset.singleton_nonempty _) hne).trans ((B.mean_mono fun S => ?_).trans (B.mean_const 1).le)
   split <;> norm_num
+
+/-- `T` independent copies of a block that contracts the value by `ρ`. -/
+theorem mean_concat_replicate_sameVal_le {th ρ : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (hρ : 0 ≤ ρ) (B : RandomSchedule n)
+    (hB : ∀ t, B.mean (fun S => sameVal th S t) ≤ ρ * ((numClasses t : ℝ) - 1)) (T : ℕ) (t : Setoid (Fin n)) :
+    (RandomSchedule.concat (List.replicate T B)).mean (fun S => sameVal th S t) ≤
+      ρ ^ T * ((numClasses t : ℝ) - 1) := by
+  induction T generalizing t with
+  | zero =>
+    rw [List.replicate_zero, RandomSchedule.mean_concat_nil, pow_zero, one_mul]
+    exact le_rfl
+  | succ T ih =>
+    rw [List.replicate_succ, RandomSchedule.mean_concat_cons]
+    refine (B.mean_mono fun S => mean_sameVal_append_le h0 h1 _ ih S t).trans ?_
+    rw [B.mean_const_mul, pow_succ, mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hB t) (pow_nonneg hρ T)
 
 /-- `R` blocks that cross every cut, among independent blocks. -/
 theorem mean_concat_sameVal_le_of_crossesCuts (hn : 2 ≤ n) {th c : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (hc : 0 ≤ c)

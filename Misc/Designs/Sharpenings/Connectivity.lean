@@ -21,8 +21,8 @@ noncomputable section
 namespace StrongDesign
 
 open BlockEquilibration
-open private pairS_comm numClasses_joinGates_moveS_le classSet mem_classSet Crossed numClasses_joinGates_add_le
-  countBlocks_reverse_map_rev from Designs.TwoCopies.Criteria.SameValue
+open private pairS_comm numClasses_joinGates_moveS_le countBlocks_reverse_map_rev from
+  Designs.TwoCopies.Criteria.SameValue
 
 variable {n q : ℕ}
 
@@ -240,6 +240,69 @@ theorem classVal_pairs_le {th : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (S : List (
       (add_le_add (mono _ (numClasses_moveS_le t e.1.1 e.1.2)) (mono _ (numClasses_moveS_le t e.1.2 e.1.1))) h0
     simp only [classVal]
     linarith only [a1, a2]
+
+/-- The class `p` of `t`, as a set of sites. -/
+private def classSet (t : Setoid (Fin n)) (p : Quotient t) : Finset (Fin n) :=
+  letI := Classical.decEq (Quotient t)
+  Finset.univ.filter fun x => Quotient.mk t x = p
+
+private theorem mem_classSet {t : Setoid (Fin n)} {p : Quotient t} {x : Fin n} :
+    x ∈ classSet t p ↔ Quotient.mk t x = p := by
+  simp [classSet]
+
+/-- Some gate of `S` crosses the class `p` of `t`. -/
+private def Crossed (S : List (Edge n)) (t : Setoid (Fin n)) (p : Quotient t) : Prop :=
+  ∃ e ∈ S, IsConflict (classSet t p) e
+
+open Classical in
+/-- A class that is crossed by a gate of `S` is merged with another one, so every two such classes cost at least
+one class. -/
+private theorem numClasses_joinGates_add_le (S : List (Edge n)) (t : Setoid (Fin n)) [Fintype (Quotient t)] :
+    2 * numClasses (joinGates S t) + (Finset.univ.filter (Crossed S t)).card ≤ 2 * numClasses t := by
+  classical
+  set s := joinGates S t with hs
+  let f : Quotient t → Quotient s :=
+    Quotient.lift (Quotient.mk s) (fun _ _ h => Quotient.sound (le_joinGates S t h))
+  have hf : ∀ x, f (Quotient.mk t x) = Quotient.mk s x := fun _ => rfl
+  have hsurj : Function.Surjective f := fun y => by
+    obtain ⟨x, rfl⟩ := Quotient.exists_rep y
+    exact ⟨Quotient.mk t x, rfl⟩
+  set M := Finset.univ.filter (Crossed S t) with hM
+  have key : ∀ y : Quotient s,
+      2 + (M.filter fun p => f p = y).card ≤ 2 * (Finset.univ.filter fun p => f p = y).card := by
+    intro y
+    have hsub : M.filter (fun p => f p = y) ⊆ Finset.univ.filter fun p => f p = y :=
+      Finset.filter_subset_filter _ (Finset.subset_univ M)
+    have hle := Finset.card_le_card hsub
+    have hpos : 0 < (Finset.univ.filter fun p => f p = y).card := by
+      obtain ⟨p, hp⟩ := hsurj y
+      exact Finset.card_pos.2 ⟨p, by simp [hp]⟩
+    rcases (M.filter fun p => f p = y).eq_empty_or_nonempty with h | ⟨p, hp⟩
+    · rw [h, Finset.card_empty]
+      omega
+    obtain ⟨hpM, rfl⟩ := Finset.mem_filter.1 hp
+    obtain ⟨e, he, hc⟩ := (Finset.mem_filter.1 hpM).2
+    have hr : f (Quotient.mk t e.1.1) = f (Quotient.mk t e.1.2) := by
+      rw [hf, hf]
+      exact Quotient.sound (joinGates_rel_of_mem he t)
+    simp only [IsConflict, mem_classSet] at hc
+    have htwo : 1 < (Finset.univ.filter fun p' => f p' = f p).card := by
+      rw [Finset.one_lt_card]
+      rcases hc with ⟨ha, hb⟩ | ⟨ha, hb⟩
+      · refine ⟨p, by simp, Quotient.mk t e.1.2, ?_, fun h => hb h.symm⟩
+        rw [Finset.mem_filter, ← hr, ha]
+        exact ⟨Finset.mem_univ _, rfl⟩
+      · refine ⟨p, by simp, Quotient.mk t e.1.1, ?_, fun h => ha h.symm⟩
+        rw [Finset.mem_filter, hr, hb]
+        exact ⟨Finset.mem_univ _, rfl⟩
+    omega
+  have hsum := Finset.sum_le_sum (s := Finset.univ) fun y _ => key y
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
+  have hfib : ∀ A : Finset (Quotient t), ∑ y : Quotient s, (A.filter fun p => f p = y).card = A.card :=
+    fun A => (Finset.card_eq_sum_card_fiberwise fun _ _ => Finset.mem_univ _).symm
+  rw [hfib, hfib, Finset.sum_const, smul_eq_mul, Finset.card_univ, Finset.card_univ] at hsum
+  rw [numClasses, numClasses, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+  omega
 
 /-- The probabilities that a block crosses the classes of `t` add up to at least `c` times their number. -/
 private theorem le_mean_card_crossed {c : ℝ} {B : RandomSchedule n} (hB : B.CrossesCuts c) (t : Setoid (Fin n))
