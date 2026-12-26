@@ -67,7 +67,7 @@ private theorem div_pow_mem {q : ℕ} (hq : 2 ≤ q) (m : ℕ) {ε : ℝ} (hε :
   exact ⟨div_pos hε (zero_lt_one.trans_le hQ), (div_le_self hε.le hQ).trans hε1⟩
 
 /-- The comparison of the counts for the weak design at the error `ε / q^(2nk)` with those of the strong design. -/
-private theorem count_le {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {a b l : ℝ}
+private theorem strongCount_le {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {a b l : ℝ}
     (ha : 0 ≤ a) (hab : 4 * a ≤ b) (hl : 0 ≤ l) :
     a * l * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ b * l * (n * k * Real.log q + Real.log (1 / ε)) := by
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
@@ -90,7 +90,7 @@ theorem strongRelKDesign : StrongRelKDesign := by
   obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
   have hc : 4 * 10 ^ 11 * Real.log q * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
       2 * 10 ^ 12 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) :=
-    count_le hq hk hε hε1 (by norm_num) (by norm_num) (Real.log_natCast_nonneg q)
+    strongCount_le hq hk hε hε1 (by norm_num) (by norm_num) (Real.log_natCast_nonneg q)
   exact isStrongRelativeDesign_of_div_pow (by omega) hε.le
     (relKDesign q k n L K S _ hq hk hn hδ0 hδ1 hS (hc.trans hK))
 
@@ -100,7 +100,7 @@ theorem strongRelRandomEdge : StrongRelRandomEdge := by
   obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
   have h1 : 2 * 10 ^ 12 * (Real.log q / c) * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
       10 ^ 13 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
-    count_le hq hk hε hε1 (by norm_num) (by norm_num) (div_nonneg (Real.log_natCast_nonneg q) hc.le)
+    strongCount_le hq hk hε hε1 (by norm_num) (by norm_num) (div_nonneg (Real.log_natCast_nonneg q) hc.le)
   have h2 : 2 * 10 ^ 12 * Real.log q / c * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ T := by
     rw [mul_div_assoc] at hT ⊢
     exact h1.trans hT
