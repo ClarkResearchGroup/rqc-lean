@@ -1,11 +1,13 @@
 import Designs.Model.GraphWeightStatement
 import Designs.Model.LayeredSweepStatement
+import Designs.Model.MatchingStatement
 import Designs.Model.RandomEdgeStatement
 import Designs.Model.TwoQueries.Statement
 import Designs.Model.TwoQueries.WindowStatement
 import Results.Definitions.DesignVariants
 import Results.Definitions.Designs
 import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # Weak `k`-designs with relative error
@@ -22,6 +24,9 @@ layers `χ`. The dependence on `k` is explicit: through
 * `RelKDesign`: every fixed schedule that contains `4 · 10¹¹ log(q) relCount k n ε` disjoint windows. A window is a block of
   consecutive gates that connects all sites.
 * `RelRandomEdge`: random gates with any distribution of the pairs, in terms of the least weight of a cut.
+* `RelMatching`: `3 · 10¹² log(q) relCount k n ε` independent random matchings of all sites.
+* `RelMatchingRate`: the same with the coefficient `1 / log (1/r)` of `log (1/ε)`, for every `r > 2 / (q² + 1)` and many
+  sites.
 * `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched`: random edges of a connected graph, from a 2-design count for the
   same graph with a factor of order `k log(2k) log log n`. The 2-design may have additive or relative error.
 * `WeakRelSweep`: a repeated sweep of a graph of bounded degree, a special case of `RelKDesign`.
@@ -32,7 +37,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (IsRelativeDesign circuitLaw randomEdgeLaw IsWeakDesign)
+open ApproxDesign (IsRelativeDesign circuitLaw randomEdgeLaw scheduleLaw IsWeakDesign)
 
 /-- The number of windows in `RelKDesign`, without its constant: `k L log(1 + n/L) + log(1/ε)` with `L = log(2k)`. -/
 def relCount (k n : ℕ) (ε : ℝ) : ℝ :=
@@ -54,6 +59,24 @@ where `L = log(2k)`, form a weak `k`-design with relative error `ε ≤ 1`. -/
 def RelRandomEdge : Prop :=
   ∀ (q k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c →
     IsCutBoundE w c → 2 * 10 ^ 12 * Real.log q / c * relCount k n ε ≤ T → IsRelativeDesign (randomEdgeLaw q w T) k ε
+
+/-- **Weak relative-error `k`-designs from independent random matchings.** Each layer is a uniformly random maximum
+matching of the `n` sites with independent Haar gates; one site is idle when `n` is odd. For `q ≥ 2`, `k ≥ 1` and `n ≥ 2`,
+`T ≥ 3 · 10¹² log(q) (k L log(1 + n/L) + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design with relative error
+`ε ≤ 1`. -/
+def RelMatching : Prop :=
+  ∀ (q k n T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    3 * 10 ^ 12 * Real.log q * relCount k n ε ≤ T →
+    IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
+
+/-- **The dependence on `ε` for random matchings.** For every `r > 2 / (q² + 1)` and all large `n`,
+`4 · 10¹² log(q) k L log(1 + n/L) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with relative
+error `ε ≤ 1`. How large `n` must be depends on `q` and `r` only, not on `k` or `ε`. -/
+def RelMatchingRate : Prop :=
+  ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
+    ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 → ∀ T : ℕ,
+      4 * 10 ^ 12 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
+      IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **From a weak 2-design with additive error to a weak `k`-design with relative error**, random edges of any
 connected graph. If `T₂` uniformly random edges of `G` form a weak 2-design with additive error `ε ≤ 1/4`, then
