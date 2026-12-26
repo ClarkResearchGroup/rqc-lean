@@ -26,9 +26,9 @@ Contents:
 * the frame (`ThetaFree/Increment`): `Γ = (Mfr F)ᴴ Mfr F`, `a = re tr(Γ C′)`:
   `m2n_step : m2n (Fᴴ(1+C′)F) = d re tr((Γ(1+C′))²)/(1+a)²`,
   `m3n_step : m3n (Fᴴ(1+C′)F) = d² re tr((Γ(1+C′))³)/(1+a)³`,
-  `m2n_frame`, `m3n_frame` (the `C′ = 0` case, `m̃_n(ρ) = d^{n−1} tr Γⁿ`), and the centred forms
-  `m2n_step_centred`, `m3n_step_centred` in terms of `Mc = C′ − a` and `s = (1+a)⁻¹`
-  (the note's `ρ′ = ρ + N/(1+ξ)` expansion); `re_trace_GMGM_nonneg`, `re_trace_GGMGM_nonneg`;
+  `m2n_frame`, `m3n_frame` (the `C′ = 0` case, `m̃_n(ρ) = d^{n−1} tr Γⁿ`), and the centred form
+  `m3n_step_centred` in terms of `Mc = C′ − a` and `s = (1+a)⁻¹`
+  (the note's `ρ′ = ρ + N/(1+ξ)` expansion); `re_trace_GGMGM_nonneg`;
 * the one-step map in frame form: `exists_frame` (`Y = F Fᴴ`), `spectral_step_frame`
   (`f (step B u (F Fᴴ)) = f (Fᴴ (1 + cj u C) F)` for spectral `f`, `B Bᴴ = 1 + C`), `P1_frame`.
 -/
@@ -235,12 +235,6 @@ theorem WinReg_m3n : Variance.WinReg (m3n (d := d)) := by
 
 /-! ## Trace algebra -/
 
-theorem trace_add_sq (A K : Mat) :
-    ((A + K) ^ 2).trace = (A * A).trace + 2 * (A * K).trace + (K * K).trace := by
-  rw [sq]
-  simp only [Matrix.add_mul, Matrix.mul_add, trace_add]
-  rw [Matrix.trace_mul_comm K A]; ring
-
 theorem trace_add_cube (A K : Mat) :
     ((A + K) ^ 3).trace = (A * A * A).trace + 3 * (A * A * K).trace + 3 * (A * K * K).trace
       + (K * K * K).trace := by
@@ -321,33 +315,6 @@ theorem Gam_one_add_eq {a : ℝ} (ha : 1 + a ≠ 0) (C' : Mat) :
 theorem re_trace_smul (r : ℝ) (A : Mat) : (r • A).trace.re = r * A.trace.re := by
   rw [trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
 
-/-- centred form of `m2n_step` (the note's `tr ρ′² = q + 2ℓ₂/(1+ξ) + tr(ρMρM)/(1+ξ)²`) -/
-theorem m2n_step_centred (hT : 0 < Tr F) (C' : Mat) (h1a : 1 + (Gam F * C').trace.re ≠ 0) :
-    m2n (Fᴴ * (1 + C') * F)
-      = (d : ℝ) * ((Gam F * Gam F).trace.re
-          + 2 * (1 + (Gam F * C').trace.re)⁻¹
-              * (Gam F * Gam F * (C' - (Gam F * C').trace.re • (1 : Mat))).trace.re
-          + ((1 + (Gam F * C').trace.re)⁻¹) ^ 2
-              * (Gam F * (C' - (Gam F * C').trace.re • (1 : Mat)) * Gam F
-                  * (C' - (Gam F * C').trace.re • (1 : Mat))).trace.re) := by
-  set a := (Gam F * C').trace.re
-  set Mc := C' - a • (1 : Mat)
-  set s := (1 + a)⁻¹
-  rw [m2n_step hT, Gam_one_add_eq h1a C', smul_pow, re_trace_smul, trace_add_sq]
-  have e1 : (Gam F * (s • (Gam F * Mc))).trace.re = s * (Gam F * Gam F * Mc).trace.re := by
-    rw [Matrix.mul_smul, re_trace_smul, Matrix.mul_assoc (Gam F) (Gam F) Mc]
-  have e2 : (s • (Gam F * Mc) * (s • (Gam F * Mc))).trace.re
-      = s ^ 2 * (Gam F * Mc * Gam F * Mc).trace.re := by
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, re_trace_smul]
-    simp only [Matrix.mul_assoc]; ring
-  have e0 : ((Gam F * Gam F).trace + 2 * (Gam F * (s • (Gam F * Mc))).trace
-      + (s • (Gam F * Mc) * (s • (Gam F * Mc))).trace).re
-      = (Gam F * Gam F).trace.re + 2 * (Gam F * (s • (Gam F * Mc))).trace.re
-        + (s • (Gam F * Mc) * (s • (Gam F * Mc))).trace.re := by
-    simp [Complex.add_re, Complex.mul_re]
-  rw [e0, e1, e2, show (1 + (Gam F * C').trace.re) = 1 + a from rfl]
-  field_simp
-
 /-- centred form of `m3n_step` (the note's
 `tr ρ′³ = tr ρ³ + 3ℓ/(1+ξ) + 3tr(ρN²)/(1+ξ)² + tr N³/(1+ξ)³`) -/
 theorem m3n_step_centred (hT : 0 < Tr F) (C' : Mat) (h1a : 1 + (Gam F * C').trace.re ≠ 0) :
@@ -389,21 +356,7 @@ theorem m3n_step_centred (hT : 0 < Tr F) (C' : Mat) (h1a : 1 + (Gam F * C').trac
 
 end frame
 
-/-! ## Positivity of the quadratic traces -/
-
-/-- `re tr(Γ Mc Γ Mc) ≥ 0` for `Γ = Kᴴ K`, `Mc` Hermitian -/
-theorem re_trace_GMGM_nonneg (K : Mat) {Mc : Mat} (hM : Mc.IsHermitian) :
-    0 ≤ (Kᴴ * K * Mc * (Kᴴ * K) * Mc).trace.re := by
-  set N := K * Mc * Kᴴ
-  have hN : Nᴴ = N := by
-    simp only [N, conjTranspose_mul, conjTranspose_conjTranspose, hM.eq, Matrix.mul_assoc]
-  have e : (Kᴴ * K * Mc * (Kᴴ * K) * Mc).trace = (Nᴴ * N).trace := by
-    rw [hN]
-    rw [show Kᴴ * K * Mc * (Kᴴ * K) * Mc = Kᴴ * (K * Mc * Kᴴ * K * Mc) by
-      simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
-    simp only [N, Matrix.mul_assoc]
-  rw [e, Rqc.trace_conjTranspose_mul_self_eq, Complex.ofReal_re]
-  exact Rqc.frobSq_nonneg _
+/-! ## Positivity of the quadratic trace -/
 
 /-- `re tr(Γ² Mc Γ Mc) ≥ 0` for `Γ = Kᴴ K`, `Mc` Hermitian (`= ‖K Mc Γ‖₂²`) -/
 theorem re_trace_GGMGM_nonneg (K : Mat) {Mc : Mat} (hM : Mc.IsHermitian) :

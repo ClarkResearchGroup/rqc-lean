@@ -1,18 +1,21 @@
-import ExactEntropy.LogFree.StepM2
+import ExactEntropy.LogFree.StepTools
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Spectral.PowerSums
 
 /-!
-# LogFree/StepM3: one step and iteration for `m̃₃` (`od_note.tex` Lemma M3, Thm mom (b))
+# LogFree/StepM3: the moments `m̃₃` and `m̃₂` along the walk (`od_note.tex` Lemma M3, Thm mom (a), (b))
 
-Conventions as in `LogFree/StepM2` (`C′ = cj u C`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
+Conventions as in `LogFree/StepTools` (`C′ = cj u C`, `k = re tr C²/(d²−1)`, `κ = d k`, frame `Γ = Gam F`).
 
 * `cubic_pathwise`: `|tr(ΓMΓMΓM)| ≤ c tr(Γ²MΓM)` for `Γ = KᴴK`, `−c ⪯ M ⪯ c`
   (`ΓMΓMΓ = PPᴴ`, `P = ΓMKᴴ`); with `M = C′ − a`, `c = 2ε` this is the note's `|tr N³| ≤ 2ε tr(ρN²)`;
 * `m3_scalar`, `m3n_path_le`: the pathwise bound (only degree-2 twirl integrands remain);
 * **`P1_m3n_le`**: `P1 B m3n Y ≤ m3n Y (1 + b₁(ε,d) κ/d) + c_q κ m2n Y`;
-* `iter_quad`, **`Em3n_le_prod`**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ + b₃ τ²)`, `λ₃ = 1 + b₁κ/d`;
-* **`Em3n_le`**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`.
+* `two_mul_int_m2n_le`: `2 s E m̃₂ ≤ E m̃₃ + s²` for every `s`, from `m̃₂² ≤ m̃₃`; so a bound `E m̃₃ ≤ L a²` with `L ≥ 1` gives
+  `E m̃₂ ≤ L a` (`le_of_two_mul_le`), and the recursion for `E m̃₃` closes without a recursion for `E m̃₂` (`iter_sq`);
+* **`Em3n_le_prod`**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ/2)²`, `λ₃ = 1 + b₁κ/d`;
+* **`Em3n_le`**: `E m̃₃(X_t) ≤ e^{6.65 τ/d} (1 + 1.6285 τ)²`;
+* **`Em2n_le`**: `E m̃₂(X_t) ≤ e^{6.65 τ/d} (1 + 1.6285 τ)`.
 -/
 
 open Matrix MeasureTheory Rqc
@@ -221,7 +224,7 @@ theorem P1_m3n_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC : C.IsHermitian) (
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
   obtain ⟨F, hF, rfl⟩ := exists_frame hY
   have hT : 0 < Tr F := Tr_pos hd0 hF
-  obtain ⟨-, hq1, -⟩ := frame_facts hd0 hF hY
+  have hq1 := re_trace_Gam_sq_le_one hd0 hF hY
   have hint := integrable_frame WinReg_m3n m3n_spectral hBB hB (C := C) hY
   rw [P1_frame m3n_spectral hBB F, m3n_swap F, m3n_frame hT, m2n_swap F, m2n_frame hT]
   have hΓ := Gam_isHermitian F
@@ -287,28 +290,50 @@ end onestep
 
 section walk
 
-/-- `u (k+1) ≤ λ u k + c w k` with `w k ≤ λ^k (1 + k κ')`, `c κ' ≤ 2b` -/
-theorem iter_quad {u w : ℕ → ℝ} {lam c κ' b : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ c) (hκ' : 0 ≤ κ')
-    (hb0 : 0 ≤ b) (hb : c * κ' ≤ 2 * b) (h0 : u 0 ≤ 1)
-    (hw : ∀ k, w k ≤ lam ^ k * (1 + k * κ')) (hs : ∀ k, u (k + 1) ≤ lam * u k + c * w k) (t : ℕ) :
-    u t ≤ lam ^ t * (1 + c * t + b * t ^ 2) := by
+/-- if `2 s w ≤ u + s²` for every `s`, then `u ≤ L a²` with `L ≥ 1`, `a > 0` gives `w ≤ L a` (take `s = L a`) -/
+theorem le_of_two_mul_le {u w L a : ℝ} (hL : 1 ≤ L) (ha : 0 < a) (hw : ∀ s : ℝ, 2 * s * w ≤ u + s ^ 2)
+    (hu : u ≤ L * a ^ 2) : w ≤ L * a := by
+  have hL0 : 0 < L := by linarith
+  have h1 : L * a ^ 2 ≤ L ^ 2 * a ^ 2 :=
+    mul_le_mul_of_nonneg_right (by nlinarith only [hL]) (sq_nonneg a)
+  have h2 : 2 * (L * a) * w ≤ 2 * (L * a) * (L * a) := by nlinarith only [hw (L * a), hu, h1]
+  exact le_of_mul_le_mul_left h2 (by positivity)
+
+/-- `u (k+1) ≤ λ u k + c w k` with `2 s w k ≤ u k + s²` for every `s` -/
+theorem iter_sq {u w : ℕ → ℝ} {lam c : ℝ} (hlam : 1 ≤ lam) (hc : 0 ≤ c) (h0 : u 0 ≤ 1)
+    (hw : ∀ (k : ℕ) (s : ℝ), 2 * s * w k ≤ u k + s ^ 2) (hs : ∀ k, u (k + 1) ≤ lam * u k + c * w k) (t : ℕ) :
+    u t ≤ lam ^ t * (1 + c * t / 2) ^ 2 := by
+  have hlam0 : 0 ≤ lam := by linarith
   induction t with
   | zero => simpa using h0
   | succ t ih =>
+    have ha : 0 < 1 + c * t / 2 := by positivity
+    have hwt : w t ≤ lam ^ t * (1 + c * t / 2) := le_of_two_mul_le (one_le_pow₀ hlam) ha (hw t) ih
     have hp : lam ^ t ≤ lam ^ (t + 1) := pow_le_pow_right₀ hlam (Nat.le_succ t)
-    have h1 : c * w t ≤ c * (lam ^ t * (1 + t * κ')) := mul_le_mul_of_nonneg_left (hw t) hc
-    have h2 : c * (lam ^ t * (1 + t * κ')) ≤ lam ^ (t + 1) * (c * (1 + t * κ')) := by
-      rw [mul_left_comm]
-      exact mul_le_mul_of_nonneg_right hp (by positivity)
-    have h3 : c * (1 + t * κ') ≤ c + b * (2 * t + 1) := by nlinarith
-    have hpt1 : 0 ≤ lam ^ (t + 1) := by positivity
+    have h2 : lam ^ t * (c * (1 + c * t / 2)) ≤ lam ^ (t + 1) * (c * (1 + c * t / 2) + c ^ 2 / 4) :=
+      mul_le_mul hp (by linarith [sq_nonneg c]) (by positivity) (by positivity)
     calc u (t + 1) ≤ lam * u t + c * w t := hs t
-      _ ≤ lam * (lam ^ t * (1 + c * t + b * t ^ 2)) + lam ^ (t + 1) * (c * (1 + t * κ')) :=
-          add_le_add (mul_le_mul_of_nonneg_left ih (by linarith)) (h1.trans h2)
-      _ ≤ lam * (lam ^ t * (1 + c * t + b * t ^ 2)) + lam ^ (t + 1) * (c + b * (2 * t + 1)) :=
-          add_le_add le_rfl (mul_le_mul_of_nonneg_left h3 hpt1)
-      _ = lam ^ (t + 1) * (1 + c * ((t + 1 : ℕ) : ℝ) + b * ((t + 1 : ℕ) : ℝ) ^ 2) := by
-          push_cast; ring
+      _ ≤ lam * (lam ^ t * (1 + c * t / 2) ^ 2) + c * (lam ^ t * (1 + c * t / 2)) :=
+          add_le_add (mul_le_mul_of_nonneg_left ih hlam0) (mul_le_mul_of_nonneg_left hwt hc)
+      _ = lam ^ (t + 1) * (1 + c * t / 2) ^ 2 + lam ^ t * (c * (1 + c * t / 2)) := by ring
+      _ ≤ lam ^ (t + 1) * (1 + c * t / 2) ^ 2
+          + lam ^ (t + 1) * (c * (1 + c * t / 2) + c ^ 2 / 4) := add_le_add le_rfl h2
+      _ = lam ^ (t + 1) * (1 + c * ((t + 1 : ℕ) : ℝ) / 2) ^ 2 := by push_cast; ring
+
+/-- `2 s E m̃₂(X_t) ≤ E m̃₃(X_t) + s²`, from `m̃₂² ≤ m̃₃` and `2 s m̃₂ ≤ m̃₂² + s²` -/
+theorem two_mul_int_m2n_le (hd : 0 < d) {B : Mat} (hB : IsUnit B.det) (k : ℕ) (s : ℝ) :
+    2 * s * ∫ V, m2n (Walk.X B k V) ∂Walk.P k ≤ ∫ V, m3n (Walk.X B k V) ∂Walk.P k + s ^ 2 := by
+  have i2 : Integrable (fun V => m2n (Walk.X B k V)) (Walk.P k) :=
+    Walk.integrable_of_continuous_path ((WinReg_m2n (d := d)).continuous_X hB k)
+  have i3 : Integrable (fun V => m3n (Walk.X B k V)) (Walk.P k) :=
+    Walk.integrable_of_continuous_path ((WinReg_m3n (d := d)).continuous_X hB k)
+  have i2s : Integrable (fun V => 2 * s * m2n (Walk.X B k V)) (Walk.P k) := i2.const_mul _
+  have i3s : Integrable (fun V => m3n (Walk.X B k V) + s ^ 2) (Walk.P k) := i3.add (integrable_const _)
+  have hpt : ∀ V, 2 * s * m2n (Walk.X B k V) ≤ m3n (Walk.X B k V) + s ^ 2 := fun V => by
+    nlinarith only [m2n_sq_le_m3n hd (Walk.X_posDef B hB k V), sq_nonneg (m2n (Walk.X B k V) - s)]
+  have h := integral_mono i2s i3s hpt
+  rw [integral_const_mul, integral_add i3 (integrable_const _), integral_const, probReal_univ, one_smul] at h
+  exact h
 
 theorem m3n_one (hd : 0 < d) : m3n (1 : Mat) = 1 := by
   unfold m3n
@@ -316,14 +341,13 @@ theorem m3n_one (hd : 0 < d) : m3n (1 : Mat) = 1 := by
   simp only [Complex.natCast_re]
   field_simp
 
-/-- **Theorem mom (b), product form**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ + b₃ τ²)`,
+/-- **Theorem mom (b), product form**: `E m̃₃(X_t) ≤ λ₃^t (1 + c_q τ/2)²`,
 `λ₃ = 1 + b₁(ε,d) κ/d`, `τ = κ t` -/
 theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     (hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1) (t : ℕ) :
     ∫ V, m3n (Walk.X B t V) ∂Walk.P t
       ≤ (1 + b1fn (Rqc.PowerSums.ε (Setting.stepC B)) d * Rqc.PowerSums.κ d (Setting.stepC B) / d) ^ t
-        * (1 + cq (Rqc.PowerSums.ε (Setting.stepC B)) * (Rqc.PowerSums.κ d (Setting.stepC B) * t)
-          + b3fn (Rqc.PowerSums.ε (Setting.stepC B)) * (Rqc.PowerSums.κ d (Setting.stepC B) * t) ^ 2) := by
+        * (1 + cq (Rqc.PowerSums.ε (Setting.stepC B)) * Rqc.PowerSums.κ d (Setting.stepC B) * t / 2) ^ 2 := by
   set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
@@ -332,75 +356,55 @@ theorem Em3n_le_prod (B : Mat) (hd : 2 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   obtain ⟨C, hBB, hC, hC0, hlo, hhi, hκ⟩ := setupC B htr hε1
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
   have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg hd _
-  have hcq := cq_nonneg hε1 hε0
-  have hb1 := b1_ge hε0 hε1 hdR (ε := ε)
-  have hlam2 : 1 + 4 * ε / (1 - ε) * κ / d ≤ 1 + b1fn ε d * κ / d := by
-    have : 4 * ε / (1 - ε) ≤ b1fn ε d := by
-      have : 4 * ε / (1 - ε) ≤ 3 + 6 * ε / (1 - ε) := by
-        have : 0 ≤ ε / (1 - ε) := by positivity
-        have e1 : 4 * ε / (1 - ε) = 4 * (ε / (1 - ε)) := by ring
-        have e2 : 6 * ε / (1 - ε) = 6 * (ε / (1 - ε)) := by ring
-        rw [e1, e2]; linarith
-      linarith
-    have := mul_le_mul_of_nonneg_right this hκ0
-    have := div_le_div_of_nonneg_right this hdR.le
+  have hlam : 1 ≤ 1 + b1fn ε d * κ / d := by
+    have : 0 ≤ b1fn ε d * κ / d := div_nonneg (mul_nonneg (b1_nonneg hε0 hε1 hdR) hκ0) hdR.le
     linarith
-  have hlamt : 0 ≤ 1 + 4 * ε / (1 - ε) * κ / d := by positivity
-  have hmain := iter_quad (u := fun t => ∫ V, m3n (Walk.X B t V) ∂Walk.P t)
-    (w := fun t => ∫ V, m2n (Walk.X B t V) ∂Walk.P t)
-    (lam := 1 + b1fn ε d * κ / d) (c := cq ε * κ) (κ' := κ / (1 - ε) ^ 2) (b := b3fn ε * κ ^ 2)
-    (by have : 0 ≤ b1fn ε d * κ / d := by
-          have := b1_nonneg hε0 hε1 hdR (ε := ε)
-          positivity
-        linarith)
-    (by positivity) (by positivity) (by unfold b3fn; positivity)
-    (by unfold b3fn; apply le_of_eq; field_simp)
+  exact iter_sq (u := fun t => ∫ V, m3n (Walk.X B t V) ∂Walk.P t)
+    (w := fun t => ∫ V, m2n (Walk.X B t V) ∂Walk.P t) (c := cq ε * κ)
+    hlam (mul_nonneg (cq_nonneg hε1 hε0) hκ0)
     (by show ∫ V, m3n (Walk.X B 0 V) ∂Walk.P 0 ≤ 1
         rw [int_X_zero, m3n_one hd0])
-    (fun k => (Em2n_le_prod B hd htr hε1 k).trans
-      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hlamt hlam2 k) (by positivity)))
+    (two_mul_int_m2n_le hd0 hB)
     (fun k => int_step_le WinReg_m3n hB WinReg_m2n (cq ε * κ)
       (fun Y hY => by
         have := P1_m3n_le hd hBB hC hC0 hε0 hε1 hlo hhi hY
         rw [hκ] at this
         exact this.trans (le_of_eq (by ring))) k) t
-  refine hmain.trans (le_of_eq ?_)
-  ring
 
-/-- **Theorem mom (b)**: `E m̃₃(X_t) ≤ 1.732 (1+τ)² e^{6.65 τ/d}`, `τ = κ t` -/
+/-- **Theorem mom (b)**: `E m̃₃(X_t) ≤ e^{6.65 τ/d} (1 + 1.6285 τ)²`, `τ = κ t` -/
 theorem Em3n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     ∫ V, m3n (Walk.X B t V) ∂Walk.P t
-      ≤ 1.732 * (1 + Rqc.PowerSums.κ d (Setting.stepC B) * t) ^ 2
-        * Real.exp (6.65 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d) := by
+      ≤ Real.exp (6.65 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d)
+        * (1 + 1.6285 * (Rqc.PowerSums.κ d (Setting.stepC B) * t)) ^ 2 := by
+  have h := Em3n_le_prod B (by omega) htr (by linarith) t
   set ε := Rqc.PowerSums.ε (Setting.stepC B) with hεdef
   set κ := Rqc.PowerSums.κ d (Setting.stepC B) with hκdef
   have hε0 : 0 ≤ ε := norm_nonneg _
+  have hε1 : ε < 1 := by linarith
   have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hdR16 : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hκ0 : 0 ≤ κ := Rqc.PowerSums.κ_nonneg (by omega) _
-  have h := Em3n_le_prod B (by omega) htr (by linarith) t
-  rw [← hεdef, ← hκdef] at h
-  refine h.trans ?_
-  have hb1 := b1_le ε d hε0 hε hdR16
-  have hb10 : 0 ≤ b1fn ε d := b1_nonneg hε0 (by linarith) hdR
-  have hp := pow_le_exp hb10 hb1 hκ0 hdR t
+  have hp := pow_le_exp (b1_nonneg hε0 hε1 hdR) (b1_le ε d hε0 hε hdR16) hκ0 hdR t
+  have hcq := cq_nonneg hε1 hε0
   have hτ : 0 ≤ κ * t := mul_nonneg hκ0 (Nat.cast_nonneg t)
-  have hpoly := m3_poly_le ε (κ * t) hε0 hε hτ
-  have hb3 := b3_le ε hε
-  have hpoly0 : 0 ≤ 1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2 := by
-    have := cq_nonneg (ε := ε) (by linarith) hε0
-    have : 0 ≤ b3fn ε := by unfold b3fn; have := cq_nonneg (ε := ε) (by linarith) hε0; positivity
-    positivity
-  have hexp0 : 0 ≤ Real.exp (6.65 * (κ * t) / d) := (Real.exp_pos _).le
-  calc (1 + b1fn ε d * κ / d) ^ t * (1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2)
-      ≤ Real.exp (6.65 * (κ * t) / d) * (1 + cq ε * (κ * t) + b3fn ε * (κ * t) ^ 2) :=
-        mul_le_mul_of_nonneg_right hp hpoly0
-    _ ≤ Real.exp (6.65 * (κ * t) / d) * (b3fn ε * (1 + κ * t) ^ 2) :=
-        mul_le_mul_of_nonneg_left hpoly hexp0
-    _ ≤ Real.exp (6.65 * (κ * t) / d) * (1.732 * (1 + κ * t) ^ 2) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hb3 (sq_nonneg _)) hexp0
-    _ = 1.732 * (1 + κ * t) ^ 2 * Real.exp (6.65 * (κ * t) / d) := by ring
+  have hc : 1 + cq ε * κ * t / 2 ≤ 1 + 1.6285 * (κ * t) := by
+    linarith [mul_le_mul_of_nonneg_right (cq_le ε hε) hτ]
+  have hc0 : 0 ≤ 1 + cq ε * κ * t / 2 := by positivity
+  exact h.trans (mul_le_mul hp (pow_le_pow_left₀ hc0 hc 2) (sq_nonneg _) (Real.exp_pos _).le)
+
+/-- **Theorem mom (a)**: `E m̃₂(X_t) ≤ e^{6.65 τ/d} (1 + 1.6285 τ)`, `τ = κ t` -/
+theorem Em2n_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
+    (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
+    ∫ V, m2n (Walk.X B t V) ∂Walk.P t
+      ≤ Real.exp (6.65 * (Rqc.PowerSums.κ d (Setting.stepC B) * t) / d)
+        * (1 + 1.6285 * (Rqc.PowerSums.κ d (Setting.stepC B) * t)) := by
+  have hε1 : Rqc.PowerSums.ε (Setting.stepC B) < 1 := by linarith
+  obtain ⟨C, hBB, -, -, hlo, -, -⟩ := setupC B htr hε1
+  have hB : IsUnit B.det := Variance.isUnit_det_of_BB hε1 hBB hlo
+  have hκ0 : 0 ≤ Rqc.PowerSums.κ d (Setting.stepC B) := Rqc.PowerSums.κ_nonneg (by omega) _
+  exact le_of_two_mul_le (Real.one_le_exp (by positivity)) (by positivity)
+    (two_mul_int_m2n_le (by omega) hB t) (Em3n_le B hd htr hε t)
 
 end walk
 

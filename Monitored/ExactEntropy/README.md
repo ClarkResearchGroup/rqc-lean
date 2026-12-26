@@ -151,7 +151,7 @@ parts). They import only Mathlib and the core, so they could move again; the nam
 - `Tools/DetFloor.lean` — `DetFloor.*` (determinant floor) and `LogRatioBound.*` (used by `Fluct/Scalar`, `Fluct/Process`).
 - `Tools/ChebSplit.lean` — `ChebSplit.*`, the Chebyshev split of the fluctuation channel, including `fluct` (used by `Fluct/Process`).
 - `Tools/IncrementTraces.lean` — the real traces `reTrCp`, `reTrCpCp`, `reTrCpSq` of `C′ = U C U†` and their Haar means (used by
-  `ThetaFree/IncrTwirl`, `LogFree/StepM2`, `LogFree/HalfMoment`).
+  `ThetaFree/IncrTwirl`, `LogFree/StepM3`, `LogFree/HalfMoment`).
 - `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
   `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `OneStep/PivotAlgebra.lean`).
 
@@ -171,10 +171,10 @@ only the coupling bound `Rqc.Poincare.var_le_of_pathGrad`, for functions with an
   `StepVar` (one martingale step: the bound for fixed later gates, `var_frame_le`, averaged over them), `Scalar`, `Assembly`, and `Misc/ExactEntropy/ThetaFree/VarianceBound` (the moment inputs and the main theorem `var_S_thetaFree`; it uses
   `Misc/ExactEntropy/Variance/MomentBound`).
 - **Log-free** (`LogFree/`, `VarianceLogFreeStatement.lean`, `VarianceLogFreeProof.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
-  `Normalised`, `StepM2`, `StepM3` (normalised moments `m̃₂`, `m̃₃` along the walk), `HalfMoment` (`E tr X_t^{1/2}` from the exact formula
+  `Normalised`, `StepTools` (one step of the walk and its iteration), `StepM3` (normalised moments `m̃₃`, `m̃₂` along the walk), `HalfMoment` (`E tr X_t^{1/2}` from the exact formula
   `Walk.E_trace_rpow`, and `E Z⁻²`), `Moments`
-  (`E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`), `VarianceBound` (the variance bound `var_S_logFree`), `MeanIdentity`, `MeanAllTau` (the mean for all `τ`).
-  `TheoremVar2'Final` (θ-free) is better for `τ ≲ 20`, `TheoremVar3Final` (log-free) beyond; they are incomparable.
+  (`E[d G(ρ_t)] ≤ Γ(τ) = 48 (1+τ) e^{6.65 τ/d}`), `VarianceBound` (the variance bound `var_S_logFree`), `MeanIdentity`, `MeanAllTau` (the mean for all `τ`).
+  `TheoremVar2'Final` (θ-free) is better for `τ ≲ 14`, `TheoremVar3Final` (log-free) beyond; they are incomparable.
 - **Concentration** (`ConcLogFreeProof.lean` here; `Misc/EntropyRates/ConcProof.lean`, `Misc/EntropyRates/ConcThetaFreeProof.lean`): Chebyshev's inequality with the three variance bounds, through the core's
   `Rqc.tail_le_of_mean_var`. `Theorem1Lim.lean` derives the qualitative statement from `theoremConc3`.
 

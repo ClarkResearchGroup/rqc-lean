@@ -60,7 +60,7 @@ import ExactEntropy.LogFree.Renyi
 import ExactEntropy.LogFree.Normalised
 import ExactEntropy.LogFree.MeanIdentity
 import ExactEntropy.LogFree.MeanAllTau
-import ExactEntropy.LogFree.StepM2
+import ExactEntropy.LogFree.StepTools
 import ExactEntropy.LogFree.StepM3
 import ExactEntropy.LogFree.HalfMoment
 import ExactEntropy.LogFree.Moments

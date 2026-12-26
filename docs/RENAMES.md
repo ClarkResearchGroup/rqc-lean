@@ -2972,3 +2972,29 @@ Deleted with the old proofs: from `RelativeMixed` the quadratic forms `continuou
 `quad_eq`, `quad_integral`, `mixedChoi_haar`, `quad_haar`, `integrable_entry`, `mixedChoi_rand`, `quad_rand` (use `IsLawOf.secRelUpper_iff`),
 and the counting of Pauli strings `gateKernel_nonneg`, `gateKernel_off`, `gateKernel_on`, `card_le_sum_gate`, `sum_gate_inside`, `imass`,
 `imass_nonneg`, `le_imass`, `le_sum_integral`; from `ChainWall`: `mem_inside_singleton`, `suppMap_eq_singleton_iff`.
+
+## The log-free variance bound: second moment from the third (26 Dec 2026)
+
+The bound on `E m̃₂` follows from that on `E m̃₃` by `m̃₂² ≤ m̃₃`, without a one-step analysis of `m̃₂`; the pointwise bound on `d G` splits the square
+with weights `5`, `5/4`. The constants in `Gam3` and `VS3` (in `ExactEntropyStatement` and in `LogFree`) get better.
+
+| statement | now | earlier version |
+|---|---|---|
+| `Gam3 d τ` | `48 (1+τ) e^{6.65 τ/d}` | `56.44 (1+τ) e^{6.65 τ/d}` |
+| `VS3 d ε τ` | `τ Gam3 d τ (1 + 2.12 ε)²/d²` | `τ Gam3 d τ (1 + 2.04 ε)²/d²` |
+| `LogFree.Em3n_le` | `E m̃₃ ≤ e^{6.65 τ/d} (1 + 1.6285 τ)²` | `E m̃₃ ≤ 1.732 (1+τ)² e^{6.65 τ/d}` |
+| `LogFree.Em2n_le` (`LogFree/StepM3`) | `E m̃₂ ≤ e^{6.65 τ/d} (1 + 1.6285 τ)` | `E m̃₂ ≤ e^{0.125 τ/d} (1 + τ/(1−ε)²)` |
+
+Other changed statements, same names: `LogFree.Em3n_le_prod`, `LogFree.centring`, `LogFree.dG_le_P`, `LogFree.dGm_le_P_mat`, `LogFree.gam_scalar`,
+`LogFree.Gam3_ge`, `LogFree.kappa0_le`, `LogFree.scalar_bound`, `Variance.Pointwise.term_pw` (weights as parameters), `ExactEntropyStatement.gLim`.
+
+| old name | new name |
+|---|---|
+| module `ExactEntropy/LogFree/StepM2` | `ExactEntropy/LogFree/StepTools` (the lemmas that do not concern `m̃₂`) |
+| `LogFree.frame_facts` | `LogFree.re_trace_Gam_sq_le_one` (only `tr Γ² ≤ 1`) |
+| `LogFree.dG_centred` | `Variance.Pointwise.dG_centred`, with weights as parameters |
+| `LogFree.iter_quad` | `LogFree.iter_sq` |
+| `LogFree.m2_to_M` | `LogFree.exp_mul_le_Gam3` |
+
+Deleted from `LogFree`: `m2_scalar`, `re_trace_quad`, `m2n_path_le`, `m2_final`, `P1_m2n_le`, `Em2n_le_prod`, `m2n_one`, `m2n_step_centred`,
+`trace_add_sq`, `re_trace_GMGM_nonneg`, `b3fn`, `b3_le`, `m3_poly_le`, `beta2_le`.
