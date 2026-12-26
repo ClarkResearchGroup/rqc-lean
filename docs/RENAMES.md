@@ -3080,3 +3080,10 @@ No main-line result uses them. Namespaces and declaration names are unchanged, a
 | `conjTranspose_exp_path`, `reTrCLM` (`Poincare/Smooth`) | `RqcLean/Haar/Poincare/Path` |
 | `Monitored/ExactEntropy/Variance/{AffSq, LipschitzStep, LogSqBound, UpperGrad, ExpectedGradient}` | `Misc/ExactEntropy/Variance/` (same names) |
 | the lemmas in these files that the main line uses: `step_swap`, `walk_setup`, `isUnit_det_of_BB`, `step_posDef`, `integrable_comp_step`, `WinReg` and its lemmas, `tower_W`, `var_telescope_W`, `IsSpectral.Pk`, `Pk_nonneg`, ... | `Monitored/ExactEntropy/Variance/SpectralWindows` |
+
+## Constant for random edges, polynomial in `k` (26 December 2026)
+
+| name | new | old |
+|---|---|---|
+| `randomEdgePolyC q` (`Results/Constants`) | `6·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
+| the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `6·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |

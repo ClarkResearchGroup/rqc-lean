@@ -278,7 +278,7 @@ theorem pkMix_pkL_div_le {t : ℝ} (hq : 2 ≤ q) (hY : 0 < pkY n q k Δ t) :
     ((pkL n q k Δ t : ℝ) + 1) / (q : ℝ) ^ pkL n q k Δ t ≤ 2 / pkY n q k Δ t := by
   have h2 : 2 * ⌈Real.logb q (pkY n q k Δ t)⌉₊ ≤ pkL n q k Δ t := by
     unfold pkL
-    have := le_max_left ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5 * rsM q k Δ + 1)
+    have := le_max_left ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5000 * (5 * rsM q k Δ + 1))
     omega
   have h1 := succ_div_pow_le hq h2
   have h3 : pkY n q k Δ t ≤ (q : ℝ) ^ ⌈Real.logb q (pkY n q k Δ t)⌉₊ := pow_le_of_logb_le hq hY le_rfl

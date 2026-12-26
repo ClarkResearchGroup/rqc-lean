@@ -5,26 +5,36 @@ import Results.Strong.Additive.HigherMoments.RandomEdges.AnyGraph
 /-!
 # The gate count in closed form
 
-Twice the number `pkCount` of gates after the seed is at most `10¹² (1 + log q)³ (E/c) k log(2k) log(2nk/θ)` when the
+Twice the number `pkCount` of gates after the seed is at most `6·10⁹ (1 + log q)² (E/c) k log(2k) log(2nk/θ)` when the
 parallel error to reach is `β = θ²/(2 (4k + 2)²)`, the accuracy of one half of the circuit in the cascade lift.
 
 ## Derivation
 
-Notation: `ℓ = 1 + log q`, `λ = log (2k) ≥ 1`, `P = 2nk/θ ≥ 32`, `X = log P ≥ 3`, `β` the parallel error to reach,
-`t = β²/16`, `W = E/c ≥ 1`, `E/rcSigma c ≤ 2 W`, `C₀ = randomEdgePolyC q = 10¹² ℓ³`. The constants `M`, `a`, `C₇`, `B`
-are bounded in `ConstantBounds.lean`. Every quantity is first bounded by `ℓ^i P^j`; numerical factors are absorbed by
-`32 ≤ P`.
+Notation: `ℓ = 1 + log q`, `r = √ℓ ≥ 1.3`, `λ = log (2k) ≥ 1`, `P = 2nk/θ ≥ 32`, `X = log P ≥ 3`, `β` the parallel error
+to reach, `t = β²/16`, `W = E/c ≥ 1`, `E/rcSigma c ≤ 2 W`, `C₀ = randomEdgePolyC q = 6·10⁹ ℓ²`. The constants `M`, `a`,
+`C₇`, `B` are bounded in `ConstantBounds.lean`.
+
+The cutoff `L`, up to a factor that does not matter:
 
 * `4 k + 2 ≤ 5 k` and `k/θ ≤ P/4`, so `1/β ≤ 50 k²/θ² ≤ P³`; `k/β² ≤ P⁷`; `D₀ = max 4 (64 k²/β²) ≤ P⁹`.
-* `a ≤ 2²⁶ ℓ² P²`, `C₇ ≤ 2¹⁹ ℓ² P⁴`, `B ≤ 2⁹⁹ ℓ P`.
-* `2 Z/t = 32 Z/β² ≤ 2¹³⁰ ℓ³ P¹⁵ ≤ ℓ³ P⁴¹`, so `log (2 Z/t) ≤ 42 ℓ X`.
-* `Y = 20480 a C₇ B n⁴/β² ≤ 2¹⁶⁰ ℓ⁵ P¹⁷ ≤ ℓ⁵ P⁴⁹`, so `log Y ≤ 51 ℓ X`.
-* `L = 2 max ⌈log Y/log q⌉ (5 M + 1) ≤ 4208 ℓ X`, from `1/log q ≤ 2`, `M ≤ 400 ℓ λ` and `λ ≤ X`.
-* decay: `16 a (2 W) log (2 Z/t) ≤ 16 · 4·10⁷ · 2 · 42 ℓ³ k λ W X ≤ 5.4·10¹⁰ ℓ³ k λ W X`.
-* growth: `(25 k/9) (2 W) (log D₀ + 2 L log q) ≤ 4.7·10⁴ ℓ² k W X`.
+* `a ≤ 2²⁶ ℓ² P²`, `C₇ ≤ 2¹⁹ ℓ² P⁴`, `B ≤ 2⁹⁹ ℓ P`, and `32 ≤ P` absorbs numerical factors:
+  `Y = 20480 a C₇ B n⁴/β² ≤ 2¹⁶⁰ ℓ⁵ P¹⁷ ≤ ℓ⁵ P⁴⁹`, so `log Y ≤ 51 ℓ X`.
+* `L = 2 max ⌈log Y/log q⌉ (5000 (5 M + 1)) ≤ 2.002·10⁷ ℓ λ + 204 ℓ X`, from `1/log q ≤ 2` and `M ≤ 400 ℓ λ`.
+
+Large systems, `L ≤ n`. The entropy decay gives the leading term:
+
+* `M ≥ 32 pfW ≥ 160`, so `n ≥ L ≥ 8.01·10⁶`. As `θ ≤ 1/4`, `P ≥ 8 n k`, and `X ≥ log k + 17.8`.
+* `n²/β ≤ 50 n² k²/θ² = 12.5 P²`. With `λ ≤ k`, `a ≤ 4·10⁷ ℓ² k λ`, `C₇ ≤ 504000 ℓ² λ k³`, `B ≤ 2⁹⁹ ℓ k`,
+  `2 Z/t = 128 (n²/β)² (2 a k log q + 14 C₇ B) ≤ 2¹³⁷ ℓ³ k⁵ P⁴`.
+* So `log (2 Z/t) ≤ 137 log 2 + 6 (r − 1) + 5 log k + 4 X ≤ 7.3 r X`, by `X ≥ log k + 17.8` and `r ≥ 1.3`.
+* decay: `16 a (2 W) log (2 Z/t) ≤ 16 · 1.245·10⁷ r³ k λ · 2 W · 7.3 r X ≤ 2.91·10⁹ ℓ² k λ W X`.
+* growth: `(25 k/9) (2 W) (log D₀ + 2 L log q) ≤ 2.3·10⁸ ℓ² k λ W + 2400 ℓ² k W X`, and `X ≥ 17` makes this at most
+  `1.4·10⁷ ℓ² k λ W X`.
 * contraction: `(4/Δ²) W log (k/β²) ≤ 700 W X`.
-* The three sums rounded up, times two: at most `1.1·10¹¹ ℓ³ W k λ X ≤ C₀ W k λ X`.
-* small systems, `n < L`: `mlSmallC ≤ 400 k ℓ` and `n + log (1/β) ≤ 4211 ℓ X`, together at most `1.7·10⁶ ℓ² k W X`.
+* The three sums rounded up, times two: at most `5.85·10⁹ ℓ² W k λ X ≤ C₀ W k λ X`.
+
+Small systems, `n < L`: `mlSmallC ≤ 400 k ℓ` and `n + log (1/β) ≤ 2.002·10⁷ ℓ λ + 204 ℓ X + 3 X`. Twice the product with
+`W` is at most `5.4·10⁹ ℓ² k λ W X`, by `X ≥ 3`.
 
 Matched form: with `x = log (1/θ) ≥ log 4`, the seed is repeated `R = maReps θ (θ⁴/(160000 k⁶))` times. As
 `log 160000 ≤ 18 log 2 = 9 log 4` and `12 ≤ 9 log 4`, `R ≤ 1 + (2 log 160000 + 12 log k + 8 x)/x ≤ 27 + 9 log k`, so
@@ -70,9 +80,10 @@ theorem cntb_three_le_log {P : ℝ} (hP : 32 ≤ P) : 3 ≤ Real.log P := by
   have h2 := Real.log_two_gt_d9
   linarith
 
-/-- `P = 2nk/θ` is at least `32`, `2 k` and `n`. -/
+/-- `P = 2nk/θ` is at least `32`, `2 k`, `n` and `8 n k`. -/
 theorem cntb_base_le (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) :
-    (32 : ℝ) ≤ 2 * n * k / θ ∧ 2 * (k : ℝ) ≤ 2 * n * k / θ ∧ (n : ℝ) ≤ 2 * n * k / θ := by
+    (32 : ℝ) ≤ 2 * n * k / θ ∧ 2 * (k : ℝ) ≤ 2 * n * k / θ ∧ (n : ℝ) ≤ 2 * n * k / θ ∧
+      8 * ((n : ℝ) * k) ≤ 2 * n * k / θ := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hk0 : (0 : ℝ) ≤ k := by linarith
@@ -81,13 +92,29 @@ theorem cntb_base_le (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤
   have h2 : (n : ℝ) * 2 ≤ n * k := mul_le_mul_of_nonneg_left hk2 hn0
   have h3 : (k : ℝ) * θ ≤ k * (1 / 4) := mul_le_mul_of_nonneg_left hθ4 hk0
   have h4 : (n : ℝ) * θ ≤ n * (1 / 4) := mul_le_mul_of_nonneg_left hθ4 hn0
-  refine ⟨?_, ?_, ?_⟩
+  have h5 : (n : ℝ) * k * θ ≤ n * k * (1 / 4) := mul_le_mul_of_nonneg_left hθ4 (mul_nonneg hn0 hk0)
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [le_div_iff₀ hθ]
     linarith
   · rw [le_div_iff₀ hθ]
     linarith
   · rw [le_div_iff₀ hθ]
     linarith
+  · rw [le_div_iff₀ hθ]
+    linarith
+
+/-- `n²/β ≤ (25/2) (2nk/θ)²` for the accuracy `β = θ²/(2 (4k + 2)²)`. -/
+theorem cntb_sq_mul_inv_beta_le (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) :
+    (n : ℝ) ^ 2 * (1 / (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) ≤ 25 / 2 * (2 * n * k / θ) ^ 2 := by
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have h5 : (4 * (k : ℝ) + 2) ^ 2 ≤ (5 * (k : ℝ)) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+  calc (n : ℝ) ^ 2 * (1 / (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) =
+        2 * (n : ℝ) ^ 2 * (4 * (k : ℝ) + 2) ^ 2 / θ ^ 2 := by
+        rw [one_div_div]
+        ring
+    _ ≤ 2 * (n : ℝ) ^ 2 * (5 * (k : ℝ)) ^ 2 / θ ^ 2 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h5 (by positivity)) (sq_nonneg θ)
+    _ = 25 / 2 * (2 * n * k / θ) ^ 2 := by ring
 
 /-- The inverse of the accuracy `β = θ²/(2 (4k + 2)²)` is at most `(2nk/θ)³`. -/
 theorem cntb_inv_beta_le (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) :
@@ -136,52 +163,46 @@ theorem cntb_C_pow {C l K m P : ℝ} (hK : 0 ≤ K) (hm : 0 ≤ m) (hKP : K ≤ 
     _ ≤ 2 ^ 19 * l ^ 2 * P * P ^ 3 := mul_le_mul h3 h1 (pow_nonneg hK 3) (by positivity)
     _ = 2 ^ 19 * l ^ 2 * P ^ 4 := by ring
 
-/-- `4 n⁴ (2 a k log q + 14 C₇ B) ≤ 2¹²⁵ ℓ³ P⁹`. -/
-theorem cntb_Z_pow {a C B N K g l P : ℝ} (ha0 : 0 ≤ a) (hC0 : 0 ≤ C) (hB0 : 0 ≤ B) (hN0 : 0 ≤ N) (hK0 : 0 ≤ K)
-    (hg0 : 0 ≤ g) (hgl : g ≤ l) (hP : 32 ≤ P) (ha : a ≤ 2 ^ 26 * l ^ 2 * P ^ 2) (hC : C ≤ 2 ^ 19 * l ^ 2 * P ^ 4)
-    (hB : B ≤ 2 ^ 99 * l * P) (hK : K ≤ P) (hN : N ≤ P) :
-    4 * N ^ 4 * (2 * a * K * g + 14 * C * B) ≤ 2 ^ 125 * l ^ 3 * P ^ 9 := by
-  have hP0 : 0 < P := by linarith
-  have hl0 : 0 ≤ l := hg0.trans hgl
-  have h1 : 2 * a * K * g ≤ 2 * (2 ^ 26 * l ^ 2 * P ^ 2) * P * l :=
-    mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left ha (by norm_num)) hK hK0 (by positivity)) hgl hg0
-      (by positivity)
-  have h2 : 14 * C * B ≤ 14 * (2 ^ 19 * l ^ 2 * P ^ 4) * (2 ^ 99 * l * P) :=
-    mul_le_mul (mul_le_mul_of_nonneg_left hC (by norm_num)) hB hB0 (by positivity)
-  have h3 : P ^ 3 ≤ P ^ 5 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have h5 : l ^ 3 * P ^ 3 ≤ l ^ 3 * P ^ 5 := mul_le_mul_of_nonneg_left h3 (by positivity)
-  have h6 : 0 ≤ l ^ 3 * P ^ 5 := by positivity
-  have e1 : 2 * (2 ^ 26 * l ^ 2 * P ^ 2) * P * l = 2 ^ 27 * (l ^ 3 * P ^ 3) := by ring
-  have e2 : 14 * (2 ^ 19 * l ^ 2 * P ^ 4) * (2 ^ 99 * l * P) = 14 * 2 ^ 118 * (l ^ 3 * P ^ 5) := by ring
-  rw [e1] at h1
-  rw [e2] at h2
-  have h7 : 2 ^ 27 * (l ^ 3 * P ^ 3) ≤ 2 ^ 27 * (l ^ 3 * P ^ 5) := mul_le_mul_of_nonneg_left h5 (by norm_num)
-  have h8 : (2 ^ 27 + 14 * 2 ^ 118) * (l ^ 3 * P ^ 5) ≤ 2 ^ 123 * (l ^ 3 * P ^ 5) :=
-    mul_le_mul_of_nonneg_right (by norm_num) h6
-  have h4 : 2 * a * K * g + 14 * C * B ≤ 2 ^ 123 * (l ^ 3 * P ^ 5) := by
-    refine (add_le_add (h1.trans h7) h2).trans (le_trans (le_of_eq ?_) h8)
+/-- `2 Z/t ≤ 2¹³⁷ ℓ³ k⁵ P⁴` for `Z = 4 n⁴ (2 a k log q + 14 C₇ B)`, `t = β²/16` and `n²/β ≤ (25/2) P²`; `K`, `m`, `g` stand
+for `k`, `log (2k)`, `log q`. -/
+theorem cntb_Zt_le {a C B N K g l m P β : ℝ} (ha0 : 0 ≤ a) (hC0 : 0 ≤ C) (hB0 : 0 ≤ B) (hK : 1 ≤ K) (hl : 1 ≤ l)
+    (hg0 : 0 ≤ g) (hgl : g ≤ l) (hmK : m ≤ K) (ha : a ≤ 4 * 10 ^ 7 * l ^ 2 * (K * m))
+    (hC : C ≤ 504000 * l ^ 2 * m * K ^ 3) (hB : B ≤ 2 ^ 99 * l * K) (hβ : 0 < β)
+    (hN : N ^ 2 * (1 / β) ≤ 25 / 2 * P ^ 2) :
+    2 * (4 * N ^ 4 * (2 * a * K * g + 14 * C * B)) / (β ^ 2 / 16) ≤ 2 ^ 137 * (l ^ 3 * K ^ 5 * P ^ 4) := by
+  have hK0 : 0 ≤ K := by linarith
+  have hl0 : 0 ≤ l := by linarith
+  have ha' : a ≤ 4 * 10 ^ 7 * l ^ 2 * (K * K) :=
+    ha.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hmK hK0) (by positivity))
+  have hC' : C ≤ 504000 * l ^ 2 * K * K ^ 3 :=
+    hC.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hmK (by positivity)) (pow_nonneg hK0 3))
+  have h1 : 2 * a * K * g ≤ 8 * 10 ^ 7 * (l ^ 3 * K ^ 5) := by
+    calc 2 * a * K * g ≤ 2 * (4 * 10 ^ 7 * l ^ 2 * (K * K)) * K * l :=
+          mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha' (by norm_num)) hK0) hgl hg0
+            (by positivity)
+      _ = 8 * 10 ^ 7 * (l ^ 3 * K ^ 3) := by ring
+      _ ≤ 8 * 10 ^ 7 * (l ^ 3 * K ^ 5) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hK (by norm_num)) (pow_nonneg hl0 3)) (by norm_num)
+  have h2 : 14 * C * B ≤ 7056000 * 2 ^ 99 * (l ^ 3 * K ^ 5) := by
+    calc 14 * C * B ≤ 14 * (504000 * l ^ 2 * K * K ^ 3) * (2 ^ 99 * l * K) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hC' (by norm_num)) hB hB0 (by positivity)
+      _ = 7056000 * 2 ^ 99 * (l ^ 3 * K ^ 5) := by ring
+  have h3 : (8 * 10 ^ 7 + 7056000 * 2 ^ 99) * (l ^ 3 * K ^ 5) ≤ 2 ^ 122 * (l ^ 3 * K ^ 5) :=
+    mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+  have h4 : 2 * a * K * g + 14 * C * B ≤ 2 ^ 122 * (l ^ 3 * K ^ 5) := by
+    refine (add_le_add h1 h2).trans (le_trans (le_of_eq ?_) h3)
     ring
-  have h9 : 4 * N ^ 4 ≤ 4 * P ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hN0 hN 4) (by norm_num)
-  calc 4 * N ^ 4 * (2 * a * K * g + 14 * C * B) ≤ 4 * P ^ 4 * (2 ^ 123 * (l ^ 3 * P ^ 5)) :=
-        mul_le_mul h9 h4 (by positivity) (by positivity)
-    _ = 2 ^ 125 * l ^ 3 * P ^ 9 := by ring
-
-/-- `2 Z/t ≤ ℓ³ P⁴¹` for `t = β²/16` and `1/β ≤ P³`. -/
-theorem cntb_Zt_pow {Z l P β : ℝ} (hl : 1 ≤ l) (hP : 32 ≤ P) (hβ : 0 < β) (hb : 1 / β ≤ P ^ 3)
-    (hZ : Z ≤ 2 ^ 125 * l ^ 3 * P ^ 9) : 2 * Z / (β ^ 2 / 16) ≤ l ^ 3 * P ^ 41 := by
-  have hP0 : 0 < P := by linarith
-  have hl0 : 0 < l := by linarith
-  have hb0 : 0 ≤ 1 / β := by positivity
-  have h26 : (32 : ℝ) ^ 26 ≤ P ^ 26 := pow_le_pow_left₀ (by norm_num) hP 26
-  have hb2 : (1 / β) ^ 2 ≤ (P ^ 3) ^ 2 := pow_le_pow_left₀ hb0 hb 2
-  calc 2 * Z / (β ^ 2 / 16) = 32 * Z * (1 / β) ^ 2 := by
+  have hS0 : 0 ≤ 2 * a * K * g + 14 * C * B := by positivity
+  have hNP : (N ^ 2 * (1 / β)) ^ 2 ≤ (25 / 2 * P ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) hN 2
+  calc 2 * (4 * N ^ 4 * (2 * a * K * g + 14 * C * B)) / (β ^ 2 / 16) =
+        128 * (N ^ 2 * (1 / β)) ^ 2 * (2 * a * K * g + 14 * C * B) := by
         rw [div_div_eq_mul_div]
         ring
-    _ ≤ 32 * (2 ^ 125 * l ^ 3 * P ^ 9) * (P ^ 3) ^ 2 :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hZ (by norm_num)) hb2 (sq_nonneg _) (by positivity)
-    _ = 32 ^ 26 * (l ^ 3 * P ^ 15) := by ring
-    _ ≤ P ^ 26 * (l ^ 3 * P ^ 15) := mul_le_mul_of_nonneg_right h26 (by positivity)
-    _ = l ^ 3 * P ^ 41 := by ring
+    _ ≤ 128 * (25 / 2 * P ^ 2) ^ 2 * (2 ^ 122 * (l ^ 3 * K ^ 5)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hNP (by norm_num)) h4 hS0 (by positivity)
+    _ = 20000 * 2 ^ 122 * (l ^ 3 * K ^ 5 * P ^ 4) := by ring
+    _ ≤ 2 ^ 137 * (l ^ 3 * K ^ 5 * P ^ 4) := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 /-- `1280 a C₇ B n⁴/t ≤ ℓ⁵ P⁴⁹` for `t = β²/16` and `1/β ≤ P³`. -/
 theorem cntb_Y_pow {a C B N l P β : ℝ} (hC0 : 0 ≤ C) (hB0 : 0 ≤ B) (hN0 : 0 ≤ N) (hl : 1 ≤ l)
@@ -231,30 +252,67 @@ theorem cntb_consts_pow (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 1 / 5 ≤ Δ) {P : 
 
 /-! ## The logarithms in the counts -/
 
-/-- `log (2 Z/t) ≤ 42 (1 + log q) log P`. -/
-theorem cntb_log_Z_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 ≤ Δ) {P β : ℝ} (hP : 32 ≤ P)
-    (h2k : 2 * (k : ℝ) ≤ P) (hnP : (n : ℝ) ≤ P) (hβ : 0 < β) (hb : 1 / β ≤ P ^ 3) :
-    Real.log (2 * pkZ n q k Δ / (β ^ 2 / 16)) ≤ 42 * ((1 + Real.log q) * Real.log P) := by
-  obtain ⟨hA, hC, hB⟩ := cntb_consts_pow hq hk hΔ h2k
+/-- `log P ≥ log k + 17.8` if `L ≤ n` and `P ≥ 8 n k`, because `L ≥ 10⁴ (5 · 160 + 1)`. -/
+theorem cntb_log_ge_of_pkL_le (hk : 2 ≤ k) {t P : ℝ} (hL : pkL n q k Δ t ≤ n) (h8 : 8 * ((n : ℝ) * k) ≤ P) :
+    Real.log k + 89 / 5 ≤ Real.log P := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hn : 8010000 ≤ n := by
+    have h1 := rsM_ge q k Δ
+    have h2 : 5 ≤ pfW q k := by
+      unfold pfW
+      exact le_max_left _ _
+    have h3 := le_max_right ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5000 * (5 * rsM q k Δ + 1))
+    unfold pkL at hL
+    omega
+  have hn' : (8010000 : ℝ) ≤ n := by exact_mod_cast hn
+  have h4 : (64080000 : ℝ) * k ≤ P := by
+    have h := mul_le_mul_of_nonneg_right hn' hk0.le
+    linarith only [h, h8]
+  have h5 := Real.log_le_log (mul_pos (by norm_num) hk0) h4
+  rw [Real.log_mul (by norm_num) hk0.ne'] at h5
+  have h6 : (89 : ℝ) / 5 ≤ Real.log 64080000 := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2 ^ 129) (by norm_num : (2 : ℝ) ^ 129 ≤ 64080000 ^ 5)
+    rw [Real.log_pow, Real.log_pow] at h
+    push_cast at h
+    linarith only [h, Real.log_two_gt_d9]
+  linarith only [h5, h6]
+
+/-- `log (2 Z/t) ≤ 7.3 √(1 + log q) log P` if `log P ≥ log k + 17.8`. -/
+theorem cntb_log_Z_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 ≤ Δ) {P β : ℝ} (hP0 : 0 < P) (hβ : 0 < β)
+    (hN : (n : ℝ) ^ 2 * (1 / β) ≤ 25 / 2 * P ^ 2) (hX : Real.log k + 89 / 5 ≤ Real.log P) :
+    Real.log (2 * pkZ n q k Δ / (β ^ 2 / 16)) ≤ 73 / 10 * (√(1 + Real.log q) * Real.log P) := by
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
+  have hk0 : (0 : ℝ) < k := by linarith
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hg := rs_log_q_nonneg hq
   have ha0 : 0 < pkA q k Δ := by linarith [five_le_pkA hq hk Δ]
   have hC0 := rsC7k_pos hq hk (rsM q k Δ)
   have hB0 := rsBk_pos hq k
   have hl : 1 ≤ 1 + Real.log q := by linarith
-  have hZ : pkZ n q k Δ ≤ 2 ^ 125 * (1 + Real.log q) ^ 3 * P ^ 9 := by
+  have hl0 : 0 < 1 + Real.log q := by linarith
+  have h2 := Real.log_two_lt_d9
+  have hmK : Real.log (2 * k) ≤ k := by
+    rw [Real.log_mul two_ne_zero hk0.ne']
+    linarith only [h2, Real.log_le_sub_one_of_pos hk0]
+  have hZ : 2 * pkZ n q k Δ / (β ^ 2 / 16) ≤ 2 ^ 137 * ((1 + Real.log q) ^ 3 * (k : ℝ) ^ 5 * P ^ 4) := by
     unfold pkZ
-    exact cntb_Z_pow ha0.le hC0.le hB0.le hn0.le hk0.le hg (by linarith) hP hA hC hB (by linarith) hnP
+    exact cntb_Zt_le ha0.le hC0.le hB0.le hk1 hl hg (by linarith) hmK (pkA_le hq hk hΔ) (pk_rsC7k_le hq hk hΔ)
+      (pk_rsBk_le hq hk) hβ hN
   have hZ0 : 0 < pkZ n q k Δ := by
     unfold pkZ
     positivity
-  have h := cntb_log_le (by positivity) hl (by linarith) (cntb_Zt_pow hl hP hβ hb hZ)
+  have h := Real.log_le_log (by positivity) hZ
+  have hlk : 0 < (1 + Real.log q) ^ 3 * (k : ℝ) ^ 5 := mul_pos (pow_pos hl0 3) (pow_pos hk0 5)
+  rw [Real.log_mul (by norm_num : (2 : ℝ) ^ 137 ≠ 0) (mul_pos hlk (pow_pos hP0 4)).ne',
+    Real.log_mul hlk.ne' (pow_pos hP0 4).ne', Real.log_mul (pow_pos hl0 3).ne' (pow_pos hk0 5).ne', Real.log_pow,
+    Real.log_pow, Real.log_pow, Real.log_pow] at h
   push_cast at h
-  have hX := cntb_three_le_log hP
-  have h1 := mul_le_mul_of_nonneg_left hX (show 0 ≤ 1 + Real.log q by linarith)
-  have h2 : Real.log P ≤ (1 + Real.log q) * Real.log P := le_mul_of_one_le_left (by linarith) hl
-  linarith only [h, h1, h2]
+  have hr := (pk_root_facts hq).1
+  have hll := pk_log_root_le hq
+  have hlk0 := Real.log_nonneg hk1
+  have hrX : 0 ≤ (√(1 + Real.log q) - 13 / 10) * (Real.log P - 89 / 5) :=
+    mul_nonneg (by linarith only [hr]) (by linarith only [hX, hlk0])
+  linarith only [h, h2, hr, hll, hlk0, hrX, hX]
 
 /-- `log Y ≤ 51 (1 + log q) log P`. -/
 theorem cntb_log_Y_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 ≤ Δ) {P β : ℝ} (hP : 32 ≤ P)
@@ -280,34 +338,33 @@ theorem cntb_log_Y_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 
   have h2 : Real.log P ≤ (1 + Real.log q) * Real.log P := le_mul_of_one_le_left (by linarith) hl
   linarith only [h, h1, h2, hl]
 
-/-- The cutoff: `L ≤ 4208 (1 + log q) log P`. -/
+/-- The cutoff: `L ≤ 20020000 (1 + log q) log (2k) + 204 (1 + log q) log P`. -/
 theorem cntb_pkL_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 ≤ Δ) {P β : ℝ} (hP : 32 ≤ P)
     (h2k : 2 * (k : ℝ) ≤ P) (hnP : (n : ℝ) ≤ P) (hβ : 0 < β) (hb : 1 / β ≤ P ^ 3) :
-    (pkL n q k Δ (β ^ 2 / 16) : ℝ) ≤ 4208 * ((1 + Real.log q) * Real.log P) := by
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+    (pkL n q k Δ (β ^ 2 / 16) : ℝ) ≤
+      20020000 * ((1 + Real.log q) * Real.log (2 * k)) + 204 * ((1 + Real.log q) * Real.log P) := by
   have hg := rs_log_q_nonneg hq
   have hX := cntb_three_le_log hP
   have hu : 1 ≤ (1 + Real.log q) * Real.log P := one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-  have hmX : Real.log (2 * k) ≤ Real.log P := Real.log_le_log (by linarith) h2k
-  have hM : (rsM q k Δ : ℝ) ≤ 400 * ((1 + Real.log q) * Real.log P) := by
-    have h1 := pk_rsM_le hq hk hΔ
-    have h2 := mul_le_mul_of_nonneg_left hmX (show 0 ≤ 400 * (1 + Real.log q) by linarith)
-    rw [mul_assoc 400 (1 + Real.log q) (Real.log P)] at h2
-    exact h1.trans h2
+  have hv : 1 ≤ (1 + Real.log q) * Real.log (2 * k) :=
+    one_le_mul_of_one_le_of_one_le (by linarith) (one_le_log_two_mul hk)
+  have hM : (rsM q k Δ : ℝ) ≤ 400 * ((1 + Real.log q) * Real.log (2 * k)) :=
+    (pk_rsM_le hq hk hΔ).trans (le_of_eq (mul_assoc _ _ _))
   have hY := cntb_log_Y_le hq hk hn hΔ hP h2k hnP hβ hb
   set u : ℝ := (1 + Real.log q) * Real.log P
+  set v : ℝ := (1 + Real.log q) * Real.log (2 * k)
   have hlogb : Real.logb q (pkY n q k Δ (β ^ 2 / 16)) ≤ 2 * (51 * u) := by
     unfold Real.logb
     exact (div_le_div_of_nonneg_right hY hg).trans (ma_div_log_q hq (by linarith))
   have hc := ma_ceil_le hlogb (by linarith)
-  have hmax : (max ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ (5 * rsM q k Δ + 1) : ℕ) ≤
-      ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ + (5 * rsM q k Δ + 1) :=
+  have hmax : (max ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ (5000 * (5 * rsM q k Δ + 1)) : ℕ) ≤
+      ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ + 5000 * (5 * rsM q k Δ + 1) :=
     max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
-  have hmax' : ((max ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ (5 * rsM q k Δ + 1) : ℕ) : ℝ) ≤
-      (⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ : ℝ) + (5 * rsM q k Δ + 1) := by exact_mod_cast hmax
+  have hmax' : ((max ⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ (5000 * (5 * rsM q k Δ + 1)) : ℕ) : ℝ) ≤
+      (⌈Real.logb q (pkY n q k Δ (β ^ 2 / 16))⌉₊ : ℝ) + 5000 * (5 * rsM q k Δ + 1) := by exact_mod_cast hmax
   unfold pkL
   rw [Nat.cast_mul, Nat.cast_ofNat]
-  linarith only [hmax', hc, hM, hu]
+  linarith only [hmax', hc, hM, hv]
 
 /-- `log D₀ ≤ 9 log P` for `D₀ = max 4 (β²/(64 k²))⁻¹`. -/
 theorem cntb_log_D_le (hk : 2 ≤ k) {P β : ℝ} (hP : 32 ≤ P) (h2k : 2 * (k : ℝ) ≤ P) (hβ : 0 < β)
@@ -349,21 +406,19 @@ theorem cntb_log_contr_le (hk : 2 ≤ k) {P β : ℝ} (hP : 32 ≤ P) (h2k : 2 *
 
 /-! ## The three counts -/
 
-/-- The gates until the Bell weights are below their cap. -/
-theorem cntb_growth_le (hq : 2 ≤ q) {E c : ℕ} (hc1 : 1 ≤ c) {t D₀ X : ℝ} (hX : 0 ≤ X)
-    (hD : Real.log D₀ ≤ 9 * X) (hL : (pkL n q k Δ t : ℝ) ≤ 4208 * ((1 + Real.log q) * X)) :
+/-- The gates until the Bell weights are below their cap, for a bound `l` of the cutoff `L`. -/
+theorem cntb_growth_le (hq : 2 ≤ q) {E c : ℕ} (hc1 : 1 ≤ c) {t D₀ X l : ℝ} (hX : 0 ≤ X)
+    (hD : Real.log D₀ ≤ 9 * X) (hL : (pkL n q k Δ t : ℝ) ≤ l) :
     (pkGrowth n q k E c Δ t D₀ : ℝ) ≤ 25 * (k : ℝ) / 9 * (2 * ((E : ℝ) / c)) *
-      (9 * X + 2 * (4208 * ((1 + Real.log q) * X)) * (1 + Real.log q)) + 1 := by
+      (9 * X + 2 * l * (1 + Real.log q)) + 1 := by
   have hg := rs_log_q_nonneg hq
-  have hl0 : 0 ≤ 1 + Real.log q := by linarith
+  have hl0 : 0 ≤ l := le_trans (Nat.cast_nonneg _) hL
   have hσ := ma_div_rcSigma_le (E := E) hc1
   have hσ0 : 0 ≤ (E : ℝ) / rcSigma c := div_nonneg (Nat.cast_nonneg _) (rcSigma_pos c).le
-  have hu : 0 ≤ (1 + Real.log q) * X := mul_nonneg hl0 hX
   have hk0 : 0 ≤ 25 * (k : ℝ) / 9 := by positivity
-  have hS : 0 ≤ 9 * X + 2 * (4208 * ((1 + Real.log q) * X)) * (1 + Real.log q) :=
-    add_nonneg (by linarith) (mul_nonneg (by linarith) hl0)
-  have h1 : Real.log D₀ + 2 * (pkL n q k Δ t : ℝ) * Real.log q ≤
-      9 * X + 2 * (4208 * ((1 + Real.log q) * X)) * (1 + Real.log q) :=
+  have hS : 0 ≤ 9 * X + 2 * l * (1 + Real.log q) :=
+    add_nonneg (by linarith) (mul_nonneg (by linarith) (by linarith))
+  have h1 : Real.log D₀ + 2 * (pkL n q k Δ t : ℝ) * Real.log q ≤ 9 * X + 2 * l * (1 + Real.log q) :=
     add_le_add hD (mul_le_mul (mul_le_mul_of_nonneg_left hL (by norm_num)) (by linarith) hg (by linarith))
   have hW : 0 ≤ 2 * ((E : ℝ) / c) := hσ0.trans hσ
   unfold pkGrowth
@@ -373,20 +428,20 @@ theorem cntb_growth_le (hq : 2 ≤ q) {E c : ℕ} (hc1 : 1 ≤ c) {t D₀ X : �
 
 /-- The gates of the entropy decay. -/
 theorem cntb_decay_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 1 / 5 ≤ Δ) {E c : ℕ} (hc1 : 1 ≤ c) {t X : ℝ} (hX : 0 ≤ X)
-    (hZ : Real.log (2 * pkZ n q k Δ / t) ≤ 42 * ((1 + Real.log q) * X)) :
-    (pkDecay n q k E c Δ t : ℝ) ≤ 16 * (4 * 10 ^ 7 * (1 + Real.log q) ^ 2 * (k * Real.log (2 * k))) *
-      (2 * ((E : ℝ) / c)) * (42 * ((1 + Real.log q) * X)) + 1 := by
-  have hg := rs_log_q_nonneg hq
-  have hA := pkA_le hq hk hΔ
+    (hZ : Real.log (2 * pkZ n q k Δ / t) ≤ 73 / 10 * (√(1 + Real.log q) * X)) :
+    (pkDecay n q k E c Δ t : ℝ) ≤ 16 * (12450000 * (√(1 + Real.log q) ^ 3 * (k * Real.log (2 * k)))) *
+      (2 * ((E : ℝ) / c)) * (73 / 10 * (√(1 + Real.log q) * X)) + 1 := by
+  have hA := pkA_le_root hq hk hΔ
   have ha0 : 0 ≤ pkA q k Δ := by linarith [five_le_pkA hq hk Δ]
   have hσ := ma_div_rcSigma_le (E := E) hc1
   have hσ0 : 0 ≤ (E : ℝ) / rcSigma c := div_nonneg (Nat.cast_nonneg _) (rcSigma_pos c).le
-  have hu : 0 ≤ 42 * ((1 + Real.log q) * X) := mul_nonneg (by norm_num) (mul_nonneg (by linarith) hX)
+  have hu : 0 ≤ 73 / 10 * (√(1 + Real.log q) * X) :=
+    mul_nonneg (by norm_num) (mul_nonneg (Real.sqrt_nonneg _) hX)
   have h16a : 0 ≤ 16 * pkA q k Δ := by linarith
-  have h16 : 16 * pkA q k Δ ≤ 16 * (4 * 10 ^ 7 * (1 + Real.log q) ^ 2 * (k * Real.log (2 * k))) :=
+  have h16 : 16 * pkA q k Δ ≤ 16 * (12450000 * (√(1 + Real.log q) ^ 3 * (k * Real.log (2 * k)))) :=
     mul_le_mul_of_nonneg_left hA (by norm_num)
   have h1 : 16 * pkA q k Δ * ((E : ℝ) / rcSigma c) ≤
-      16 * (4 * 10 ^ 7 * (1 + Real.log q) ^ 2 * (k * Real.log (2 * k))) * (2 * ((E : ℝ) / c)) :=
+      16 * (12450000 * (√(1 + Real.log q) ^ 3 * (k * Real.log (2 * k)))) * (2 * ((E : ℝ) / c)) :=
     mul_le_mul h16 hσ hσ0 (h16a.trans h16)
   unfold pkDecay
   refine ma_ceil_le ?_ (mul_nonneg ((mul_nonneg h16a hσ0).trans h1) hu)
@@ -431,53 +486,65 @@ theorem cntb_mlSmallC_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 1 / 5 ≤ Δ) :
 
 /-! ## The sum -/
 
-/-- The sum of the three counts, as an inequality between real numbers. -/
-theorem cntb_sum_large {K W X l m : ℝ} (hK : 1 ≤ K) (hW : 1 ≤ W) (hX : 1 ≤ X) (hl : 1 ≤ l) (hm : 1 ≤ m) :
-    2 * ((25 * K / 9 * (2 * W) * (9 * X + 2 * (4208 * (l * X)) * l) + 1) +
-      (16 * (4 * 10 ^ 7 * l ^ 2 * (K * m)) * (2 * W) * (42 * (l * X)) + 1) + (100 * (W * (7 * X)) + 1)) ≤
-      10 ^ 12 * l ^ 3 * (W * (K * m * X)) := by
-  have hl3 : 1 ≤ l ^ 3 := one_le_pow₀ hl
-  have hWX : 1 ≤ W * X := one_le_mul_of_one_le_of_one_le hW hX
-  have hKWX : 1 ≤ K * W * X := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hK hW) hX
-  have e1 : K * W * X ≤ l ^ 3 * (W * (K * m * X)) := by
-    calc K * W * X ≤ K * W * X * (l ^ 3 * m) :=
-          le_mul_of_one_le_right (by linarith) (one_le_mul_of_one_le_of_one_le hl3 hm)
-      _ = l ^ 3 * (W * (K * m * X)) := by ring
-  have e2 : K * W * X * l ^ 2 ≤ l ^ 3 * (W * (K * m * X)) := by
-    calc K * W * X * l ^ 2 ≤ K * W * X * l ^ 2 * (l * m) :=
-          le_mul_of_one_le_right (mul_nonneg (by linarith) (sq_nonneg l)) (one_le_mul_of_one_le_of_one_le hl hm)
-      _ = l ^ 3 * (W * (K * m * X)) := by ring
+/-- The sum of the three counts, as an inequality between real numbers; `l`, `r`, `m` stand for `1 + log q`, `√l`,
+`log (2k)`. -/
+theorem cntb_sum_large {K W X l r m : ℝ} (hK : 1 ≤ K) (hW : 1 ≤ W) (hX : 17 ≤ X) (hl : 1 ≤ l) (hr : r ^ 2 = l)
+    (hm : 1 ≤ m) :
+    2 * ((25 * K / 9 * (2 * W) * (9 * X + 2 * (20020000 * (l * m) + 204 * (l * X)) * l) + 1) +
+      (16 * (12450000 * (r ^ 3 * (K * m))) * (2 * W) * (73 / 10 * (r * X)) + 1) + (100 * (W * (7 * X)) + 1)) ≤
+      6 * 10 ^ 9 * l ^ 2 * (W * (K * m * X)) := by
+  have hl2 : 1 ≤ l ^ 2 := one_le_pow₀ hl
+  have hKW : 1 ≤ K * W := one_le_mul_of_one_le_of_one_le hK hW
+  have hKWX : 1 ≤ K * W * X := one_le_mul_of_one_le_of_one_le hKW (by linarith)
+  have e2 : K * W * X * l ^ 2 ≤ l ^ 2 * (W * (K * m * X)) := by
+    calc K * W * X * l ^ 2 ≤ K * W * X * l ^ 2 * m :=
+          le_mul_of_one_le_right (mul_nonneg (by linarith) (sq_nonneg l)) hm
+      _ = l ^ 2 * (W * (K * m * X)) := by ring
+  have e1 : K * W * X ≤ K * W * X * l ^ 2 := le_mul_of_one_le_right (by linarith) hl2
   have e3 : W * X ≤ K * W * X := by
-    calc W * X ≤ W * X * K := le_mul_of_one_le_right (by linarith) hK
+    calc W * X ≤ W * X * K := le_mul_of_one_le_right (mul_nonneg (by linarith) (by linarith)) hK
       _ = K * W * X := by ring
-  have e : 2 * ((25 * K / 9 * (2 * W) * (9 * X + 2 * (4208 * (l * X)) * l) + 1) +
-      (16 * (4 * 10 ^ 7 * l ^ 2 * (K * m)) * (2 * W) * (42 * (l * X)) + 1) + (100 * (W * (7 * X)) + 1)) =
-      100 * (K * W * X) + 841600 / 9 * (K * W * X * l ^ 2) + 107520000000 * (l ^ 3 * (W * (K * m * X))) +
-        1400 * (W * X) + 6 := by ring
-  rw [e, mul_assoc ((10 : ℝ) ^ 12) (l ^ 3) (W * (K * m * X))]
-  linarith only [e1, e2, e3, hKWX]
+  have e4 : K * W * m * l ^ 2 * 17 ≤ l ^ 2 * (W * (K * m * X)) := by
+    have h0 : 0 ≤ K * W * m * l ^ 2 := mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg l)
+    calc K * W * m * l ^ 2 * 17 ≤ K * W * m * l ^ 2 * X := mul_le_mul_of_nonneg_left hX h0
+      _ = l ^ 2 * (W * (K * m * X)) := by ring
+  have hr4 : r ^ 4 = l ^ 2 := by
+    rw [← hr]
+    ring
+  have e : 2 * ((25 * K / 9 * (2 * W) * (9 * X + 2 * (20020000 * (l * m) + 204 * (l * X)) * l) + 1) +
+      (16 * (12450000 * (r ^ 3 * (K * m))) * (2 * W) * (73 / 10 * (r * X)) + 1) + (100 * (W * (7 * X)) + 1)) =
+      100 * (K * W * X) + 4004000000 / 9 * (K * W * m * l ^ 2) + 40800 / 9 * (K * W * X * l ^ 2) +
+        5816640000 * (r ^ 4 * (W * (K * m * X))) + 1400 * (W * X) + 6 := by ring
+  rw [e, hr4, mul_assoc (6 * (10 : ℝ) ^ 9) (l ^ 2) (W * (K * m * X))]
+  linarith only [e1, e2, e3, e4, hKWX]
 
 /-- The count of the small systems, as an inequality between real numbers. -/
-theorem cntb_sum_small {K W X l m : ℝ} (hK : 1 ≤ K) (hW : 1 ≤ W) (hX : 1 ≤ X) (hl : 1 ≤ l) (hm : 1 ≤ m) :
-    2 * (400 * (K * l) * (W * (4208 * (l * X) + 3 * X)) + 1) ≤ 10 ^ 12 * l ^ 3 * (W * (K * m * X)) := by
-  have hKWX : 1 ≤ K * W * X := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hK hW) hX
+theorem cntb_sum_small {K W X l m : ℝ} (hK : 1 ≤ K) (hW : 1 ≤ W) (hX : 3 ≤ X) (hl : 1 ≤ l) (hm : 1 ≤ m) :
+    2 * (400 * (K * l) * (W * (20020000 * (l * m) + 204 * (l * X) + 3 * X)) + 1) ≤
+      6 * 10 ^ 9 * l ^ 2 * (W * (K * m * X)) := by
+  have hKW : 1 ≤ K * W := one_le_mul_of_one_le_of_one_le hK hW
+  have hKWX : 1 ≤ K * W * X := one_le_mul_of_one_le_of_one_le hKW (by linarith)
   have e1 : K * W * X ≤ K * W * X * l := le_mul_of_one_le_right (by linarith) hl
   have e2 : K * W * X * l ≤ K * W * X * l ^ 2 := by
     calc K * W * X * l ≤ K * W * X * l * l := le_mul_of_one_le_right (by linarith) hl
       _ = K * W * X * l ^ 2 := by ring
-  have e3 : K * W * X * l ^ 2 ≤ l ^ 3 * (W * (K * m * X)) := by
-    calc K * W * X * l ^ 2 ≤ K * W * X * l ^ 2 * (l * m) :=
-          le_mul_of_one_le_right (by linarith) (one_le_mul_of_one_le_of_one_le hl hm)
-      _ = l ^ 3 * (W * (K * m * X)) := by ring
-  have e : 2 * (400 * (K * l) * (W * (4208 * (l * X) + 3 * X)) + 1) =
-      3366400 * (K * W * X * l ^ 2) + 2400 * (K * W * X * l) + 2 := by ring
-  rw [e, mul_assoc ((10 : ℝ) ^ 12) (l ^ 3) (W * (K * m * X))]
-  linarith only [e1, e2, e3, hKWX]
+  have e3 : K * W * X * l ^ 2 ≤ l ^ 2 * (W * (K * m * X)) := by
+    calc K * W * X * l ^ 2 ≤ K * W * X * l ^ 2 * m := le_mul_of_one_le_right (by linarith) hm
+      _ = l ^ 2 * (W * (K * m * X)) := by ring
+  have e4 : K * W * m * l ^ 2 * 3 ≤ l ^ 2 * (W * (K * m * X)) := by
+    have h0 : 0 ≤ K * W * m * l ^ 2 := mul_nonneg (mul_nonneg (by linarith) (by linarith)) (sq_nonneg l)
+    calc K * W * m * l ^ 2 * 3 ≤ K * W * m * l ^ 2 * X := mul_le_mul_of_nonneg_left hX h0
+      _ = l ^ 2 * (W * (K * m * X)) := by ring
+  have e : 2 * (400 * (K * l) * (W * (20020000 * (l * m) + 204 * (l * X) + 3 * X)) + 1) =
+      16016000000 * (K * W * m * l ^ 2) + 163200 * (K * W * X * l ^ 2) + 2400 * (K * W * X * l) + 2 := by ring
+  rw [e, mul_assoc (6 * (10 : ℝ) ^ 9) (l ^ 2) (W * (K * m * X))]
+  linarith only [e1, e2, e3, e4, hKWX]
 
-/-- Twice the count for a general accuracy `β`, if `P ≥ 32` bounds `2 k`, `n` and the cube root of `1/β`. -/
+/-- Twice the count for a general accuracy `β`, if `P ≥ 32` bounds `2 k`, `n`, `8 n k` and the cube root of `1/β`, and
+`n²/β ≤ (25/2) P²`. -/
 theorem cntb_two_mul_pkCount_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1 / 5 ≤ Δ) {E c : ℕ} (hc1 : 1 ≤ c)
-    (hcE : c ≤ E) {P β : ℝ} (hP : 32 ≤ P) (h2k : 2 * (k : ℝ) ≤ P) (hnP : (n : ℝ) ≤ P) (hβ : 0 < β)
-    (hb : 1 / β ≤ P ^ 3) :
+    (hcE : c ≤ E) {P β : ℝ} (hP : 32 ≤ P) (h2k : 2 * (k : ℝ) ≤ P) (hnP : (n : ℝ) ≤ P) (h8 : 8 * ((n : ℝ) * k) ≤ P)
+    (hβ : 0 < β) (hb : 1 / β ≤ P ^ 3) (hN : (n : ℝ) ^ 2 * (1 / β) ≤ 25 / 2 * P ^ 2) :
     2 * (pkCount n q k E c Δ β : ℝ) ≤
       randomEdgePolyC q * ((E : ℝ) / c * (k * Real.log (2 * k) * Real.log P)) := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
@@ -490,33 +557,38 @@ theorem cntb_two_mul_pkCount_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (h�
   have hm := one_le_log_two_mul hk
   have hX := cntb_three_le_log hP
   have hX0 : 0 ≤ Real.log P := by linarith
-  have hX1 : 1 ≤ Real.log P := by linarith
   have hL := cntb_pkL_le hq hk hn hΔ hP h2k hnP hβ hb
   unfold pkCount randomEdgePolyC
   split_ifs with h
   · rw [Nat.cast_add, Nat.cast_add]
+    have hXk := cntb_log_ge_of_pkL_le hk h h8
+    have hX17 : 17 ≤ Real.log P := by linarith only [hXk, Real.log_nonneg hk1]
     have hG := cntb_growth_le (E := E) hq hc1 hX0 (cntb_log_D_le hk hP h2k hβ hb) hL
-    have hD := cntb_decay_le (E := E) hq hk hΔ hc1 hX0 (cntb_log_Z_le hq hk hn hΔ hP h2k hnP hβ hb)
+    have hD := cntb_decay_le (E := E) hq hk hΔ hc1 hX0 (cntb_log_Z_le hq hk hn hΔ (by linarith) hβ hN hXk)
     have hC := cntb_contr_le hΔ hc1 hcE hX0 (cntb_log_contr_le hk hP h2k hβ hb)
     exact (mul_le_mul_of_nonneg_left (add_le_add (add_le_add hG hD) hC) (by norm_num : (0 : ℝ) ≤ 2)).trans
-      (cntb_sum_large hk1 hW hX1 hl hm)
+      (cntb_sum_large hk1 hW hX17 hl (pk_root_facts hq).2 hm)
   · obtain ⟨hs0, hs⟩ := cntb_mlSmallC_le hq hk hΔ
     have hnL : (n : ℝ) ≤ pkL n q k Δ (β ^ 2 / 16) := by exact_mod_cast (not_le.1 h).le
     have hlogb : Real.log (1 / β) ≤ 3 * Real.log P := by
       have h1 := cntb_log_le_pow (one_div_pos.2 hβ) hb
       simpa only [Nat.cast_ofNat] using h1
     have hu : 0 ≤ (1 + Real.log q) * Real.log P := mul_nonneg (by linarith) hX0
+    have hv : 0 ≤ (1 + Real.log q) * Real.log (2 * k) := mul_nonneg (by linarith) (by linarith)
     have hW0 : 0 ≤ (E : ℝ) / c := by linarith
     have h2 : (E : ℝ) / c * (n + Real.log (1 / β)) ≤
-        (E : ℝ) / c * (4208 * ((1 + Real.log q) * Real.log P) + 3 * Real.log P) :=
+        (E : ℝ) / c * (20020000 * ((1 + Real.log q) * Real.log (2 * k)) + 204 * ((1 + Real.log q) * Real.log P) +
+          3 * Real.log P) :=
       mul_le_mul_of_nonneg_left (add_le_add (hnL.trans hL) hlogb) hW0
-    have h3 : 0 ≤ (E : ℝ) / c * (4208 * ((1 + Real.log q) * Real.log P) + 3 * Real.log P) :=
+    have h3 : 0 ≤ (E : ℝ) / c * (20020000 * ((1 + Real.log q) * Real.log (2 * k)) +
+        204 * ((1 + Real.log q) * Real.log P) + 3 * Real.log P) :=
       mul_nonneg hW0 (by linarith)
     have h4 : mlSmallC q k Δ * ((E : ℝ) / c * (n + Real.log (1 / β))) ≤ 400 * (k * (1 + Real.log q)) *
-        ((E : ℝ) / c * (4208 * ((1 + Real.log q) * Real.log P) + 3 * Real.log P)) :=
+        ((E : ℝ) / c * (20020000 * ((1 + Real.log q) * Real.log (2 * k)) + 204 * ((1 + Real.log q) * Real.log P) +
+          3 * Real.log P)) :=
       (mul_le_mul_of_nonneg_left h2 hs0).trans (mul_le_mul_of_nonneg_right hs h3)
     have h5 := ma_ceil_le h4 (mul_nonneg (hs0.trans hs) h3)
-    exact (mul_le_mul_of_nonneg_left h5 (by norm_num : (0 : ℝ) ≤ 2)).trans (cntb_sum_small hk1 hW hX1 hl hm)
+    exact (mul_le_mul_of_nonneg_left h5 (by norm_num : (0 : ℝ) ≤ 2)).trans (cntb_sum_small hk1 hW hX hl hm)
 
 /-! ## The count after the seeds -/
 
@@ -525,9 +597,10 @@ theorem two_mul_pkCount_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 1
     (hcE : c ≤ E) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) :
     2 * (pkCount n q k E c Δ (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)) : ℝ) ≤
       randomEdgePolyC q * ((E : ℝ) / c * rowA k n θ) := by
-  obtain ⟨hP, h2k, hnP⟩ := cntb_base_le hk hn hθ hθ4
+  obtain ⟨hP, h2k, hnP, h8⟩ := cntb_base_le hk hn hθ hθ4
   have hβ : 0 < θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2) := by positivity
-  have h := cntb_two_mul_pkCount_le hq hk hn hΔ hc1 hcE hP h2k hnP hβ (cntb_inv_beta_le hk hn hθ hθ4)
+  have h := cntb_two_mul_pkCount_le hq hk hn hΔ hc1 hcE hP h2k hnP h8 hβ (cntb_inv_beta_le hk hn hθ hθ4)
+    (cntb_sq_mul_inv_beta_le hk n θ)
   unfold rowA
   exact h
 
@@ -621,8 +694,8 @@ theorem matched_count_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hθ : 0 <
     linarith [Real.exp_one_lt_d9]
   have hx0 : 0 ≤ Real.log (1 / θ) := by linarith [ma_log_four_le hθ hθ4, ma_log_four.1]
   have hT : 0 ≤ T₂ := (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 24) hW) hx0).trans hlow
-  have hC : (10 : ℝ) ^ 12 ≤ randomEdgePolyC q := by
-    have h1 : (1 : ℝ) ≤ (1 + Real.log q) ^ 3 := one_le_pow₀ (by linarith [rs_log_q_nonneg hq])
+  have hC : 6 * (10 : ℝ) ^ 9 ≤ randomEdgePolyC q := by
+    have h1 : (1 : ℝ) ≤ (1 + Real.log q) ^ 2 := one_le_pow₀ (by linarith [rs_log_q_nonneg hq])
     unfold randomEdgePolyC
     exact le_mul_of_one_le_right (by norm_num) h1
   have hC0 : 0 ≤ randomEdgePolyC q := le_trans (by norm_num) hC
@@ -631,7 +704,7 @@ theorem matched_count_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hθ : 0 <
     have h1 := two_mul_maReps_le hk hθ hθ4
     have h2 := Real.log_le_sub_one_of_pos hk0
     have h3 : (k : ℝ) ≤ k * Real.log (2 * k) ^ 2 := le_mul_of_one_le_right hk0.le (one_le_pow₀ hm)
-    have h4 : (10 : ℝ) ^ 12 * k ≤ randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) := mul_le_mul hC h3 hk0.le hC0
+    have h4 : 6 * (10 : ℝ) ^ 9 * k ≤ randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) := mul_le_mul hC h3 hk0.le hC0
     linarith only [h1, h2, h4, hk1]
   have e : Real.log (2 * n * k / θ) = Real.log (2 * k) + Real.log n + Real.log (1 / θ) := by
     have h2k : (2 * (k : ℝ)) ≠ 0 := (mul_pos two_pos hk0).ne'
