@@ -170,7 +170,7 @@ theorem influence_lower_haar [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (X : Rando
       (1 - 1 / (q : ℝ) ^ (2 * V.card)) / (1 - 1 / (q : ℝ) ^ (2 * n)) - ∑ v ∈ V, X.influenceFor Q₂ a u v ≤
         X.advantage Q₁ Q₂ x := by
   obtain ⟨b, hb, h⟩ := influence_lower_set (n := n) hq (by omega)
-  obtain ⟨x, hx⟩ := h X Q₁ Q₂ hQ u V
+  obtain ⟨-, x, -, hx⟩ := h X Q₁ Q₂ hQ u V
   refine ⟨x, le_of_eq_of_le ?_ hx⟩
   congr 1
   refine Finset.sum_congr rfl fun v _ => ?_

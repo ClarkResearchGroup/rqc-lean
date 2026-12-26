@@ -2555,3 +2555,41 @@ These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN
 in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
+
+## Lower bounds from a cut and from a distance (26 Dec 2026)
+
+The bound from one cut compares the outcomes of a swap test for two inputs with the same Haar value, and the bound from a distance follows a
+one-site Pauli operator through the circuit exactly, by the voter chain. Both constants improve.
+
+| statement | now | earlier version |
+|---|---|---|
+| `RandomEdgeForwardBounds` (cut), and with it `RandomEdgeLower` | `(1/4) (E/b) log(1/ε)` | `(1/24) (E/b) log(1/ε)` |
+| `RandomEdgeLowerComplete` | `(n/8) log(1/ε)` | `(n/48) log(1/ε)` |
+| `RandomEdgeLowerStar` | `((n−1)/4) log(1/ε)` | `((n−1)/24) log(1/ε)` |
+| `RandomEdgeDiameterBound`, and with it `RandomEdgeLower` | `(log 2 / 4) (E/D) diam G` | `(log 2 / 8) (E/D) diam G` |
+| `RandomEdgeLowerPath` | `(log 2 / 8) (n−1)²` | `(log 2 / 16) (n−1)²` |
+| `NestedCutsDesign`, `NestedCutsGraphSum`, `NestedCutsSum` | `(log 2 / 3) E ∑ 1/B_i`, `(log 2 / 3) ∑ 1/b_i` | `(E/10) ∑ 1/B_i`, `(1/10) ∑ 1/b_i` |
+| `NestedCutsGraphUniform`, `NestedCutsUniform` | `(E/(2B)) (f y − f x)`, `(f y − f x)/(2b)` | `(E/(4B)) (f y − f x)`, `(f y − f x)/(4b)` |
+| `cut_lower_of_parErrLe`, `graph_cut_lower_of_parErrLe` | `(1/2) (1 − c)^t ≤ ε` | `(3/10) (1 − c)^t ≤ ε` |
+| `one_le_of_parErrLe` | for `ε < 1/2` | for `ε < 3/10` |
+| `log_le_of_parErrLe` | `log(1/ε) ≤ 4 c t` | `log(1/ε) ≤ 24 c t` |
+| `cone_lower_general` | `1 − 1/q² − ε` | `1 − 1/q − ε` |
+| `cone_lower_dist` | `(log 2 / 4) (E/d) dist(x, y)` | `(log 2 / 8) (E/d) dist(x, y)` |
+| `cone_lower_log`, `cone_lower_dist_exp`, `cone_lower_diam_exp` | additive constant `log 2` | additive constant `log 4` |
+
+`graph_log_lower_of_parErrLe`, `cone_lower_diam` and `mc_lower` keep their constants `1/24`, `log 2 / 8` and `36`; the sharper versions are
+`graph_log_lower_quarter`, `cone_lower_diam_quarter` and `diam_add_log_le`. `influence_lower_set` also states what its experiment measures.
+
+| old name | new name |
+|---|---|
+| module `Designs/CutBounds/OneCutNorm` | `Designs/CutBounds/WallOperator` |
+| `cone_error_lower` | `one_sub_le_hit` |
+| `sum_schedWeight_potential_le`, `sum_schedWeight_coneSites_le` | `annVoter_potential_le`, `hit_mul_pow_dist_le` |
+| `NestedCutsProof.sum_level_step_le`, `quarter_le_reach`, `reach_mul_le` | `annVoter_level_step_le`, `half_le_hit`, `hit_mul_le` |
+| `NestedCutsProof.sum_coneSites_le_mul`, `sum_coneSites_le_add` | `annVoter_pow_apply_le_mul`, `annVoter_pow_apply_le_add` (`Designs/TwoCopies/Criteria/RandomEdgeLyapunov`) |
+| `ConeLower.{sum_agree, siteOp_mul_apply, mul_siteOp_apply, IsTriv, isTriv_embedGate}` | the same names in `StrongKDesign.StrongRelativeOrder` (`Designs/LowerBounds/StrongRelativeOrder/SiteTest`) |
+| `ConeLower.siteOp` | `StrongDesign.siteOp` |
+
+Deleted with the old proofs: `hsForm*`, `pow_mul_le_moment`, `wall_arith`, `wall_proj_le`, `survival_le`, `wallDev*`, `wallZ*`,
+`haarCE_wallDev`, `gateCE_wallDev`, `trace_one_sub_wallOp`, `wallTest_adv` (one cut); `coneSites`, `isTriv_circuit_conj`, `coneVec`, `coneTest`,
+`parProb_coneTest*`, `haarLaw_coneTest_le`, `haar_normSq_conj_pauli`, `embedGate_eq_sum`, `commute_embedGate`, `zAt` and their lemmas (distance).

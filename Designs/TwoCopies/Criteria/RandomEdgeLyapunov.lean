@@ -12,6 +12,8 @@ subsets of `Fin n` with the absorbed sets `∅`, `univ` fixed.
 * `annVoter_apply_sum`: the one-step formula
   `∑_D annVoter q w V D * F D = ∑_e w_e * (if IsConflict V e then p F(V ∪ e) + (1 - p) F(V \ e) else F V)`.
 * `annVoter_nonneg`, `annVoter_row_sum`, `annVoter_absorbed`, `annVoter_pow_nonneg`.
+* `annVoter_pow_apply_le_mul`, `annVoter_pow_apply_le_add`: a bound for one step, multiplicative or additive, gives the
+  bound for `T` steps.
 * `abarFrom_le_of_lyap`: if `F ≥ 0` vanishes on absorbed sets, `∑_D annVoter V D F D ≤ r F V` for non-absorbed `V`
   and `Fmin ≤ F V` there (`Fmin > 0`), then `abarFrom q w T V ≤ F V / Fmin * r ^ T`.
 * `card_of_not_absorbed` (`1 ≤ |V| ≤ n − 1`), `singleton_not_absorbed`, `coefP_ge_half` (`p ≥ 1/2`), `coefP_ge`
@@ -101,35 +103,62 @@ theorem card_conflict {V : Finset (Fin n)} {e : Edge n} (h : IsConflict V e) :
     · rw [Finset.insert_eq_of_mem h2, Finset.card_insert_of_notMem h1]
     · rw [Finset.erase_eq_of_notMem (a := e.1.1) h1, Finset.card_erase_add_one h2]
 
+/-- `T + 1` steps are one step followed by `T` steps. -/
+theorem annVoter_pow_succ_apply_sum (T : ℕ) (V : Finset (Fin n)) (F : Finset (Fin n) → ℝ) :
+    ∑ D, (annVoter q w ^ (T + 1)) V D * F D =
+      ∑ D', annVoter q w V D' * ∑ D, (annVoter q w ^ T) D' D * F D := by
+  simp_rw [pow_succ', Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+/-- If one step multiplies the expectation of `F` by at most `r`, then `T` steps multiply it by at most `r ^ T`. -/
+theorem annVoter_pow_apply_le_mul {F : Finset (Fin n) → ℝ} {r : ℝ} (hr : 0 ≤ r) (hw : ∀ e, 0 ≤ w e)
+    (h : ∀ V, ∑ D, annVoter q w V D * F D ≤ r * F V) (T : ℕ) (V : Finset (Fin n)) :
+    ∑ D, (annVoter q w ^ T) V D * F D ≤ r ^ T * F V := by
+  induction T generalizing V with
+  | zero => simp [Matrix.one_apply]
+  | succ T ih =>
+    rw [annVoter_pow_succ_apply_sum]
+    calc ∑ D', annVoter q w V D' * ∑ D, (annVoter q w ^ T) D' D * F D
+        ≤ ∑ D', annVoter q w V D' * (r ^ T * F D') :=
+          Finset.sum_le_sum fun D' _ => mul_le_mul_of_nonneg_left (ih D') (annVoter_nonneg hw V D')
+      _ = r ^ T * ∑ D', annVoter q w V D' * F D' := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun _ _ => by ring
+      _ ≤ r ^ T * (r * F V) := mul_le_mul_of_nonneg_left (h V) (pow_nonneg hr T)
+      _ = r ^ (T + 1) * F V := by ring
+
+/-- If one step adds at most `c` to the expectation of `F`, then `T` steps add at most `c T`. -/
+theorem annVoter_pow_apply_le_add {F : Finset (Fin n) → ℝ} {c : ℝ} (hw : ∀ e, 0 ≤ w e) (hsum : ∑ e, w e = 1)
+    (h : ∀ V, ∑ D, annVoter q w V D * F D ≤ F V + c) (T : ℕ) (V : Finset (Fin n)) :
+    ∑ D, (annVoter q w ^ T) V D * F D ≤ F V + c * T := by
+  induction T generalizing V with
+  | zero => simp [Matrix.one_apply]
+  | succ T ih =>
+    rw [annVoter_pow_succ_apply_sum]
+    calc ∑ D', annVoter q w V D' * ∑ D, (annVoter q w ^ T) D' D * F D
+        ≤ ∑ D', annVoter q w V D' * (F D' + c * T) :=
+          Finset.sum_le_sum fun D' _ => mul_le_mul_of_nonneg_left (ih D') (annVoter_nonneg hw V D')
+      _ = ∑ D', annVoter q w V D' * F D' + c * T := by
+          simp only [mul_add, Finset.sum_add_distrib]
+          rw [← Finset.sum_mul, annVoter_row_sum hsum, one_mul]
+      _ ≤ F V + c * (T + 1 : ℕ) := by
+          have h1 := h V
+          push_cast
+          linarith
+
 /-- Key estimate: the Lyapunov inequality propagates to all powers. -/
 theorem annVoter_pow_lyap {F : Finset (Fin n) → ℝ} {r : ℝ} (hr : 0 ≤ r) (hw : ∀ e, 0 ≤ w e)
     (hsum : ∑ e, w e = 1) (hF0 : ∀ V, Absorbed V → F V = 0)
     (hlyap : ∀ V, ¬ Absorbed V → ∑ D, annVoter q w V D * F D ≤ r * F V) (T : ℕ) (V : Finset (Fin n)) :
     ∑ D, (annVoter q w ^ T) V D * F D ≤ r ^ T * F V := by
-  have hl : ∀ V, ∑ D, annVoter q w V D * F D ≤ r * F V := by
-    intro V
-    by_cases hV : Absorbed V
-    · have : ∑ D, annVoter q w V D * F D = F V := by
-        simp_rw [annVoter_absorbed hsum hV]
-        simp
-      rw [this, hF0 V hV]; simp
-    · exact hlyap V hV
-  induction T generalizing V with
-  | zero => simp [Matrix.one_apply]
-  | succ T ih =>
-    have hnn : ∀ D', 0 ≤ annVoter q w V D' := fun D' => annVoter_nonneg hw V D'
-    calc ∑ D, (annVoter q w ^ (T + 1)) V D * F D
-        = ∑ D', annVoter q w V D' * ∑ D, (annVoter q w ^ T) D' D * F D := by
-          simp_rw [pow_succ', Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      _ ≤ ∑ D', annVoter q w V D' * (r ^ T * F D') :=
-          Finset.sum_le_sum fun D' _ => mul_le_mul_of_nonneg_left (ih D') (hnn D')
-      _ = r ^ T * ∑ D', annVoter q w V D' * F D' := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => by ring
-      _ ≤ r ^ T * (r * F V) := mul_le_mul_of_nonneg_left (hl V) (pow_nonneg hr T)
-      _ = r ^ (T + 1) * F V := by ring
+  refine annVoter_pow_apply_le_mul hr hw (fun V => ?_) T V
+  by_cases hV : Absorbed V
+  · have : ∑ D, annVoter q w V D * F D = F V := by
+      simp_rw [annVoter_absorbed hsum hV]
+      simp
+    rw [this, hF0 V hV]; simp
+  · exact hlyap V hV
 
 /-- Lyapunov bound for the annealed voter: if `F ≥ 0` vanishes on absorbed sets, contracts by `r` in expectation at
 every non-absorbed set, and `F ≥ Fmin > 0` on non-absorbed sets, then `ᾱ_V(T) ≤ F(V)/Fmin · r^T`. -/

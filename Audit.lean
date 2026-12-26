@@ -1100,6 +1100,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.graph_log_lower_quarter
 #print axioms StrongKDesign.graph_log_lower_of_parErrLe
 #print axioms StrongKDesign.ConeLower.cone_lower_diam
+#print axioms StrongKDesign.ConeLower.cone_lower_diam_quarter
+#print axioms StrongKDesign.diam_add_log_le
 
 -- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
 -- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean)

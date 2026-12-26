@@ -60,7 +60,7 @@ theorem randomEdgeLower : RandomEdgeLower := by
   replace h := ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg G) h
   refine ⟨?_, fun hconn D hD => ?_⟩
   · exact randomEdgeForwardBounds_of_weakErrLe hq hk hn hε (weakErrLe_iidLawW_of_sErrLe (by omega) h)
-  · exact ConeLower.cone_lower_diam hq (by omega) hconn hD hε
+  · exact ConeLower.cone_lower_diam_quarter hq (by omega) hconn hD hε
       (aFwdLe_iidLawW_of_sErrLe (by omega) h 1 1 (by omega))
 
 /-! ## The complete graph -/
@@ -245,9 +245,9 @@ theorem randomEdgeLowerPath : RandomEdgeLowerPath := by
     (aFwdLe_iidLawW_of_sErrLe (by omega) h 1 1 (by omega)) 0 (Fin.last m)
   rw [hE, Nat.cast_ofNat] at key
   have hdist' : (m : ℝ) ≤ ((SimpleGraph.pathGraph (m + 1)).dist 0 (Fin.last m) : ℝ) := by exact_mod_cast hdist
-  have hc : (0 : ℝ) ≤ Real.log 2 / 8 * ((m : ℝ) / 2) :=
+  have hc : (0 : ℝ) ≤ Real.log 2 / 4 * ((m : ℝ) / 2) :=
     mul_nonneg (div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)) (by positivity)
-  have hsimp : Real.log 2 / 16 * (((m + 1 : ℕ) : ℝ) - 1) ^ 2 = Real.log 2 / 8 * ((m : ℝ) / 2) * m := by
+  have hsimp : Real.log 2 / 8 * (((m + 1 : ℕ) : ℝ) - 1) ^ 2 = Real.log 2 / 4 * ((m : ℝ) / 2) * m := by
     push_cast
     ring
   rw [hsimp]
