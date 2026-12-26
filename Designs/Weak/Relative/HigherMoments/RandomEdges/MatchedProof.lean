@@ -1,11 +1,11 @@
 import Designs.CutBounds.CutFacts
+import Designs.CutBounds.ManyCuts
 import Designs.KCopies.Averages.TwoSites
 import Designs.Model.GraphWeightStatement
 import Designs.Model.RandomEdgeStatement
 import Designs.Operational.Graph
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
 import Results.Definitions.DesignVariants
 import Results.Definitions.Laws

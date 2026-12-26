@@ -2555,3 +2555,19 @@ These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN
 in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
+
+## Random edges, factor `log log n`: polynomial in `k` (26 December 2026)
+
+`RandomEdgeMatchedLogLog` has the count `100 randomEdgeLogLogC q · k log²(2k) (1 + log(1 + log n)) T₂` in place of an existential constant
+`C(q, k)`. New next to it: `RandomEdgeSharpLogLog`. The proofs are in
+`Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/`; the modules left in `LogLog/` hold the lemmas that both this proof and the
+earlier one use.
+
+| deleted | in its place |
+|---|---|
+| `LogLog/{Design, FromEngine, Links, StartState}`: `matchedLogLog_middle`, `matchedLogLog_of_aFwdLe`, `EngineStmt`, `ml_qblk_of_decay` | `LogLogPolynomialInK/{Design, Middle}`: `aFwdLe_of_seed_logLog`, `matchedLogLogSum_of_aFwdLe` |
+| `LogLog/Scales/{Engine, EngineCore}`: `engine_decay` | `LogLogPolynomialInK/Engine`: `engine_decay_explicit` |
+| `LogLog/Scales/Weights`: `exists_weightHyp` | `LogLogPolynomialInK/Weights`: `exists_weightHyp_explicit` |
+| `potential_step`, `change_of_scale` | `LogLogPolynomialInK/LevelStep`: `level_step`, `level_change` |
+| `scale_static` | `LogLogPolynomialInK/LevelBlocks`: `exists_levelBlocks`, `static_c` |
+| `decayData_single` | `LogLogPolynomialInK/Instances`: `exists_treeData_oneKind` |

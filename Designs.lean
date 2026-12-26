@@ -309,7 +309,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Blocks
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.InstanceMixed
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.InstanceOrdinary
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Links
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.ChangeOfScale
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.Data
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.ExitLoad
@@ -324,7 +323,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.SiteWeigh
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.StepLoads
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.StepSums
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.WeightDefs
-import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.StartState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Constants
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.CountBound
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.CountBoundAux

@@ -16,8 +16,6 @@ Notation: `ℓ = 1 + log q`, `P = 2k/θ ≥ 16`, `T = log P`.
 
 ## Main results
 
-* `levLc_le`, `cutC_le`: the constants that depend on `D₀` are of order `log (2k/θ)` and
-  `k log (2k/θ)`.
 * `two_mul_llTail_le`: twice the number of gates after the seed is at most
   `randomEdgeLogLogC q · k log(2k) ((1 + log(1 + log n)) X/256 + (E/c) log(2k/θ))`.
 * `polyC_mul_rowA_le_of_lt`: for `n < 4 llK` the count of `RandomEdgeSharpDesign` has the same
@@ -411,18 +409,6 @@ private theorem log_n_le (hq : 2 ≤ q) (hk : 2 ≤ k) {P b : ℝ} (hP : 16 ≤ 
   linarith only [h10, Real.log_le_sub_one_of_pos hl0]
 
 /-! ## The bounds -/
-
-theorem levLc_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) :
-    levLc (llDC q k (llD0 k (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)))) (llBeta q k) (llB1 q k) ≤
-      500 * (1 + Real.log q) ^ 2 * Real.log (2 * k / θ) := by
-  obtain ⟨hP, h8, hb⟩ := base_facts hk hθ hθ4
-  exact llCountBound_levLc hq hk hP h8 (error_pos k hθ) hb
-
-theorem cutC_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4) :
-    cutC (llDC q k (llD0 k (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)))) (llBeta q k) (llB1 q k) ≤
-      4000 * (1 + Real.log q) ^ 2 * (k * Real.log (2 * k / θ)) := by
-  obtain ⟨hP, h8, hb⟩ := base_facts hk hθ hθ4
-  exact cutC_facts hq hk hP h8 (error_pos k hθ) hb
 
 /-- **The gates after the seed.** `X` bounds `E/c`; in the application it is `256` times a 2-design
 count. -/

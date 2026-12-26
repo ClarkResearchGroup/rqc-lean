@@ -11,8 +11,8 @@ costs a factor of order `k²`. `TreeData` adds a sharper bound: a tree is cut in
 `y` is at most twice the sum of the entropies `DB` of the blocks, and each of these is bounded by the gate entropies on
 the block and its Bell defect.
 
-The recursion over the cut levels then runs over weighted families of blocks. `WLS` and `WDD` are the analogues of `LS`
-and `DD` for such a family.
+The recursion over the cut levels then runs over weighted families of blocks. `WLS` is the operator sum over the
+starts at such a family, and `WDD` that of the Bell defects.
 
 ## Main definitions
 

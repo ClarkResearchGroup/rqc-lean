@@ -2,26 +2,22 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.OneState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Scales.WeightDefs
 
 /-!
-# The terms of the one-gate inequality, and sums over the starts
+# The terms of the one-gate inequality
 
-Common part of `potential_step` (`PotentialStep.lean`) and `change_of_scale`
-(`ChangeOfScale.lean`). The labels (E1) to (E8) are those of `DecayData`
+The labels (E1) to (E8) are those of `DecayData`
 (`Data.lean`). `E` is the number of edges of `G`.
 
 ## Main definitions
 
 * `Geo d G c K`: the standing assumptions. `G` is connected with at least two sites, every cut has at least `c ≥ 1`
   edges, and the size cut-off `K` lies strictly between the maximal block size and `n`.
-* `LS B κ K mu σ m`: the sum of `gLev` with source `σ` over the starts with a block that is active at cut level `κ`.
 * `QK`: the inner operator at cut level `κ`. `exitS`, `stopS`, `srcS`: the exits, stops and entropy source in (E1).
 * `phi0 G c κ`: the number of classes, and `0` at `κ = c`, where the whole graph is one class.
 
 ## Main results
 
 * `H_split`: (E1) at an active set, split into inner operator, exits, stops and source.
-* `LS_shift`: splitting off the first gate in `LS`.
-* `static_a`, `static_b`: the sum of the edge entropies against the gate entropies and Bell defects, and the global
-  entropy against the sum of the edge entropies.
+* `static_a`: the sum of the edge entropies against the gate entropies and Bell defects.
 * `WeightHyp.one_le_R`, `R_erase_le`, `R_insert_le`, `R_le_pow`: bounds of the size function `Rw`.
 * `classes_card_mono`, `classes_card_le`: the number of classes grows with the cut level and is at most `n`.
 -/
@@ -36,7 +32,7 @@ variable {n : ℕ} {d : DC} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 
 /-! ## Shared notation -/
 
-/-- The standing assumptions on the graph and the cut-offs in `potential_step` and `change_of_scale`. -/
+/-- The standing assumptions on the graph and the cut-offs. -/
 structure Geo (d : DC) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c K : ℕ) : Prop where
   conn : G.Connected
   two : 2 ≤ n
@@ -44,12 +40,6 @@ structure Geo (d : DC) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c K : ℕ
   Kn : K < n
   c1 : 1 ≤ c
   cut : ∀ A : Finset (Fin n), A.Nonempty → A ≠ univ → c ≤ (bd G A).card
-
-open Classical in
-/-- The sum of `gLev` over the starts with an active block. -/
-def LS (B : Blocks G d.a d.mult) (κ K : ℕ) (mu : ℝ) (σ : State (Fin n) → ℝ) (m : ℕ) : ℝ :=
-  ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)),
-    gLev G κ K d.lam G.edgeFinset.card mu σ m (start G B f)
 
 open Classical in
 /-- The number of boundary pairs of `A` that leave their class. -/
@@ -140,46 +130,6 @@ theorem classes_card_le (κ : ℕ) : (classes G κ).card ≤ n := by
   classical
   unfold classes
   exact card_image_le.trans (by simp)
-
-/-- `LS` is additive in the source. -/
-theorem LS_add (B : Blocks G d.a d.mult) (κ K : ℕ) (mu : ℝ) (σ τ : State (Fin n) → ℝ) (m : ℕ) :
-    LS B κ K mu (fun s => σ s + τ s) m = LS B κ K mu σ m + LS B κ K mu τ m := by
-  simp only [LS, gLev, gsum_add, sum_add_distrib]
-
-/-- `LS` is homogeneous in the source. -/
-theorem LS_const_mul (B : Blocks G d.a d.mult) (κ K : ℕ) (mu c : ℝ) (σ : State (Fin n) → ℝ) (m : ℕ) :
-    LS B κ K mu (fun s => c * σ s) m = c * LS B κ K mu σ m := by
-  simp only [LS, gLev, gsum_const_mul, mul_sum]
-
-/-- `LS` is monotone in the source; only values at active sets matter. -/
-theorem LS_mono (hd : d.Valid) (hE : (0 : ℝ) < G.edgeFinset.card) (B : Blocks G d.a d.mult) {κ K : ℕ} {mu : ℝ}
-    (hmu : 0 ≤ mu) {σ τ : State (Fin n) → ℝ} (h : ∀ s, Act G κ K s.1 → σ s ≤ τ s) (m : ℕ) :
-    LS B κ K mu σ m ≤ LS B κ K mu τ m := by
-  classical
-  refine sum_le_sum fun f hf => ?_
-  exact gsum_mono hd.lam_pos.le hE (by positivity) bd_le_E (stepInv_act κ K) h m (mem_filter.1 hf).2
-
-/-- `LS` of a source that is nonnegative at active sets is nonnegative. -/
-theorem LS_nonneg (hd : d.Valid) (hE : (0 : ℝ) < G.edgeFinset.card) (B : Blocks G d.a d.mult) {κ K : ℕ} {mu : ℝ}
-    (hmu : 0 ≤ mu) {σ : State (Fin n) → ℝ} (h : ∀ s, Act G κ K s.1 → 0 ≤ σ s) (m : ℕ) :
-    0 ≤ LS B κ K mu σ m := by
-  classical
-  refine sum_nonneg fun f hf => ?_
-  exact gsum_nonneg hd.lam_pos.le hE (by positivity) bd_le_E (stepInv_act κ K) h m (mem_filter.1 hf).2
-
-open Classical in
-/-- Splitting off the first gate: `LS` with `m + 1` gates is the sum of the source over the starts plus `1 + mu κ/E`
-times `LS` with `m` gates of `QK` of the source. -/
-theorem LS_shift (B : Blocks G d.a d.mult) (κ K : ℕ) (mu : ℝ) (σ : State (Fin n) → ℝ) (m : ℕ) :
-    LS B κ K mu σ (m + 1) = ∑ f ∈ G.edgeFinset.filter (fun f => Act G κ K (B.A f)), σ (start G B f) +
-      (1 + mu * κ / G.edgeFinset.card) * LS B κ K mu (QK d G κ K σ) m := by
-  rw [LS, LS, mul_sum, ← sum_add_distrib]
-  exact sum_congr rfl fun f _ => (gsum_shift _ _ _ _ _ _).symm
-
-/-- `DD` is `LS` of the Bell defects, divided by the number of edges. -/
-theorem DD_eq (Y : DecayData d G) (κ K : ℕ) (mu : ℝ) (t m : ℕ) :
-    DD Y κ K mu t m = LS Y.B κ K mu (fun s => Y.H t s.1) m / G.edgeFinset.card := by
-  rw [DD, LS, one_div, inv_mul_eq_div]
 
 /-- If erasing one site from an active set leaves a set that is not active, then that set is empty. -/
 theorem act_erase {κ K : ℕ} {A : Finset (Fin n)} (hA : Act G κ K A) {x : Fin n}
@@ -313,34 +263,6 @@ theorem static_a (hd : d.Valid) (Y : DecayData d G) {c K κ : ℕ} (hg : Geo d G
               (by exact_mod_cast card_inactive_le Y.B (hg.c1.trans hκ) hg.aK) hj0
         _ = _ := by ring
   linarith
-
-/-- The global entropy `y`, multiplied by the cut level `κ`, is at most a constant times the sum of the edge
-entropies `jj` plus an error `κ · phi0` for the edges that link the classes. -/
-theorem static_b (hd : d.Valid) (Y : DecayData d G) {c K κ : ℕ} (hg : Geo d G c K) (hκ : c ≤ κ) (t : ℕ) :
-    κ * Y.y t ≤ 2 * d.cD * (∑ z ∈ G.edgeFinset, Y.jj t z + d.jmax * (κ * phi0 G c κ)) := by
-  obtain ⟨-, hD, -, -, hj0, -, -, -⟩ := hd.nonneg
-  obtain ⟨F, hF, hFc, hlink⟩ := exists_linkEdges G hg.conn κ
-  have hFE : F ⊆ G.edgeFinset := fun z hz => by
-    induction z using Sym2.ind with
-    | _ x y => simpa using (mem_crossEdges.1 (hF hz)).1
-  have h := scale_static hg.two hg.conn (hg.c1.trans hκ) hFE hlink (Y.jj_nonneg t) hD.le (Y.y_tree t)
-  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (by linarith))
-  have h1 : ∑ z ∈ F, Y.jj t z ≤ d.jmax * phi0 G c κ := by
-    unfold phi0
-    split_ifs with hc
-    · subst hc
-      have : F = ∅ := by
-        refine eq_empty_of_forall_notMem fun z hz => ?_
-        induction z using Sym2.ind with
-        | _ x y => exact (mem_crossEdges.1 (hF hz)).2 (hg.linked_c x y)
-      simp [this]
-    · calc _ ≤ ∑ z ∈ F, d.jmax := sum_le_sum fun z hz => Y.jj_le t z (hFE hz)
-        _ = F.card * d.jmax := by rw [sum_const, nsmul_eq_mul]
-        _ ≤ (classes G κ).card * d.jmax :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast (Nat.le_succ _).trans hFc) hj0
-        _ = _ := mul_comm _ _
-  calc _ ≤ (κ : ℝ) * (d.jmax * phi0 G c κ) := mul_le_mul_of_nonneg_left h1 (by positivity)
-    _ = _ := by ring
 
 /-! ## The function `R` -/
 
