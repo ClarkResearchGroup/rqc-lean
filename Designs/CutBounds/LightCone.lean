@@ -92,14 +92,18 @@ theorem kron_star_mulVec_bellA (s₀ : PString n q) (U : Matrix (Reg n q) (Reg n
         rw [Finset.sum_div, Finset.sum_apply]
         exact Finset.sum_congr rfl fun s _ => mul_div_assoc _ _ _
 
+/-- The Bell vector of `P_{s₀}`, with a trivial reference, is a state. -/
+theorem bellState_mem (s₀ : PString n q) :
+    proj (bellA s₀) ⊗ₖ (1 : Matrix Unit Unit ℂ) ∈ Rqc.stateSet ((Reg n q × Reg n q) × Unit) :=
+  ⟨(proj_posSemidef _).kronecker PosSemidef.one, by
+    rw [trace_kronecker, proj_trace, sum_bellA_self, trace_one]
+    simp⟩
+
 /-- The test: input the Bell vector of `P_{s₀}` on the two copies, Bell measurement, outcome `true` if the label is in
 `A`. -/
 def bellTest (s₀ : PString n q) (A : Finset (PString n q)) : ParTest n q 1 1 Unit Bool :=
   pairTest (effect bellA A) (effect_posSemidef bellA A) (one_sub_effect_posSemidef orth_bellA A)
-    (proj (bellA s₀) ⊗ₖ (1 : Matrix Unit Unit ℂ))
-    ⟨(proj_posSemidef _).kronecker PosSemidef.one, by
-      rw [trace_kronecker, proj_trace, sum_bellA_self, trace_one]
-      simp⟩
+    (proj (bellA s₀) ⊗ₖ (1 : Matrix Unit Unit ℂ)) (bellState_mem s₀)
 
 /-- **Outcome probability of the test**: the weight of `U P_{s₀} U†` on the strings in `A`. -/
 theorem parProb_bellTest (s₀ : PString n q) (A : Finset (PString n q)) (U : Matrix (Reg n q) (Reg n q) ℂ) :
@@ -112,7 +116,8 @@ theorem parProb_bellTest (s₀ : PString n q) (A : Finset (PString n q)) (U : Ma
     rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
       conj_proj, trace_kronecker]
     simp
-  rw [bellTest, parProb_pairTest_true, h, kron_star_mulVec_bellA]
+  refine (parProb_pairTest_true _ _ _ _ (bellState_mem s₀) U).trans ?_
+  rw [h, kron_star_mulVec_bellA]
   exact re_trace_effect_proj_sum orth_bellA A _
 
 end Test

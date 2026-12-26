@@ -201,7 +201,7 @@ theorem exp_siteSum (θ : ℝ) (D : Finset (Fin n)) :
       ring
   rw [siteSum, mul_sum, Real.exp_sum, prod_congr rfl fun i _ => h1 i, prod_add, powerset_univ]
   refine sum_congr rfl fun A _ => ?_
-  rw [prod_mul_distrib, prod_const, prod_const, card_univ_diff, Fintype.card_fin, chiB]
+  rw [prod_mul_distrib, prod_const, prod_const, card_univ_sdiff, Fintype.card_fin, chiB]
   ring
 
 end StrongKDesign.GateCount

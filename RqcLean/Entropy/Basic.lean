@@ -380,7 +380,7 @@ theorem vnEntropy_nonneg_le_log (hd : 0 < d) {ρ : Matrix (Fin d) (Fin d) ℂ} (
 
 /-- `σ ⪰ s ρ` for states `ρ`, `σ` and `s ≥ 0` implies `S(ρ) - S(σ) ≤ (1 - s) log d`. -/
 theorem vnEntropy_sub_le_of_state {ρ σ : Matrix (Fin d) (Fin d) ℂ} (hd : 0 < d) (hρ : ρ.PosSemidef)
-    (hσ : σ.PosSemidef) (hρtr : ρ.trace.re = 1) (hσtr : σ.trace.re = 1) {s : ℝ} (hs : 0 ≤ s)
+    (hρtr : ρ.trace.re = 1) (hσtr : σ.trace.re = 1) {s : ℝ} (hs : 0 ≤ s)
     (h : (σ - s • ρ).PosSemidef) : vnEntropy ρ - vnEntropy σ ≤ (1 - s) * Real.log d := by
   obtain ⟨h0, h1⟩ := vnEntropy_nonneg_le_log hd hρ hρtr
   have htr : (σ - s • ρ).trace.re = 1 - s := by
@@ -446,7 +446,7 @@ theorem vnEntropy_sub_le_of_smul_le {X Y : Matrix (Fin d) (Fin d) ℂ} (hd : 0 <
       rw [div_mul_div_comm, mul_one, div_le_div_iff₀ (mul_pos hb tX) tY]
       exact mul_le_mul_of_nonneg_left ht ha.le
     linarith
-  have hS := vnEntropy_sub_le_of_state hd (hX.posSemidef.smul hx0.le) (hY.posSemidef.smul hy0.le) hXtr hYtr
+  have hS := vnEntropy_sub_le_of_state hd (hX.posSemidef.smul hx0.le) hXtr hYtr
     (div_pos ha hb).le hsub
   rwa [vnEntropy_smul hX.1 hx0, vnEntropy_smul hY.1 hy0] at hS
 

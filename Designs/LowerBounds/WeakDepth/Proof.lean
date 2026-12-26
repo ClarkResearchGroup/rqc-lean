@@ -169,7 +169,7 @@ theorem weakDepthLower : WeakDepthLower := by
       exact absurd hx (not_lt.2 (Real.log_nonneg one_le_two))
     · exact h
   obtain ⟨A, E, hE, hA1, hA2⟩ := exists_accept_of_isLayered hq hn hS
-  obtain ⟨test, ht⟩ := exists_boolTest S A
+  obtain ⟨test, ht⟩ := exists_boolTest (q := q) S A
   refine ⟨test, le_trans ?_ ht⟩
   rw [weakLowerBound]
   set x := weakLowerExp n q t
