@@ -2883,3 +2883,12 @@ A block has at least as many conflicts as it has pairwise disjoint gates in conf
 | `StrongDesign.card_le_two_mul_minConf` (`ConflictCounts/WallCost`) | `StrongDesign.matching_le_wallCost` (`ConflictCounts/Conflicts`) |
 
 Deleted: `StrongDesign.exists_runC_eq_minConf`, `Thm3b.isConflict_step_iff`, `Thm3b.card_filter_mem_le_one`.
+
+## Hypercube blocks from pairwise averaging (26 Dec 2026)
+
+`HypercubeWall` and `TwoDesignHypercube` are unchanged. The proof compares the conflict count with pairwise averaging along the gates
+(`Designs/TwoCopies/ConflictCounts/PairAveraging`: `pairAvg`, `listAvg`, `AveragesWithin`, `mul_min_card_le_wallCost`).
+
+Deleted from `StrongDesign.Hypercube` (`Designs/Strong/Additive/SecondMoments/Sweeps/HypercubeWall`): `GDisj`, `LOut`, `confCount`,
+`isConflict_iff`, `isConflict_congr`, `layer_aux`, `LayerSpec` and its lemmas, `hcLayer_spec`, `Bs`, `fib`, `gg`, `Phi` and their lemmas,
+`sum_split`, `step_base`, `sum_cb_le`, `phi_le_minConf`, `phi_full`, `minConf_hypercube`, `flp_bit_ne`.

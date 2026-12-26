@@ -494,6 +494,7 @@ import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
 import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement
 import Designs.TwoCopies.ConflictCounts.Conflicts
 import Designs.TwoCopies.ConflictCounts.FixedSchedule
+import Designs.TwoCopies.ConflictCounts.PairAveraging
 import Designs.TwoCopies.ConflictCounts.Tail
 import Designs.TwoCopies.ConflictCounts.WallCost
 import Designs.TwoCopies.ConflictCounts.WallCostStatement

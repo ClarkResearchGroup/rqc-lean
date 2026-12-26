@@ -424,7 +424,9 @@ Theorem~\ref{thm:depthlb}(a) with the distance $n-1$ between the end sites. Stro
 \item \emph{Relative error.} A sweep is a connected block, so $\kappa$ sweeps suffice: depth $d\kappa=O(\log n\log\frac
   n\varepsilon)$. With the layers cycling through the directions, Theorem~\ref{thm:layers}(b) improves this to
   $O(\log^2n+\log\frac1\varepsilon)$.
-\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}), so
+\item \emph{Strong.} A sweep has wall cost at least $\min(|A|,n-|A|)$ for every $A$ (\texttt{hypercubeWall}): if every
+  gate replaces the values of a function at its two sites by their mean, a sweep makes the function constant, and a block with this
+  property has at least $\min(|A|,n-|A|)$ conflicts from $A$ (\texttt{mul\_min\_card\_le\_wallCost}). So
   Theorem~\ref{thm:wall} applies with $f(s)=s$: $24(1+\log\frac n2)+26\log\frac{2n}\varepsilon$ sweeps
   (\texttt{twoDesignHypercube}), depth $O(\log n\,\log\frac n\varepsilon)$.
 \item \emph{Lower bound.} Depth $d=\log_2n$ (Theorem~\ref{thm:depthlb}(b), or (a) with diameter $d$). The upper bound

@@ -100,6 +100,7 @@ File names in a row are relative to the folder above the table.
 | `Tail` | the voter model from one site is not absorbed with probability at most `exp(G/2 − βR/9)` |
 | `Conflicts` | conflicts of a sweep; the wall cost is at least the number of pairwise disjoint gates in conflict |
 | `WallCost` | minimum conflicts along paths |
+| `PairAveraging` | the wall cost is at least `(1 − θ) min(\|A\|, n − \|A\|)` if repeated averaging over the gates brings values in `[0, 1]` to within `θ` of each other |
 | `WindowTools`, `FixedSchedule` | tools for windows; blocks of a fixed schedule |
 | `BlockCriterionProof` | `blockCriterion`, `influenceTime` and the theorems of `BlockCriterionStatement.lean` |
 
