@@ -29,6 +29,8 @@ and `ε ≤ 1` (resp. `ε ≤ 2/5`, `η ≤ 1` where stated). All constants are 
 * (eq:facts): `vRate_le` (`v ≤ (4/3)(3ε + η)²`), `gRate_le_eta1` (`γ ≤ η₁`) with `eta1_le` (`η₁ ≤ η`), `vEff_le`
   (`v_eff ≤ 2v + 16εη₁ + (8/3)ηη₁`), `trace_Cstar_sq_div_le` (`tr C_*²/d ≤ v + 50(ε³ + εη + η²)`),
   `eps_eta_mul_le` (`(ε + η)(v + γ) ≤ 25(ε³ + εη + η²)`).
+* Error scales: `Delta` (`Δ`), `Delta2` (`Δ₂`), `errScale = (Δ + Δ₂)/(v + γ) + (v + γ)`, with
+  `errScale_le` (`errScale ≤ 3(ε³ + εη + η²)/(v + γ) + 2/d + (v + γ)`), so `errScale → 0` in Theorem A.
 
 Method: PSD trace inequalities only (`Rqc.re_trace_mul_nonneg`, `abs_re_trace_mul_le`, `sq_le_of_bounds` via
 `Commute.mul_nonneg`), no eigenvalues; Cauchy–Schwarz for the Frobenius product from `Rqc.norm_trace_conjTranspose_mul_sq_le`.
@@ -336,6 +338,11 @@ theorem gRate_nonneg (h : NF B K ε η) (hd : 2 ≤ d) : 0 ≤ gRate (kraus B K)
   have := NoisyStatement.purity_le_one (kraus B K) hd h.norm
   unfold gRate; linarith
 
+/-- `γ ≤ 1` (`γ = (1 − p)/2` with `p ≥ 0`) -/
+theorem gRate_le_one (K : ι → Mat d) : gRate K ≤ 1 := by
+  have := NoisyStatement.purity_nonneg K
+  unfold gRate; linarith
+
 /-- `∑ᵢ |tr Kᵢ/d|²` (the part of the noise along the identity) -/
 def sK (K : ι → Mat d) : ℝ := ∑ i, ‖(K i).trace / d‖ ^ 2
 
@@ -626,5 +633,63 @@ def Delta2 (d : ℕ) (v ε η : ℝ) : ℝ := ε ^ 4 + η ^ 2 + (v + ε * η + �
 theorem Delta2_nonneg {d : ℕ} {v ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
     0 ≤ Delta2 d v ε η := by
   unfold Delta2; positivity
+
+/-- the error scale `(Δ + Δ₂)/(v + γ) + (v + γ)` -/
+def errScale (d : ℕ) (v γ ε η : ℝ) : ℝ :=
+  (Delta d v γ ε η + Delta2 d v ε η) / (v + γ) + (v + γ)
+
+theorem errScale_nonneg {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
+    0 ≤ errScale d v γ ε η := by
+  unfold errScale
+  have := Delta_nonneg (d := d) hv hγ hε hη
+  have := Delta2_nonneg (d := d) hv hε hη
+  positivity
+
+/-- `Δ + Δ₂ ≤ errScale · (v + γ)` -/
+theorem Delta_le_errScale {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (hpos : 0 < v + γ) :
+    Delta d v γ ε η + Delta2 d v ε η ≤ errScale d v γ ε η * (v + γ) := by
+  unfold errScale
+  have h2 := Delta2_nonneg (d := d) hv hε hη
+  rw [add_mul, div_mul_cancel₀ _ hpos.ne']
+  nlinarith
+
+theorem vg_le_errScale {d : ℕ} {v γ ε η : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hη : 0 ≤ η) :
+    v + γ ≤ errScale d v γ ε η := by
+  unfold errScale
+  have := Delta_nonneg (d := d) hv hγ hε hη
+  have := Delta2_nonneg (d := d) hv hε hη
+  have : 0 ≤ (Delta d v γ ε η + Delta2 d v ε η) / (v + γ) := by positivity
+  linarith
+
+/-- `errScale ≤ 3 (ε³ + εη + η²)/(v + γ) + 2/d + (v + γ)` -/
+theorem errScale_le {d : ℕ} {v γ ε η : ℝ} (hd : 1 ≤ d) (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
+    (hη : 0 ≤ η) (hpos : 0 < v + γ) :
+    errScale d v γ ε η ≤ 3 * ((ε ^ 3 + ε * η + η ^ 2) / (v + γ)) + 2 * (d : ℝ)⁻¹ + (v + γ) := by
+  unfold errScale Delta Delta2
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hd0 : (0 : ℝ) < d := by linarith
+  have hdd : (d : ℝ) ≤ (d : ℝ) ^ 2 := by nlinarith
+  have hx : (v + ε * η + η ^ 2) / (d : ℝ) ^ 2 ≤ (v + γ) / d + (ε * η + η ^ 2) := by
+    rw [add_div]
+    have h1 : v / (d : ℝ) ^ 2 ≤ (v + γ) / d := by
+      calc v / (d : ℝ) ^ 2 ≤ v / d := div_le_div_of_nonneg_left hv hd0 hdd
+        _ ≤ (v + γ) / d := div_le_div_of_nonneg_right (by linarith) hd0.le
+    have h2 : (ε * η + η ^ 2) / (d : ℝ) ^ 2 ≤ ε * η + η ^ 2 :=
+      div_le_self (by positivity) (by nlinarith)
+    have e : (v + ε * η + η ^ 2) / (d : ℝ) ^ 2 = v / (d : ℝ) ^ 2 + (ε * η + η ^ 2) / (d : ℝ) ^ 2 := by ring
+    rw [← add_div, e]; linarith
+  have hsum : ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d + (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2)
+      ≤ 3 * (ε ^ 3 + ε * η + η ^ 2) + 2 * ((v + γ) / d) := by
+    have : 0 ≤ ε ^ 3 := by positivity
+    nlinarith
+  have hfin : (ε ^ 3 + ε * η + η ^ 2 + (v + γ) / d + (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) / (d : ℝ) ^ 2))
+      / (v + γ) ≤ 3 * ((ε ^ 3 + ε * η + η ^ 2) / (v + γ)) + 2 * (d : ℝ)⁻¹ := by
+    rw [div_le_iff₀ hpos]
+    have e : (3 * ((ε ^ 3 + ε * η + η ^ 2) / (v + γ)) + 2 * (d : ℝ)⁻¹) * (v + γ)
+        = 3 * (ε ^ 3 + ε * η + η ^ 2) + 2 * ((v + γ) / d) := by
+      field_simp
+    rw [e]; exact hsum
+  linarith
 
 end NoisyA.Rates

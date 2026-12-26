@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Noisy.TheoremA.Statement
 import RqcLean.Analysis.Monotone
+import RqcLean.Analysis.Gronwall
 
 /-!
 # Noisy/TheoremA/HierODE: the continuous-time hierarchy (`moment_theorem.tex`, Lemma 9(1)–(3))
@@ -18,9 +19,14 @@ The hierarchy `ṁ_n = v 𝖠_n(m) + γ 𝖡_n(m)`, `m_0 = m_1 ≡ 1`, `m_n(0) =
 * `IsHier.scale`, `IsHier.eq_scale`, `hier_family_eq`: time scaling, `m_k(v t, γ t) = m^{(v,γ)}_k(t)`;
 * **Lemma 9(1)** `IsHier.one_le`, `IsHier.le_succ` (`v, γ ≥ 0`): `1 ≤ m_n`, `m_n ≤ m_{n+1}` on `[0, ∞)`;
 * `IsHier.le_of_super`: comparison with a supersolution `S` (`S'_n ≥ -γ n S_n + γ n S_{n-1} + v 𝖠_n(S)`);
-* **Lemma 9(2)** `IsHier.le_exp`, `IsHier.le_four_exp`: `m_n(s) ≤ Cat_{n-1} e^{n v s} ≤ 4^{n-1} e^{n T}` (`v s ≤ T`);
-* **Lemma 9(3)** `IsHier.le_stat`: `m_n(s) ≤ (1 + 1/θ₀)^{n-1} Cat_{n-1}` for all `s ≥ 0` when `θ₀ v ≤ 2γ`
-  (`statSup` of `Hierarchy.lean`).
+* **`IsHier.le_catalan`** (contains Lemma 9(2) and 9(3)): `m_n(s) ≤ Cat_{n-1} m_2(s)^{n-1}` for all `s ≥ 0`;
+* `IsHier.two_le`: `m_2(t) ≤ 1 + v S_t` at integer times `t`, `S_t = ∑_{s<t} (1 − γ)^s` (`Rqc.geoSum γ t`).
+
+**Budget.** The system and the time `t` have budget `H` when `(v + γ) S_t ≤ H`. This covers both cases of Theorem A:
+`budget_a` (`(v + γ) t ≤ T`, budget `T + 1`) and `budget_b` (`θ₀ v ≤ 2γ`, all `t`, budget `1 + 2/θ₀`). Under budget `H`:
+* `IsHier.le_of_budget`: `m_j(s) ≤ Cat_{n-1} (1 + H)^{n-1}` for `j ≤ n`, `0 ≤ s ≤ t`; `hier_family_le` for a family;
+* `IsHier.abs_step_sub_le`: `m_n(r+1) - m_n(r)` is the right-hand side of the equation at `r` up to `O((v + γ)²)`, for a
+  solution bounded on `[r, r+1]`.
 -/
 
 open Finset Set
@@ -74,6 +80,74 @@ theorem hA_congr {m m' : ℕ → ℝ} {n : ℕ} (h : ∀ j, 1 ≤ j → j < n �
   refine sum_congr rfl fun i hi => ?_
   rw [Finset.mem_range] at hi
   rw [h (i + 1) (by omega) (by omega), h (n - 1 - i) (by omega) (by omega)]
+
+/-- `𝖠_n` is Lipschitz on bounded sequences: `|𝖠_n(p) − 𝖠_n(q)| ≤ n² M D` if `|p_j|, |q_j| ≤ M` and `|p_j − q_j| ≤ D` -/
+theorem abs_hA_sub_le {p q : ℕ → ℝ} {n : ℕ} {M D : ℝ} (hM : 0 ≤ M) (hD : 0 ≤ D)
+    (h : ∀ j, 1 ≤ j → j < n → |p j| ≤ M ∧ |q j| ≤ M ∧ |p j - q j| ≤ D) :
+    |hA p n - hA q n| ≤ (n : ℝ) ^ 2 * M * D := by
+  have hterm : ∀ i ∈ Finset.range (n - 1),
+      |p (i + 1) * p (n - 1 - i) - q (i + 1) * q (n - 1 - i)| ≤ 2 * M * D := by
+    intro i hi
+    rw [Finset.mem_range] at hi
+    obtain ⟨-, h2, h3⟩ := h (i + 1) (by omega) (by omega)
+    obtain ⟨h4, -, h6⟩ := h (n - 1 - i) (by omega) (by omega)
+    have e : p (i + 1) * p (n - 1 - i) - q (i + 1) * q (n - 1 - i)
+        = (p (i + 1) - q (i + 1)) * p (n - 1 - i) + q (i + 1) * (p (n - 1 - i) - q (n - 1 - i)) := by ring
+    rw [e]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have h7 := mul_le_mul h3 h4 (abs_nonneg _) hD
+    have h8 := mul_le_mul h2 h6 (abs_nonneg _) hM
+    linarith
+  have hs : |∑ i ∈ Finset.range (n - 1), (p (i + 1) * p (n - 1 - i) - q (i + 1) * q (n - 1 - i))|
+      ≤ ((n - 1 : ℕ) : ℝ) * (2 * M * D) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hterm).trans (le_of_eq ?_))
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  have e : hA p n - hA q n = (n : ℝ) / 2
+      * ∑ i ∈ Finset.range (n - 1), (p (i + 1) * p (n - 1 - i) - q (i + 1) * q (n - 1 - i)) := by
+    unfold hA
+    rw [Finset.sum_sub_distrib]
+    ring
+  have hn : ((n - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n 1
+  have hn2 : (0 : ℝ) ≤ (n : ℝ) / 2 := by positivity
+  have hMD : 0 ≤ 2 * M * D := by positivity
+  rw [e, abs_mul, abs_of_nonneg hn2]
+  calc _ ≤ (n : ℝ) / 2 * (n * (2 * M * D)) :=
+        mul_le_mul_of_nonneg_left (hs.trans (mul_le_mul_of_nonneg_right hn hMD)) hn2
+    _ = (n : ℝ) ^ 2 * M * D := by ring
+
+/-- the right-hand side of the hierarchy is Lipschitz on bounded sequences -/
+theorem abs_rhs_sub_le {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) {p q : ℕ → ℝ} {n : ℕ} {M D : ℝ} (hM : 1 ≤ M)
+    (hD : 0 ≤ D) (h : ∀ j ≤ n, |p j| ≤ M ∧ |q j| ≤ M ∧ |p j - q j| ≤ D) :
+    |(v * hA p n + γ * hB p n) - (v * hA q n + γ * hB q n)| ≤ (v + γ) * (3 * (n : ℝ) ^ 2 * M) * D := by
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have h1 := abs_hA_sub_le hM0 hD fun j _ hj => h j hj.le
+  have h2 : |hB p n - hB q n| ≤ 2 * n * D := by
+    have e : hB p n - hB q n = -(n : ℝ) * ((p n - q n) - (p (n - 1) - q (n - 1))) := by
+      unfold hB; ring
+    rw [e, abs_mul, abs_neg, Nat.abs_cast]
+    have h3 := (h n le_rfl).2.2
+    have h4 := (h (n - 1) (Nat.sub_le n 1)).2.2
+    have h5 : |(p n - q n) - (p (n - 1) - q (n - 1))| ≤ 2 * D := (abs_sub _ _).trans (by linarith)
+    calc (n : ℝ) * |(p n - q n) - (p (n - 1) - q (n - 1))| ≤ n * (2 * D) :=
+          mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg n)
+      _ = 2 * n * D := by ring
+  have e : (v * hA p n + γ * hB p n) - (v * hA q n + γ * hB q n)
+      = v * (hA p n - hA q n) + γ * (hB p n - hB q n) := by ring
+  rw [e]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_mul, abs_of_nonneg hv, abs_of_nonneg hγ]
+  have h6 := mul_le_mul_of_nonneg_left h1 hv
+  have h7 := mul_le_mul_of_nonneg_left h2 hγ
+  have hn : (n : ℝ) ≤ (n : ℝ) ^ 2 := by rw [sq]; exact_mod_cast Nat.le_mul_self n
+  have h8 : (n : ℝ) ≤ (n : ℝ) ^ 2 * M := hn.trans (le_mul_of_one_le_right (sq_nonneg _) hM)
+  have h9 : γ * D * n ≤ γ * D * ((n : ℝ) ^ 2 * M) := mul_le_mul_of_nonneg_left h8 (mul_nonneg hγ hD)
+  have h10 : 0 ≤ v * ((n : ℝ) ^ 2 * M * D) := by positivity
+  have h11 : 0 ≤ γ * D * ((n : ℝ) ^ 2 * M) := by positivity
+  calc v * |hA p n - hA q n| + γ * |hB p n - hB q n|
+      ≤ v * ((n : ℝ) ^ 2 * M * D) + 2 * (γ * D * n) := by linarith
+    _ ≤ 3 * (v * ((n : ℝ) ^ 2 * M * D)) + 3 * (γ * D * ((n : ℝ) ^ 2 * M)) := by linarith
+    _ = (v + γ) * (3 * (n : ℝ) ^ 2 * M) * D := by ring
 
 theorem continuous_hA {X : Type*} [TopologicalSpace X] {g : ℕ → X → ℝ} (hg : ∀ j, Continuous (g j))
     (n : ℕ) : Continuous (fun x => hA (fun j => g j x) n) := by
@@ -308,6 +382,13 @@ theorem IsHier.le_succ (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) :
           mul_nonneg (mul_nonneg hγ (by positivity)) (by linarith)
         nlinarith
 
+/-- monotonicity in `n`, iterated -/
+theorem IsHier.mono (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {j n : ℕ} (hj : j ≤ n) {s : ℝ}
+    (hs : 0 ≤ s) : m j s ≤ m n s := by
+  induction n, hj using Nat.le_induction with
+  | base => exact le_rfl
+  | succ n _ ih => exact ih.trans (hm.le_succ hv hγ n s hs)
+
 /-! ## Comparison with supersolutions -/
 
 /-- **Comparison.** Let `S` be a family with `S_n ≥ 1` and right derivatives `S'_n` on `[0, ∞)` such that
@@ -348,109 +429,114 @@ theorem IsHier.le_of_super (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) 
           mul_nonneg (mul_nonneg hγ (by positivity)) (by linarith)
         nlinarith
 
-/-! ## Lemma 9(3): stationary comparison -/
+/-! ## The second moment -/
 
-/-- **Lemma 9(3).** If `v, γ ≥ 0`, `θ₀ > 0` and `θ₀ v ≤ 2γ` (i.e. `θ ≥ θ₀`), every solution satisfies
-`m_n(s) ≤ (1 + 1/θ₀)^{n-1} Cat_{n-1}` for all `s ≥ 0`. -/
-theorem IsHier.le_stat (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {θ₀ : ℝ} (hθ : 0 < θ₀)
-    (hvγ : θ₀ * v ≤ 2 * γ) : ∀ n s, 0 ≤ s → m n s ≤ statSup (1 + 1 / θ₀) n := by
-  have hρ1 : 1 ≤ 1 + 1 / θ₀ := by have : 0 < 1 / θ₀ := by positivity
-                                  linarith
-  refine hm.le_of_super hv hγ (S := fun n _ => statSup (1 + 1 / θ₀) n) (S' := fun _ _ => 0)
-    (fun n s _ => hasDerivWithinAt_const s _ _) (fun n _ _ => one_le_statSup hρ1 n) ?_
-  intro n s _
-  have := statSup_super hγ hθ hvγ n
-  nlinarith
-
-/-! ## Lemma 9(2): noiseless comparison -/
-
-/-- the noiseless supersolution `Cat_{n-1} e^{n v s}` -/
-def expSup (v : ℝ) (n : ℕ) (s : ℝ) : ℝ := catalan (n - 1) * Real.exp (n * v * s)
-
-theorem hasDerivAt_expSup (v : ℝ) (n : ℕ) (s : ℝ) :
-    HasDerivAt (expSup v n) (n * v * expSup v n s) s := by
-  unfold expSup
-  have : HasDerivAt (fun x => Real.exp (n * v * x)) (Real.exp (n * v * s) * (n * v)) s := by
-    simpa using ((hasDerivAt_id s).const_mul ((n : ℝ) * v)).exp
-  convert this.const_mul (catalan (n - 1) : ℝ) using 1
+/-- the equation for `m_2`: `ṁ_2 = v − 2γ (m_2 − 1)` -/
+theorem IsHier.hasDeriv_two (hm : IsHier v γ m) {s : ℝ} (hs : 0 ≤ s) :
+    HasDerivWithinAt (m 2) (v - 2 * γ * (m 2 s - 1)) (Ici 0) s := by
+  have hA2 : hA (fun j => m j s) 2 = 1 := by simp [hA, hm.2.2.1 s]
+  have hB2 : hB (fun j => m j s) 2 = -2 * (m 2 s - 1) := by simp [hB, hm.2.2.1 s]
+  refine (hm.2.2.2 2 s hs).congr_deriv ?_
+  rw [hA2, hB2]
   ring
 
-theorem hA_expSup (v s : ℝ) (k : ℕ) :
-    hA (fun j => expSup v j s) (k + 2) =
-      ((k : ℝ) + 2) / 2 * (catalan (k + 1) * Real.exp (((k : ℝ) + 2) * v * s)) := by
-  unfold hA expSup
-  push_cast
-  congr 1
-  have key := sum_catalan_pow 1 k
-  simp only [one_pow, one_mul] at key
-  rw [show catalan (k + 1) * Real.exp (((k : ℝ) + 2) * v * s) =
-      ((catalan (k + 1) : ℕ) : ℝ) * Real.exp (((k : ℝ) + 2) * v * s) by norm_cast, ← key]
-  rw [sum_mul]
-  refine sum_congr rfl fun i hi => ?_
-  rw [Finset.mem_range] at hi
-  rw [show k + 1 - i - 1 = k - i by omega]
-  have hc : ((k + 1 - i : ℕ) : ℝ) = (k : ℝ) + 1 - i := by
-    rw [Nat.cast_sub (by omega)]; push_cast; ring
-  have hexp : Real.exp (((i + 1 : ℕ) : ℝ) * v * s) * Real.exp (((k + 1 - i : ℕ) : ℝ) * v * s)
-      = Real.exp (((k : ℝ) + 2) * v * s) := by
-    rw [← Real.exp_add]; congr 1; rw [hc]; push_cast; ring
-  push_cast at hexp
-  rw [← hexp]
-  ring
+/-- `ṁ_2 ≥ 0` -/
+theorem IsHier.two_deriv_nonneg (hv : 0 ≤ v) (hm : IsHier v γ m) :
+    ∀ s, 0 ≤ s → 0 ≤ v - 2 * γ * (m 2 s - 1) := by
+  refine nonneg_of_linear_ineq (u := fun s => v - 2 * γ * (m 2 s - 1))
+    (u' := fun s => -(2 * γ * (v - 2 * γ * (m 2 s - 1)))) (2 * γ) (fun s hs => ?_) (fun s _ => ?_) ?_
+  · exact (((hm.hasDeriv_two hs).sub_const 1).const_mul (2 * γ)).const_sub v
+  · show -(2 * γ) * (v - 2 * γ * (m 2 s - 1)) ≤ -(2 * γ * (v - 2 * γ * (m 2 s - 1)))
+    exact le_of_eq (by ring)
+  · show 0 ≤ v - 2 * γ * (m 2 0 - 1)
+    rw [hm.1 2, sub_self, mul_zero, sub_zero]
+    exact hv
 
-theorem one_le_expSup {v : ℝ} (hv : 0 ≤ v) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) : 1 ≤ expSup v n s := by
-  unfold expSup
-  have h1 : (1 : ℝ) ≤ catalan (n - 1) := by exact_mod_cast one_le_catalan _
-  have h2 : (1 : ℝ) ≤ Real.exp (n * v * s) := Real.one_le_exp (by positivity)
-  nlinarith
+theorem IsHier.two_monotoneOn (hv : 0 ≤ v) (hm : IsHier v γ m) : MonotoneOn (m 2) (Ici 0) :=
+  Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg (f' := fun s => v - 2 * γ * (m 2 s - 1))
+    (fun _ hs => hm.hasDeriv_two hs) (fun s hs => hm.two_deriv_nonneg hv s hs.le)
 
-theorem expSup_le_succ {v : ℝ} (hv : 0 ≤ v) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
-    expSup v n s ≤ expSup v (n + 1) s := by
-  unfold expSup
-  have h1 : (catalan (n - 1) : ℝ) ≤ catalan n := by
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-      exact_mod_cast catalan_le_succ k
-  have h2 : Real.exp (n * v * s) ≤ Real.exp (((n + 1 : ℕ) : ℝ) * v * s) :=
-    Real.exp_le_exp.2 (by push_cast; nlinarith [mul_nonneg hv hs])
-  rw [show n + 1 - 1 = n from rfl]
-  exact mul_le_mul h1 h2 (Real.exp_pos _).le (Nat.cast_nonneg _)
+/-- one unit time step of `m_2`: `m_2(r+1) − 1 ≤ (1 − γ)(m_2(r) − 1) + v` -/
+theorem IsHier.two_succ_le (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {r : ℝ} (hr : 0 ≤ r) :
+    m 2 (r + 1) - 1 ≤ (1 - γ) * (m 2 r - 1) + v := by
+  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = v - 2 * γ * (m 2 r - 1) := ⟨_, rfl⟩
+  have hmono : MonotoneOn (fun x => x * w - m 2 x) (Ici r) := by
+    refine Rqc.monotoneOn_Ici_of_hasDerivWithinAt_nonneg
+      (f' := fun x => 1 * w - (v - 2 * γ * (m 2 x - 1))) (fun x hx => ?_) (fun x hx => ?_)
+    · have h1 : HasDerivWithinAt (fun y : ℝ => y * w) (1 * w) (Ici r) x :=
+        ((hasDerivAt_id x).mul_const w).hasDerivWithinAt
+      exact h1.sub ((hm.hasDeriv_two (hr.trans hx)).mono (Set.Ici_subset_Ici.2 hr))
+    · have h1 : m 2 r ≤ m 2 x :=
+        hm.two_monotoneOn hv (Set.mem_Ici.2 hr) (Set.mem_Ici.2 (hr.trans hx.le)) hx.le
+      have h2 := mul_nonneg hγ (sub_nonneg.2 h1)
+      show 0 ≤ 1 * w - (v - 2 * γ * (m 2 x - 1))
+      rw [hw]
+      linarith
+  have h : r * w - m 2 r ≤ (r + 1) * w - m 2 (r + 1) :=
+    hmono (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 (by linarith)) (by linarith)
+  have h1 := mul_nonneg hγ (sub_nonneg.2 (hm.one_le hv hγ 2 r hr))
+  have h2 : m 2 (r + 1) ≤ w + m 2 r := by linarith
+  rw [hw] at h2
+  linarith
 
-theorem expSup_super {v γ : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
-    -(γ * n) * expSup v n s + γ * n * expSup v (n - 1) s + v * hA (fun j => expSup v j s) n
-      ≤ n * v * expSup v n s := by
-  have hS0 : ∀ j, 0 ≤ expSup v j s := fun j => (zero_le_one.trans (one_le_expSup hv j hs))
+/-- `m_2(t) ≤ 1 + v S_t` for `t ∈ ℕ`, `S_t = ∑_{s<t} (1 − γ)^s` -/
+theorem IsHier.two_le (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1) (hm : IsHier v γ m) (t : ℕ) :
+    m 2 t ≤ 1 + v * Rqc.geoSum γ t := by
+  induction t with
+  | zero => simp [hm.1 2, Rqc.geoSum_zero]
+  | succ t ih =>
+    have h := hm.two_succ_le hv hγ (Nat.cast_nonneg t)
+    have h1 := mul_le_mul_of_nonneg_left ih (sub_nonneg.2 hγ1)
+    rw [Rqc.geoSum_succ]
+    push_cast
+    linarith
+
+/-! ## The bound `m_n ≤ Cat_{n-1} m_2^{n-1}` -/
+
+/-- `statSup y n = Cat_{n-1} y^{n-1}` with `y = m_2` is a supersolution: the inequality for its derivative
+`(n−1) y^{n-2} ẏ Cat_{n-1}`, `ẏ = v − 2γ (y − 1) ≥ 0` -/
+theorem statSup_le_deriv {v γ y : ℝ} (hγ : 0 ≤ γ) (hy : 1 ≤ y) (hw : 0 ≤ v - 2 * γ * (y - 1)) (n : ℕ) :
+    -(γ * n) * statSup y n + γ * n * statSup y (n - 1) + v * hA (statSup y) n
+      ≤ ((n - 1 : ℕ) : ℝ) * y ^ (n - 1 - 1) * (v - 2 * γ * (y - 1)) * catalan (n - 1) := by
   match n with
   | 0 => simp [hA_zero]
-  | 1 =>
-    have h := expSup_le_succ hv 0 hs
-    have h1 := hS0 1
-    simp only [hA_one, mul_zero, add_zero, Nat.sub_self]
-    push_cast
-    nlinarith [mul_nonneg hγ (sub_nonneg.2 h), mul_nonneg hv h1]
+  | 1 => simp [hA_one, statSup]
   | k + 2 =>
-    have h := expSup_le_succ hv (k + 1) hs
-    have h1 := hS0 (k + 2)
-    have hA' : hA (fun j => expSup v j s) (k + 2) = ((k : ℝ) + 2) / 2 * expSup v (k + 2) s := by
-      rw [hA_expSup]; unfold expSup; push_cast; ring_nf
-    have e : k + 2 - 1 = k + 1 := rfl
-    rw [e, hA']
+    have hc : (catalan k : ℝ) ≤ catalan (k + 1) := by exact_mod_cast catalan_le_succ k
+    have e1 : statSup y (k + 2) = y ^ k * y * catalan (k + 1) := by
+      unfold statSup
+      rw [show k + 2 - 1 = k + 1 by omega, pow_succ]
+    have e2 : statSup y (k + 1) = y ^ k * catalan k := by
+      unfold statSup
+      rw [show k + 1 - 1 = k by omega]
+    rw [hA_statSup, show k + 2 - 1 = k + 1 by omega, show k + 1 - 1 = k by omega, e1, e2]
     push_cast
-    have hk : (0 : ℝ) ≤ (k : ℝ) + 2 := by positivity
-    have h2 : 0 ≤ γ * ((k : ℝ) + 2) * (expSup v (k + 1 + 1) s - expSup v (k + 1) s) :=
-      mul_nonneg (mul_nonneg hγ hk) (sub_nonneg.2 h)
-    have h3 : 0 ≤ v * expSup v (k + 2) s := mul_nonneg hv h1
-    have h4 : (k + 1 + 1 : ℕ) = k + 2 := rfl
-    simp only [h4] at h2
-    nlinarith [mul_nonneg hk h3]
+    obtain ⟨C, hC⟩ : ∃ C : ℝ, C = catalan (k + 1) := ⟨_, rfl⟩
+    rw [← hC] at hc ⊢
+    have hP : 0 ≤ y ^ k := pow_nonneg (zero_le_one.trans hy) k
+    have hC0 : 0 ≤ C := by rw [hC]; exact Nat.cast_nonneg _
+    have h1 : 0 ≤ (k : ℝ) / 2 * (y ^ k * C) * (v - 2 * γ * (y - 1)) :=
+      mul_nonneg (mul_nonneg (by positivity) (mul_nonneg hP hC0)) hw
+    have h2 : 0 ≤ γ * ((k : ℝ) + 2) * (y ^ k * (C - catalan k)) :=
+      mul_nonneg (mul_nonneg hγ (by positivity)) (mul_nonneg hP (sub_nonneg.2 hc))
+    have e : ((k : ℝ) + 1) * y ^ k * (v - 2 * γ * (y - 1)) * C
+        - (-(γ * ((k : ℝ) + 2)) * (y ^ k * y * C) + γ * ((k : ℝ) + 2) * (y ^ k * catalan k)
+          + v * (((k : ℝ) + 2) / 2 * (y ^ k * C)))
+        = (k : ℝ) / 2 * (y ^ k * C) * (v - 2 * γ * (y - 1))
+          + γ * ((k : ℝ) + 2) * (y ^ k * (C - catalan k)) := by ring
+    linarith
 
-/-- **Lemma 9(2).** For `v, γ ≥ 0`, `m_n(s) ≤ Cat_{n-1} e^{n v s}` for `s ≥ 0`. -/
-theorem IsHier.le_exp (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) :
-    ∀ n s, 0 ≤ s → m n s ≤ expSup v n s :=
-  hm.le_of_super hv hγ (S := expSup v) (S' := fun n s => n * v * expSup v n s)
-    (fun n s _ => (hasDerivAt_expSup v n s).hasDerivWithinAt) (fun n _ hs => one_le_expSup hv n hs)
-    (fun n _ hs => expSup_super hv hγ n hs)
+/-- **Lemma 9(2) and (3) in one bound.** For `v, γ ≥ 0`, `m_n(s) ≤ Cat_{n-1} m_2(s)^{n-1}` for `s ≥ 0`. -/
+theorem IsHier.le_catalan (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) :
+    ∀ n s, 0 ≤ s → m n s ≤ statSup (m 2 s) n := by
+  refine hm.le_of_super hv hγ (S := fun n s => statSup (m 2 s) n)
+    (S' := fun n s => ((n - 1 : ℕ) : ℝ) * m 2 s ^ (n - 1 - 1) * (v - 2 * γ * (m 2 s - 1)) * catalan (n - 1))
+    (fun n s hs => ?_) (fun n s hs => one_le_statSup (hm.one_le hv hγ 2 s hs) n)
+    (fun n s hs => statSup_le_deriv hγ (hm.one_le hv hγ 2 s hs) (hm.two_deriv_nonneg hv s hs) n)
+  have h : HasDerivWithinAt (fun x => m 2 x ^ (n - 1))
+      (((n - 1 : ℕ) : ℝ) * m 2 s ^ (n - 1 - 1) * (v - 2 * γ * (m 2 s - 1))) (Ici 0) s :=
+    (hm.hasDeriv_two hs).pow (n - 1)
+  exact h.mul_const (catalan (n - 1) : ℝ)
 
 theorem catalan_le_four_pow' (n : ℕ) : (catalan n : ℝ) ≤ 4 ^ n := by
   have h1 := succ_mul_catalan_eq_centralBinom n
@@ -458,14 +544,116 @@ theorem catalan_le_four_pow' (n : ℕ) : (catalan n : ℝ) ≤ 4 ^ n := by
   have : catalan n ≤ 4 ^ n := by nlinarith
   exact_mod_cast this
 
-/-- **Lemma 9(2), exponential form.** `m_n(s) ≤ 4^{n-1} e^{n T}` whenever `0 ≤ s` and `v s ≤ T`
-(`v, γ ≥ 0`). -/
-theorem IsHier.le_four_exp (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {T s : ℝ} (hs : 0 ≤ s)
-    (hT : v * s ≤ T) (n : ℕ) : m n s ≤ 4 ^ (n - 1) * Real.exp (n * T) := by
-  refine (hm.le_exp hv hγ n s hs).trans ?_
-  unfold expSup
-  refine mul_le_mul (catalan_le_four_pow' _) (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (by positivity)
-  nlinarith
+/-- `Cat_{k-1} ρ^{k-1} ≤ (4ρ)^k` -/
+theorem statSup_le_pow {ρ : ℝ} (hρ : 1 ≤ ρ) (k : ℕ) : statSup ρ k ≤ (4 * ρ) ^ k := by
+  unfold statSup
+  calc ρ ^ (k - 1) * (catalan (k - 1) : ℝ) ≤ ρ ^ (k - 1) * 4 ^ (k - 1) :=
+        mul_le_mul_of_nonneg_left (catalan_le_four_pow' _) (pow_nonneg (zero_le_one.trans hρ) _)
+    _ = (4 * ρ) ^ (k - 1) := by rw [mul_pow]; ring
+    _ ≤ (4 * ρ) ^ k := pow_le_pow_right₀ (by linarith) (Nat.sub_le _ _)
+
+/-! ## Budget -/
+
+/-- **Case (a)**: `(v + γ) t ≤ T` gives budget `T + 1`. -/
+theorem budget_a (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1) {T : ℝ} {t : ℕ} (ht : (v + γ) * t ≤ T) :
+    (v + γ) * Rqc.geoSum γ t ≤ T + 1 := by
+  have := mul_le_mul_of_nonneg_left (Rqc.geoSum_le hγ hγ1 t) (add_nonneg hv hγ)
+  linarith
+
+/-- **Case (b)**: `θ₀ v ≤ 2γ` gives budget `1 + 2/θ₀` at every time. -/
+theorem budget_b (hγ1 : γ ≤ 1) {θ₀ : ℝ} (hθ : 0 < θ₀) (hvγ : θ₀ * v ≤ 2 * γ) (t : ℕ) :
+    (v + γ) * Rqc.geoSum γ t ≤ 1 + 2 / θ₀ := by
+  have h1 := Rqc.mul_geoSum_le hγ1 t
+  have hv' : v ≤ 2 / θ₀ * γ := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hθ]
+    linarith
+  have h2 := mul_le_mul_of_nonneg_right hv' (Rqc.geoSum_nonneg hγ1 t)
+  have h3 := mul_le_mul_of_nonneg_left h1 (div_nonneg zero_le_two hθ.le)
+  calc (v + γ) * Rqc.geoSum γ t = v * Rqc.geoSum γ t + γ * Rqc.geoSum γ t := by ring
+    _ ≤ 2 / θ₀ * (γ * Rqc.geoSum γ t) + 1 := by linarith
+    _ ≤ 1 + 2 / θ₀ := by linarith
+
+/-- under budget `H` at time `t`: `m_j(s) ≤ Cat_{n-1} (1 + H)^{n-1}` for `j ≤ n` and `0 ≤ s ≤ t` -/
+theorem IsHier.le_of_budget (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1) (hm : IsHier v γ m) {H : ℝ} {t : ℕ}
+    (ht : (v + γ) * Rqc.geoSum γ t ≤ H) {j n : ℕ} (hj : j ≤ n) {s : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+    m j s ≤ statSup (1 + H) n := by
+  have h1 : m 2 s ≤ 1 + H := by
+    have h2 : m 2 s ≤ m 2 t :=
+      hm.two_monotoneOn hv (Set.mem_Ici.2 hs) (Set.mem_Ici.2 (hs.trans hst)) hst
+    have h3 := hm.two_le hv hγ hγ1 t
+    have h4 := mul_nonneg hγ (Rqc.geoSum_nonneg hγ1 t)
+    linarith
+  have h0 : 0 ≤ m 2 s := zero_le_one.trans (hm.one_le hv hγ 2 s hs)
+  refine (hm.mono hv hγ hj hs).trans ((hm.le_catalan hv hγ n s hs).trans ?_)
+  unfold statSup
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 h1 _) (Nat.cast_nonneg _)
+
+/-! ## One unit time step -/
+
+/-- **One unit time step.** If `m_j ≤ R` on `[r, r+1]` for `j ≤ n`, then `m_n(r+1) − m_n(r)` equals the right-hand side of
+the equation at time `r` up to `(v + γ)² (3 n² R)² R`. -/
+theorem IsHier.abs_step_sub_le (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hm : IsHier v γ m) {n : ℕ} {R r : ℝ} (hr : 0 ≤ r)
+    (hR1 : 1 ≤ R) (hR : ∀ j ≤ n, ∀ x ∈ Set.Icc r (r + 1), m j x ≤ R) :
+    |m n (r + 1) - m n r - (v * hA (fun j => m j r) n + γ * hB (fun j => m j r) n)|
+      ≤ (v + γ) ^ 2 * ((3 * (n : ℝ) ^ 2 * R) ^ 2 * R) := by
+  have hR0 : 0 ≤ R := zero_le_one.trans hR1
+  have ha : 0 ≤ v + γ := add_nonneg hv hγ
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = 3 * (n : ℝ) ^ 2 * R := ⟨_, rfl⟩
+  have hQ0 : 0 ≤ Q := by rw [hQ]; positivity
+  have hrr : r ∈ Set.Icc r (r + 1) := ⟨le_rfl, by linarith⟩
+  have hx0 : ∀ x ∈ Set.Icc r (r + 1), 0 ≤ x := fun x hx => hr.trans hx.1
+  have habs : ∀ j ≤ n, ∀ x ∈ Set.Icc r (r + 1), |m j x| ≤ R := fun j hj x hx => by
+    rw [abs_of_nonneg (zero_le_one.trans (hm.one_le hv hγ j x (hx0 x hx)))]
+    exact hR j hj x hx
+  -- the right-hand sides are bounded on `[r, r+1]`
+  have hF : ∀ j ≤ n, ∀ x ∈ Set.Icc r (r + 1),
+      |v * hA (fun i => m i x) j + γ * hB (fun i => m i x) j| ≤ (v + γ) * Q * R := by
+    intro j hj x hx
+    have h := abs_rhs_sub_le (p := fun i => m i x) (q := fun _ => 0) (n := j) hv hγ hR1 hR0
+      (fun i hi => ⟨habs i (hi.trans hj) x hx, by simpa using hR0,
+        by simpa using habs i (hi.trans hj) x hx⟩)
+    have e : v * hA (fun _ => (0 : ℝ)) j + γ * hB (fun _ => (0 : ℝ)) j = 0 := by simp [hA, hB]
+    rw [e, sub_zero] at h
+    refine h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ ha) hR0)
+    rw [hQ]
+    have h1 : (j : ℝ) ≤ n := by exact_mod_cast hj
+    have h2 : (j : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg j) h1 2
+    exact mul_le_mul_of_nonneg_right (by linarith) hR0
+  have hC0 : 0 ≤ (v + γ) * Q * R := mul_nonneg (mul_nonneg ha hQ0) hR0
+  -- so the solution moves by `O(v + γ)`
+  have hlip : ∀ j ≤ n, ∀ x ∈ Set.Icc r (r + 1), |m j x - m j r| ≤ (v + γ) * Q * R := by
+    intro j hj x hx
+    have h := norm_image_sub_le_of_norm_deriv_le_segment' (f := m j)
+      (f' := fun y => v * hA (fun i => m i y) j + γ * hB (fun i => m i y) j) (a := r) (b := r + 1)
+      (C := (v + γ) * Q * R)
+      (fun y hy => (hm.2.2.2 j y (hx0 y hy)).mono fun z hz => Set.mem_Ici.2 (hx0 z hz))
+      (fun y hy => by rw [Real.norm_eq_abs]; exact hF j hj y (Set.Ico_subset_Icc_self hy)) x hx
+    rw [Real.norm_eq_abs] at h
+    exact h.trans (mul_le_of_le_one_right hC0 (by linarith [hx.2]))
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = v * hA (fun j => m j r) n + γ * hB (fun j => m j r) n := ⟨_, rfl⟩
+  -- `m_n(x) − x c` has derivative `O((v + γ)²)`
+  have hg := norm_image_sub_le_of_norm_deriv_le_segment' (a := r) (b := r + 1) (f := fun x => m n x - x * c)
+    (f' := fun x => v * hA (fun i => m i x) n + γ * hB (fun i => m i x) n - c)
+    (C := (v + γ) * Q * ((v + γ) * Q * R))
+    (fun x hx => by
+      have h1 : HasDerivWithinAt (fun y : ℝ => y * c) (1 * c) (Set.Icc r (r + 1)) x :=
+        ((hasDerivAt_id x).mul_const c).hasDerivWithinAt
+      rw [one_mul] at h1
+      exact ((hm.2.2.2 n x (hx0 x hx)).mono fun z hz => Set.mem_Ici.2 (hx0 z hz)).sub h1)
+    (fun x hx => by
+      have hx' := Set.Ico_subset_Icc_self hx
+      have h := abs_rhs_sub_le (p := fun i => m i x) (q := fun i => m i r) (n := n) hv hγ hR1 hC0
+        (fun j hj => ⟨habs j hj x hx', habs j hj r hrr, hlip j hj x hx'⟩)
+      rw [← hQ, ← hc] at h
+      rw [Real.norm_eq_abs]
+      exact h)
+    (r + 1) ⟨by linarith, le_rfl⟩
+  have hg' : |m n (r + 1) - (r + 1) * c - (m n r - r * c)| ≤ (v + γ) * Q * ((v + γ) * Q * R) * (r + 1 - r) :=
+    hg
+  have e : m n (r + 1) - (r + 1) * c - (m n r - r * c) = m n (r + 1) - m n r - c := by ring
+  rw [e] at hg'
+  rw [← hc, ← hQ]
+  exact hg'.trans (le_of_eq (by ring))
 
 /-- every solution agrees with the explicit one on `[0, ∞)` -/
 theorem IsHier.eq_hierSol (hm : IsHier v γ m) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) : m n s = hierSol v γ n s :=
@@ -473,13 +661,20 @@ theorem IsHier.eq_hierSol (hm : IsHier v γ m) (n : ℕ) {s : ℝ} (hs : 0 ≤ s
 
 /-- **Scaling for a family of solutions**: if `m τ l` solves the hierarchy with rates `(τ, l)` for all
 `τ, l ≥ 0` (as in `HierExists`), then `m_k(v t, γ t) = m^{(v,γ)}_k(t)` (`t ≥ 0`), the time-`t` value of the
-solution with rates `(v, γ)`; this is the form in which the Euler scheme `eul v γ t k` is compared. -/
+solution with rates `(v, γ)`. -/
 theorem hier_family_eq {m : ℝ → ℝ → ℕ → ℝ → ℝ} (hmf : ∀ τ l, 0 ≤ τ → 0 ≤ l → IsHier τ l (m τ l))
     {v γ t : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (ht : 0 ≤ t) (k : ℕ) :
     m (v * t) (γ * t) k 1 = hierSol v γ k t := by
   have h' : IsHier (t * v) (t * γ) (m (v * t) (γ * t)) := by
     rw [mul_comm t v, mul_comm t γ]; exact hmf _ _ (mul_nonneg hv ht) (mul_nonneg hγ ht)
   exact (isHier_hierSol v γ).eq_scale ht h' k
+
+/-- under budget `H` at time `t`: `m_k(v t, γ t) ≤ Cat_{k-1} (1 + H)^{k-1}` for a family of solutions -/
+theorem hier_family_le {m : ℝ → ℝ → ℕ → ℝ → ℝ} (hmf : ∀ τ l, 0 ≤ τ → 0 ≤ l → IsHier τ l (m τ l))
+    {v γ H : ℝ} (hv : 0 ≤ v) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1) {t : ℕ} (ht : (v + γ) * Rqc.geoSum γ t ≤ H) (k : ℕ) :
+    m (v * t) (γ * t) k 1 ≤ statSup (1 + H) k := by
+  rw [hier_family_eq hmf hv hγ (Nat.cast_nonneg t) k]
+  exact (isHier_hierSol v γ).le_of_budget hv hγ hγ1 ht le_rfl (Nat.cast_nonneg t) le_rfl
 
 end IsHierLemmas
 
