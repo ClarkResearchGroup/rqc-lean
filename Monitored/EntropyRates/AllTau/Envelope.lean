@@ -45,7 +45,7 @@ theorem R4_le (τ : ℝ) (hτ : 0 ≤ τ) : R4 τ ≤ 150 * (1 + τ) ^ 3 * Real.
   have h3 := mul_le_mul_of_nonneg_right hl hc
   have h4 := mul_le_mul_of_nonneg_right hl2 hc
   unfold R4
-  nlinarith only [h2, h3, h4]
+  nlinarith only [h2, h3, h4, hc]
 
 theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
     (FirstOrderTerm.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by

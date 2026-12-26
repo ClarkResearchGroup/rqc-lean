@@ -445,7 +445,7 @@ theorem bulk_gamma :
   have s1 := mul_le_mul_of_nonneg_left (sum_mul_bG (d := k + 3) (by omega) hτ0.le)
     (show 0 ≤ 1.016 * (q * (τ / D ^ 2)) by positivity)
   have s2 : τ / D * (cc + 0.1901 * η ^ 2) * ∑ m ∈ Icc 3 (k + 3), bG (k + 3) τ m ≤ 0.2533 * ε ^ 2 := by
-    have h1 : cc + 0.1901 * η ^ 2 ≤ 2.31507 * ε ^ 2 := by linarith only [hcle, hηsq]
+    have h1 : cc + 0.1901 * η ^ 2 ≤ 2.31507 * ε ^ 2 := by linarith only [hcle, hηsq, hε2]
     have h2 : ∑ m ∈ Icc 3 (k + 3), bG (k + 3) τ m ≤ 7 / 8 :=
       (sum_bG (d := k + 3) (by omega) hτ0.le).trans (by linarith only [hξ8])
     have h3 := mul_le_mul hξ8 h1 (by positivity) (by norm_num)

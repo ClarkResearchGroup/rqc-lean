@@ -18,7 +18,7 @@ theorem absorb4 (d q ε τ c : ℝ) (hd : 1 ≤ d) (hq : q ≤ ε) (hτ : 0 ≤ 
       ≤ ε ^ 2 / 2 + (FirstOrderTerm.Pt τ * (1 + Real.log d) + c) ^ 2 / (2 * d ^ 4) := by
   have hL0 : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
   set L := Real.log d with hLdef
-  -- τ(15.01+15.48L+0.51τ) ≤ P(τ)(1+L): coefficientwise, 2.93 ≤ 15.5, 2.36 ≤ 15.5.
+  -- τ(2.93+2.36L+0.51τ) ≤ P(τ)(1+L): coefficientwise, 2.93 ≤ 15.5, 2.36 ≤ 15.5.
   have hcond1 : τ * (2.93 + 2.36 * L + 0.51 * τ) ≤ FirstOrderTerm.Pt τ * (1 + L) := by
     unfold FirstOrderTerm.Pt
     nlinarith [mul_nonneg hτ hL0, mul_nonneg (mul_nonneg hτ hτ) hL0, hτ, hL0]

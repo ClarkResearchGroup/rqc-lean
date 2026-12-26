@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import EntropyRates.AllTau.Defs
 import EntropyRates.Covariance.ExactCov
 import EntropyRates.Covariance.Zeta4Moment
