@@ -17,15 +17,10 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open private tilt from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
 
 /-! ## One layer -/
-
-theorem wt_empty (r : ℝ) : ∀ W : List (Edge n), wt r W ∅ = 0
-  | [] => by simp [wt]
-  | e :: W => by simp [wt, wt_empty r W]
 
 /-- A gate without conflict keeps its two sites. -/
 theorem Succ.mem_iff {G : List (Edge n)} {A A' : Finset (Fin n)} (h : Succ G A A') {e : Edge n} (he : e ∈ G)
@@ -221,18 +216,12 @@ theorem touched {j : Fin D} (p : Fin 2) {x : Fin (L ^ D)} (h1 : 1 ≤ dg x j) (h
     refine ⟨e, he, Or.inr ?_⟩
     rw [h, hd, st_st _ _ _ (by omega), Nat.sub_add_cancel h1, st_dg]
 
-theorem exists_step {Q : ℕ → Prop} {a : ℕ} (ha : Q a) : ∀ {b : ℕ}, a ≤ b → ¬Q b →
-    ∃ c, a ≤ c ∧ c < b ∧ Q c ∧ ¬Q (c + 1)
-  | 0, hab, hb => absurd (Nat.le_zero.1 hab ▸ ha) hb
-  | b + 1, hab, hb => by
-    by_cases h : Q b
-    · rcases Nat.lt_or_ge b a with h' | h'
-      · exact absurd (show a = b + 1 by omega) fun h => hb (h ▸ ha)
-      · exact ⟨b, h', by omega, h, hb⟩
-    · rcases Nat.lt_or_ge b a with h' | h'
-      · exact absurd (show a = b + 1 by omega) fun h => hb (h ▸ ha)
-      · obtain ⟨c, h1, h2, h3⟩ := exists_step ha h' h
-        exact ⟨c, h1, by omega, h3⟩
+theorem exists_step {Q : ℕ → Prop} {a b : ℕ} (ha : Q a) (hab : a ≤ b) (hb : ¬Q b) :
+    ∃ c, a ≤ c ∧ c < b ∧ Q c ∧ ¬Q (c + 1) := by
+  by_contra h
+  push Not at h
+  exact hb (Nat.le_induction (P := fun c _ => c ≤ b → Q c) (fun _ => ha)
+    (fun c hc ih hcb => h c hc hcb (ih (Nat.le_of_succ_le hcb))) b hab le_rfl)
 
 /-- A set that is closed under one layer has two conflicts with the other one on each line that it meets. -/
 theorem two_conf {j : Fin D} {p p' : Fin 2} (hp : p ≠ p') {A : Finset (Fin (L ^ D))}
@@ -614,7 +603,7 @@ theorem wt_blocks_free {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) 
 
 theorem wt_grid_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (z : Fin (L ^ D)) {ρ P a : ℕ}
-    (hL : 2 * (ρ + 2 * D * (P + 1)) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (_hA : A.Nonempty) (hAb : A ⊆ box z ρ) :
+    (hL : 2 * (ρ + 2 * D * (P + 1)) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (hAb : A ⊆ box z ρ) :
     wt r (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤
       r ^ (if (cuts z (ρ + 2 * D * (P + 1))).card = D then D * P
         else 4 * (D - (cuts z (ρ + 2 * D * (P + 1))).card) * P) := by

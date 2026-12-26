@@ -6,9 +6,9 @@ import Misc.Designs.Sharpenings.GridWeak.Shells
 # The flip of one grid edge
 
 `near_site`: for a grid edge `d = {x, y}` the normalized values at a label and at the label with `d` flipped differ by
-at most the fraction `9 θ + 3^(-m)` of their sum. Around `x` there are `m` disjoint shells. If the core of one of them gets
-into one part, the inside of the shell decouples from the outside and `local_bound` applies (`near_good`); each shell
-fails with weight at most `1/3` (`near_shells`).
+at most the fraction `9 θ + 3^(-m)` of their sum. Around `x` there are `m` disjoint shells. If the core of one of them
+gets into one part, the inside of the shell decouples from the outside and `local_bound` applies (`near_good`); each
+shell fails with weight at most `1/3` (`near_shells`).
 -/
 
 open Finset Matrix
@@ -19,15 +19,10 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open private tilt from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
 
 /-! ## Lists of layers -/
-
-private theorem app_append (q : ℝ) (A B : List (Edge n)) (h : Config n → ℝ) :
-    app q (A ++ B) h = app q B (app q A h) := by
-  simp only [app, List.map_append, List.reverse_append, schedKernel, List.prod_append, Matrix.mulVec_mulVec]
 
 private theorem near_congr {q lam : ℝ} {ς : Config n} {d : Gate n} {R R' : List (Edge n)} {X : SLab n}
     (h : ∀ f, app q R f = app q R' f) (hR : Near q ς d lam R X) : Near q ς d lam R' X := by
@@ -124,14 +119,12 @@ private theorem near_good {q B : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ �
     exact (cone_box x _ _ _).trans (box_mono x (by omega))
   obtain ⟨x₀, hx₀⟩ := exists_notMem_box (by omega) x (ρ := ρ) (by omega)
   refine near_of_shell hq1 (by linarith) (I := I) (S := shell x a c (2 * D * w₁)) (O := univ \ box x (c - 2 * D * w₁))
-    ?_ disjoint_sdiff ?_ ?_ ?_ (box_mono x (Nat.zero_le _) hxI)
+    ?_ disjoint_sdiff ?_ (box_mono x (Nat.zero_le _) hxI)
     (box_mono x (by omega) (mem_box_of_adj hxy hxI)) h₁ ?_ ?_ hX hl ς
   · ext u
     simp only [shell, mem_union, mem_sdiff, mem_univ, true_and, iff_true]
     tauto
   · exact disjoint_left.2 fun u hu hu' => (mem_sdiff.1 hu').2 (hsub hu)
-  · exact disjoint_left.2 fun u hu hu' => (mem_sdiff.1 hu').2 (mem_sdiff.1 hu).1
-  · exact (shell_connected hD (z := x) (by omega) (by omega) (fun _ => ()) fun _ _ _ _ _ => rfl).1
   · have hO := cone_compl_box (σ := σ) x (c - T₀) (2 * D * w₁) (2 * D * (w₂ + (P + 1)))
     rw [show c - T₀ + 2 * D * (w₂ + (P + 1)) = c - 2 * D * w₁ by rw [Nat.mul_add]; omega] at hO
     refine (hO.mono_right ?_).symm
@@ -139,10 +132,10 @@ private theorem near_good {q B : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ �
   · intro h h0 hh ς'
     rw [htail]
     refine local_bound hq ⟨x, box_mono x (Nat.zero_le _) hxI⟩ (fun A hA => ?_) (fun h => hx₀ (hcone h))
-      (fun A hA hAb => ?_) ?_ h0 hh ς'
+      (fun A _ hAb => ?_) ?_ h0 hh ς'
     · obtain ⟨k, -, rfl⟩ := List.mem_map.1 hA
       exact GridD.isWindow_of_gridD (by omega) (GridDBrick.isGridDWindow_period hσ k)
-    · exact (wt_grid_le (eta_nonneg hq1) (eta_le_one hq1) hD hσ hpair x (by omega) hA (hAb.trans hcone)).trans hθ
+    · exact (wt_grid_le (eta_nonneg hq1) (eta_le_one hq1) hD hσ hpair x (by omega) (hAb.trans hcone)).trans hθ
     · have hc : (I.card : ℝ) + 1 ≤ B ^ D := by
         have h1 := (card_box_le x (a + 2 * D * w₁)).trans_lt
           (Nat.pow_lt_pow_left (Nat.lt_succ_self _) (by omega : D ≠ 0))

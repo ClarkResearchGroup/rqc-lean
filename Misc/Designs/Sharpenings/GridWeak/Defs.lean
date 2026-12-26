@@ -9,6 +9,9 @@ import Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 /-!
 # Grid brickwork, two copies, weak relative error: definitions
+
+The definitions, and the elementary facts on the action of a gate list (`app`), on cones and on weights that several
+files use.
 -/
 
 open Finset Matrix
@@ -19,7 +22,6 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open private tilt from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
 
@@ -98,6 +100,91 @@ def idle (j : Fin D) (p : Fin 2) (A : Finset (Fin (L ^ D))) : ℕ :=
 
 /-- The radius of all boxes used at one site. -/
 def rad (m T₀ : ℕ) : ℕ := 1 + m * (2 * T₀ + 2) + T₀
+
+/-! ## The action of a gate list -/
+
+theorem app_cons (q : ℝ) (e : Edge n) (R : List (Edge n)) (h : Config n → ℝ) :
+    app q (e :: R) h = app q R (BlockEquilibration.gateKernel q (toGate e) *ᵥ h) := by
+  simp [app, schedKernel, Matrix.mulVec_mulVec]
+
+theorem app_nil (q : ℝ) (h : Config n → ℝ) : app q [] h = h := by simp [app, schedKernel]
+
+theorem app_append (q : ℝ) (R E : List (Edge n)) (h : Config n → ℝ) :
+    app q (R ++ E) h = app q E (app q R h) := by
+  simp [app, schedKernel, Matrix.mulVec_mulVec]
+
+theorem app_apply (q : ℝ) (R : List (Edge n)) (h : Config n → ℝ) (σ : Config n) :
+    app q R h σ = ∑ τ, schedKernel q (R.map toGate).reverse σ τ * h τ := rfl
+
+theorem app_nonneg {q : ℝ} (hq : 1 < q) (R : List (Edge n)) {h : Config n → ℝ} (h0 : ∀ y, 0 ≤ h y)
+    (σ : Config n) : 0 ≤ app q R h σ :=
+  sum_nonneg fun τ _ => mul_nonneg (schedKernel_nonneg hq _ σ τ) (h0 τ)
+
+theorem app_sum (q : ℝ) (R : List (Edge n)) {ι : Type*} (J : Finset ι) (h : ι → Config n → ℝ) (σ : Config n) :
+    app q R (fun y => ∑ i ∈ J, h i y) σ = ∑ i ∈ J, app q R (h i) σ := by
+  simp only [app_apply, mul_sum]
+  exact sum_comm
+
+/-- Only the sector of `σ` matters. -/
+theorem app_congr {q : ℝ} (hq : 1 < q) (R : List (Edge n)) {f g : Config n → ℝ} {σ : Config n}
+    (h : ∀ y, parity y = parity σ → f y = g y) : app q R f σ = app q R g σ := by
+  refine sum_congr rfl fun y _ => ?_
+  by_cases hy : parity y = parity σ
+  · rw [h y hy]
+  · simp only [sched_parity hq _ (Ne.symm hy), zero_mul]
+
+theorem val_nonneg {q : ℝ} (hq : 1 < q) (σ : Config n) (R : List (Edge n)) (X : SLab n) : 0 ≤ val q σ R X :=
+  app_nonneg hq R X.g_nonneg σ
+
+/-- The gates preserve the mean over a sector. -/
+theorem avg_app {q : ℝ} (hq : 1 < q) (R : List (Edge n)) (h : Config n → ℝ) (σ : Config n) :
+    avg q σ (app q R h) = avg q σ h := by
+  have key : ∀ τ, (∑ y : Config n with parity y = parity σ, piWeight q y * schedKernel q (R.map toGate).reverse y τ) =
+      if parity τ = parity σ then piWeight q τ else 0 := by
+    intro τ
+    split_ifs with hτ
+    · rw [← sched_stationary hq (R.map toGate).reverse τ, sum_filter]
+      refine sum_congr rfl fun y _ => ?_
+      split_ifs with hy
+      · rfl
+      · rw [sched_parity hq _ fun h => hy (h.trans hτ), mul_zero]
+    · refine sum_eq_zero fun y hy => ?_
+      rw [sched_parity hq _ fun h => hτ (h.symm.trans (mem_filter.1 hy).2), mul_zero]
+  have hw : ∀ f : Config n → ℝ, avg q σ f = (∑ y : Config n with parity y = parity σ, piWeight q y * f y) /
+      ∑ y : Config n with parity y = parity σ, piWeight q y := by
+    intro f
+    rw [avg, sum_div]
+    refine sum_congr rfl fun y hy => ?_
+    rw [sectorWeight, (mem_filter.1 hy).2]
+    ring
+  rw [hw, hw]
+  congr 1
+  simp only [app_apply, mul_sum]
+  rw [sum_comm, sum_filter]
+  refine sum_congr rfl fun τ _ => ?_
+  simp only [← mul_assoc, ← sum_mul, key]
+  split_ifs <;> simp
+
+/-! ## Cones and weights -/
+
+theorem subset_cone (W : List (Edge n)) : ∀ A : Finset (Fin n), A ⊆ cone A W := by
+  induction W with
+  | nil => exact fun A => Subset.rfl
+  | cons e W ih =>
+    intro A
+    simp only [cone]
+    split_ifs
+    · exact ((subset_insert _ _).trans (subset_insert _ _)).trans (ih _)
+    · exact ih A
+
+theorem cone_append (A : Finset (Fin n)) (V W : List (Edge n)) : cone A (V ++ W) = cone (cone A V) W := by
+  induction V generalizing A with
+  | nil => rfl
+  | cons e V ih => simp only [List.cons_append, cone]; split <;> exact ih _
+
+theorem wt_empty (r : ℝ) : ∀ W : List (Edge n), wt r W ∅ = 0
+  | [] => by simp [wt]
+  | e :: W => by simp [wt, wt_empty r W]
 
 end StrongDesign.GridWeak
 

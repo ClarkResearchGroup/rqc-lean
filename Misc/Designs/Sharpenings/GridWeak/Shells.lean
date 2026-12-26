@@ -1,3 +1,4 @@
+import Designs.Weak.Relative.SecondMoments.Brickwork.Layers
 import Misc.Designs.Sharpenings.GridWeak.Process
 
 /-!
@@ -21,40 +22,7 @@ open private tilt tilt_add tilt_const_mul from Designs.Weak.Relative.SecondMomen
 
 variable {n L D : ℕ}
 
-/-! ## The action of a gate list -/
-
-private lemma app_cons (q : ℝ) (e : Edge n) (R : List (Edge n)) (h : Config n → ℝ) :
-    app q (e :: R) h = app q R (BlockEquilibration.gateKernel q (toGate e) *ᵥ h) := by
-  simp [app, schedKernel, Matrix.mulVec_mulVec]
-
-private lemma app_nil (q : ℝ) (h : Config n → ℝ) : app q [] h = h := by simp [app, schedKernel]
-
-private lemma app_append (q : ℝ) (R E : List (Edge n)) (h : Config n → ℝ) :
-    app q (R ++ E) h = app q E (app q R h) := by
-  simp [app, schedKernel, Matrix.mulVec_mulVec]
-
-private lemma app_apply (q : ℝ) (R : List (Edge n)) (h : Config n → ℝ) (σ : Config n) :
-    app q R h σ = ∑ τ, schedKernel q (R.map toGate).reverse σ τ * h τ := rfl
-
-private lemma app_nonneg {q : ℝ} (hq : 1 < q) (R : List (Edge n)) {h : Config n → ℝ} (h0 : ∀ y, 0 ≤ h y)
-    (σ : Config n) : 0 ≤ app q R h σ :=
-  sum_nonneg fun τ _ => mul_nonneg (schedKernel_nonneg hq _ σ τ) (h0 τ)
-
-private lemma app_sum (q : ℝ) (R : List (Edge n)) {ι : Type*} (J : Finset ι) (h : ι → Config n → ℝ) (σ : Config n) :
-    app q R (fun y => ∑ i ∈ J, h i y) σ = ∑ i ∈ J, app q R (h i) σ := by
-  simp only [app_apply, mul_sum]
-  exact sum_comm
-
-/-- Only the sector of `σ` matters. -/
-private lemma app_congr {q : ℝ} (hq : 1 < q) (R : List (Edge n)) {f g : Config n → ℝ} {σ : Config n}
-    (h : ∀ y, parity y = parity σ → f y = g y) : app q R f σ = app q R g σ := by
-  refine sum_congr rfl fun y _ => ?_
-  by_cases hy : parity y = parity σ
-  · rw [h y hy]
-  · simp only [sched_parity hq _ (Ne.symm hy), zero_mul]
-
-private lemma val_nonneg {q : ℝ} (hq : 1 < q) (σ : Config n) (R : List (Edge n)) (X : SLab n) : 0 ≤ val q σ R X :=
-  app_nonneg hq R X.g_nonneg σ
+/-! ## Closeness of the two values -/
 
 private lemma pairW_pos {q : ℝ} (hq : 1 < q) (d : Gate n) (X : SLab n) : 0 < pairW q d X :=
   mul_pos (siteW_pos hq _) (siteW_pos hq _)
@@ -121,21 +89,6 @@ theorem app_split {q : ℝ} (hq : 1 < q) (G C D : ℕ → List (Edge n)) (w : �
 
 private lemma DepOn.mono {h : Config n → ℝ} {A B : Finset (Fin n)} (hA : DepOn h A) (hAB : A ⊆ B) : DepOn h B :=
   fun x y hxy => hA x y fun i hi => hxy i (hAB hi)
-
-private lemma subset_cone (W : List (Edge n)) : ∀ A : Finset (Fin n), A ⊆ cone A W := by
-  induction W with
-  | nil => exact fun A => Subset.rfl
-  | cons e W ih =>
-    intro A
-    simp only [cone]
-    split_ifs
-    · exact ((subset_insert _ _).trans (subset_insert _ _)).trans (ih _)
-    · exact ih A
-
-private lemma cone_append (W W' : List (Edge n)) : ∀ A : Finset (Fin n), cone A (W ++ W') = cone (cone A W) W' := by
-  induction W with
-  | nil => exact fun A => rfl
-  | cons e W ih => intro A; simp only [List.cons_append, cone]; split_ifs <;> exact ih _
 
 private lemma cone_eq_self {A : Finset (Fin n)} (W : List (Edge n)) (h : ∀ e ∈ W, e.1.1 ∈ A ↔ e.1.2 ∈ A) :
     cone A W = A := by
@@ -223,40 +176,6 @@ private lemma app_mul {q : ℝ} (hq : 1 < q) (R : List (Edge n)) : ∀ {f g : Co
         rw [gate_fix hq _ (flip_dep hf (toGate e) hA.1 hA.2)]
         exact ih hf hg hd
 
-/-! ## The mean in a sector -/
-
-private lemma avg_app {q : ℝ} (hq : 1 < q) (R : List (Edge n)) (h : Config n → ℝ) (σ : Config n) :
-    avg q σ (app q R h) = avg q σ h := by
-  have key : ∀ τ, (∑ y : Config n with parity y = parity σ, piWeight q y * schedKernel q (R.map toGate).reverse y τ) =
-      if parity τ = parity σ then piWeight q τ else 0 := by
-    intro τ
-    split_ifs with hτ
-    · rw [← sched_stationary hq (R.map toGate).reverse τ, sum_filter]
-      refine sum_congr rfl fun y _ => ?_
-      split_ifs with hy
-      · rfl
-      · rw [sched_parity hq _ fun h => hy (h.trans hτ), mul_zero]
-    · refine sum_eq_zero fun y hy => ?_
-      rw [sched_parity hq _ fun h => hτ (h.symm.trans (mem_filter.1 hy).2), mul_zero]
-  have hw : ∀ f : Config n → ℝ, avg q σ f = (∑ y : Config n with parity y = parity σ, piWeight q y * f y) /
-      ∑ y : Config n with parity y = parity σ, piWeight q y := by
-    intro f
-    rw [avg, sum_div]
-    refine sum_congr rfl fun y hy => ?_
-    rw [sectorWeight, (mem_filter.1 hy).2]
-    ring
-  rw [hw, hw]
-  congr 1
-  simp only [app_apply, mul_sum]
-  rw [sum_comm, sum_filter]
-  refine sum_congr rfl fun τ _ => ?_
-  simp only [← mul_assoc, ← sum_mul, key]
-  split_ifs <;> simp
-
-private lemma parity_flip (e : Gate n) (x : Config n) : parity (e.flip x) = parity x := by
-  have h := SLab.charF_flip_inv e univ x (by simp)
-  exact h
-
 /-! ## One shell in one part -/
 
 /-- The indicator of the labels `η` on `I`. -/
@@ -287,13 +206,13 @@ private lemma avg_ind_flip {q : ℝ} (hq : 1 < q) {I : Finset (Fin n)} (d : Gate
       ∑ y : Config n with parity y = parity σ, sectorWeight q (d.flip y) * ind I η y := by
     refine sum_nbij' d.flip d.flip ?_ ?_ (fun y _ => BlockEquilibration.flip_flip d y)
       (fun y _ => BlockEquilibration.flip_flip d y) fun y _ => ?_
-    · intro y hy; simpa [parity_flip] using hy
-    · intro y hy; simpa [parity_flip] using hy
+    · intro y hy; simpa [parity_gate_flip] using hy
+    · intro y hy; simpa [parity_gate_flip] using hy
     · rw [BlockEquilibration.flip_flip, ind_flip]
   rw [h, avg, sum_div, sum_div]
   refine sum_congr rfl fun y _ => ?_
   by_cases hy : ∀ i ∈ I, y i = η i
-  · rw [sectorWeight, sectorWeight, parity_flip, piWeight_split_flip q d y, piWeight_split q d y, hy _ h1, hy _ h2]
+  · rw [sectorWeight, sectorWeight, parity_gate_flip, piWeight_split_flip q d y, piWeight_split q d y, hy _ h1, hy _ h2]
     field_simp
   · simp [ind, hy]
 
@@ -350,7 +269,7 @@ private lemma sub_le_of_near {κ α x y : ℝ} (hκ : κ ≤ 1 / 2) (ha : 0 ≤ 
     linarith
 
 theorem near_of_shell {q κ : ℝ} (hq : 1 < q) (hκ : κ ≤ 1 / 2) {I S O : Finset (Fin n)}
-    (hcov : I ∪ S ∪ O = univ) (hIS : Disjoint I S) (hIO : Disjoint I O) (_hSO : Disjoint S O) (_hS : S.Nonempty)
+    (hcov : I ∪ S ∪ O = univ) (hIS : Disjoint I S) (hIO : Disjoint I O)
     {d : Gate n} (hd1 : d.fst ∈ I) (hd2 : d.snd ∈ I) {R₁ R₂ : List (Edge n)}
     (h₁ : ∀ e ∈ R₁, (e.1.1 ∈ I ∧ e.1.2 ∈ I) ∨ (e.1.1 ∈ O ∧ e.1.2 ∈ O))
     (h₂ : Disjoint (cone I R₂) (cone O R₂))
@@ -431,7 +350,7 @@ theorem near_of_shell {q κ : ℝ} (hq : 1 < q) (hκ : κ ≤ 1 / 2) {I S O : Fi
     change app q _ (neg d X).g σ = _
     rw [app_congr hq _ (g := fun y => ∑ η ∈ J, ind I (d.flip η) y * Fη η y) fun y hy => ?_, app_sum]
     · exact sum_congr rfl fun η _ => congrFun (app_mul hq _ (ind_dep I _) (hFηd η) hc) σ
-    · rw [neg_g hX, hFg _ ((parity_flip d y).trans hy), hexp]
+    · rw [neg_g hX, hFg _ ((parity_gate_flip d y).trans hy), hexp]
       exact sum_congr rfl fun η _ => by rw [ind_flip, flip_dep (hFηd η) d hdO.1 hdO.2]
   -- the local bound for the two factors
   have hloc' : ∀ η, |A η - avg q σ (ind I η)| ≤ κ * avg q σ (ind I η) := fun η => by

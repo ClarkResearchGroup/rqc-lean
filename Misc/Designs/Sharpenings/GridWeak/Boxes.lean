@@ -12,7 +12,6 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open private tilt from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
 
@@ -67,11 +66,6 @@ theorem exists_notMem_box (hD : 1 ≤ D) (z : Fin (L ^ D)) {ρ : ℕ} (h : 2 * �
   split at this <;> omega
 
 /-! ## Cones -/
-
-theorem cone_append (A : Finset (Fin n)) (V W : List (Edge n)) : cone A (V ++ W) = cone (cone A V) W := by
-  induction V generalizing A with
-  | nil => rfl
-  | cons e V ih => simp only [List.cons_append, cone]; split <;> exact ih _
 
 /-- Disjoint gates add only the partners of the sites of `A`. -/
 theorem mem_cone_layer {G : List (Edge n)} (hG : G.Pairwise GateDisjoint) {A : Finset (Fin n)} {x : Fin n}
@@ -222,7 +216,7 @@ theorem shell_connected (hD : 2 ≤ D) {z : Fin (L ^ D)} {a b : ℕ} (hab : a < 
 
 /-! ## The sum over the sites -/
 
-theorem sum_sites_le {δ B : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hL : 1 ≤ L) (_ : 1 ≤ D) {ρ P : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
+theorem sum_sites_le {δ B : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hL : 1 ≤ L) {ρ P : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
     (h1 : (L : ℝ) * r ^ (4 * P) ≤ δ) (h2 : r ^ (D * P) ≤ δ) (hB : 2 * (ρ : ℝ) + 3 ≤ B) :
     ∑ z : Fin (L ^ D), r ^ (if (cuts z ρ).card = D then D * P else 4 * (D - (cuts z ρ).card) * P) ≤ δ * B ^ D := by
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL

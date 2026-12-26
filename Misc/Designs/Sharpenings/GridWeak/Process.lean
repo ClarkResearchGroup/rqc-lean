@@ -35,9 +35,6 @@ theorem val_append {q : ℝ} (hq : 1 < q) (σ : Config n) (W R : List (Edge n)) 
   rw [h, ← tilt_append]
   exact schedKernel_mulVec hq σ (W ++ R) X
 
-private theorem val_nonneg {q : ℝ} (hq : 1 < q) (σ : Config n) (R : List (Edge n)) (X : SLab n) : 0 ≤ val q σ R X :=
-  Finset.sum_nonneg fun y _ => mul_nonneg (schedKernel_nonneg hq _ σ y) (X.g_nonneg y)
-
 theorem merge_g_comm (X : SLab n) {a b : Fin n} (h : a ≠ b) : (X.merge a b).g = (X.merge b a).g := by
   funext x
   refine (SLab.P_merge (fun F => charF F x) X h).trans (Eq.trans ?_ (SLab.P_merge (fun F => charF F x) X h.symm).symm)

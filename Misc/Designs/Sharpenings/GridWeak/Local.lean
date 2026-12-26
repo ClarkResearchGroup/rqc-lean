@@ -31,12 +31,6 @@ variable {n L D : ℕ}
 
 /-! ## Characters -/
 
-private lemma app_cons (q : ℝ) (e : Edge n) (R : List (Edge n)) (f : Config n → ℝ) :
-    app q (e :: R) f = app q R ((BlockEquilibration.gateKernel q (toGate e)).mulVec f) := by
-  have h1 : schedKernel q ((e :: R).map toGate).reverse =
-      schedKernel q (R.map toGate).reverse * BlockEquilibration.gateKernel q (toGate e) := by simp [schedKernel]
-  rw [app, app, h1, ← Matrix.mulVec_mulVec]
-
 private lemma pullback_out {A : Finset (Fin n)} (u : Fin n) {v : Fin n} (hv : v ∉ A) :
     pullback A u v = (A.erase u).erase v := by
   ext i
@@ -94,11 +88,6 @@ theorem app_charF_sub_le {q : ℝ} (hq : 1 < q) (R : List (Edge n)) (A : Finset 
       · linarith only [h1.1, h2.1]
       · linarith only [h1.2, h2.2]
 
-private lemma wt_empty (r : ℝ) (R : List (Edge n)) : wt r R ∅ = 0 := by
-  induction R with
-  | nil => simp [wt]
-  | cons e R ih => simpa [wt] using ih
-
 private lemma wt_nonneg {r : ℝ} (hr : 0 ≤ r) (R : List (Edge n)) : ∀ A, 0 ≤ wt r R A := by
   induction R with
   | nil => intro A; simp only [wt]; split_ifs <;> norm_num
@@ -109,24 +98,13 @@ private lemma wt_nonneg {r : ℝ} (hr : 0 ≤ r) (R : List (Edge n)) : ∀ A, 0 
     · exact ih A
     · exact mul_nonneg (by linarith) (add_nonneg (ih _) (ih _))
 
-private lemma subset_cone (W : List (Edge n)) : ∀ A, A ⊆ cone A W := by
-  induction W with
-  | nil => exact fun A => Subset.rfl
-  | cons e W ih =>
-    intro A
-    simp only [cone]
-    split_ifs
-    · exact ((subset_insert _ _).trans (subset_insert _ _)).trans (ih _)
-    · exact ih A
-
 /-! ## Linear functions of `h` -/
 
-private lemma app_sum {ι : Type*} (q : ℝ) (W : List (Edge n)) (s : Finset ι) (c : ι → ℝ) (f : ι → Config n → ℝ)
+private lemma app_sum_mul {ι : Type*} (q : ℝ) (W : List (Edge n)) (s : Finset ι) (c : ι → ℝ) (f : ι → Config n → ℝ)
     (σ : Config n) :
     app q W (fun y => ∑ i ∈ s, c i * f i y) σ = ∑ i ∈ s, c i * app q W (f i) σ := by
-  simp only [app, Matrix.mulVec, dotProduct, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  exact sum_congr rfl fun i _ => sum_congr rfl fun y _ => by ring
+  rw [app_sum]
+  simp only [app_apply, mul_sum, mul_left_comm]
 
 private lemma app_eq_sector {q : ℝ} (hq : 1 < q) (W : List (Edge n)) (f : Config n → ℝ) (σ : Config n) :
     app q W f σ = ∑ y : Config n with parity y = parity σ, schedKernel q (W.map toGate).reverse σ y * f y := by
@@ -153,26 +131,6 @@ private lemma sectorMass_pos {q : ℝ} (hq : 1 < q) (σ : Config n) : 0 < sector
 private lemma sectorMass_le_one {q : ℝ} (hq : 1 < q) (s : ℝ) : sectorMass n q s ≤ 1 := by
   rw [← SLab.sum_piWeight (n := n) q (by linarith)]
   exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun y _ _ => (piWeight_pos hq y).le
-
-/-- The gates preserve the mean over a sector. -/
-private lemma avg_app {q : ℝ} (hq : 1 < q) (W : List (Edge n)) (f : Config n → ℝ) (σ : Config n) :
-    avg q σ (app q W f) = avg q σ f := by
-  rw [avg_eq_div, avg_eq_div]
-  congr 1
-  have h1 : ∀ x ∈ univ.filter (fun y : Config n => parity y = parity σ), piWeight q x * app q W f x =
-      ∑ y : Config n with parity y = parity σ, piWeight q x * schedKernel q (W.map toGate).reverse x y * f y := by
-    intro x hx
-    rw [app_eq_sector hq, (mem_filter.1 hx).2, Finset.mul_sum]
-    exact sum_congr rfl fun y _ => by ring
-  rw [sum_congr rfl h1, Finset.sum_comm]
-  refine sum_congr rfl fun y hy => ?_
-  rw [← Finset.sum_mul]
-  congr 1
-  rw [← sched_stationary hq (W.map toGate).reverse y, Finset.sum_filter]
-  refine sum_congr rfl fun x _ => ?_
-  split_ifs with h
-  · rfl
-  · rw [sched_parity hq _ fun h' => h (h'.trans (mem_filter.1 hy).2), mul_zero]
 
 private lemma abs_sub_avg_le {q : ℝ} (hq : 1 < q) {σ : Config n} {f : Config n → ℝ} {a B : ℝ}
     (h : ∀ y, parity y = parity σ → |a - f y| ≤ B) : |a - avg q σ f| ≤ B := by
@@ -301,7 +259,7 @@ private lemma val_sub_le {q : ℝ} (hq : 2 ≤ q) {C : Finset (Fin n)} {x₀ : F
     · exact h1 S hS
   have h3 : val q σ R Z - val q σ' R Z ≤ 2 ^ n * (2 * b) := by
     change app q R Z.g σ - app q R Z.g σ' ≤ _
-    rw [g_eq, app_sum, app_sum, ← Finset.sum_sub_distrib]
+    rw [g_eq, app_sum_mul, app_sum_mul, ← Finset.sum_sub_distrib]
     refine (sum_le_card_nsmul _ _ (2 * b) fun S _ => ?_).trans_eq (by simp)
     rw [← mul_sub]
     refine (le_abs_self _).trans ?_
@@ -399,32 +357,33 @@ private lemma state_sub_le {q : ℝ} (hq : 2 ≤ q) {I : Finset (Fin n)} (hIne :
 /-! ## Functions of the signs on `I` -/
 
 /-- The sites of `I` are parts of their own with the signs `η`, the other sites are one part with the sign `b`. -/
-private def st (I : Finset (Fin n)) (x₀ : Fin n) (η : Config n) (b : Bool) : SLab n :=
+private def state (I : Finset (Fin n)) (x₀ : Fin n) (η : Config n) (b : Bool) : SLab n :=
   ⟨fun i => if i ∈ I then i else x₀, fun k => if k ∈ I then η k else if k = x₀ then b else true⟩
 
-private lemma st_g {I : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ I) (η : Config n) {b : Bool} {σ : Config n}
+private lemma state_g {I : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ I) (η : Config n) {b : Bool} {σ : Config n}
     (hb : spin b = parity σ * charF I η) (y : Config n) :
-    (st I x₀ η b).g y = if parity y = parity σ ∧ ∀ i ∈ I, y i = η i then 2 ^ n else 0 := by
-  have hfI : ∀ k ∈ I, 1 + spin ((st I x₀ η b).t k) * charF ((st I x₀ η b).fib k) y = 1 + spin (η k) * spin (y k) := by
+    (state I x₀ η b).g y = if parity y = parity σ ∧ ∀ i ∈ I, y i = η i then 2 ^ n else 0 := by
+  have hfI : ∀ k ∈ I, 1 + spin ((state I x₀ η b).t k) * charF ((state I x₀ η b).fib k) y =
+      1 + spin (η k) * spin (y k) := by
     intro k hk
-    have : (st I x₀ η b).fib k = {k} := by
+    have : (state I x₀ η b).fib k = {k} := by
       ext i
-      simp only [SLab.mem_fib, st, mem_singleton]
+      simp only [SLab.mem_fib, state, mem_singleton]
       split_ifs with hi
       · rfl
       · exact ⟨fun h => absurd (h ▸ hk) hx, fun h => absurd (h ▸ hk) hi⟩
     rw [this]
-    simp [st, hk, charF]
-  have hf0 : 1 + spin ((st I x₀ η b).t x₀) * charF ((st I x₀ η b).fib x₀) y =
+    simp [state, hk, charF]
+  have hf0 : 1 + spin ((state I x₀ η b).t x₀) * charF ((state I x₀ η b).fib x₀) y =
       1 + parity σ * parity y * (charF I η * charF I y) := by
-    have : (st I x₀ η b).fib x₀ = Iᶜ := by
+    have : (state I x₀ η b).fib x₀ = Iᶜ := by
       ext i
-      simp only [SLab.mem_fib, st, mem_compl]
+      simp only [SLab.mem_fib, state, mem_compl]
       split_ifs with hi
       · exact ⟨fun h => absurd (h ▸ hi) hx, fun h => absurd hi h⟩
       · simp [hi]
     rw [this, ← parity_eq]
-    simp only [st, hx, ite_false, ite_true, hb]
+    simp only [state, hx, ite_false, ite_true, hb]
     ring
   by_cases hm : ∀ i ∈ I, y i = η i
   · have hc : charF I η * charF I y = 1 := by
@@ -432,7 +391,7 @@ private lemma st_g {I : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ I) (η : C
     rw [hc, mul_one] at hf0
     by_cases hp : parity y = parity σ
     · rw [ite_eq_left ⟨hp, hm⟩]
-      have : ∀ k, 1 + spin ((st I x₀ η b).t k) * charF ((st I x₀ η b).fib k) y = 2 := by
+      have : ∀ k, 1 + spin ((state I x₀ η b).t k) * charF ((state I x₀ η b).fib k) y = 2 := by
         intro k
         by_cases hk : k ∈ I
         · rw [hfI k hk, hm k hk]; cases η k <;> norm_num [spin]
@@ -440,14 +399,14 @@ private lemma st_g {I : Finset (Fin n)} {x₀ : Fin n} (hx : x₀ ∉ I) (η : C
         · rw [hk0, hf0, hp]
           rcases prod_pm univ (fun i => spin (σ i)) (fun i => spin_cases _) with h | h <;>
             simp only [parity, h] <;> norm_num
-        · have : (st I x₀ η b).fib k = ∅ := by
+        · have : (state I x₀ η b).fib k = ∅ := by
             ext i
-            simp only [SLab.mem_fib, st, notMem_empty, iff_false]
+            simp only [SLab.mem_fib, state, notMem_empty, iff_false]
             split_ifs with hi
             · exact fun h => hk (h ▸ hi)
             · exact fun h => hk0 h.symm
           rw [this]
-          norm_num [st, hk, hk0, charF, spin]
+          norm_num [state, hk, hk0, charF, spin]
       simp only [SLab.g, this, prod_const, card_univ, Fintype.card_fin]
     · rw [ite_eq_right fun h => hp h.1]
       refine prod_eq_zero (mem_univ x₀) ?_
@@ -484,16 +443,16 @@ theorem local_bound {q : ℝ} (hq : 2 ≤ q) {I : Finset (Fin n)} (hIne : I.None
     exacts [⟨true, by norm_num [spin]⟩, ⟨false, by norm_num [spin]⟩, ⟨false, by norm_num [spin]⟩,
       ⟨true, by norm_num [spin]⟩]
   choose b hb using hbT
-  set X : Finset (Fin n) → SLab n := fun T => st I x₀ (η T) (b T) with hXdef
+  set X : Finset (Fin n) → SLab n := fun T => state I x₀ (η T) (b T) with hXdef
   have hg : ∀ T y, (X T).g y = if parity y = parity σ ∧ ∀ i ∈ I, y i = η T i then 2 ^ n else 0 := fun T =>
-    st_g hxI (η T) (hb T)
+    state_g hxI (η T) (hb T)
   have hone : ∀ T, |app q W (X T).g σ - avg q σ (X T).g| ≤ 3 * θ * avg q σ (X T).g := by
     intro T
-    have hXl : ∀ x y, x ∉ I → y ∉ I → (X T).l x = (X T).l y := fun x y hx hy => by simp [hXdef, st, hx, hy]
+    have hXl : ∀ x y, x ∉ I → y ∉ I → (X T).l x = (X T).l y := fun x y hx hy => by simp [hXdef, state, hx, hy]
     have hXp : (X T).parts ≤ I.card + 1 := by
       refine (card_le_card fun k hk => ?_).trans (card_insert_le x₀ I)
       obtain ⟨i, -, rfl⟩ := mem_image.1 hk
-      simp only [hXdef, st]
+      simp only [hXdef, state]
       split_ifs with hi <;> simp [hi]
     have hh : (X T).h q ≤ avg q σ (X T).g := by
       have hsum : (X T).h q = ∑ y : Config n with parity y = parity σ, piWeight q y * (X T).g y := by
@@ -527,7 +486,7 @@ theorem local_bound {q : ℝ} (hq : 2 ≤ q) {I : Finset (Fin n)} (hIne : I.None
         exact fun h => hi (mem_powerset.1 hT h)
     · exact fun h => absurd (mem_powerset.2 (filter_subset _ _)) h
   have h1 : app q W h σ = ∑ T ∈ I.powerset, h (η T) / 2 ^ n * app q W (X T).g σ := by
-    rw [← app_sum, app_eq_sector hq1, app_eq_sector hq1]
+    rw [← app_sum_mul, app_eq_sector hq1, app_eq_sector hq1]
     exact sum_congr rfl fun y hy => by rw [hsum y (mem_filter.1 hy).2]
   have h2 : avg q σ h = ∑ T ∈ I.powerset, h (η T) / 2 ^ n * avg q σ (X T).g := by
     simp only [avg, Finset.mul_sum]

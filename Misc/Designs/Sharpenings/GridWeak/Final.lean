@@ -22,10 +22,11 @@ namespace StrongDesign.GridWeak
 
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
-open private tilt from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 
 variable {n L D : ℕ}
 
+/-- `ratio_of_compare` for a fixed starting label: the ratios of the kernel to the stationary law differ at most by the
+factor `c`. -/
 theorem ratio_of_compare_col {q c : ℝ} (hq : 1 < q) (hc : 0 < c) {S : List (Gate n)} {σ : Config n}
     (h : ∀ τ τ', parity τ = parity σ → parity τ' = parity σ →
       c * (schedKernel q S σ τ / piWeight q τ) ≤ schedKernel q S σ τ' / piWeight q τ')
@@ -56,20 +57,15 @@ theorem ratio_of_compare_col {q c : ℝ} (hq : 1 < q) (hc : 0 < c) {S : List (Ga
 /-- Two labels of equal parity that agree on all sites but `0` are equal. -/
 private theorem eq_of_parity {x y : Config n} (hxy : parity x = parity y) (h : ∀ i : Fin n, 1 ≤ i.1 → x i = y i) :
     x = y := by
+  have hr : ∀ z : Config n, parity (z ∘ Fin.rev) = parity z := fun z =>
+    Equiv.prod_comp Fin.revPerm fun i => spin (z i)
+  have h1 := eq_of_parity_eq (x := x ∘ Fin.rev) (y := y ∘ Fin.rev) (by rw [hr, hr, hxy]) fun i hi =>
+    h _ (by rw [Fin.val_rev]; omega)
   funext i
-  by_cases hi : 1 ≤ i.1
-  · exact h i hi
-  · have hrest : ∏ j ∈ univ.erase i, spin (x j) = ∏ j ∈ univ.erase i, spin (y j) :=
-      Finset.prod_congr rfl fun j hj => by
-        rw [h j]
-        have := Fin.val_ne_of_ne (ne_of_mem_erase hj)
-        omega
-    unfold parity at hxy
-    rw [← Finset.mul_prod_erase univ _ (mem_univ i), ← Finset.mul_prod_erase univ _ (mem_univ i), hrest] at hxy
-    have h2 := mul_right_cancel₀ (Finset.prod_ne_zero_iff.2 fun j _ => spin_ne_zero _) hxy
-    revert h2
-    cases x i <;> cases y i <;> norm_num [spin]
+  simpa using congrFun h1 (Fin.rev i)
 
+/-- If the flips along the edges of a rooted tree change `f` at most by the factors `w`, two labels of equal parity
+have values within the product of the factors. -/
 theorem flips_tree {f : Config n → ℝ} (hf : ∀ x, 0 ≤ f x) (par : Fin n → Fin n)
     (hpar : ∀ x : Fin n, x.1 ≠ 0 → (par x).1 < x.1) (w : Fin n → ℝ) (h0 : ∀ x, 0 ≤ w x) (h1 : ∀ x, w x ≤ 1)
     (h : ∀ (x : Fin n) (hx : x.1 ≠ 0), FlipLe f ⟨x, par x, fun he => (hpar x hx).ne (congrArg Fin.val he.symm)⟩ (w x))
@@ -389,7 +385,7 @@ private theorem flipLe_of_near {q lam : ℝ} (hq : 1 < q) (h0 : 0 ≤ lam) {σ :
   refine le_of_mul_le_mul_left (a := 1 + lam) ?_ (by linarith)
   nlinarith only [h1, mul_nonneg (mul_nonneg h0 h0) ha2, mul_nonneg h0 ha2]
 
-/-- The target follows from its version for the kernel. -/
+/-- Proof of `GridWeakRel`: weak 2-designs with relative error from brickwork on a `D`-dimensional grid. -/
 theorem gridWeakRel : StrongKDesign.GridWeakRel := by
   intro q D L T σ ε hq hD hε hε1 hσ hpair hL hT
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
@@ -406,7 +402,7 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
     (if (cuts z (rad m T₀)).card = D then D * P else 4 * (D - (cuts z (rad m T₀)).card) * P) with hθ
   have hθ0 : ∀ z, 0 ≤ θ z := fun z => pow_nonneg hr0.le _
   have hsum : ∑ z, θ z ≤ ε / 72 := by
-    refine (sum_sites_le (by positivity) ?_ (by omega) (by omega) hr0.le hP1 hP2 hB).trans (le_of_eq ?_)
+    refine (sum_sites_le (by positivity) ?_ (by omega) hr0.le hP1 hP2 hB).trans (le_of_eq ?_)
     · rw [div_le_one (by positivity)]
       linarith
     · field_simp
