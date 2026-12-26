@@ -798,12 +798,12 @@ theorem twoDesignGrid2Windows : TwoDesignGrid2Windows := by
       rw [List.map_cons, List.countP_cons]
       exact Nat.le_add_right _ _
     have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have hθ : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ Real.exp (-(1 / 9)) := by
-      have h1 : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 8 / 9 := by
+    have hθ : 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ Real.exp (-(1 / 9)) := by
+      have h1 : 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 8 / 9 := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
         nlinarith only [hq', mul_nonneg (sub_nonneg.2 hq') (sub_nonneg.2 hq')]
       linarith only [h1, Real.add_one_le_exp (-(1 / 9) : ℝ)]
-    have hpow : (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) ^ R ≤ Real.exp (-Λ) := by
+    have hpow : (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ R ≤ Real.exp (-Λ) := by
       refine (pow_le_pow_left₀ (by positivity) hθ R).trans ?_
       rw [← Real.exp_nat_mul]
       exact Real.exp_le_exp.2 (by linarith only [hR, hL0])

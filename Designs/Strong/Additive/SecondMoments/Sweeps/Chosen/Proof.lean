@@ -802,14 +802,14 @@ theorem twoDesignChosen : TwoDesignChosen := by
     have h := connectivityWindows n q hq hn _ t hcount Q₁ Q₂ hfw α x
     rw [advantage_eq_of_mean _ l (mean_concat_replicate_fixed B t)] at h
     refine h.trans ?_
-    have hθ : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ Real.exp (-(1 / 9)) := by
+    have hθ : 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ Real.exp (-(1 / 9)) := by
       have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-      have h89 : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 8 / 9 := by
+      have h89 : 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 8 / 9 := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
         nlinarith only [mul_nonneg (sub_nonneg.2 hq') (show (0 : ℝ) ≤ 2 * q - 1 by linarith)]
       linarith [Real.add_one_le_exp (-(1 / 9) : ℝ)]
-    have hpow : (4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2) ^ t ≤ ε / n := by
-      refine (pow_le_pow_left₀ (theta_bounds hq).1 hθ t).trans ?_
+    have hpow : (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ t ≤ ε / n := by
+      refine (pow_le_pow_left₀ (sameVal_rate_bounds hq).1 hθ t).trans ?_
       rw [← Real.exp_nat_mul, ← hexpL]
       refine Real.exp_le_exp.2 ?_
       have h9 : 9 * L ≤ K * (D + L) := mul_le_mul (by linarith) (by linarith) hL0.le (by linarith)

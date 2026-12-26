@@ -4,6 +4,17 @@ import Designs.TwoCopies.ConnectedBlocks.VoterGenealogy
 
 /-!
 # Assembly: Steps 3, 4, 6 and the corollary
+
+## Main results
+
+* `Zeq η D σ τ`: the part of the partition function `ZFun η D σ τ` with one cluster; it depends on `σ` only through its
+  parity (`Zeq_parity`);
+* `le_Zeq`: `(1 - δ) ZFun ≤ Zeq` at every `(σ, τ)` if `Fval θ D ⊥ ≤ δ`, `θ = 4q/(q + 1)²` (comparison with percolation,
+  `domination`);
+* `le_sum_Zeq`: `2^n (1 - Fval η D ⊥) ≤ ∑_τ Zeq η D σ τ` with the smaller rate `η = 2q/(q² + 1)`; no comparison is
+  needed for the sum over `τ`;
+* `le_sectorWeight`, `sectorWeight_le`: bounds for a schedule kernel on a sector hold for the sector kernel;
+* `ratio_of_Fval`, `mainTheorem`, `relErrorBound`, `depthCorollary`.
 -/
 
 open Finset
@@ -17,18 +28,6 @@ variable {n : ℕ}
 /-- Number of clusters meeting the surviving labels: `c(ω)`. -/
 def clusterCount (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool) : ℕ :=
   numClasses ((connS (edgeAt D id) ω).comap (labels D id))
-
-/-- Split a sum over `Fin (m + 1) → Bool` by the head coordinate. -/
-private theorem sum_fin_cons {m : ℕ} (f : (Fin (m + 1) → Bool) → ℝ) :
-    ∑ ω, f ω = ∑ ω' : Fin m → Bool, f (Fin.cons true ω') +
-      ∑ ω' : Fin m → Bool, f (Fin.cons false ω') := by
-  rw [← (Fin.consEquiv (fun _ => Bool)).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool]
-  rfl
-
-private theorem percWeight_cons {m : ℕ} (p : ℝ) (b : Bool) (ω : Fin m → Bool) :
-    percWeight p (Fin.cons b ω : Fin (m + 1) → Bool) =
-      (if b then p else 1 - p) * percWeight p ω := by
-  simp only [percWeight, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
 
 private theorem connS_cons {m : ℕ} (h : Fin (m + 1) → Fin n × Fin n) (b : Bool)
     (ω : Fin m → Bool) :
@@ -336,25 +335,13 @@ theorem le_Zeq {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {δ : ℝ} {D : List (Fin n
   have := mul_le_mul_of_nonneg_left hF hZ
   linarith
 
-private theorem prod_zeta' (l : Fin n → Fin n) (σ τ : Config n) (T : Finset (Fin n)) :
-    ∏ a ∈ T, zeta l σ τ a = charF T τ * charF (univ.filter fun i => l i ∈ T) σ := by
-  unfold zeta charF
-  rw [Finset.prod_mul_distrib]
-  congr 1
-  rw [← Finset.prod_fiberwise_of_maps_to (s := univ.filter fun i => l i ∈ T) (t := T) (g := l)
-    (fun i hi => (Finset.mem_filter.mp hi).2)]
-  refine Finset.prod_congr rfl fun a ha => Finset.prod_congr ?_ fun _ _ => rfl
-  ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨fun h => ⟨h ▸ ha, h⟩, fun h => h.2⟩
-
 private theorem clW_parity {D : List (Fin n × Fin n)} {ω : Fin D.length → Bool}
     (hc : clusterCount D ω = 1) {σ σ' : Config n} (hp : parity σ = parity σ') (τ : Config n) :
     clW D ω σ τ = clW D ω σ' τ := by
   unfold clW clusterW
   refine Finset.sum_congr rfl fun T _ => ?_
   split_ifs with hT
-  · rw [prod_zeta', prod_zeta']
+  · rw [prod_zeta, prod_zeta]
     congr 1
     have hall : ∀ x y, labels D id x ∈ T ↔ labels D id y ∈ T := fun x y => by
       have h : (connS (edgeAt D id) ω) (labels D id x) (labels D id y) :=
@@ -380,14 +367,106 @@ theorem Zeq_parity (η : ℝ) (D : List (Fin n × Fin n)) {σ σ' : Config n}
   · rw [ite_eq_left hc, ite_eq_left hc, clW_parity hc hp]
   · rw [ite_eq_right hc, ite_eq_right hc]
 
-private theorem avgDir_const_mul' (R : List (Gate n)) (c : ℝ) (Φ : List (Fin n × Fin n) → ℝ) :
-    avgDir R (fun D => c * Φ D) = c * avgDir R Φ := by
-  induction R generalizing Φ with
-  | nil => rfl
-  | cons e R ih =>
-    simp only [avgDir]
-    rw [ih, ih]
+/-! ## The mass of the configurations with one cluster -/
+
+private theorem sum_charF (T : Finset (Fin n)) : ∑ τ : Config n, charF T τ = if T = ∅ then (2 : ℝ) ^ n else 0 := by
+  split_ifs with hT
+  · subst hT; simp [charF]
+  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.2 hT
+    have h2 := Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset Bool))
+      (fun i b => if i ∈ T then spin b else 1)
+    rw [Fintype.piFinset_univ] at h2
+    have h3 : ∀ τ : Config n, charF T τ = ∏ i, if i ∈ T then spin (τ i) else 1 := fun τ => by
+      unfold charF
+      rw [Finset.prod_ite_mem, Finset.univ_inter]
+    simp_rw [h3]
+    rw [← h2]
+    refine Finset.prod_eq_zero (Finset.mem_univ a) ?_
+    simp [ha, spin]
+
+/-- Summed over `τ`, only the empty union of clusters contributes. -/
+private theorem sum_clW (D : List (Fin n × Fin n)) (ω : Fin D.length → Bool) (σ : Config n) :
+    ∑ τ, clW D ω σ τ = (2 : ℝ) ^ n := by
+  unfold clW clusterW
+  rw [Finset.sum_comm, Finset.sum_eq_single ∅]
+  · have h : Sat (connS (edgeAt D id) ω) (∅ : Finset (Fin n)) := fun _ _ _ => Setoid.ker_def.mpr (by simp)
+    simp only [ite_eq_left h, Finset.prod_empty]
+    simp
+  · intro T _ hT
+    by_cases hS : Sat (connS (edgeAt D id) ω) T
+    · simp only [ite_eq_left hS, prod_zeta]
+      rw [← Finset.sum_mul, sum_charF, ite_eq_right hT, zero_mul]
+    · simp only [ite_eq_right hS, Finset.sum_const_zero]
+  · exact fun h => absurd (Finset.mem_univ _) h
+
+/-- The total weight of the configurations with one cluster is at least `2^n (1 - F)`, where `F = Fval η D ⊥` is the
+mean number of clusters minus one under percolation of density `1 - η`. -/
+theorem le_sum_Zeq {η : ℝ} (hn : 1 ≤ n) (h0 : 0 < η) (h1 : η < 1) (D : List (Fin n × Fin n)) (σ : Config n) :
+    (2 : ℝ) ^ n * (1 - Fval η D (⊥ : Setoid (Fin n))) ≤ ∑ τ, Zeq η D σ τ := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have hsum : ∑ ω : Fin D.length → Bool, bondWeight η ω = 1 := by
+    simp only [bondWeight_eq, percWeight_sum]
+  have hF : ∑ ω, bondWeight η ω * ((clusterCount D ω : ℝ) - 1) = Fval η D (⊥ : Setoid (Fin n)) := by
+    have h := perc_clusterCount (1 - η) D
+    rw [sub_sub_cancel] at h
+    simpa only [bondWeight_eq] using h
+  have hZ : ∑ τ, Zeq η D σ τ = ∑ ω, bondWeight η ω * (if clusterCount D ω = 1 then (2 : ℝ) ^ n else 0) := by
+    unfold Zeq
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun ω _ => ?_
+    rw [← Finset.mul_sum]
+    by_cases hc : clusterCount D ω = 1
+    · simp only [ite_eq_left hc, sum_clW]
+    · simp only [ite_eq_right hc, Finset.sum_const_zero]
+  have hL : (2 : ℝ) ^ n * (1 - Fval η D (⊥ : Setoid (Fin n))) =
+      ∑ ω, bondWeight η ω * ((2 : ℝ) ^ n * (1 - ((clusterCount D ω : ℝ) - 1))) := by
+    have h : ∀ ω, bondWeight η ω * ((2 : ℝ) ^ n * (1 - ((clusterCount D ω : ℝ) - 1))) =
+        (2 : ℝ) ^ n * bondWeight η ω - (2 : ℝ) ^ n * (bondWeight η ω * ((clusterCount D ω : ℝ) - 1)) :=
+      fun ω => by ring
+    simp_rw [h]
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hsum, hF]
     ring
+  rw [hL, hZ]
+  refine Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (bondWeight_nonneg h0 h1 ω)
+  by_cases hc : clusterCount D ω = 1
+  · rw [ite_eq_left hc, hc, Nat.cast_one]
+    exact le_of_eq (by ring)
+  · have hp : 1 ≤ clusterCount D ω := numClasses_pos _
+    have h2 : (2 : ℝ) ≤ clusterCount D ω := by exact_mod_cast (by omega : 2 ≤ clusterCount D ω)
+    rw [ite_eq_right hc]
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+
+/-! ## The sector measure is stationary -/
+
+private theorem sum_sector_mul_sched {q : ℝ} (hq : 1 < q) (S : List (Gate n)) (τ : Config n) :
+    ∑ y : Config n with parity y = parity τ, piWeight q y * schedKernel q S y τ = piWeight q τ := by
+  rw [← sched_stationary hq S τ, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  split_ifs with h
+  · rfl
+  · rw [sched_parity hq S h, mul_zero]
+
+private theorem sum_sector_pos {q : ℝ} (hq : 1 < q) (τ : Config n) :
+    0 < ∑ y : Config n with parity y = parity τ, piWeight q y :=
+  Finset.sum_pos (fun y _ => piWeight_pos hq y) ⟨τ, by simp⟩
+
+/-- A lower bound for the column `τ` of a schedule kernel on the sector of `τ` is one for the sector kernel. -/
+theorem le_sectorWeight {q : ℝ} (hq : 1 < q) (S : List (Gate n)) (τ : Config n) {c : ℝ}
+    (h : ∀ y, parity y = parity τ → c ≤ schedKernel q S y τ) : c ≤ sectorWeight q τ := by
+  unfold sectorWeight
+  rw [le_div_iff₀ (sum_sector_pos hq τ), ← sum_sector_mul_sched hq S τ, Finset.mul_sum]
+  refine Finset.sum_le_sum fun y hy => ?_
+  rw [mul_comm c]
+  exact mul_le_mul_of_nonneg_left (h y (Finset.mem_filter.1 hy).2) (piWeight_pos hq y).le
+
+/-- An upper bound for the column `τ` of a schedule kernel on the sector of `τ` is one for the sector kernel. -/
+theorem sectorWeight_le {q : ℝ} (hq : 1 < q) (S : List (Gate n)) (τ : Config n) {c : ℝ}
+    (h : ∀ y, parity y = parity τ → schedKernel q S y τ ≤ c) : sectorWeight q τ ≤ c := by
+  unfold sectorWeight
+  rw [div_le_iff₀ (sum_sector_pos hq τ), ← sum_sector_mul_sched hq S τ, Finset.mul_sum]
+  refine Finset.sum_le_sum fun y hy => ?_
+  rw [mul_comm c]
+  exact mul_le_mul_of_nonneg_left (h y (Finset.mem_filter.1 hy).2) (piWeight_pos hq y).le
 
 /-- Step 6 of the sketch, for any bound `δ < 1` on `Fval θ D ⊥` over the orientations `D` of `S^rev`:
 every same-sector ratio of `P_S` lies in `[1 - δ, 1/(1 - δ)]`. -/
@@ -399,71 +478,33 @@ theorem ratio_of_Fval {q : ℝ} (hn : 2 ≤ n) (hq : 1 < q) {S : List (Gate n)} 
   have hδ' : 0 < 1 - δ := by linarith
   have hη0 := eta_pos hq
   have hη1 := eta_lt_one hq
-  obtain ⟨W₀, hW₀⟩ : ∃ W₀, W₀ = avgDir S.reverse (fun D => Zeq (eta q) D τ τ) := ⟨_, rfl⟩
-  have hup : ∀ σ', parity σ' = parity τ → W₀ ≤ 2 ^ n * schedKernel q S σ' τ := by
-    intro σ' h
-    rw [voter_identity hq, hW₀]
+  have h2 : (0 : ℝ) < 2 ^ n := by positivity
+  have hs : 0 < sectorWeight q τ := div_pos (piWeight_pos hq τ) (sum_sector_pos hq τ)
+  obtain ⟨C, hC⟩ : ∃ C, C = avgDir S.reverse (fun D => Zeq (eta q) D τ τ) / 2 ^ n := ⟨_, rfl⟩
+  have hup : ∀ y, parity y = parity τ → C ≤ schedKernel q S y τ := by
+    intro y h
+    rw [hC, div_le_iff₀ h2, mul_comm, voter_identity hq]
     refine avgDir_mono fun D _ => ?_
     rw [← Zeq_parity _ D h τ]
-    exact Zeq_le hη0 hη1 D σ' τ
-  have hlo : ∀ σ', parity σ' = parity τ →
-      (1 - δ) * (2 ^ n * schedKernel q S σ' τ) ≤ W₀ := by
-    intro σ' h
-    rw [voter_identity hq, hW₀, ← avgDir_const_mul']
+    exact Zeq_le hη0 hη1 D y τ
+  have hlo : ∀ y, parity y = parity τ → schedKernel q S y τ ≤ C / (1 - δ) := by
+    intro y h
+    rw [le_div_iff₀ hδ', hC, le_div_iff₀ h2,
+      show schedKernel q S y τ * (1 - δ) * 2 ^ n = (1 - δ) * (2 ^ n * schedKernel q S y τ) by ring,
+      voter_identity hq, ← avgDir_const_mul]
     refine avgDir_mono fun D hD => ?_
     rw [← Zeq_parity _ D h τ]
-    exact le_Zeq hn hq (hF D hD) σ' τ
-  obtain ⟨F, hF⟩ : ∃ F : Finset (Config n), F = univ.filter fun y => parity y = parity τ :=
-    ⟨_, rfl⟩
-  have hFm : ∀ y ∈ F, parity y = parity τ := fun y hy => by
-    rw [hF] at hy
-    exact (Finset.mem_filter.mp hy).2
-  obtain ⟨P, hP⟩ : ∃ P, P = ∑ y ∈ F, piWeight q y := ⟨_, rfl⟩
-  have hPpos : 0 < P := by
-    rw [hP]
-    exact Finset.sum_pos (fun y _ => piWeight_pos hq y) ⟨τ, by simp [hF]⟩
-  have hst : ∑ y ∈ F, piWeight q y * schedKernel q S y τ = piWeight q τ := by
-    rw [← sched_stationary hq S τ, hF, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    split_ifs with h
-    · rfl
-    · rw [sched_parity hq S h, mul_zero]
-  have h2 : (0 : ℝ) < 2 ^ n := by positivity
-  have hτ := piWeight_pos hq τ
-  have h1 : W₀ * P ≤ 2 ^ n * piWeight q τ := by
-    rw [hP, ← hst, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun y hy => ?_
-    have := mul_le_mul_of_nonneg_left (hup y (hFm y hy)) (piWeight_pos hq y).le
-    linarith
-  have h3 : (1 - δ) * (2 ^ n * piWeight q τ) ≤ W₀ * P := by
-    rw [hP, ← hst, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun y hy => ?_
-    have := mul_le_mul_of_nonneg_left (hlo y (hFm y hy)) (piWeight_pos hq y).le
-    linarith
-  have hs : sectorWeight q τ = piWeight q τ / P := by
-    rw [hP, hF]
-    rfl
-  obtain ⟨s, hsdef⟩ : ∃ s, s = sectorWeight q τ := ⟨_, rfl⟩
-  have hτs : piWeight q τ = s * P := by
-    rw [hsdef, hs]
-    field_simp
-  have hspos : 0 < s := by
-    rw [hsdef, hs]
-    exact div_pos hτ hPpos
-  have h4 : W₀ ≤ 2 ^ n * s := by
-    rw [hτs] at h1
-    exact le_of_mul_le_mul_right (by linarith) hPpos
-  have h5 : (1 - δ) * (2 ^ n * s) ≤ W₀ := by
-    rw [hτs] at h3
-    exact le_of_mul_le_mul_right (by linarith) hPpos
-  rw [← hsdef]
+    exact le_Zeq hn hq (hF D hD) y τ
+  have h4 : C ≤ sectorWeight q τ := le_sectorWeight hq S τ hup
+  have h5 : sectorWeight q τ ≤ C / (1 - δ) := sectorWeight_le hq S τ hlo
   have hu := hup σ hστ
   have hl := hlo σ hστ
+  rw [le_div_iff₀ hδ'] at h5 hl
   constructor
-  · rw [le_div_iff₀ hspos]
-    exact le_of_mul_le_mul_left (by linarith) h2
-  · rw [div_le_div_iff₀ hspos hδ']
-    exact le_of_mul_le_mul_left (by linarith) h2
+  · rw [le_div_iff₀ hs]
+    linarith
+  · rw [div_le_div_iff₀ hs hδ']
+    linarith
 
 theorem mainTheorem : MainTheorem := by
   intro n q S K hn hq hK hw hδ σ τ hστ
