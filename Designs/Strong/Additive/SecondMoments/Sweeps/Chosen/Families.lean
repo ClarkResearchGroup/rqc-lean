@@ -209,8 +209,9 @@ theorem fam_loss (ht : RootedTree r par dep) (hq : 2 ≤ q) {Δ : ℕ} (hdeg : �
   · -- the entry is inactive
     have h1 : famWt r par o (entry r par u o) ≤ ∑ x ∈ fam r par u \ D, famWt r par o x :=
       single_le_sum (f := famWt r par o) (fun x _ => hw x) (mem_sdiff.2 ⟨entry_mem u o, he⟩)
-    have h2 : (1 / 4 : ℝ) ^ (D ∩ fam r par u).card ≤ 1 / 4 :=
-      (pow_le_pow_of_le_one (by norm_num) (by norm_num) hj).trans_eq (pow_one _)
+    have h2 : (1 / 4 : ℝ) ^ (D ∩ fam r par u).card ≤ 1 / 4 := by
+      have h := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) hj
+      rwa [pow_one] at h
     have h3 := mul_le_mul_of_nonneg_right hc' hδ0
     have h4 : mg q (fam r par u) D + δ ≤ 7 / 24 := by linarith
     have h5 := mul_le_mul_of_nonneg_right h4 hT0
@@ -583,14 +584,17 @@ theorem families_tail (ht : RootedTree r par dep) (hq : 2 ≤ q) {Δ : ℕ} (hΔ
       1 / 2 ≤ ex q (W u) D (fun D' => if fam r par u ⊆ D' then 1 else 0) := fun u D hD => by
     obtain ⟨x, hxD, hxB⟩ := not_disjoint_iff.1 hD
     have h1 : 1 ≤ (D ∩ fam r par u).card := card_pos.2 ⟨x, mem_inter.2 ⟨hxD, hxB⟩⟩
-    have h2 : (1 / 4 : ℝ) ^ (D ∩ fam r par u).card ≤ 1 / 4 :=
-      (pow_le_pow_of_le_one (by norm_num) (by norm_num) h1).trans_eq (pow_one _)
+    have h2 : (1 / 4 : ℝ) ^ (D ∩ fam r par u).card ≤ 1 / 4 := by
+      have h := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) h1
+      rwa [pow_one] at h
     have h3 := mul_le_mul_of_nonneg_right hΔ' hδ0
     linarith [hfill u D, mg_le hq (fam r par u) D]
   have hdrop : ∀ o u D, ex q (W u) D (ina (famWt r par o)) ≤
-      ina (famWt r par o) D + -(1 / 8) * mix (famWt r par o) (fam r par u) D := fun o u D =>
-    block_drop (hin u) (famWt_nonneg o) D fun hs =>
-      (mul_le_mul_of_nonneg_right (by linarith [hfill u D]) (sum_nonneg fun x _ => famWt_nonneg o x)).trans
+      ina (famWt r par o) D + -(1 / 8) * mix (famWt r par o) (fam r par u) D := fun o u D => by
+    have h : 1 - ex q (W u) D (fun D' => if fam r par u ⊆ D' then 1 else 0) ≤
+        mg q (fam r par u) D + 1 / (24 * Δ) := by linarith [hfill u D]
+    exact block_drop (hin u) (famWt_nonneg o) D fun hs =>
+      (mul_le_mul_of_nonneg_right h (sum_nonneg fun x _ => famWt_nonneg o x)).trans
         (fam_loss ht hq hdeg hδ0 hδ.le o u hs)
   have hcontr := Phi_contract (q := q) ht (R := (ofParity dep 0).flatMap W ++ (ofParity dep 1).flatMap W)
     fun o D => by

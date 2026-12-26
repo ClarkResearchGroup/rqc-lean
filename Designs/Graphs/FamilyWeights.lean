@@ -42,6 +42,7 @@ theorem mem_fam {u x : Fin n} : x ∈ fam r par u ↔ x = u ∨ (x ≠ r ∧ par
 
 theorem card_fam (ht : RootedTree r par dep) (u : Fin n) :
     (fam r par u).card = (daryChildren r par u).card + 1 := by
+  unfold fam
   refine card_insert_of_notMem fun h => ?_
   obtain ⟨h1, h2⟩ := mem_daryChildren.1 h
   have h3 := ht.dep_par u h1
