@@ -20,8 +20,8 @@ front of `log q` are far from optimal. `RelMatchingRate` holds for `n ≥ n₀(q
 matched statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and the
 number of layers `χ`. The dependence on `k` is explicit: through
 `relCount k n ε = k min(L, n) + L log n + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the factor
-`log(2k) (k + log(1 + log n))`. The number of copies and the number of sites enter as a sum: for fixed `k` the count is of
-order `log n`, and for fixed `n` it is of order `k`.
+`log(2k) (k + log(1 + log n))`. The number of copies and the number of sites enter `relCount` as a sum: it is of order
+`log n` for fixed `k`, and of order `k` for fixed `n`.
 
 * `RelKDesign`: every fixed schedule that contains `4 · 10¹¹ log(q) relCount k n ε` disjoint windows. A window is a block of
   consecutive gates that connects all sites.
