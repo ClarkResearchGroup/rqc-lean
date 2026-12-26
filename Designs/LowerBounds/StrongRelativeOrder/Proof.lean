@@ -101,7 +101,7 @@ theorem log_four_pow_mul_factorial_le (k : ℕ) :
   rwa [Real.log_pow] at h3
 
 /-- The logarithm of `x q^(2k(n−1)) ≤ C 4^k k!`. -/
-theorem log_le_of_mul_le {k : ℕ} {x C : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hk : 1 ≤ k) (hx : 0 < x) (hC : 0 < C)
+theorem log_le_of_mul_le {k : ℕ} {x C : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hx : 0 < x) (hC : 0 < C)
     (h : x * ((q : ℝ) ^ (n - 1)) ^ (2 * k) ≤ C * (4 ^ k * (k.factorial : ℝ))) :
     k * (2 * ((n : ℝ) - 1) * Real.log q - Real.log (4 * k)) - Real.log C ≤ -Real.log x := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
@@ -143,7 +143,7 @@ theorem strongRelIidOrder : StrongRelIidOrder := by
   have hpow : 0 < (1 - cutW w {v}) ^ T := pow_pos hpos T
   have hN : 0 < ((q : ℝ) ^ (n - 1)) ^ (2 * k) := pow_pos (pow_pos hq0 _) _
   have hC0 : 0 < C := pos_of_le_mul_formAvg (mul_pos hpow hN) h
-  have hlog := log_le_of_mul_le hq (by have := v.2; omega) hk hpow hC0
+  have hlog := log_le_of_mul_le hq (by have := v.2; omega) hpow hC0
     (h.trans (mul_le_mul_of_nonneg_left (formAvg_haar_siteVec_le hq v k) hC0.le))
   rw [Real.log_pow] at hlog
   have h1 := Real.one_sub_inv_le_log_of_pos hpos
@@ -246,7 +246,7 @@ theorem strongOrderBound_le_mean {k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (v : Fi
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hN : 0 < ((q : ℝ) ^ (n - 1)) ^ (2 * k) := pow_pos (pow_pos hq0 _) _
   have h := (mul_le_mul_of_nonneg_right (exp_mean_le (q := q) (by omega) k v X) hN.le).trans (mean_mul_le hq v X hC)
-  have hlog := log_le_of_mul_le hq (by have := v.2; omega) hk (Real.exp_pos _) (pos_of_secRelUpper hq v X hC) h
+  have hlog := log_le_of_mul_le hq (by have := v.2; omega) (Real.exp_pos _) (pos_of_secRelUpper hq v X hC) h
   rw [Real.log_exp, neg_neg, Real.log_pow, Nat.cast_ofNat] at hlog
   have hm : 0 ≤ X.mean fun S => (siteGates v S : ℝ) :=
     Finset.sum_nonneg fun ω _ => mul_nonneg (X.prob_nonneg ω) (Nat.cast_nonneg _)

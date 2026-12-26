@@ -254,6 +254,24 @@ theorem isRelativeDesign_matchingSchedule_of {k T : ℕ} (hq : 1 ≤ q) {ε : �
   rw [hM, hH]
   exact h t ht
 
+/-- The two PSD inequalities for `a + b` layers, if both `a` and `b` are at least the count of
+`hsN_matchOut_le`. -/
+theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a)
+    (hb : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ b) {t : ℕ} (ht : t ≤ k) (α : Type*)
+    [Fintype α] [DecidableEq α] {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hΩ : Ω.PosSemidef) :
+    (matchOut t 0 α n (a + b) Ω - ((1 - ε : ℝ) : ℂ) • haarCE t 0 α Ω).PosSemidef ∧
+      (((1 + ε : ℝ) : ℂ) • haarCE t 0 α Ω - matchOut t 0 α n (a + b) Ω).PosSemidef :=
+  relSandwich_of_hsN (M := matchOut t 0 α n (a + b)) (M₁ := matchOut t 0 α n a)
+    (M₂ := matchOut t 0 α n b) (N₂ := matchOut t 0 α n b)
+    (isCondExp_haarCE t 0 α) (matchOut_add t 0 α a b) (hsRe_matchOut t α b)
+    (fun _ hX => posSemidef_matchOut t 0 α (a + b) hX)
+    (matchOut_haarCE t 0 α (a + b)) (haarCE_matchOut t 0 α a) (haarCE_matchOut t 0 α b)
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + b) hA hB X) hε.le
+    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha ht α hY)
+    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb ht α hY) hΩ
+
 /-! ## The two theorems -/
 
 /-- **Weak relative-error `k`-designs from random matchings**: the proof of `RelMatching`. -/
@@ -280,17 +298,7 @@ theorem relMatching : RelMatching := by
   have hb1 : 1490 * 10 ^ 9 * u ≤ b := ha1.trans (by exact_mod_cast hab)
   rw [hu'] at ha1 hb1
   refine isRelativeDesign_matchingSchedule_of (by omega) fun t ht => ?_
-  exact relSandwich_of_hsN (M := matchOut t 0 (PReg n q t 0) n (a + b))
-    (M₁ := matchOut t 0 (PReg n q t 0) n a)
-    (M₂ := matchOut t 0 (PReg n q t 0) n b) (N₂ := matchOut t 0 (PReg n q t 0) n b)
-    (isCondExp_haarCE t 0 (PReg n q t 0)) (matchOut_add t 0 (PReg n q t 0) a b)
-    (hsRe_matchOut t (PReg n q t 0) b)
-    (fun _ hX => posSemidef_matchOut t 0 (PReg n q t 0) (a + b) hX)
-    (matchOut_haarCE t 0 (PReg n q t 0) (a + b)) (haarCE_matchOut t 0 (PReg n q t 0) a)
-    (haarCE_matchOut t 0 (PReg n q t 0) b)
-    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 (PReg n q t 0) (a + b) hA hB X) hε.le
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha1 ht (PReg n q t 0) hY)
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb1 ht (PReg n q t 0) hY)
+  exact matchOut_sandwich_of_counts hq hk hn hε hε1 ha1 hb1 ht (PReg n q t 0)
     (posSemidef_bellOmega (PReg n q t 0))
 
 /-- **A burn-in on both sides.** If `a` layers at most double the squared norm after the global
@@ -353,6 +361,24 @@ theorem abs_hsRe_matchOut_sub_le {t : ℕ} {α : Type*} [Fintype α] [DecidableE
           (hsNorm_nonneg _)
     _ = r ^ j * (hsNorm (haarCE t 0 α Z) * hsNorm (haarCE t 0 α Y)) := by ring
 
+/-- The two PSD inequalities for `a + (j + a)` layers, under the hypotheses of
+`abs_hsRe_matchOut_sub_le`. -/
+theorem matchOut_sandwich_of_rate {t : ℕ} {α : Type*} [Fintype α] [DecidableEq α] {r ε : ℝ}
+    (hr : 0 ≤ r) {a j : ℕ} (hrj : r ^ j ≤ ε)
+    (hlayer : ∀ X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ,
+      hsN (layerAvg t 0 α X - haarCE t 0 α X) ≤ r ^ 2 * hsN (X - haarCE t 0 α X))
+    (ha : ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, Y.PosSemidef →
+      hsN (matchOut t 0 α n a Y) ≤ (1 + 1) * hsN (haarCE t 0 α Y))
+    {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hΩ : Ω.PosSemidef) :
+    (matchOut t 0 α n (a + (j + a)) Ω - ((1 - ε : ℝ) : ℂ) • haarCE t 0 α Ω).PosSemidef ∧
+      (((1 + ε : ℝ) : ℂ) • haarCE t 0 α Ω - matchOut t 0 α n (a + (j + a)) Ω).PosSemidef := by
+  refine relSandwich_of_hsRe (M := matchOut t 0 α n (a + (j + a))) (isCondExp_haarCE t 0 α)
+    (fun _ hX => posSemidef_matchOut t 0 α (a + (j + a)) hX) (matchOut_haarCE t 0 α (a + (j + a)))
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + (j + a)) hA hB X)
+    (fun Y Z hY hZ => ?_) hΩ
+  refine (abs_hsRe_matchOut_sub_le hr hlayer ha j hY hZ).trans ?_
+  exact mul_le_mul_of_nonneg_right hrj (mul_nonneg (hsNorm_nonneg _) (hsNorm_nonneg _))
+
 /-- **The rate of the error for many sites**: the proof of `RelMatchingRate`. -/
 theorem relMatchingRate : RelMatchingRate := by
   intro q r hq hr hr1
@@ -391,16 +417,9 @@ theorem relMatchingRate : RelMatchingRate := by
     linarith only [hj]
   rw [hu'] at ha1
   refine isRelativeDesign_matchingSchedule_of (by omega) fun t ht => ?_
-  refine relSandwich_of_hsRe (M := matchOut t 0 (PReg n q t 0) n (a + (j + a)))
-    (isCondExp_haarCE t 0 (PReg n q t 0))
-    (fun _ hX => posSemidef_matchOut t 0 (PReg n q t 0) (a + (j + a)) hX)
-    (matchOut_haarCE t 0 (PReg n q t 0) (a + (j + a)))
-    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 (PReg n q t 0) (a + (j + a)) hA hB X)
-    (fun Y Z hY hZ => ?_) (posSemidef_bellOmega (PReg n q t 0))
-  refine (abs_hsRe_matchOut_sub_le hr0.le (hnorm n hn1 t 0 (PReg n q t 0))
-    (fun _ hX => hsN_matchOut_le hq hk hn2 one_pos le_rfl ha1 ht (PReg n q t 0) hX) j hY
-    hZ).trans ?_
-  exact mul_le_mul_of_nonneg_right hrj (mul_nonneg (hsNorm_nonneg _) (hsNorm_nonneg _))
+  exact matchOut_sandwich_of_rate hr0.le hrj (hnorm n hn1 t 0 (PReg n q t 0))
+    (fun _ hX => hsN_matchOut_le hq hk hn2 one_pos le_rfl ha1 ht (PReg n q t 0) hX)
+    (posSemidef_bellOmega (PReg n q t 0))
 
 end StrongKDesign
 

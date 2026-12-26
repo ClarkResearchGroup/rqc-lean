@@ -50,7 +50,7 @@ theorem pow_mul_sectorKernel_le {q : ℝ} (hq : 1 < q) :
     have h3 : 2 * ((1 + 1 / q) / 2) = 1 + 1 / q := by ring
     rw [h1, ← mul_pow, h2, h3]
   have hM : 1 / 2 ≤ sectorMass n q 1 := by
-    rw [sectorMass_eq hq (Or.inl rfl)]
+    rw [SLab.sectorMass_eq hq (Or.inl rfl)]
     have h : 0 ≤ q⁻¹ ^ n := pow_nonneg (inv_nonneg.2 hq0.le) n
     linarith only [h]
   have hp : 0 ≤ ((q + 1) / q) ^ n := by positivity

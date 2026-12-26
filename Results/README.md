@@ -35,7 +35,7 @@ edges of a graph still apply to it.
 
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean`, and
 `randomEdgeLower`, `randomEdgeLowerComplete` and `randomEdgeLowerStar` in `LowerBounds/Geometry.lean`, hold already for weak designs with
-additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_design` the diameter bound in `randomEdgeLower`, and
+additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_design`, the diameter bound in `randomEdgeLower`, and
 `LowerBounds/ChainDepth.lean`, `LowerBounds/StrongRelativeOrder.lean` and `LowerBounds/TwoDesignsSharp.lean` need strong designs.
 
 ## All statements

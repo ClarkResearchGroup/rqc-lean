@@ -227,7 +227,7 @@ open SharpLower StrongKDesign
 /-- **Random perfect matchings: the sharp lower bound for strong 2-designs.** -/
 theorem twoDesignPerfectMatchingsLower : TwoDesignPerfectMatchingsLower := by
   intro q hq
-  haveI : NeZero q := ⟨by omega⟩
+  have : NeZero q := ⟨by omega⟩
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = (q : ℝ) ^ 2 := ⟨_, rfl⟩
   have hQ4 : 4 ≤ Q := by
