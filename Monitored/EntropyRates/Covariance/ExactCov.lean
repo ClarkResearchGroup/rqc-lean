@@ -11,7 +11,7 @@ import RqcLean.Spectral.Psi
 # Rate note §3: the covariance exactly (`prop:exactcov`) and the Brownian covariance (`def:covB`)
 
 * `covDZ B t = E[D̂ Z] − E D̂` — the covariance `Cov(D̂, Z)` (equal to it because `E Z = 1`,
-  `Walk.EZ`; see `covDZ_eq`). Deviation: the note writes `Cov(D̂,Z)`; the formal object is
+  `Walk.EZ`). Deviation: the note writes `Cov(D̂,Z)`; the formal object is
   `E[D̂Z] − E D̂`, which is what the proofs use.
 * `exactCov` (`prop:exactcov`, `d = k + 2`): with `Ψ₁′ = ∂_nψ_{δ+(n+1)e₁}(A)|₁`,
   `Ψ₂′ = ∂_nψ_{δ+e₁+ne₂}(A)|₁` given as `HasDerivAt` hypotheses (as in `Walk.E_Dhat`):
@@ -22,8 +22,6 @@ import RqcLean.Spectral.Psi
 * `covB d τ` (`def:covB`): the right side with every `ψ_L(A)^t` replaced by `e^{τΛ(L−δ)}`, written
   out with `α = τ(d−1)/d²`, `α′ = τ(d+1)/d²`, `z_m = e^{−τ(m−1)/d}`, `θ_B = e^{−τ/d²}`, and `E D̂`
   replaced by `EulerMaclaurin.EDEM τ d` (`= Brownian.EDhatB d τ`, `Brownian.ED_brownian`).
-* `Lambda_labL`, `covB_eq_brownian`: the `Λ` values quoted in `def:covB` and the identification of
-  `covB` with the Brownian substitution (justification of the definition; not used downstream).
 -/
 
 open MeasureTheory Matrix Finset

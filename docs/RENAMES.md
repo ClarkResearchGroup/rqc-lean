@@ -2558,6 +2558,9 @@ Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsL
 
 ## The second-order mean entropy without the third moment (26 Dec 2026)
 
+Deleted without replacement, because no theorem uses them: `Covariance.covDZ_eq`, `Covariance.Lambda_labL` and `Covariance.covB_eq_brownian`
+(they identified the two covariances used inside the proof with their textbook forms).
+
 `Main.main_eps4` is proved from the concentration of the entropy (`AllTau.entropy_split`, new file `EntropyRates/AllTau/Concentration`).
 `Main.main_eps4`, `main_eps4_phi`, `main_eps4_envelope`, `main_eps4_all` have `9.5ε²` in place of `15.4ε²` and a smaller `AllTau.R4`; `Theorem4` is unchanged.
 

@@ -29,9 +29,7 @@ Statements are in the Haar/pivot form of the `OneStep` pivot files; bridges conn
   `ω ≤ 1.002 q + 0.008 ε²` (deviation: the note first defines `ν`, `ω` as expressions and then
   evaluates them; only the evaluated bounds are used downstream);
 * bridges `hasDerivAt_Psi1'`, `hasDerivAt_Psi2'`, `Psi_eq_integral`, `zeta_eq_integral`,
-  and `zeta_bounds` (`ζ_* ≤ ζ_m ≤ 1`, `1 − ζ_m ≤ 1.04 κ(m−1)/d`, from `OneStep.rel`);
-* `ρ₁P_term_q`: the `q`-form of `OneStep.ρ₁P_term` (`τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)`), used in
-  `Δ_IV` and in the mean channel of Theorem A (the existing `ρ₁P_term` has `τε/d²` instead of `τq/(3d²)`).
+  and `zeta_bounds` (`ζ_* ≤ ζ_m ≤ 1`, `1 − ζ_m ≤ 1.04 κ(m−1)/d`, from `OneStep.rel`).
 -/
 
 open Rqc.DiagMoments (yP)
