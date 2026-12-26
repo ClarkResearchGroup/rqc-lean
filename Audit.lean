@@ -387,12 +387,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.Apriori.hA_mt_le
 #print axioms NoisyA.Apriori.oneStep_le
 #print axioms NoisyA.Apriori.Emt_succ_le
-#print axioms NoisyA.Apriori.chain_step
-#print axioms NoisyA.Apriori.apriori_a_of
-#print axioms NoisyA.Apriori.apriori_b_of
-#print axioms NoisyA.Apriori.apriori
-#print axioms NoisyA.Apriori.apriori_a'
-#print axioms NoisyA.Apriori.apriori_b'
+#print axioms NoisyA.Apriori.Emt_le_of_budget
 
 -- Noisy/TheoremA/ChainMarkov.lean
 #print axioms NoisyA.chain_succ_last
@@ -404,33 +399,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.mt_eq_logConvex
 #print axioms NoisyA.mt_le_pow
 #print axioms NoisyA.one_le_mt
-#print axioms NoisyA.mtProd_le
-#print axioms NoisyA.mtProd_le_mt
-#print axioms NoisyA.integrable_mtProd_chain
-#print axioms NoisyA.tower_mtProd
+#print axioms NoisyA.mt_mul_le
+#print axioms NoisyA.mt_pow_le
 #print axioms NoisyA.tower_mt
-
--- Noisy/TheoremA/ChainVsEuler.lean
-#print axioms NoisyA.ChainVsEuler.errScale_le
-#print axioms NoisyA.ChainVsEuler.integral_sq_sub_eq
-#print axioms NoisyA.ChainVsEuler.prop11_b
-#print axioms NoisyA.ChainVsEuler.prop11_a
 
 -- Noisy/TheoremA/EntropyProof.lean
 #print axioms NoisyA.entropy_core
+#print axioms NoisyA.entropy_of_budget
 #print axioms NoisyA.entropy_b_of_moments
 #print axioms NoisyA.entropy_a_of_moments
-
--- Noisy/TheoremA/EulerVsExact.lean
-#print axioms NoisyA.hasDerivAt_Q
-#print axioms NoisyA.abs_odeErr_le
-#print axioms NoisyA.prod_gronwall_a_fin
-#print axioms NoisyA.bridge_b
-#print axioms NoisyA.bridge_a
-#print axioms NoisyA.bridge_b_family
-#print axioms NoisyA.bridge_a_family
-#print axioms NoisyA.bridge_b_family_moment
-#print axioms NoisyA.bridge_a_family_moment
 
 -- Noisy/TheoremA/Fluct.lean
 #print axioms NoisyA.Fluct.fluct_pathwise
@@ -462,16 +439,18 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.hier_family_eq
 #print axioms NoisyA.IsHier.one_le
 #print axioms NoisyA.IsHier.le_succ
-#print axioms NoisyA.IsHier.le_stat
-#print axioms NoisyA.IsHier.le_exp
-#print axioms NoisyA.IsHier.le_four_exp
+#print axioms NoisyA.IsHier.le_catalan
+#print axioms NoisyA.IsHier.two_le
+#print axioms NoisyA.IsHier.abs_step_sub_le
+#print axioms NoisyA.hier_family_le
 
 -- Noisy/TheoremA/Hierarchy.lean
-#print axioms NoisyA.eul_basic
-#print axioms NoisyA.eul_le_stat
-#print axioms NoisyA.eul_le_noiseless_exp
+#print axioms NoisyA.hA_statSup
 
 -- Noisy/TheoremA/MomentProof.lean
+#print axioms NoisyA.MomentProof.step_pointwise
+#print axioms NoisyA.MomentProof.moment_step
+#print axioms NoisyA.MomentProof.moment_claim
 #print axioms NoisyA.MomentProof.theoremA_b
 #print axioms NoisyA.MomentProof.theoremA_a
 
@@ -512,25 +491,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.pathwise_zeroth
 #print axioms NoisyA.pathwise_first
 
--- Noisy/TheoremA/ProductHierarchy.lean
-#print axioms NoisyA.mem_PW
-#print axioms NoisyA.prod_expand_le
-#print axioms NoisyA.prod_expand_unif
-#print axioms NoisyA.prod_expand_finset
-#print axioms NoisyA.alg_id
-#print axioms NoisyA.Lop_eq_sum_PWp
-#print axioms NoisyA.Lmat_diag
-#print axioms NoisyA.Lmat_tri
-#print axioms NoisyA.Lmat_offrow_le
-#print axioms NoisyA.abs_Lmat_le
-#print axioms NoisyA.prod_gronwall_b
-#print axioms NoisyA.prod_gronwall_a
-#print axioms NoisyA.abs_eulErr_le
-
--- Noisy/TheoremA/ProductRecursion.lean
-#print axioms NoisyA.ProductRecursion.prodMoments
-#print axioms NoisyA.ProductRecursion.chain_rec
-
 -- Noisy/TheoremA/Proof.lean
 #print axioms NoisyA.theoremA_b
 #print axioms NoisyA.theoremA_a
@@ -538,6 +498,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.theoremA_entropy_a
 
 -- Noisy/TheoremA/Rates.lean
+#print axioms NoisyA.Rates.errScale_le
 #print axioms NoisyA.Rates.abs_vRate_sub_vB_le
 #print axioms NoisyA.Rates.abs_vStar_sub_vB_le
 #print axioms NoisyA.Rates.abs_vMix_sub_vB_le

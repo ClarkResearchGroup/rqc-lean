@@ -2783,3 +2783,28 @@ on sites; the arguments `st`, `W`, `p` and `Q` of the general form are gone. `ex
 Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen.Params` with its lemmas, `Chosen.tileRho`, `Chosen.tileRho_bounds`,
 `Chosen.connIn_pair`, `Chosen.exists_colouring`, `Chosen.shuf_flatMap`, `Chosen.round_small`, `Chosen.round_large`, `Chosen.blockGates_reverse`,
 `Chosen.Shuf.reverse`.
+
+## Theorem A for the noisy chain with one budget (26 Dec 2026)
+
+The statements `TheoremA_a`, `TheoremA_b`, `TheoremA_entropy_a`, `TheoremA_entropy_b`, `HierExists` and `MuExists` are unchanged, and so are the
+definitions `hA` and `hB`. The proof treats both cases together: it assumes a budget `(v + γ) ∑_{s<t} (1 − γ)^s ≤ H` and uses induction on the order of
+the moment, for one system with small errors (`Apriori.SmallErr`). There is no Euler scheme and no hierarchy for products of moments.
+
+| old module | new module |
+|---|---|
+| `Noisy/TheoremA/ProductHierarchy`, `Noisy/TheoremA/ProductRecursion`, `Noisy/TheoremA/ChainVsEuler`, `Noisy/TheoremA/EulerVsExact` | deleted; `Noisy/TheoremA/MomentProof` does not need them |
+
+| old name | new name |
+|---|---|
+| `NoisyA.ChainVsEuler.{errScale, errScale_nonneg, Delta_le_errScale, vg_le_errScale, errScale_le}` | the same names in `NoisyA.Rates` |
+| `NoisyA.ProductRecursion.mt_mono` | `NoisyA.mt_mono` (`ChainMarkov`) |
+| `NoisyA.IsHier.{le_stat, le_exp, le_four_exp}` | `NoisyA.IsHier.le_catalan` (`m_n ≤ Cat_{n-1} m_2^{n-1}`), `IsHier.le_of_budget`, `hier_family_le` |
+| `NoisyA.Apriori.{apriori, apriori_a', apriori_b'}` | `NoisyA.Apriori.Emt_le_of_budget` |
+| `NoisyA.MomentProof.{bound_a, bound_b}` | `NoisyA.MomentProof.moment_claim` |
+| `NoisyA.MomentProof.limits` | `NoisyA.MomentProof.errScale_tendsto` (second half), `eventually_smallErr` |
+| `Rqc.{rec_stat, contr_le, tri_gronwall_unif, tri_gronwall_fin, fin_bound_le_exp, tri_gronwall_linear_unif, tri_gronwall_linear_fin}` | `Rqc.rec_budget` |
+
+Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_eq`, `eul_zero`, `eul_one`, `eul_basic`, `eul_nonneg`,
+`hB_eul_nonpos`, `statSup_super`, `eul_le_stat`, `noiseSup`, `hA_noiseSup`, `eul_le_noiseless`, `eul_le_noiseless_exp`; from `HierODE`: `expSup`,
+`hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
+`boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas.
