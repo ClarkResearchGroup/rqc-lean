@@ -1,7 +1,7 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.NoGlobalPair
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.Architectures.RandomEdges.DepthStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Counts

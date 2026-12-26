@@ -46,8 +46,6 @@ Code hygiene
 17. **Merging step of the weak relative-error designs.** `mergingBound` (`Misc/Designs/Sharpenings/Merge/`) could replace
     `SiteGap.lean` and `Potential.lean` in `Designs/Weak/Relative/HigherMoments/Merging/`, with the number of blocks as potential.
     Estimated saving 250 to 350 lines, not tried; `RandomEdges/OneGate.lean` and `Iterate.lean` would have to be adapted.
-18. **Factor `(1 + log q)²` for random pairs.** `staticLe_layers` (`Misc/Designs/Sharpenings/PairsLargeK/PathBlock.lean`) is uniform in `q`.
-    In place of the path estimate in `randomEdgeAllToAllConstCasc` it might remove this factor. Not tried.
 
 ## Open decisions
 

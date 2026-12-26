@@ -1,6 +1,6 @@
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 import Designs.Strong.Additive.HigherMoments.Matchings.CountOneState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.OneGate
-import Designs.Model.RandomEdgeUniform
 
 /-!
 # Uniformly random pairs: the count of the pair defect
@@ -13,7 +13,7 @@ sites with probability between `2/n` and `2a/n`; a crossing gate moves the set t
 
 ## Main results
 
-* `card_bd_top`, `two_div_le_bd_ratio`, `bd_ratio_le`: the crossing probability;
+* `two_div_le_bd_ratio`, `bd_ratio_le`: the crossing probability;
 * `symAvg_bellHq_avgGate_le`: one gate, averaged over the sets of a given size;
 * **`count_step`**: if `avg H_B(ρ) ≤ b + M` for all sizes `≤ L`, then
   `avg H_A(Φρ) ≤ b + (1 − 2 (1 − λ)/n) M + (C k²/n) X`, `X = avg_{|E| = 2} D(ρ‖F_E ρ)`, `C = matchCountC q γ`;
@@ -38,27 +38,6 @@ open Rqc hiding Reg UG embedGate
 section Boundary
 
 variable {n : ℕ}
-
-theorem card_bd_top (A : Finset (Fin n)) :
-    ((SetChain.bd (⊤ : SimpleGraph (Fin n)) A).card : ℝ) = (A.card : ℝ) * ((n : ℝ) - A.card) := by
-  have h : SetChain.bd (⊤ : SimpleGraph (Fin n)) A = A ×ˢ Aᶜ := by
-    refine filter_true_of_mem fun x hx => ?_
-    obtain ⟨h1, h2⟩ := mem_product.1 hx
-    exact fun e => mem_compl.1 h2 (e ▸ h1)
-  have hle : A.card ≤ n := by simpa using card_le_univ A
-  rw [h, card_product, card_compl, Fintype.card_fin, Nat.cast_mul, Nat.cast_sub hle]
-
-theorem reE_top (n : ℕ) : (reE (⊤ : SimpleGraph (Fin n)) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 := by
-  rw [reE_eq_card_edgeFinset, SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin,
-    Nat.cast_choose_two]
-
-theorem reE_top_pos (hn : 2 ≤ n) : 0 < reE (⊤ : SimpleGraph (Fin n)) := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have h : (0 : ℝ) < reE (⊤ : SimpleGraph (Fin n)) := by
-    rw [reE_top]
-    have : (0 : ℝ) < n - 1 := by linarith
-    positivity
-  exact_mod_cast h
 
 theorem bd_ratio_le_one (hn : 2 ≤ n) (A : Finset (Fin n)) :
     ((SetChain.bd (⊤ : SimpleGraph (Fin n)) A).card : ℝ) / reE (⊤ : SimpleGraph (Fin n)) ≤ 1 := by

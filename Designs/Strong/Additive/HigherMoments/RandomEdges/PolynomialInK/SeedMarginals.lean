@@ -1,4 +1,3 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.PatternLaw
 import Designs.Strong.Additive.HigherMoments.Sweeps.SeedFilter
 
 /-!

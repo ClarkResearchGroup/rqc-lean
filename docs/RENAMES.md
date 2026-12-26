@@ -3080,3 +3080,27 @@ No main-line result uses them. Namespaces and declaration names are unchanged, a
 | `conjTranspose_exp_path`, `reTrCLM` (`Poincare/Smooth`) | `RqcLean/Haar/Poincare/Path` |
 | `Monitored/ExactEntropy/Variance/{AffSq, LipschitzStep, LogSqBound, UpperGrad, ExpectedGradient}` | `Misc/ExactEntropy/Variance/` (same names) |
 | the lemmas in these files that the main line uses: `step_swap`, `walk_setup`, `isUnit_det_of_BB`, `step_posDef`, `integrable_comp_step`, `WinReg` and its lemmas, `tower_W`, `var_telescope_W`, `IsSpectral.Pk`, `Pk_nonneg`, ... | `Monitored/ExactEntropy/Variance/SpectralWindows` |
+
+## Random pairs: corollary on the main line, best constants in `Misc` (26 December 2026)
+
+Statements that changed:
+
+| statement | now | earlier version |
+|---|---|---|
+| `RandomEdgeAllToAllConstCasc` (`Results/Strong/Additive/HigherMoments/RandomEdges/Architectures`) | `2 randomEdgePolyC q · n k log(2k) log(2nk/ε)` gates, a corollary of `RandomEdgeExpansionConstCasc`; proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount` | `3·10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates; `kDesignPairsSharp` is better |
+| `RandomPairsLargeK`, `randomPairsLargeK` (`Misc/Designs/Sharpenings/PairsLargeK/`) | `KDesignPairsSharp`, `kDesignPairsSharp`: every `n ≥ 2`, count `pairsKCount` | `n ≥ 100 Λ` only |
+
+Moved. Below, `RandomEdges/` is `Designs/Strong/Additive/HigherMoments/RandomEdges/` and `MatchedLog/` is
+`Misc/Designs/StrongKDesign/RandomEdge/MatchedLog/`.
+
+| old | new |
+|---|---|
+| `RandomEdges/AllToAll/{Count, Decay, Middle, OneState, Ordinary, PairWeight}` | `Misc/Designs/Sharpenings/PairsLargeK/` (same names) |
+| `card_bd_top`, `reE_top`, `reE_top_pos` (`AllToAll/Count`), `isEdgeConnected_top`, `reE_top_div`, `connected_top` (`AllToAll/Middle`), `permAvg_posEdge_eq` (`AllToAll/OneState`) | `RandomEdges/Law/CompleteGraph` |
+| `mixChan_schedWeight`, `isMixWeight_sched`, `Drel_annChanW_le_of_mixId` (`AllToAll/Middle`) | `RandomEdges/Law/MixedChannel` |
+| `locC_fifth`, `staticC_fifth`, `crossC_le`, `log_mqK_fifth` (`Matchings/Constants`), `mqB_fifth_le` (`AllToAll/Middle`) | `Misc/Designs/Sharpenings/PairsLargeK/Constants` |
+| `setAvg_two_le_staticY` (`Matchings/OneState`) | `Misc/Designs/Sharpenings/PairsLargeK/OneState` |
+| `RandomEdges/Step4PairsAreRare/{PatternLaw, Filter}`, `RandomEdges/Step8PairsBack/{SectorReduction, SectorStep}`, `RandomEdges/NoGlobalPair` | `MatchedLog/` (same names) |
+| `RandomEdges/Middle` | `MatchedLog/BlockAccuracy` |
+
+Deleted: `aFwdLe_allToAll_small`, `middleAllToAll`, `staticLe_lcC`, `mqC_fifth`, and the proof of the earlier count (`RandomEdges/AllToAll/Design`).

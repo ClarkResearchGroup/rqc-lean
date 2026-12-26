@@ -1,7 +1,7 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.Constants
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Count
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.PairWeight
+import Misc.Designs.Sharpenings.PairsLargeK.OneState
+import Misc.Designs.Sharpenings.PairsLargeK.Count
+import Misc.Designs.Sharpenings.PairsLargeK.PairWeight
 
 /-!
 # Uniformly random pairs: decay of the `Q`-sector entropy

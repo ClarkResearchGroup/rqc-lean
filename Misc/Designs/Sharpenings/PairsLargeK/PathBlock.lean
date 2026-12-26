@@ -1,6 +1,6 @@
 import Designs.KCopies.Step2GatesToRegion.ParityLayers
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
 import Misc.Designs.Sharpenings.PairsLargeK.TwoLayers
+import Misc.Designs.Sharpenings.PairsLargeK.OneState
 
 /-!
 # The entropy of a path block, with a constant uniform in the local dimension

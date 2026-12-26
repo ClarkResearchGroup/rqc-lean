@@ -1,8 +1,9 @@
 import Designs.Constants.PolynomialBounds
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Results.Constants
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 
 /-!
 # Arithmetic and graph lemmas for the gate counts of random edges

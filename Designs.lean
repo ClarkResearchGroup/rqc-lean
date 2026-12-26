@@ -268,13 +268,6 @@ import Designs.Strong.Additive.HigherMoments.Matchings.PairWeight
 import Designs.Strong.Additive.HigherMoments.Matchings.Relabel
 import Designs.Strong.Additive.HigherMoments.Matchings.SetAverages
 import Designs.Strong.Additive.HigherMoments.Matchings.SmallSystems
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Count
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Decay
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Design
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Ordinary
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.PairWeight
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
@@ -285,6 +278,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.ErrorOverNStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCount
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountArith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpper
@@ -292,6 +286,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountUpperArith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.EdgeSums
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MixedChannel
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.PathConstants
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLog.Blocks
@@ -326,8 +321,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Mid
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.ParameterDefs
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Parameters
 import Designs.Strong.Additive.HigherMoments.RandomEdges.LogLogPolynomialInK.Weights
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
 import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.BlockCost
 import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.ConstantBounds
 import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.CountBound
@@ -342,9 +335,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.SeedMargi
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.BlockSums
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.OneState
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.PatternLaw
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Close
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.CountClaim
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Decay
@@ -362,8 +353,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Weighte
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureError
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.Mixtures
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 import Designs.Strong.Additive.HigherMoments.Sweeps.Architectures
 import Designs.Strong.Additive.HigherMoments.Sweeps.BrickworkPeriods

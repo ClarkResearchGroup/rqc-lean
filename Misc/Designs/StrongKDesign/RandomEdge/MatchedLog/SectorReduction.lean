@@ -9,7 +9,7 @@ import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 /-!
 # Sector reduction for mixtures of circuits
 
-Notation of `Mixtures.lean`. The theorem on two cliques joined by few edges, for which these tools were written, is in
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`. The theorem on two cliques joined by few edges, for which these tools were written, is in
 `Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main results
@@ -17,7 +17,7 @@ Notation of `Mixtures.lean`. The theorem on two cliques joined by few edges, for
 * `win_pblock`: input in the paired sector; the polar isometry of `eprIso` transports the statement to the sector
   `(r, r')` with a larger reference.
 * `win_mapErr_of_posDef`, `win_effect_dual`, `win_trace_pinch`, `win_haarCE_ev_one`: general lemmas used together with
-  `win_pblock` in the sector step (`Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/SectorStep.lean`).
+  `win_pblock` in the sector step (`SectorStep.lean`).
 -/
 
 open Matrix

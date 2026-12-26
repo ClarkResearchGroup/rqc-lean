@@ -1,7 +1,5 @@
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 import Designs.Strong.Additive.HigherMoments.Matchings.OneState
-import Designs.KCopies.Averages.RandomEdge
-import Designs.KCopies.Step2GatesToRegion.RelativeEntropyForm
-import Designs.Model.RandomEdgeUniform
 
 /-!
 # Uniformly random pairs: static bounds for one gate
@@ -12,13 +10,13 @@ import Designs.Model.RandomEdgeUniform
 
 ## Main results
 
-* `permAvg_posEdge_eq`: a fixed edge, moved by a uniformly random permutation of the sites, is a uniformly random edge.
 * `StaticLe n q k B c`: the bound `(n / B) avg_A D(ρ‖E_A ρ) ≤ c · n · g(ρ)` in every sector and for every reference,
   `g(ρ) = gAvgW p p' α (reW ⊤) ρ` the average entropy production of one gate;
-* `staticLe_of_path`: it follows with `c = 3 C` from `D(ρ‖E_A ρ) ≤ C Σ_j D(ρ‖E_{j,j+1} ρ)` for paths on `3B` sites;
-* **`staticLe_lcC`**: it holds with `c = 3 lcC q k γ (3B)`, which is `O(k B)`.
+* `staticLe_of_path`: it follows with `c = 3 C` from `D(ρ‖E_A ρ) ≤ C Σ_j D(ρ‖E_{j,j+1} ρ)` for paths on `3B` sites
+  (`staticLe_layers` in `PathBlock.lean` proves this with `C = O(k B)`);
 * **`StaticLe.staticYH_le_drop`**, **`StaticLe.staticY_le_drop`**: hence, with the decrease `D(ρ‖Eρ) − D(Φρ‖EΦρ)` of the
-  entropy in one step, `staticYH ≤ c · n · (decrease)` and `staticY ≤ c · n · (decrease) + staticZ`.
+  entropy in one step, `staticYH ≤ c · n · (decrease)` and `staticY ≤ c · n · (decrease) + staticZ`;
+* `setAvg_two_le_staticY`: a uniform pair of sites, `avg_{|U| = 2} D(ρ‖F_U ρ) ≤ (B / n) y`.
 -/
 
 open Matrix
@@ -31,31 +29,6 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k p p' B : ℕ} {γ : ℝ}
-
-/-- A fixed edge moved by a uniformly random permutation is a uniformly random edge of the complete graph. -/
-theorem permAvg_posEdge_eq (hn : 2 ≤ n) (f : Edge n → ℝ) (g : Edge n) :
-    permAvg n (fun v => f (posEdge v g)) = ∑ e, reW (⊤ : SimpleGraph (Fin n)) e * f e := by
-  rw [me_reW_top hn]
-  have h1 : ∀ g' : Edge n, permAvg n (fun v => f (posEdge v g')) = permAvg n (fun v => f (posEdge v g)) := by
-    intro g'
-    obtain ⟨τ, h1, h2, -⟩ := exists_perm_pair g.2 g'.2 0 (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _)
-      (Nat.zero_le _)
-    have hτ : posEdge τ g = g' := Subtype.ext (Prod.ext h1 h2)
-    unfold permAvg
-    congr 1
-    rw [← hτ]
-    exact Equiv.sum_comp (Equiv.mulRight τ) fun v => f (posEdge v g)
-  calc permAvg n (fun v => f (posEdge v g))
-      = ∑ g' : Edge n, unifW n g' * permAvg n (fun v => f (posEdge v g)) := by
-        rw [← Finset.sum_mul, sum_unifW hn, one_mul]
-    _ = ∑ g' : Edge n, permAvg n (fun v => unifW n g' * f (posEdge v g')) :=
-        Finset.sum_congr rfl fun g' _ => by rw [permAvg_const_mul, h1 g']
-    _ = permAvg n (fun v => ∑ g' : Edge n, unifW n g' * f (posEdge v g')) := (permAvg_sum _ _).symm
-    _ = permAvg n (fun _ => ∑ e : Edge n, unifW n e * f e) := by
-        congr 1
-        funext v
-        exact Equiv.sum_comp (posEdgeEquiv v) fun e => unifW n e * f e
-    _ = ∑ e : Edge n, unifW n e * f e := permAvg_const _
 
 /-- `(n / B) avg_{|A| = 3B} D(ρ‖E_A ρ) ≤ c · n · g(ρ)` for all states in all sectors `1 ≤ p + p' ≤ k`, where `g(ρ)` is the
 average entropy production of one gate on a uniformly random pair. -/
@@ -113,12 +86,6 @@ theorem staticLe_of_path (hB : 1 ≤ B) (hn : 3 * B ≤ n) {C : ℝ} (hC : 0 ≤
         (htot.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcast hg0) hC)) (by positivity)
     _ = 3 * C * (n * g) := by field_simp
 
-/-- **The Haar twirls of uniform sets against one uniformly random gate.** -/
-theorem staticLe_lcC (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hB : 1 ≤ B) (hn : 3 * B ≤ n) :
-    StaticLe n q k B (3 * lcC q k γ (3 * B)) :=
-  staticLe_of_path hB hn (lcC_nonneg hq k hγ _) fun p p' hr hpk α _ _ _ hρ htr v =>
-    Drel_pathSitesV_le_lcC p p' α hq hγ hgap hr hpk v (by omega) hn (by omega) hρ htr
-
 variable {c : ℝ} {α : Type} [Fintype α] [DecidableEq α]
 
 /-- `staticYH ≤ c · n · (D(ρ‖Eρ) − D(Φρ‖EΦρ))` for one gate on a uniformly random pair. -/
@@ -147,6 +114,26 @@ theorem StaticLe.staticY_le_drop (h : StaticLe n q k B c) (hc : 0 ≤ c) (hr : 1
     exact Drel_latIndepCE_eq_add A ρ
   rw [hsplit]
   exact add_le_add (h.staticYH_le_drop hc hr hpk hn hρ htr) le_rfl
+
+/-! ## A uniform pair of sites -/
+
+/-- **A uniform pair of sites**: `avg_{|U| = 2} D(ρ‖F_U ρ) ≤ (B / n) y`. -/
+theorem setAvg_two_le_staticY (hq : 1 ≤ q) (hB : 1 ≤ B) (hn : 3 * B ≤ n)
+    {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ} (hρ : ρ.PosDef) (htr : ρ.trace.re = 1) :
+    setAvg n 2 (fun U => Rqc.Drel ρ (latIndepCE p p' α U ρ)) ≤ (B : ℝ) / n * staticY p p' α B ρ := by
+  have hBR : (0 : ℝ) < B := by exact_mod_cast hB
+  have hnR : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  obtain ⟨J, -, hJ⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin n))) (n := 3 * B)
+    (by rw [Finset.card_univ, Fintype.card_fin]; exact hn)
+  obtain ⟨U, hUJ, hU⟩ := Finset.exists_subset_card_eq (s := J) (n := 2) (by omega)
+  have h : permAvg n (fun v => Rqc.Drel ρ (latIndepCE p p' α (U.map v.toEmbedding) ρ)) ≤
+      permAvg n (fun v => Rqc.Drel ρ (latIndepCE p p' α (J.map v.toEmbedding) ρ)) :=
+    permAvg_mono fun v => Drel_latIndepCE_mono_static hq (Finset.map_subset_map.2 hUJ) hρ htr
+  rw [permAvg_map_eq_setAvg U fun A => Rqc.Drel ρ (latIndepCE p p' α A ρ),
+    permAvg_map_eq_setAvg J fun A => Rqc.Drel ρ (latIndepCE p p' α A ρ), hU, hJ] at h
+  refine h.trans (le_of_eq ?_)
+  unfold staticY
+  field_simp
 
 end StrongKDesign
 

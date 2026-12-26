@@ -13,8 +13,8 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
 import Designs.Model.RandomEdgeErrors
 import Designs.CutBounds.OneCut
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Filter
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 import Designs.KCopies.Averages.TwoSites
 

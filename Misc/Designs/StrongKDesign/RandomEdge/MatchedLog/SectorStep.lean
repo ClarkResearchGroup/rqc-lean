@@ -1,6 +1,6 @@
 import RqcLean.Matrix.Functions.PowersStormer
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorReduction
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorReduction
 import Designs.Constants.BasicStatement
 
 /-!

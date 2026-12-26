@@ -14,8 +14,7 @@ convolution in `match_count_seed` satisfies `β (c k² + 1) ≤ 1/6000`. The rat
 * `mq_small`: the smallness of the convolution coefficient;
 * `mq_term1`, `mq_term2`: each of the two terms of the decay bound is at most `t/2`;
 * **`mq_bounds`**: `mqB ≤ mqCL log(2k)`, `mqL ≤ mqCL log(2nk/t)`, `mqN ≤ mqCN k log(2k) log(2nk/t)`, where `mqCL` and
-  `mqCN` are explicit functions of `q` and `γ`;
-* **`mqC_fifth`**: at `γ = 1/5`, `mqCL ≤ 2000 (1 + log q)` and `mqCN ≤ 2.05 · 10¹² (1 + log q)²`.
+  `mqCN` are explicit functions of `q` and `γ`.
 -/
 
 noncomputable section
@@ -505,115 +504,6 @@ theorem mq_bounds (γ : ℝ) (hq : 2 ≤ q) (hk2 : 2 ≤ k) (hn : 1 ≤ n) (ht :
     unfold mqN
     rw [Nat.cast_max, Nat.cast_one]
     exact max_le (by linarith only [hZ0, hklL]) (by linarith only [h8, hklL])
-
-/-! ## The constants at `γ = 1/5` -/
-
-theorem locC_fifth (hq : 2 ≤ q) : locC q (1 / 5) ≤ 3200 * (1 + Real.log q) := by
-  have := rs_log_q_nonneg hq
-  have e : locC q (1 / 5) = 1128 + 3200 * Real.log q := by
-    unfold locC
-    ring
-  rw [e]
-  linarith
-
-theorem staticC_fifth (hq : 2 ≤ q) : staticC q (1 / 5) ≤ 4665600 * (1 + Real.log q) := by
-  have := locC_fifth hq
-  unfold staticC
-  linarith
-
-theorem crossC_le (hq : 2 ≤ q) : crossC q ≤ 2 ^ 101 * (1 + Real.log q) := by
-  have hx := rs_log_q_nonneg hq
-  have e : crossC q = (1 + sdR) * (6 + 8 * Real.log q) + 128 * 36 * 66 * (131 / 65) * Real.log q := by
-    unfold crossC
-    ring
-  have e2 : (2 : ℝ) ^ 101 = 16 * (1 + sdR) := by
-    unfold sdR
-    norm_num
-  have hP : (1000000 : ℝ) ≤ 1 + sdR := by
-    unfold sdR
-    norm_num
-  rw [e, e2]
-  have h := mul_nonneg (sub_nonneg.2 hP) hx
-  linarith only [h, hP, hx]
-
-/-- `log mqK ≤ 142 log 2 + 3 log (1 + log q)`, in terms of `s = √(1 + log q)`. -/
-theorem log_mqK_fifth (hq : 2 ≤ q) {s : ℝ} (hs : 1 ≤ s) (hsq : 1 + Real.log q = s ^ 2) :
-    Real.log (mqK q (1 / 5)) ≤ 142 * Real.log 2 + 6 * Real.log s := by
-  have hx := rs_log_q_nonneg hq
-  have hl := locC_fifth hq
-  have hc := crossC_le hq
-  have hm0 := matchCountC_nonneg hq (1 / 5)
-  have hl0 := locC_nonneg (by omega : 1 ≤ q) (1 / 5)
-  have hs0 : 0 < s := by linarith
-  rw [hsq] at hl hc
-  have h1 : matchCountC q (1 / 5) + 1 ≤ 2 ^ 120 * s ^ 4 := by
-    have h2 := mul_le_mul hc hl hl0 (by positivity)
-    have h3 : 1 ≤ s ^ 4 := one_le_pow₀ hs
-    unfold matchCountC
-    rw [show (2 : ℝ) ^ 120 = 524288 * 2 ^ 101 by norm_num]
-    have h4 : 1 * s ^ 4 ≤ 2 ^ 101 * s ^ 4 := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-    linarith only [h2, h3, h4]
-  have h5 : 6000 * (6 * (10 + 63 * Real.log q)) ≤ 2268000 * s ^ 2 := by linarith only [hsq, hx]
-  have h6 := mul_le_mul h5 h1 (by linarith) (by positivity)
-  have hK : (mqK q (1 / 5) : ℝ) ≤ 2 ^ 142 * s ^ 6 := by
-    have h7 : (mqK q (1 / 5) : ℝ) ≤ 6000 * (6 * (10 + 63 * Real.log q)) * (matchCountC q (1 / 5) + 1) + 1 :=
-      (Nat.ceil_lt_add_one (by positivity)).le
-    have h8 : 1 ≤ s ^ 6 := one_le_pow₀ hs
-    have h9 : 1 * s ^ 6 ≤ 2 ^ 120 * s ^ 6 := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-    rw [show (2 : ℝ) ^ 142 = 4194304 * 2 ^ 120 by norm_num]
-    linarith only [h6, h7, h8, h9]
-  have hK0 : (0 : ℝ) < mqK q (1 / 5) := by exact_mod_cast one_le_mqK hq (1 / 5)
-  have h := Real.log_le_log hK0 hK
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h
-  exact_mod_cast h
-
-/-- **The constants of `mq_bounds` at `γ = 1/5`.** -/
-theorem mqC_fifth (hq : 2 ≤ q) :
-    mqCL q (1 / 5) ≤ 2000 * (1 + Real.log q) ∧ mqCN q (1 / 5) ≤ 205 * 10 ^ 10 * (1 + Real.log q) ^ 2 := by
-  have hx := rs_log_q_nonneg hq
-  obtain ⟨s, hs, hsq⟩ : ∃ s : ℝ, 1 ≤ s ∧ 1 + Real.log q = s ^ 2 :=
-    ⟨√(1 + Real.log q), Real.one_le_sqrt.2 (by linarith), (Real.sq_sqrt (by linarith)).symm⟩
-  have hs0 : 0 < s := by linarith
-  have hls := Real.log_le_sub_one_of_pos hs0
-  have hl2 := Real.log_two_lt_d9
-  have hS := staticC_fifth hq
-  have hB20 := twenty_le_mqCB hq (1 / 5)
-  have hM40 := forty_le_mqCM hq (1 / 5)
-  have hV3 := three_le_mqCV hq (1 / 5)
-  rw [hsq] at hS
-  have hB : mqCB q (1 / 5) ≤ 217 * s := by
-    have h := log_mqK_fifth hq hs hsq
-    unfold mqCB
-    linarith only [h, hls, hl2, hs]
-  have hs3 : 1 ≤ s ^ 3 := one_le_pow₀ hs
-  have hM : mqCM q (1 / 5) ≤ 102 * 10 ^ 8 * s ^ 3 := by
-    have h := mul_le_mul hS hB (by linarith) (by positivity)
-    unfold mqCM
-    linarith only [h, hs3]
-  have hV : 1 + mqCV q (1 / 5) ≤ 100 * s := by
-    have h0 := one_le_log_arg hq (1 / 5)
-    have h1 : 2 ^ 104 * ((1 + Real.log q) * mqCM q (1 / 5)) ≤ 2 ^ 138 * s ^ 5 := by
-      rw [hsq]
-      have h2 : mqCM q (1 / 5) ≤ 2 ^ 34 * s ^ 3 :=
-        hM.trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
-      calc 2 ^ 104 * (s ^ 2 * mqCM q (1 / 5)) ≤ 2 ^ 104 * (s ^ 2 * (2 ^ 34 * s ^ 3)) := by gcongr
-        _ = 2 ^ 138 * s ^ 5 := by ring
-    have h := Real.log_le_log (by linarith) h1
-    have e : Real.log (2 ^ 138 * s ^ 5) = 138 * Real.log 2 + 5 * Real.log s := by
-      rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
-      norm_num
-    rw [e] at h
-    unfold mqCV
-    linarith only [h, hls, hl2, hs]
-  rw [hsq]
-  constructor
-  · have h : 1 * s ≤ s * s := mul_le_mul_of_nonneg_right hs hs0.le
-    unfold mqCL
-    linarith only [hB, hV, hs, h]
-  · have h := mul_le_mul hM hV (by linarith) (by positivity)
-    have h4 : 1 ≤ s ^ 4 := one_le_pow₀ hs
-    unfold mqCN
-    linarith only [h, h4]
 
 end StrongKDesign
 

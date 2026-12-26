@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
+import Misc.Designs.Sharpenings.PairsLargeK.OneState
 import RqcLean.Analysis.RelaxRec
 
 /-!

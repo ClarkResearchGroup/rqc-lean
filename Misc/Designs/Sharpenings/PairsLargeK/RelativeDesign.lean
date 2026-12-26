@@ -12,7 +12,7 @@ Let `X` be a random schedule whose circuit is a strong `k`-design with relative 
 to its number of gates.
 
 `staticLe_layers` (`PathBlock.lean`) uses the Hilbert–Schmidt norm of brickwork directly and has a smaller constant than
-this route for paths, so `randomPairsLargeK` does not depend on this file.
+this route for paths, so `kDesignPairsSharp` does not depend on this file.
 
 ## Main results
 

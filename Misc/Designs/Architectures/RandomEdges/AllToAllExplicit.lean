@@ -6,7 +6,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.CascProof
 * `randomEdgeAllToAllExplicit`: `T ≥ 700 middleC q k · n log (n/ε)` gates on uniformly random pairs of sites form a
   strong `ε`-approximate `k`-design.
 
-`randomEdgeAllToAllConstCasc` needs `3·10⁷ (1 + log q)² n k log(2k) log(2nk/ε)` gates. That count has the same order in `n` and
+`randomEdgeAllToAllConstCasc` needs `2·10¹² (1 + log q)³ n k log(2k) log(2nk/ε)` gates. That count has the same order in `n` and
 `ε` and a far better dependence on `k`; the constant here is very large and grows very fast with `k` (see `middleC`). The proof is the bound for graphs with an expansion constant,
 `randomEdgeExpansionDeg_middleC`, applied to the complete graph.
 -/

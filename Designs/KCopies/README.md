@@ -108,8 +108,8 @@ repeats the `T₂` gates. At maximum degree `D` a lower bound on `T₂` (`Design
 constant that depends on `D` (`randomEdgeMatchedDegAnyPoly`).
 
 The gate counts for stars, expanders and graphs of degree at most `q²` (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`)
-combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pairs have a separate proof with a smaller constant
-(`AllToAll/`). All these constants are explicit.
+combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pairs are the complete graph, with expansion `n/2`. A separate
+proof with a smaller constant is in `Misc/Designs/Sharpenings/PairsLargeK/`. All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
 term `(E/c) log n`: `625 C(q) k log²(2k) T₂(θ/n)` gates on any connected graph.

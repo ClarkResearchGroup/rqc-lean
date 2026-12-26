@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.NoGlobalPair
 import Misc.Designs.StrongKDesign.RandomEdge.CutStatement
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Arith
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Growth

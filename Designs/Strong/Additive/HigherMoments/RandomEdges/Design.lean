@@ -3,15 +3,16 @@ import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Middle
 import Results.Constants
 import Results.Strong.Additive.HigherMoments.RandomEdges.AnyGraph
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.MinCutLaw
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.MixtureInvariance
 
 /-!
 # Matched reduction for random edges: accuracy of the cascade and the lower bound on `T₂`
 
-Two lemmas for the proofs of the matched theorems in `PolynomialInK/Design.lean`, `LogLog/` and
-`AllToAll/Design.lean`. `randomEdgeStrongOfParallel` with `j = 1` turns two circuits of parallel error
+Two lemmas for the proofs of the matched theorems in `PolynomialInK/Design.lean` and `LogLogPolynomialInK/`.
+`randomEdgeStrongOfParallel` with `j = 1` turns two circuits of parallel error
 `β = θ² / (2 (4k + 2)²)` into one of strong error `θ`.
 
 ## Main results

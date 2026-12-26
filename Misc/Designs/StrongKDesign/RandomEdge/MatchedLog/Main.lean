@@ -1,11 +1,11 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.NoGlobalPair
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.IntervalW
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Arith
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step3RegionsToAll.Ordinary
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.Mixed
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Degree
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Filter
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SectorStep
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Filter
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.SectorStep
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 import Designs.KCopies.Averages.TwoSites
 import Misc.Designs.StrongKDesign.Middle.PathGapPos

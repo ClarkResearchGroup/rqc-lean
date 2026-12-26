@@ -1,5 +1,5 @@
 import Designs.Model.MinCutStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.PatternLaw
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.PatternLaw
 import RqcLean.Channel.EffectDistance
 import RqcLean.Entropy.Pinching.PatternDamage
 import RqcLean.Matrix.Functions.OperatorJensen

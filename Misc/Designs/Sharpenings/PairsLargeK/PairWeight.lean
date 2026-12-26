@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.PatternLaw
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.PatternLaw
 import Designs.KCopies.Pairs.PairWeightOperator
 
 /-!

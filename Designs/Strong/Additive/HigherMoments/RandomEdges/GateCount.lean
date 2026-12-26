@@ -5,6 +5,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.Design
 import Results.Definitions.Laws
 import Results.Strong.Additive.HigherMoments.RandomEdges.Architectures
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 
 /-!
 # Strong `k`-designs from random edges of a graph: gate counts
@@ -14,9 +15,9 @@ folder; the first of the two is `Results/Strong/Additive/HigherMoments/RandomEdg
 
 ## Main results
 
-* **`randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc`**, `randomEdgeExpansionDegConstCasc`,
-  `randomEdgeStarConstCasc` and **`randomEdgeDiamConstCasc`**. (`randomEdgeAllToAllConstCasc` is in
-  `AllToAll/Design.lean`.)
+* **`randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc`** and its corollaries `randomEdgeExpansionDegConstCasc`,
+  **`randomEdgeAllToAllConstCasc`** (uniformly random pairs of sites) and `randomEdgeStarConstCasc`;
+* **`randomEdgeDiamConstCasc`**.
 
 ## Proof
 
@@ -70,6 +71,19 @@ theorem randomEdgeExpansionDegConstCasc : RandomEdgeExpansionDegConstCasc := by
     _ ≤ randomEdgePolyC q * (n * d / h * rowA k n ε) :=
         mul_le_mul_of_nonneg_left h2 (randomEdgePolyC_pos hq).le
     _ = randomEdgePolyC q * ((d : ℝ) / h * (n * rowA k n ε)) := by ring
+
+/-- **Uniformly random pairs of sites**: the complete graph has edge expansion at least `n/2` and `n (n − 1)/2` edges. -/
+theorem randomEdgeAllToAllConstCasc : RandomEdgeAllToAllConstCasc := by
+  intro q k hq hk n ε T hn hε hε1 hT
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn2]
+  rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
+  refine randomEdgeExpansionConstCasc q k hq hk n (n / 2) ε ⊤ T hn (by linarith only [hn0]) (me_expansion_top n) hε hε1
+    (le_trans ?_ hT)
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (ex_rowA_nonneg hk hn hε hε1))
+    (mul_nonneg zero_le_two (randomEdgePolyC_pos hq).le)
+  rw [reE_top, div_le_iff₀ (by linarith only [hn0])]
+  linarith only [mul_pos hn0 hn0, hn0]
 
 /-- **Random edges of a star.** -/
 theorem randomEdgeStarConstCasc : RandomEdgeStarConstCasc := by

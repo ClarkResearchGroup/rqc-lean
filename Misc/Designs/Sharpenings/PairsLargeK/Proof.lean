@@ -1,17 +1,25 @@
-import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Design
 import Misc.Designs.Sharpenings.PairsLargeK.PathBlock
 import Misc.Designs.Sharpenings.PairsLargeK.Statement
+import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
+import Misc.Designs.Sharpenings.PairsLargeK.Constants
+import Misc.Designs.Sharpenings.PairsLargeK.Middle
 
 /-!
-# Strong `k`-designs from random pairs, sharper constant: proof
+# Strong `k`-designs from uniformly random pairs of sites: proof
 
-`aFwdLe_allToAll_of_static` with the path estimate of `PathBlock.lean`. The rest of the file is the arithmetic of the
-constants.
+The circuit is split into two halves. If each half has parallel error at most `β = θ²/(2 (4k + 2)²)`, `θ = min ε (1/4)`, in every
+sector `p + p' ≤ k`, the cascade lift (`randomEdgeStrongOfParallel`) gives strong error `ε`. There are two bounds for one half:
+
+* every `n`: Hilbert–Schmidt contraction alone (`aFwdLe_smallN`);
+* `n ≥ 100 Λ`: entropy decay, `aFwdLe_allToAll_of_static` with the path estimate of `PathBlock.lean`.
+
+The rest of the file is the arithmetic of the constants.
 
 ## Main results
 
-* `log_mqV_fifth`, `mqL_fifth_le`: the cutoff at the path gap `1/5`;
-* **`randomPairsLargeK : RandomPairsLargeK`**.
+* `log_mqV_fifth`, `mqL_le_of_log`: the cutoff at the path gap `1/5`;
+* `isStrongDesign_pairs_all`, `isStrongDesign_pairs_large`: the two gate counts;
+* **`kDesignPairsSharp : KDesignPairsSharp`**; `pairsKCount_le`: a simpler upper bound for its count.
 -/
 
 noncomputable section
@@ -19,6 +27,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
 variable {n q k : ℕ}
 
@@ -77,9 +86,106 @@ theorem mqL_le_of_log (hq : 2 ≤ q) {γ t W : ℝ} (hW0 : 0 ≤ W) (hW : Real.l
   rw [Nat.cast_mul, Nat.cast_ofNat]
   linarith
 
-/-- **Strong `k`-designs from random pairs.** -/
-theorem randomPairsLargeK : RandomPairsLargeK := by
-  intro q k n ε T hq hk hε hε1 hn hT
+/-! ## The lift -/
+
+/-- The parallel accuracy `β = θ²/(2 (4k + 2)²)`, `θ = min ε (1/4)`, of each half of the circuit. -/
+theorem log_inv_half_error_le {ε : ℝ} (hk : 2 ≤ k) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log (1 / (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) ≤
+      10 * Real.log 2 + 2 * (Real.log k + Real.log (1 / ε)) := by
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (0 : ℝ) < k := by linarith
+  set θ : ℝ := min ε (1 / 4) with hθdef
+  have hθ : 0 < θ := lt_min hε (by norm_num)
+  have h1 : 1 / θ ≤ 4 * (1 / ε) := by
+    rw [mul_one_div, div_le_div_iff₀ hθ hε]
+    rcases min_choice ε (1 / 4) with h | h
+    · rw [hθdef, h]; linarith
+    · rw [hθdef, h]; linarith
+  have h2 : 1 / (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)) ≤ 2 ^ 10 * (k * (1 / ε)) ^ 2 := by
+    have e : 1 / (θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2)) = 2 * (4 * k + 2) ^ 2 * (1 / θ) ^ 2 := by
+      field_simp
+    have h3 : (4 * (k : ℝ) + 2) ^ 2 ≤ (5 * k) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+    have h4 : (1 / θ) ^ 2 ≤ (4 * (1 / ε)) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
+    have h5 := mul_le_mul h3 h4 (by positivity) (by positivity)
+    have h6 : 0 ≤ (k * (1 / ε)) ^ 2 := by positivity
+    rw [e]
+    linarith
+  have h := Real.log_le_log (by positivity) h2
+  rwa [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow,
+    Real.log_mul hk0.ne' (by positivity), Nat.cast_ofNat, Nat.cast_ofNat] at h
+
+/-- If half of the circuit has parallel error `θ²/(2 (4k + 2)²)`, `θ = min ε (1/4)`, then the circuit is a strong `k`-design with
+error `ε`. -/
+theorem isStrongDesign_pairs_of_half {ε : ℝ} {T : ℕ} (hn : 2 ≤ n) (hε : 0 < ε)
+    (h : AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) (T / 2)) k
+      (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) : IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε := by
+  obtain ⟨-, -, -, hβe⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
+  have h' := randomEdgeStrongOfParallel n q k (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _)
+    (sum_reW (reE_top_pos hn)) (T / 2) 1 T _ le_rfl h (by omega)
+  rw [hβe] at h'
+  rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
+  exact (ApproxDesign.isStrongDesign_reW_iff hn (connected_top hn) T k ε).2 (sErrLe_mono h' (min_le_left _ _))
+
+theorem pairsKLog_eq {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) :
+    pairsKLog q k n ε = Real.log n + 9 * (Real.log k + Real.log q + Real.log (1 / ε)) + 100 := by
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  rw [pairsKLog, ← mul_one_div, Real.log_mul (by positivity) (by positivity), Real.log_mul hk0.ne' hq0.ne']
+
+/-! ## Every number of sites -/
+
+/-- **Any number of sites**: `600 n k log q (n + Λ)` gates, by Hilbert–Schmidt contraction alone. -/
+theorem isStrongDesign_pairs_all {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hT : 600 * n * k * Real.log q * (n + pairsKLog q k n ε) ≤ T) :
+    IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε := by
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hl2 := Real.log_two_gt_d9
+  have hl2' := Real.log_two_lt_d9
+  have hlk : Real.log 2 ≤ Real.log k := Real.log_le_log (by norm_num) hk'
+  have hlq : Real.log 2 ≤ Real.log q := Real.log_le_log (by norm_num) (by exact_mod_cast hq)
+  have hy0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (one_le_one_div hε hε1)
+  have ha0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
+  have hw := log_inv_half_error_le hk hε hε1
+  obtain ⟨hβ0, hβθ, -, -⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
+  have hβ1 := hβθ.trans ((min_le_right ε (1 / 4)).trans (by norm_num : (1 / 4 : ℝ) ≤ 1))
+  have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
+  refine isStrongDesign_pairs_of_half hn hε (aFwdLe_smallN hq (by omega) (by norm_num) hgap hn (connected_top hn)
+    (isEdgeConnected_top hn) (by omega) hβ0 hβ1 ?_)
+  rw [reE_top_div hn]
+  generalize Real.log (1 / (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) = w at hw ⊢
+  have hS : (n : ℝ) + w ≤ n + pairsKLog q k n ε := by
+    rw [pairsKLog_eq hq hk hε]
+    linarith only [hw, hl2, hl2', hlk, hlq, hy0, ha0]
+  have hS1 : 1 ≤ (n : ℝ) + pairsKLog q k n ε := by
+    rw [pairsKLog_eq hq hk hε]
+    linarith only [hl2, hlk, hlq, hy0, ha0, hn']
+  generalize (n : ℝ) + pairsKLog q k n ε = S at hS hS1 hT
+  set x := Real.log q with hx
+  have hK : 1.38 ≤ (k : ℝ) * x := by
+    have h := mul_le_mul hk' (show 0.69 ≤ x by linarith only [hl2, hlq]) (by norm_num) (by linarith only [hk'])
+    linarith only [h]
+  have hU : 1 ≤ (n : ℝ) * S := one_le_mul_of_one_le_of_one_le (by linarith only [hn']) hS1
+  have hKU := mul_le_mul_of_nonneg_right hK (show 0 ≤ (n : ℝ) * S by linarith only [hU])
+  have hTT : (T : ℝ) ≤ 2 * ((T / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : T ≤ 2 * (T / 2) + 1)
+  have e1 : mlSmallC q k (1 / 5) = 100 * (4 * (k * x) + 2) := by
+    unfold mlSmallC
+    ring
+  have h1 : mlSmallC q k (1 / 5) * ((n : ℝ) / 2 * (n + w)) ≤ 100 * (4 * (k * x) + 2) * (n / 2 * S) := by
+    rw [e1]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hS (by linarith only [hn'])) (by linarith only [hK])
+  have e2 : 100 * (4 * (k * x) + 2) * (n / 2 * S) = 200 * (k * x * (n * S)) + 100 * (n * S) := by ring
+  have e3 : 600 * n * k * x * S = 600 * (k * x * (n * S)) := by ring
+  rw [e2] at h1
+  rw [e3] at hT
+  linarith only [h1, hT, hTT, hKU, hU]
+
+/-! ## Many sites -/
+
+/-- **Many sites**: `14000 n k log(2k) Λ` gates, if `100 Λ ≤ n`. -/
+theorem isStrongDesign_pairs_large {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hn : 100 * pairsKLog q k n ε ≤ n) (hT : 14000 * n * k * Real.log (2 * k) * pairsKLog q k n ε ≤ T) :
+    IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
@@ -88,10 +194,8 @@ theorem randomPairsLargeK : RandomPairsLargeK := by
   have hlk : Real.log 2 ≤ Real.log k := Real.log_le_log (by norm_num) hk'
   have hlq : Real.log 2 ≤ Real.log q := Real.log_le_log (by norm_num) (by exact_mod_cast hq)
   have hy0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (one_le_one_div hε hε1)
-  have eD : Real.log (k * q / ε) = Real.log k + Real.log q + Real.log (1 / ε) := by
-    rw [← mul_one_div, Real.log_mul (by positivity) (by positivity), Real.log_mul hk0.ne' hq0.ne']
   have ha0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-  rw [eD] at hn hT
+  rw [pairsKLog_eq hq hk hε] at hn hT
   have hn4 : (10000 : ℝ) ≤ n := by linarith
   have hn2 : 2 ≤ n := by exact_mod_cast (by linarith : (2 : ℝ) ≤ n)
   have hn0 : (0 : ℝ) < n := by linarith
@@ -99,28 +203,12 @@ theorem randomPairsLargeK : RandomPairsLargeK := by
   set θ : ℝ := min ε (1 / 4) with hθdef
   have hθ : 0 < θ := lt_min hε (by norm_num)
   have hθ4 : θ ≤ 1 / 4 := min_le_right _ _
-  obtain ⟨hβ0, hβθ, -, hβe⟩ := casc_beta_facts hθ hθ4 k
+  obtain ⟨hβ0, hβθ, -, -⟩ := casc_beta_facts hθ hθ4 k
+  have hw := log_inv_half_error_le hk hε hε1
+  refine isStrongDesign_pairs_of_half hn2 hε ?_
+  rw [← hθdef] at hw ⊢
   set β : ℝ := θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2) with hβ
   have hβ1 : β ≤ 1 := by linarith
-  have hw : Real.log (1 / β) ≤ 10 * Real.log 2 + 2 * (Real.log k + Real.log (1 / ε)) := by
-    have h1 : 1 / θ ≤ 4 * (1 / ε) := by
-      rw [mul_one_div, div_le_div_iff₀ hθ hε]
-      rcases min_choice ε (1 / 4) with h | h
-      · rw [hθdef, h]; linarith
-      · rw [hθdef, h]; linarith
-    have h2 : 1 / β ≤ 2 ^ 10 * (k * (1 / ε)) ^ 2 := by
-      have e : 1 / β = 2 * (4 * k + 2) ^ 2 * (1 / θ) ^ 2 := by
-        rw [hβ]
-        field_simp
-      have h3 : (4 * (k : ℝ) + 2) ^ 2 ≤ (5 * k) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
-      have h4 : (1 / θ) ^ 2 ≤ (4 * (1 / ε)) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
-      have h5 := mul_le_mul h3 h4 (by positivity) (by positivity)
-      have h6 : 0 ≤ (k * (1 / ε)) ^ 2 := by positivity
-      rw [e]
-      linarith
-    have h := Real.log_le_log (by positivity) h2
-    rwa [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow,
-      Real.log_mul hk0.ne' (by positivity), Nat.cast_ofNat, Nat.cast_ofNat] at h
   have ht : 0 < β ^ 2 / 4 := by positivity
   have elt : ∀ {f : ℝ}, 0 < f → Real.log (f / (β ^ 2 / 4)) = Real.log f + 2 * Real.log 2 + 2 * Real.log (1 / β) := by
     intro f hf
@@ -201,21 +289,47 @@ theorem randomPairsLargeK : RandomPairsLargeK := by
   set T₀ := T / 2 with hT₀
   have hTT : (T : ℝ) ≤ 2 * T₀ + 1 := by exact_mod_cast (by omega : T ≤ 2 * T₀ + 1)
   have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
-  have hF : AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T₀) k β := by
-    refine aFwdLe_allToAll_of_static hq hk (by norm_num) hgap hβ0 hβ1 hB3 hLn hc20
-      (staticLe_layers hq (by linarith [five_le_mqB q k (1 / 5)]) hB3) ?_
-    have h := mul_le_mul_of_nonneg_left hkey hn0.le
-    have e : 14000 * n * k * L * (a + 9 * D + 100) = 2 * (n * (7000 * P * (a + 9 * D + 100))) := by
-      rw [hP]
-      ring
-    rw [e] at hT
-    rw [← hxd, show 2 * (n : ℝ) / (1 / 5) ^ 2 = 50 * n by ring]
-    linarith only [h, hT, hTT, hn4]
-  have h := randomEdgeStrongOfParallel n q k (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _)
-    (sum_reW (reE_top_pos hn2)) T₀ 1 T β le_rfl hF (by omega)
-  rw [hβe] at h
-  rw [← ApproxDesign.randomEdgeLaw_reW_top hn2]
-  exact (ApproxDesign.isStrongDesign_reW_iff hn2 (connected_top hn2) T k ε).2 (sErrLe_mono h (min_le_left _ _))
+  refine aFwdLe_allToAll_of_static hq hk (by norm_num) hgap hβ0 hβ1 hB3 hLn hc20
+    (staticLe_layers hq (by linarith [five_le_mqB q k (1 / 5)]) hB3) ?_
+  have h := mul_le_mul_of_nonneg_left hkey hn0.le
+  have e : 14000 * n * k * L * (a + 9 * D + 100) = 2 * (n * (7000 * P * (a + 9 * D + 100))) := by
+    rw [hP]
+    ring
+  rw [e] at hT
+  rw [← hxd, show 2 * (n : ℝ) / (1 / 5) ^ 2 = 50 * n by ring]
+  linarith only [h, hT, hTT, hn4]
+
+/-! ## The combined count -/
+
+/-- **Strong `k`-designs from random pairs of sites.** -/
+theorem kDesignPairsSharp : KDesignPairsSharp := by
+  intro q k n ε T hq hk hn hε hε1 hT
+  unfold pairsKCount at hT
+  split_ifs at hT with h
+  · rcases min_le_iff.1 hT with h1 | h1
+    · exact isStrongDesign_pairs_large hq hk hε hε1 h h1
+    · exact isStrongDesign_pairs_all hq hk hn hε hε1 h1
+  · exact isStrongDesign_pairs_all hq hk hn hε hε1 hT
+
+/-- One closed form for every number of sites: the count is at most `14000 n k (log(2k) + 4.4 log q) Λ`. -/
+theorem pairsKCount_le {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    pairsKCount q k n ε ≤ 14000 * n * k * (Real.log (2 * k) + 22 / 5 * Real.log q) * pairsKLog q k n ε := by
+  have hx := log_nonneg_of_two_le hq
+  have hL : 0 ≤ Real.log (2 * k) := Real.log_nonneg (by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith only [this])
+  have hΛ : 0 ≤ pairsKLog q k n ε := by
+    rw [pairsKLog_eq hq hk hε]
+    linarith only [hx, Real.log_natCast_nonneg n, Real.log_natCast_nonneg k, Real.log_nonneg (one_le_one_div hε hε1)]
+  have hnk : 0 ≤ (n : ℝ) * k := by positivity
+  have h1 := mul_nonneg (mul_nonneg hnk hx) hΛ
+  have h2 := mul_nonneg (mul_nonneg hnk hL) hΛ
+  unfold pairsKCount
+  split_ifs with h
+  · refine (min_le_left _ _).trans ?_
+    linarith only [h1]
+  · have h3 := mul_le_mul_of_nonneg_left (not_le.1 h).le (mul_nonneg hnk hx)
+    linarith only [h1, h2, h3]
 
 end StrongKDesign
 
