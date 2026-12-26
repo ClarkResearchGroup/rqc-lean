@@ -12,7 +12,6 @@ import Designs.TwoCopies.WeightFunction.WindowDesigns
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.TwoCopies.ConflictCounts.WallCost
 import Designs.Model.TwoQueries.WindowStatement
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
 import Designs.Operational.Graph
 import Designs.Model.RandomEdgeUniform
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree

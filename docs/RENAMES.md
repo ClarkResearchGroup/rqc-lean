@@ -2885,3 +2885,24 @@ Deleted from `Designs/Strong/Relative/Matchings/Design`: `formAvg_scheduleLaw`, 
 `aFwdLe_matchLaw_small` (few sites, additive error) is unchanged. It follows from `matchingRelDesign_all` and
 `ApproxDesign.IsStrongRelativeDesign.isStrongDesign`: relative error `ε` implies additive error `ε / 2`. Deleted with its old proof:
 `tv_matchOut_le`, `matchOut_natural` (`Matchings/SmallSystems`), `trace_matchOut` (`Matchings/SetAverages`).
+
+## Matchings of conflicts without the factor 2 (26 Dec 2026)
+
+A block has at least as many conflicts as it has pairwise disjoint gates in conflict (`matching_le_wallCost`). The constant of
+`TwoDesignBrickwork` and `TwoDesignBrickworkWindows` is `34 D² L`; it was `67 D² L`.
+
+| old | new |
+|---|---|
+| module `Designs/TwoCopies/ConflictCounts/MatchingConflicts` | `runC`, `runC_nil`, `runC_cons`, `runC_shift` in `Misc/Designs/StrongDesign/Theorem3bRun`; `Thm3b.matching_le_conflicts` (without the factor 2) in `Misc/Designs/StrongDesign/WallBasic` |
+| `StrongDesign.card_le_two_mul_minConf` (`ConflictCounts/WallCost`) | `StrongDesign.matching_le_wallCost` (`ConflictCounts/Conflicts`) |
+
+Deleted: `StrongDesign.exists_runC_eq_minConf`, `Thm3b.isConflict_step_iff`, `Thm3b.card_filter_mem_le_one`.
+
+## Hypercube blocks from pairwise averaging (26 Dec 2026)
+
+`HypercubeWall` and `TwoDesignHypercube` are unchanged. The proof compares the conflict count with pairwise averaging along the gates
+(`Designs/TwoCopies/ConflictCounts/PairAveraging`: `pairAvg`, `listAvg`, `AveragesWithin`, `mul_min_card_le_wallCost`).
+
+Deleted from `StrongDesign.Hypercube` (`Designs/Strong/Additive/SecondMoments/Sweeps/HypercubeWall`): `GDisj`, `LOut`, `confCount`,
+`isConflict_iff`, `isConflict_congr`, `layer_aux`, `LayerSpec` and its lemmas, `hcLayer_spec`, `Bs`, `fib`, `gg`, `Phi` and their lemmas,
+`sum_split`, `step_base`, `sum_cb_le`, `phi_le_minConf`, `phi_full`, `minConf_hypercube`, `flp_bit_ne`.

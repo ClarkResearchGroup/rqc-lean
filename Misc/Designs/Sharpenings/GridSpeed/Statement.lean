@@ -8,7 +8,7 @@ import Results.LowerBounds.RelativeError
 
 This file imports only Mathlib (through Statement files of `Designs/` and the definitions in `Results/`). It sharpens
 `TwoDesignBrickwork` (`Results/Strong/Additive/SecondMoments/Sweeps/Architectures.lean`): the leading term of the
-depth is `D L / v` with `v = (q² − 1)/(q² + 1)` (`wallSpeed q`; `5 D L / 3` for qubits) in place of `134 D³ L`.
+depth is `D L / v` with `v = (q² − 1)/(q² + 1)` (`wallSpeed q`; `5 D L / 3` for qubits) in place of `68 D³ L`.
 
 ## Main statements
 

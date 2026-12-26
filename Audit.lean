@@ -688,6 +688,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.strongDesignRandomEdgeVol
 #print axioms StrongDesign.annAdvantage_le_of_hit
 #print axioms StrongDesign.exists_isDaryTree
+#print axioms StrongDesign.mul_min_card_le_wallCost
 #print axioms StrongDesign.hypercubeWall
 #print axioms StrongDesign.lightconeLowerBound
 -- random edges of the complete d-ary tree (statements in the Statement files of
