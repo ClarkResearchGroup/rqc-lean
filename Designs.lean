@@ -11,7 +11,6 @@ import Designs.Constants.GateStep
 import Designs.Constants.PairDefect
 import Designs.Constants.PairDefectArith
 import Designs.Constants.PairDefectBasic
-import Designs.Constants.PairDefectStatement
 import Designs.Constants.PairRecursion
 import Designs.Constants.PathFactor
 import Designs.Constants.PolynomialBounds
@@ -108,7 +107,6 @@ import Designs.KCopies.Step3RegionsToAll.Chain
 import Designs.KCopies.Step3RegionsToAll.GlueFamilies
 import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 import Designs.KCopies.Step3RegionsToAll.IndependentConnected
-import Designs.KCopies.Step3RegionsToAll.IntervalBlocks
 import Designs.KCopies.Step3RegionsToAll.TwoRegions
 import Designs.KCopies.Step3RegionsToAll.TwoRegionsLower
 import Designs.KCopies.Step3RegionsToAll.WeightedFamily
@@ -290,9 +288,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.CascadeStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
 import Designs.Strong.Additive.HigherMoments.RandomEdges.ErrorOverN
 import Designs.Strong.Additive.HigherMoments.RandomEdges.ErrorOverNStatement
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Expander
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderLower
-import Designs.Strong.Additive.HigherMoments.RandomEdges.ExpanderStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCount
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountDefsStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools

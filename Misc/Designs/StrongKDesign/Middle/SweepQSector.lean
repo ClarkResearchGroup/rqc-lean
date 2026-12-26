@@ -2,13 +2,13 @@ import Designs.KCopies.Step4PairsAreRare.AfterLaterGates
 import Designs.Graphs.VirtualPath
 import Designs.KCopies.Step4PairsAreRare.TwoDesign
 import Designs.Strong.Additive.HigherMoments.Criteria.StartValues
-import Designs.Strong.Additive.HigherMoments.RandomEdges.Step4PairsAreRare.Growth
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step7SetProcess.RemainderTerms
 import Designs.Graphs.PackingFamily
 import Designs.KCopies.Step7CloseRecursion.SweepConstants
 import Misc.Designs.StrongKDesign.SweepStatement
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepConst
 import Misc.Designs.StrongKDesign.Tools.BellDefect.SweepDecay
+import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.Growth
 
 /-!
 # The `Q` sectors along consecutive sweeps of a connected graph: superseded part

@@ -3,7 +3,7 @@ import Designs.Model.WindowsStatement
 import Designs.Model.GraphWindowStatement
 import Misc.Designs.StrongKDesign.LadderStatement
 import Designs.Model.PathGapStatement
-import Designs.Constants.PairDefectStatement
+import Misc.Designs.StrongKDesign.RandomEdge.SingleStatement
 import Misc.Designs.StrongKDesign.MiddleArbRouteStatement
 import Misc.Designs.StrongKDesign.Middle.PathGap
 

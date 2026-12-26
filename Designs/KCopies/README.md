@@ -81,8 +81,7 @@ The folders `Step1` to `Step8` are all inside item 2 of the argument, the middle
 | Any fixed circuit with enough connected windows that are `g`-sweeps (theorem `windowsKDesign`) | `Designs/Strong/Additive/HigherMoments/Criteria/` | `O(log² n)` windows (`NarbP`) |
 | Sweeps of a connected graph, brickwork in any dimension (`sweepSharpDesign`, `periodicDesign`, `rowGrid`, `rowExpander`) | `Designs/Strong/Additive/HigherMoments/Sweeps/` | `O(log n)` sweeps |
 | Independent random maximum matchings of the complete graph (`matchingDesign`) | `Designs/Strong/Additive/HigherMoments/Matchings/` | `O(log n)` layers |
-| Random edges of any connected graph with minimum cut `c` (theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/` without `LogLog/` and `PolynomialInK/` | `O((E/c) log n)` gates, plus a constant times the 2-design count |
-| Random edges of any connected graph, polynomial in `k` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
+| Random edges of any connected graph, polynomial in `k` with minimum cut `c` (`randomEdgeSharpDesign`, `randomEdgeMatchedLogPoly`, `randomEdgeMatchedDegAnyPoly`, and the theorems with suffix `ConstCasc`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/` | `C(q) (E/c) k log(2k) log(2nk/θ)` gates, plus twice the 2-design count |
 | Random edges of any connected graph (`randomEdgeMatchedLogLog`) | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLog/`, `Designs/CutBounds/{ManyCuts, SignChain}` | `O(1 + log(1 + log n))` times the 2-design count |
 
 Parts that several of these proofs share have their own folders: `Designs/Constants/` (polynomial bounds on the constants; the constants that occur in the
@@ -98,20 +97,21 @@ theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second facto
 `Designs/Constants/{AnyGraph, AnyGraphStatement}` and `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants`
 hold constants and lemmas that this theorem uses.
 
-**Random edges.** `randomEdgeMatchedLogConstCasc` (`Designs/Strong/Additive/HigherMoments/RandomEdges/Design`) turns a 2-design count `T₂` into a strong
-`k`-design count `C(q, k) (T₂ + (E/c) log n)` with the same error on both sides; the proof needs only the parallel error of two copies for `T₂` (`matchedLog_of_aFwdLe`). It uses the
-lower bounds on `T₂` in `Designs/CutBounds/`. At maximum degree `D` the second term is absorbed, at the price of a constant that depends on
-`D` (`randomEdgeMatchedDegAnyConstCasc`). The gate counts for all-to-all circuits, stars, expanders and graphs of degree at most `q²`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`) combine a known 2-design count with the same middle part (`matchedLog_middleK`,
-`Designs/Strong/Additive/HigherMoments/RandomEdges/Middle`). All these constants are explicit.
+**Random edges.** `randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) gives a strong
+`k`-design after `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` gates, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`. The 2-design is used
+twice: as a first part of the circuit that makes the weight of every pair of copies small, and in the lift from forward queries to all
+queries. The proof needs only the parallel error of two copies for `T₂` (`sErrLe_of_seed_polyK`).
 
-`randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) has the factor `k log(2k)` in place of
-`middleC q k`, which grows doubly exponentially in `k²`. The 2-design is used twice: as a first part of the circuit that makes the
-weight of every pair of copies small, and in the lift from forward queries to all queries. `randomEdgeMatchedLogPoly` and
-`randomEdgeMatchedDegAnyPoly` are the versions with the same error on both sides.
+`randomEdgeMatchedLogPoly` is the version with the same error on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. The first part
+repeats the `T₂` gates. At maximum degree `D` a lower bound on `T₂` (`Designs/CutBounds/`) absorbs the second term, at the price of a
+constant that depends on `D` (`randomEdgeMatchedDegAnyPoly`).
+
+The gate counts for stars, expanders and graphs of degree at most `q²` (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`)
+combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pairs have a separate proof with a smaller constant
+(`AllToAll/`). All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the
-term `(E/c) log n`: `C(q, k) T₂(θ/n)` gates on any connected graph.
+term `(E/c) log n`: `625 C(q) k log²(2k) T₂(θ/n)` gates on any connected graph.
 
 `randomEdgeMatchedLogLog` gives `C(q, k) (1 + log(1 + log n)) T₂` gates on any connected graph, with the same
 additive error on both sides and no term `(E/c) log n`. Its proof, too, needs only the parallel error of two copies for `T₂` (`matchedLogLog_of_aFwdLe`). The proof runs through the cut levels `κ = 2^j c` from large to small

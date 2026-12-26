@@ -139,8 +139,8 @@ theorem Drel_latIndepCE_le_regionCE_add_lem7C (hq : 1 ≤ q) {r r' : ℕ} {R : �
   rw [hc] at h7
   exact h7.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right (lem7C_mono hq r r' hmax) hH))
 
-/-- **The independent averages on the blocks of a weighted family**, sectors `(r + 1, r' + 1)`; the counterpart of
-`static_blocks` with a cost linear in `k`. -/
+/-- **The independent averages on the blocks of a weighted family**, sectors `(r + 1, r' + 1)`, with a cost
+linear in `k`. -/
 theorem sum_latIndepCE_blocks_le {ι : Type*} [Fintype ι] (w : ι → ℝ) (A : ι → Finset (Fin n))
     (Γ : ι → Finset (Sym2 (Fin n))) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hq : 2 ≤ q) (hΔ : 0 < Δ)
     (hgap : PathGapGe q k Δ) {r r' : ℕ} (hpk : (r + 1) + (r' + 1) ≤ k) {R : ℝ} (hR : 1 ≤ R) (hw : ∀ i, 0 ≤ w i)
