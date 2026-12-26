@@ -203,6 +203,15 @@ import Misc.Designs.Sharpenings.GridSpeed.Particle
 import Misc.Designs.Sharpenings.GridSpeed.RelativeLower
 import Misc.Designs.Sharpenings.GridSpeed.Statement
 import Misc.Designs.Sharpenings.GridSpeed.Tiles
+import Misc.Designs.Sharpenings.GridWeak.Boxes
+import Misc.Designs.Sharpenings.GridWeak.Conflicts
+import Misc.Designs.Sharpenings.GridWeak.Defs
+import Misc.Designs.Sharpenings.GridWeak.Final
+import Misc.Designs.Sharpenings.GridWeak.Local
+import Misc.Designs.Sharpenings.GridWeak.Process
+import Misc.Designs.Sharpenings.GridWeak.Shells
+import Misc.Designs.Sharpenings.GridWeak.Site
+import Misc.Designs.Sharpenings.GridWeak.Statement
 import Misc.Designs.Sharpenings.Hypercube
 import Misc.Designs.Sharpenings.HypercubeStatement
 import Misc.Designs.Sharpenings.InfluenceBlocks
