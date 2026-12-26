@@ -1,21 +1,21 @@
-import Misc.Designs.Sharpenings.MatchingsHoles.Layer
+import Misc.Designs.Sharpenings.MatchingsHoles.Decay
 
 /-!
 # The support chain forgets the positions of the starting set
 
 Exchange a site of the starting set `V` with a site outside. After one layer the two chains differ, up to the same
 relabelling, only if exactly one of the two sites is occupied. For a small set this has probability about `1 - u/2`,
-which is a gain over the decay `1/(2 - u)` of the potential; for a set of more than `√n` sites the comparison of
-both sets with their union is enough.
+which is a gain over the decay `1/(2 - u)` of the potential; for a set of more than `n/(36 (q² + 1))` sites the
+comparison of both sets with their union is enough.
 
 ## Main results
 
 * `layerOp_map`: the layer commutes with relabellings of the sites.
 * `suppEx_mem_le`: the event that a given site is occupied after a layer of disjoint gates.
 * `swapLip_iterate`: exchanging one site of `V` changes the mean of a function with values in `[0, 1]` after `T` layers
-  by at most `2 n^(3/2) ρ^T ψ(|V|)`, `ρ = layerRate n q`.
-* `abs_iterate_sub_le`: the mean after `T ≥ 1` layers changes by at most `42 q n^(3/2) ρ^T` between any two nonempty
-  starting sets.
+  by at most `72 (q² + 1) n ρ^T ψ(|V|)`, `ρ = layerRate n q`.
+* `abs_iterate_sub_le`: the mean after `j + (s + 2)` layers changes by at most `285 q² n r^j`, `r = lateRate n q`,
+  between any two nonempty starting sets, if `u^s √n ≥ 1 ≥ u^(s+1) √n`.
 -/
 
 open Finset
@@ -375,19 +375,13 @@ theorem permAvg_suppEx_mem_le (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {V : F
   field_simp
   norm_num
 
-/-- One layer, for a set of at most `√n` sites. -/
-theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ) ^ 2 + 1) ≤ √n) {D : ℝ} (hD : 0 ≤ D)
-    {F : Finset (Fin n) → ℝ} (hF : SwapLip D F) {V : Finset (Fin n)} (hVn : (V.card : ℝ) ≤ √n) {x y : Fin n}
-    (hx : x ∈ V) (hy : y ∉ V) :
+/-- One layer, for a set of at most `n/(36 (q² + 1))` sites. -/
+theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {D : ℝ} (hD : 0 ≤ D)
+    {F : Finset (Fin n) → ℝ} (hF : SwapLip D F) {V : Finset (Fin n)}
+    (hVn : 36 * ((q : ℝ) ^ 2 + 1) * V.card ≤ n) {x y : Fin n} (hx : x ∈ V) (hy : y ∉ V) :
     |layerOp q F V - layerOp q F (V.map (Equiv.swap x y).toEmbedding)| ≤ layerRate n q * D * psi V.card := by
   have hq1 : 1 ≤ q := le_trans (by norm_num) hq
-  have hs0 : 0 < √(n : ℝ) := lt_of_lt_of_le (by positivity) hn0
-  have hnpos : (0 : ℝ) < n := Real.sqrt_pos.1 hs0
-  have hss := Real.mul_self_sqrt hnpos.le
-  have h2 : 2 ≤ n := by
-    obtain ⟨m, hm⟩ := hn
-    have : 0 < n := by exact_mod_cast hnpos
-    omega
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hV : V.Nonempty := ⟨x, hx⟩
   have hv : 1 ≤ V.card := card_pos.2 hV
   have hv' : (0 : ℝ) < V.card := by exact_mod_cast hv
@@ -447,18 +441,13 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ
     have h5 := oneSiteProb_le hq
     have h6 := oneSiteProb_pos q
     rw [div_le_div_iff₀ two_pos (by linarith only [h5])]
-    have : (0 : ℝ) ≤ 128 / n := by positivity
+    have : (0 : ℝ) ≤ 32 / n := by positivity
     linarith only [this, h6]
-  have hpsi : 1 / √(n : ℝ) ≤ psi V.card := (one_div_le_one_div_of_le hv' hVn).trans (inv_le_psi hv)
   have hsmall : 18 / (n : ℝ) ≤ 1 / ((q : ℝ) ^ 2 + 1) * (layerRate n q * psi V.card) := by
-    have h7 : 18 / (n : ℝ) ≤ 1 / ((q : ℝ) ^ 2 + 1) * (1 / 2 * (1 / √(n : ℝ))) := by
-      have h10 : ∀ s A N : ℝ, s * s = N → 0 < s → 0 < A → 36 * A ≤ s → 18 / N ≤ 1 / A * (1 / 2 * (1 / s)) := by
-        rintro s A N rfl hs hA h
-        rw [one_div_mul_one_div, one_div_mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        linarith only [mul_le_mul_of_nonneg_right h hs.le]
-      exact h10 _ _ _ hss hs0 (by positivity) hn0
-    exact h7.trans (mul_le_mul_of_nonneg_left (mul_le_mul hrate hpsi (by positivity) (by linarith only [hrate]))
-      (by positivity))
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (mul_le_mul hrate (inv_le_psi hv) (by positivity)
+      (by linarith only [hrate])) (by positivity))
+    rw [one_div_mul_one_div, one_div_mul_one_div, div_le_div_iff₀ hnpos (by positivity)]
+    linarith only [hVn]
   have h8 : coefP q * (6 / (n : ℝ)) ≤ 6 / n := mul_le_of_le_one_left (by positivity) hP1
   have h9 : permAvg n (fun σ => suppEx q (matchLayer σ) fun φ => if x ∈ φ V then psi (φ V).card else 0) +
       permAvg n (fun σ => suppEx q (matchLayer σ) fun φ => if y ∈ φ V then psi (φ V).card else 0) ≤
@@ -472,54 +461,46 @@ theorem SwapLip.layerOp_small (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ
   ring
 
 /-- **Exchanges after `T` layers.** -/
-theorem swapLip_iterate (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ) ^ 2 + 1) ≤ √n) {g : Finset (Fin n) → ℝ}
+theorem swapLip_iterate (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {g : Finset (Fin n) → ℝ}
     (hg : ∀ A, 0 ≤ g A ∧ g A ≤ 1) (T : ℕ) :
-    SwapLip (2 * (n * √n) * layerRate n q ^ T) ((layerOp q)^[T] g) := by
-  have hs0 : 0 < √(n : ℝ) := lt_of_lt_of_le (by positivity) hn0
-  have hnpos : (0 : ℝ) < n := Real.sqrt_pos.1 hs0
-  have hss := Real.mul_self_sqrt hnpos.le
-  have h2 : 2 ≤ n := by
-    obtain ⟨m, hm⟩ := hn
-    have : 0 < n := by exact_mod_cast hnpos
-    omega
+    SwapLip (72 * ((q : ℝ) ^ 2 + 1) * n * layerRate n q ^ T) ((layerOp q)^[T] g) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hr := (layerRate_pos (n := n) hq).le
   -- large sets
-  have hlarge : ∀ (T : ℕ) (V : Finset (Fin n)) (x y : Fin n), √(n : ℝ) ≤ V.card → x ∈ V → y ∉ V →
+  have hlarge : ∀ (T : ℕ) (V : Finset (Fin n)) (x y : Fin n), (n : ℝ) ≤ 36 * ((q : ℝ) ^ 2 + 1) * V.card →
+      x ∈ V → y ∉ V →
       |(layerOp q)^[T] g V - (layerOp q)^[T] g (V.map (Equiv.swap x y).toEmbedding)| ≤
-        2 * (n * √n) * layerRate n q ^ T * psi V.card := by
+        72 * ((q : ℝ) ^ 2 + 1) * n * layerRate n q ^ T * psi V.card := by
     intro T V x y hVn hx hy
     have hL : 0 ≤ layerRate n q ^ T * (n : ℝ) ^ 2 := mul_nonneg (pow_nonneg hr T) (sq_nonneg _)
     refine (((psiLip_of_mem_unit hg).iterate hq hn h2 (sq_nonneg _) T).abs_sub_swap_le hL hx hy).trans ?_
     refine mul_le_mul_of_nonneg_right ?_ (psi_pos (card_pos.2 ⟨x, hx⟩)).le
-    rw [div_le_iff₀ (lt_of_lt_of_le hs0 hVn)]
-    have h3 : (n : ℝ) ^ 2 ≤ n * √n * V.card := by
-      calc (n : ℝ) ^ 2 = n * √n * √n := by rw [mul_assoc, hss]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hVn (by positivity)
-    have h4 := mul_le_mul_of_nonneg_left h3 (pow_nonneg hr T)
+    rw [div_le_iff₀ (by exact_mod_cast card_pos.2 ⟨x, hx⟩)]
+    have h4 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hVn hnpos.le) (pow_nonneg hr T)
     linarith only [h4]
   induction T with
   | zero =>
     intro V x y hx hy
-    rcases le_total (√(n : ℝ)) V.card with h | h
+    rcases le_total (n : ℝ) (36 * ((q : ℝ) ^ 2 + 1) * V.card) with h | h
     · exact hlarge 0 V x y h hx hy
     · have hv : 1 ≤ V.card := card_pos.2 ⟨x, hx⟩
       have h3 : |g V - g (V.map (Equiv.swap x y).toEmbedding)| ≤ 1 := abs_le.2
         ⟨by linarith only [(hg V).1, (hg (V.map (Equiv.swap x y).toEmbedding)).2],
           by linarith only [(hg V).2, (hg (V.map (Equiv.swap x y).toEmbedding)).1]⟩
       have hv' : (0 : ℝ) < V.card := by exact_mod_cast hv
-      have h4 : 1 / √(n : ℝ) ≤ psi V.card := (one_div_le_one_div_of_le hv' h).trans (inv_le_psi hv)
-      have h5 : 1 ≤ 2 * (n * √n) * (1 / √(n : ℝ)) := by
-        have h6 : (2 : ℝ) ≤ n := by exact_mod_cast h2
-        rw [show 2 * (n * √n) * (1 / √(n : ℝ)) = 2 * n by field_simp]
-        linarith only [h6]
+      have hvn : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)
+      have h4 : 1 / (n : ℝ) ≤ psi V.card := (one_div_le_one_div_of_le hv' hvn).trans (inv_le_psi hv)
+      have h5 : 1 ≤ 72 * ((q : ℝ) ^ 2 + 1) * n * (1 / n) := by
+        rw [mul_assoc, mul_one_div_cancel hnpos.ne']
+        nlinarith only [sq_nonneg (q : ℝ)]
       rw [pow_zero, mul_one]
       exact h3.trans (h5.trans (mul_le_mul_of_nonneg_left h4 (by positivity)))
   | succ T ih =>
     intro V x y hx hy
-    rcases le_total (√(n : ℝ)) V.card with h | h
+    rcases le_total (n : ℝ) (36 * ((q : ℝ) ^ 2 + 1) * V.card) with h | h
     · exact hlarge (T + 1) V x y h hx hy
     · rw [Function.iterate_succ_apply']
-      refine (ih.layerOp_small hq hn hn0 (mul_nonneg (by positivity) (pow_nonneg hr T)) h hx hy).trans_eq ?_
+      refine (ih.layerOp_small hq hn h2 (mul_nonneg (by positivity) (pow_nonneg hr T)) h hx hy).trans_eq ?_
       rw [pow_succ]
       ring
 
@@ -594,75 +575,58 @@ theorem SwapLip.abs_sub_relabelMean_le {D : ℝ} (hD : 0 ≤ D) {F : Finset (Fin
 
 /-- After averaging over relabellings only the size matters. -/
 theorem relabelMean_eq_card (g : Finset (Fin n) → ℝ) (hg : ∀ A, 0 ≤ g A ∧ g A ≤ 1) :
-    ∃ h : ℕ → ℝ, (∀ w, |h w| ≤ 1) ∧ relabelMean g = fun A : Finset (Fin n) => h A.card := by
-  refine ⟨fun w => setAvg n w g, fun w => ?_, funext fun A => permAvg_map_eq_setAvg A g⟩
-  rw [abs_of_nonneg (setAvg_nonneg fun A _ => (hg A).1)]
+    ∃ h : ℕ → ℝ, (∀ w, 0 ≤ h w ∧ h w ≤ 1) ∧ relabelMean g = fun A : Finset (Fin n) => h A.card := by
+  refine ⟨fun w => setAvg n w g, fun w => ⟨setAvg_nonneg fun A _ => (hg A).1, ?_⟩,
+    funext fun A => permAvg_map_eq_setAvg A g⟩
   rcases le_or_gt w n with hw | hw
   · exact setAvg_le_const hw fun A _ => (hg A).2
-  · unfold setAvg
+  · change setAvg n w g ≤ 1
+    unfold setAvg
     rw [powersetCard_eq_empty.2 (by simpa using hw)]
     simp
 
-/-- **The support chain forgets its start.** -/
-theorem abs_iterate_sub_le (hq : 2 ≤ q) (hn : Even n) (hn0 : 36 * ((q : ℝ) ^ 2 + 1) ≤ √n) {g : Finset (Fin n) → ℝ}
-    (hg : ∀ A, 0 ≤ g A ∧ g A ≤ 1) {T : ℕ} (hT : 1 ≤ T) {V W : Finset (Fin n)} (hV : V.Nonempty) (hW : W.Nonempty) :
-    |(layerOp q)^[T] g V - (layerOp q)^[T] g W| ≤ 42 * q * (n * √n) * layerRate n q ^ T := by
+/-- **The support chain forgets its start.** The numbers `s` and `s + 2` are the length of the last phase, in which the
+number of differences between nested supports decays by the factor `u` per layer. -/
+theorem abs_iterate_sub_le (hq : 2 ≤ q) (hn : Even n) (hnq : (20 * q) ^ 4 ≤ n) {g : Finset (Fin n) → ℝ}
+    (hg : ∀ A, 0 ≤ g A ∧ g A ≤ 1) {s : ℕ} (hs : 1 ≤ oneSiteProb q ^ s * √n) (hs' : oneSiteProb q ^ (s + 1) * √n ≤ 1)
+    (j : ℕ) {V W : Finset (Fin n)} (hV : V.Nonempty) (hW : W.Nonempty) :
+    |(layerOp q)^[j + (s + 2)] g V - (layerOp q)^[j + (s + 2)] g W| ≤ 285 * (q : ℝ) ^ 2 * n * lateRate n q ^ j := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hs0 : 0 < √(n : ℝ) := lt_of_lt_of_le (by positivity) hn0
-  have hnpos : (0 : ℝ) < n := Real.sqrt_pos.1 hs0
-  have h2 : 2 ≤ n := by
-    obtain ⟨m, hm⟩ := hn
-    have : 0 < n := by exact_mod_cast hnpos
-    omega
-  have hr := layerRate_pos (n := n) hq
-  have hrate : 1 / 2 ≤ layerRate n q := by
-    unfold layerRate
-    have h5 := oneSiteProb_le hq
-    have h6 := oneSiteProb_pos q
-    rw [div_le_div_iff₀ two_pos (by linarith only [h5])]
-    have : (0 : ℝ) ≤ 128 / n := by positivity
-    linarith only [this, h6]
-  obtain ⟨S, rfl⟩ : ∃ S, T = S + 1 := ⟨T - 1, by omega⟩
-  set F := (layerOp q)^[S + 1] g with hF
-  have hswap := swapLip_iterate hq hn hn0 hg (S + 1)
-  have hD : 0 ≤ 2 * (n * √n) * layerRate n q ^ (S + 1) := by positivity
+  have h2 : 2 ≤ n := le_trans (le_trans (by omega) (Nat.le_self_pow (by norm_num) (20 * q))) hnq
+  have hr := lateRate_pos (n := n) hq
+  have hr1 := lateRate_le hq hnq
+  have hρ := (layerRate_pos (n := n) hq).le
+  have hle : layerRate n q ≤ lateRate n q :=
+    le_trans (le_add_of_nonneg_right (by positivity)) (layerRate_add_le hq (by omega))
+  have hD : 0 ≤ 72 * ((q : ℝ) ^ 2 + 1) * n * layerRate n q ^ (j + (s + 2)) := by positivity
   obtain ⟨h, hh, hsym⟩ := relabelMean_eq_card g hg
-  have hlip : PsiLip (layerRate n q ^ S * (3 * q * (n * √n))) (relabelMean F) := by
-    rw [hF, ← iterate_relabelMean, Function.iterate_succ_apply, hsym]
-    exact (psiLip_layerOp_card hq hn hh).iterate hq hn h2 (by positivity) S
-  -- from any set to all sites
+  -- the exchange of sites gains at least three layers
+  have h3 : layerRate n q ^ (j + (s + 2)) ≤ lateRate n q ^ j * (1 / 4) := by
+    refine (pow_le_pow_left₀ hρ hle _).trans ?_
+    rw [pow_add]
+    refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hr.le j)
+    calc lateRate n q ^ (s + 2) ≤ lateRate n q ^ 3 :=
+          pow_le_pow_of_le_one hr.le (by linarith only [hr1]) (by have := one_le_scale hq hnq hs'; omega)
+      _ ≤ (627 / 1000) ^ 3 := pow_le_pow_left₀ hr.le hr1 3
+      _ ≤ _ := by norm_num
   have hone : ∀ A : Finset (Fin n), A.Nonempty →
-      |F A - relabelMean F univ| ≤ 21 * q * (n * √n) * layerRate n q ^ (S + 1) := by
+      |(layerOp q)^[j + (s + 2)] g A - relabelMean ((layerOp q)^[j + (s + 2)] g) univ| ≤
+        285 / 2 * (q : ℝ) ^ 2 * n * lateRate n q ^ j := by
     intro A hA
-    have ha : 1 ≤ A.card := card_pos.2 hA
-    have h3 := hswap.abs_sub_relabelMean_le hD hA
-    have h4 := hlip A univ hA (subset_univ A)
-    have h5 : psi A.card - psi (univ : Finset (Fin n)).card ≤ 3 := by
-      have h6 := (psi_anti le_rfl ha).trans_eq (show psi 1 = 3 by norm_num [psi])
-      have h7 := psi_pos (a := (univ : Finset (Fin n)).card) (card_pos.2 (hA.mono (subset_univ A)))
-      linarith only [h6, h7]
-    have h8 := h4.trans (mul_le_mul_of_nonneg_left h5 (by positivity))
-    have h9 := _root_.abs_sub_le (F A) (relabelMean F A) (relabelMean F univ)
-    have hK : 0 ≤ layerRate n q ^ S * (n * √n) := by positivity
-    have h10 := mul_le_mul_of_nonneg_left hrate hK
-    have h11 : layerRate n q ^ S * (n * √n) * layerRate n q ≤ layerRate n q ^ S * (n * √n) * layerRate n q * (q / 2) :=
-      le_mul_of_one_le_right (by positivity) (by linarith only [hq'])
-    have h12 := mul_le_mul_of_nonneg_left h10 (show (0 : ℝ) ≤ q by positivity)
-    have e1 : 21 * q * (n * √n) * layerRate n q ^ (S + 1) =
-        18 * (q * (layerRate n q ^ S * (n * √n) * layerRate n q)) +
-          6 * (layerRate n q ^ S * (n * √n) * layerRate n q * (q / 2)) := by
-      rw [pow_succ]
-      ring
-    rw [e1]
-    have e2 : 2 * (n * √n) * layerRate n q ^ (S + 1) = 2 * (layerRate n q ^ S * (n * √n) * layerRate n q) := by
-      rw [pow_succ]
-      ring
-    rw [e2] at h3
-    linarith only [h3, h8, h9, h11, h12]
+    have h4 := (swapLip_iterate hq hn h2 hg (j + (s + 2))).abs_sub_relabelMean_le hD hA
+    have h5 := abs_iterate_card_sub_univ_le hq hn hnq hh hs hs' j hA
+    rw [← hsym, iterate_relabelMean] at h5
+    have h6 := _root_.abs_sub_le ((layerOp q)^[j + (s + 2)] g A) (relabelMean ((layerOp q)^[j + (s + 2)] g) A)
+      (relabelMean ((layerOp q)^[j + (s + 2)] g) univ)
+    have h7 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 216 * ((q : ℝ) ^ 2 + 1) * n by positivity)
+    have h8 : 0 ≤ (n : ℝ) * lateRate n q ^ j * ((q : ℝ) ^ 2 - 4) :=
+      mul_nonneg (by positivity) (by nlinarith only [hq'])
+    linarith only [h4, h5, h6, h7, h8]
   have h13 := hone V hV
   have h14 := hone W hW
-  have h15 := _root_.abs_sub_le (F V) (relabelMean F univ) (F W)
-  rw [abs_sub_comm (relabelMean F univ)] at h15
+  have h15 := _root_.abs_sub_le ((layerOp q)^[j + (s + 2)] g V) (relabelMean ((layerOp q)^[j + (s + 2)] g) univ)
+    ((layerOp q)^[j + (s + 2)] g W)
+  rw [abs_sub_comm (relabelMean ((layerOp q)^[j + (s + 2)] g) univ)] at h15
   linarith only [h13, h14, h15]
 
 end StrongDesign
