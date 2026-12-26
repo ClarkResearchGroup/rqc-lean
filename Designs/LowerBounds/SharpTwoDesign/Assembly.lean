@@ -5,9 +5,9 @@ import Designs.LowerBounds.SharpTwoDesign.Experiment
 # From the chain of set sizes to a lower bound on the number of steps
 
 `depth_lower_of_chain`: suppose that the support chain of a random circuit makes one step of an averaging operator `K`
-per layer, that the size of the support stays at `1` with probability at least `κ`, grows in the mean at most by `μ`, and
-approaches `meanSize n q` in the mean at most by the factor `ρ`, with variance at most `(1 - ρ²) B n` per layer. If `T`
-layers are a strong `k`-design with additive error `ε`, `k ≥ 2`, then
+per layer, that the size of the support stays at `1` with probability at least `κ`, grows in the mean at most by `μ`,
+and approaches `meanSize n q` in the mean at most by the factor `ρ`, with variance at most `(1 - ρ²) B n` per layer. If
+`T` layers are a strong `k`-design with additive error `ε`, `k ≥ 2`, then
 
 `T ≥ (log (1/ε) - log 8) / (-log κ) + (log n - log 6) / log μ + (log n / 2 - log log (2/ε) / 2 - C) / (-log ρ) - 3`,
 
@@ -169,7 +169,7 @@ theorem depth_lower_of_chain [NeZero q] (hq : 2 ≤ q) {k T : ℕ} (hk : 2 ≤ k
       linarith only [hws]
     linarith only [h1, h2, hθ1]
   have htail := chain_tail hK (w := fun W : Finset (Fin n) => (W.card : ℝ)) (ws := meanSize n q)
-    (y0 := meanSize n q / 2) (θ := θ) (g := g) (s := s) (r := r) (x := {u}) card_eq_one_or hρ.le
+    (y0 := meanSize n q / 2) (θ := θ) (g := g) (s := s) (r := r) (x := ({u} : Finset (Fin n))) card_eq_one_or hρ.le
     (zero_lt_one.trans hμ).le hκ.le hBn (by linarith only [hθ1]) (by linarith only [hws, hn0]) hdrift hvar hgrow hstay
     hv hVθ (by linarith only [hs', hws, hn0]) hrθ (singleton_nonempty u)
     (by simp only [card_singleton, Nat.cast_one])

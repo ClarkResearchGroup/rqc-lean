@@ -70,6 +70,19 @@ theorem iterate (h : IsMarkov P K) (r : ℕ) : IsMarkov P K^[r] := by
       rw [e]
       exact h.linear a b (K^[r] f) (K^[r] g) x
 
+/-- The variance is at most the second moment around any number. -/
+theorem var_le (h : IsMarkov P K) (z : Ω → ℝ) (b : ℝ) (x : Ω) :
+    K (fun y => (z y - K z x) ^ 2) x ≤ K (fun y => (z y - b) ^ 2) x := by
+  obtain ⟨c, hc⟩ : ∃ c, c = K z x := ⟨_, rfl⟩
+  have e1 : (fun y => (z y - c) ^ 2) = fun y => 1 * (z y - b) ^ 2 + 1 * (2 * (b - c) * z y + (c ^ 2 - b ^ 2)) := by
+    funext y
+    ring
+  have e2 := h.linear 1 1 (fun y => (z y - b) ^ 2) (fun y => 2 * (b - c) * z y + (c ^ 2 - b ^ 2)) x
+  rw [h.affine (2 * (b - c)) (c ^ 2 - b ^ 2) z x, ← hc] at e2
+  rw [← hc, e1]
+  refine e2.trans_le ?_
+  linarith only [sq_nonneg (b - c)]
+
 /-! ## The last steps -/
 
 /-- One step for the function `max (c - a z) 0 ^ 2`. -/

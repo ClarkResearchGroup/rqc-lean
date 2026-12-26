@@ -118,7 +118,8 @@ theorem mean_support_le [NeZero q] (hq : 2 ≤ q) {k : ℕ} (hk : 2 ≤ k) {ε :
 /-! ## A uniform string -/
 
 /-- The mean size of the support of a uniform nonzero string, up to an exponentially small error:
-`1 + (1 - 1/q²)(n - 1)`. It is also the fixed point of the mean size under a gate on a random pair and under a random perfect matching. -/
+`1 + (1 - 1/q²)(n - 1)`. It is also the fixed point of the mean size under a gate on a random pair and
+under a random perfect matching. -/
 def meanSize (n q : ℕ) : ℝ := 1 + (1 - 1 / (q : ℝ) ^ 2) * ((n : ℝ) - 1)
 
 theorem exp_neg_le {l : ℝ} (hl : 0 ≤ l) : Real.exp (-l) ≤ 1 - l + l ^ 2 := by
