@@ -4,6 +4,7 @@ import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.DepthStatement
 import Misc.Designs.StrongDesign.Theorem3a
 import Misc.Designs.StrongDesign.Theorem3bRun
+import Misc.Designs.StrongDesign.WallBasic
 
 /-!
 # Theorem 3b, the pathwise part: on `Good` the run is absorbed (Steps 0, 2 and 5 of note §4)
@@ -137,7 +138,7 @@ theorem absorbed_of_good {L R b M : ℕ} {S : Fin L → Edge n} {f : ℕ → ℝ
     rw [Prod.mk.eta] at hlem
     have hmid : (runC (Bw' k) (st k) ξ).2 ≤ C (k + 1) := by
       simp only [hCdef, hst_succ, hGdef, runC_append]; exact le_runC_snd _ _ _
-    have hnat : Mt.card + 2 * C k ≤ 2 * C (k + 1) := le_trans hlem (by omega)
+    have hnat : Mt.card + C k ≤ C (k + 1) := le_trans hlem hmid
     have hs1 : 1 ≤ min (s k) (n - s k) := by
       have h1 : 1 ≤ s k := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 fun h => hA (Or.inl h))
       have h2 := card_lt_of_not_absorbed hA
@@ -145,11 +146,12 @@ theorem absorbed_of_good {L R b M : ℕ} {S : Fin L → Edge n} {f : ℕ → ℝ
       omega
     have hs2 : min (s k) (n - s k) ≤ n / 2 := by omega
     have hf1 := hf.1 _ hs1 hs2
-    have hR' : (Mt.card : ℝ) + 2 * C k ≤ 2 * C (k + 1) := by exact_mod_cast hnat
+    have hR' : (Mt.card : ℝ) + C k ≤ C (k + 1) := by exact_mod_cast hnat
     have hMt1 : 1 ≤ Mt.card := by
       have : (1 : ℝ) ≤ Mt.card := le_trans hf1 hcard
       exact_mod_cast this
-    exact ⟨by linarith, by omega⟩
+    have hcard' : f (min (s k) (n - s k)) ≤ Mt.card := hcard
+    exact ⟨by linarith only [hR', hcard', hf1], by omega⟩
   have hbound := windows_le (s := s) (C := C) (R := R) hf hθ hb
     (fun k hk => by
       have hA := halive k hk.le

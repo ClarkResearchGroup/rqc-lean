@@ -159,11 +159,8 @@ theorem wallMatching : WallMatching := by
   have hmin2 : min A.card (n - A.card) ≤ n / 2 := by omega
   have hfmono := hf.2 s _ hs.1 hmin1 hmin2
   have hM : Mt.card ≤ 2 * wallCost (Bw k) A := by
-    unfold wallCost
-    rcases min_choice (minConf (Bw k) A) (minConf (Bw k).reverse A) with h | h
-    · rw [h]; exact card_le_two_mul_minConf _ A Mt hmem hconf hdisj
-    · rw [h]
-      exact card_le_two_mul_minConf _ A Mt (fun e he => List.mem_reverse.2 (hmem e he)) hconf hdisj
+    have h := matching_le_wallCost (Bw k) A Mt hmem hconf hdisj
+    omega
   rw [h3] at hM
   have hM' : (Mt.card : ℝ) ≤ 2 * wallProfile n Bw s := by exact_mod_cast hM
   have hfg : f s ≤ 2 * (wallProfile n Bw s : ℝ) := by linarith

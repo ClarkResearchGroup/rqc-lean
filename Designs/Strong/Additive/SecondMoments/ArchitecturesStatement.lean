@@ -27,7 +27,7 @@ only. `E = reE G` is the number of edges of `G` and `h` its edge expansion (`Edg
 ## Main statements
 
 * `TwoDesignTypical`: one sample of `T ≥ 34 (E/h) log (8n/(εδ))` random edges, with probability at least `1 − δ`.
-* `TwoDesignBrickworkWindows`: `D`-dimensional grid of side `L`, `R ≥ 67 D² L + 26 log (2n/ε)` grid windows.
+* `TwoDesignBrickworkWindows`: `D`-dimensional grid of side `L`, `R ≥ 34 D² L + 26 log (2n/ε)` grid windows.
 * `TwoDesignWeak`: two queries in the same direction, `T ≥ 18 (E/m) log (n/ε)` random edges of an `m`-edge-connected
   graph.
 * `TwoDesignWeakTree`: two queries in the same direction, `T ≥ 18 (n − 1) log (n/ε)` random edges of a tree.
@@ -55,7 +55,7 @@ of `2D` brickwork layers), with arbitrary gates between them. -/
 def TwoDesignBrickworkWindows : Prop :=
   ∀ (L D q M R : ℕ) [NeZero q] (S : Fin M → Edge (L ^ D)) (ε : ℝ), 1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 →
     HasWindows S R (IsGridDWindow L D) →
-    67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) ≤ R →
+    34 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) ≤ R →
     IsStrongDesign (circuitLaw q S) 2 ε
 
 /-- **Weak designs** (both queries in the same direction): random edges of an `m`-edge-connected graph. -/

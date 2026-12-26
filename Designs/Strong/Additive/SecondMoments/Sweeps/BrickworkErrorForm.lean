@@ -38,8 +38,8 @@ theorem brickworkDepth_k2 (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fi
   have h6 : 0 ≤ (D : ℝ) ^ 3 * L := by positivity
   refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).1
     (twoDesignBrickwork L D q T M σ S ε hD hL hq hε hε1 hσ hS ?_)
-  have h7 : 2 * (D : ℝ) * (67 * (D : ℝ) ^ 2 * L + 26 * Real.log (2 * (L : ℝ) ^ D / ε) + 1)
-      = 134 * ((D : ℝ) ^ 3 * L) + 52 * (D * Real.log (2 * (L : ℝ) ^ D / ε)) + 2 * D := by ring
+  have h7 : 2 * (D : ℝ) * (34 * (D : ℝ) ^ 2 * L + 26 * Real.log (2 * (L : ℝ) ^ D / ε) + 1)
+      = 68 * ((D : ℝ) ^ 3 * L) + 52 * (D * Real.log (2 * (L : ℝ) ^ D / ε)) + 2 * D := by ring
   rw [h7]; linarith
 
 end StrongKDesign

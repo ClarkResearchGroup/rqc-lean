@@ -2871,3 +2871,15 @@ Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_
 `hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
 `boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas; from `MomentProof`:
 `pair_mem_PW`, `single_mem_PW`, `final_bound`, `small_rates`.
+
+## Matchings of conflicts without the factor 2 (26 Dec 2026)
+
+A block has at least as many conflicts as it has pairwise disjoint gates in conflict (`matching_le_wallCost`). The constant of
+`TwoDesignBrickwork` and `TwoDesignBrickworkWindows` is `34 D² L`; it was `67 D² L`.
+
+| old | new |
+|---|---|
+| module `Designs/TwoCopies/ConflictCounts/MatchingConflicts` | `runC`, `runC_nil`, `runC_cons`, `runC_shift` in `Misc/Designs/StrongDesign/Theorem3bRun`; `Thm3b.matching_le_conflicts` (without the factor 2) in `Misc/Designs/StrongDesign/WallBasic` |
+| `StrongDesign.card_le_two_mul_minConf` (`ConflictCounts/WallCost`) | `StrongDesign.matching_le_wallCost` (`ConflictCounts/Conflicts`) |
+
+Deleted: `StrongDesign.exists_runC_eq_minConf`, `Thm3b.isConflict_step_iff`, `Thm3b.card_filter_mem_le_one`.

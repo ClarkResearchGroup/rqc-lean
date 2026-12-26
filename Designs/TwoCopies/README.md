@@ -98,9 +98,8 @@ File names in a row are relative to the folder above the table.
 | Files | Content |
 |---|---|
 | `Tail` | the voter model from one site is not absorbed with probability at most `exp(G/2 − βR/9)` |
-| `Conflicts` | conflicts of a sweep, wall cost |
+| `Conflicts` | conflicts of a sweep; the wall cost is at least the number of pairwise disjoint gates in conflict |
 | `WallCost` | minimum conflicts along paths |
-| `MatchingConflicts` | conflict-indexed coins, Lemma 3 |
 | `WindowTools`, `FixedSchedule` | tools for windows; blocks of a fixed schedule |
 | `BlockCriterionProof` | `blockCriterion`, `influenceTime` and the theorems of `BlockCriterionStatement.lean` |
 

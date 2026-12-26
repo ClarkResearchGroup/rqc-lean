@@ -13,7 +13,7 @@ import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.MatchingIsoperimetry
 import Designs.Strong.Additive.SecondMoments.Sweeps.HypercubeWall
 import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.TwoCopies.ConflictCounts.Conflicts
 import Designs.TwoCopies.ConflictCounts.WallCost
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.TwoCopies.WeightFunction.WindowDesigns
@@ -637,41 +637,14 @@ theorem twoDesignWeakTree : TwoDesignWeakTree := by
 theorem twoDesignBrickworkWindows : TwoDesignBrickworkWindows := by
   intro L D q M R _ S ε hD hL hq hε hε1 hW hR
   have hn : 2 ≤ L ^ D := hL.trans (le_self_pow (by omega) (by omega))
-  set f : ℕ → ℝ := fun s => max 1 (GridD.fD D s / 2) with hfdef
-  have hfD := GridD.admissible_fD (D := D) (L ^ D) hD
-  have hf : AdmissibleF (L ^ D) f :=
-    ⟨fun _ _ _ => le_max_left _ _, fun s t a b c =>
-      max_le_max le_rfl (div_le_div_of_nonneg_right (hfD.2 s t a b c) zero_le_two)⟩
   refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S 2 ε).2 ?_
   refine sErrLe_lawAvg_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
-  refine advantage_le_of_windows hq hn S f hf hε hε1 (hasWindows_mono (fun B hB A hA => ?_) hW) ?_ Q₁ Q₂ x
+  refine advantage_le_of_windows hq hn S (GridD.fD D) (GridD.admissible_fD (L ^ D) hD) hε hε1
+    (hasWindows_mono (fun B hB A hA => ?_) hW) ?_ Q₁ Q₂ x
   · obtain ⟨Mt, m1, m2, m3, m4⟩ := GridD.matchingBound_gridD hD hL B hB A hA
-    obtain ⟨a1, a2⟩ := not_absorbed_card hA
-    have h1 := hfD.1 (min A.card (L ^ D - A.card)) (by omega) (by omega)
-    have h2 : Mt.card ≤ 2 * wallCost B A := by
-      unfold wallCost
-      rcases min_choice (minConf B A) (minConf B.reverse A) with h | h
-      · rw [h]; exact card_le_two_mul_minConf _ A Mt m1 m2 m3
-      · rw [h]
-        exact card_le_two_mul_minConf _ A Mt (fun e he => List.mem_reverse.2 (m1 e he)) m2 m3
-    have h3 : (Mt.card : ℝ) ≤ 2 * wallCost B A := by exact_mod_cast h2
-    have h4 : (1 : ℝ) ≤ Mt.card := h1.trans m4
-    have h5 : 0 < wallCost B A := by
-      by_contra h0
-      have e : wallCost B A = 0 := by omega
-      rw [e, Nat.cast_zero] at h3
-      linarith only [h3, h4]
-    exact max_le (by exact_mod_cast h5) (by linarith only [h3, m4])
-  · have hsig : sigmaF (L ^ D) f ≤ 2 * ((D : ℝ) ^ 2 * L / log 2) := by
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left (GridD.sigma_le (L := L) hD) zero_le_two)
-      unfold sigmaF
-      rw [mul_sum]
-      refine sum_le_sum fun s hs => ?_
-      obtain ⟨s1, s2⟩ := mem_Icc.1 hs
-      have h1 := hfD.1 s s1 s2
-      have h0 : 0 < GridD.fD D s := by linarith only [h1]
-      calc 1 / f s ≤ 1 / (GridD.fD D s / 2) := one_div_le_one_div_of_le (by positivity) (le_max_right _ _)
-        _ = 2 * (1 / GridD.fD D s) := by rw [one_div_div, mul_one_div]
+    have h := matching_le_wallCost B A Mt m1 m2 m3
+    exact m4.trans (by exact_mod_cast h)
+  · have hsig := GridD.sigma_le (L := L) hD
     have l2 := log_two_gt_d9
     norm_num at l2
     have l0 : 0 < log 2 := log_pos one_lt_two
@@ -685,12 +658,12 @@ theorem twoDesignBrickworkWindows : TwoDesignBrickworkWindows := by
     set P := (D : ℝ) ^ 2 * L with hP
     have hP0 : 0 ≤ P := by positivity
     have h1 := mul_le_mul_of_nonneg_left hR l0.le
-    have h2 : 32 * (P / log 2) ≤ log 2 * (67 * P) := by
+    have h2 : 16 * (P / log 2) ≤ log 2 * (34 * P) := by
       rw [← mul_div_assoc, div_le_iff₀ l0]
       have h3 : (0.48 : ℝ) ≤ log 2 * log 2 := by nlinarith only [l2]
       nlinarith only [mul_le_mul_of_nonneg_right h3 hP0, hP0]
     have h4 : 18 * Λ ≤ log 2 * (26 * Λ) := by nlinarith only [mul_le_mul_of_nonneg_right l2.le hΛ0, hΛ0]
-    have h5 : 67 * (D : ℝ) ^ 2 * L = 67 * P := by rw [hP]; ring
+    have h5 : 34 * (D : ℝ) ^ 2 * L = 34 * P := by rw [hP]; ring
     rw [h5] at h1
     linarith only [hsig, h1, h2, h4]
 

@@ -19,11 +19,11 @@ open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **Brickwork on the `D`-dimensional grid of side `L`.** The `2 D` types of layers (one direction, even or odd
 bonds) follow each other in any order that repeats with period `2 D`. Every depth
-`T ≥ 2 D (67 D² L + 26 log (2n/ε) + 1)`, with `n = L^D` sites, gives a strong `ε`-approximate 2-design. -/
+`T ≥ 2 D (34 D² L + 26 log (2n/ε) + 1)`, with `n = L^D` sites, gives a strong `ε`-approximate 2-design. -/
 def TwoDesignBrickwork : Prop :=
   ∀ (L D q T M : ℕ) [NeZero q] (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)) (ε : ℝ),
     1 ≤ D → 2 ≤ L → 2 ≤ q → 0 < ε → ε ≤ 1 → IsBrickOrder D σ → List.ofFn S = brickwork L D T σ →
-    2 * D * (67 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
+    2 * D * (34 * (D : ℝ) ^ 2 * L + 26 * log (2 * (L : ℝ) ^ D / ε) + 1) ≤ T →
     IsStrongDesign (circuitLaw q S) 2 ε
 
 end StrongDesign

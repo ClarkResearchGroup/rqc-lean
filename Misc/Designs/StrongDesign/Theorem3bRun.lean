@@ -1,11 +1,9 @@
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.TwoCopies.VoterReduction.Coins
 import Misc.Designs.StrongDesign.Theorem3a
 import Misc.Designs.StrongDesign.Coins
 
 /-!
-# Conflict-indexed coins (Lemma I) (part not on the main line)
-
-Split off from `Designs/TwoCopies/ConflictCounts/MatchingConflicts.lean`, which keeps what the main line uses.
+# Conflict-indexed coins (Lemma I)
 
 Note `Designs/TwoCopies/note/depth_proofs.md`, Sections 2 and 4.
 
@@ -17,7 +15,7 @@ of coins used so far, and the `c`-th conflict uses the coin `ξ c`. Gates that a
 * `ex_eq_sum_runC` (Lemma I): `ex q B V F = ∑ ω : Fin N → Bool, wt q ω * F (runC B (V, 0) (extC ω)).1` for every
   `N ≥ |B|`: the gate-indexed expectation equals the expectation over conflict-indexed coins.
 * `card_runC` ((2.1)): `|V_t| = |V| + Sum(c, c_t)` with `Sum(a, b) = ∑_{a ≤ i < b} (±1)`.
-* `runC` itself and Lemma 3 (`matching_le_conflicts`) are in `Designs/TwoCopies/ConflictCounts/MatchingConflicts.lean`.
+* `runC_shift`: a run that starts with `c` coins used reads the coins `ξ (· + c)`.
 * `runC_append`, `runC_of_absorbed`, `le_runC_snd`, `runC_inv` (an invariant preserved by every conflict is preserved by
   the run).
 -/
@@ -29,6 +27,33 @@ noncomputable section
 namespace StrongDesign.Thm3b
 
 variable {n : ℕ}
+
+/-- Conflict-indexed run: the state is (current set, number of coins used); the `c`-th conflict uses `ξ c`. -/
+def runC : List (Edge n) → Finset (Fin n) × ℕ → (ℕ → Bool) → Finset (Fin n) × ℕ
+  | [], s, _ => s
+  | e :: B, s, ξ => if IsConflict s.1 e then runC B (step s.1 e (ξ s.2), s.2 + 1) ξ else runC B s ξ
+
+@[simp] theorem runC_nil (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) : runC [] s ξ = s := rfl
+
+theorem runC_cons (e : Edge n) (B : List (Edge n)) (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) :
+    runC (e :: B) s ξ =
+      if IsConflict s.1 e then runC B (step s.1 e (ξ s.2), s.2 + 1) ξ else runC B s ξ := rfl
+
+/-- Shifting the coin counter: a run that starts with `c` coins used reads the coins `ξ (· + c)`. -/
+theorem runC_shift (B : List (Edge n)) (V : Finset (Fin n)) (c : ℕ) (ξ : ℕ → Bool) :
+    runC B (V, c) ξ = ((runC B (V, 0) fun i => ξ (i + c)).1, (runC B (V, 0) fun i => ξ (i + c)).2 + c) := by
+  induction B generalizing V c ξ with
+  | nil => simp
+  | cons e B ih =>
+    rw [runC_cons, runC_cons]
+    split_ifs with h
+    · rw [ih, ih _ (0 + 1)]
+      simp only [zero_add]
+      have hξ : (fun i => ξ (i + (c + 1))) = fun i => ξ (i + 1 + c) := by
+        funext i; congr 1; omega
+      rw [hξ]
+      exact Prod.ext rfl (by simp only; omega)
+    · rw [ih V c ξ]
 
 theorem runC_append (B B' : List (Edge n)) (s : Finset (Fin n) × ℕ) (ξ : ℕ → Bool) :
     runC (B ++ B') s ξ = runC B' (runC B s ξ) ξ := by
