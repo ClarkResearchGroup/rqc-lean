@@ -4,22 +4,18 @@ import RqcLean.Analysis.Monotone
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Rate note 2, Corollary 4.5: the Brownian expansions (l. 413–437)
+# The Brownian expansions of `Var Z` and `Cov(D̂,Z)`
 
 Under `d ≥ 16`, `0 < τ ≤ d/8` (so `ξ = τ/d ≤ 1/8`, `ι = 1/d ≤ 1/16`):
 * `VB_bound`: `|V_B − τ²/(2d²)| ≤ 0.168(1+τ)³/d³`;
-* `covB_bound`: `|Cov_B − c(τ)/d²| ≤ ((0.168ℓ_τ + 1.314)(1+τ)³ + τ³/2)/d³`;
-* `dz2B_bound`: `|E_B[D̂ζ²] − τ²D(τ)/(2d²)| ≤ ((0.467ℓ_τ + 2.526)(1+τ)³ + τ³/2)/d³`;
-* `EDEM_bound`: `|EDEM − D − δD/d²| ≤ K(τ)/(16d³)` (`EulerMaclaurin.EDbound`, `d ≥ 16`).
+* `covB_bound`: `|Cov_B − c(τ)/d²| ≤ ((0.168ℓ_τ + 1.314)(1+τ)³ + τ³/2)/d³`.
 
-Closed forms: `D_eq_Ein` (`D = Ein − 1 + (1 − e^{−τ})/τ`), `cfun_div`, `D_div` (`c(τ)/d²` and `τ²D(τ)/(2d²)` in the
-variables `ξ = τ/d`, `ι = 1/d`).
+Closed forms: `D_eq_Ein` (`D = Ein − 1 + (1 − e^{−τ})/τ`), `cfun_div` (`c(τ)/d²` in the variables `ξ = τ/d`, `ι = 1/d`).
 
-Inputs: `ThirdOrder.o3_*` (Lemma 4.4), `Covariance.covB_closed`, `dz2B_closed` (Prop. 4.1), `Covariance.abs_sigmaCov_le`
-(`|σ| ≤ ℓ_τ`), and the new `sigma_add_Ein` (`0 ≤ σ + Ein ≤ τ/d`: right Riemann sum of the increasing
-`g_τ`, l. 423–424; monotonicity by `Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`). The bridges
-`FVB_eq`, `FK_eq`, `FE0c_eq`, `FE1c_eq`, `FK2_eq`, `FE0_eq`, `FE1_eq` identify the `(ξ, ι)` pieces at `(τ/d, 1/d)`.
-The four bounds are **proved** here from these (glue).
+Inputs: `ThirdOrder.o3_*`, `Covariance.covB_closed`, `Covariance.abs_sigmaCov_le` (`|σ| ≤ ℓ_τ`), and `sigma_add_Ein`
+(`0 ≤ σ + Ein ≤ τ/d`: right Riemann sum of the increasing `g_τ`; monotonicity by
+`Rqc.monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`). The bridges `FVB_eq`, `FK_eq`, `FE0c_eq`, `FE1c_eq` identify the
+`(ξ, ι)` pieces at `(τ/d, 1/d)`.
 -/
 
 open Real
@@ -38,13 +34,6 @@ theorem cfun_div (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) :
     cfun τ / (d : ℝ) ^ 2 = (τ / d) ^ 2 / 2 * Ein τ + (τ / d) ^ 2 / 4 + τ / d * (1 / d)
       - (1 / (d : ℝ)) ^ 2 / 2 + exp (-τ) * ((1 / (d : ℝ)) ^ 2 - τ / d * (1 / d)) / 2 := by
   unfold cfun; field_simp; try ring
-
-/-- `τ²D(τ)/(2d²) = (ξ²/2)Ein − ξ²/2 + ξι/2 − e^{−τ}ξι/2` (`τ ≠ 0`) -/
-theorem D_div (d : ℕ) (hd : 1 ≤ d) (τ : ℝ) (hτ : τ ≠ 0) :
-    τ ^ 2 * EulerMaclaurin.D τ / (2 * (d : ℝ) ^ 2)
-      = (τ / d) ^ 2 / 2 * Ein τ - (τ / d) ^ 2 / 2 + τ / d * (1 / d) / 2
-        - exp (-τ) * (τ / d * (1 / d)) / 2 := by
-  rw [D_eq_Ein]; field_simp; try ring
 
 /-- `0 ≤ σ + Ein(τ) ≤ τ/d`: `σ = (1/d)Σ_{i≤d} g_τ(i/d)` is the right Riemann sum of `g_τ` on `[0,1]`,
 `g_τ` is increasing (`g_τ′(v) = v⁻²[1 − e^{−τv}(1+τv)] ≥ 0`), so `0 ≤ σ − ∫₀¹g_τ ≤ (g_τ(1) − g_τ(0))/d
@@ -157,15 +146,6 @@ theorem FE0c_eq : ThirdOrder.FE0c (τ / d) (1 / d) = Covariance.E0cov d τ / (d 
 theorem FE1c_eq : ThirdOrder.FE1c (τ / d) (1 / d) = Covariance.E1cov d τ / (d : ℝ) ^ 2 := by
   unfold ThirdOrder.FE1c; rw [one_div_one_div, ← E1cov_eq]; ring
 
-theorem FK2_eq : ThirdOrder.FK2 (τ / d) (1 / d) = K2f d (τ / d) := by
-  unfold ThirdOrder.FK2; rw [one_div_one_div]
-
-theorem FE0_eq : ThirdOrder.FE0 (τ / d) (1 / d) = E0f d (τ / d) := by
-  unfold ThirdOrder.FE0; rw [one_div_one_div]
-
-theorem FE1_eq : ThirdOrder.FE1 (τ / d) (1 / d) = E1f d (τ / d) := by
-  unfold ThirdOrder.FE1; rw [one_div_one_div]
-
 end bridges
 
 /-! ## Corollary 4.5 -/
@@ -249,73 +229,6 @@ theorem covB_bound :
         + 0.982 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) + 0.332 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by ring
   rw [hfin]
   linarith
-
-theorem dz2B_bound :
-    |dz2B d τ - τ ^ 2 * EulerMaclaurin.D τ / (2 * (d : ℝ) ^ 2)|
-      ≤ ((0.467 * ellT τ + 2.526) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3 := by
-  obtain ⟨h1, h2, h3, h4⟩ := box d hd τ hτ hτd
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hK := ThirdOrder.o3_K2 h1 h2 h3 h4
-  have hE0 := ThirdOrder.o3_E0 h1 h2 h3 h4
-  have hE1 := ThirdOrder.o3_E1 h1 h2 h3 h4
-  rw [FK2_eq d τ, cube d hd τ] at hK
-  rw [FE0_eq d τ, cube d hd τ] at hE0
-  rw [FE1_eq d τ, cube d hd τ] at hE1
-  have hc := dz2B_closed d (by omega) τ hτ
-  have hσ : |Covariance.sigmaCov d τ| ≤ ellT τ := Covariance.abs_sigmaCov_le d hd τ hτ hτd
-  obtain ⟨hSE0, hSE1⟩ := sigma_add_Ein d (by omega) τ hτ
-  have hDd := D_div d (by omega) τ hτ.ne'
-  set s := Covariance.sigmaCov d τ
-  set E := Ein τ
-  set u := exp (-τ) with hu
-  have hu0 : 0 < u := exp_pos _
-  have hu1 : u ≤ 1 := exp_le_one_iff.2 (by linarith)
-  set X := K2f d (τ / d)
-  set Y0 := E0f d (τ / d)
-  set Y1 := E1f d (τ / d)
-  have key : dz2B d τ - τ ^ 2 * EulerMaclaurin.D τ / (2 * (d : ℝ) ^ 2)
-      = (X - -((τ / d) ^ 2 / 2)) * s - (τ / d) ^ 2 / 2 * (s + E)
-        + (Y0 - (τ / d * (1 / d) - (τ / d) ^ 2) / 2) + u * (Y1 - -(τ / d * (1 / d) / 2)) := by
-    rw [hc, hDd]; ring
-  rw [key]
-  have b1 : |(X - -((τ / d) ^ 2 / 2)) * s| ≤ 0.467 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) * ellT τ := by
-    rw [abs_mul]; exact mul_le_mul hK hσ (abs_nonneg _) (by positivity)
-  have b2 : |(τ / d) ^ 2 / 2 * (s + E)| ≤ τ ^ 3 / 2 / (d : ℝ) ^ 3 := by
-    rw [abs_of_nonneg (by positivity)]
-    calc (τ / d) ^ 2 / 2 * (s + E) ≤ (τ / d) ^ 2 / 2 * (τ / d) :=
-          mul_le_mul_of_nonneg_left hSE1 (by positivity)
-      _ = τ ^ 3 / 2 / (d : ℝ) ^ 3 := by ring
-  have b3 : |u * (Y1 - -(τ / d * (1 / d) / 2))| ≤ 0.670 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by
-    rw [abs_mul, abs_of_pos hu0]
-    calc u * |Y1 - -(τ / d * (1 / d) / 2)| ≤ 1 * |Y1 - -(τ / d * (1 / d) / 2)| :=
-          mul_le_mul_of_nonneg_right hu1 (abs_nonneg _)
-      _ ≤ _ := by rw [one_mul]; exact hE1
-  have tri : ∀ a b c e : ℝ, |a - b + c + e| ≤ |a| + |b| + |c| + |e| := fun a b c e => by
-    calc |a - b + c + e| ≤ |a - b + c| + |e| := abs_add_le _ _
-      _ ≤ |a - b| + |c| + |e| := by gcongr; exact abs_add_le _ _
-      _ ≤ |a| + |b| + |c| + |e| := by gcongr; exact abs_sub _ _
-  refine (tri _ _ _ _).trans ?_
-  have hfin : ((0.467 * ellT τ + 2.526) * (1 + τ) ^ 3 + τ ^ 3 / 2) / (d : ℝ) ^ 3
-      = 0.467 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) * ellT τ + τ ^ 3 / 2 / (d : ℝ) ^ 3
-        + 1.856 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) + 0.670 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by ring
-  rw [hfin]
-  linarith
-
-omit hτd in
-theorem EDEM_bound :
-    |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2|
-      ≤ EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
-  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have h := EulerMaclaurin.EDbound τ hτ d (by omega)
-  have hK0 : 0 ≤ EulerMaclaurin.K τ := by
-    unfold EulerMaclaurin.K
-    have : 0 ≤ 1 - exp (-τ) := by linarith [exp_le_one_iff.2 (by linarith : -τ ≤ 0)]
-    positivity
-  refine h.trans ?_
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have : (16 : ℝ) * (d : ℝ) ^ 3 ≤ (d : ℝ) ^ 4 := by
-    have := mul_le_mul_of_nonneg_right hdR (by positivity : (0 : ℝ) ≤ (d : ℝ) ^ 3); nlinarith
-  exact mul_le_mul_of_nonneg_left this hK0
 
 end cor
 

@@ -1,27 +1,30 @@
-import Designs.CutBounds.OneCutNorm
+import Designs.CutBounds.SwapOperators
 import Designs.Graphs.EdgeWeight
 import RqcLean.Graph.EdgeBoundary
 
 /-!
 # Lower bound for `k = 2` designs from random edges: the cut bound
 
-Paper: `Notes/14_12_tree_packing_lift.tex`, Theorem `t:lower` and section `s:lower`. The test is the domain wall
-`w = wallOp S` across the cut `(S, Sᶜ)`: the input state is proportional to `1 − w` and the measurement is
-`{(1 − w)/2, (1 + w)/2}`. With `D = q^n` the normalization is `tr (1 − w) = D² − D q^|S| ≤ D²`, which gives the
-paper's constant `3/10` for the total variation distance (half diamond norm). (With `1 + w` in place of `1 − w` the
-constant would be `1/5`.)
+Paper: `Notes/14_12_tree_packing_lift.tex`, Theorem `t:lower` and section `s:lower`. Let `W` be the swap of the two
+copies of the sites of `S` (`wallOp Sᶜ`) and `F` the swap of all sites. The test measures `{(1 − W)/2, (1 + W)/2}` on
+two inputs: `|0…0⟩` on both copies, for which every swap has mean `1`, and the normalized projection onto `W = −1`,
+`F = 1`. Both have trace `1` and `F`-mean `1`, so `W` has the same Haar mean for both. The difference of the swap means
+is nonnegative for every set of sites, a random gate keeps it nonnegative, and gates that do not cross the cut keep its
+initial value `2` at `S`. So after `t` gates the two means of `W` differ by at least `2 (1 − cutW w S)^t`, while an
+error `ε` allows a difference of at most `4 ε`.
 
 ## Main results
 
 * `cut_lower_of_parErrLe`: for gates on i.i.d. edges of law `w`, sector-`(2, 0)` error at most `ε` after `t` gates
-  forces `(3/10) (1 − cutW w S)^t ≤ ε`, for every nonempty proper `S`.
-* `graph_cut_lower_of_parErrLe`: for uniformly random edges of `G`, `(3/10) (1 − c/E)^t ≤ ε` if `S` has `c` boundary
+  forces `(1/2) (1 − cutW w S)^t ≤ ε`, for every nonempty proper `S`.
+* `graph_cut_lower_of_parErrLe`: for uniformly random edges of `G`, `(1/2) (1 − c/E)^t ≤ ε` if `S` has `c` boundary
   edges.
-* `one_le_of_parErrLe`: error `ε < 3/10` needs at least one gate.
-* `log_le_of_parErrLe`: for `n ≥ 3` and `ε ≤ 1/4`, `log (1/ε) ≤ 24 · cutW w S · t`.
-* `graph_log_lower_of_parErrLe`: for `n ≥ 3` and `ε ≤ 1/4`, `t ≥ (1/24) (E/c) log (1/ε)`, for any cut with `c`
-  boundary edges, also if every edge crosses it (`c = E`).
-* `graph_log_lower_of_parErrLe_of_le`: the same on any number of sites if `3 c ≤ 2 E`.
+* `one_le_of_parErrLe`: error `ε < 1/2` needs at least one gate.
+* `log_le_of_parErrLe`: for `n ≥ 3` and `ε ≤ 1/4`, `log (1/ε) ≤ 4 · cutW w S · t`.
+* `graph_log_lower_quarter`: for `n ≥ 3` and `ε ≤ 1/4`, `t ≥ (1/4) (E/c) log (1/ε)`, for any cut with `c`
+  boundary edges, also if every edge crosses it (`c = E`); `graph_log_lower_of_parErrLe` is the weaker form with
+  constant `1/24`, for proofs whose own constants are fitted to it.
+* `graph_log_lower_of_parErrLe_of_le`: the bound with constant `1/4` on any number of sites if `3 c ≤ 2 E`.
 
 The logarithmic form needs `n ≥ 3` (or `3 c ≤ 2 E`): on two sites joined by one edge, `c = E = 1` and a single gate is
 Haar on the whole system, so `t = 1` has error `0`.
@@ -38,96 +41,56 @@ open StrongDesign
 
 variable {n q : ℕ}
 
-/-! ## The averaged gate channel as a positive self-adjoint map -/
+/-! ## Nonnegative swap means under random gates -/
 
-section Avg
+theorem cutW_le_one {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (S : Finset (Fin n)) :
+    cutW w S ≤ 1 := by
+  rw [← hw1, cutW]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun e _ _ => hw0 e
 
-variable (w : Edge n → ℝ)
+theorem cutW_nonneg' {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (S : Finset (Fin n)) : 0 ≤ cutW w S :=
+  Finset.sum_nonneg fun e _ => hw0 e
 
-private theorem ce_adj {ι : Type*} [Fintype ι] [DecidableEq ι] {F : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
-    (hF : Rqc.IsCondExp F) (X Y : Matrix ι ι ℂ) : hsForm F X Y = hsForm LinearMap.id (F X) Y := by
-  rw [hsForm_apply, hsForm_apply, LinearMap.id_apply, ← hF.map_conjTranspose, hF.trace_mul]
-
-private theorem ce_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι] {F : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
-    (hF : Rqc.IsCondExp F) (X : Matrix ι ι ℂ) : 0 ≤ hsForm F X X := by
-  have h : hsForm F X X = hsForm LinearMap.id (F X) (F X) := by
-    rw [← ce_adj hF, hsForm_apply, hsForm_apply, hF.idem]
-  rw [h]
-  exact hsForm_id_self_nonneg _
-
-/-- The form of the averaged gate channel is the average of the forms of the gate twirls. -/
-theorem hsForm_avgGateCEw (X Y : Matrix (Two n q) (Two n q) ℂ) :
-    hsForm (avgGateCEw 2 0 Unit w) X Y = ∑ e, w e * hsForm (gateCE 2 0 Unit e) X Y := by
-  simp only [hsForm_apply]
-  rw [avgGateCEw_apply, Matrix.mul_sum, trace_sum, Complex.re_sum]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-
-theorem hsForm_avgGateCEw_adj (X Y : Matrix (Two n q) (Two n q) ℂ) :
-    hsForm (avgGateCEw 2 0 Unit w) X Y = hsForm LinearMap.id (avgGateCEw 2 0 Unit w X) Y := by
-  rw [hsForm_id_comm]
-  change _ = hsForm (avgGateCEw 2 0 Unit w) Y X
-  rw [hsForm_avgGateCEw, hsForm_avgGateCEw]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  rw [ce_adj (isCondExp_gateCE 2 0 Unit e), hsForm_id_comm]
-  rfl
-
-variable {w}
-
-/-- **Survival of the domain wall**: if `d` is fixed by the gates that do not cross the cut, then
-`⟨d, Φ^t d⟩ ≥ (1 − cutW w S)^t ⟨d, d⟩`. -/
-theorem survival_le (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (S : Finset (Fin n))
-    {d : Matrix (Two n q) (Two n q) ℂ} (hd : ∀ e, ¬ IsConflict S e → gateCE 2 0 Unit e d = d) (t : ℕ) :
-    (1 - cutW w S) ^ t * hsForm LinearMap.id d d ≤ hsForm LinearMap.id d (annChanW 2 0 Unit w t d) := by
-  classical
-  have hc : 1 - cutW w S = ∑ e, if IsConflict S e then 0 else w e := by
+/-- One random gate keeps the fraction `1 − cutW w B` of the mean of the swap on `B`, if all swap means are
+nonnegative. -/
+theorem one_sub_cutW_mul_trace_le (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
+    {X : Matrix (Two n q) (Two n q) ℂ} (hX : ∀ A : Finset (Fin n), 0 ≤ (wallOp Aᶜ * X).trace.re)
+    (B : Finset (Fin n)) :
+    (1 - cutW w B) * (wallOp Bᶜ * X).trace.re ≤ (wallOp Bᶜ * avgGateCEw 2 0 Unit w X).trace.re := by
+  have h1 : (wallOp Bᶜ * avgGateCEw 2 0 Unit w X).trace.re =
+      ∑ e, w e * (wallOp Bᶜ * gateCE 2 0 Unit e X).trace.re := by
+    rw [avgGateCEw_apply, Matrix.mul_sum, trace_sum, Complex.re_sum]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
+  have hc : 1 - cutW w B = ∑ e, if IsConflict B e then 0 else w e := by
     rw [← hw1, cutW, Finset.sum_filter, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun e _ => ?_
     split_ifs <;> simp
-  refine pow_mul_le_moment (fun X => ?_) (hsForm_avgGateCEw_adj w) d ?_ ?_ t
-  · rw [hsForm_avgGateCEw]
-    exact Finset.sum_nonneg fun e _ => mul_nonneg (hw0 e) (ce_nonneg (isCondExp_gateCE 2 0 Unit e) X)
-  · rw [hc]
-    exact Finset.sum_nonneg fun e _ => by split_ifs; exacts [le_rfl, hw0 e]
-  · rw [hsForm_avgGateCEw, hc, Finset.sum_mul]
-    refine Finset.sum_le_sum fun e _ => ?_
-    split_ifs with h
-    · rw [zero_mul]
-      exact mul_nonneg (hw0 e) (ce_nonneg (isCondExp_gateCE 2 0 Unit e) d)
-    · refine le_of_eq (congrArg (w e * ·) ?_)
-      rw [hsForm_apply, hsForm_apply, hd e h, LinearMap.id_apply]
+  rw [h1, hc, Finset.sum_mul]
+  refine Finset.sum_le_sum fun e _ => ?_
+  rw [trace_mul_gateCE_wallOp hq]
+  split_ifs with h
+  · rw [zero_mul]
+    exact mul_nonneg (hw0 e) (mul_nonneg (by positivity) (add_nonneg (hX _) (hX _)))
+  · exact le_rfl
 
-end Avg
+/-- **Survival of a swap mean**: if all swap means of `X` are nonnegative, then `t` random gates keep at least the
+fraction `(1 − cutW w B)^t` of the mean of the swap on `B`. -/
+theorem pow_mul_le_trace_annChanW (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
+    {X : Matrix (Two n q) (Two n q) ℂ} (hX : ∀ A : Finset (Fin n), 0 ≤ (wallOp Aᶜ * X).trace.re) (t : ℕ)
+    (B : Finset (Fin n)) :
+    (1 - cutW w B) ^ t * (wallOp Bᶜ * X).trace.re ≤ (wallOp Bᶜ * annChanW 2 0 Unit w t X).trace.re := by
+  have hr : ∀ A : Finset (Fin n), 0 ≤ 1 - cutW w A := fun A => sub_nonneg.2 (cutW_le_one hw0 hw1 A)
+  induction t generalizing B with
+  | zero => exact le_of_eq (by rw [pow_zero, one_mul, annChanW_zero])
+  | succ t ih =>
+    have h1 : ∀ A : Finset (Fin n), 0 ≤ (wallOp Aᶜ * annChanW 2 0 Unit w t X).trace.re := fun A =>
+      (mul_nonneg (pow_nonneg (hr A) t) (hX A)).trans (ih A)
+    have h2 := one_sub_cutW_mul_trace_le hq hw0 hw1 h1 B
+    rw [annChanW_succ, pow_succ', mul_assoc]
+    exact (mul_le_mul_of_nonneg_left (ih B) (hr B)).trans h2
 
 /-! ## The test -/
-
-/-- The part of the domain wall orthogonal to the commutant of `U ⊗ U`. -/
-def wallDev (q : ℕ) (S : Finset (Fin n)) : Matrix (Two n q) (Two n q) ℂ :=
-  wallOp S - haarCE 2 0 Unit (wallOp S)
-
-theorem haarCE_wallDev (S : Finset (Fin n)) : haarCE 2 0 Unit (wallDev q S) = 0 := by
-  rw [wallDev, map_sub, (isCondExp_haarCE 2 0 Unit).idem, sub_self]
-
-theorem gateCE_wallDev (S : Finset (Fin n)) (e : Edge n) (he : ¬ IsConflict S e) :
-    gateCE 2 0 Unit e (wallDev q S) = wallDev q S := by
-  rw [wallDev, map_sub, gateCE_wallOp S e he, gateCE_haarCE]
-
-/-- `⟨d, X⟩ = tr (w X)` for `d = w − Π(w)` and `Π(X) = 0`. -/
-theorem hsForm_wallDev (S : Finset (Fin n)) {X : Matrix (Two n q) (Two n q) ℂ} (hX : haarCE 2 0 Unit X = 0) :
-    hsForm LinearMap.id (wallDev q S) X = (wallOp S * X).trace.re := by
-  have hE := isCondExp_haarCE (n := n) (q := q) 2 0 Unit
-  rw [hsForm_apply, LinearMap.id_apply, wallDev, conjTranspose_sub, ← hE.map_conjTranspose, wallOp_conjTranspose,
-    Matrix.sub_mul, trace_sub, hE.trace_mul, hX, Matrix.mul_zero, trace_zero, sub_zero]
-
-theorem wallDev_norm_ge (hq : 2 ≤ q) {S : Finset (Fin n)} (hS : S.Nonempty) (hS' : S ≠ Finset.univ) :
-    3 / 5 * ((q : ℝ) ^ n * (q : ℝ) ^ n) ≤ hsForm LinearMap.id (wallDev q S) (wallDev q S) := by
-  have h1 : (1 : Matrix (Two n q) (Two n q) ℂ).trace.re = (q : ℝ) ^ n * (q : ℝ) ^ n := by
-    rw [trace_one_two, ← Complex.ofReal_re ((q : ℝ) ^ n * (q : ℝ) ^ n)]
-    push_cast
-    rfl
-  have h2 := wall_proj_le hq hS hS'
-  rw [hsForm_wallDev S (haarCE_wallDev S), wallDev, Matrix.mul_sub, wallOp_mul_self, trace_sub, Complex.sub_re, h1]
-  linarith
 
 private theorem posSemidef_of_sq {A : Matrix (Two n q) (Two n q) ℂ} (hA : Aᴴ = A) (h2 : A * A = (2 : ℂ) • A) :
     A.PosSemidef := by
@@ -137,11 +100,14 @@ private theorem posSemidef_of_sq {A : Matrix (Two n q) (Two n q) ℂ} (hA : Aᴴ
   rw [h]
   exact (posSemidef_conjTranspose_mul_self A).smul (Complex.zero_le_real.mpr (by norm_num))
 
-theorem posSemidef_one_sub_wallOp (S : Finset (Fin n)) : (1 - wallOp (q := q) S).PosSemidef := by
-  refine posSemidef_of_sq (by rw [conjTranspose_sub, conjTranspose_one, wallOp_conjTranspose]) ?_
+theorem one_sub_wallOp_mul_self (S : Finset (Fin n)) :
+    (1 - wallOp (q := q) S) * (1 - wallOp S) = (2 : ℂ) • (1 - wallOp S) := by
   rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, wallOp_mul_self, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one,
     two_smul]
   abel
+
+theorem posSemidef_one_sub_wallOp (S : Finset (Fin n)) : (1 - wallOp (q := q) S).PosSemidef :=
+  posSemidef_of_sq (by rw [conjTranspose_sub, conjTranspose_one, wallOp_conjTranspose]) (one_sub_wallOp_mul_self S)
 
 theorem posSemidef_one_add_wallOp (S : Finset (Fin n)) : (1 + wallOp (q := q) S).PosSemidef := by
   refine posSemidef_of_sq (by rw [conjTranspose_add, conjTranspose_one, wallOp_conjTranspose]) ?_
@@ -149,34 +115,12 @@ theorem posSemidef_one_add_wallOp (S : Finset (Fin n)) : (1 + wallOp (q := q) S)
     two_smul]
   abel
 
-/-- `tr (1 − w) = q^{2n} − q^{n+|S|}`. -/
-def wallZ (q : ℕ) (S : Finset (Fin n)) : ℝ := (q : ℝ) ^ n * (q : ℝ) ^ n - (q : ℝ) ^ n * (q : ℝ) ^ S.card
-
-theorem wallZ_pos (hq : 2 ≤ q) {S : Finset (Fin n)} (hS' : S ≠ Finset.univ) : 0 < wallZ q S := by
-  have hcS' : S.card < n := by simpa using (Finset.card_lt_iff_ne_univ S).2 hS'
-  have hqr : (1 : ℝ) < q := by exact_mod_cast hq
-  have h := pow_lt_pow_right₀ hqr hcS'
-  have h0 : (0 : ℝ) < (q : ℝ) ^ n := by positivity
-  unfold wallZ
-  nlinarith [mul_lt_mul_of_pos_left h h0]
-
-theorem wallZ_le (S : Finset (Fin n)) : wallZ q S ≤ (q : ℝ) ^ n * (q : ℝ) ^ n := by
-  unfold wallZ
-  have : (0 : ℝ) ≤ (q : ℝ) ^ n * (q : ℝ) ^ S.card := by positivity
-  linarith
-
-theorem trace_one_sub_wallOp (S : Finset (Fin n)) : (1 - wallOp (q := q) S).trace = ((wallZ q S : ℝ) : ℂ) := by
-  rw [trace_sub, trace_one_two, trace_wallOp, wallZ]
-  push_cast
-  rfl
-
-/-- The domain wall test: input `(1 − w)/tr(1 − w)`, measurement `{(1 − w)/2, (1 + w)/2}`. -/
-def wallTest (hq : 2 ≤ q) (S : Finset (Fin n)) (hS' : S ≠ Finset.univ) : ParTest n q 2 0 Unit Bool where
-  ρ := (((wallZ q S)⁻¹ : ℝ) : ℂ) • (1 - wallOp S)
-  ρ_psd := (posSemidef_one_sub_wallOp S).smul (Complex.zero_le_real.mpr (inv_nonneg.2 (wallZ_pos hq hS').le))
-  ρ_trace := by
-    rw [trace_smul, trace_one_sub_wallOp, smul_eq_mul, ← Complex.ofReal_mul, inv_mul_cancel₀ (wallZ_pos hq hS').ne',
-      Complex.ofReal_one]
+/-- The measurement `{(1 − w)/2, (1 + w)/2}`, `w = wallOp S`, on the input `ρ`. -/
+def wallTest (S : Finset (Fin n)) (ρ : Matrix (Two n q) (Two n q) ℂ) (hρ : ρ.PosSemidef) (h1 : ρ.trace = 1) :
+    ParTest n q 2 0 Unit Bool where
+  ρ := ρ
+  ρ_psd := hρ
+  ρ_trace := h1
   M b := ((1 / 2 : ℝ) : ℂ) • (bif b then 1 - wallOp S else 1 + wallOp S)
   M_psd b := by
     refine PosSemidef.smul ?_ (Complex.zero_le_real.mpr (by norm_num))
@@ -206,74 +150,122 @@ theorem abs_true_le_parErr {w : Edge n → ℝ} (hw1 : ∑ e, w e = 1) {p p' : �
     -(T.M true * (annChanW p p' Unit w t T.ρ - haarCE p p' Unit T.ρ)).trace.re by linarith, abs_neg]
   linarith
 
-/-- The advantage of the domain wall test is `⟨d, Φ^t d⟩ / (2 tr(1 − w))`. -/
-theorem wallTest_adv (hq : 2 ≤ q) {w : Edge n → ℝ} (hw1 : ∑ e, w e = 1) {S : Finset (Fin n)}
-    (hS' : S ≠ Finset.univ) (t : ℕ) :
-    ((wallTest hq S hS').M true * (annChanW 2 0 Unit w t (wallTest hq S hS').ρ -
-      haarCE 2 0 Unit (wallTest hq S hS').ρ)).trace.re =
-      1 / 2 * ((wallZ q S)⁻¹ * hsForm LinearMap.id (wallDev q S) (annChanW 2 0 Unit w t (wallDev q S))) := by
-  have hE := isCondExp_haarCE (n := n) (q := q) 2 0 Unit
-  have hone : annChanW 2 0 Unit w t (1 : Matrix (Two n q) (Two n q) ℂ) = 1 := by
-    have h := annChanW_haarCE 2 0 Unit w hw1 t (1 : Matrix (Two n q) (Two n q) ℂ)
-    rwa [hE.map_one] at h
-  have hdev : annChanW 2 0 Unit w t (wallDev q S) =
-      annChanW 2 0 Unit w t (wallOp S) - haarCE 2 0 Unit (wallOp S) := by
-    rw [wallDev, map_sub, annChanW_haarCE 2 0 Unit w hw1]
-  have hX : haarCE 2 0 Unit (annChanW 2 0 Unit w t (wallDev q S)) = 0 := by
-    rw [haarCE_annChanW 2 0 Unit w hw1, haarCE_wallDev]
-  have htr : (annChanW 2 0 Unit w t (wallDev q S)).trace = 0 := by
-    rw [← hE.trace, hX, trace_zero]
-  have hdiff : annChanW 2 0 Unit w t (wallTest hq S hS').ρ - haarCE 2 0 Unit (wallTest hq S hS').ρ =
-      (((wallZ q S)⁻¹ : ℝ) : ℂ) • (-(annChanW 2 0 Unit w t (wallDev q S))) := by
-    change annChanW 2 0 Unit w t ((((wallZ q S)⁻¹ : ℝ) : ℂ) • (1 - wallOp S)) -
-      haarCE 2 0 Unit ((((wallZ q S)⁻¹ : ℝ) : ℂ) • (1 - wallOp S)) = _
-    rw [LinearMap.map_smul, LinearMap.map_smul, ← smul_sub, map_sub, map_sub, hone, hE.map_one, hdev]
+/-- If the sector-`(2, 0)` error is at most `ε`, a swap mean after the gates is within `2 ε` of its Haar value. -/
+theorem abs_trace_wallOp_sub_haar_le {w : Edge n → ℝ} (hw1 : ∑ e, w e = 1) {t : ℕ} {ε : ℝ}
+    (h : ParErrLe (iidLawW n q w t) 2 0 ε) (S : Finset (Fin n)) {ρ : Matrix (Two n q) (Two n q) ℂ}
+    (hρ : ρ.PosSemidef) (h1 : ρ.trace = 1) :
+    |(wallOp S * annChanW 2 0 Unit w t ρ).trace.re - (wallOp S * haarCE 2 0 Unit ρ).trace.re| ≤ 2 * ε := by
+  have h2 := (abs_true_le_parErr hw1 (wallTest S ρ hρ h1) t).trans (h Unit Bool (wallTest S ρ hρ h1))
+  have htr : (annChanW 2 0 Unit w t ρ - haarCE 2 0 Unit ρ).trace = 0 := by
+    rw [trace_sub, trace_annChanW 2 0 Unit w hw1, (isCondExp_haarCE 2 0 Unit).trace, sub_self]
+  have h3 : ((wallTest S ρ hρ h1).M true * (annChanW 2 0 Unit w t (wallTest S ρ hρ h1).ρ -
+      haarCE 2 0 Unit (wallTest S ρ hρ h1).ρ)).trace.re =
+      -(1 / 2 * ((wallOp S * annChanW 2 0 Unit w t ρ).trace.re - (wallOp S * haarCE 2 0 Unit ρ).trace.re)) := by
+    change ((((1 / 2 : ℝ) : ℂ) • (1 - wallOp S)) * (annChanW 2 0 Unit w t ρ - haarCE 2 0 Unit ρ)).trace.re = _
+    rw [Matrix.smul_mul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul, Matrix.sub_mul, Matrix.one_mul, trace_sub,
+      htr, zero_sub, Complex.neg_re, Matrix.mul_sub, trace_sub, Complex.sub_re]
+    ring
+  rw [h3, abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h2
+  linarith
+
+/-! ## The second input -/
+
+/-- A state with `W = −1` for the swap `W` of the sites of `S` and `F = 1` for the swap `F` of all sites: the
+normalization of `(1 − W) (1 + F) (1 − W)`, whose trace is `2 q^n (q^|S| − 1) (q^(n−|S|) − 1)`. -/
+theorem exists_antisymm_input (hq : 2 ≤ q) {S : Finset (Fin n)} (hS : S.Nonempty) (hS' : S ≠ Finset.univ) :
+    ∃ σ : Matrix (Two n q) (Two n q) ℂ, σ.PosSemidef ∧ σ.trace = 1 ∧ wallOp ∅ * σ = σ ∧ wallOp Sᶜ * σ = -σ := by
+  have hWF : wallOp (q := q) Sᶜ * wallOp ∅ = wallOp S := by rw [wallOp_mul_empty, compl_compl]
+  have hFW : wallOp (q := q) ∅ * wallOp Sᶜ = wallOp Sᶜ * wallOp ∅ := by
+    have h : (wallOp (q := q) Sᶜ * wallOp ∅)ᴴ = wallOp Sᶜ * wallOp ∅ := by rw [hWF, wallOp_conjTranspose]
+    rwa [conjTranspose_mul, wallOp_conjTranspose, wallOp_conjTranspose] at h
+  have hA : (1 - wallOp (q := q) Sᶜ)ᴴ = 1 - wallOp Sᶜ := by
+    rw [conjTranspose_sub, conjTranspose_one, wallOp_conjTranspose]
+  have hpsd := (posSemidef_one_add_wallOp (q := q) (∅ : Finset (Fin n))).mul_mul_conjTranspose_same
+    (1 - wallOp (q := q) Sᶜ)
+  rw [hA] at hpsd
+  set X : Matrix (Two n q) (Two n q) ℂ := (1 - wallOp Sᶜ) * (1 + wallOp ∅) * (1 - wallOp Sᶜ) with hX
+  have hFX : wallOp ∅ * X = X := by
+    have e1 : wallOp (q := q) ∅ * (1 - wallOp Sᶜ) = (1 - wallOp Sᶜ) * wallOp ∅ := by
+      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul, hFW]
+    have e2 : wallOp (q := q) (∅ : Finset (Fin n)) * (1 + wallOp ∅) = 1 + wallOp ∅ := by
+      rw [Matrix.mul_add, Matrix.mul_one, wallOp_mul_self, add_comm]
+    calc wallOp ∅ * X = (wallOp ∅ * (1 - wallOp Sᶜ)) * (1 + wallOp ∅) * (1 - wallOp Sᶜ) := by
+          simp only [hX, Matrix.mul_assoc]
+      _ = (1 - wallOp Sᶜ) * (wallOp ∅ * (1 + wallOp ∅)) * (1 - wallOp Sᶜ) := by
+          rw [e1]
+          simp only [Matrix.mul_assoc]
+      _ = X := by simp only [e2, hX]
+  have hWX : wallOp Sᶜ * X = -X := by
+    have e3 : wallOp (q := q) Sᶜ * (1 - wallOp Sᶜ) = -(1 - wallOp Sᶜ) := by
+      rw [Matrix.mul_sub, Matrix.mul_one, wallOp_mul_self, neg_sub]
+    calc wallOp Sᶜ * X = (wallOp Sᶜ * (1 - wallOp Sᶜ)) * (1 + wallOp ∅) * (1 - wallOp Sᶜ) := by
+          simp only [hX, Matrix.mul_assoc]
+      _ = -X := by simp only [e3, hX, Matrix.neg_mul]
+  -- the trace
+  have hb := hS.card_pos
+  have hbn : S.card < n := by simpa using (Finset.card_lt_iff_ne_univ S).2 hS'
+  have hcc : Sᶜ.card = n - S.card := by rw [Finset.card_compl, Fintype.card_fin]
+  have hc : 0 < Sᶜ.card := by omega
+  have hbc : (q : ℝ) ^ n = (q : ℝ) ^ S.card * (q : ℝ) ^ Sᶜ.card := by
+    rw [← pow_add]
     congr 1
-    abel
-  rw [hdiff, hsForm_wallDev S hX]
-  change ((((1 / 2 : ℝ) : ℂ) • (1 - wallOp S)) * _).trace.re = _
-  rw [Matrix.smul_mul, Matrix.mul_smul, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul, Complex.re_ofReal_mul,
-    Complex.re_ofReal_mul, Matrix.mul_neg, Matrix.sub_mul, Matrix.one_mul, trace_neg, trace_sub, htr, zero_sub,
-    neg_neg]
+    omega
+  obtain ⟨z, hz, hXz⟩ : ∃ z : ℝ, 0 < z ∧ X.trace = (z : ℂ) := by
+    refine ⟨2 * ((q : ℝ) ^ n * (q : ℝ) ^ n + (q : ℝ) ^ n -
+      ((q : ℝ) ^ n * (q : ℝ) ^ Sᶜ.card + (q : ℝ) ^ n * (q : ℝ) ^ S.card)), ?_, ?_⟩
+    · have hqr : (1 : ℝ) < q := by exact_mod_cast hq
+      have hu : 1 < (q : ℝ) ^ S.card := one_lt_pow₀ hqr hb.ne'
+      have hv : 1 < (q : ℝ) ^ Sᶜ.card := one_lt_pow₀ hqr hc.ne'
+      have h1 := mul_pos (sub_pos.2 hu) (sub_pos.2 hv)
+      have h2 : 0 < (q : ℝ) ^ n := by positivity
+      have h3 := mul_pos (mul_pos two_pos h2) h1
+      refine h3.trans_eq ?_
+      rw [hbc]
+      ring
+    · rw [hX, trace_mul_comm, ← Matrix.mul_assoc, one_sub_wallOp_mul_self, Matrix.smul_mul, trace_smul, smul_eq_mul,
+        Matrix.sub_mul, Matrix.one_mul, trace_sub, Matrix.mul_add, Matrix.mul_one, hWF, trace_add, trace_add,
+        trace_one_two, trace_wallOp, trace_wallOp, trace_wallOp, Finset.card_empty, pow_zero, mul_one]
+      push_cast
+      ring
+  refine ⟨((z⁻¹ : ℝ) : ℂ) • X, hpsd.smul (Complex.zero_le_real.mpr (inv_nonneg.2 hz.le)), ?_, ?_, ?_⟩
+  · rw [trace_smul, hXz, smul_eq_mul, ← Complex.ofReal_mul, inv_mul_cancel₀ hz.ne', Complex.ofReal_one]
+  · rw [Matrix.mul_smul, hFX]
+  · rw [Matrix.mul_smul, hWX, smul_neg]
 
 /-! ## The cut bound -/
 
-theorem cutW_le_one {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (S : Finset (Fin n)) :
-    cutW w S ≤ 1 := by
-  rw [← hw1, cutW]
-  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun e _ _ => hw0 e
-
-theorem cutW_nonneg' {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (S : Finset (Fin n)) : 0 ≤ cutW w S :=
-  Finset.sum_nonneg fun e _ => hw0 e
-
 /-- **Cut lower bound for `k = 2`.** Let the edges be i.i.d. with law `w` and the gates Haar. If after `t` gates the
-sector `(2, 0)` has error at most `ε` (half diamond norm), then `(3/10) (1 − cutW w S)^t ≤ ε` for every nonempty
+sector `(2, 0)` has error at most `ε` (half diamond norm), then `(1/2) (1 − cutW w S)^t ≤ ε` for every nonempty
 proper subset `S` of the sites, where `cutW w S` is the probability that a gate crosses the cut. -/
 theorem cut_lower_of_parErrLe (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
     {S : Finset (Fin n)} (hS : S.Nonempty) (hS' : S ≠ Finset.univ) {t : ℕ} {ε : ℝ}
-    (h : ParErrLe (iidLawW n q w t) 2 0 ε) : 3 / 10 * (1 - cutW w S) ^ t ≤ ε := by
-  refine le_trans ?_ (h Unit Bool (wallTest hq S hS'))
-  refine le_trans ?_ ((le_abs_self _).trans (abs_true_le_parErr hw1 (wallTest hq S hS') t))
-  rw [wallTest_adv hq hw1 hS' t]
-  have hZ := wallZ_pos hq hS'
-  have hZ' := wallZ_le (q := q) S
-  have hr : 0 ≤ (1 - cutW w S) ^ t := pow_nonneg (sub_nonneg.2 (cutW_le_one hw0 hw1 S)) t
-  have h1 := survival_le hw0 hw1 S (fun e he => gateCE_wallDev (q := q) S e he) t
-  have h2 := mul_le_mul_of_nonneg_left (wallDev_norm_ge hq hS hS') hr
-  have h3 : 3 / 5 * (1 - cutW w S) ^ t * wallZ q S ≤
-      hsForm LinearMap.id (wallDev q S) (annChanW 2 0 Unit w t (wallDev q S)) :=
-    calc 3 / 5 * (1 - cutW w S) ^ t * wallZ q S
-        ≤ 3 / 5 * (1 - cutW w S) ^ t * ((q : ℝ) ^ n * (q : ℝ) ^ n) :=
-          mul_le_mul_of_nonneg_left hZ' (by positivity)
-      _ = (1 - cutW w S) ^ t * (3 / 5 * ((q : ℝ) ^ n * (q : ℝ) ^ n)) := by ring
-      _ ≤ _ := h2.trans h1
-  have h4 := (le_div_iff₀ hZ).2 h3
-  rw [← div_eq_inv_mul]
+    (h : ParErrLe (iidLawW n q w t) 2 0 ε) : 1 / 2 * (1 - cutW w S) ^ t ≤ ε := by
+  have : NeZero q := ⟨by omega⟩
+  have hn : 1 ≤ n := by
+    obtain ⟨x, -⟩ := hS
+    exact Fin.pos x
+  obtain ⟨σ, hσ, hσ1, hσF, hσS⟩ := exists_antisymm_input hq hS hS'
+  have h0 : ∀ A : Finset (Fin n), 0 ≤ (wallOp Aᶜ * (pure (zeroTwo n q) - σ)).trace.re := by
+    intro A
+    have h1 := Rqc.re_trace_mul_nonneg (posSemidef_one_sub_wallOp Aᶜ) hσ
+    rw [Matrix.sub_mul, Matrix.one_mul, trace_sub, hσ1, Complex.sub_re] at h1
+    rw [Matrix.mul_sub, trace_sub, trace_wallOp_zero, Complex.sub_re]
+    exact h1
+  have h2 : (wallOp Sᶜ * (pure (zeroTwo n q) - σ)).trace.re = 2 := by
+    rw [Matrix.mul_sub, trace_sub, trace_wallOp_zero, hσS, trace_neg, hσ1, Complex.sub_re, Complex.neg_re,
+      Complex.one_re]
+    norm_num
+  have h3 := pow_mul_le_trace_annChanW hq hw0 hw1 h0 t S
+  rw [h2, map_sub, Matrix.mul_sub, trace_sub, Complex.sub_re] at h3
+  have h4 := (abs_le.1 (abs_trace_wallOp_sub_haar_le hw1 h Sᶜ (posSemidef_pure (zeroTwo n q)) (trace_pure _))).2
+  have h5 := (abs_le.1 (abs_trace_wallOp_sub_haar_le hw1 h Sᶜ hσ hσ1)).1
+  rw [trace_wallOp_haarCE hq hn S _ (trace_pure _) (trace_wallOp_zero _)] at h4
+  rw [trace_wallOp_haarCE hq hn S σ hσ1 (by rw [hσF, hσ1])] at h5
   linarith
 
-/-- Error below `3/10` in the sector `(2, 0)` needs at least one gate. -/
+/-- Error below `1/2` in the sector `(2, 0)` needs at least one gate. -/
 theorem one_le_of_parErrLe (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
-    {t : ℕ} {ε : ℝ} (hε : ε < 3 / 10) (h : ParErrLe (iidLawW n q w t) 2 0 ε) : 1 ≤ t := by
+    {t : ℕ} {ε : ℝ} (hε : ε < 1 / 2) (h : ParErrLe (iidLawW n q w t) 2 0 ε) : 1 ≤ t := by
   by_contra h0
   obtain rfl : t = 0 := by omega
   have hne : ({⟨0, by omega⟩} : Finset (Fin n)) ≠ Finset.univ := fun h => by
@@ -286,35 +278,36 @@ theorem one_le_of_parErrLe (hq : 2 ≤ q) (hn : 2 ≤ n) {w : Edge n → ℝ} (h
 
 /-! ## The logarithmic form -/
 
-/-- `(3/10) (1 − p)^t ≤ ε ≤ 1/4` with `p ≤ 2/3` gives `log (1/ε) ≤ 24 p t`. -/
+/-- `(1/2) (1 − p)^t ≤ ε ≤ 1/4` with `p ≤ 2/3` gives `log (1/ε) ≤ 4 p t`. -/
 theorem log_le_of_pow_le {p ε : ℝ} {t : ℕ} (hp : p ≤ 2 / 3) (hε : ε ≤ 1 / 4) (hp0 : 0 ≤ p)
-    (h : 3 / 10 * (1 - p) ^ t ≤ ε) : Real.log (1 / ε) ≤ 24 * p * t := by
+    (h : 1 / 2 * (1 - p) ^ t ≤ ε) : Real.log (1 / ε) ≤ 4 * p * t := by
   have h1p : 0 < 1 - p := by linarith
   have hε0 : 0 < ε := lt_of_lt_of_le (by positivity) h
   have hlog := Real.log_le_log (by positivity) h
   rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow] at hlog
-  -- `log (1 − p) ≥ −3p`
-  have h2 : -(3 * p) ≤ Real.log (1 - p) := by
-    have h3 := Real.one_sub_inv_le_log_of_pos h1p
-    have h4 : (1 - p)⁻¹ ≤ 1 + 3 * p := by
-      rw [inv_le_iff_one_le_mul₀ h1p]
-      nlinarith
+  -- `log (1 − p) ≥ −2p`, from `(1 − p) (1 + 2p + 2p²) = 1 + p (1 − 2p²) ≥ 1`
+  have h2 : -(2 * p) ≤ Real.log (1 - p) := by
+    have h3 : 1 ≤ (1 - p) * Real.exp (2 * p) := by
+      have h4 := mul_le_mul_of_nonneg_left (Real.quadratic_le_exp_of_nonneg (by linarith : 0 ≤ 2 * p)) h1p.le
+      have h5 : 0 ≤ p * (1 - 2 * p ^ 2) :=
+        mul_nonneg hp0 (by nlinarith only [mul_nonneg hp0 (sub_nonneg.2 hp), hp])
+      have h6 : (1 - p) * (1 + 2 * p + (2 * p) ^ 2 / 2) = 1 + p * (1 - 2 * p ^ 2) := by ring
+      linarith
+    have h7 := Real.log_nonneg h3
+    rw [Real.log_mul h1p.ne' (Real.exp_pos _).ne', Real.log_exp] at h7
     linarith
   have h5 := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) t)
-  -- `−log (3/10) ≤ (7/8) log 4 ≤ (7/8) log (1/ε)`
-  have h6 : 4 * Real.log (10 / 3) ≤ 7 * Real.log 2 := by
-    have : Real.log ((10 / 3 : ℝ) ^ 4) ≤ Real.log ((2 : ℝ) ^ 7) := Real.log_le_log (by positivity) (by norm_num)
-    rw [Real.log_pow, Real.log_pow] at this
-    exact_mod_cast this
-  have h7 : Real.log (3 / 10) = -Real.log (10 / 3) := by rw [← Real.log_inv]; norm_num
+  have h6 : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [one_div, Real.log_inv]
+  -- `log 2 ≤ (1/2) log (1/ε)`
   have h8 : Real.log ε ≤ -(2 * Real.log 2) := by
     have h9 := Real.log_le_log hε0 hε
     have h10 : Real.log (1 / 4 : ℝ) = -(2 * Real.log 2) := by
       rw [one_div, Real.log_inv, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
       norm_num
     rwa [h10] at h9
+  rw [h6] at hlog
   rw [one_div, Real.log_inv]
-  nlinarith
+  linarith
 
 /-- The cut weights of the single sites sum to at most `2`. -/
 theorem sum_cutW_singleton_le {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) :
@@ -346,11 +339,11 @@ theorem exists_cutW_singleton_le (hn : 3 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ 
   linarith
 
 /-- **Cut lower bound for `k = 2`, logarithmic form.** On `n ≥ 3` sites, if `t` i.i.d. gates of edge law `w` have
-sector-`(2, 0)` error at most `ε ≤ 1/4`, then `log (1/ε) ≤ 24 · cutW w S · t` for every nonempty proper `S`. If
+sector-`(2, 0)` error at most `ε ≤ 1/4`, then `log (1/ε) ≤ 4 · cutW w S · t` for every nonempty proper `S`. If
 `cutW w S > 2/3` the bound comes from a single site, which a gate hits with probability at most `2/3`. -/
 theorem log_le_of_parErrLe (hq : 2 ≤ q) (hn : 3 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
     {S : Finset (Fin n)} (hS : S.Nonempty) (hS' : S ≠ Finset.univ) {t : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 4)
-    (h : ParErrLe (iidLawW n q w t) 2 0 ε) : Real.log (1 / ε) ≤ 24 * cutW w S * t := by
+    (h : ParErrLe (iidLawW n q w t) 2 0 ε) : Real.log (1 / ε) ≤ 4 * cutW w S * t := by
   rcases le_or_gt (cutW w S) (2 / 3) with hp | hp
   · exact log_le_of_pow_le hp hε (cutW_nonneg' hw0 S) (cut_lower_of_parErrLe hq hw0 hw1 hS hS' h)
   · obtain ⟨x, hx⟩ := exists_cutW_singleton_le hn hw0 hw1
@@ -380,26 +373,26 @@ theorem reE_pos_of_bd {S : Finset (Fin n)} (h : 0 < (SetChain.bd G S).card) : 0 
   exact Finset.card_pos.2 ⟨e, he⟩
 
 /-- **Cut lower bound for `k = 2`, uniformly random edges of `G`.** If the cut `S` has `c` boundary edges and `t`
-gates have sector-`(2, 0)` error at most `ε`, then `(3/10) (1 − c/E)^t ≤ ε`. -/
+gates have sector-`(2, 0)` error at most `ε`, then `(1/2) (1 − c/E)^t ≤ ε`. -/
 theorem graph_cut_lower_of_parErrLe (hq : 2 ≤ q) (hE : 0 < reE G) {S : Finset (Fin n)} (hS : S.Nonempty)
     (hS' : S ≠ Finset.univ) {c : ℕ} (hc : (SetChain.bd G S).card = c) {t : ℕ} {ε : ℝ}
-    (h : ParErrLe (iidLawW n q (reW G) t) 2 0 ε) : 3 / 10 * (1 - (c : ℝ) / reE G) ^ t ≤ ε := by
+    (h : ParErrLe (iidLawW n q (reW G) t) 2 0 ε) : 1 / 2 * (1 - (c : ℝ) / reE G) ^ t ≤ ε := by
   have h1 := cut_lower_of_parErrLe hq (reW_nonneg G) (sum_reW hE) hS hS' h
   rwa [cutW_reW_eq_bd, hc] at h1
 
-private theorem graph_log_arith {E c L t : ℝ} (hE : 0 < E) (hc : 0 < c) (h : L ≤ 24 * (c / E) * t) :
-    1 / 24 * (E / c) * L ≤ t := by
-  have h1 := mul_le_mul_of_nonneg_left h (show 0 ≤ 1 / 24 * (E / c) by positivity)
-  have h2 : 1 / 24 * (E / c) * (24 * (c / E) * t) = t := by field_simp
+private theorem graph_log_arith {E c L t : ℝ} (hE : 0 < E) (hc : 0 < c) (h : L ≤ 4 * (c / E) * t) :
+    1 / 4 * (E / c) * L ≤ t := by
+  have h1 := mul_le_mul_of_nonneg_left h (show 0 ≤ 1 / 4 * (E / c) by positivity)
+  have h2 : 1 / 4 * (E / c) * (4 * (c / E) * t) = t := by field_simp
   rwa [h2] at h1
 
 /-- **Logarithmic form for uniformly random edges of `G`**: on `n ≥ 3` sites, sector-`(2, 0)` error at most
-`ε ≤ 1/4` needs `t ≥ (1/24) (E/c) log (1/ε)` gates, for every cut with `c` boundary edges. (For `c = 0` the right
+`ε ≤ 1/4` needs `t ≥ (1/4) (E/c) log (1/ε)` gates, for every cut with `c` boundary edges. (For `c = 0` the right
 side is `0` by the convention `E/0 = 0`.) -/
-theorem graph_log_lower_of_parErrLe (hq : 2 ≤ q) (hn : 3 ≤ n) {S : Finset (Fin n)} (hS : S.Nonempty)
+theorem graph_log_lower_quarter (hq : 2 ≤ q) (hn : 3 ≤ n) {S : Finset (Fin n)} (hS : S.Nonempty)
     (hS' : S ≠ Finset.univ) {c : ℕ} (hc : (SetChain.bd G S).card = c) {t : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 4)
     (h : ParErrLe (iidLawW n q (reW G) t) 2 0 ε) :
-    1 / 24 * ((reE G : ℝ) / c) * Real.log (1 / ε) ≤ t := by
+    1 / 4 * ((reE G : ℝ) / c) * Real.log (1 / ε) ≤ t := by
   rcases Nat.eq_zero_or_pos c with h0 | h0
   · subst h0; simp
   have hE : 0 < reE G := reE_pos_of_bd (S := S) (by omega)
@@ -407,11 +400,20 @@ theorem graph_log_lower_of_parErrLe (hq : 2 ≤ q) (hn : 3 ≤ n) {S : Finset (F
   rw [cutW_reW_eq_bd, hc] at h1
   exact graph_log_arith (by exact_mod_cast hE) (by exact_mod_cast h0) h1
 
+/-- `graph_log_lower_quarter` with the constant `1/24`. -/
+theorem graph_log_lower_of_parErrLe (hq : 2 ≤ q) (hn : 3 ≤ n) {S : Finset (Fin n)} (hS : S.Nonempty)
+    (hS' : S ≠ Finset.univ) {c : ℕ} (hc : (SetChain.bd G S).card = c) {t : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 4)
+    (h : ParErrLe (iidLawW n q (reW G) t) 2 0 ε) :
+    1 / 24 * ((reE G : ℝ) / c) * Real.log (1 / ε) ≤ t := by
+  have h1 := graph_log_lower_quarter hq hn hS hS' hc hε h
+  have h2 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+  linarith
+
 /-- The logarithmic form on any number of sites, for a cut crossed by at most two thirds of the edges. -/
 theorem graph_log_lower_of_parErrLe_of_le (hq : 2 ≤ q) {S : Finset (Fin n)} (hS : S.Nonempty)
     (hS' : S ≠ Finset.univ) {c : ℕ} (hc : (SetChain.bd G S).card = c) (hcE : 3 * c ≤ 2 * reE G) {t : ℕ} {ε : ℝ}
     (hε : ε ≤ 1 / 4) (h : ParErrLe (iidLawW n q (reW G) t) 2 0 ε) :
-    1 / 24 * ((reE G : ℝ) / c) * Real.log (1 / ε) ≤ t := by
+    1 / 4 * ((reE G : ℝ) / c) * Real.log (1 / ε) ≤ t := by
   rcases Nat.eq_zero_or_pos c with h0 | h0
   · subst h0; simp
   have hE : 0 < reE G := reE_pos_of_bd (S := S) (by omega)

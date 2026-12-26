@@ -1,17 +1,23 @@
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameDirection
+import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Misc.Designs.Sharpenings.MatchingsHoles.EdgeStep
 import Misc.Designs.Sharpenings.MatchingsHoles.Layer
+import Misc.Designs.Sharpenings.MatchingsHoles.SameLayer
 
 /-!
 # Random perfect matchings: two queries in the same direction, sharper rate
 
-The argument of `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/` with the potential `1 + (S/N)⁴` in place of
-`1 + (S/N)²`. After a layer `S/N` is close to `μ = η (1 + (S/N)²)/2` for almost every matching, so the fourth power is
-bounded by a parabola around `μ` and two moments suffice. For large `n` a layer reduces the potential by the factor `1/m`,
-`m = 2 - u`, `u = 2/(q² + 1)`.
+By `advantage_same_le_labelKernel` the advantage is at most the total variation distance between the rows of the
+averaged label chain and the sector projection. Two label strings of equal parity are joined by at most `n/2` steps
+that each change two labels. One such step is followed through the layers with the potential `1 + (S/N)⁴`, `S` the sum
+of the labels at the other `N = n - 2` sites. After a layer `S/N` is close to `μ = η (1 + (S/N)²)/2` for almost every
+matching, so the fourth power is bounded by a parabola around `μ` and two moments suffice. For large `n` a layer
+reduces the potential by the factor `1/m`, `m = 2 - u`, `u = 2/(q² + 1)`.
 
 ## Main results
 
+* `labelKernel_matchingSchedule`: the label chain of `T` layers is the `T`-th power of that of one layer.
+* `everyTouched_matchSched`: a perfect matching touches every site.
 * `quartic_le`: the inequality in the limit of large `n`, with a margin `u/48`.
 * `layer_typeP_quartic`, `layerMean_typeP_quartic`: one matching, and the mean over the matchings.
 * `matchingSameDirection_sharp`: the advantage is at most `(q² + 1) n / m^T`.
@@ -26,6 +32,69 @@ namespace StrongDesign
 open BlockEquilibration StrongKDesign
 
 variable {n q : ℕ}
+
+/-! ## The label chain of the random matchings -/
+
+theorem labelKernel_matchingBlock (g : Config n → ℝ) :
+    labelKernel q (matchingBlock n) *ᵥ g = layerMean (q : ℝ) g := by
+  funext x
+  simp only [Matrix.mulVec, dotProduct, labelKernel_apply, layerMean, RandomSchedule.mean, Finset.sum_mul,
+    Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun y _ => ?_
+  change 1 / (n.factorial : ℝ) * schedKernel (q : ℝ) ((matchLayer σ).map toGate) x y * g y = _
+  ring
+
+/-- The gates of a layer are disjoint, so their order does not matter. -/
+theorem labelKernel_matchingBlock_rev (hq : 2 ≤ q) :
+    labelKernel q (matchingBlock n).rev = labelKernel q (matchingBlock n) := by
+  have hq' : (1 : ℝ) < q := by exact_mod_cast hq
+  have key : ∀ σ : Equiv.Perm (Fin n), schedKernel (q : ℝ) ((matchLayer σ).reverse.map toGate) =
+      schedKernel (q : ℝ) ((matchLayer σ).map toGate) := fun σ => by
+    have h := pairwise_gateAt σ _ (List.nodup_finRange (n / 2))
+    rw [← layer_toGate] at h
+    exact (schedKernel_perm hq' ((List.reverse_perm (matchLayer σ)).symm.map toGate) h).symm
+  ext x y
+  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
+  exact Finset.sum_congr rfl fun σ _ => congrArg (_ * · x y) (key σ)
+
+theorem labelKernel_matchingSchedule (T : ℕ) :
+    labelKernel q (matchingSchedule n T) = labelKernel q (matchingBlock n) ^ T := by
+  rw [← labelKernel_concat_replicate]
+  ext x y
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.map toGate) x y).symm
+
+theorem labelKernel_matchingSchedule_rev (hq : 2 ≤ q) (T : ℕ) :
+    labelKernel q (matchingSchedule n T).rev = labelKernel q (matchingBlock n) ^ T := by
+  rw [← labelKernel_matchingBlock_rev hq, ← labelKernel_concat_replicate]
+  ext x y
+  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
+  have h := RandomSchedule.mean_rev_concat (List.replicate T (matchingBlock n))
+    fun S => schedKernel (q : ℝ) (S.map toGate) x y
+  rw [List.map_replicate, List.reverse_replicate] at h
+  rw [← h, RandomSchedule.mean_rev]
+  exact (mean_concat_matchingBlock T fun S => schedKernel (q : ℝ) (S.reverse.map toGate) x y).symm
+
+/-- A perfect matching touches every site. -/
+theorem everyTouched_matchSched (hn : Even n) {T : ℕ} (hT : 1 ≤ T) (σ : Fin T → Equiv.Perm (Fin n)) :
+    EveryTouched (matchSched σ).get := by
+  intro k
+  set j := (σ ⟨0, hT⟩).symm k with hj
+  have hk : σ ⟨0, hT⟩ j = k := by simp [hj]
+  have hmem : ∃ e ∈ matchLayer (σ ⟨0, hT⟩), e.1.1 = k ∨ e.1.2 = k := by
+    refine ⟨_, List.mem_map.2 ⟨pairOf hn j, List.mem_finRange _, rfl⟩, ?_⟩
+    rcases Nat.mod_two_eq_zero_or_one j.val with h | h
+    · left
+      rw [← hk]
+      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
+    · right
+      rw [← hk]
+      exact congrArg _ (Fin.ext (by simp [pairOf]; omega))
+  obtain ⟨e, he, h⟩ := hmem
+  have he' : e ∈ matchSched σ :=
+    List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨⟨0, hT⟩, rfl⟩, he⟩
+  obtain ⟨i, rfl⟩ := List.mem_iff_get.1 he'
+  exact ⟨i, h⟩
 
 /-! ## The inequality for large `n` -/
 

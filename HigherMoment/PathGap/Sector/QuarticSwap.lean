@@ -9,7 +9,8 @@ For a `UnitFamily d v L` with legs of dimension `a` and `n` and the second momen
 * `UnitFamily.second_symm`: `s j k l m = s l m j k`;
 * `UnitFamily.swap_contr`: `D` in terms of the contractions `∑ⱼ d a b k j (d c e j m v)` and
   `∑ⱼ d a b j m (d c e k j v)`;
-* `UnitFamily.swap_ge`: `D ≥ a L − ∑ ‖∑ⱼ quad a b c e k j j m‖²`.
+* `UnitFamily.swap_ge`: `D ≥ a L − ∑ ‖∑ⱼ quad a b c e k j j m‖²`;
+* `UnitFamily.swap_ge_quad`: `D ≥ a L − (n / 2) ∑ ‖quad‖²`.
 -/
 
 noncomputable section
@@ -18,6 +19,11 @@ namespace PathGap
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℂ W]
+
+omit [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
+lemma quad_antisymm_right (d : α → α → β → β → W →ₗ[ℂ] W) (v : W) (a b c e : α) (j k l m : β) :
+    quad d v a b c e j k l m = - quad d v a b c e l m j k := by
+  simp only [quad]; module
 
 namespace UnitFamily
 
@@ -294,6 +300,19 @@ theorem swap_ge (h : UnitFamily d v L) :
   rw [h.swap_contr]
   simp only [key, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hg]
   linarith
+
+/-- The lower bound on the expectation of the swap, in terms of the squared norm of `quad`. -/
+theorem swap_ge_quad [Nonempty β] (h : UnitFamily d v L) :
+    Fintype.card α * L - (Fintype.card β : ℝ) / 2 * sum8 (fun a b c e j k l m => ‖quad d v a b c e j k l m‖ ^ 2) ≤
+      ∑ j, ∑ k, ∑ l, ∑ m, ip (second d v j k l m) (second d v l k j m) := by
+  have h1 : ∑ a, ∑ b, ∑ c, ∑ e, ∑ k, ∑ m, ‖∑ j, quad d v a b c e k j j m‖ ^ 2 ≤
+      (Fintype.card β : ℝ) / 2 * sum8 (fun a b c e j k l m => ‖quad d v a b c e j k l m‖ ^ 2) := by
+    calc _ ≤ ∑ a, ∑ b, ∑ c, ∑ e, (Fintype.card β : ℝ) / 2 * ∑ j, ∑ k, ∑ l, ∑ m, ‖quad d v a b c e j k l m‖ ^ 2 :=
+          Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => Finset.sum_le_sum fun c _ =>
+            Finset.sum_le_sum fun e _ =>
+              sum_contract_le (f := quad d v a b c e) fun j k l m => quad_antisymm_right d v a b c e j k l m
+      _ = _ := by simp only [sum8, ← Finset.mul_sum]
+  exact (sub_le_sub_left h1 _).trans h.swap_ge
 
 end UnitFamily
 

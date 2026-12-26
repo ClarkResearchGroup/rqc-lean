@@ -1,9 +1,11 @@
-import Designs.TwoCopies.LabelChain.EdgeCoupling
+import Misc.Designs.Sharpenings.LabelChain.EdgeCoupling
 
 /-!
 # One layer on two label strings that differ at two sites, for any potential
 
-`BlockEquilibration.layer_typeP` with a general function `V` of the sum of the other labels in place of `1 + (S/N)²`.
+Two strings `x` and `x'` differ at two sites and have equal labels there (type P, see `LabelChain/EdgeCoupling.lean`). The
+difference of two values of `g` is bounded by a function `V` of the sum of the other labels if the two sites still have
+equal labels, and by `s` if not. This file bounds the difference of the averages of `g` over a layer.
 
 ## Main results
 

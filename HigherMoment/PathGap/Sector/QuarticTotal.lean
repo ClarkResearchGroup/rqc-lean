@@ -9,8 +9,7 @@ For a `UnitFamily d v L` with legs of dimension `a` and `n` let `s j k l m = ∑
 
 * `UnitFamily.sum_sq_second`: `∑ ‖s‖² = G + 2 a n L`, where `G` is the sum of the inner products of
   `d a b j k (d c e l m v)` and `d c e j k (d a b l m v)`;
-* `UnitFamily.sum_sq_quad`: `∑ ‖quad‖² = (L² − ∑ ‖s‖²) / 2 + (3/4) a n L`;
-* `UnitFamily.sum_quad_left`, `UnitFamily.sum_quad_right`: the traces of `quad` over one leg.
+* `UnitFamily.sum_sq_quad`: `∑ ‖quad‖² = (L² − ∑ ‖s‖²) / 2 + (3/4) a n L`.
 -/
 
 noncomputable section
@@ -320,80 +319,6 @@ theorem sum_sq_quad (h : UnitFamily d v L) :
   change sum8 (fun a b c e j k l m => ip (T a b c e j k l m) (T a b c e j k l m)) = L ^ 2 at s11
   change _ = (L ^ 2 - (sum8 (fun a b c e j k l m => ip (T a b c e j k l m) (T c e a b j k l m)) + _)) / 2 + _
   linarith
-
-/-- The trace of `quad` over the first matrix unit of the leg `α`. -/
-theorem sum_quad_left (h : UnitFamily d v L) (c e j k l m) : ∑ a, quad d v a a c e j k l m =
-    ((1 / 2 : ℝ) : ℂ) • ((if k = l then d c e j m v else 0) - (if m = j then d c e l k v else 0)) := by
-  simp only [quad, ← Finset.smul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, h.trace_left, ← map_sum, h.left,
-    map_zero]
-  push_cast; module
-
-/-- The trace of `quad` over the first matrix unit of the leg `β`. -/
-theorem sum_quad_right (h : UnitFamily d v L) (a b c e l m) : ∑ j, quad d v a b c e j j l m =
-    ((1 / 2 : ℝ) : ℂ) • ((if b = c then d a e l m v else 0) - (if e = a then d c b l m v else 0)) := by
-  simp only [quad, ← Finset.smul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, h.trace_right, ← map_sum,
-    h.right, map_zero]
-  push_cast; module
-
-lemma norm_half_sub (x y : W) : ‖((1 / 2 : ℝ) : ℂ) • (x - y)‖ ^ 2 = 1 / 4 * (ip x x + ip y y - 2 * ip x y) := by
-  rw [← ip_self, ip_smul_left, ip_smul_right]
-  simp only [ip_sub_left, ip_sub_right]
-  rw [ip_comm y x]; ring
-
-theorem sum_sq_quad_left (h : UnitFamily d v L) :
-    ∑ c, ∑ e, ∑ j, ∑ k, ∑ l, ∑ m, ‖∑ a, quad d v a a c e j k l m‖ ^ 2 = Fintype.card β * L / 2 := by
-  have h1 : ∑ c, ∑ e, ∑ j, ∑ k : β, ∑ l : β, ∑ m, (if k = l then ip (d c e j m v) (d c e j m v) else 0)
-      = Fintype.card β * L := by
-    simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, h.sum_pp]
-  have h2 : ∑ c, ∑ e, ∑ j : β, ∑ k, ∑ l, ∑ m : β, (if m = j then ip (d c e l k v) (d c e l k v) else 0)
-      = Fintype.card β * L := by
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum]
-    rw [← h.sum_pp]
-    congr 1
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-  have h3 : ∑ c, ∑ e, ∑ j, ∑ k, ∑ l, ∑ m,
-      (if k = l then if m = j then ip (d c e j m v) (d c e l k v) else 0 else 0) = 0 := by
-    simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true, h.sum_right_ip]
-  have key : ∀ c e j k l m, ‖∑ a, quad d v a a c e j k l m‖ ^ 2 = 1 / 4 *
-      ((if k = l then ip (d c e j m v) (d c e j m v) else 0) + (if m = j then ip (d c e l k v) (d c e l k v) else 0)
-      - 2 * (if k = l then if m = j then ip (d c e j m v) (d c e l k v) else 0 else 0)) := by
-    intro c e j k l m
-    rw [h.sum_quad_left, norm_half_sub]
-    split_ifs <;> simp [ip_zero_left, ip_zero_right]
-  simp only [key, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2, h3]
-  ring
-
-theorem sum_sq_quad_right (h : UnitFamily d v L) :
-    ∑ a, ∑ b, ∑ c, ∑ e, ∑ l, ∑ m, ‖∑ j, quad d v a b c e j j l m‖ ^ 2 = Fintype.card α * L / 2 := by
-  have h1 : ∑ a, ∑ b : α, ∑ c : α, ∑ e, ∑ l, ∑ m, (if b = c then ip (d a e l m v) (d a e l m v) else 0)
-      = Fintype.card α * L := by
-    simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, h.sum_pp]
-  have h2 : ∑ a : α, ∑ b, ∑ c, ∑ e : α, ∑ l, ∑ m, (if e = a then ip (d c b l m v) (d c b l m v) else 0)
-      = Fintype.card α * L := by
-    simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [← h.sum_pp, Finset.sum_comm]
-  have h3 : ∑ a, ∑ b, ∑ c, ∑ e, ∑ l, ∑ m,
-      (if b = c then if e = a then ip (d a e l m v) (d c b l m v) else 0 else 0) = 0 := by
-    simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true]
-    refine Finset.sum_eq_zero fun a _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [Finset.sum_comm]
-    exact Finset.sum_eq_zero fun m _ => h.sum_left_ip _ _ _
-  have key : ∀ a b c e l m, ‖∑ j, quad d v a b c e j j l m‖ ^ 2 = 1 / 4 *
-      ((if b = c then ip (d a e l m v) (d a e l m v) else 0) + (if e = a then ip (d c b l m v) (d c b l m v) else 0)
-      - 2 * (if b = c then if e = a then ip (d a e l m v) (d c b l m v) else 0 else 0)) := by
-    intro a b c e l m
-    rw [h.sum_quad_right, norm_half_sub]
-    split_ifs <;> simp [ip_zero_left, ip_zero_right]
-  simp only [key, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2, h3]
-  ring
 
 end UnitFamily
 

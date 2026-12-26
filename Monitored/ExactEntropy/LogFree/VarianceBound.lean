@@ -7,13 +7,12 @@ import RqcLean.Spectral.PowerSums
 /-!
 # LogFree/VarianceBound: the log-free variance bound (`od_note.tex`, Theorem var)
 
-* `scalar_bound`: `g ≤ Γ`, `m ≤ M`, `Γ ≥ 56.44`, `56.44 M ≤ (1-ε)⁻² Γ` ⇒
-  `interBound' d τ ε g m ≤ τ Γ (1 + 2.04 ε)²/d²` (`Lam'_mono`, `Scalar.kappa0_le`);
+* `scalar_bound`: `g ≤ Γ`, `m ≤ M`, `Γ ≥ 48`, `48 M ≤ 1.6285 Γ` ⇒
+  `interBound' d τ ε g m ≤ τ Γ (1 + 2.12 ε)²/d²` (`Lam'_mono`, `Scalar.kappa0_le`);
 * **`var_S_logFree`**: for `tr BᴴB = d`, `16 ≤ d`, `ε ≤ 1/33` and every `t`, with `τ = κ t`,
-  `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`.
+  `Var S_t ≤ τ Γ(τ) (1 + 2.12 ε)²/d²`, `Γ(τ) = 48 (1+τ) e^{6.65 τ/d}`.
 
 A copy of `ThetaFree.var_S_thetaFree` with the moment inputs replaced by `LogFree.EdG_le` and `LogFree.Em2n_le`.
-The ε-constant is `2.04` (the note has `2.01`).
 -/
 
 open Rqc
@@ -26,13 +25,13 @@ namespace LogFree
 
 open Variance ThetaFree
 
-/-- `V_S(τ) = τ Γ(τ) (1 + 2.04 ε)²/d²` -/
-def VS3 (d ε τ : ℝ) : ℝ := τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2
+/-- `V_S(τ) = τ Γ(τ) (1 + 2.12 ε)²/d²` -/
+def VS3 (d ε τ : ℝ) : ℝ := τ * Gam3 d τ * (1 + 2.12 * ε) ^ 2 / d ^ 2
 
 theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hε0 : 0 ≤ ε)
     (hε : ε ≤ 1 / 33) (hg : g ≤ Γ) (hm : m ≤ M)
-    (hΓ : 56.44 ≤ Γ) (hM : M * 56.44 ≤ bEps ε * Γ) :
-    interBound' d τ ε g m ≤ τ * Γ * (1 + 2.04 * ε) ^ 2 / d ^ 2 := by
+    (hΓ : 48 ≤ Γ) (hM : M * 48 ≤ 1.6285 * Γ) :
+    interBound' d τ ε g m ≤ τ * Γ * (1 + 2.12 * ε) ^ 2 / d ^ 2 := by
   have hd0 : 0 < d := by linarith
   have hΓ0 : 0 ≤ Γ := by linarith
   have hL := Lam'_mono d ε g m Γ M hd0 hε0 hε hg hm
@@ -41,7 +40,7 @@ theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (
   have hL0 := Lam'_nonneg d ε g m hε0 hε
   have h8 : 0 ≤ Real.sqrt 8 := Real.sqrt_nonneg _
   have hX : Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m
-      ≤ Real.sqrt Γ * (1 + 2.04 * ε) := by
+      ≤ Real.sqrt Γ * (1 + 2.12 * ε) := by
     have h1 : Real.sqrt 8 * Lam' d ε g m ≤ Real.sqrt 8 * Lam' d ε Γ M :=
       mul_le_mul_of_nonneg_left hL h8
     nlinarith
@@ -50,7 +49,7 @@ theorem scalar_bound (d τ ε g m Γ M : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (
   rw [mul_pow, Real.sq_sqrt hΓ0] at hX2
   unfold interBound'
   have : τ / d ^ 2 * (Real.sqrt g + Real.sqrt 8 * ε * Lam' d ε g m) ^ 2
-      ≤ τ / d ^ 2 * (Γ * (1 + 2.04 * ε) ^ 2) :=
+      ≤ τ / d ^ 2 * (Γ * (1 + 2.12 * ε) ^ 2) :=
     mul_le_mul_of_nonneg_left hX2 (by positivity)
   refine this.trans (le_of_eq ?_)
   ring
@@ -59,26 +58,12 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-- `E m̃₂` bound at `t' ≤ t`, put in the form `M₂ = (1-ε)⁻² (1+τ) e^{6.65 τ/d}`. -/
-theorem m2_to_M (d τ' τ ε : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ') (h : τ' ≤ τ) (hε0 : 0 ≤ ε)
-    (hε : ε ≤ 1 / 33) :
-    Real.exp (0.125 * τ' / d) * (1 + τ' / (1 - ε) ^ 2)
-      ≤ bEps ε * (1 + τ) * Real.exp (6.65 * τ / d) := by
-  have h1 : 0 < 1 - ε := by linarith
-  have hb1 : 1 ≤ bEps ε := by
-    unfold bEps
-    rw [le_div_iff₀ (by positivity)]
-    nlinarith
-  have he : Real.exp (0.125 * τ' / d) ≤ Real.exp (6.65 * τ / d) :=
-    Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by nlinarith) hd.le)
-  have hq : 1 + τ' / (1 - ε) ^ 2 ≤ bEps ε * (1 + τ) := by
-    have e : τ' / (1 - ε) ^ 2 = bEps ε * τ' := by unfold bEps; ring
-    rw [e]
-    nlinarith
-  have := mul_le_mul he hq (by positivity) (Real.exp_pos _).le
-  linarith
+/-- the bound of `Em2n_le` in terms of `Γ(τ)` -/
+theorem exp_mul_le_Gam3 (d τ : ℝ) : Real.exp (6.65 * τ / d) * (1 + 1.6285 * τ) ≤ 1.6285 / 48 * Gam3 d τ := by
+  unfold Gam3
+  linarith [Real.exp_pos (6.65 * τ / d)]
 
-/-- **log-free variance bound**: `Var S_t ≤ τ Γ(τ) (1 + 2.04 ε)²/d²`, `τ = κ t`. -/
+/-- **log-free variance bound**: `Var S_t ≤ τ Γ(τ) (1 + 2.12 ε)²/d²`, `τ = κ t`. -/
 theorem var_S_logFree (hd : 16 ≤ d) (B : Mat)
     (htr : (Bᴴ * B).trace.re = d) (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤
@@ -124,18 +109,18 @@ theorem var_S_logFree (hd : 16 ≤ d) (B : Mat)
   have hτ'0 : 0 ≤ κ * ((t - 1 : ℕ) : ℝ) := mul_nonneg hκ (Nat.cast_nonneg _)
   have hg : d * IG ≤ Gam3 d τ :=
     (EdG_le B hd htr hε (t - 1)).trans (Gam3_mono d _ _ hdpos hτ'0 hτ')
-  have hm : d * Iq ≤ bEps ε * (1 + τ) * Real.exp (6.65 * τ / d) := by
+  have hm : d * Iq ≤ 1.6285 / 48 * Gam3 d τ := by
     have h := Em2n_le B hd htr hε (t - 1)
     have e : ∫ V, m2n (Walk.X B (t - 1) V) ∂Walk.P (t - 1) = d * Iq := by
       rw [hIq, ← integral_const_mul]; rfl
     rw [e] at h
-    exact h.trans (m2_to_M d _ τ ε hdpos hτ'0 hτ' hε0 hε)
+    exact h.trans ((exp_mul_le_Gam3 d _).trans
+      (mul_le_mul_of_nonneg_left (Gam3_mono d _ _ hdpos hτ'0 hτ') (by norm_num)))
   have hΓ := Gam3_ge d τ hdpos hτ0
-  have hM : bEps ε * (1 + τ) * Real.exp (6.65 * τ / d) * 56.44 ≤ bEps ε * Gam3 d τ := by
-    unfold Gam3; apply le_of_eq; ring
+  have hM : 1.6285 / 48 * Gam3 d τ * 48 ≤ 1.6285 * Gam3 d τ := le_of_eq (by ring)
   calc pvar t (Rqc.vnEntropy ∘ Walk.X B t) ≤ _ := hS
     _ ≤ interBound' d τ ε (d * IG) (d * Iq) := hcomb
-    _ ≤ τ * Gam3 d τ * (1 + 2.04 * ε) ^ 2 / d ^ 2 :=
+    _ ≤ τ * Gam3 d τ * (1 + 2.12 * ε) ^ 2 / d ^ 2 :=
         scalar_bound d τ ε _ _ _ _ hdR hτ0 hε0 hε hg hm hΓ hM
     _ = VS3 d ε τ := rfl
 

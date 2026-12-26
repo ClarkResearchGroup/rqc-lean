@@ -6,8 +6,7 @@ import Designs.Graphs.VirtualPath
 A window `B` is a gate list that is a `g`-sweep (`IsGSweep g`), `v` a virtual order of the sites for `B` (`VPath`,
 `Designs/Graphs/VirtualPath.lean`), `ρ` a state before the window and `ρ' = chanList B ρ` the state after it. The
 bounds are hypotheses of the recursion over windows; they are proved in
-`Designs/Strong/Additive/HigherMoments/Criteria/WindowBounds.lean` and
-`Designs/Strong/Additive/HigherMoments/Criteria/CellCost.lean`.
+`Designs/Strong/Additive/HigherMoments/Criteria/WindowBounds.lean`.
 
 ## Main definitions
 
@@ -15,8 +14,6 @@ bounds are hypotheses of the recursion over windows; they are proved in
   `β`.
 * `WinBlk`, `WinCoh`: the same for the sum over the blocks of some virtual order of the window, and for its first `b`
   sites.
-* `CohLeR`: after a gate list, the coherence of the region-twirled state between the paired sector and its complement
-  is at most `t` (the hypothesis of Eisert's Lemma 6.2, with the region as a parameter).
 -/
 
 open Matrix
@@ -31,16 +28,6 @@ open StrongDesign
 variable {n : ℕ}
 
 section Windows
-
-/-- Lemma 6.2 hypothesis form with the region `B` as a parameter: after the gate list `l`, the coherence of the
-region-twirled state between the paired sector and its complement is at most `t`. -/
-def CohLeR (n q r r' : ℕ) (B : Finset (Fin n)) (l : List (Edge n)) (t : ℝ) : Prop :=
-  ∀ (α : Type) [Fintype α] [DecidableEq α]
-    (ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
-    ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → ρ.PosDef →
-      Rqc.Drel (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))
-        (Rqc.pinch (pairProj r r' α)
-          (regionCE (r + 1) (r' + 1) α B (chanList (r + 1) (r' + 1) α l ρ))) ≤ t
 
 /-- Per-window bound: after every `g`-sweep `B`, `D(ρ'‖Eρ') ≤ c (S(ρ') − S(ρ)) + β`, `ρ' = chanList B ρ`. -/
 def WinBound (n q g p p' : ℕ) (c β : ℝ) : Prop :=

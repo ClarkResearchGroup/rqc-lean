@@ -1,5 +1,4 @@
 import Designs.CutBounds.CutFacts
-import Designs.CutBounds.LightCone
 import Designs.Graphs.EdgeWeight
 import Designs.Graphs.MinCuts
 import Designs.LowerBounds.StrongRelativeOrder.CutStatement
@@ -260,13 +259,64 @@ end LinearForm
 
 section Support
 
+theorem siteOp_mul_siteOp_apply {i j : Fin n} (hij : i ≠ j) (m m' : Matrix (Fin q) (Fin q) ℂ) (x y : Reg n q) :
+    (siteOp i m * siteOp j m') x y =
+      if ∀ k, k ≠ i → k ≠ j → x k = y k then m (x i) (y i) * m' (x j) (y j) else 0 := by
+  rw [siteOp_mul_apply, Finset.sum_eq_single (y i)]
+  · rw [siteOp_apply, Function.update_of_ne hij.symm]
+    have hiff : (∀ k, k ≠ j → Function.update x i (y i) k = y k) ↔ ∀ k, k ≠ i → k ≠ j → x k = y k := by
+      constructor
+      · intro h k hi hj
+        have := h k hj
+        rwa [Function.update_of_ne hi] at this
+      · intro h k hj
+        by_cases hi : k = i
+        · subst hi; simp
+        · rw [Function.update_of_ne hi]; exact h k hi hj
+    simp only [hiff, mul_ite, mul_zero]
+  · intro c _ hc
+    rw [siteOp_apply, ite_eq_right, mul_zero]
+    intro h
+    have := h i hij
+    rw [Function.update_self] at this
+    exact hc this
+  · intro h; exact absurd (Finset.mem_univ _) h
+
+/-- A two-site gate is a combination of products of one-site operators. -/
+theorem embedGate_eq_sum (e : Edge n) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) :
+    embedGate e u = ∑ p, ∑ p', u p p' •
+      (siteOp e.1.1 (Matrix.single p.1 p'.1 1) * siteOp e.1.2 (Matrix.single p.2 p'.2 1)) := by
+  ext x y
+  simp only [Matrix.sum_apply, Matrix.smul_apply, siteOp_mul_siteOp_apply e.2, smul_eq_mul]
+  rw [embedGate_apply]
+  by_cases h : ∀ k, k ≠ e.1.1 → k ≠ e.1.2 → x k = y k
+  · simp only [ite_eq_left h]
+    rw [Finset.sum_eq_single (x e.1.1, x e.1.2), Finset.sum_eq_single (y e.1.1, y e.1.2)]
+    · simp
+    · rintro ⟨a, b⟩ _ hab
+      simp only [Matrix.single_apply]
+      by_cases h1 : a = y e.1.1
+      · have h2 : b ≠ y e.1.2 := fun h2 => hab (by rw [h1, h2])
+        simp [h2]
+      · simp [h1]
+    · intro h; exact absurd (Finset.mem_univ _) h
+    · rintro ⟨a, b⟩ _ hab
+      refine Finset.sum_eq_zero fun p' _ => ?_
+      simp only [Matrix.single_apply]
+      by_cases h1 : a = x e.1.1
+      · have h2 : b ≠ x e.1.2 := fun h2 => hab (by rw [h1, h2])
+        simp [h2]
+      · simp [h1]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  · simp only [ite_eq_right h, mul_zero, Finset.sum_const_zero]
+
 /-- An operator at one site is trivial at every other site. -/
 theorem isTriv_siteOp {z v : Fin n} (h : z ≠ v) (m : Matrix (Fin q) (Fin q) ℂ) :
-    ConeLower.IsTriv z (ConeLower.siteOp v m) := by
+    IsTriv z (siteOp v m) := by
   intro m'
-  change ConeLower.siteOp z m' * ConeLower.siteOp v m = ConeLower.siteOp v m * ConeLower.siteOp z m'
+  change siteOp z m' * siteOp v m = siteOp v m * siteOp z m'
   ext x y
-  rw [ConeLower.siteOp_mul_siteOp_apply h, ConeLower.siteOp_mul_siteOp_apply h.symm]
+  rw [siteOp_mul_siteOp_apply h, siteOp_mul_siteOp_apply h.symm]
   by_cases H : ∀ k, k ≠ z → k ≠ v → x k = y k
   · have H' : ∀ k, k ≠ v → k ≠ z → x k = y k := fun k h1 h2 => H k h2 h1
     rw [ite_eq_left H, ite_eq_left H']
@@ -274,34 +324,64 @@ theorem isTriv_siteOp {z v : Fin n} (h : z ≠ v) (m : Matrix (Fin q) (Fin q) �
   · have H' : ¬∀ k, k ≠ v → k ≠ z → x k = y k := fun h => H fun k h1 h2 => h k h2 h1
     rw [ite_eq_right H, ite_eq_right H']
 
-/-- A schedule without a gate across the cut `A` does not enlarge the light cone of `A`. -/
-theorem coneSites_of_uncrossed {A : Finset (Fin n)} : ∀ {L : ℕ} (S : Fin L → Edge n),
-    (∀ t, (S t).1.1 ∈ A ↔ (S t).1.2 ∈ A) → ConeLower.coneSites S A = A
-  | 0, _, _ => rfl
-  | L + 1, S, hS => by
-    have h0 : lcStep (S 0) A = A := by
-      by_cases h : (S 0).1.1 ∈ A ∨ (S 0).1.2 ∈ A
-      · have h1 : (S 0).1.1 ∈ A := h.elim id (hS 0).2
-        have h2 : (S 0).1.2 ∈ A := (hS 0).1 h1
-        rw [lcStep, ite_eq_left h, Finset.insert_eq_of_mem h2, Finset.insert_eq_of_mem h1]
-      · rw [lcStep, ite_eq_right h]
-    change ConeLower.coneSites (fun k => S k.succ) (lcStep (S 0) A) = A
-    rw [h0]
-    exact coneSites_of_uncrossed (fun k => S k.succ) fun t => hS t.succ
+/-- An operator that is trivial at both sites of `e` commutes with the gates on `e`. -/
+theorem commute_embedGate {e : Edge n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h1 : IsTriv e.1.1 A)
+    (h2 : IsTriv e.1.2 A) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) : Commute (embedGate e u) A := by
+  rw [embedGate_eq_sum]
+  refine Commute.sum_left _ _ _ fun p _ => Commute.sum_left _ _ _ fun p' _ => ?_
+  exact ((h1 _).mul_left (h2 _)).smul_left _
+
+/-- If no gate crosses the cut `A` and `X` is supported on `A`, then `U X U†` is supported on `A`: a gate inside `A`
+does not touch the other sites, and a gate outside `A` commutes with `X`. -/
+theorem isTriv_conj_circuit_of_uncrossed {A : Finset (Fin n)} : ∀ {L : ℕ} (S : Fin L → Edge n)
+    (_ : ∀ t, (S t).1.1 ∈ A ↔ (S t).1.2 ∈ A) (g : Fin L → UG (Fin q × Fin q)) (X : Matrix (Reg n q) (Reg n q) ℂ)
+    (_ : ∀ z ∉ A, IsTriv z X), ∀ z ∉ A, IsTriv z (circuit S g * X * (circuit S g)ᴴ)
+  | 0, S, _, g, X, h, z, hz => by
+    rw [circuit_zero]
+    simpa using h z hz
+  | L + 1, S, hS, g, X, h, z, hz => by
+    obtain ⟨u, g', rfl⟩ : ∃ u g', g = Fin.cons u g' := ⟨g 0, fun k => g k.succ, (Fin.cons_self_tail g).symm⟩
+    rw [circuit_cons]
+    set V : Matrix (Reg n q) (Reg n q) ℂ := embedGate (S 0) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) with hV
+    set W := circuit (fun k => S k.succ) g'
+    have hassoc : W * V * X * (W * V)ᴴ = W * (V * X * Vᴴ) * Wᴴ := by
+      rw [Matrix.conjTranspose_mul]
+      simp only [Matrix.mul_assoc]
+    rw [hassoc]
+    refine isTriv_conj_circuit_of_uncrossed (fun k => S k.succ) (fun t => hS t.succ) g' (V * X * Vᴴ) ?_ z hz
+    intro z' hz'
+    by_cases hm : (S 0).1.1 ∈ A
+    · have hm' : (S 0).1.2 ∈ A := (hS 0).1 hm
+      have hne1 : z' ≠ (S 0).1.1 := fun h' => hz' (h' ▸ hm)
+      have hne2 : z' ≠ (S 0).1.2 := fun h' => hz' (h' ▸ hm')
+      have h1 : IsTriv z' V := isTriv_embedGate hne1 hne2 _
+      have h2 : IsTriv z' Vᴴ := by
+        rw [hV, conjTranspose_embedGate]
+        exact isTriv_embedGate hne1 hne2 _
+      exact (h1.mul (h z' hz')).mul h2
+    · have hm' : (S 0).1.2 ∉ A := fun h' => hm ((hS 0).2 h')
+      have hc : V * X = X * V := (commute_embedGate (h _ hm) (h _ hm') _).eq
+      have hu : V * Vᴴ = 1 := by
+        have h' : V ∈ unitary (Matrix (Reg n q) (Reg n q) ℂ) := by
+          have := circuit_mem_unitary (fun _ : Fin 1 => S 0) (fun _ => u)
+          simpa [circuit] using this
+        exact (Unitary.mem_iff.1 h').2
+      rw [hc, Matrix.mul_assoc, hu, Matrix.mul_one]
+      exact h z' hz'
 
 variable [NeZero q]
 
 theorem siteAvg_of_isTriv {z : Fin n} {Y : Matrix (Reg n q) (Reg n q) ℂ}
-    (h : ConeLower.IsTriv z Y) : siteAvg z Y = Y := by
+    (h : IsTriv z Y) : siteAvg z Y = Y := by
   have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
   ext i j
   simp only [siteAvg, Matrix.of_apply]
   by_cases hij : i z = j z
   · have hc : ∀ c : Fin q, Y (Function.update i z c) (Function.update j z c) = Y i j := by
       intro c
-      have e1 : (ConeLower.siteOp z (Matrix.single (i z) c 1) * Y) i (Function.update j z c) =
+      have e1 : (siteOp z (Matrix.single (i z) c 1) * Y) i (Function.update j z c) =
           Y (Function.update i z c) (Function.update j z c) := by
-        rw [ConeLower.siteOp_mul_apply, Finset.sum_eq_single c]
+        rw [siteOp_mul_apply, Finset.sum_eq_single c]
         · have h1 : i z = i z ∧ c = c := ⟨rfl, rfl⟩
           rw [Matrix.single_apply, ite_eq_left h1, one_mul]
         · intro d _ hd
@@ -309,9 +389,9 @@ theorem siteAvg_of_isTriv {z : Fin n} {Y : Matrix (Reg n q) (Reg n q) ℂ}
           rw [Matrix.single_apply, ite_eq_right h1, zero_mul]
         · intro h'
           exact absurd (Finset.mem_univ _) h'
-      have e2 : (Y * ConeLower.siteOp z (Matrix.single (i z) c 1)) i (Function.update j z c) =
+      have e2 : (Y * siteOp z (Matrix.single (i z) c 1)) i (Function.update j z c) =
           Y i j := by
-        rw [ConeLower.mul_siteOp_apply, Finset.sum_eq_single (i z)]
+        rw [mul_siteOp_apply, Finset.sum_eq_single (i z)]
         · have h1 : i z = i z ∧ c = Function.update j z c z :=
             ⟨rfl, by rw [Function.update_self]⟩
           rw [Matrix.single_apply, ite_eq_left h1, mul_one, Function.update_idem, hij,
@@ -330,7 +410,7 @@ theorem siteAvg_of_isTriv {z : Fin n} {Y : Matrix (Reg n q) (Reg n q) ℂ}
 /-- An operator that is trivial at `z` has no component on the Pauli strings that are not the
 identity at `z`. -/
 theorem pc_eq_zero_of_isTriv {z : Fin n} {Y : Matrix (Reg n q) (Reg n q) ℂ}
-    (h : ConeLower.IsTriv z Y) {s : PString n q} (hs : s z ≠ 0) : MixedLower.pc Y s = 0 := by
+    (h : IsTriv z Y) {s : PString n q} (hs : s z ≠ 0) : MixedLower.pc Y s = 0 := by
   have h1 := MixedLower.hsSq_sub_siteAvg z Y
   have h2 : hsSq (0 : Matrix (Reg n q) (Reg n q) ℂ) = 0 := by simp [hsSq]
   rw [siteAvg_of_isTriv h, sub_self, h2] at h1
@@ -342,7 +422,7 @@ theorem pc_eq_zero_of_isTriv {z : Fin n} {Y : Matrix (Reg n q) (Reg n q) ℂ}
 
 /-- **Parseval for an operator supported on `A`**: only the Pauli strings on `A` contribute. -/
 theorem sum_norm_trace_sq {A : Finset (Fin n)} {Y : Matrix (Reg n q) (Reg n q) ℂ}
-    (hY : ∀ z ∉ A, ConeLower.IsTriv z Y) :
+    (hY : ∀ z ∉ A, IsTriv z Y) :
     ∑ s ∈ MixedLower.trivialOn q Aᶜ, ‖((pauli s)ᴴ * Y).trace‖ ^ 2 = (q : ℝ) ^ n * hsSq Y := by
   have hq0 : (q : ℂ) ^ n ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (NeZero.ne q))
   have htr : ∀ s : PString n q, ((pauli s)ᴴ * Y).trace = (q : ℂ) ^ n * MixedLower.pc Y s := by
@@ -407,7 +487,7 @@ private theorem sum_ite_eq_and {α : Type*} [Fintype α] [DecidableEq α] (r : �
   by_cases hQ : Q <;> simp [hQ]
 
 theorem cutOp_eq_siteOp (v : Fin n) (a b : Fin q) :
-    cutOp v a b = ConeLower.siteOp v (Matrix.single a b 1) := by
+    cutOp v a b = siteOp v (Matrix.single a b 1) := by
   ext x y
   have hterm : ∀ w : OffReg q v, inc (siteIns v a) x w * (inc (siteIns v b))ᴴ w y =
       if w = (fun j => x j.1 : OffReg q v) ∧ (a = x v ∧ b = y v ∧ ∀ k, k ≠ v → x k = y k)
@@ -432,9 +512,9 @@ theorem cutOp_eq_siteOp (v : Fin n) (a b : Fin q) :
         rw [ite_eq_right hb, ite_eq_right hab, star_zero, mul_zero]
     · have hab : ¬(x = siteIns v a w ∧ y = siteIns v b w) := fun h => ha h.1
       rw [ite_eq_right ha, ite_eq_right hab, zero_mul]
-  have hR : ConeLower.siteOp v (Matrix.single a b (1 : ℂ)) x y =
+  have hR : siteOp v (Matrix.single a b (1 : ℂ)) x y =
       if a = x v ∧ b = y v ∧ ∀ k, k ≠ v → x k = y k then (1 : ℂ) else 0 := by
-    rw [ConeLower.siteOp_apply, Matrix.single_apply]
+    rw [siteOp_apply, Matrix.single_apply]
     by_cases h1 : ∀ k, k ≠ v → x k = y k
     · by_cases h2 : a = x v ∧ b = y v
       · have h3 : a = x v ∧ b = y v ∧ ∀ k, k ≠ v → x k = y k := ⟨h2.1, h2.2, h1⟩
@@ -473,8 +553,8 @@ theorem hsSq_cutOp (v : Fin n) (a b : Fin q) : hsSq (cutOp v a b) = (q : ℝ) ^ 
 theorem isTriv_conj_cutOp {A : Finset (Fin n)} {L : ℕ} (S : Fin L → Edge n)
     (hS : ∀ t, (S t).1.1 ∈ A ↔ (S t).1.2 ∈ A) (g : Fin L → UG (Fin q × Fin q)) {v : Fin n}
     (hv : v ∈ A) (a b : Fin q) :
-    ∀ z ∉ A, ConeLower.IsTriv z (circuit S g * cutOp v a b * (circuit S g)ᴴ) := by
-  have hX : ∀ z ∉ A, ConeLower.IsTriv z (cutOp v a b) := by
+    ∀ z ∉ A, IsTriv z (circuit S g * cutOp v a b * (circuit S g)ᴴ) := by
+  have hX : ∀ z ∉ A, IsTriv z (cutOp v a b) := by
     intro z hz
     rw [cutOp_eq_siteOp]
     have hzv : z ≠ v := by
@@ -482,10 +562,7 @@ theorem isTriv_conj_cutOp {A : Finset (Fin n)} {L : ℕ} (S : Fin L → Edge n)
       rw [h] at hz
       exact hz hv
     exact isTriv_siteOp hzv _
-  intro z hz
-  refine ConeLower.isTriv_circuit_conj S g (cutOp v a b) A hX z ?_
-  rw [coneSites_of_uncrossed S hS]
-  exact hz
+  exact isTriv_conj_circuit_of_uncrossed S hS g (cutOp v a b) hX
 
 end CutOp
 

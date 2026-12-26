@@ -35,7 +35,7 @@ seed lifts: if `T₂` gates (and every larger number) give strong 2-error at mos
 ## Constants
 
 With `θ = kTheta 136 ε k`:
-* `rgEta n q k ε = min (kEpsTwo 136 ε k) (etaArbP n q k θ)`: the accuracy of the `k = 2` seed;
+* `rgEta n q k ε = min (kEpsTwo 136 ε k) (etaArbLvl n q k θ)`: the accuracy of the `k = 2` seed;
 * `rgDepthLift n q k E T₂ Δ ε = (k − 1) T₂ + (k − 2) reNarb n q k E Δ θ`;
 * `rgDepthCut = rgDepthLift` with `T₂ = rgT2Cut n q ĉ rgEta`;
 * `rgDepthDeg = rgDepthLift` with `T₂ = rgT2Deg n q d E (diam G) λ rgEta`.
@@ -59,8 +59,8 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- Accuracy of the `k = 2` seed: `min (kEpsTwo 136 ε k) (etaArbP n q k θ)`, `θ = kTheta 136 ε k`. -/
-def rgEta (n q k : ℕ) (ε : ℝ) : ℝ := min (kEpsTwo 136 ε k) (etaArbP n q k (kTheta 136 ε k))
+/-- Accuracy of the `k = 2` seed: `min (kEpsTwo 136 ε k) (etaArbLvl n q k θ)`, `θ = kTheta 136 ε k`. -/
+def rgEta (n q k : ℕ) (ε : ℝ) : ℝ := min (kEpsTwo 136 ε k) (etaArbLvl n q k (kTheta 136 ε k))
 
 /-- Gates for strong `k`-error `ε` from a `k = 2` seed of `T₂` gates: `(k − 1) T₂ + (k − 2) reNarb`. -/
 def rgDepthLift (n q k E T₂ : ℕ) (Δ ε : ℝ) : ℕ :=

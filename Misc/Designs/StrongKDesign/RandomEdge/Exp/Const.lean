@@ -29,7 +29,7 @@ Arithmetic facts about the constants of `Misc/Designs/StrongKDesign/RandomEdgeEx
 * Theorem RE′: `le_reNarbQ`, `reAord_le_reAarb`, `reAarb_nonneg`,
   **`mul_arbKblk_le_reAarb : 66 κ_J arbKblk E ≤ reAarb`**, `reAreg_le_reAarb`, `reAreg_nonneg`,
   `reAlvlArb_of_fit`, `reAlvlArb_of_not_fit`, `reAlvlArb_nonneg`, `reNarbQ_le_reNarb`; the two branches of
-  `reNmid` and `reEtaMid`; `reEtaMid_le_etaArbP`, `reEtaMid_le_sleEta`, `reEtaMid_pos`, **`reSeedMid_mem`**.
+  `reNmid` and `reEtaMid`; `reEtaMid_le_etaArbLvl`, `reEtaMid_le_sleEta`, `reEtaMid_pos`, **`reSeedMid_mem`**.
 -/
 
 noncomputable section
@@ -160,15 +160,15 @@ theorem reNmid_of_not_large (hL : ¬ SleLarge n q k d Δ θ) : reNmid n q k d E 
   exact ite_eq_right_of_eq_false _ _ (eq_false hL)
 
 theorem reEtaMid_of_large (hL : SleLarge n q k d Δ θ) :
-    reEtaMid n q k d Δ θ = min (sleEta n q k d Δ θ) (etaArbP n q k θ) := by
+    reEtaMid n q k d Δ θ = min (sleEta n q k d Δ θ) (etaArbLvl n q k θ) := by
   unfold reEtaMid
   exact ite_eq_left_of_eq_true _ _ (eq_true hL)
 
-theorem reEtaMid_of_not_large (hL : ¬ SleLarge n q k d Δ θ) : reEtaMid n q k d Δ θ = etaArbP n q k θ := by
+theorem reEtaMid_of_not_large (hL : ¬ SleLarge n q k d Δ θ) : reEtaMid n q k d Δ θ = etaArbLvl n q k θ := by
   unfold reEtaMid
   exact ite_eq_right_of_eq_false _ _ (eq_false hL)
 
-theorem reEtaMid_le_etaArbP : reEtaMid n q k d Δ θ ≤ etaArbP n q k θ := by
+theorem reEtaMid_le_etaArbLvl : reEtaMid n q k d Δ θ ≤ etaArbLvl n q k θ := by
   by_cases hL : SleLarge n q k d Δ θ
   · rw [reEtaMid_of_large hL]
     exact min_le_right _ _
@@ -180,7 +180,7 @@ theorem reEtaMid_le_sleEta (hL : SleLarge n q k d Δ θ) : reEtaMid n q k d Δ �
 
 theorem reEtaMid_pos (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hd : 1 ≤ d) (hΔ : 0 < Δ) (hθ : 0 < θ) :
     0 < reEtaMid n q k d Δ θ := by
-  have hA := etaArbP_pos (n := n) hq hk hn hθ
+  have hA := etaArbLvl_pos (n := n) hq hk hn hθ
   by_cases hL : SleLarge n q k d Δ θ
   · rw [reEtaMid_of_large hL]
     exact lt_min (sleEta_pos hq hk (by omega) hd hΔ hθ) hA

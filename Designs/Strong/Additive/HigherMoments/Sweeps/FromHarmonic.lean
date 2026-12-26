@@ -181,9 +181,8 @@ theorem middleWinAt_sweeps_of_harm (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGap
   refine aFwdLe_of_harm hq _ B₂ y (c := sweepRate g γ ^ M) (by positivity) (pow_nonneg hr0 _)
     (hharm a W hW x B₁ hB₁) ?_ ?_
   · intro p r hr hpr
-    obtain ⟨Ts, hlen, hTs, rfl⟩ := tiled_iff.1 hB₂
-    have h := hsContr_sweeps (q := q) (k := k) hγ hgap hr hpr hg hn Ts fun T hT => (hTs T hT).1.1
-    rwa [hlen] at h
+    exact hsContr_sweeps (q := q) (k := k) hγ hgap hr hpr hg hn
+      (hasWindowsL_mono (hasWindowsL_of_tiled hB₂) fun T hT => hT.1.1)
   · have h1 : Real.sqrt (θ ^ 2 / 4) = θ / 2 := by
       rw [show θ ^ 2 / 4 = (θ / 2) ^ 2 by ring, Real.sqrt_sq (by positivity)]
     have h2 : Real.sqrt (sweepRate g γ ^ M * k) ≤ θ := by

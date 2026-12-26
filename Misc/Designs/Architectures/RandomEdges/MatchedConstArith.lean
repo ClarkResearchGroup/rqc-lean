@@ -586,8 +586,8 @@ theorem mc_log_inv_etaLvl (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : �
   push_cast
   linarith
 
-theorem mc_log_inv_etaArbP (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    Real.log (1 / etaArbP n q k θ) ≤ mcEta q k Δ * (Real.log n + Real.log (1 / θ)) := by
+theorem mc_log_inv_etaArbLvl (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    Real.log (1 / etaArbLvl n q k θ) ≤ mcEta q k Δ * (Real.log n + Real.log (1 / θ)) := by
   have hs := mc_one_le_s hn hθ hθ2
   have hs0 : 0 ≤ Real.log n + Real.log (1 / θ) := by linarith
   have hT := mcT_ge_two k
@@ -598,7 +598,7 @@ theorem mc_log_inv_etaArbP (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0
   have h4 : 0 ≤ 2 * (q : ℝ) * mcL q k Δ := by positivity
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg _
-  unfold etaArbP
+  unfold etaArbLvl
   rcases min_choice (etaArb n q k θ) (etaLvl k θ) with h | h <;> rw [h]
   · refine h1.trans (mul_le_mul_of_nonneg_right ?_ hs0)
     unfold mcEta
@@ -615,7 +615,7 @@ theorem mc_log_inv_rsEtaStar (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hn : 
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   unfold rsEtaStar
-  rcases min_choice (rsEta n q k Δ θ) (etaArbP n q k θ) with h | h <;> rw [h]
+  rcases min_choice (rsEta n q k Δ θ) (etaArbLvl n q k θ) with h | h <;> rw [h]
   · have h1 := mc_rsL hq hk hΔ hn hθ hθ2
     have hL := mcL_pos q k Δ
     unfold rsEta
@@ -628,7 +628,7 @@ theorem mc_log_inv_rsEtaStar (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hn : 
     unfold mcEta
     push_cast
     linarith
-  · exact mc_log_inv_etaArbP hq hk hn hθ hθ2
+  · exact mc_log_inv_etaArbLvl hq hk hn hθ hθ2
 
 /-! ## Diameter and size -/
 
@@ -702,9 +702,9 @@ section Graph
 
 variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 
-theorem mc_etaArbP_le_one (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
-    etaArbP n q k θ ≤ 1 :=
-  etaArbP_le_etaArb.trans (etaArb_le_one hq (by omega) hn hθ hθ2)
+theorem mc_etaArbLvl_le_one (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ2 : θ ≤ 1 / 2) :
+    etaArbLvl n q k θ ≤ 1 :=
+  etaArbLvl_le_etaArb.trans (etaArb_le_one hq (by omega) hn hθ hθ2)
 
 /-- Large systems: `mcU1 E (D + s)` gates. -/
 theorem mc_mid_large (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapGe q k Δ) (hn : 2 ≤ n)
@@ -718,10 +718,10 @@ theorem mc_mid_large (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGa
     (Real.log_pos (by norm_num : (1 : ℝ) < 2)).le.trans (mc_log_inv_ge hθ hθ2)
   have hη : 0 < rsEtaStar n q k Δ θ := by
     unfold rsEtaStar rsEta
-    refine lt_min ?_ (etaArbP_pos hq hk hn hθ)
+    refine lt_min ?_ (etaArbLvl_pos hq hk hn hθ)
     have : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
     positivity
-  have hη1 : rsEtaStar n q k Δ θ ≤ 1 := (min_le_right _ _).trans (mc_etaArbP_le_one hq hk hn hθ hθ2)
+  have hη1 : rsEtaStar n q k Δ θ ≤ 1 := (min_le_right _ _).trans (mc_etaArbLvl_le_one hq hk hn hθ hθ2)
   refine ⟨rgT2Deg n q (q ^ 2) (reE G) G.diam (mcLm q) (rsEtaStar n q k Δ θ) + rsNstar n q k (reE G) Δ θ, ?_, ?_⟩
   · have h1 := mc_seed_count hq hn hE (mc_one_le_diam hn hconn) hη hη1 (mcEta_nonneg q k Δ)
       (by linarith : Real.log n ≤ Real.log n + Real.log (1 / θ)) (mc_log_inv_rsEtaStar hq hk hΔ hn hθ hθ2)
@@ -743,13 +743,13 @@ theorem mc_mid_any (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap : PathGapG
   have hs := mc_one_le_s hn hθ hθ2
   have hL0 : 0 ≤ Real.log (1 / θ) :=
     (Real.log_pos (by norm_num : (1 : ℝ) < 2)).le.trans (mc_log_inv_ge hθ hθ2)
-  have hη := etaArbP_pos hq hk hn hθ
-  have hη1 := mc_etaArbP_le_one hq hk hn hθ hθ2
-  refine ⟨rgT2Deg n q (q ^ 2) (reE G) G.diam (mcLm q) (etaArbP n q k θ) + reNarb n q k (reE G) Δ θ, ?_, ?_⟩
+  have hη := etaArbLvl_pos hq hk hn hθ
+  have hη1 := mc_etaArbLvl_le_one hq hk hn hθ hθ2
+  refine ⟨rgT2Deg n q (q ^ 2) (reE G) G.diam (mcLm q) (etaArbLvl n q k θ) + reNarb n q k (reE G) Δ θ, ?_, ?_⟩
   · have hs2 : Real.log n + Real.log (1 / θ) ≤ (Real.log n + Real.log (1 / θ)) ^ 2 := le_self_pow₀ hs (by norm_num)
     have h1 := mc_seed_count hq hn hE (mc_one_le_diam hn hconn) hη hη1 (mcEta_nonneg q k Δ)
       (by linarith : Real.log n ≤ (Real.log n + Real.log (1 / θ)) ^ 2)
-      ((mc_log_inv_etaArbP (Δ := Δ) hq hk hn hθ hθ2).trans (mul_le_mul_of_nonneg_left hs2 (mcEta_nonneg q k Δ)))
+      ((mc_log_inv_etaArbLvl (Δ := Δ) hq hk hn hθ hθ2).trans (mul_le_mul_of_nonneg_left hs2 (mcEta_nonneg q k Δ)))
     have h2 := mc_reNarb hq hk hΔ hn hE hθ hθ2
     have hN := mcA_nonneg (k := k) hq hΔ
     have h3 : 0 ≤ mcA q k Δ * (reE G * (G.diam : ℝ)) := by positivity

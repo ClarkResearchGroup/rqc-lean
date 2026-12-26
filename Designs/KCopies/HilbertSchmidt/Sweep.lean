@@ -23,6 +23,7 @@ Cauchy–Schwarz (at most `g` terms) and the count of earlier touching gates (at
 
 ## Main results
 
+* `hsN_chanList_le_hsN`: a gate list does not increase the Hilbert–Schmidt norm;
 * `sum_hsF_chanList_le`: the one-pass inequality;
 * `hsN_chanList_le_of_haarCE_eq_zero`: one pass on `ker E`;
 * **`hsN_sweeps_sub_haarCE_le`**: `s` passes, every `X`.
@@ -52,6 +53,15 @@ theorem card_filter_fin_eq (M : ℕ) (P : ℕ → Prop) [DecidablePred P] :
   · intro b hb
     simp only [Finset.mem_filter, Finset.mem_range] at hb
     exact ⟨⟨b, hb.1⟩, by simpa using hb.2, rfl⟩
+
+/-- A gate list does not increase the Hilbert–Schmidt norm. -/
+theorem hsN_chanList_le_hsN {p p' : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (l : List (Edge n))
+    (Z : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) : hsN (chanList p p' α l Z) ≤ hsN Z := by
+  induction l generalizing Z with
+  | nil => simp
+  | cons e l ih =>
+    rw [chanList_cons]
+    exact (ih _).trans (hsN_map_le (isCondExp_gateCE p p' α e) Z)
 
 theorem chanList_haarCE (l : List (Edge n))
     (Y : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :

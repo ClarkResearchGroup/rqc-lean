@@ -39,7 +39,7 @@ theorem rgEta_mem (hq : 2 ≤ q) (hk : 3 ≤ k) (hn : 2 ≤ n) (hε0 : 0 < ε) (
     0 < rgEta n q k ε ∧ rgEta n q k ε ≤ 1 := by
   have hK := kEpsTwo_mem (k := k) (κ := 136) le_rfl hε0 hε1
   have hθ := kTheta_pos (κ := 136) (by norm_num) hε0 k
-  have hA := etaArbP_pos (n := n) hq (by omega : 2 ≤ k) hn hθ
+  have hA := etaArbLvl_pos (n := n) hq (by omega : 2 ≤ k) hn hθ
   unfold rgEta
   exact ⟨lt_min hK.1 hA, (min_le_left _ _).trans hK.2⟩
 
@@ -54,7 +54,7 @@ theorem randomEdgeGraphK_lift (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 3 ≤ k) (hε0
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (reE_pos hn hconn)
   have hηL : rgEta n q k ε ≤ kEpsTwo 136 ε k := by unfold rgEta; exact min_le_left _ _
-  have hηM : rgEta n q k ε ≤ etaArbP n q k (kTheta 136 ε k) := by unfold rgEta; exact min_le_right _ _
+  have hηM : rgEta n q k ε ≤ etaArbLvl n q k (kTheta 136 ε k) := by unfold rgEta; exact min_le_right _ _
   refine sErrLe_iidLawW_of_blocks (iidLevelW hw0 hw1) hk (κ := 136) le_rfl hε0 hε1
     (TL := T₂) (TM := reNarb n q k (reE G) Δ (kTheta 136 ε k)) ?_ ?_ hT
   · intro m hm

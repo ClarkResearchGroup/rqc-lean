@@ -1,6 +1,6 @@
 import Misc.Designs.BlockEquilibration.RandomEdgeStatement
 import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
-import Designs.TwoCopies.LabelChain.TotalVariation
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 
 /-!
 # Same-type experiments against gates on independently sampled edges

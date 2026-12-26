@@ -924,13 +924,11 @@ theorem twoDesignBrickworkLineRate : TwoDesignBrickworkLineRate := by
     have hGs : Gs.length = T - 1 := by simp at hlen; omega
     rw [hadv]
     by_cases hQ : Q₁.forward = Q₂.forward
-    · have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-      have hth1 : 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        nlinarith only [sq_nonneg ((q : ℝ) - 1)]
+    · obtain ⟨hth0, hth1⟩ := sameVal_rate_bounds hq
       refine (advantage_same_le_sameVal hq hn _ Q₁ Q₂ hQ x).trans ?_
       rw [heq]
-      refine (sameVal_circuit (by omega) (by positivity) hth1 hAlt).trans (le_trans (le_of_eq ?_) hsame)
+      refine (sameVal_circuit (by omega) hth0 hth1 hAlt).trans (le_trans ((mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ hth0 (sameVal_rate_le q) Gs.length) (Nat.cast_nonneg _)).trans_eq ?_) hsame)
       rw [hGs, pow_one, Nat.cast_sub (by omega), Nat.cast_one]
       ring
     · refine (advantage_mixed_le hq hn _ Q₁ Q₂ hQ x).trans ?_

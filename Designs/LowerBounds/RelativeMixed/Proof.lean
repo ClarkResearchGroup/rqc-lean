@@ -1,8 +1,10 @@
 import Designs.LowerBounds.RelativeMixed.Statement
 import Designs.Model.RandomSchedule
-import Designs.LowerBounds.WeakDepth.Chain
 import Designs.Model.TwoQueries.CircuitTwirl
+import Designs.Operational.Relative
 import Designs.TwoCopies.Criteria.MixedLower
+import Designs.TwoCopies.SupportCoupling.Coupling
+import Designs.TwoCopies.VoterReduction.LightConeProof
 
 /-!
 # Relative error with one forward and one conjugate query forces order `n` gates across every cut: proofs
@@ -11,12 +13,18 @@ The statements are in `Statement.lean`.
 
 The test: for a Pauli string `s` supported in `A`, the weight of `Uᴴ P_s U` on the nonidentity strings supported in `A`
 is a sum of squared moduli of linear functions of `U ⊗ Ū`. The hypothesis `SecRelUpper μ 1 1 C` therefore bounds its
-average by `C` times the Haar average. The Haar average is `(Q^|A| − 1)/(Q^n − 1)`. For a fixed list of gates the average
-weight is at least `(Q+1)^(−t_A)`: the string evolves by the chain `gateKernel`, and a gate across `A` keeps the string in the
-set with probability at least `1/(Q+1)`.
+average by `C` times the Haar average `(Q^|A| − 1)/(Q^n − 1)`, `Q = q²`. By duality the average over the gates is the
+probability that the voter model started from the complement of `A` does not meet the support of `s` at the end. This
+gives one bound for every set `A` and every nonempty `T ⊆ A` (`mean_avoid_le`):
+`𝔼_X ℙ(the voter set started from Aᶜ avoids T) ≤ C (Q^|A| − 1)/(Q^n − 1)`.
+
+For a fixed list of gates the probability is at least `(Q+1)^(−t_A)` (`le_ex_avoid`): only a gate across `A` can bring
+the voter set into `A`, and with probability at least `1/(Q+1)` it does not. This proves `MixedCutBound`. On the open
+chain, with `A = T` the last site, the voter set is a domain wall; see `Designs/LowerBounds/ChainDepth/Relative.lean`.
 
 ## Main results
 
+* `mean_avoid_le`: the bound for every `A` and `T`.
 * `mixedCutBound`, `mixedFixedBound`, `mixedRandomBound`, `mixedIidBound`: the four statements.
 -/
 
@@ -29,15 +37,8 @@ open StrongDesign StrongDesign.MixedLower
 
 namespace StrongKDesign
 
-/-! ## The Choi matrix in the sector `(1, 1)` -/
-
-/-- Row or column index of the Choi matrix: an output and an input basis label of `U ⊗ Ū`. -/
+/-- Row or column index of the Choi matrix in the sector `(1, 1)`: an output and an input basis label of `U ⊗ Ū`. -/
 abbrev MixedIdx (n q : ℕ) := PReg n q 1 1 × PReg n q 1 1
-
-/-- The Choi matrix of `Y ↦ 𝔼_μ R(U) Y R(U)ᴴ` with `R(U) = U ⊗ Ū`: the entry at `(k, l)` is
-`𝔼_μ [R(U)_k · conj (R(U)_l)]`. It is `secChoi 1 1 (cAvg μ)` by definition. -/
-def mixedChoi {n q : ℕ} (μ : Avg n q) : Matrix (MixedIdx n q) (MixedIdx n q) ℂ :=
-  Matrix.of fun k l => cAvg μ fun U => parRep 1 1 U k.1 k.2 * star (parRep 1 1 U l.1 l.2)
 
 end StrongKDesign
 
@@ -94,110 +95,93 @@ theorem sum_pcCoeff [NeZero q] (P U : Matrix (Reg n q) (Reg n q) ℂ) (a : PStri
     ∑ k, pcCoeff P a k * parRep 1 1 U k.1 k.2 = pc (Uᴴ * P * U) a := by
   simp only [pcCoeff, mul_assoc, ← Finset.mul_sum, sum_coeff, pc]
 
-/-! ## The quadratic form of the Choi matrix -/
-
-theorem continuous_entry (k : MixedIdx n q) {G : Type*} [TopologicalSpace G]
-    {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ} (hΨ : Continuous Ψ) :
-    Continuous fun g => parRep 1 1 (Ψ g) k.1 k.2 := by
-  unfold parRep
-  simp only [Matrix.of_apply]
-  refine (continuous_finsetProd _ fun i _ => hΨ.matrix_elem _ _).mul
-    (continuous_finsetProd _ fun j _ => (hΨ.matrix_elem _ _).star)
-
-/-- The function whose average is the entry `(k, l)` of the Choi matrix. -/
-def entryFun (k l : MixedIdx n q) (U : Matrix (Reg n q) (Reg n q) ℂ) : ℂ :=
-  parRep 1 1 U k.1 k.2 * star (parRep 1 1 U l.1 l.2)
-
-theorem continuous_entryFun (k l : MixedIdx n q) {G : Type*} [TopologicalSpace G]
-    {Ψ : G → Matrix (Reg n q) (Reg n q) ℂ} (hΨ : Continuous Ψ) : Continuous fun g => entryFun k l (Ψ g) :=
-  (continuous_entry k hΨ).mul (continuous_entry l hΨ).star
-
-/-- For a finite measure and a continuous function of the gates, `⟨∫ re, ∫ im⟩` is the integral. -/
-theorem mk_integral {G : Type*} [MeasurableSpace G] {μ : Measure G} {f : G → ℂ} (hf : Integrable f μ) :
-    (⟨∫ g, (f g).re ∂μ, ∫ g, (f g).im ∂μ⟩ : ℂ) = ∫ g, f g ∂μ :=
-  Complex.ext (integral_re hf) (integral_im hf)
-
-theorem quad_eq (J : Matrix (MixedIdx n q) (MixedIdx n q) ℂ) (w : MixedIdx n q → ℂ) :
-    star (star w) ⬝ᵥ (J *ᵥ star w) = ∑ k, ∑ l, w k * star (w l) * J k l := by
-  simp only [star_star, dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply]
-  exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
-
-/-- The quadratic form of a Choi matrix given by integrals is the integral of `|∑ w_k R_k|²`. -/
-theorem quad_integral {G : Type*} [MeasurableSpace G] (μ : Measure G)
-    (Ψ : G → Matrix (Reg n q) (Reg n q) ℂ) (hint : ∀ k l, Integrable (fun g => entryFun k l (Ψ g)) μ)
-    (w : MixedIdx n q → ℂ) :
-    ∑ k, ∑ l, w k * star (w l) * ∫ g, entryFun k l (Ψ g) ∂μ =
-      ((∫ g, ‖∑ k, w k * parRep 1 1 (Ψ g) k.1 k.2‖ ^ 2 ∂μ : ℝ) : ℂ) := by
-  have h : ∀ g, ((‖∑ k, w k * parRep 1 1 (Ψ g) k.1 k.2‖ ^ 2 : ℝ) : ℂ) =
-      ∑ k, ∑ l, w k * star (w l) * entryFun k l (Ψ g) := by
-    intro g
-    rw [Complex.ofReal_pow, ← Complex.mul_conj', ← Complex.star_def, star_sum, Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-    rw [star_mul', entryFun]
-    ring
-  rw [← integral_complex_ofReal]
-  simp_rw [h]
-  rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => (hint k l).const_mul _]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [integral_finsetSum _ fun l _ => (hint k l).const_mul _]
-  exact Finset.sum_congr rfl fun l _ => (integral_const_mul _ _).symm
-
-theorem mixedChoi_haar (k l : MixedIdx n q) :
-    mixedChoi (haarLaw : Avg n q) k l = ∫ U, entryFun k l (U : Matrix (Reg n q) (Reg n q) ℂ) ∂haar (Reg n q) :=
-  mk_integral (f := fun U : UG (Reg n q) => entryFun k l (U : Matrix (Reg n q) (Reg n q) ℂ))
-    (Rqc.integrable_of_continuous _ (continuous_entryFun k l continuous_subtype_val))
-
-theorem quad_haar (w : MixedIdx n q → ℂ) :
-    ∑ k, ∑ l, w k * star (w l) * mixedChoi (haarLaw : Avg n q) k l =
-      ((∫ U, ‖∑ k, w k * parRep 1 1 (U : Matrix (Reg n q) (Reg n q) ℂ) k.1 k.2‖ ^ 2 ∂haar (Reg n q) : ℝ) : ℂ) := by
-  simp_rw [mixedChoi_haar]
-  exact quad_integral _ _ (fun k l => Rqc.integrable_of_continuous _ (continuous_entryFun k l continuous_subtype_val)) w
-
-theorem integrable_entry {L : ℕ} (S : Fin L → Edge n) (k l : MixedIdx n q) :
-    Integrable (fun g => entryFun k l (circuit S g)) (gateMeasure q L) :=
-  integrable_gate_of_continuous (continuous_entryFun k l (continuous_circuit S))
-
-theorem mixedChoi_rand (X : RandomSchedule n) (k l : MixedIdx n q) :
-    mixedChoi (randLaw q X) k l =
-      ∑ ω, (X.prob ω : ℂ) * ∫ g, entryFun k l (circuit (X.sched ω).get g) ∂gateMeasure q (X.sched ω).length := by
-  have h : ∀ ω, (∫ g, entryFun k l (circuit (X.sched ω).get g) ∂gateMeasure q (X.sched ω).length) =
-      ⟨lawAvg (q := q) (X.sched ω).get (fun U => (entryFun k l U).re),
-        lawAvg (q := q) (X.sched ω).get (fun U => (entryFun k l U).im)⟩ := fun ω =>
-    (mk_integral (integrable_entry _ k l)).symm
-  simp only [h]
-  change (⟨∑ ω, X.prob ω * lawAvg (q := q) (X.sched ω).get (fun U => (entryFun k l U).re),
-    ∑ ω, X.prob ω * lawAvg (q := q) (X.sched ω).get (fun U => (entryFun k l U).im)⟩ : ℂ) = _
-  apply Complex.ext
-  · simp [Complex.re_sum]
-  · simp [Complex.im_sum]
-
-theorem quad_rand (X : RandomSchedule n) (w : MixedIdx n q → ℂ) :
-    ∑ k, ∑ l, w k * star (w l) * mixedChoi (randLaw q X) k l =
-      ((X.mean fun S => ∫ g, ‖∑ k, w k * parRep 1 1 (circuit S.get g) k.1 k.2‖ ^ 2 ∂gateMeasure q S.length : ℝ) : ℂ) := by
-  have h : ∑ k, ∑ l, w k * star (w l) * mixedChoi (randLaw q X) k l =
-      ∑ ω, (X.prob ω : ℂ) * ∑ k, ∑ l, w k * star (w l) *
-        ∫ g, entryFun k l (circuit (X.sched ω).get g) ∂gateMeasure q (X.sched ω).length := by
-    simp only [mixedChoi_rand, Finset.mul_sum]
-    conv_rhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    conv_rhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun ω _ => ?_
-    ring
-  rw [h, StrongDesign.RandomSchedule.mean, Complex.ofReal_sum]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  rw [quad_integral _ _ (integrable_entry _) w, Complex.ofReal_mul]
-
 /-- The hypothesis bounds the average of `|f|²`, for every linear function `f` of `U ⊗ Ū`. -/
 theorem mean_le_haar {X : RandomSchedule n} {C : ℝ} (h : SecRelUpper (randLaw q X) 1 1 C) (w : MixedIdx n q → ℂ) :
     (X.mean fun S => ∫ g, ‖∑ k, w k * parRep 1 1 (circuit S.get g) k.1 k.2‖ ^ 2 ∂gateMeasure q S.length) ≤
       C * ∫ U, ‖∑ k, w k * parRep 1 1 (U : Matrix (Reg n q) (Reg n q) ℂ) k.1 k.2‖ ^ 2 ∂haar (Reg n q) := by
-  have h' : ((C : ℂ) • mixedChoi (haarLaw : Avg n q) - mixedChoi (randLaw q X)).PosSemidef := h
-  have h0 := Matrix.PosSemidef.dotProduct_mulVec_nonneg h' (star w)
-  rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, dotProduct_smul, quad_eq, quad_eq, quad_haar,
-    quad_rand, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_sub, Complex.zero_le_real] at h0
-  exact sub_nonneg.mp h0
+  have hz : ∀ U : Matrix (Reg n q) (Reg n q) ℂ,
+      Complex.normSq (secForm (p := 1) (p' := 1) (star w) U) = ‖∑ k, w k * parRep 1 1 U k.1 k.2‖ ^ 2 := by
+    intro U
+    rw [Complex.normSq_eq_norm_sq]
+    simp only [secForm, Pi.star_apply, star_star]
+  have hform : ∀ ν : Measure (UG (Reg n q)), formAvg (p := 1) (p' := 1) ν (star w) =
+      ∫ U : UG (Reg n q), ‖∑ k, w k * parRep 1 1 (U : Matrix (Reg n q) (Reg n q) ℂ) k.1 k.2‖ ^ 2 ∂ν := by
+    intro ν
+    unfold formAvg
+    simp only [hz]
+  have hs : Continuous fun U : Matrix (Reg n q) (Reg n q) ℂ => ∑ k : MixedIdx n q, w k * parRep 1 1 U k.1 k.2 :=
+    continuous_finsetSum _ fun k _ => continuous_const.mul (continuous_parRep_apply 1 1 k.1 k.2 continuous_id)
+  have hc : Continuous fun U : Matrix (Reg n q) (Reg n q) ℂ =>
+      ‖∑ k : MixedIdx n q, w k * parRep 1 1 U k.1 k.2‖ ^ 2 := hs.norm.pow 2
+  have hlaw := isLawOf_scheduleLaw (q := q) X _ hc
+  have h1 := ((isLawOf_scheduleLaw (q := q) X).secRelUpper_iff 1 1 C).1 h (star w)
+  rw [hform, hform] at h1
+  exact le_trans (le_of_eq hlaw.symm) h1
 
-/-! ## The Pauli chain on a set of sites -/
+/-! ## The voter model from the complement of a set -/
+
+/-- The indicator that the set `D` does not meet `T`. -/
+def avoid (T D : Finset (Fin n)) : ℝ := if Disjoint T D then 1 else 0
+
+theorem avoid_nonneg (T D : Finset (Fin n)) : 0 ≤ avoid T D := by
+  unfold avoid
+  split_ifs
+  exacts [zero_le_one, le_rfl]
+
+theorem cutGates_cons (A : Finset (Fin n)) (e : Edge n) (S : List (Edge n)) :
+    cutGates A (e :: S) = cutGates A S + if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else 1 := by
+  unfold cutGates
+  rw [List.countP_cons]
+  by_cases h : (e.1.1 ∈ A ↔ e.1.2 ∈ A)
+  · simp [h]
+  · simp only [h, not_false_eq_true, decide_true, ↓reduceIte]
+
+/-- The voter model started outside `A` avoids every `T ⊆ A` at the end with probability at least `(q²+1)^(−t_A)`. -/
+theorem le_ex_avoid (q : ℕ) {A T : Finset (Fin n)} (hT : T ⊆ A) (S : List (Edge n)) :
+    ∀ V : Finset (Fin n), Disjoint A V → (((q : ℝ) ^ 2 + 1) ^ cutGates A S)⁻¹ ≤ Coins.ex q S V (avoid T) := by
+  have hx : ∀ x : ℝ, x = coefP q * x + (1 - coefP q) * x := fun x => by ring
+  have hQ : (0 : ℝ) < (q : ℝ) ^ 2 + 1 := by positivity
+  induction S with
+  | nil =>
+    intro V hV
+    have h : avoid T V = 1 := ite_eq_left (hV.mono_left hT)
+    rw [Coins.ex_nil, h]
+    simp [cutGates]
+  | cons e S ih =>
+    intro V hV
+    by_cases hc : IsConflict V e
+    · have h2 := ih (Coins.step V e false) (by
+        rw [Coins.step_false hc]
+        exact hV.mono_right ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _)))
+      rw [Coins.ex_cons, cutGates_cons]
+      by_cases hA : (e.1.1 ∈ A ↔ e.1.2 ∈ A)
+      · -- one end is in `V`, so both ends are outside `A`
+        have ha : e.1.1 ∉ A ∧ e.1.2 ∉ A := by
+          rcases hc with ⟨hv, -⟩ | ⟨-, hv⟩
+          · have h := Finset.disjoint_right.1 hV hv
+            exact ⟨h, fun h' => h (hA.2 h')⟩
+          · have h := Finset.disjoint_right.1 hV hv
+            exact ⟨fun h' => h (hA.1 h'), h⟩
+        have h1 := ih (Coins.step V e true) (by
+          rw [Coins.step_true hc, Finset.disjoint_insert_right, Finset.disjoint_insert_right]
+          exact ⟨ha.1, ha.2, hV⟩)
+        rw [ite_eq_left hA, add_zero]
+        exact le_trans (le_of_eq (hx _)) (add_le_add (mul_le_mul_of_nonneg_left h1 (Coins.coefP_nonneg q))
+          (mul_le_mul_of_nonneg_left h2 (Coins.one_sub_coefP_nonneg q)))
+      · have hp : 1 - coefP q = ((q : ℝ) ^ 2 + 1)⁻¹ := by
+          rw [Graphical.one_sub_coefP, coefB, one_div]
+        rw [ite_eq_right hA, pow_succ ((q : ℝ) ^ 2 + 1) (cutGates A S), mul_inv, hp,
+          mul_comm (((q : ℝ) ^ 2 + 1) ^ cutGates A S)⁻¹]
+        exact le_trans (mul_le_mul_of_nonneg_left h2 (inv_nonneg.2 hQ.le))
+          (le_add_of_nonneg_left (mul_nonneg (Coins.coefP_nonneg q) (Coins.ex_nonneg q S _ (avoid_nonneg T))))
+    · have hle : cutGates A S ≤ cutGates A (e :: S) := by
+        rw [cutGates_cons]
+        exact Nat.le_add_right _ _
+      have h1 : (1 : ℝ) ≤ (q : ℝ) ^ 2 + 1 := le_add_of_nonneg_left (sq_nonneg _)
+      rw [Coins.ex_cons, Coins.step_of_not_conflict hc, Coins.step_of_not_conflict hc, ← hx]
+      exact le_trans (inv_anti₀ (pow_pos hQ _) (pow_le_pow_right₀ h1 hle)) (ih V hV)
+
+/-! ## The weight of a Pauli string on a set of sites -/
 
 section Chain
 
@@ -221,163 +205,70 @@ theorem card_inside (A : Finset (Fin n)) : ((inside q A).card : ℝ) = ((q : ℝ
   push_cast
   ring
 
-/-- If every choice of new labels in `T` gives a string of `inside q A`, the gate puts at least `|T|/(q⁴ − 1)` on
-`inside q A`. -/
-theorem card_le_sum_gate (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : PString n q} (hs : s ∈ inside q A)
-    (hon : ¬(s e.1.1 = 0 ∧ s e.1.2 = 0)) (T : Finset ((Fin q × Fin q) × (Fin q × Fin q)))
-    (hT : ∀ p ∈ T, p ≠ 0 ∧ (e.1.1 ∉ A → p.1 = 0) ∧ (e.1.2 ∉ A → p.2 = 0)) :
-    (T.card : ℝ) * (1 / ((q : ℝ) ^ 4 - 1)) ≤ ∑ r ∈ inside q A, gateKernel e s r := by
-  obtain ⟨-, hsA⟩ := mem_inside.mp hs
-  set F := (inside q A).filter fun r =>
-    (∀ k, k ≠ e.1.1 → k ≠ e.1.2 → r k = s k) ∧ ¬(r e.1.1 = 0 ∧ r e.1.2 = 0) with hF
-  have hTF : T.card ≤ F.card := by
-    refine Finset.card_le_card_of_injOn (fun p => Function.update (Function.update s e.1.1 p.1) e.1.2 p.2)
-      (fun p hp => ?_) fun p _ p' _ hpp => ?_
-    · beta_reduce
-      obtain ⟨hp0, hp1, hp2⟩ := hT p hp
-      have hat : ¬(Function.update (Function.update s e.1.1 p.1) e.1.2 p.2 e.1.1 = 0 ∧
-          Function.update (Function.update s e.1.1 p.1) e.1.2 p.2 e.1.2 = 0) := by
-        rw [Function.update_of_ne e.2, Function.update_self, Function.update_self]
-        exact fun h => hp0 (Prod.ext h.1 h.2)
-      refine Finset.mem_filter.mpr ⟨mem_inside.mpr ⟨fun h => hat ?_, fun i hi => ?_⟩, fun k h1 h2 => ?_, hat⟩
-      · rw [h]
-        exact ⟨rfl, rfl⟩
-      · by_cases h2 : i = e.1.2
-        · subst h2
-          rw [Function.update_self]
-          exact hp2 hi
-        rw [Function.update_of_ne h2]
-        by_cases h1 : i = e.1.1
-        · subst h1
-          rw [Function.update_self]
-          exact hp1 hi
-        rw [Function.update_of_ne h1]
-        exact hsA i hi
-      · rw [Function.update_of_ne h2, Function.update_of_ne h1]
-    · have h1 := congrFun hpp e.1.1
-      have h2 := congrFun hpp e.1.2
-      simp only [Function.update_of_ne e.2, Function.update_self] at h1 h2
-      exact Prod.ext h1 h2
-  have hval : ∑ r ∈ F, gateKernel e s r = (F.card : ℝ) * (1 / ((q : ℝ) ^ 4 - 1)) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const]
-    refine Finset.sum_congr rfl fun r hr => ?_
-    have h := (Finset.mem_filter.mp hr).2
-    exact WeakLower.gateKernel_on hon h.1 h.2
-  have h4 : (0 : ℝ) ≤ 1 / ((q : ℝ) ^ 4 - 1) := by
-    have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have h16 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hq' 4
-    exact one_div_nonneg.mpr (by linarith only [h16])
-  calc (T.card : ℝ) * (1 / ((q : ℝ) ^ 4 - 1)) ≤ (F.card : ℝ) * (1 / ((q : ℝ) ^ 4 - 1)) :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast hTF) h4
-    _ = ∑ r ∈ F, gateKernel e s r := hval.symm
-    _ ≤ ∑ r ∈ inside q A, gateKernel e s r :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          fun r _ _ => WeakLower.gateKernel_nonneg hq e s r
+/-- A string lies in `inside q A` if and only if its support is nonempty and does not meet the complement of `A`. -/
+theorem mem_inside_iff_supp {A : Finset (Fin n)} {a : PString n q} :
+    a ∈ inside q A ↔ (supp a).Nonempty ∧ Disjoint (supp a) Aᶜ := by
+  rw [mem_inside]
+  refine and_congr ⟨fun h => ?_, ?_⟩ ⟨fun h => ?_, fun h i hi => ?_⟩
+  · obtain ⟨i, hi⟩ := Function.ne_iff.1 h
+    exact ⟨i, mem_supp.2 hi⟩
+  · rintro ⟨i, hi⟩ h0
+    exact mem_supp.1 hi (congrFun h0 i)
+  · exact Finset.disjoint_left.2 fun i hi hiA => mem_supp.1 hi (h i (Finset.mem_compl.1 hiA))
+  · by_contra hne
+    exact Finset.disjoint_left.1 h (mem_supp.2 hne) (Finset.mem_compl.2 hi)
 
-/-- A gate keeps a string of `inside q A` in this set with probability at least `1`, or `1/(q²+1)` if it acts across
-`A`. -/
-theorem sum_gate_inside (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : PString n q} (hs : s ∈ inside q A) :
-    (if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 1 else ((q : ℝ) ^ 2 + 1)⁻¹) ≤ ∑ r ∈ inside q A, gateKernel e s r := by
-  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have h16 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hq' 4
-  have h4 : (q : ℝ) ^ 4 - 1 ≠ 0 := by
+/-- **Duality.** The probability that a string is supported in `A` after the gates is the probability that the voter
+model started from the complement of `A` avoids the support of the string at the end. -/
+theorem sum_inside_circuitKernel (hq : 2 ≤ q) (A : Finset (Fin n)) (S : List (Edge n)) {s : PString n q}
+    (hs : (supp s).Nonempty) :
+    ∑ a ∈ inside q A, circuitKernel S.get s a = Coins.ex q S Aᶜ (avoid (supp s)) := by
+  let φ : Finset (Fin n) → ℝ := fun T => if T.Nonempty ∧ Disjoint T Aᶜ then 1 else 0
+  have h1 : ∑ a ∈ inside q A, circuitKernel S.get s a = ∑ a, circuitKernel S.get s a * φ (supp a) := by
+    have h : ∀ a, circuitKernel S.get s a * φ (supp a) = if a ∈ inside q A then circuitKernel S.get s a else 0 := by
+      intro a
+      by_cases ha : a ∈ inside q A
+      · have h0 : φ (supp a) = 1 := ite_eq_left (mem_inside_iff_supp.1 ha)
+        rw [ite_eq_left ha, h0, mul_one]
+      · have h0 : φ (supp a) = 0 := ite_eq_right fun h' => ha (mem_inside_iff_supp.2 h')
+        rw [ite_eq_right ha, h0, mul_zero]
+    simp only [h, Finset.sum_ite_mem, Finset.univ_inter]
+  have h2 : ∑ a, circuitKernel S.get s a * φ (supp a) = ∑ T, suppKernel q S.get (supp s) T * φ T :=
+    sum_circuitKernel_supp hq S.get s φ
+  have h3 : ∑ T, suppKernel q S.get (supp s) T * φ T =
+      Graphical.markEx q S.length fun m => φ (Graphical.suppMap S.get m (supp s)) :=
+    Graphical.suppKernel_sum q S.get (supp s) φ
+  have h4 : (fun m => φ (Graphical.suppMap S.get m (supp s))) =
+      fun m => avoid (supp s) (Graphical.voterMap S.get m Aᶜ) := by
+    funext m
+    have hd : Disjoint (Graphical.suppMap S.get m (supp s)) Aᶜ ↔
+        Disjoint (supp s) (Graphical.voterMap S.get m Aᶜ) := by
+      rw [← not_iff_not, Finset.not_disjoint_iff, Finset.not_disjoint_iff]
+      exact Graphical.duality S.get m (supp s) Aᶜ
+    by_cases h : Disjoint (supp s) (Graphical.voterMap S.get m Aᶜ)
+    · have h0 : φ (Graphical.suppMap S.get m (supp s)) = 1 :=
+        ite_eq_left ⟨suppMap_nonempty S.get m hs, hd.2 h⟩
+      rw [h0, avoid, ite_eq_left h]
+    · have h0 : φ (Graphical.suppMap S.get m (supp s)) = 0 := ite_eq_right fun h' => h (hd.1 h'.2)
+      rw [h0, avoid, ite_eq_right h]
+  have h5 : ∑ D, voterKernel q S.get Aᶜ D * avoid (supp s) D =
+      Graphical.markEx q S.length fun m => avoid (supp s) (Graphical.voterMap S.get m Aᶜ) :=
+    Graphical.voterKernel_sum q S.get Aᶜ (avoid (supp s))
+  have h6 := Coins.ex_ofFn_eq q S.get Aᶜ (avoid (supp s))
+  rw [List.ofFn_get] at h6
+  exact h1.trans (h2.trans (h3.trans ((congrArg (Graphical.markEx q S.length) h4).trans (h5.symm.trans h6.symm))))
+
+/-- Every set of sites is the support of a Pauli string. -/
+theorem exists_supp_eq (hq : 2 ≤ q) (T : Finset (Fin n)) : ∃ s : PString n q, supp s = T := by
+  let lab : Fin q × Fin q := (⟨1, by omega⟩, 0)
+  have hlab : lab ≠ 0 := by
     intro h
-    linarith only [h, h16]
-  have hsA := (mem_inside.mp hs).2
-  have hfrac : ((q : ℝ) ^ 2 + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith only [hq'])
-  by_cases hoff : s e.1.1 = 0 ∧ s e.1.2 = 0
-  · simp only [WeakLower.gateKernel_off hoff, Finset.sum_ite_eq', hs, ↓reduceIte]
-    split_ifs
-    exacts [le_rfl, hfrac]
-  have hq1 : 1 ≤ q * q := Nat.mul_pos (NeZero.pos q) (NeZero.pos q)
-  -- a gate with exactly one end in `A`: only the label at that end can be nontrivial
-  have hcross : (((Finset.univ.erase (0 : Fin q × Fin q)).card : ℕ) : ℝ) * (1 / ((q : ℝ) ^ 4 - 1)) =
-      ((q : ℝ) ^ 2 + 1)⁻¹ := by
-    have h2 : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
-    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
-      Nat.cast_sub hq1]
-    push_cast
-    field_simp
-    ring
-  split_ifs with hAA
-  · have hin : e.1.1 ∈ A ∧ e.1.2 ∈ A := by
-      by_cases h1 : e.1.1 ∈ A
-      · exact ⟨h1, hAA.mp h1⟩
-      · exact absurd ⟨hsA _ h1, hsA _ fun h2 => h1 (hAA.mpr h2)⟩ hoff
-    have h := card_le_sum_gate hq A e hs hoff (Finset.univ.erase 0)
-      fun p hp => ⟨Finset.ne_of_mem_erase hp, fun h => absurd hin.1 h, fun h => absurd hin.2 h⟩
-    refine le_trans (le_of_eq ?_) h
-    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_prod, Fintype.card_prod,
-      Fintype.card_fin, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr (by positivity))]
-    push_cast
-    rw [show (q : ℝ) * q * (q * q) - 1 = (q : ℝ) ^ 4 - 1 by ring, mul_one_div_cancel h4]
-  · by_cases h1 : e.1.1 ∈ A
-    · have h2 : e.1.2 ∉ A := fun h2 => hAA ⟨fun _ => h2, fun _ => h1⟩
-      have h := card_le_sum_gate hq A e hs hoff
-        ((Finset.univ.erase (0 : Fin q × Fin q)).image fun x => (x, 0)) fun p hp => by
-          obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
-          exact ⟨fun h => Finset.ne_of_mem_erase hx (congrArg Prod.fst h), fun h => absurd h1 h, fun _ => rfl⟩
-      rw [Finset.card_image_of_injective _ fun x y h => congrArg Prod.fst h, hcross] at h
-      exact h
-    · have h2 : e.1.2 ∈ A := by
-        by_contra h2
-        exact hAA ⟨fun h => absurd h h1, fun h => absurd h h2⟩
-      have h := card_le_sum_gate hq A e hs hoff
-        ((Finset.univ.erase (0 : Fin q × Fin q)).image fun x => (0, x)) fun p hp => by
-          obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
-          exact ⟨fun h => Finset.ne_of_mem_erase hx (congrArg Prod.snd h), fun _ => rfl, fun h => absurd h2 h⟩
-      rw [Finset.card_image_of_injective _ fun x y h => congrArg Prod.snd h, hcross] at h
-      exact h
-
-/-- The mass on `inside q A` of the chain along the list `c` (head processed first). -/
-def imass (A : Finset (Fin n)) (c : List (Edge n)) (s : PString n q) : ℝ :=
-  ∑ a ∈ inside q A, (c.map fun e => gateKernel (q := q) e).prod s a
-
-theorem imass_nonneg (hq : 2 ≤ q) (A : Finset (Fin n)) (c : List (Edge n)) (s : PString n q) : 0 ≤ imass A c s := by
-  have h : ∀ (c : List (Edge n)) (s a : PString n q), 0 ≤ (c.map fun e => gateKernel (q := q) e).prod s a := by
-    intro c
-    induction c with
-    | nil =>
-      intro s a
-      simp only [List.map_nil, List.prod_nil, Matrix.one_apply]
-      split_ifs <;> norm_num
-    | cons e c ih =>
-      intro s a
-      rw [List.map_cons, List.prod_cons, Matrix.mul_apply]
-      exact Finset.sum_nonneg fun r _ => mul_nonneg (WeakLower.gateKernel_nonneg hq e s r) (ih r a)
-  exact Finset.sum_nonneg fun a _ => h c s a
-
-theorem le_imass (hq : 2 ≤ q) (A : Finset (Fin n)) : ∀ (c : List (Edge n)) (s : PString n q), s ∈ inside q A →
-    (((q : ℝ) ^ 2 + 1) ^ cutGates A c)⁻¹ ≤ imass A c s
-  | [], s, hs => by
-    simp [imass, cutGates, Matrix.one_apply, hs]
-  | e :: c, s, hs => by
-    set Q1 : ℝ := (q : ℝ) ^ 2 + 1 with hQ1
-    have hQ0 : 0 < Q1 := by positivity
-    have hrec : imass A (e :: c) s = ∑ r, gateKernel e s r * imass A c r := by
-      unfold imass
-      simp only [List.map_cons, List.prod_cons, Matrix.mul_apply, Finset.mul_sum]
-      rw [Finset.sum_comm]
-    have hstep : (∑ r ∈ inside q A, gateKernel e s r) * (Q1 ^ cutGates A c)⁻¹ ≤ imass A (e :: c) s := by
-      rw [hrec, Finset.sum_mul]
-      refine le_trans (Finset.sum_le_sum fun r hr => ?_) (Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.subset_univ _) fun r _ _ => mul_nonneg (WeakLower.gateKernel_nonneg hq e s r)
-          (imass_nonneg hq A c r))
-      exact mul_le_mul_of_nonneg_left (le_imass hq A c r hr) (WeakLower.gateKernel_nonneg hq e s r)
-    refine le_trans ?_ hstep
-    have hg := sum_gate_inside hq A e hs
-    have hcount : (Q1 ^ cutGates A (e :: c))⁻¹ =
-        (if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 1 else Q1⁻¹) * (Q1 ^ cutGates A c)⁻¹ := by
-      unfold cutGates
-      rw [List.countP_cons]
-      by_cases h : (e.1.1 ∈ A ↔ e.1.2 ∈ A)
-      · simp [h]
-      · simp only [h, not_false_eq_true, decide_true, ↓reduceIte, pow_succ, mul_inv]
-        ring
-    rw [hcount]
-    exact mul_le_mul_of_nonneg_right hg (by positivity)
-
-/-! ## The two averages of the weight -/
+    have := congrArg (fun p : Fin q × Fin q => (p.1 : ℕ)) h
+    simp [lab] at this
+  let s : PString n q := fun y => if y ∈ T then lab else 0
+  refine ⟨s, ?_⟩
+  ext y
+  by_cases hy : y ∈ T <;> simp [mem_supp, s, hy, hlab]
 
 /-- The second moments of the entries of `Uᴴ P_s U` over the gates, for every list of gates. -/
 theorem integral_entry_mul (hq : 2 ≤ q) {L : ℕ} (S : Fin L → Edge n) (s : PString n q) (i k j l : Reg n q) :
@@ -461,18 +352,6 @@ theorem integral_pc_sq (hq : 2 ≤ q) {L : ℕ} (S : Fin L → Edge n) (s a : PS
   rw [h3]
   simp only [h2, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
-/-- The average over the gates of the weight on `inside q A` is at least `(q²+1)^(−t_A)`. -/
-theorem le_sum_integral (hq : 2 ≤ q) (A : Finset (Fin n)) (S : List (Edge n)) {s : PString n q}
-    (hs : s ∈ inside q A) :
-    (((q : ℝ) ^ 2 + 1) ^ cutGates A S)⁻¹ ≤ ∑ a ∈ inside q A,
-      ∫ g, ‖pc ((circuit S.get g)ᴴ * pauli s * circuit S.get g) a‖ ^ 2 ∂gateMeasure q S.length := by
-  simp only [integral_pc_sq hq]
-  have h : ∑ a ∈ inside q A, circuitKernel S.get s a = imass A S.reverse s := by
-    unfold imass
-    rw [circuitKernel_eq, List.ofFn_get]
-  have ht : cutGates A S.reverse = cutGates A S := List.countP_reverse
-  rw [h, ← ht]
-  exact le_imass hq A _ s hs
 
 /-- The Haar average of the weight on `inside q A` is `(Q^|A| − 1)/(Q^n − 1)` with `Q = q²`. -/
 theorem sum_haar (hq : 2 ≤ q) (hn : 1 ≤ n) (A : Finset (Fin n)) {s : PString n q} (hs : s ≠ 0) :
@@ -503,33 +382,41 @@ theorem sum_haar (hq : 2 ≤ q) (hn : 1 ≤ n) (A : Finset (Fin n)) {s : PString
     rw [ite_eq_right hs, ite_eq_right (mem_inside.mp ha).1, pow_mul]
   rw [h3, Finset.sum_congr rfl h4, Finset.sum_const, nsmul_eq_mul, card_inside, mul_one_div]
 
-end Chain
+/-- **One bound for all sets.** If the channel of `U ⊗ Ū` is at most `C` times the Haar one, then for `∅ ≠ T ⊆ A` the
+probability that the voter model started from the complement of `A` avoids `T` at the end is on average at most
+`C (Q^|A| − 1)/(Q^n − 1)` with `Q = q²`. -/
+theorem mean_avoid_le (hq : 2 ≤ q) {X : RandomSchedule n} {C : ℝ} (hrel : SecRelUpper (randLaw q X) 1 1 C)
+    {A T : Finset (Fin n)} (hT : T.Nonempty) (hTA : T ⊆ A) :
+    (X.mean fun S => Coins.ex q S Aᶜ (avoid T)) ≤
+      C * ((((q : ℝ) ^ 2) ^ A.card - 1) / (((q : ℝ) ^ 2) ^ n - 1)) := by
+  have hn : 1 ≤ n := by
+    obtain ⟨u, -⟩ := hT
+    have := u.2
+    omega
+  obtain ⟨s, rfl⟩ := exists_supp_eq hq T
+  have hs : s ∈ inside q A := mem_inside_iff_supp.2
+    ⟨hT, Finset.disjoint_left.2 fun i hi hiA => Finset.mem_compl.1 hiA (hTA hi)⟩
+  have hsum := Finset.sum_le_sum (s := inside q A) fun a _ => mean_le_haar hrel (pcCoeff (pauli s) a)
+  simp only [sum_pcCoeff] at hsum
+  rw [← Finset.mul_sum, sum_haar hq hn A (mem_inside.mp hs).1, ← X.mean_sum] at hsum
+  simp only [integral_pc_sq hq] at hsum
+  refine le_trans (le_of_eq ?_) hsum
+  exact congrArg X.mean (funext fun S => (sum_inside_circuitKernel hq A S hT).symm)
 
-/-! ## The four bounds -/
+end Chain
 
 end RelativeMixed
 
 open RelativeMixed
 
+/-! ## The four bounds -/
+
 /-- **Every cut is crossed** (`MixedCutBound`). -/
 theorem mixedCutBound : MixedCutBound := by
   intro n q hq X C hrel A hA _
   have : NeZero q := ⟨by omega⟩
-  obtain ⟨u, hu⟩ := hA
-  have hn : 1 ≤ n := by
-    have := u.2
-    omega
-  obtain ⟨s, hs⟩ : (inside q A).Nonempty := by
-    refine ⟨Function.update 0 u (⟨1, hq⟩, 0), mem_inside.mpr ⟨fun h => ?_, fun i hi => ?_⟩⟩
-    · have h1 := congrFun h u
-      rw [Function.update_self] at h1
-      have h2 := congrArg (fun p : Fin q × Fin q => (p.1 : ℕ)) h1
-      simp at h2
-    · rw [Function.update_of_ne (fun h : i = u => hi (h ▸ hu)), Pi.zero_apply]
-  have hsum := Finset.sum_le_sum (s := inside q A) fun a _ => mean_le_haar hrel (pcCoeff (pauli s) a)
-  simp only [sum_pcCoeff] at hsum
-  rw [← Finset.mul_sum, sum_haar hq hn A (mem_inside.mp hs).1, ← X.mean_sum] at hsum
-  exact le_trans (X.mean_mono fun S => le_sum_integral hq A S hs) hsum
+  exact le_trans (X.mean_mono fun S => le_ex_avoid q (Finset.Subset.refl A) S Aᶜ disjoint_compl_right)
+    (mean_avoid_le hq hrel hA (Finset.Subset.refl A))
 
 namespace RelativeMixed
 

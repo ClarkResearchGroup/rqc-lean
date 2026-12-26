@@ -12,13 +12,11 @@ import RqcLean.Analysis.Sums
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Rate note 3, §3: the elementary sums (l. 163–173) and the `q`-part identity of §4 (l. 185–186)
+# Elementary sums and the first-order identity of the mean
 
-For `0 < ξ ≤ 1/8`, `0 < λ ≤ 1`, `N ∈ ℕ`:
-(S1) `ξΣ_{j=1}^N e^{−λξj} ≤ 1/λ`; (S2) `ξ²Σ j e^{−λξj} ≤ 1/λ²`; (S3) `Σ_{j=2}^{d−1} 1/j ≤ log d`;
-(S4) `ξ²Σ e^{−λξj}/j ≤ L_λ = (1/64)log(1/(1 − e^{−λ/8}))` (monotonicity of `ξ² log(1/(1−e^{−λξ}))` on
-`(0, 1/8]`: derivative `ξ(2log(1/(1−e^{−b})) − b/(e^b−1)) > 0`, `b = λξ ≤ 1/8`; `Σ_j yʲ/j = −log(1−y)`).
-(`sum_S1`, `sum_S2`, `sum_S3`, `sum_S4`; (S3) is `Rqc.sum_Ioc_inv_le_log`, the tail of the harmonic series.)
+For `ξ, λ > 0`, `N ∈ ℕ`:
+(S1) `ξΣ_{j=1}^N e^{−λξj} ≤ 1/λ`; (S2) `ξ²Σ j e^{−λξj} ≤ 1/λ²`; (S3) `Σ_{j=2}^{d−1} 1/j ≤ log d`
+(`sum_S1`, `sum_S2`, `sum_S3`; (S3) is `Rqc.sum_Ioc_inv_le_log`, the tail of the harmonic series.)
 Weights: `W_m ≤ 1/(m−1)`, `W_m x_m ≤ ξ`, `W_m(m−1) ≤ 1` (`Wm_facts`), `Σ_{m=3}^d W_m ≤ log d` (`sum_Wm_le_log`).
 `Phi_q_identity`: `Σ_{m=2}^d W_m z_m x_m σ_m = (τ/d²)Σ_{j=1}^{d−1}(d−j)(dj−2)/(d²−4)e^{−τj/d}`.
 Template for (S1), (S2): `Rqc.sum_exp_neg_le`.
@@ -154,145 +152,6 @@ theorem sum_S3 (d : ℕ) (hd : 2 ≤ d) : ∑ j ∈ Icc 2 (d - 1), (1 : ℝ) / j
   rw [hI]
   simp only [Nat.cast_one, Real.log_one, sub_zero] at h
   exact h.trans (Real.log_le_log hd1 hd1d)
-
-/-- monotonicity fact behind (S4): `2 log(1/(1−e^{−b})) ≥ b/(e^b−1)` for `0 < b ≤ 1/8`. -/
-private theorem rate3_S4_deriv_nonneg {b : ℝ} (hb0 : 0 < b) (hb8 : b ≤ 1 / 8) :
-    b / (exp b - 1) ≤ 2 * Real.log (1 / (1 - exp (-b))) := by
-  have hb1 : b / (exp b - 1) ≤ 1 := by
-    have h1 : b + 1 ≤ exp b := Real.add_one_le_exp b
-    have h2 : (0:ℝ) < exp b - 1 := by linarith
-    rw [div_le_one h2]; linarith
-  have hexp8 : (7:ℝ) / 8 ≤ exp (-(1/8) : ℝ) := by
-    have := Real.add_one_le_exp (-(1/8) : ℝ); linarith
-  have hyb : exp (-(1/8) : ℝ) ≤ exp (-b) := by
-    apply Real.exp_le_exp.2; linarith
-  have hy8 : (1:ℝ) - exp (-(1/8) : ℝ) ≤ 1/8 := by linarith
-  have hybpos : (0:ℝ) < 1 - exp (-b) := by
-    have : exp (-b) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-    linarith
-  have hinv : (8:ℝ) ≤ 1 / (1 - exp (-b)) := by
-    rw [le_div_iff₀ hybpos]
-    nlinarith [hyb, hy8]
-  have hlog8 : Real.log 8 ≤ Real.log (1 / (1 - exp (-b))) :=
-    Real.log_le_log (by norm_num) hinv
-  have hexphalf : exp (1/2 : ℝ) ≤ 2 := by
-    have h1 : (1:ℝ)/2 ≤ exp (-(1/2) : ℝ) := by
-      have := Real.add_one_le_exp (-(1/2) : ℝ); linarith
-    have h2 : exp (1/2 : ℝ) * exp (-(1/2) : ℝ) = 1 := by rw [← exp_add]; simp
-    nlinarith [exp_pos (-(1/2) : ℝ), h1, h2]
-  have hloghalf : (1/2 : ℝ) ≤ Real.log 8 := by
-    have h8 : exp (Real.log 8) = 8 := Real.exp_log (by norm_num)
-    have hchain : exp (1/2 : ℝ) ≤ exp (Real.log 8) := by rw [h8]; linarith
-    exact Real.exp_le_exp.1 hchain
-  linarith [hb1, hlog8, hloghalf]
-
-/-- `ψ(t) = t² · (−log(1−e^{−t}))` is monotone on `(0, 1/8]` (Lemma behind (S4)). -/
-private theorem rate3_psi_mono {b c : ℝ} (hb0 : 0 < b) (hbc : b ≤ c) (hc8 : c ≤ 1 / 8) :
-    b ^ 2 * (-Real.log (1 - exp (-b))) ≤ c ^ 2 * (-Real.log (1 - exp (-c))) := by
-  set ψ : ℝ → ℝ := fun t => t ^ 2 * (-Real.log (1 - exp (-t))) with hψdef
-  have hderiv : ∀ t : ℝ, 0 < t → HasDerivAt ψ
-      (2 * t * (-Real.log (1 - exp (-t))) - t ^ 2 * (1 / (exp t - 1))) t := by
-    intro t ht0
-    have h1subpos : (0:ℝ) < 1 - exp (-t) := by
-      have : exp (-t) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-      linarith
-    have hlin : HasDerivAt (fun s : ℝ => -s) (-1 : ℝ) t := (hasDerivAt_id t).neg
-    have hexpneg : HasDerivAt (fun s : ℝ => exp (-s)) (exp (-t) * (-1)) t := hlin.exp
-    have h1sub : HasDerivAt (fun s : ℝ => 1 - exp (-s)) (0 - exp (-t) * (-1)) t :=
-      (hasDerivAt_const t (1:ℝ)).sub hexpneg
-    have hlog : HasDerivAt (fun s : ℝ => Real.log (1 - exp (-s)))
-        ((0 - exp (-t) * (-1)) / (1 - exp (-t))) t := h1sub.log h1subpos.ne'
-    have hG : HasDerivAt (fun s : ℝ => -Real.log (1 - exp (-s)))
-        (-((0 - exp (-t) * (-1)) / (1 - exp (-t)))) t := hlog.neg
-    have hexpm1 : (0:ℝ) < exp t - 1 := by
-      have : (1:ℝ) < exp t := Real.one_lt_exp_iff.2 ht0
-      linarith
-    have hconv : -((0 - exp (-t) * (-1)) / (1 - exp (-t))) = -(1 / (exp t - 1)) := by
-      have hcomb : exp (-t) * exp t = 1 := by rw [← exp_add]; simp
-      congr 1
-      rw [div_eq_div_iff h1subpos.ne' hexpm1.ne']
-      nlinarith [hcomb]
-    rw [hconv] at hG
-    have hsqderiv : HasDerivAt (fun s : ℝ => s ^ 2) (2 * t) t := by
-      have h := hasDerivAt_pow 2 t
-      norm_num at h
-      exact h
-    have hmul := hsqderiv.mul hG
-    have hgoal : ψ = fun s => s ^ 2 * (-Real.log (1 - exp (-s))) := hψdef
-    rw [hgoal]
-    convert hmul using 1
-    ring
-  exact Rqc.monotoneOn_Icc_of_hasDerivAt_nonneg (f := ψ)
-    (fun t ht0 _ => hderiv t (lt_of_lt_of_le hb0 ht0))
-    (fun t ht0 ht1 => rate3_S4_deriv_nonneg_to_psi t (lt_of_lt_of_le hb0 ht0.le)
-      (ht1.le.trans hc8)) ⟨le_rfl, hbc⟩ ⟨hbc, le_rfl⟩ hbc
-where
-  rate3_S4_deriv_nonneg_to_psi (t : ℝ) (ht0 : 0 < t) (ht8 : t ≤ 1 / 8) :
-      0 ≤ 2 * t * (-Real.log (1 - exp (-t))) - t ^ 2 * (1 / (exp t - 1)) := by
-    have hkey := rate3_S4_deriv_nonneg ht0 ht8
-    have hlog_eq : Real.log (1 / (1 - exp (-t))) = -Real.log (1 - exp (-t)) := by
-      rw [one_div, Real.log_inv]
-    rw [hlog_eq] at hkey
-    have hmul : t * (t / (exp t - 1)) ≤ t * (2 * (-Real.log (1 - exp (-t)))) :=
-      mul_le_mul_of_nonneg_left hkey ht0.le
-    have heq1 : t * (t / (exp t - 1)) = t ^ 2 * (1 / (exp t - 1)) := by ring
-    rw [heq1] at hmul
-    linarith [hmul]
-
-theorem sum_S4 {ξ l : ℝ} (hξ : 0 < ξ) (hξ8 : ξ ≤ 1 / 8) (hl : 0 < l) (hl1 : l ≤ 1) (N : ℕ) :
-    ξ ^ 2 * ∑ j ∈ Icc 1 N, exp (-(l * ξ * j)) / j
-      ≤ 1 / 64 * Real.log (1 / (1 - exp (-(l / 8)))) := by
-  set b := l * ξ with hbdef
-  have hb0 : 0 < b := mul_pos hl hξ
-  set c := l / 8 with hcdef
-  have hc8 : c ≤ 1 / 8 := by rw [hcdef]; nlinarith
-  have hbc : b ≤ c := by rw [hbdef, hcdef]; nlinarith
-  set x := exp (-b) with hxdef
-  have hxabs : |x| < 1 := by
-    rw [hxdef, abs_of_pos (exp_pos _), exp_lt_one_iff]; linarith
-  have hsum := Real.hasSum_pow_div_log_of_abs_lt_one hxabs
-  -- reindex `HasSum (fun n => x^(n+1)/(n+1)) (-log(1-x))` into `k ↦ exp(-(b*k))/k`
-  have hsum' : HasSum (fun k : ℕ => exp (-(b * (k:ℝ))) / (k : ℝ)) (-Real.log (1 - x)) := by
-    set F : ℕ → ℝ := fun k => exp (-(b * (k:ℝ))) / (k:ℝ) with hFdef
-    have hFshift : HasSum (fun n : ℕ => F (n+1)) (-Real.log (1 - x)) := by
-      have heq : (fun n : ℕ => F (n+1)) = fun n : ℕ => x ^ (n+1) / ((n:ℝ)+1) := by
-        funext n
-        have hp : x ^ (n+1) = exp (-(b * ((n:ℝ)+1))) := by
-          rw [hxdef, ← Real.exp_nat_mul]
-          push_cast
-          congr 1
-          ring
-        simp only [hFdef]
-        push_cast
-        rw [← hp]
-      rw [heq]
-      exact hsum
-    have hF0 : F 0 = 0 := by simp [hFdef]
-    have hiff := (hasSum_nat_add_iff (f := F) 1).mp hFshift
-    simpa [hF0, Finset.sum_range_one] using hiff
-  have hnonneg : ∀ j ∉ Icc 1 N, (0:ℝ) ≤ exp (-(b * (j:ℝ))) / (j:ℝ) := by
-    intro j _
-    positivity
-  have hple : ∑ j ∈ Icc 1 N, exp (-(b * (j:ℝ))) / (j:ℝ) ≤ -Real.log (1 - x) :=
-    sum_le_hasSum (Icc 1 N) hnonneg hsum'
-  have heqsum : ∑ j ∈ Icc 1 N, exp (-(l * ξ * (j:ℝ))) / (j:ℝ)
-      = ∑ j ∈ Icc 1 N, exp (-(b * (j:ℝ))) / (j:ℝ) := by
-    rw [hbdef]
-  rw [heqsum]
-  have hpsi := rate3_psi_mono hb0 hbc hc8
-  have hxi2A_le : ξ ^ 2 * (∑ j ∈ Icc 1 N, exp (-(b * (j:ℝ))) / (j:ℝ))
-      ≤ ξ ^ 2 * (-Real.log (1 - x)) :=
-    mul_le_mul_of_nonneg_left hple (by positivity)
-  refine hxi2A_le.trans ?_
-  have hl2 : (0:ℝ) < l ^ 2 := by positivity
-  have hxi2 : ξ ^ 2 * (-Real.log (1 - x)) = (b ^ 2 * (-Real.log (1 - x))) / l ^ 2 := by
-    rw [hbdef]; field_simp
-  have hlogeq2 : Real.log (1 / (1 - exp (-c))) = -Real.log (1 - exp (-c)) := by
-    rw [one_div, Real.log_inv]
-  have h64 : (1/64 : ℝ) * Real.log (1 / (1 - exp (-(l/8)))) = (c ^ 2 * (-Real.log (1 - exp (-c)))) / l ^ 2 := by
-    rw [← hcdef, hlogeq2, hcdef]; field_simp; ring
-  rw [hxi2, h64]
-  exact div_le_div_of_nonneg_right hpsi hl2.le
 
 theorem Wm_facts (d m : ℕ) (hm : 2 ≤ m) (hmd : m ≤ d) (τ : ℝ) (hτ : 0 ≤ τ) :
     0 ≤ Covariance.Wm d m ∧ Covariance.Wm d m ≤ 1 / ((m : ℝ) - 1) ∧ Covariance.Wm d m * xm d τ m ≤ τ / d

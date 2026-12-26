@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.Step1W
-import Designs.Strong.Additive.HigherMoments.Criteria.Levels
+import Misc.Designs.StrongKDesign.PairLevels.Levels
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Step8PairsBack.SmallSystems
 
 /-!

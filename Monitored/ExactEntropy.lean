@@ -7,8 +7,6 @@ import ExactEntropy.Tools.FracLe
 import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.PivotPerturbation
-import ExactEntropy.Tools.SchurTest
-import ExactEntropy.Tools.SqrtResolvent
 import ExactEntropy.OneStep.Zeta4
 import ExactEntropy.OneStep.Zeta4Proof
 import ExactEntropy.OneStep.Em2SqAlg
@@ -28,7 +26,6 @@ import ExactEntropy.Walk.Chain
 import ExactEntropy.Tools.IncrementTraces
 import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Walk.Moments
-import ExactEntropy.Brownian.Model
 import ExactEntropy.Setting
 import ExactEntropy.OneStep.Rel
 import ExactEntropy.MeanChannel.Process
@@ -38,7 +35,6 @@ import ExactEntropy.Fluct.VarZ
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.OneStep.Pivots
-import ExactEntropy.OneStep.Zeta3
 import ExactEntropy.Fluct.EntropyBounds
 import ExactEntropy.Analysis.DBounds
 import ExactEntropy.Variance.Telescope
@@ -55,7 +51,7 @@ import ExactEntropy.ThetaFree.Scalar
 import ExactEntropy.ThetaFree.Gradient
 import ExactEntropy.ThetaFree.IncrTwirl
 import ExactEntropy.ThetaFree.Increment
-import ExactEntropy.ThetaFree.RUpperGrad
+import ExactEntropy.ThetaFree.EntropyPath
 import ExactEntropy.ThetaFree.StepVar
 import ExactEntropy.ThetaFree.Assembly
 import ExactEntropy.LogFree.Scalar
@@ -63,9 +59,9 @@ import ExactEntropy.LogFree.Renyi
 import ExactEntropy.LogFree.Normalised
 import ExactEntropy.LogFree.MeanIdentity
 import ExactEntropy.LogFree.MeanAllTau
-import ExactEntropy.LogFree.StepM2
+import ExactEntropy.LogFree.StepTools
 import ExactEntropy.LogFree.StepM3
-import ExactEntropy.LogFree.StepMh
+import ExactEntropy.LogFree.HalfMoment
 import ExactEntropy.LogFree.Moments
 import ExactEntropy.LogFree.VarianceBound
 import ExactEntropy.VarianceLogFreeStatement

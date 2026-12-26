@@ -25,29 +25,16 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms Main.main_eps4_envelope
 #print axioms Main.main_eps4_all
 
--- EntropyRates/Coefficient/Master2.lean
-#print axioms Coefficient.hasDerivAt_E_master2
-
 -- EntropyRates/Covariance/Master1.lean
 #print axioms Covariance.hasDerivAt_E_master1
 #print axioms Covariance.hasDerivAt_psi_labL
 #print axioms Covariance.hasDerivAt_psi_labL_zero
-
--- EntropyRates/FirstOrderTerm/Main.lean
-#print axioms Main.main_eps2
-#print axioms Main.main_eps2_envelope
-#print axioms Main.fluct_eps2
 
 -- EntropyRates/Proof.lean
 #print axioms ExactEntropyStatement.theorem4
 
 -- ExactEntropy/Analysis/DClosedForm.lean
 #print axioms DClosedForm.D_eq
-
--- ExactEntropy/Brownian/Model.lean
-#print axioms Brownian.Lambda_single_one
-#print axioms Brownian.hasDerivAt_Lambda_single_zero
-#print axioms Brownian.ED_brownian
 
 -- ExactEntropy/CleanFromExplicit.lean
 #print axioms CleanFromExplicit.cPivot_le
@@ -63,11 +50,10 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/EulerMaclaurin.lean
 #print axioms EulerMaclaurin.EDEM_exact
-#print axioms EulerMaclaurin.EDbound_of_integral_bound
-#print axioms EulerMaclaurin.EDbound
 
 -- ExactEntropy/EulerMaclaurinJ.lean
 #print axioms EulerMaclaurin.EDbound_tilde
+#print axioms EulerMaclaurin.EDbound
 
 -- ExactEntropy/Fluct/EntropyBounds.lean
 #print axioms EntropyBounds.S_nonneg
@@ -109,6 +95,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.mean_offset_le
 #print axioms LogFree.mean_offset_le'
 
+-- ExactEntropy/LogFree/HalfMoment.lean
+#print axioms LogFree.cm_half
+#print axioms LogFree.sum_halfP_pow_sq_le
+#print axioms LogFree.psi_half_le
+#print axioms LogFree.sqrt_mul_E_halfTr_le
+#print axioms LogFree.E_invZSq_le
+
 -- ExactEntropy/LogFree/Moments.lean
 #print axioms LogFree.gam_scalar
 #print axioms LogFree.EdG_le
@@ -116,22 +109,16 @@ carry a `#print axioms` line in its own file. Every report should read
 -- ExactEntropy/LogFree/Normalised.lean
 #print axioms LogFree.m2n_eq_mt
 #print axioms LogFree.m3n_eq_mt
-#print axioms LogFree.mhn_eq_normEig
 #print axioms LogFree.m2n_walk
 #print axioms LogFree.m2n_sq_le_m3n
-#print axioms LogFree.mhn_le_one
 #print axioms LogFree.WinReg_m2n
 #print axioms LogFree.WinReg_m3n
-#print axioms LogFree.WinReg_mhn
 #print axioms LogFree.m2n_step
 #print axioms LogFree.m3n_step
-#print axioms LogFree.m2n_step_centred
 #print axioms LogFree.m3n_step_centred
 #print axioms LogFree.re_trace_GGMGM_nonneg
 #print axioms LogFree.P1_frame
 #print axioms LogFree.m3n_frame
-#print axioms LogFree.re_trace_GMGM_nonneg
-#print axioms LogFree.mhn_spectral
 #print axioms LogFree.one_le_m2n
 #print axioms LogFree.m3n_le
 
@@ -141,19 +128,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.dG_le_P
 
 -- ExactEntropy/LogFree/Scalar.lean
-#print axioms LogFree.nash_half
-#print axioms LogFree.ode_step
-#print axioms LogFree.inv_sqrt_taylor
 #print axioms LogFree.kappa0_le
-#print axioms LogFree.bracket_le
 #print axioms LogFree.b1_le
-#print axioms LogFree.w_half_ge
-
--- ExactEntropy/LogFree/StepM2.lean
-#print axioms LogFree.m2n_path_le
-#print axioms LogFree.P1_m2n_le
-#print axioms LogFree.Em2n_le_prod
-#print axioms LogFree.Em2n_le
 
 -- ExactEntropy/LogFree/StepM3.lean
 #print axioms LogFree.cubic_pathwise
@@ -161,12 +137,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.P1_m3n_le
 #print axioms LogFree.Em3n_le_prod
 #print axioms LogFree.Em3n_le
-
--- ExactEntropy/LogFree/StepMh.lean
-#print axioms LogFree.int_mhn_frame_le
-#print axioms LogFree.P1_mhn_le
-#print axioms LogFree.Emhn_le_abs
-#print axioms LogFree.Emhn_le
+#print axioms LogFree.Em2n_le
 
 -- ExactEntropy/LogFree/VarianceBound.lean
 #print axioms LogFree.var_S_logFree
@@ -218,29 +189,23 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/ThetaFree/Gradient.lean
 #print axioms ThetaFree.Pk_eq_integral
-#print axioms ThetaFree.continuousOn_gradPk
-#print axioms ThetaFree.trace_mul_gradPk
-#print axioms ThetaFree.Nw_gradPk_le
-#print axioms ThetaFree.jensen_N
 #print axioms ThetaFree.EU_swap
 
 -- ExactEntropy/ThetaFree/Increment.lean
 #print axioms ThetaFree.D_split
 #print axioms ThetaFree.S_diff_frame
 #print axioms ThetaFree.Drel_frame_le
+#print axioms ThetaFree.log_sandwich_le
+#print axioms ThetaFree.logterm_hs_le
 #print axioms ThetaFree.hs_Dinc_le
 #print axioms ThetaFree.D_hs_le
 #print axioms ThetaFree.trace_Y0_sq
 #print axioms ThetaFree.q_le_one
 
--- ExactEntropy/ThetaFree/RUpperGrad.lean
-#print axioms ThetaFree.RR_upperGrad
-#print axioms ThetaFree.continuous_RR
-#print axioms ThetaFree.continuous_GammaR
-#print axioms ThetaFree.RR_phase
-#print axioms ThetaFree.GammaR_nonneg
-#print axioms ThetaFree.hR_eq_step
-#print axioms ThetaFree.hs_pb
+-- ExactEntropy/ThetaFree/EntropyPath.lean
+#print axioms ThetaFree.hasDerivAt_vnEntropy
+#print axioms ThetaFree.pathGrad_remS
+#print axioms ThetaFree.var_remS_le
 
 -- ExactEntropy/ThetaFree/Scalar.lean
 #print axioms ThetaFree.dGm_split_z23
@@ -249,6 +214,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ThetaFree.split_real_23
 
 -- ExactEntropy/ThetaFree/StepVar.lean
+#print axioms ThetaFree.var_frame_le
+#print axioms ThetaFree.var_average_le
 #print axioms ThetaFree.cvar_step_le
 
 -- ExactEntropy/Tools/ChebSplit.lean
@@ -268,8 +235,6 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/Tools/EulerMaclaurinKernel.lean
 #print axioms EulerMaclaurin.phi_tail
-#print axioms EulerMaclaurin.iteratedDeriv_four_g_bound
-#print axioms EulerMaclaurin.integral_abs_g4_le
 #print axioms EulerMaclaurin.H_succ
 #print axioms EulerMaclaurin.sum_inv_add_two
 
@@ -280,18 +245,6 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/Tools/PowerSumBounds.lean
 #print axioms PowerSums.κ_le_eps
-
--- ExactEntropy/Tools/SchurTest.lean
-#print axioms SchurTest.schur_weight_le
-#print axioms SchurTest.schur_bound
-#print axioms SchurTest.logterm_hs_le
-
--- ExactEntropy/Tools/SqrtResolvent.lean
-#print axioms SqrtResolvent.weight_integral
-#print axioms SqrtResolvent.sqrt_sub_sqrt_eq_integral
-#print axioms SqrtResolvent.whalf_mul_ge
-#print axioms SqrtResolvent.lemmaR_half_delta
-#print axioms SqrtResolvent.lemmaR_half
 
 -- ExactEntropy/VarZBound.lean
 #print axioms VarZBound.varZ_bound
@@ -395,12 +348,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.Apriori.hA_mt_le
 #print axioms NoisyA.Apriori.oneStep_le
 #print axioms NoisyA.Apriori.Emt_succ_le
-#print axioms NoisyA.Apriori.chain_step
-#print axioms NoisyA.Apriori.apriori_a_of
-#print axioms NoisyA.Apriori.apriori_b_of
-#print axioms NoisyA.Apriori.apriori
-#print axioms NoisyA.Apriori.apriori_a'
-#print axioms NoisyA.Apriori.apriori_b'
+#print axioms NoisyA.Apriori.Emt_le_of_budget
 
 -- Noisy/TheoremA/ChainMarkov.lean
 #print axioms NoisyA.chain_succ_last
@@ -412,33 +360,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.mt_eq_logConvex
 #print axioms NoisyA.mt_le_pow
 #print axioms NoisyA.one_le_mt
-#print axioms NoisyA.mtProd_le
-#print axioms NoisyA.mtProd_le_mt
-#print axioms NoisyA.integrable_mtProd_chain
-#print axioms NoisyA.tower_mtProd
+#print axioms NoisyA.mt_mul_le
+#print axioms NoisyA.mt_pow_le
 #print axioms NoisyA.tower_mt
-
--- Noisy/TheoremA/ChainVsEuler.lean
-#print axioms NoisyA.ChainVsEuler.errScale_le
-#print axioms NoisyA.ChainVsEuler.integral_sq_sub_eq
-#print axioms NoisyA.ChainVsEuler.prop11_b
-#print axioms NoisyA.ChainVsEuler.prop11_a
 
 -- Noisy/TheoremA/EntropyProof.lean
 #print axioms NoisyA.entropy_core
+#print axioms NoisyA.entropy_of_budget
 #print axioms NoisyA.entropy_b_of_moments
 #print axioms NoisyA.entropy_a_of_moments
-
--- Noisy/TheoremA/EulerVsExact.lean
-#print axioms NoisyA.hasDerivAt_Q
-#print axioms NoisyA.abs_odeErr_le
-#print axioms NoisyA.prod_gronwall_a_fin
-#print axioms NoisyA.bridge_b
-#print axioms NoisyA.bridge_a
-#print axioms NoisyA.bridge_b_family
-#print axioms NoisyA.bridge_a_family
-#print axioms NoisyA.bridge_b_family_moment
-#print axioms NoisyA.bridge_a_family_moment
 
 -- Noisy/TheoremA/Fluct.lean
 #print axioms NoisyA.Fluct.fluct_pathwise
@@ -470,16 +400,18 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.hier_family_eq
 #print axioms NoisyA.IsHier.one_le
 #print axioms NoisyA.IsHier.le_succ
-#print axioms NoisyA.IsHier.le_stat
-#print axioms NoisyA.IsHier.le_exp
-#print axioms NoisyA.IsHier.le_four_exp
+#print axioms NoisyA.IsHier.le_catalan
+#print axioms NoisyA.IsHier.two_le
+#print axioms NoisyA.IsHier.abs_step_sub_le
+#print axioms NoisyA.hier_family_le
 
 -- Noisy/TheoremA/Hierarchy.lean
-#print axioms NoisyA.eul_basic
-#print axioms NoisyA.eul_le_stat
-#print axioms NoisyA.eul_le_noiseless_exp
+#print axioms NoisyA.hA_statSup
 
 -- Noisy/TheoremA/MomentProof.lean
+#print axioms NoisyA.MomentProof.step_pointwise
+#print axioms NoisyA.MomentProof.moment_step
+#print axioms NoisyA.MomentProof.moment_claim
 #print axioms NoisyA.MomentProof.theoremA_b
 #print axioms NoisyA.MomentProof.theoremA_a
 
@@ -519,28 +451,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.pathwise_step1
 #print axioms NoisyA.pathwise_zeroth
 #print axioms NoisyA.pathwise_first
-#print axioms NoisyA.pathwise_monC
-#print axioms NoisyA.pathwise_first_full
-#print axioms NoisyA.noiseL_bounds
-
--- Noisy/TheoremA/ProductHierarchy.lean
-#print axioms NoisyA.mem_PW
-#print axioms NoisyA.prod_expand_le
-#print axioms NoisyA.prod_expand_unif
-#print axioms NoisyA.prod_expand_finset
-#print axioms NoisyA.alg_id
-#print axioms NoisyA.Lop_eq_sum_PWp
-#print axioms NoisyA.Lmat_diag
-#print axioms NoisyA.Lmat_tri
-#print axioms NoisyA.Lmat_offrow_le
-#print axioms NoisyA.abs_Lmat_le
-#print axioms NoisyA.prod_gronwall_b
-#print axioms NoisyA.prod_gronwall_a
-#print axioms NoisyA.abs_eulErr_le
-
--- Noisy/TheoremA/ProductRecursion.lean
-#print axioms NoisyA.ProductRecursion.prodMoments
-#print axioms NoisyA.ProductRecursion.chain_rec
 
 -- Noisy/TheoremA/Proof.lean
 #print axioms NoisyA.theoremA_b
@@ -549,6 +459,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.theoremA_entropy_a
 
 -- Noisy/TheoremA/Rates.lean
+#print axioms NoisyA.Rates.errScale_le
 #print axioms NoisyA.Rates.abs_vRate_sub_vB_le
 #print axioms NoisyA.Rates.abs_vStar_sub_vB_le
 #print axioms NoisyA.Rates.abs_vMix_sub_vB_le
@@ -753,6 +664,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.strongDesignRandomEdgeVol
 #print axioms StrongDesign.annAdvantage_le_of_hit
 #print axioms StrongDesign.exists_isDaryTree
+#print axioms StrongDesign.mul_min_card_le_wallCost
 #print axioms StrongDesign.hypercubeWall
 #print axioms StrongDesign.lightconeLowerBound
 -- random edges of the complete d-ary tree (statements in the Statement files of
@@ -823,7 +735,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignPerfectMatchings
 #print axioms StrongDesign.matchingSameDirection
 #print axioms StrongDesign.matchingOppositeDirection
-#print axioms StrongDesign.advantage_same_le_labelKernel
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteLag
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteGap
 #print axioms StrongDesign.advantage_opposite_le_of_touched
@@ -962,21 +873,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.regionPairWeight_nonneg
 #print axioms StrongKDesign.pullMap_mixedCE_regionIndepCE
 #print axioms StrongKDesign.Drel_regionCE_le_explicit
--- Wave 4: Designs/KCopies/Pairs/PairInsertion.lean, Designs/KCopies/Pairs/Pinching.lean (Eisert Lemmas 6.1, 6.2)
+-- Wave 4: Designs/KCopies/Pairs/PairInsertion.lean (Eisert §6.1)
 #print axioms StrongKDesign.entropyLe_psd
-#print axioms StrongKDesign.Drel_chanList_le_of_intertwiner
 #print axioms StrongKDesign.isSectorIntertwiner_eprIso
 #print axioms StrongKDesign.eprIso_mul_conjTranspose
-#print axioms StrongKDesign.Drel_chanList_le_of_paired
-#print axioms StrongKDesign.pinch_chanList
-#print axioms StrongKDesign.Drel_pinch_le_binEntropy_of_block
-#print axioms StrongKDesign.Drel_haarCE_le_block_add_binEntropy
 -- Wave 4: Designs/KCopies/Step2GatesToRegion/PathGapBasic.lean
 #print axioms StrongKDesign.PathGapGe.le_one
 #print axioms StrongKDesign.PathGapGe.mono
--- Wave 4: Designs/KCopies/Pairs/Sectors.lean, Misc/Designs/StrongKDesign/LadderLemmas.lean (Eisert §6)
-#print axioms StrongKDesign.Drel_chanList_le_weight
-#print axioms StrongKDesign.Drel_pinch_chanList_le
 -- Wave 5: Designs/KCopies/Averages/RegionSplit.lean, Designs/KCopies/Pairs/GlobalPairsCentral.lean (region bridges,
 -- Eisert (5.9))
 #print axioms StrongKDesign.regionMixedBridge_regionEquiv
@@ -990,14 +893,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.pullMap_regionEquiv_conjCE
 #print axioms StrongKDesign.indepBridge_regionMixedEquiv
 -- Wave 5: Designs/KCopies/Pairs/LocalPairs.lean (Eisert Lemma 6.2, local pairing projection)
-#print axioms StrongKDesign.pairProj_mul_localPairProj
 #print axioms StrongKDesign.regionCE_mul_localPairProj
 -- Wave 5: Designs/KCopies/Step4PairsAreRare/TwoDesign.lean, Designs/KCopies/Pairs/PairBridge.lean (Eisert Lemma 5.2)
 #print axioms StrongKDesign.latPair_weight_le
 #print axioms StrongKDesign.latPair_weight_le_of_Q
 #print axioms StrongKDesign.proj_weight_le_of_Q
 #print axioms StrongKDesign.weight_const_le_midTmin
-#print axioms StrongKDesign.coh_const_le
 #print axioms StrongKDesign.pairDominated_localPairProj
 -- Wave 5: Designs/Strong/Additive/HigherMoments/Criteria/StartValues.lean
 #print axioms StrongKDesign.two_mul_etaMid_le_eta2
@@ -1007,13 +908,11 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- Designs/Graphs/VirtualPathExists.lean, Designs/KCopies/Step2GatesToRegion/VirtualPairs.lean,
 -- Designs/Strong/Additive/HigherMoments/Criteria/AdditiveGluing.lean,
--- Designs/Strong/Additive/HigherMoments/Criteria/Coherence.lean,
 -- Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors.lean (arbitrary g-sweeps,
 -- Notes/plans/ARB_BRIEF.md)
 #print axioms StrongKDesign.vPath_exists
 #print axioms StrongKDesign.sum_Drel_vEdge_le
 #print axioms StrongKDesign.Drel_latIndepCE_le_sum_blocksV
-#print axioms StrongKDesign.cohLeR_arb
 #print axioms StrongKDesign.qsecLe_arb
 
 -- StrongKDesign routed comparison of virtual pairs with gates (Lemma 3.1 routing; Notes/plans/NARB_LEMMA31_PLAN.md;
@@ -1029,16 +928,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.winBound_largeR
 #print axioms StrongKDesign.winBound_smallR
 
--- StrongKDesign pair-removal levels without `log n` (NarbP, defined in Results/Constants.lean;
+-- StrongKDesign middle theorem for g-sweeps (NarbP, defined in Results/Constants.lean;
 -- statements in Designs/Model/MiddleWinStatement.lean, Designs/Strong/Additive/HigherMoments/Criteria/Statement.lean)
-#print axioms StrongKDesign.PairAsg.re_trace_mul_cylProj_le_of_caps
-#print axioms StrongKDesign.cells_weight_le_of_Q
-#print axioms StrongKDesign.winCell_route
-#print axioms StrongKDesign.cohStep_of_winCoh
-#print axioms StrongKDesign.cohStep_cells
-#print axioms StrongKDesign.secLe_level_of_cohStep
-#print axioms StrongKDesign.entropyLe_mixed_of_cohStep
-#print axioms StrongKDesign.middleWinAt_of_levels
 #print axioms StrongKDesign.middleGSweep_explicitP
 #print axioms StrongKDesign.middleGSweep_pathGapP
 #print axioms StrongKDesign.middleGSweepGapP
@@ -1046,9 +937,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign weak additive k-designs (error notion in Designs/Model/WeakStatement.lean)
 -- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in
 -- Designs/LowerBounds/WeakDepth/Statement.lean)
-#print axioms StrongKDesign.WeakLower.dmass_add
-#print axioms StrongKDesign.WeakLower.dmass_single_lower
-#print axioms StrongKDesign.WeakLower.exists_packing
+#print axioms StrongKDesign.WeakLower.exists_accept_of_isLayered
 #print axioms StrongKDesign.weakDepthLower
 #print axioms StrongKDesign.weakDepthLowerErr
 #print axioms StrongKDesign.weakDepthLowerQubit
@@ -1082,7 +971,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.k2_iidLawW_deg
 
 -- StrongKDesign random edges of any connected graph, single-log middle (constants in
--- Designs/Constants/PairDefectStatement.lean)
+-- Results/ConstantsInternal.lean)
 #print axioms StrongKDesign.Drel_regionCE_le_connOn
 #print axioms StrongKDesign.Drel_latIndepCE_le_connOn
 
@@ -1097,8 +986,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
 #print axioms StrongKDesign.aFwdLe_of_sErrLe
 #print axioms StrongKDesign.cut_lower_of_parErrLe
+#print axioms StrongKDesign.graph_log_lower_quarter
 #print axioms StrongKDesign.graph_log_lower_of_parErrLe
 #print axioms StrongKDesign.ConeLower.cone_lower_diam
+#print axioms StrongKDesign.ConeLower.cone_lower_diam_quarter
+#print axioms StrongKDesign.diam_add_log_le
 
 -- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
 -- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean)
@@ -1167,18 +1059,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeStrongOfParallel
 #print axioms StrongKDesign.randomEdgeStrongTime
 -- Random-edge headlines through the cascade lift, no path-gap hypothesis (statements in
--- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean,
--- Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean and
--- Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean)
-#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
+-- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean and
+-- Results/Strong/Additive/HigherMoments/RandomEdges/Architectures.lean)
 #print axioms StrongKDesign.randomEdgeExpansionConstCasc
 #print axioms StrongKDesign.randomEdgeExpansionDegConstCasc
 #print axioms StrongKDesign.randomEdgeAllToAllConstCasc
 #print axioms StrongKDesign.randomEdgeStarConstCasc
 #print axioms StrongKDesign.randomEdgeDiamConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedExpanderExConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedAllToAllExConstCasc
 -- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
 -- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean,
 -- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean and
@@ -1346,12 +1233,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.siteGatesError_of_weakErrLe
 #print axioms StrongKDesign.depthError_of_weakErrLe
 #print axioms StrongKDesign.gateCountError_of_weakErrLe
+#print axioms StrongKDesign.matchedLogPoly_of_aFwdLe
 #print axioms StrongKDesign.matchedLogLogSum_of_aFwdLe
-#print axioms StrongKDesign.matchedLog_of_aFwdLe
-#print axioms StrongKDesign.matchedDegAny_of_aFwdLe
-#print axioms StrongKDesign.matchedExpander_of_aFwdLe
-#print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
 #print axioms StrongKDesign.weakRelLe_of_parErrLe_two
+#print axioms StrongKDesign.gateCount_general
 #print axioms StrongKDesign.gateCount_of_weakErrLe
 #print axioms StrongKDesign.matchingDepth_of_weakErrLe
 #print axioms StrongKDesign.randomEdgeForwardBounds_of_weakErrLe

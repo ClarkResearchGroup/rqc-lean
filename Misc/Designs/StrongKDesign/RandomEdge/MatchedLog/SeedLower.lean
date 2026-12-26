@@ -5,7 +5,7 @@ import Designs.Model.RandomEdgeErrors
 import Designs.CutBounds.OneCut
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import Misc.Designs.StrongKDesign.PairLevels.WitnessWeight
 
 /-!
 # Random edges: the bounded-degree seed, amplification, and lower bounds on the 2-design count: superseded part

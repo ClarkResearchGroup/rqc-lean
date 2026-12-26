@@ -3,7 +3,7 @@ import Results.ConstantsInternal
 /-!
 # The constants and counts that occur in the bounds
 
-* `middleC q k` occurs in every theorem on strong `k`-designs from random edges with an explicit constant.
+* `randomEdgePolyC q = 10¹² (1 + log q)³` occurs in the theorems on strong `k`-designs from random edges of a graph.
 * `mcS q` is a factor of the constant in the theorems for random edges of a graph of maximum degree at most `q²`.
 * `NarbP`, `etaArbP` occur in the general theorem on fixed circuits (`WindowsKDesign`,
   `Results/Strong/Additive/HigherMoments/Criteria.lean`): the circuit needs `2 NarbP` windows in addition to those of
@@ -12,26 +12,21 @@ import Results.ConstantsInternal
 * `diamCount`, `diamAlpha`, `pathAlpha`: counts of sweeps in terms of the diameter of the graph.
 * `edgeProfile`, `boundarySum`, `boundaryR₂`: counts of sweeps in terms of the edge boundaries of the graph.
 
-`middleC`, `mcS`, `NarbP` and `etaArbP` are explicit but long. The definitions behind them are in
+`mcS`, `NarbP` and `etaArbP` are explicit but long. The definitions behind them are in
 `Results/ConstantsInternal.lean`; none of those occurs in a statement.
 -/
 
 noncomputable section
 
-/-! ## Constants that depend on `q` and `k` only -/
+/-! ## Constants that depend on `q` only -/
 
 namespace StrongKDesign
 
 open StrongDesign
 
-/-- The constant `C(q, k)` of the strong `k`-design theorems for random edges. In the proofs the circuit is cut into
-halves. If `T₂` gates form a strong 2-design with error `ε ≤ 1/4`, then
-`middleC q k · (T₂ + (E/c)(log n + log (1/ε)))` gates are enough for one half; `E` is the number of edges and `c` the
-edge connectivity. The number `(q − 1)² / (q² + 1)` is the infimum, over all lengths, of the spectral gap of the path
-Hamiltonian `∑ᵢ (1 − Pᵢ)`, where `Pᵢ` averages `k` copies over a Haar gate on the sites `i, i + 1`. The constant is
-explicit but very large, and it grows very fast with `k`: for `q = 2` it is about `5.5 · 10²¹` at `k = 2` and
-`6.5 · 10¹⁰¹` at `k = 5`. -/
-def middleC (q k : ℕ) : ℝ := mlMidCK q k (((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1)) (maKCasc k) + 1
+/-- The constant `10¹² (1 + log q)³` of the theorems on strong `k`-designs from random edges of a graph. It depends on
+`q` only; in these theorems it is multiplied by a power of `k` and logarithms. -/
+def randomEdgePolyC (q : ℕ) : ℝ := 10 ^ 12 * (1 + Real.log q) ^ 3
 
 /-- For a connected graph with `E` edges and maximum degree at most `q²`, `mcS q · E · (diam G + log (n/η))` uniformly
 random edges form a strong 2-design with error `η`. For `q = 2` the value is about `7.6 · 10³`. -/
@@ -49,13 +44,13 @@ namespace StrongKDesign
 /-- The number of windows that one half of the circuit in `WindowsKDesign` needs in addition to its 2-design, if
 experiments with all queries in parallel are to have error at most `θ`. Here `Δ` is a lower bound on the spectral gap
 of the path (the theorem uses `(q − 1)²/(q² + 1)`), not a degree, and each gate of a window shares a site with at most
-`g` earlier and at most `g` later gates of the window. For fixed `q`, `k`, `g`, `θ` it grows like `(log n)²`. -/
-def NarbP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := arbNordR n q k g Δ θ + midJ k * arbNlvlP n q k g Δ θ
+`g` earlier and at most `g` later gates of the window. For fixed `q`, `k`, `g`, `θ` it grows like `(log n)²`; the second
+summand does not depend on `n`. -/
+def NarbP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := arbNordR n q k g Δ θ + arbNcon k g Δ θ
 
 /-- The error that the 2-design in each half of the circuit in `WindowsKDesign` must have, for the error `θ` of that
-half. It is the smaller of two numbers: `etaArb`, of order `θ⁴/n` for fixed `q` and `k`, and `etaLvl`, which does not
-depend on `n`. -/
-def etaArbP (n q k : ℕ) (θ : ℝ) : ℝ := min (etaArb n q k θ) (etaLvl k θ)
+half. It is of order `θ⁴/n` for fixed `q` and `k`. -/
+def etaArbP (n q k : ℕ) (θ : ℝ) : ℝ := etaArb n q k θ
 
 end StrongKDesign
 

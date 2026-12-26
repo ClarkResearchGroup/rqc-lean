@@ -17,7 +17,8 @@ to `n`.
 * arithmetic: `one_le_ivN`, `ivLo_lt_ivHi`, `ivHi_le`, `two_mul_le_ivHi_sub_ivLo`, `ivHi_sub_ivLo_lt`,
   `exists_block_of_short`, `card_blocks_pair_le_two`.
 
-The entropy bounds along these blocks are in `Designs/KCopies/Step3RegionsToAll/IntervalBlocks.lean`.
+The entropy bounds along these blocks are in `Misc/Designs/StrongKDesign/Tools/BellDefect/BlockGlue.lean`, and with a
+better constant in `Designs/KCopies/Step3RegionsToAll/WeightedFamily.lean`.
 -/
 
 open Matrix

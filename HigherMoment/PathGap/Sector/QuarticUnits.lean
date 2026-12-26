@@ -11,8 +11,7 @@ vectors `d a b j k v`.
 * `LieRep.casimir_comm`: the Casimir operator commutes with the representation;
 * `LieRep.unitFamily`: a representation and an invariant unit eigenvector of the Casimir operator give a `UnitFamily`;
 * `UnitFamily.sum_norm`: `∑ ‖d a b j k v‖² = L`;
-* `UnitFamily.trace_left`, `UnitFamily.trace_right`: the action of `1 ⊗ e_{jk}` and `e_{ab} ⊗ 1` on the vectors
-  `d c e l m v`;
+* `UnitFamily.trace_right`: the action of `e_{ab} ⊗ 1` on the vectors `d c e l m v`;
 * `UnitFamily.move`: the exchange of the two middle operators in a product of four.
 -/
 
@@ -171,16 +170,6 @@ theorem sum_norm (h : UnitFamily d v L) : ∑ a, ∑ b, ∑ j, ∑ k, ‖d a b j
   simp only [← ip_self, h.adj]
   simp only [← ip_sum_right, h.cas, ip_smul_right]
   simp [ip_self, h.norm_v]
-
-/-- The action of `1 ⊗ e_{jk}` on `d c e l m v`. -/
-theorem trace_left (h : UnitFamily d v L) (j k c e l m) : ∑ a, d a a j k (d c e l m v) =
-    (if k = l then d c e j m v else 0) - (if m = j then d c e l k v else 0) := by
-  have h1 : ∀ a, d a a j k (d c e l m v) = d c e l m (d a a j k v) +
-      ((if a = c then if k = l then d a e j m v else 0 else 0) - (if e = a then if m = j then d c a l k v else 0 else
-          0)) :=
-    fun a => by rw [← h.comm]; abel
-  simp only [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← map_sum, h.left, map_zero, zero_add]
-  simp
 
 /-- The action of `e_{ab} ⊗ 1` on `d c e l m v`. -/
 theorem trace_right (h : UnitFamily d v L) (a b c e l m) : ∑ j, d a b j j (d c e l m v) =

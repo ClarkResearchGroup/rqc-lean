@@ -1,4 +1,4 @@
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessWeight
+import RqcLean.Entropy.Pinching.Family
 import Designs.KCopies.Step6DefectShrinks.NonCrossing
 import RqcLean.Matrix.Projections.Atoms
 

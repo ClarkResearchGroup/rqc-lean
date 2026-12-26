@@ -1,21 +1,17 @@
 import ExactEntropy.LogFree.StepM3
-import ExactEntropy.LogFree.StepMh
+import ExactEntropy.LogFree.HalfMoment
 import ExactEntropy.LogFree.Renyi
 import RqcLean.Entropy.Klein
 import RqcLean.Spectral.PowerSums
 
 /-!
-# LogFree/Moments: Theorem mom (d), `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`
+# LogFree/Moments: Theorem mom (d), `E[d G(ρ_t)] ≤ Γ(τ) = 48 (1+τ) e^{6.65 τ/d}`
 
-* `dGm_le_P_mat`: matrix form of `Renyi.dG_le_P`,
-  `d·Gm X ≤ 1.065 a + 10.81 m̃₃(X)/a + 8.67 a^{3/2} m̃_{1/2}(X)`;
-* `gam_scalar`: the scalar bracket with the Rényi constants,
-  `1.065 + 1.732·10.81 + 8.67/√0.05602 ≤ 56.44` (value `56.42`);
-* **`EdG_le`**: `d ∫ Gm(X_t) ≤ Gam d τ`, `τ = κ t`, at `a = 1 + τ`, from `Em3n_le`, `Emhn_le`.
-
-Reconciliation with `Scalar.bracket_le`: that lemma uses `K₃ = 64e⁻² ≤ 8.662`, but `dG_le_P` is
-proved with `K₃ = 8.67`, `K₁ = 1.065`, `K₂ = 10.81`; the bracket is re-proved here with those
-constants and still fits under `56.44`.
+* `dGm_le_P_mat`: matrix form of `Renyi.dG_le_P`, with `μ = (1/d) tr X^{1/2}` (`halfTr`) and `Z = tr X/d`:
+  `d·Gm X ≤ 2.6625 a + 9.8524 m̃₃(X)/a + 9.952 a (0.7 √a μ + 0.35 Z⁻²)`;
+* `gam_scalar`: the scalar bracket `2.6625 + 1.6285²·9.8524 + 9.952 (0.7·9/4 + 0.35) ≤ 48`;
+* **`EdG_le`**: `d ∫ Gm(X_t) ≤ Gam3 d τ`, `τ = κ t`, at `a = 1 + τ`, from `Em3n_le`, `sqrt_mul_E_halfTr_le`,
+  `E_invZSq_le`.
 -/
 
 open Matrix MeasureTheory Real
@@ -29,10 +25,10 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-- `Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}` -/
-def Gam3 (d τ : ℝ) : ℝ := 56.44 * (1 + τ) * Real.exp (6.65 * τ / d)
+/-- `Γ(τ) = 48 (1+τ) e^{6.65 τ/d}` -/
+def Gam3 (d τ : ℝ) : ℝ := 48 * (1 + τ) * Real.exp (6.65 * τ / d)
 
-theorem Gam3_ge (d τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) : 56.44 ≤ Gam3 d τ := by
+theorem Gam3_ge (d τ : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ) : 48 ≤ Gam3 d τ := by
   unfold Gam3
   have h1 : 1 ≤ Real.exp (6.65 * τ / d) := Real.one_le_exp (by positivity)
   nlinarith
@@ -43,71 +39,65 @@ theorem Gam3_mono (d τ₁ τ₂ : ℝ) (hd : 0 < d) (h0 : 0 ≤ τ₁) (h : τ�
   have he : Real.exp (6.65 * τ₁ / d) ≤ Real.exp (6.65 * τ₂ / d) :=
     Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by linarith) hd.le)
   have he0 := Real.exp_pos (6.65 * τ₁ / d)
-  have : 56.44 * (1 + τ₁) ≤ 56.44 * (1 + τ₂) := by linarith
+  have : 48 * (1 + τ₁) ≤ 48 * (1 + τ₂) := by linarith
   exact mul_le_mul this he he0.le (by linarith)
+
+/-- `m̃_{1/2}(ρ) = (tr X/d)^{-1/2} (1/d) tr X^{1/2}` for `ρ = X / tr X` -/
+theorem mh_normEig {X : Mat} (hX : X.PosDef) :
+    mh (Rqc.normEig hX.1) = halfTr X * √((d : ℝ) / X.trace.re) := by
+  have hT : 0 ≤ X.trace.re := by
+    rw [Rqc.re_trace_eq_sum_eigenvalues hX.1]
+    exact Finset.sum_nonneg fun i _ => (hX.eigenvalues_pos i).le
+  have e : ∀ i, √((d : ℝ) * Rqc.normEig hX.1 i) = √((d : ℝ) / X.trace.re) * √(hX.1.eigenvalues i) := fun i => by
+    rw [← Real.sqrt_mul (div_nonneg (Nat.cast_nonneg d) hT), Rqc.re_trace_eq_sum_eigenvalues hX.1]
+    unfold Rqc.normEig
+    congr 1
+    ring
+  unfold mh halfTr
+  rw [Rqc.specSum_of_isHermitian hX.1, Finset.sum_congr rfl fun i _ => e i, ← Finset.mul_sum]
+  ring
 
 /-- matrix form of Lemma P -/
 theorem dGm_le_P_mat (hd : 0 < d) {X : Mat} (hX : X.PosDef) (a : ℝ) (ha : 0 < a) :
-    (d : ℝ) * Rqc.vnGradSq X ≤ (1065 / 1000 : ℝ) * a + (1081 / 100 : ℝ) * m3n X / a
-      + (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * mhn X := by
-  have hpos := Rqc.normEig_pos hX
-  have hsum := Rqc.normEig_sum hX hd
-  have h := dG_le_P hpos hsum a ha
-  rw [Rqc.vnGradSq_of_isHermitian hX.1, m3n_eq_mt hX.1, mhn_eq_normEig hd hX]
+    (d : ℝ) * Rqc.vnGradSq X ≤ (26625 / 10000 : ℝ) * a + (98524 / 10000 : ℝ) * (m3n X / a)
+      + (9952 / 1000 : ℝ) * (a * (7 / 10 * (√a * halfTr X) + 7 / 20 * invZSq X)) := by
+  have hq : 0 < (d : ℝ) / X.trace.re := div_pos (by exact_mod_cast hd) (Rqc.trace_re_pos hd hX)
+  have h4 : √((d : ℝ) / X.trace.re) ^ 4 = invZSq X := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt hq.le]
+    rfl
+  have h := dG_le_P (Rqc.normEig_pos hX) (Rqc.normEig_sum hX hd) a ha
+    (mul_pos (Real.sqrt_pos.2 ha) (halfTr_pos hd hX)) (Real.sqrt_pos.2 hq)
+    (by rw [mh_normEig hX, mul_assoc])
+  rw [h4] at h
+  rw [Rqc.vnGradSq_of_isHermitian hX.1, m3n_eq_mt hX.1]
   exact h
 
 /-- the scalar bracket of Theorem mom (d) with the constants of `dG_le_P` -/
-theorem gam_scalar (d τ E3 Eh : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
-    (h3 : E3 ≤ 1.732 * (1 + τ) ^ 2 * Real.exp (6.65 * τ / d))
-    (hh : Eh ≤ Real.exp (0.4268 * τ / d) / √(1 + 0.05602 * τ)) :
-    (1065 / 1000 : ℝ) * (1 + τ) + (1081 / 100 : ℝ) * E3 / (1 + τ)
-      + (867 / 100 : ℝ) * (1 + τ) ^ (3 / 2 : ℝ) * Eh ≤ Gam3 d τ := by
-  set a := 1 + τ with ha
-  have ha0 : 0 < a := by linarith
-  set E := Real.exp (6.65 * τ / d) with hE
-  have hE1 : 1 ≤ E := Real.one_le_exp (by positivity)
-  have hE' : Real.exp (0.4268 * τ / d) ≤ E :=
-    Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by nlinarith) hd.le)
-  have hrp : a ^ (3 / 2 : ℝ) = a * √a := by
-    rw [Real.sqrt_eq_rpow, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add ha0,
-      Real.rpow_one]
-  have hs0 : 0 < √(1 + 0.05602 * τ) := Real.sqrt_pos.mpr (by positivity)
-  -- `0.23668 √a ≤ √(1 + c τ)`
-  have hsa : 0.23668 * √a ≤ √(1 + 0.05602 * τ) := by
-    rw [show (0.23668 : ℝ) = √(0.23668 ^ 2) by rw [Real.sqrt_sq (by norm_num)],
-      ← Real.sqrt_mul (by positivity)]
-    exact Real.sqrt_le_sqrt (by rw [ha]; nlinarith)
-  -- term 2
-  have t2 : (1081 / 100 : ℝ) * E3 / a ≤ (1081 / 100 : ℝ) * 1.732 * a * E := by
-    rw [div_le_iff₀ ha0]
-    nlinarith
-  -- term 3
-  have t3 : (867 / 100 : ℝ) * a ^ (3 / 2 : ℝ) * Eh ≤ (867 / 100 : ℝ) / 0.23668 * a * E := by
-    rw [hrp]
-    rcases le_or_gt Eh 0 with hneg | hpos
-    · have : 0 ≤ (867 / 100 : ℝ) / 0.23668 * a * E := by positivity
-      have : (867 / 100 : ℝ) * (a * √a) * Eh ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by positivity) hneg
-      linarith
-    · have hb : √a * Eh ≤ E / 0.23668 := by
-        have h1 : √a * Eh ≤ √a * (Real.exp (0.4268 * τ / d) / √(1 + 0.05602 * τ)) :=
-          mul_le_mul_of_nonneg_left hh (Real.sqrt_nonneg _)
-        have h2 : √a * (Real.exp (0.4268 * τ / d) / √(1 + 0.05602 * τ))
-            ≤ √a * (E / √(1 + 0.05602 * τ)) :=
-          mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hE' hs0.le) (Real.sqrt_nonneg _)
-        have h3' : √a * (E / √(1 + 0.05602 * τ)) ≤ E / 0.23668 := by
-          rw [mul_div_assoc', div_le_div_iff₀ hs0 (by norm_num)]
-          nlinarith
-        linarith
-      have := mul_le_mul_of_nonneg_left hb (by positivity : (0 : ℝ) ≤ 867 / 100 * a)
-      calc (867 / 100 : ℝ) * (a * √a) * Eh = 867 / 100 * a * (√a * Eh) := by ring
-        _ ≤ 867 / 100 * a * (E / 0.23668) := this
-        _ = (867 / 100 : ℝ) / 0.23668 * a * E := by ring
+theorem gam_scalar (d τ E3 Es Er : ℝ) (hd : 0 < d) (hτ : 0 ≤ τ)
+    (h3 : E3 ≤ Real.exp (6.65 * τ / d) * (1 + 1.6285 * τ) ^ 2)
+    (hs : Es ≤ 9 / 4 * Real.exp (τ / (6 * d))) (hr : Er ≤ Real.exp (4 * τ / d)) :
+    (26625 / 10000 : ℝ) * (1 + τ) + (98524 / 10000 : ℝ) * (E3 / (1 + τ))
+      + (9952 / 1000 : ℝ) * ((1 + τ) * (7 / 10 * Es + 7 / 20 * Er)) ≤ Gam3 d τ := by
   unfold Gam3
-  rw [← ha, ← hE]
-  nlinarith
+  have ha0 : 0 < 1 + τ := by linarith
+  have hE1 : 1 ≤ Real.exp (6.65 * τ / d) := Real.one_le_exp (by positivity)
+  have hs' : Real.exp (τ / (6 * d)) ≤ Real.exp (6.65 * τ / d) := by
+    rw [← div_div]
+    exact Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by linarith) hd.le)
+  have hr' : Real.exp (4 * τ / d) ≤ Real.exp (6.65 * τ / d) :=
+    Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (by linarith) hd.le)
+  generalize Real.exp (6.65 * τ / d) = E at h3 hE1 hs' hr' ⊢
+  have t1 : (1 + τ) * 1 ≤ (1 + τ) * E := mul_le_mul_of_nonneg_left hE1 ha0.le
+  have hsq : (1 + 1.6285 * τ) ^ 2 ≤ 2.6521 * (1 + τ) ^ 2 := by nlinarith only [hτ, sq_nonneg τ]
+  have t2 : E3 / (1 + τ) ≤ 2.6521 * ((1 + τ) * E) := by
+    rw [div_le_iff₀ ha0]
+    linarith only [h3, mul_le_mul_of_nonneg_left hsq (by linarith : 0 ≤ E)]
+  have t3 : (1 + τ) * (7 / 10 * Es + 7 / 20 * Er) ≤ (1 + τ) * (77 / 40 * E) :=
+    mul_le_mul_of_nonneg_left (by linarith) ha0.le
+  have t0 : 0 ≤ (1 + τ) * E := by linarith
+  linarith
 
-/-- **Theorem mom (d)**: `E[d G(ρ_t)] ≤ Γ(τ) = 56.44 (1+τ) e^{6.65 τ/d}`, `τ = κ t`. -/
+/-- **Theorem mom (d)**: `E[d G(ρ_t)] ≤ Γ(τ) = 48 (1+τ) e^{6.65 τ/d}`, `τ = κ t`. -/
 theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (t : ℕ) :
     (d : ℝ) * ∫ V, Rqc.vnGradSq (Walk.X B t V) ∂Walk.P t
@@ -127,39 +117,32 @@ theorem EdG_le (B : Mat) (hd : 16 ≤ d) (htr : (Bᴴ * B).trace.re = d)
   have IG := Walk.integrable_of_continuous_path
     ((Variance.WinReg_Gm (d := d)).continuous_X hB t)
   have I3 := Walk.integrable_of_continuous_path ((WinReg_m3n (d := d)).continuous_X hB t)
-  have Ih := Walk.integrable_of_continuous_path ((WinReg_mhn (d := d)).continuous_X hB t)
-  have hpt : ∀ V, (d : ℝ) * Rqc.vnGradSq (Walk.X B t V)
-      ≤ (1065 / 1000 : ℝ) * a + ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)
-        + ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * mhn (Walk.X B t V) := fun V => by
-    have := dGm_le_P_mat hd0 (Walk.X_posDef B hB t V) a ha0
-    have e : (1081 / 100 : ℝ) * m3n (Walk.X B t V) / a
-        = ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V) := by ring
-    linarith
-  have Isum : Integrable (fun V => (1065 / 1000 : ℝ) * a + ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)
-      + ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * mhn (Walk.X B t V)) (Walk.P t) :=
-    ((integrable_const _).add (I3.const_mul _)).add (Ih.const_mul _)
-  have hint := integral_mono (IG.const_mul (d : ℝ)) Isum hpt
-  have eI : ∫ V, ((1065 / 1000 : ℝ) * a + ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)
-      + ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * mhn (Walk.X B t V)) ∂Walk.P t
-      = (1065 / 1000 : ℝ) * a + ((1081 / 100 : ℝ) / a) * ∫ V, m3n (Walk.X B t V) ∂Walk.P t
-        + ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * ∫ V, mhn (Walk.X B t V) ∂Walk.P t := by
-    have J1 : Integrable (fun V => (1065 / 1000 : ℝ) * a
-        + ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)) (Walk.P t) :=
-      (integrable_const _).add (I3.const_mul _)
-    have J2 : Integrable (fun V => ((867 / 100 : ℝ) * a ^ (3 / 2 : ℝ)) * mhn (Walk.X B t V))
-        (Walk.P t) := Ih.const_mul _
-    have J3 : Integrable (fun V => ((1081 / 100 : ℝ) / a) * m3n (Walk.X B t V)) (Walk.P t) :=
-      I3.const_mul _
-    rw [integral_add J1 J2, integral_add (integrable_const _) J3, integral_const,
-      integral_const_mul, integral_const_mul]
-    simp
-  rw [eI, integral_const_mul] at hint
-  have h3 := Em3n_le B hd htr hε t
-  have hh := Emhn_le B hd htr hε t
-  have hs := gam_scalar d τ _ _ hdR hτ h3 hh
-  rw [← ha] at hs
-  have e : (1081 / 100 : ℝ) / a * ∫ V, m3n (Walk.X B t V) ∂Walk.P t
-      = (1081 / 100 : ℝ) * (∫ V, m3n (Walk.X B t V) ∂Walk.P t) / a := by ring
-  linarith
+  have Is := Walk.integrable_of_continuous_path (continuous_halfTr_X hB t)
+  have Ir := Walk.integrable_of_continuous_path ((WinReg_invZSq (d := d)).continuous_X hB t)
+  have J1 : Integrable (fun V => (26625 / 10000 : ℝ) * a + (98524 / 10000 : ℝ) * (m3n (Walk.X B t V) / a))
+      (Walk.P t) := (integrable_const _).add ((I3.div_const a).const_mul _)
+  have J2 : Integrable (fun V => (98524 / 10000 : ℝ) * (m3n (Walk.X B t V) / a)) (Walk.P t) :=
+    (I3.div_const a).const_mul _
+  have J3 : Integrable (fun V => 7 / 10 * (√a * halfTr (Walk.X B t V))) (Walk.P t) :=
+    (Is.const_mul _).const_mul _
+  have J4 : Integrable (fun V => 7 / 20 * invZSq (Walk.X B t V)) (Walk.P t) := Ir.const_mul _
+  have J5 : Integrable (fun V => (9952 / 1000 : ℝ)
+      * (a * (7 / 10 * (√a * halfTr (Walk.X B t V)) + 7 / 20 * invZSq (Walk.X B t V)))) (Walk.P t) :=
+    ((J3.add J4).const_mul _).const_mul _
+  have hint := integral_mono (IG.const_mul (d : ℝ)) (J1.add J5) fun V =>
+    dGm_le_P_mat hd0 (Walk.X_posDef B hB t V) a ha0
+  have eI : ∫ V, ((26625 / 10000 : ℝ) * a + (98524 / 10000 : ℝ) * (m3n (Walk.X B t V) / a)
+      + (9952 / 1000 : ℝ) * (a * (7 / 10 * (√a * halfTr (Walk.X B t V)) + 7 / 20 * invZSq (Walk.X B t V))))
+        ∂Walk.P t
+      = (26625 / 10000 : ℝ) * a + (98524 / 10000 : ℝ) * ((∫ V, m3n (Walk.X B t V) ∂Walk.P t) / a)
+        + (9952 / 1000 : ℝ) * (a * (7 / 10 * (√a * ∫ V, halfTr (Walk.X B t V) ∂Walk.P t)
+          + 7 / 20 * ∫ V, invZSq (Walk.X B t V) ∂Walk.P t)) := by
+    rw [integral_add J1 J5, integral_add (integrable_const _) J2, integral_const, probReal_univ, one_smul,
+      integral_const_mul, integral_div, integral_const_mul, integral_const_mul, integral_add J3 J4,
+      integral_const_mul, integral_const_mul, integral_const_mul]
+  have hs := gam_scalar d τ _ _ _ hdR hτ (Em3n_le B hd htr hε t) (sqrt_mul_E_halfTr_le hB (by omega) htr hε t)
+    (E_invZSq_le B (by omega) htr hε t)
+  rw [integral_const_mul] at hint
+  exact hint.trans (eI.le.trans hs)
 
 end LogFree

@@ -2,8 +2,6 @@ import Designs.LowerBounds.ChainDepth.DomainWall
 import Designs.LowerBounds.RelativeMixed.Proof
 import Designs.Operational.Relative
 import Designs.Operational.Strong
-import Designs.TwoCopies.SupportCoupling.Coupling
-import Designs.TwoCopies.VoterReduction.LightConeProof
 import Results.LowerBounds.ChainDepth
 
 /-!
@@ -11,13 +9,12 @@ import Results.LowerBounds.ChainDepth
 
 The statements are in `Results/LowerBounds/ChainDepth.lean`.
 
-Start from a Pauli string supported on the last site. The hypothesis bounds the probability that the string is again
-supported on this one site after the circuit by `C (q² − 1)/(q^(2n) − 1)` (`mean_inside_le`). By duality this is the
-probability that the voter model started from all sites except the last does not contain the last site at the end
-(`sum_circuitKernel_inside`), that is, that the domain wall has not reached the end of the chain. The weight
-`q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly `2q/(q² + 1) cos (π/N)` when the wall
-moves, which bounds this probability from below (`le_ex_notLast`). For large `n` a fixed `N` that depends on `q` and `δ`
-is enough.
+Apply `RelativeMixed.mean_avoid_le` (`Designs/LowerBounds/RelativeMixed/Proof.lean`) with both sets equal to the last
+site. The hypothesis then bounds by `C (q² − 1)/(q^(2n) − 1)` the probability that the voter model started from all
+sites except the last does not contain the last site at the end, that is, that the domain wall has not reached the end
+of the chain. The weight `q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly
+`2q/(q² + 1) cos (π/N)` when the wall moves, which bounds this probability from below (`le_ex_notLast`). For large `n` a
+fixed `N` that depends on `q` and `δ` is enough.
 
 ## Main results
 
@@ -37,127 +34,24 @@ namespace ChainWall
 
 variable {n q : ℕ}
 
-/-! ## From the Pauli chain to the domain wall -/
+/-! ## The last site -/
 
-section Duality
+/-- The complement of the last site is the set of the first `n - 1` sites. -/
+theorem compl_singleton_last {last : Fin n} (hlast : last.1 + 1 = n) :
+    ({last} : Finset (Fin n))ᶜ = leftSites n (n - 1) := by
+  ext x
+  have hx : x.1 < n := x.2
+  rw [Finset.mem_compl, Finset.mem_singleton, mem_leftSites, Fin.ext_iff]
+  omega
 
-variable [NeZero q]
-
-/-- A string lies in `inside q {v}` if and only if its support is `{v}`. -/
-theorem mem_inside_singleton {v : Fin n} {a : PString n q} : a ∈ RelativeMixed.inside q {v} ↔ supp a = {v} := by
-  rw [RelativeMixed.mem_inside]
-  constructor
-  · rintro ⟨h0, h⟩
-    have hoff : ∀ i, i ≠ v → a i = 0 := fun i hi => h i fun hmem => hi (Finset.mem_singleton.1 hmem)
-    have hv : a v ≠ 0 := by
-      intro hv
-      refine h0 (funext fun i => ?_)
-      by_cases hi : i = v
-      · rw [hi]
-        exact hv
-      · exact hoff i hi
-    ext i
-    rw [mem_supp, Finset.mem_singleton]
-    constructor
-    · intro hi
-      by_contra hne
-      exact hi (hoff i hne)
-    · intro hi
-      rw [hi]
-      exact hv
-  · intro h
-    refine ⟨fun h0 => ?_, fun i hi => ?_⟩
-    · have hv : v ∈ supp a := by
-        rw [h]
-        exact Finset.mem_singleton_self v
-      exact mem_supp.1 hv (congrFun h0 v)
-    · by_contra hne
-      have hv : i ∈ supp a := mem_supp.2 hne
-      rw [h] at hv
-      exact hi hv
-
-/-- The support chain started at the last site ends at the last site if and only if the voter model started from all
-other sites, under the same marks, does not contain the last site at the end. -/
-theorem suppMap_eq_singleton_iff {L : ℕ} (S : Fin L → Edge n) (m : Fin L → Graphical.Mark) {last : Fin n}
-    (hlast : last.1 + 1 = n) :
-    Graphical.suppMap S m {last} = {last} ↔ last ∉ Graphical.voterMap S m (leftSites n (n - 1)) := by
-  have hd := Graphical.duality S m {last} (leftSites n (n - 1))
-  constructor
-  · intro h hmem
-    obtain ⟨x, hx, hxB⟩ := hd.2 ⟨last, Finset.mem_singleton_self last, hmem⟩
-    rw [h, Finset.mem_singleton] at hx
-    rw [hx, mem_leftSites] at hxB
-    omega
-  · intro h
-    have hsub : Graphical.suppMap S m {last} ⊆ {last} := by
-      intro x hx
-      rw [Finset.mem_singleton]
-      by_contra hne
-      have hxB : x ∈ leftSites n (n - 1) := by
-        rw [mem_leftSites]
-        have h1 : x.1 ≠ last.1 := fun h1 => hne (Fin.ext h1)
-        have h2 : x.1 < n := x.2
-        omega
-      obtain ⟨y, hy, hyD⟩ := hd.1 ⟨x, hx, hxB⟩
-      rw [Finset.mem_singleton] at hy
-      rw [hy] at hyD
-      exact h hyD
-    rcases Finset.subset_singleton_iff.1 hsub with h1 | h1
-    · exact absurd h1 (suppMap_nonempty S m (Finset.singleton_nonempty last)).ne_empty
-    · exact h1
-
-/-- **Duality.** The probability that a string supported on the last site is again supported there is the probability
-that the wall started at the last bond has not reached the end of the chain. -/
-theorem sum_circuitKernel_inside (hq : 2 ≤ q) {last : Fin n} (hlast : last.1 + 1 = n) (S : List (Edge n))
-    {s : PString n q} (hs : s ∈ RelativeMixed.inside q {last}) :
-    ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a =
-      Coins.ex q S (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1 := by
-  have hsupp : supp s = {last} := mem_inside_singleton.1 hs
-  have h1 : ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a =
-      ∑ a, circuitKernel S.get s a * (if supp a = {last} then (1 : ℝ) else 0) := by
-    simp only [mul_ite, mul_one, mul_zero]
-    rw [← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ => rfl
-    ext a
-    rw [Finset.mem_filter]
-    exact ⟨fun h => ⟨Finset.mem_univ a, mem_inside_singleton.1 h⟩, fun h => mem_inside_singleton.2 h.2⟩
-  have h2 : ∑ a, circuitKernel S.get s a * (if supp a = {last} then (1 : ℝ) else 0) =
-      ∑ T, suppKernel q S.get (supp s) T * (if T = {last} then (1 : ℝ) else 0) :=
-    sum_circuitKernel_supp hq S.get s fun T => if T = {last} then (1 : ℝ) else 0
-  have h3 : ∑ T, suppKernel q S.get (supp s) T * (if T = {last} then (1 : ℝ) else 0) =
-      Graphical.markEx q S.length fun m => if Graphical.suppMap S.get m (supp s) = {last} then (1 : ℝ) else 0 :=
-    Graphical.suppKernel_sum q S.get (supp s) fun T => if T = {last} then (1 : ℝ) else 0
-  have h4 : ∑ D, voterKernel q S.get (leftSites n (n - 1)) D * (if last ∈ D then (0 : ℝ) else 1) =
-      Graphical.markEx q S.length fun m =>
-        if last ∈ Graphical.voterMap S.get m (leftSites n (n - 1)) then (0 : ℝ) else 1 :=
-    Graphical.voterKernel_sum q S.get (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1
-  have h5 := Coins.ex_ofFn_eq q S.get (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1
-  rw [List.ofFn_get] at h5
-  have h6 : (fun m => if Graphical.suppMap S.get m (supp s) = {last} then (1 : ℝ) else 0) =
-      fun m => if last ∈ Graphical.voterMap S.get m (leftSites n (n - 1)) then (0 : ℝ) else 1 := by
-    funext m
-    have hiff := suppMap_eq_singleton_iff S.get m hlast
-    rw [hsupp]
-    by_cases h : last ∈ Graphical.voterMap S.get m (leftSites n (n - 1))
-    · have h' : ¬ Graphical.suppMap S.get m {last} = {last} := fun h' => hiff.1 h' h
-      rw [ite_eq_left h, ite_eq_right h']
-    · rw [ite_eq_right h, ite_eq_left (hiff.2 h)]
-  exact h1.trans (h2.trans (h3.trans ((congrArg (Graphical.markEx q S.length) h6).trans (h4.symm.trans h5.symm))))
-
-/-- The hypothesis on the channel bounds the average weight that stays on the strings supported in `A`. -/
-theorem mean_inside_le (hq : 2 ≤ q) (hn : 1 ≤ n) {X : RandomSchedule n} {C : ℝ}
-    (hrel : SecRelUpper (randLaw q X) 1 1 C) (A : Finset (Fin n)) {s : PString n q}
-    (hs : s ∈ RelativeMixed.inside q A) :
-    (X.mean fun S => ∑ a ∈ RelativeMixed.inside q A, circuitKernel S.get s a) ≤
-      C * ((((q : ℝ) ^ 2) ^ A.card - 1) / (((q : ℝ) ^ 2) ^ n - 1)) := by
-  have hsum := Finset.sum_le_sum (s := RelativeMixed.inside q A) fun a _ =>
-    RelativeMixed.mean_le_haar hrel (RelativeMixed.pcCoeff (pauli s) a)
-  simp only [RelativeMixed.sum_pcCoeff] at hsum
-  rw [← Finset.mul_sum, RelativeMixed.sum_haar hq hn A (RelativeMixed.mem_inside.mp hs).1, ← X.mean_sum] at hsum
-  simp only [RelativeMixed.integral_pc_sq hq] at hsum
-  exact hsum
-
-end Duality
+theorem avoid_singleton (v : Fin n) :
+    RelativeMixed.avoid ({v} : Finset (Fin n)) = fun D => if v ∈ D then (0 : ℝ) else 1 := by
+  funext D
+  unfold RelativeMixed.avoid
+  by_cases h : v ∈ D
+  · have h' : ¬ Disjoint ({v} : Finset (Fin n)) D := fun h' => Finset.disjoint_singleton_left.1 h' h
+    rw [ite_eq_left h, ite_eq_right h']
+  · rw [ite_eq_right h, ite_eq_left (Finset.disjoint_singleton_left.2 h)]
 
 /-! ## The sine weight -/
 
@@ -391,28 +285,24 @@ theorem chainRelLower : ChainRelLower := by
   have : NeZero q := ⟨by omega⟩
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   obtain ⟨last, hlast⟩ : ∃ x : Fin n, x.1 + 1 = n := ⟨⟨n - 1, by omega⟩, Nat.sub_add_cancel hn⟩
-  obtain ⟨s, hs⟩ : (RelativeMixed.inside q ({last} : Finset (Fin n))).Nonempty := by
-    refine ⟨Function.update 0 last (⟨1, hq⟩, 0), RelativeMixed.mem_inside.mpr ⟨fun h => ?_, fun i hi => ?_⟩⟩
-    · have h1 := congrFun h last
-      rw [Function.update_self] at h1
-      have h2 := congrArg (fun p : Fin q × Fin q => (p.1 : ℕ)) h1
-      simp at h2
-    · rw [Function.update_of_ne (fun h : i = last => hi (Finset.mem_singleton.2 h)), Pi.zero_apply]
-  -- the average weight that stays on the last site, from above and from below
-  have hup := mean_inside_le hq hn hrel {last} hs
-  rw [Finset.card_singleton, pow_one] at hup
+  -- the probability that the wall has not reached the end, from above and from below
+  have hup : (X.mean fun S => Coins.ex q S (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1) ≤
+      C * (((q : ℝ) ^ 2 - 1) / (((q : ℝ) ^ 2) ^ n - 1)) := by
+    have h := RelativeMixed.mean_avoid_le hq hrel (Finset.singleton_nonempty last)
+      (Finset.Subset.refl ({last} : Finset (Fin n)))
+    rw [Finset.card_singleton, pow_one, compl_singleton_last hlast, avoid_singleton] at h
+    exact h
   have hlow : sineFactor q N ^ T * ((q : ℝ) * Real.sin (Real.pi / N)) ≤
-      (q : ℝ) ^ (N - 1) * X.mean fun S => ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a := by
-    have h1 : sineFactor q N ^ T * ((q : ℝ) * Real.sin (Real.pi / N)) ≤ X.mean fun S =>
-        (q : ℝ) ^ (N - 1) * ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a := by
-      refine ChainWall.le_mean_of_forall X
-        (f := fun S => (q : ℝ) ^ (N - 1) * ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a) fun ω => ?_
-      have h := le_ex_notLast (show 1 ≤ q by omega) hN (hX ω).1 (hX ω).2 hlast
-      rw [← sum_circuitKernel_inside hq hlast (X.sched ω) hs] at h
-      exact h
-    exact h1.trans_eq (X.mean_const_mul _ _)
+      (q : ℝ) ^ (N - 1) *
+        X.mean fun S => Coins.ex q S (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1 := by
+    rw [← X.mean_const_mul]
+    exact ChainWall.le_mean_of_forall X
+      (f := fun S => (q : ℝ) ^ (N - 1) *
+        Coins.ex q S (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1)
+      fun ω => le_ex_notLast (show 1 ≤ q by omega) hN (hX ω).1 (hX ω).2 hlast
   have hlow' : Real.sin (Real.pi / N) * sineFactor q N ^ T * (q : ℝ) ≤
-      (q : ℝ) ^ (N - 1) * X.mean fun S => ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a :=
+      (q : ℝ) ^ (N - 1) *
+        X.mean fun S => Coins.ex q S (leftSites n (n - 1)) fun D => if last ∈ D then (0 : ℝ) else 1 :=
     le_trans (le_of_eq (by ring)) hlow
   have h := finite_form_arith hq' hn (show 1 ≤ N by omega) hC hlow' hup
   rw [← mul_assoc] at h

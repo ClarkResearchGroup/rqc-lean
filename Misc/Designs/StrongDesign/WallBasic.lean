@@ -1,16 +1,17 @@
 import Designs.TwoCopies.ConflictCounts.WallCost
 import Designs.TwoCopies.ConflictCounts.WallCostStatement
 import Designs.TwoCopies.ConflictCounts.WindowTools
-import Designs.TwoCopies.ConflictCounts.MatchingConflicts
+import Designs.TwoCopies.ConflictCounts.Conflicts
+import Misc.Designs.StrongDesign.Theorem3bRun
 
 /-!
-# The wall profile: pathwise conflicts and elementary properties (part not on the main line)
-
-Split off from `Designs/TwoCopies/ConflictCounts/WallCost.lean`, which keeps what the main line uses.
+# Conflicts of a run with conflict-indexed coins
 
 ## Main results
 
 * `minConf_le_runC`: `c + minConf B A ≤ (runC B (A, c) ξ).2`.
+* `Thm3b.matching_le_conflicts` (Lemma 3 of `Designs/TwoCopies/note/depth_proofs.md`): a run makes at least as many
+  conflicts as the list has pairwise disjoint gates that are conflicts at the starting set.
 -/
 
 open Finset StrongDesign.Coins StrongDesign.Thm3b
@@ -39,5 +40,17 @@ theorem minConf_le_runC (B : List (Edge n)) (A : Finset (Fin n)) (c : ℕ) (ξ :
         omega
     · simp only [h, ↓reduceIte, minConf]
       exact ih A c
+
+/-- Lemma 3: if the gates of `M` are pairwise disjoint, occur in `B` and are conflicts at `A`, then every run of `B`
+from `A` has at least `|M|` conflicts. -/
+theorem Thm3b.matching_le_conflicts (B : List (Edge n)) (A : Finset (Fin n)) (c : ℕ) (ξ : ℕ → Bool)
+    (M : Finset (Edge n)) (hmem : ∀ e ∈ M, e ∈ B) (hconf : ∀ e ∈ M, IsConflict A e)
+    (hdisj : ∀ e ∈ M, ∀ e' ∈ M, e ≠ e' →
+      Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) ({e'.1.1, e'.1.2} : Finset (Fin n))) :
+    M.card + c ≤ (runC B (A, c) ξ).2 := by
+  have h1 := matching_le_wallCost B A M hmem hconf hdisj
+  have h2 := wallCost_le_minConf B A
+  have h3 := minConf_le_runC B A c ξ
+  omega
 
 end StrongDesign

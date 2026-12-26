@@ -15,10 +15,8 @@ import RqcLean
 #print axioms Rqc.abs_mul_log_le
 #print axioms Rqc.sum_div_mul_log_div
 #print axioms Rqc.neg_Sent_le
-#print axioms Rqc.rec_stat
 #print axioms Rqc.rec_growth
-#print axioms Rqc.tri_gronwall_linear_fin
-#print axioms Rqc.tri_gronwall_linear_unif
+#print axioms Rqc.rec_budget
 #print axioms Rqc.LogConvex.cheb_weighted
 #print axioms Rqc.LogConvex.momentMean_mono
 #print axioms Rqc.LogConvex.one_le_momentMean
@@ -136,7 +134,6 @@ import RqcLean
 #print axioms Rqc.vnGradSq_eq_specSum
 #print axioms Rqc.continuousOn_vnGradSq
 #print axioms Rqc.klein2
-#print axioms Rqc.entAbsDev_le_two_log
 #print axioms Rqc.vnEntropy_loewner
 #print axioms Rqc.vnEntropy_loewner_log
 #print axioms Rqc.gradS_eq_eig

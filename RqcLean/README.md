@@ -16,7 +16,7 @@ API for chains driven by i.i.d. gates, Kraus maps and effect chains (including t
 matrix logarithm, Klein's inequality, von Neumann entropy, trace powers, the finite-dimensional bicommutant theorem) and scalar analysis (entropy, relative entropy,
 Gronwall, Euler-Maclaurin, harmonic sums, derivative-sign and convexity lemmas, shifted Chebyshev, Cauchy-Schwarz and Minkowski for integrals). It depends only on Mathlib and
 never imports project files. Machinery that serves one paper is deliberately not here: the exponential kernel of the
-Euler-Maclaurin expansion, the determinant floor, the Chebyshev split, the Schur test, the square-root resolvent, the pivot
+mean entropy, the determinant floor, the Chebyshev split, the Schur test, the pivot
 perturbation estimates and the confluent weights are in `Monitored/ExactEntropy/Tools/`; polynomial matrices and Kraus noise bounds are
 in `Monitored/Noisy/TheoremA/Tools/`.
 
@@ -109,7 +109,7 @@ acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` t
 
 ## 3. Module map
 
-Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly`, ...) are not core modules; see section 1.
+Single-paper tools (`ChebSplit`, `DetFloor`, `Poly`, ...) are not core modules; see section 1.
 
 ### Analysis (Mathlib and other Analysis modules only; scalar real analysis)
 | Module | Provides |
@@ -121,7 +121,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Analysis/Entropy` | Shannon entropy `Sent`, `sqLogVar`, Gibbs and pointwise Klein inequalities, `\|x log x\| ≤ x² + e⁻¹`, `Σ (λᵢ/T) log(λᵢ/T) = (Σ λᵢ log λᵢ)/T - log T` |
 | `Analysis/KL` | scalar and finite-sum relative entropy: `x log(x/y)` identities, pointwise Gibbs `x - y ≤ x log(x/y)`, Bernoulli `klBern` with `klBern_nonneg`, bridge to Mathlib's `InformationTheory.klFun` (`mul_klFun_div`, `klBern_eq_klFun`), finite Gibbs, `Σ μ log μ ≤ log Σ μ²` |
 | `Analysis/LogCosh` | (Mathlib only) `√(log cosh)` is subadditive on `ℝ` (`sqrt_log_cosh_add_le`); the scalar S-divergence `sdivReal x y = log((x+y)/2) − ½(log x + log y)` and its triangle inequality `sqrt_sdivReal_triangle` |
-| `Analysis/Gronwall` | scalar recursions (`rec_stat`, `contr_le`, `rec_growth`) and triangular discrete Gronwall lemmas (abstract and linear-system forms) |
+| `Analysis/Gronwall` | scalar recursions: `rec_growth` (`x_{s+1} ≤ A x_s + b`) and `rec_budget` (`u_{s+1} ≤ (1 − c + α) u_s + b` with a bound on `r ∑_{s<t} (1 − g)^s`, `g ≤ c`; `geoSum`) |
 | `Analysis/Moments` | `momentMean x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
 | `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`), scaled Bernoulli polynomials `scaledBernoulli1..4` |
 | `Analysis/Monotone` | derivative-sign and convexity lemmas with `HasDerivAt` and `HasDerivWithinAt` variants: monotone on `[a,∞)`, `(a,∞)` or `[a,b]` (`monotoneOn_Ici_of_hasDerivWithinAt_nonneg`, `monotoneOn_Ici_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`, `monotoneOn_Icc_of_hasDerivAt_nonneg`), `antitoneOn_Icc_of_hasDerivAt_nonpos`; sign of `f` from `f a = 0` and `f' ≥ 0` (`nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`) or `f b = 0` and `f' ≤ 0` (`nonneg_Icc_of_hasDerivAt_nonpos`); `nonneg_of_deriv_nonneg` (`f 0 = 0`, `f' ≥ 0` on `[0,∞)` ⇒ `f ≥ 0` there), `nonneg_of_deriv2_nonneg` (second order, `f 0 = f' 0 = 0`, `f'' ≥ 0` on `(a,∞)`); second-order convexity: `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg` (`f` continuous on `[a,∞)`, `HasDerivAt f (f' x) x` and `HasDerivAt f' (f'' x) x` for `x > a`, sign of `f''`) and `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg` (the same on `[a,b]`) |
@@ -171,7 +171,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/Positive/AffineInvariantForm` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |
 | `Matrix/Functions/Log` | `mlog`, resolvent `(H + u)⁻¹`, `log x = ∫₀^∞ (1/(1+u) - 1/(x+u)) du`, matrix path formula |
 | `Matrix/Eigenvalues/KyFan` | (Mathlib only) Ky Fan's inequality for the sorted eigenvalues of a sum of Hermitian matrices (`sum_eigenvalues₀_add_le`), the Fiedler determinant bound `∏ (λ↓ᵢ(A) + λ↓ᵢ(B)) ≤ det(A + B)` for positive definite `A, B` (`prod_eigenvalues₀_add_le_det`) |
-| `Entropy/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, Loewner modulus `vnEntropy_loewner_log` |
+| `Entropy/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, state-dependent Loewner modulus `vnEntropy_loewner` |
 | `Matrix/Functions/SquareRoot` | the square root `msqrt X = cfc √ X`: `√X √X = X`, `√X ⪰ 0`, uniqueness (`msqrt_eq_of_sq`), agreement with `CFC.sqrt` (`msqrt_eq_cfc_sqrt`), `commute_msqrt` |
 | `Matrix/Functions/OperatorJensen` | the square root is operator monotone and concave (`posSemidef_msqrt_sub_of_sq_le`, `posSemidef_msqrt_convex_sub`); Schwarz inequality for positive maps (`posSemidef_map_sq_sub`), `Ψ(√ρ) ⪯ √(Ψ ρ)` (`posSemidef_msqrt_map_sub`) |
 | `Matrix/BlockDiagonal` | matrices on a direct sum `Σ x, K x`: `M = Σ_x ι_x M_x ι_x†` (`blockDiagonal'_eq_sum_incl`), positivity and square root block by block (`msqrt_blockDiagonal'`) |
@@ -227,8 +227,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/LieOverlap` | the matrices on `α × β` and on `β × γ` generate all matrices on `α × β × γ` as a Lie algebra if `2 ≤ card β` (`mem_of_lie_overlap`) |
 | `Weingarten/Casimir` | the action of matrix units on operators on `t` copies, `genAct a b X = [lieActι t e_ab, X]` (`genAct_eq_commutator`), and its Casimir operator `casimir`: self-adjoint, commutes with the action (`casimir_genAct`) and with conjugation by `U^{⊗t}` (`casimir_conj`); `IsTraceless`, the operators all of whose contractions vanish |
 | `Weingarten/CasimirWeights` | the inequality on integer weights behind the Casimir bound (`casimir_weight_ge`) |
-| `Weingarten/CasimirSpread` | a lower bound for a Casimir eigenvalue from the weight of one nonzero entry of an eigenvector (`le_casimir_of_weight`) |
-| `Weingarten/CasimirBound` | on nonzero traceless operators on `t ≥ t₀` copies of `ℂ^N`, `1 ≤ t₀`, `2 t₀ ≤ N`, every Casimir eigenvalue is at least `2 t₀ N − 2 t₀ (t₀ − 1)` (`casimir_ge_of_isTraceless`) |
+| `Weingarten/CasimirBound` | on nonzero traceless operators on `t ≥ t₀` copies of `ℂ^N`, `1 ≤ t₀`, `2 t₀ ≤ N`, every Casimir eigenvalue is at least `2 t₀ N − 2 t₀ (t₀ − 1)` (`casimir_ge_of_isTraceless`); a lower bound for the eigenvalue from the weight of one nonzero entry of an eigenvector (`le_casimir_of_weight`) |
 | `Weingarten/AllDegrees` | the first fundamental theorem for all `k`, `d` (`exists_eq_sum_permOp`, `mem_span_permOp`, `inCommutant_iff_mem_span`; proof by the bicommutant theorem), and the Weingarten and moment formulas in Gram-system form (`twirlK_eq_sum_of_gram_mulVec_eq`, `integral_prod_mul_prod_star_of_gram_mulVec_eq`, with solvability `exists_gram_mulVec_eq`, `exists_gram_mulVec_eq_indicator`); the span of the permutation operators is a unital `ᴴ`-closed subalgebra (`mul_mem_span_permOp`, `conjTranspose_mem_span_permOp`) |
 | `Weingarten/InvariantForm` | sesquilinear forms and functionals on operators on `ℂ^ι ⊗ ℂ^ι` that are invariant under conjugation by `U ⊗ U`: on the operators `Z` with `swapOp * Z = Z * swapOp = ε Z`, `ε = ±1`, and vanishing partial trace (`IsTracelessSym ε`) an invariant form is a multiple of the trace form, and it vanishes between the two types (`invariant_form_scalar`); an invariant functional vanishes on `Z` with `tr Z = tr (swapOp * Z) = 0` (`invariant_functional_eq_zero`); the first fundamental theorem for any finite index type, entrywise (`exists_apply_eq_sum_perm`) |
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
@@ -268,7 +267,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 ### Entropy (quantum relative entropy, conditional expectations; any finite index type)
 | Module | Provides |
 |---|---|
-| `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
+| `Entropy/Basic` | states `stateSet`; `S(ρ) = Σ η(λᵢ)`; entropy increase under positive unital trace-preserving maps (`vnEntropy_le_map`); concavity and mixture bounds (`vnEntropy_mix_ge`, `vnEntropy_mix_le`, `Drel_mix_le`); the Loewner modulus `vnEntropy_loewner_log` (`a X ⪯ Y ⪯ b X ⇒ |S X − S Y| ≤ (1 − a/b) log d`) and `0 ≤ S ≤ log d` (`vnEntropy_nonneg_le_log`); convexity of `D(ρ‖·)`; continuity; the density device `mixId`, `le_of_le_on_posDef` |
 | `Entropy/Tangent` | resolvent identities; the tangent inequality `re tr(ρ(log τ − log ω)) ≤ ⟨ρ, Γ_ω⁻¹(τ − ω)⟩` (`re_trace_mul_mlog_sub_le`); the BKM inner product `bkmInner` and norm `bkm` with Cauchy–Schwarz, the triangle inequality `sqrt_bkm_add_le`, `Drel_sub_Drel_le`; weight comparison `bkm_le_mul_of_le` (Gao–Rouzé Lemma 2.1); operator antitonicity of the inverse |
 | `Entropy/Chi2` | χ² bounds in the BKM norm: `bkm_sub_le_Drel : ‖ρ − ω‖²_ω ≤ 2C · D(ρ‖ω)` for `ρ ≤ Cω`, `Drel_le_bkm`; contraction `bkm_map_le` of the BKM norm by maps bimodular over the range of a CE; `bkmInner_map_comm`; `bkm_sum_le : ‖Σ_{k∈s} Z_k‖²_ω ≤ \|s\| Σ ‖Z_k‖²_ω` |
 | `Entropy/BkmPath` | the relative entropy as an integral along the segment: `D(ρ‖τ) = ∫₀¹ (1 − t) ‖ρ − τ‖²_{ρ_t} dt` in the BKM norm (`Drel_eq_integral_bkm`) |
@@ -517,7 +516,7 @@ moments of `Haar/DiagMoments`, section 4.4, are proved separately).
 - **Pieri rule, arbitrary base label** (`Spectral/Pieri`): `Rqc.Spectral.pieri (hX : X.PosDef) (α) (n : ℝ)`: `tr Xⁿ · altRatio α X = Σₘ altRatio (α + n eₘ) X`, where `altRatio α X = cLab α · ψ_α(X)` is the
   alternant ratio `a_α/a_δ` extended to every `X ≻ 0` (`altRatio_diag`: at a simple positive spectrum it is `a_α(y)/a_δ(y)`, every label; `altRatio_staircase`: `altRatio δ X = 1`). Base `δ` is `master` (`master_simple` is the case `α = δ` of `pieri_simple`: `altRatio δ = 1`, `cLab (δ + neₘ) = cₘ(n)`);
   `specSum_id_eq_altRatio` (`Spectral/Pieri`, `tr X = altRatio (δ+e₁) X`) and `trace_sq_eq_altRatio` (`Spectral/Master`, from the degree-two expansion: `(tr X)² = altRatio (δ+(2)) X + altRatio (δ+(1,1)) X`) give the master formulas of base `δ+e₁`, `δ+(2)`, `δ+(1,1)`
-  (the rate notes' `lem:master1`, `lem:master2`, in `EntropyRates`). Proof: `Spherical.node_shift` at simple spectrum, then density and continuity (`eq_of_simple`).
+  (`Covariance.master1` in `EntropyRates`). Proof: `Spherical.node_shift` at simple spectrum, then density and continuity (`eq_of_simple`).
 - Algebra: `Spherical.node_shift` (`p_n(y) a_α(y) = Σₘ a_{α+neₘ}(y)`), `master_pointwise`, `vand_shift_mul`.
 - Proof ingredients, reusable: `HC.integral_box_det`, `HC.hasFDerivAt_secularPhi`, `HC.abs_det_jacM`, `HC.lintegral_rowNormSq_haar_box`
   (Dixon-Anderson), `HC.charpoly_compression`, `HC.exists_unitary_compression`, `HC.psi_peel`.
@@ -575,7 +574,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 - **Klein and entropy.** `vnEntropy X` = entropy of `X/tr X`. `klein` (eigenbasis form), `klein_mlog`:
   `re tr(ρ' log ρ) ≤ re tr(ρ' log ρ')` for states; `Drel_nonneg`, `Drel_le_log` (`ρ' ⪯ rρ ⇒ D(ρ'‖ρ) ≤ log r`);
   `klein2`: `S(X') - S(X) ≤ √(vnGradSq X · affSq X (X'-X)) · tr X / tr X'`; `vnEntropy_loewner_log`: `Y ≥ aX`, `Y ≤ bX ⇒
-  |S X - S Y| ≤ (b/a - a/b) log d`; `gradS`, `trace_mul_gradS`, `sandwichNormSq_gradS`.
+  |S X - S Y| ≤ (1 - a/b) log d` (from concavity, in `Entropy/Basic`); `gradS`, `trace_mul_gradS`, `sandwichNormSq_gradS`.
 - **Matrix logarithm.** `mlog`, `mlog_mono`, `mlog_smul`; `integral_log_resolvent`; `re_trace_mlog_eq_integral`
   (`re tr(Y log A) = ∫₀^∞ re tr(Y((1+u)⁻¹ - (A+u)⁻¹)) du`); `log_diff_eq_iint` (path formula with domination `norm_phi_le`).
 - **Loewner and trace powers.** `sq_le_of_bounds`, `posDef_mem_specIn`, `diag_conj_bounds`, `affSq_le_of_ge`;
@@ -586,7 +585,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 `sub_le_mul_log_div` (`x - y ≤ x log(x/y)`), `klBern`, `klBern_nonneg`, `sum_mul_log_div_nonneg` (finite Gibbs),
 `sum_mul_log_le_log_sum_sq` (`Σ μ log μ ≤ log Σ μ²`); integrals: `integrable_of_continuous`, `sq_integral_sub`,
 `tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_log_one_add_sub_le_sq`, `abs_log_one_add_le`, `log_one_add_ge_cubic`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
-`rec_stat`, `rec_growth`, `tri_gronwall_unif`, `tri_gronwall_fin`, `tri_gronwall_linear_unif`; `LogConvex.momentMean_mul_le`, `LogConvex.prod_momentMean_le`
+`rec_growth`, `rec_budget`; `LogConvex.momentMean_mul_le`, `LogConvex.prod_momentMean_le`
 (anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); `EulerMaclaurin.euler_maclaurin_eq`, `euler_maclaurin_bound`
 (remainder `≤ n⁻⁴/720 ∫|f⁗|`); derivative signs (`Analysis/Monotone`): `monotoneOn_Icc_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonpos`, `nonneg_of_deriv2_nonneg`, and the second-order `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg`, `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg`; harmonic sums (`Analysis/Harmonic`): `sum_Icc_inv_le_one_add_log`, `sum_Ioc_inv_le_log`; differentiation of Mellin-type moments under the integral: `hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`, Mathlib only: `d/dn E[F gⁿ] = E[F gⁿ log g]`) and its spectral-sum form `hasDerivAt_integral_mul_specSum_rpow` (`Matrix/Eigenvalues/SpectralSumDeriv`: `d/dn E[F tr Mⁿ] = E[F tr (Mⁿ log M)]`).
 
@@ -611,20 +610,20 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 ## 5. How the projects use the core, and the axioms check
 
-- **`Monitored/ExactEntropy/` and `Monitored/EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): 120 of their 155 files (69 of 90 and 51 of 65) import the core, most often `Spectral.PowerSums`
+- **`Monitored/ExactEntropy/` and `Monitored/EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): most of their files import the core, most often `Spectral.PowerSums`
   (64 files), `Matrix.Eigenvalues.SpectralSum`, `Spectral.Master`, `Spectral.Alternant`, `Entropy.Klein`, `Matrix.HilbertSchmidt.Norm`, `Spectral.Psi`,
-  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by six files (`OneStep/Zeta3` and five of `Coefficient/`); `Spectral.HarishChandra.Assembly` and `Analysis.EulerMaclaurin` are used by one or two files; `Rqc.Spectral.pieri` (`Spectral/Pieri`) is used by `Walk/Moments` (`E_altRatio_trace_rpow`, the process-level statement for an arbitrary base label), `Covariance/Master1` and `Coefficient/Master2`, whose `master1`, `master2` are short corollaries; the label and moment derivatives of `Walk/Moments`, `Covariance/Master1` and `Coefficient/Master2` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); `Rqc.Spectral.hasDerivAt_psi_shift_gen` is used by `Coefficient/ExactT2` and `Coefficient/Deriv3`; the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`, and the second-order convexity lemmas of `Analysis/Monotone` serve `AllTau/Renyi` (`concaveOn_logpow4`). The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by `Misc/ExactEntropy/OneStep/Zeta3`; `Spectral.HarishChandra.Assembly` is used by one or two files, and `Analysis.EulerMaclaurin` by none; `Rqc.Spectral.pieri` (`Spectral/Pieri`) is used by `Walk/Moments` (`E_altRatio_trace_rpow`, the process-level statement for an arbitrary base label), `Covariance/Master1`, whose `master1` is a short corollary; the label and moment derivatives of `Walk/Moments` and `Covariance/Master1` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`Monitored/ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `Monitored/EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
-  `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/StepMh` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
+  `LogFree/StepM3` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM3`, `LogFree/HalfMoment` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
-  The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
-  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
+  The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); the entropy variance bounds use
+  `Rqc.Poincare.var_le_of_pathGrad` (`ThetaFree/EntropyPath.lean`); `Rqc.poincareU` discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
 - **`Monitored/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
-  `Monitored/Noisy/TheoremA/`): 20 of its 34 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
+  `Monitored/Noisy/TheoremA/`): 17 of its 30 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_markovOpPow` in
   `Monitored/Noisy/ExactMomentsProof.lean`), so `integral_chain`, the Markov step, restart and almost-sure nonvanishing come from `Circuit/Chain` and
   `Channel/{Kraus,EffectChain}`; `Misc/Noisy/SingleKrausProof.lean` rederives the closed form `Rqc.HaarStep.Ex_trace_sq` of `Channel/HaarStep` from Theorem P for one Kraus operator (`Ex_trace_sq_of_P`). Theorem A uses `Analysis.{Gronwall,Moments,Entropy,Monotone}`, `Haar.{Twirl2,Twirl2Real}`, `Matrix.Basic`, `Matrix.Eigenvalues.Diagonalization`, `Matrix.Positive.Loewner`, `Matrix.Eigenvalues.TracePower`, with `Channel.Kraus` entering in `Monitored/Noisy/TheoremA/Pathwise.lean`; `Monitored/Noisy/NoiseFloorProof.lean` uses `Analysis.KL`, and
@@ -634,7 +633,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   through `Misc/PcgLean/Imports.lean`; there is no mathematical dependency beyond these scalar facts. Its trust-base definitions (`klb`, `tilt`, `xs`, `beta`, `piRing`, `condE`, `Aop`) do not
   mention the core.
 - **`HigherMoment/PathGap/`** (gap of the path Hamiltonian of random two-site gates) uses `Haar/{Commutant, GroupTwirl, TensorPower, Twirl2Operator, PauliTwirl}`,
-  `Haar/Weingarten/{LieIndex, LieOverlap, Casimir, CasimirBound, CasimirSpread, FormulaIndex, InvariantForm, PermCycles}`, `Matrix/Basic`, `Matrix/Projections/Chain`, `Matrix/Projections/CommutingFamilies`, `Matrix/Projections/EvenOddChain`, `Matrix/Projections/TwoLayers`, `Matrix/Projections/Eigenspaces`, `Matrix/Eigenvalues/LinearMapTrace`, `Matrix/Projections/TwoProjections`, `Matrix/Projections/FixedVectors`, `Pauli/Labels`, `Pauli/AnticommutationGraph`, `Pauli/Witt`, `Matrix/Positive/IntegerCertificate`, `Matrix/Projections/SpinTriangle` and `Circuit/Local`.
+  `Haar/Weingarten/{LieIndex, LieOverlap, Casimir, CasimirBound, FormulaIndex, InvariantForm, PermCycles}`, `Matrix/Basic`, `Matrix/Projections/Chain`, `Matrix/Projections/CommutingFamilies`, `Matrix/Projections/EvenOddChain`, `Matrix/Projections/TwoLayers`, `Matrix/Projections/Eigenspaces`, `Matrix/Eigenvalues/LinearMapTrace`, `Matrix/Projections/TwoProjections`, `Matrix/Projections/FixedVectors`, `Pauli/Labels`, `Pauli/AnticommutationGraph`, `Pauli/Witt`, `Matrix/Positive/IntegerCertificate`, `Matrix/Projections/SpinTriangle` and `Circuit/Local`.
 - **Not yet consumed.** `twirl2_operator` (the operator-form degree-2 twirl) and its product form `twirl2g_eq` have no direct
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries).

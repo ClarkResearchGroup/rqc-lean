@@ -12,9 +12,6 @@ import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
 /-!
 # Arithmetic of the matched reduction for random edges
 
-This file holds the part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith.lean` that only superseded
-results use.
-
 Real-number inequalities for the statements of `Misc/Designs/Architectures/RandomEdges/MatchedStatement.lean`. No operators appear
 in this file, except that `IsMinCut` is a condition on a graph. Throughout, `x = log (1/θ)` and `U = log n + x`.
 
@@ -293,7 +290,7 @@ theorem rsEtaMid_lt_one (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < 
     unfold etaArb
     ring
   have h2 : rsEtaMid n q k Δ θ ≤ etaArb n q k θ := by
-    refine le_trans ?_ etaArbP_le_etaArb
+    refine le_trans ?_ etaArbLvl_le_etaArb
     by_cases hL : RsLarge n q k Δ θ
     · rw [rsEtaMid_of_large hL]
       exact min_le_right _ _

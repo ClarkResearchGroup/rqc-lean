@@ -1,6 +1,6 @@
 import Designs.Graphs.Brickwork
 import Designs.KCopies.HilbertSchmidt.Sweep
-import Designs.Model.LayeredSweepStatement
+import Designs.Model.LayeredSweep
 import Results.Definitions.Laws
 
 /-!
@@ -41,15 +41,8 @@ variable {n N q : ℕ}
 
 /-! ## Lists of gates of bounded degree -/
 
-/-- The list fires every edge of `G` exactly once and no other gate. -/
-def FiresOnce (G : SimpleGraph (Fin n)) (B : List (Edge n)) : Prop :=
-  (∀ e ∈ B, G.Adj e.1.1 e.1.2) ∧ (∀ u v, G.Adj u v → s(u, v) ∈ B.map edgeSym) ∧ (B.map edgeSym).Nodup
-
-theorem _root_.StrongKDesign.LayeredSweep.firesOnce {G : SimpleGraph (Fin n)} {χ : ℕ} {B : List (Edge n)} (h : LayeredSweep G χ B) :
-    FiresOnce G B := ⟨h.1, h.2.1, h.2.2.1⟩
-
-theorem FiresOnce.siteLe {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D : ℕ} (hD : ∀ v, G.degree v ≤ D)
-    {B : List (Edge n)} (h : FiresOnce G B) : SiteLe D B := by
+theorem _root_.StrongKDesign.FiresOnce.siteLe {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D : ℕ}
+    (hD : ∀ v, G.degree v ≤ D) {B : List (Edge n)} (h : FiresOnce G B) : SiteLe D B := by
   intro y
   refine le_trans ?_ (hD y)
   rw [List.countP_eq_length_filter, ← SimpleGraph.card_incidenceFinset_eq_degree,
@@ -65,8 +58,8 @@ theorem FiresOnce.siteLe {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D : ℕ
   rw [Sym2.mem_iff]
   tauto
 
-theorem FiresOnce.isWindow {G : SimpleGraph (Fin n)} (hG : G.Connected) {B : List (Edge n)} (h : FiresOnce G B) :
-    IsWindow B := by
+theorem _root_.StrongKDesign.FiresOnce.isWindow {G : SimpleGraph (Fin n)} (hG : G.Connected) {B : List (Edge n)}
+    (h : FiresOnce G B) : IsWindow B := by
   refine hG.mono fun u v huv => ?_
   unfold StrongDesign.gateGraph
   rw [SimpleGraph.fromEdgeSet_adj]
@@ -289,8 +282,8 @@ theorem sum_gate_ge {k : ℕ} {γ : ℝ} (hγ : 0 < γ) (hgap : PathGapGe q k γ
     γ ^ 2 / 2 * hsF (haarCE p p' α) X ≤ ∑ m : Fin B.length, hsF (gateCE p p' α (B.get m)) X :=
   treeGap_haarCE p p' α hγ hgap hr hpk hn (hB.isWindow hG) X
 
-theorem FiresOnce.isGSweep {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hG : G.Connected) {D : ℕ}
-    (hD : ∀ v, G.degree v ≤ D) {B : List (Edge n)} (hB : FiresOnce G B) : IsGSweep (2 * D) B :=
+theorem _root_.StrongKDesign.FiresOnce.isGSweep {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hG : G.Connected)
+    {D : ℕ} (hD : ∀ v, G.degree v ≤ D) {B : List (Edge n)} (hB : FiresOnce G B) : IsGSweep (2 * D) B :=
   ⟨hB.isWindow hG, (hB.siteLe hD).touch⟩
 
 theorem one_le_of_degree (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hG : G.Connected) {D : ℕ}

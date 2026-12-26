@@ -20,9 +20,8 @@ as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a 
   `(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ` for every `K`;
 * `step_swap` : `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` when `Y = G Gᴴ` (the swap trick);
 * `g_lipschitz` : for `F` spectral with the abstract Loewner modulus
-  `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`,
-  `|g u − g v| ≤ 8εM / ((1 − ε)(1 − η_max²)) · hs(u − v)`, `η_max = 2ε/(1 − ε)`, for `Y ≻ 0`,
-  `3ε < 1`.  (With the normalisation `½(b/a − a/b)·M'` this is `L = 4εM'/((1−ε)(1−η_max²))`.)
+  `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M`,
+  `|g u − g v| ≤ 4εM / (1 − ε) · hs(u − v)` for `Y ≻ 0`, `3ε < 1`.
 * `g_phase` (with `star_mul_self_of_smul`: `v = z • u` for unitaries forces `|z| = 1`).
 
 Quadratic forms are `star x ⬝ᵥ (M *ᵥ x)` and Loewner order is explicit `PosSemidef` of differences.
@@ -211,39 +210,26 @@ theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG 
 /-! ## The Lipschitz bound -/
 
 /-- the elementary real inequality behind `g_lipschitz` -/
-theorem ratio_bound {η ε h M : ℝ} (hM : 0 ≤ M) (hη0 : 0 ≤ η) (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1)
-    (hηm : η ≤ 2 * ε / (1 - ε)) (hηh : η ≤ 2 * ε * h / (1 - ε)) :
-    ((1 + η) / (1 - η) - (1 - η) / (1 + η)) * M ≤
-      8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * h := by
-  have h1ε : 0 < 1 - ε := by linarith
-  set ηm := 2 * ε / (1 - ε) with hηmdef
-  have hηm1 : ηm < 1 := by rw [hηmdef, div_lt_one h1ε]; linarith
-  have hηm0 : 0 ≤ ηm := div_nonneg (by linarith) h1ε.le
-  have hD : 0 < 1 - ηm ^ 2 := by nlinarith
-  have e : (1 + η) / (1 - η) - (1 - η) / (1 + η) = 4 * η / (1 - η ^ 2) := by
-    have : (1 - η) ≠ 0 := by linarith
-    have : (1 - η ^ 2) ≠ 0 := by nlinarith
-    field_simp; ring
-  rw [e]
-  calc 4 * η / (1 - η ^ 2) * M ≤ 4 * η / (1 - ηm ^ 2) * M := by
-        gcongr
-    _ ≤ 4 * (2 * ε * h / (1 - ε)) / (1 - ηm ^ 2) * M := by gcongr
-    _ = 8 * ε * M / ((1 - ε) * (1 - ηm ^ 2)) * h := by
-        field_simp
-        ring
+theorem ratio_bound {η ε h M : ℝ} (hM : 0 ≤ M) (hη0 : 0 ≤ η) (hηh : η ≤ 2 * ε * h / (1 - ε)) :
+    (1 - (1 - η) / (1 + η)) * M ≤ 4 * ε * M / (1 - ε) * h := by
+  have h1 : 1 - 2 * η ≤ (1 - η) / (1 + η) := by
+    rw [le_div_iff₀ (by linarith)]
+    nlinarith only [sq_nonneg η]
+  calc (1 - (1 - η) / (1 + η)) * M ≤ 2 * (2 * ε * h / (1 - ε)) * M :=
+        mul_le_mul_of_nonneg_right (by linarith) hM
+    _ = 4 * ε * M / (1 - ε) * h := by ring
 
 /-- **`g_lipschitz`** (abstract modulus). `F` spectral with the Loewner modulus
-`X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (b/a − a/b)·M`; `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`,
-`3ε < 1`, `Y ≻ 0`. Then `g u = F (step B u Y)` is `L`-Lipschitz in `hs`,
-`L = 8εM / ((1 − ε)(1 − η_max²))`, `η_max = 2ε/(1 − ε)`. -/
+`X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M`; `B Bᴴ = 1 + C`, `−ε ⪯ C ⪯ ε`,
+`3ε < 1`, `Y ≻ 0`. Then `g u = F (step B u Y)` is `L`-Lipschitz in `hs`, `L = 4εM / (1 − ε)`. -/
 theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ M)
     (hmod : ∀ X Y : Mat, ∀ a b : ℝ, X.PosDef → 0 < a → a ≤ b →
-      (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (b / a - a / b) * M)
+      (Y - a • X).PosSemidef → (b • X - Y).PosSemidef → |F X - F Y| ≤ (1 - a / b) * M)
     {B C : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1) (hC : Cᴴ = C) (hBB : B * Bᴴ = 1 + C)
     (hup : (ε • (1 : Mat) - C).PosSemidef) (hlo : (ε • (1 : Mat) + C).PosSemidef)
     {Y : Mat} (hY : Y.PosDef) (u v : Rqc.UG d) :
     |F (HaarStep.step B u Y) - F (HaarStep.step B v Y)| ≤
-      8 * ε * M / ((1 - ε) * (1 - (2 * ε / (1 - ε)) ^ 2)) * hs ((u : Mat) - (v : Mat)) := by
+      4 * ε * M / (1 - ε) * hs ((u : Mat) - (v : Mat)) := by
   have hε1 : ε < 1 := by linarith
   have h1ε : 0 < 1 - ε := by linarith
   obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY
@@ -255,9 +241,9 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
   set η := m / (1 - ε) with hη
   have hm0 : 0 ≤ m := le_min (mul_nonneg (by linarith) (hs_nonneg _)) (by linarith)
   have hη0 : 0 ≤ η := div_nonneg hm0 h1ε.le
-  have hηm : η ≤ 2 * ε / (1 - ε) := div_le_div_of_nonneg_right (min_le_right _ _) h1ε.le
   have hηh : η ≤ 2 * ε * hs ((u : Mat) - (v : Mat)) / (1 - ε) :=
     div_le_div_of_nonneg_right (min_le_left _ _) h1ε.le
+  have hηm : η ≤ 2 * ε / (1 - ε) := div_le_div_of_nonneg_right (min_le_right _ _) h1ε.le
   have hη1 : η < 1 := by
     refine lt_of_le_of_lt hηm ?_
     rw [div_lt_one h1ε]; linarith
@@ -287,7 +273,7 @@ theorem g_lipschitz {F : Mat → ℝ} (hF : IsSpectral F) {M : ℝ} (hM : 0 ≤ 
     exact (hAdet.star.mul hu1).mul hG
   have hab : 1 - η ≤ 1 + η := by linarith
   have h := hmod _ _ (1 - η) (1 + η) hXpd (by linarith) hab hL.1 hL.2
-  exact h.trans (ratio_bound hM hη0 hε0 hε3 hηm hηh)
+  exact h.trans (ratio_bound hM hη0 hηh)
 
 /-! ## Phase invariance and continuity -/
 

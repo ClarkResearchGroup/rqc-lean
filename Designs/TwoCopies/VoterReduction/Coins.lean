@@ -17,7 +17,7 @@ The voter model of `Designs/Model/TwoQueries/Statement.lean` is rewritten as an 
 
 ## Main results
 
-* `ex_append` (composition), `ex_mono`, `ex_const`, `ex_add`, `ex_smul`, `ex_nonneg`.
+* `ex_append` (composition), `ex_mono`, `ex_const`, `ex_add`, `ex_smul`, `ex_finset_sum`, `ex_nonneg`.
 * `ex_eq_sum_kernel`: `ex q B V F = ∑ D, voterKernelL q B V D * F D`; `ex_ofFn_eq`; `alphaFrom_eq_ex`.
 * `exists_conflict_of_isWindow`: a window has a conflict at every non-absorbed set.
 * `StrongDesign.inactive D`: the number of sites outside `D`, set to `0` at `∅`. It is at least the indicator of the
@@ -171,6 +171,13 @@ theorem ex_smul (q : ℕ) (B : List (Edge n)) (V : Finset (Fin n)) (c : ℝ) (F 
   induction B generalizing V with
   | nil => rfl
   | cons e B ih => simp only [ex_cons, ih]; ring
+
+theorem ex_finset_sum (q : ℕ) {ι : Type*} (B : List (Edge n)) (V : Finset (Fin n)) (s : Finset ι)
+    (F : ι → Finset (Fin n) → ℝ) : ex q B V (fun D => ∑ i ∈ s, F i D) = ∑ i ∈ s, ex q B V (F i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [ex_const]
+  | insert a s ha ih => simp only [sum_insert ha, ex_add, ih]
 
 theorem ex_nonneg (q : ℕ) (B : List (Edge n)) (V : Finset (Fin n)) {F : Finset (Fin n) → ℝ}
     (h : ∀ D, 0 ≤ F D) : 0 ≤ ex q B V F := by

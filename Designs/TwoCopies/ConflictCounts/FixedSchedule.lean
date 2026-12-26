@@ -77,7 +77,7 @@ theorem advantage_le_of_windows [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : 
   rw [List.map_cons, List.countP_cons]
   exact Nat.le_add_right _ _
 
-/-- `connectivityWindows` for one fixed schedule with `R` connected windows. -/
+/-- `connectivityWindows` for one fixed schedule with `R` connected windows, with the weaker rate `4q/(q + 1)²`. -/
 theorem advantage_same_le_of_windows [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M R : ℕ} (S : Fin M → Edge n)
     (hW : HasWindows S R IsWindow) (Q₁ Q₂ : Query) (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α]
     [DecidableEq α] (x : Experiment n q α) :
@@ -88,7 +88,9 @@ theorem advantage_same_le_of_windows [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) {M
     congr 2
     exact congrArg List.ofFn (funext fun k => by simp)
   rw [← advantage_concat_fixed S _ hflat]
-  refine connectivityWindows n q hq hn _ R ?_ Q₁ Q₂ hQ α x
+  refine (connectivityWindows n q hq hn _ R ?_ Q₁ Q₂ hQ α x).trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (sameVal_rate_bounds hq).1 (sameVal_rate_le q) R)
+    (sub_nonneg.2 (by exact_mod_cast (by omega : 1 ≤ n))))
   refine (le_countBlocks_windows (P := RandomSchedule.AlwaysConnected) R Bw (fun k => W k.succ)
     fun k _ _ => hP k).trans ?_
   classical

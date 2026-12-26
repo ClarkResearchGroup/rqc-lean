@@ -11,6 +11,7 @@ outcomes of the voter model run through a gate list.
 * `minConf_sub_le`, `wallCost_sub_le`: adding one site to the start set changes the count by at most one.
 * `exists_profile`: for an admissible `f` there is one weight `g` with `∑_{0<k<n} 1/g(k) ≤ 2 Σ_f` such that every gate
   list `S` with `wallCost S A ≥ f(min(|A|, n - |A|))` has `min(1, minCharge g S A) ≥ log 2`, in both orientations.
+* `matching_le_wallCost`: pairwise disjoint gates of a block that are conflicts at `A` are at most `wallCost S A` many.
 * `crossing_le_wallCost`: a block that fires every edge of `G` has wall cost at least the size of every matching of
   `G` between `A` and its complement.
 * `boundary_le_wallCost`: if `G` has maximum degree `Δ`, the edge boundary of `A` is at most `Δ · wallCost S A`.
@@ -393,6 +394,33 @@ private theorem exists_cover (S : List (Edge n)) (D : Finset (Fin n)) :
       rcases List.mem_cons.1 he' with rfl | he'
       · exact absurd hc h
       · exact hcov e' he' hc
+
+/-- A block has at least as many conflicts from `A`, in either orientation, as it has pairwise disjoint gates that are
+conflicts at `A`. -/
+theorem matching_le_wallCost (S : List (Edge n)) (A : Finset (Fin n)) (M : Finset (Edge n))
+    (hmem : ∀ e ∈ M, e ∈ S) (hconf : ∀ e ∈ M, IsConflict A e)
+    (hdisj : ∀ e ∈ M, ∀ e' ∈ M, e ≠ e' →
+      Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) ({e'.1.1, e'.1.2} : Finset (Fin n))) :
+    M.card ≤ wallCost S A := by
+  have key : ∀ T : List (Edge n), (∀ e ∈ M, e ∈ T) → M.card ≤ minConf T A := by
+    intro T hT
+    obtain ⟨C, hC, hcov⟩ := exists_cover T A
+    have hend : ∀ g : Edge n, (if g.1.1 ∈ C then g.1.1 else g.1.2) ∈ ({g.1.1, g.1.2} : Finset (Fin n)) := by
+      intro g
+      split_ifs <;> simp
+    refine le_trans ?_ hC
+    refine card_le_card_of_injOn (fun e : Edge n => if e.1.1 ∈ C then e.1.1 else e.1.2) (fun e he => ?_)
+      fun e he e' he' hee => ?_
+    · show (if e.1.1 ∈ C then e.1.1 else e.1.2) ∈ C
+      split_ifs with hc
+      · exact hc
+      · exact (hcov e (hT e he) (hconf e he)).resolve_left hc
+    · by_contra hne
+      dsimp only at hee
+      have h' := hend e'
+      rw [← hee] at h'
+      exact Finset.disjoint_left.1 (hdisj e he e' he' hne) (hend e) h'
+  exact le_min (key S hmem) (key S.reverse fun e he => List.mem_reverse.2 (hmem e he))
 
 /-- The changed sites of a block that fires every edge of `G` cover the edge boundary of the start set. -/
 private theorem exists_boundary_cover {G : SimpleGraph (Fin n)} {S : List (Edge n)} (h : CoversG G S)

@@ -8,14 +8,18 @@ import Misc.Designs.StrongKDesign.LadderStatement
 import Misc.Designs.StrongKDesign.Cells.Ladder
 import Misc.Designs.StrongKDesign.LadderLemmas
 import Misc.Designs.StrongKDesign.RandomEdge.MatchedLog.ConstStatement
+import Misc.Designs.StrongKDesign.RandomEdge.CutStatement
+import Misc.Designs.StrongKDesign.Tools.BellDefect.SingleConst
 
 /-!
-# Arithmetic of the matched reduction for random edges: superseded part
+# Arithmetic of the matched reduction for random edges
 
-The part of `Designs/Strong/Additive/HigherMoments/RandomEdges/Law/CountArith.lean` that the main line does not use.
+Real-number inequalities for `Main.lean` and `MiddleAt.lean`. `x = log (1/θ)` and `U = log n + x`.
 
 ## Main declarations
 
+* `rcN0_le`: `rcN0` is at most a constant times `(E/c) (log n + log (1/θ))`; it uses `log_rsZ0_le_maCQ`,
+  `arbLam_le_maCL` and `rsL_le_maCY`
 * `kTheta_le_self`
 * `le_log_kTheta`
 * `log_kTheta_le`
@@ -37,6 +41,163 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q k : ℕ} {Δ θ : ℝ}
+
+/-! ## Bounds with the coefficients `maCQ`, `maCL`, `maCY` -/
+
+theorem midTmin_scale (k : ℕ) (θ : ℝ) : midTmin k θ = θ ^ 2 * midTmin k 1 := by
+  unfold midTmin midT
+  ring
+
+theorem ma_log_scale {A N θ : ℝ} (hA : 0 < A) (hN : 0 < N) (hθ : 0 < θ) :
+    Real.log (A * N / θ ^ 2) = Real.log A + Real.log N + 2 * Real.log (1 / θ) := by
+  rw [Real.log_div (by positivity) (by positivity), Real.log_mul hA.ne' hN.ne', Real.log_pow, one_div, Real.log_inv]
+  push_cast
+  ring
+
+theorem ma_le_abs_mul {a U : ℝ} (hU : 1 ≤ U) : a ≤ |a| * U :=
+  (le_abs_self a).trans (le_mul_of_one_le_right (abs_nonneg a) hU)
+
+theorem arbLam_scale (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) :
+    arbLam n q k θ = arbLam 1 q k 1 + Real.log n + 2 * Real.log (1 / θ) := by
+  have ht := midTmin_pos (k := k) one_pos
+  have hl := half_le_log_q hq
+  have hl0 : 0 < Real.log q := by linarith
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  unfold arbLam
+  rw [← ma_log_scale (by positivity) hn0 hθ, midTmin_scale k θ]
+  congr 1
+  push_cast
+  field_simp
+
+theorem arbLam_le_maCL (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hx : 1 ≤ Real.log (1 / θ)) :
+    arbLam n q k θ ≤ maCL q k * (Real.log n + Real.log (1 / θ)) := by
+  have hΛ := ma_log_n_nonneg n
+  have h := ma_le_abs_mul (a := arbLam 1 q k 1) (U := Real.log n + Real.log (1 / θ)) (by linarith)
+  rw [arbLam_scale hq hk hn hθ]
+  unfold maCL
+  linarith
+
+theorem log_rsZ0_le_maCQ (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 0 < Δ) (hθ : 0 < θ)
+    (hx : 1 ≤ Real.log (1 / θ)) :
+    Real.log (2 * rsZ0 n q k Δ / midTmin k θ) ≤ maCQ q k Δ * (Real.log n + Real.log (1 / θ)) := by
+  have ht := midTmin_pos (k := k) one_pos
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hΛ := ma_log_n_nonneg n
+  have hZe : rsZ0 n q k Δ = rsZ0 1 q k Δ * (n : ℝ) ^ 4 := by
+    unfold rsZ0
+    push_cast
+    ring
+  have hZ : 0 < rsZ0 1 q k Δ := by
+    have h := rsZ0_pos (n := n) hn hq hk hΔ
+    rw [hZe] at h
+    exact pos_of_mul_pos_left h (by positivity)
+  have e : 2 * rsZ0 n q k Δ / midTmin k θ = 2 * rsZ0 1 q k Δ / midTmin k 1 * (n : ℝ) ^ 4 / θ ^ 2 := by
+    rw [hZe, midTmin_scale k θ]
+    field_simp
+  have h := ma_le_abs_mul (a := Real.log (2 * rsZ0 1 q k Δ / midTmin k 1))
+    (U := Real.log n + Real.log (1 / θ)) (by linarith)
+  rw [e, ma_log_scale (by positivity) (by positivity) hθ, Real.log_pow]
+  unfold maCQ
+  push_cast
+  linarith
+
+theorem rsL_le_maCY (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 0 < Δ) (hθ : 0 < θ)
+    (hx : 1 ≤ Real.log (1 / θ)) :
+    (rsL n q k Δ θ : ℝ) ≤ maCY q k Δ * (Real.log n + Real.log (1 / θ)) := by
+  have ht := midTmin_pos (k := k) one_pos
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hΛ := ma_log_n_nonneg n
+  have e1 : rsY n q k Δ θ = rsY 1 q k Δ 1 * (n : ℝ) ^ 4 / θ ^ 2 := by
+    unfold rsY
+    rw [midTmin_scale k θ]
+    push_cast
+    field_simp
+  have hY : 0 < rsY 1 q k Δ 1 := by
+    have h := rsY_pos (n := n) hn hq hk hΔ hθ
+    have h' : rsY n q k Δ θ * θ ^ 2 = rsY 1 q k Δ 1 * (n : ℝ) ^ 4 := by
+      rw [e1]
+      field_simp
+    have h2 : 0 < rsY 1 q k Δ 1 * (n : ℝ) ^ 4 := by
+      rw [← h']
+      positivity
+    exact pos_of_mul_pos_left h2 (by positivity)
+  have e : Real.logb q (rsY n q k Δ θ) =
+      Real.logb q (rsY 1 q k Δ 1) + (4 * Real.log n + 2 * Real.log (1 / θ)) / Real.log q := by
+    unfold Real.logb
+    rw [e1, ma_log_scale hY (by positivity) hθ, Real.log_pow]
+    push_cast
+    ring
+  have h2 := ma_div_log_q hq (y := 4 * Real.log n + 2 * Real.log (1 / θ)) (by linarith)
+  have hU : 1 ≤ Real.log n + Real.log (1 / θ) := by linarith
+  have h := ma_le_abs_mul (a := Real.logb q (rsY 1 q k Δ 1)) hU
+  have h0 := mul_nonneg (abs_nonneg (Real.logb q (rsY 1 q k Δ 1)))
+    (by linarith : 0 ≤ Real.log n + Real.log (1 / θ))
+  have hc := ma_ceil_le (a := Real.logb q (rsY n q k Δ θ))
+    (b := |Real.logb q (rsY 1 q k Δ 1)| * (Real.log n + Real.log (1 / θ)) +
+      8 * (Real.log n + Real.log (1 / θ))) (by rw [e]; linarith) (by linarith)
+  have hM := le_mul_of_one_le_right (Nat.cast_nonneg (α := ℝ) (rsM q k Δ)) hU
+  have hmax : (max ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1) : ℕ) ≤
+      ⌈Real.logb q (rsY n q k Δ θ)⌉₊ + (5 * rsM q k Δ + 1) := max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  have hmax' : ((max ⌈Real.logb q (rsY n q k Δ θ)⌉₊ (5 * rsM q k Δ + 1) : ℕ) : ℝ) ≤
+      (⌈Real.logb q (rsY n q k Δ θ)⌉₊ : ℝ) + (5 * rsM q k Δ + 1) := by exact_mod_cast hmax
+  unfold rsL maCY
+  rw [Nat.cast_mul, Nat.cast_ofNat]
+  linarith
+
+theorem maCQ_nonneg : 0 ≤ maCQ q k Δ := by unfold maCQ; positivity
+
+theorem maCL_nonneg : 0 ≤ maCL q k := by unfold maCL; positivity
+
+theorem maCY_ge : 20 ≤ maCY q k Δ := by
+  unfold maCY
+  have := abs_nonneg (Real.logb q (rsY 1 q k Δ 1))
+  have := Nat.cast_nonneg (α := ℝ) (rsM q k Δ)
+  linarith
+
+/-- The part of the middle count for the ordinary and `Q` sectors, on every system. -/
+theorem rcN0_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hΔ : 0 < Δ) {E c : ℕ} (hc1 : 1 ≤ c) (hcE : c ≤ E)
+    (hθ : 0 < θ) (hx : 1 ≤ Real.log (1 / θ)) :
+    (rcN0 n q k E c Δ θ : ℝ) ≤ (4 * rsMuInv q k Δ * maCQ q k Δ + (1 + 2 * randTreeC q k Δ) * maCL q k + 2) *
+      ((E : ℝ) / c * (Real.log n + Real.log (1 / θ))) := by
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
+  have hW : 1 ≤ (E : ℝ) / c := by
+    rw [le_div_iff₀ hc0, one_mul]
+    exact_mod_cast hcE
+  have hU : 1 ≤ Real.log n + Real.log (1 / θ) := by linarith [ma_log_n_nonneg n]
+  have hσ := ma_div_rcSigma_le (E := E) hc1
+  have hσ0 : 0 ≤ (E : ℝ) / rcSigma c := div_nonneg (Nat.cast_nonneg _) (rcSigma_pos c).le
+  have hmu := (rsMuInv_pos hq k hΔ).le
+  have hrT := (randTreeC_pos (k := k) hq hΔ).le
+  have hCQ := maCQ_nonneg (q := q) (k := k) (Δ := Δ)
+  have hCL := maCL_nonneg (q := q) (k := k)
+  have hlQ := log_rsZ0_le_maCQ hq hk hn hΔ hθ hx
+  have hlL := arbLam_le_maCL hq (by omega : 1 ≤ k) hn hθ hx
+  set W : ℝ := (E : ℝ) / c
+  set U : ℝ := Real.log n + Real.log (1 / θ)
+  set σ' : ℝ := (E : ℝ) / rcSigma c with hσ'
+  have hWU : 1 ≤ W * U := one_le_mul_of_one_le_of_one_le hW hU
+  have h1 : (rcNQ n q k E c Δ θ : ℝ) ≤ 4 * rsMuInv q k Δ * maCQ q k Δ * (W * U) + 1 := by
+    unfold rcNQ
+    refine ma_ceil_le ?_ (by positivity)
+    calc 2 * σ' * rsMuInv q k Δ * Real.log (2 * rsZ0 n q k Δ / midTmin k θ)
+        ≤ 2 * σ' * rsMuInv q k Δ * (maCQ q k Δ * U) := mul_le_mul_of_nonneg_left hlQ (by positivity)
+      _ ≤ 2 * (2 * W) * rsMuInv q k Δ * (maCQ q k Δ * U) := by gcongr
+      _ = 4 * rsMuInv q k Δ * maCQ q k Δ * (W * U) := by ring
+  have h2 : (⌈(1 + rcAord q k E c Δ) * arbLam n q k θ⌉₊ : ℝ) ≤
+      (1 + 2 * randTreeC q k Δ) * maCL q k * (W * U) + 1 := by
+    refine ma_ceil_le ?_ (by positivity)
+    unfold rcAord
+    rw [← hσ']
+    calc (1 + randTreeC q k Δ * σ') * arbLam n q k θ
+        ≤ (1 + randTreeC q k Δ * σ') * (maCL q k * U) := mul_le_mul_of_nonneg_left hlL (by positivity)
+      _ ≤ (W + randTreeC q k Δ * (2 * W)) * (maCL q k * U) := by gcongr
+      _ = (1 + 2 * randTreeC q k Δ) * maCL q k * (W * U) := by ring
+  have h3 : rcN0 n q k E c Δ θ ≤ rcNQ n q k E c Δ θ + ⌈(1 + rcAord q k E c Δ) * arbLam n q k θ⌉₊ :=
+    max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
+  have h3' : (rcN0 n q k E c Δ θ : ℝ) ≤ rcNQ n q k E c Δ θ + ⌈(1 + rcAord q k E c Δ) * arbLam n q k θ⌉₊ := by
+    exact_mod_cast h3
+  linarith
 
 /-! ## The accuracies of the ladder -/
 

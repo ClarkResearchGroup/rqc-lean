@@ -126,8 +126,6 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 #print axioms StrongKDesign.randomEdgeSharpLogLog
-#print axioms StrongKDesign.randomEdgeMatchedLogConstCasc
-#print axioms StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 #print axioms StrongKDesign.randomEdgeSharpDesign
 #print axioms StrongKDesign.randomEdgeMatchedLogPoly
 #print axioms StrongKDesign.randomEdgeMatchedDegAnyPoly
@@ -287,8 +285,6 @@ example : StrongKDesign.RowDaryTree := StrongKDesign.rowDaryTree
 example : StrongKDesign.RowExpander := StrongKDesign.rowExpander
 example : StrongKDesign.RandomEdgeMatchedLogLog := StrongKDesign.randomEdgeMatchedLogLog
 example : StrongKDesign.RandomEdgeSharpLogLog := StrongKDesign.randomEdgeSharpLogLog
-example : StrongKDesign.RandomEdgeMatchedLogConstCasc := StrongKDesign.randomEdgeMatchedLogConstCasc
-example : StrongKDesign.RandomEdgeMatchedDegAnyConstCasc := StrongKDesign.randomEdgeMatchedDegAnyConstCasc
 example : StrongKDesign.RandomEdgeSharpDesign := StrongKDesign.randomEdgeSharpDesign
 example : StrongKDesign.RandomEdgeMatchedLogPoly := StrongKDesign.randomEdgeMatchedLogPoly
 example : StrongKDesign.RandomEdgeMatchedDegAnyPoly := StrongKDesign.randomEdgeMatchedDegAnyPoly

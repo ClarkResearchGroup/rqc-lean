@@ -21,8 +21,8 @@ noncomputable section
 namespace StrongDesign
 
 open BlockEquilibration
-open private pairS_comm numClasses_joinGates_moveS_le classSet mem_classSet Crossed numClasses_joinGates_add_le
-  countBlocks_reverse_map_rev from Designs.TwoCopies.Criteria.SameValue
+open private pairS_comm numClasses_joinGates_moveS_le countBlocks_reverse_map_rev from
+  Designs.TwoCopies.Criteria.SameValue
 
 variable {n q : ℕ}
 
@@ -241,6 +241,69 @@ theorem classVal_pairs_le {th : ℝ} (h0 : 0 ≤ th) (h1 : th ≤ 1) (S : List (
     simp only [classVal]
     linarith only [a1, a2]
 
+/-- The class `p` of `t`, as a set of sites. -/
+private def classSet (t : Setoid (Fin n)) (p : Quotient t) : Finset (Fin n) :=
+  letI := Classical.decEq (Quotient t)
+  Finset.univ.filter fun x => Quotient.mk t x = p
+
+private theorem mem_classSet {t : Setoid (Fin n)} {p : Quotient t} {x : Fin n} :
+    x ∈ classSet t p ↔ Quotient.mk t x = p := by
+  simp [classSet]
+
+/-- Some gate of `S` crosses the class `p` of `t`. -/
+private def Crossed (S : List (Edge n)) (t : Setoid (Fin n)) (p : Quotient t) : Prop :=
+  ∃ e ∈ S, IsConflict (classSet t p) e
+
+open Classical in
+/-- A class that is crossed by a gate of `S` is merged with another one, so every two such classes cost at least
+one class. -/
+private theorem numClasses_joinGates_add_le (S : List (Edge n)) (t : Setoid (Fin n)) [Fintype (Quotient t)] :
+    2 * numClasses (joinGates S t) + (Finset.univ.filter (Crossed S t)).card ≤ 2 * numClasses t := by
+  classical
+  set s := joinGates S t with hs
+  let f : Quotient t → Quotient s :=
+    Quotient.lift (Quotient.mk s) (fun _ _ h => Quotient.sound (le_joinGates S t h))
+  have hf : ∀ x, f (Quotient.mk t x) = Quotient.mk s x := fun _ => rfl
+  have hsurj : Function.Surjective f := fun y => by
+    obtain ⟨x, rfl⟩ := Quotient.exists_rep y
+    exact ⟨Quotient.mk t x, rfl⟩
+  set M := Finset.univ.filter (Crossed S t) with hM
+  have key : ∀ y : Quotient s,
+      2 + (M.filter fun p => f p = y).card ≤ 2 * (Finset.univ.filter fun p => f p = y).card := by
+    intro y
+    have hsub : M.filter (fun p => f p = y) ⊆ Finset.univ.filter fun p => f p = y :=
+      Finset.filter_subset_filter _ (Finset.subset_univ M)
+    have hle := Finset.card_le_card hsub
+    have hpos : 0 < (Finset.univ.filter fun p => f p = y).card := by
+      obtain ⟨p, hp⟩ := hsurj y
+      exact Finset.card_pos.2 ⟨p, by simp [hp]⟩
+    rcases (M.filter fun p => f p = y).eq_empty_or_nonempty with h | ⟨p, hp⟩
+    · rw [h, Finset.card_empty]
+      omega
+    obtain ⟨hpM, rfl⟩ := Finset.mem_filter.1 hp
+    obtain ⟨e, he, hc⟩ := (Finset.mem_filter.1 hpM).2
+    have hr : f (Quotient.mk t e.1.1) = f (Quotient.mk t e.1.2) := by
+      rw [hf, hf]
+      exact Quotient.sound (joinGates_rel_of_mem he t)
+    simp only [IsConflict, mem_classSet] at hc
+    have htwo : 1 < (Finset.univ.filter fun p' => f p' = f p).card := by
+      rw [Finset.one_lt_card]
+      rcases hc with ⟨ha, hb⟩ | ⟨ha, hb⟩
+      · refine ⟨p, by simp, Quotient.mk t e.1.2, ?_, fun h => hb h.symm⟩
+        rw [Finset.mem_filter, ← hr, ha]
+        exact ⟨Finset.mem_univ _, rfl⟩
+      · refine ⟨p, by simp, Quotient.mk t e.1.1, ?_, fun h => ha h.symm⟩
+        rw [Finset.mem_filter, hr, hb]
+        exact ⟨Finset.mem_univ _, rfl⟩
+    omega
+  have hsum := Finset.sum_le_sum (s := Finset.univ) fun y _ => key y
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
+  have hfib : ∀ A : Finset (Quotient t), ∑ y : Quotient s, (A.filter fun p => f p = y).card = A.card :=
+    fun A => (Finset.card_eq_sum_card_fiberwise fun _ _ => Finset.mem_univ _).symm
+  rw [hfib, hfib, Finset.sum_const, smul_eq_mul, Finset.card_univ, Finset.card_univ] at hsum
+  rw [numClasses, numClasses, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+  omega
+
 /-- The probabilities that a block crosses the classes of `t` add up to at least `c` times their number. -/
 private theorem le_mean_card_crossed {c : ℝ} {B : RandomSchedule n} (hB : B.CrossesCuts c) (t : Setoid (Fin n))
     (hm : 2 ≤ numClasses t) [Fintype (Quotient t)] :
@@ -362,13 +425,38 @@ private theorem one_sub_theta (q : ℕ) :
   field_simp
   ring
 
+/-- The rate with `1 - 2q/(q² + 1)` in place of `γ` is at least as good. -/
+private theorem pairs_rate_le (hq : 2 ≤ q) (hn : 2 ≤ n) {c : ℝ} (hc : 0 ≤ c) {Bs : List (RandomSchedule n)} {R : ℕ}
+    (hR : R ≤ countBlocks (RandomSchedule.CrossesCuts c) Bs) :
+    (1 - c * ((1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) * (1 - (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) / 4))) ^ R ≤
+      (1 - c * ((((q : ℝ) - 1) / ((q : ℝ) + 1)) ^ 2 * (1 - (((q : ℝ) - 1) / ((q : ℝ) + 1)) ^ 2 / 4))) ^ R := by
+  rcases Nat.eq_zero_or_pos R with rfl | hpos
+  · simp
+  obtain ⟨B, hB⟩ := exists_of_countBlocks_pos (hpos.trans_le hR)
+  have hc1 := le_one_of_crossesCuts hn hB
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
+  have hle := sameVal_rate_le q
+  rw [← one_sub_theta]
+  generalize 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) = x at h0 h1 hle ⊢
+  generalize 4 * (q : ℝ) / ((q : ℝ) + 1) ^ 2 = y at hle ⊢
+  have hf : (1 - y) * (1 - (1 - y) / 4) ≤ (1 - x) * (1 - (1 - x) / 4) := by
+    nlinarith only [mul_nonneg (sub_nonneg.2 hle) (by linarith only [h0, hle] : 0 ≤ 2 + x + y)]
+  have hf0 : 0 ≤ (1 - x) * (1 - (1 - x) / 4) := mul_nonneg (by linarith only [h1]) (by linarith only [h0])
+  have hf1 : (1 - x) * (1 - (1 - x) / 4) ≤ 1 := by nlinarith only [sq_nonneg (1 - (1 - x) / 2)]
+  have h2 := mul_le_mul_of_nonneg_left hf hc
+  have h3 := (mul_le_mul hc1 hf1 hf0 zero_le_one).trans_eq (one_mul 1)
+  exact pow_le_pow_left₀ (by linarith only [h3]) (by linarith only [h2]) R
+
 /-- Proof of `ConnectivityPairs`. -/
 theorem connectivityPairs : ConnectivityPairs := by
   intro n q _ hq hn Bs R c hc hR Q₁ Q₂ hQ α _ _ x
-  obtain ⟨h0, h1⟩ := theta_bounds hq
-  have hf := mean_concat_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR
-  have hb := mean_concat_rev_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR
-  rw [one_sub_theta] at hf hb
+  obtain ⟨h0, h1⟩ := sameVal_rate_bounds hq
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hr := mul_le_mul_of_nonneg_left (pairs_rate_le hq hn hc hR)
+    (div_nonneg (mul_nonneg (by linarith only [hn2]) (by linarith only [hn2])) zero_le_two :
+      0 ≤ (n : ℝ) * ((n : ℝ) - 1) / 2)
+  have hf := (mean_concat_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR).trans hr
+  have hb := (mean_concat_rev_sameVal_le_pairs_of_crossesCuts hn h0 h1 hc Bs hR).trans hr
   cases Q₂
   · exact (RandomSchedule.advantage_fwd_le hq hn _ Q₁ _ hQ (.inl rfl) x).trans hb
   · exact (RandomSchedule.advantage_bwd_le hq hn _ Q₁ _ hQ (.inr rfl) x).trans hf

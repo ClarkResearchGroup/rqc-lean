@@ -79,17 +79,18 @@ construction, with $k-1$ strong $2$-designs and $k-2$ middle parts between them,
 \section{Strong $k$-designs: random edges}
 
 In this section each gate acts on an independent, uniformly random edge of a graph $G$ with $E$ edges, $q\ge2$, and the constants are
-explicit unless stated otherwise. The \emph{edge expansion} of $G$ is at least $h$ if every set $A$ of at most $n/2$ sites has at
+explicit unless stated otherwise: $C(q)=10^{12}(1+\log q)^3$ and $C'(q)=2(1+q^2)(c(q)+C(q))$, where
+$c(q)$ is the constant \lean{mcS} of a 2-design count. The \emph{edge expansion} of $G$ is at least $h$ if every set $A$ of at most $n/2$ sites has at
 least $h|A|$ edges leaving it.
 
 \begin{theorem}[Gate counts]\label{t:random}
 Let $k\ge2$ and $0<\varepsilon\le1$. The circuit is a strong $k$-design with error $\varepsilon$ after
 \begin{enumerate}
-\item[(a)] $C(q,k)\,\frac Eh\log\frac n\varepsilon$ gates, if $G$ has edge expansion at least $h>0$;
-\item[(b)] $C(q,k)\,\frac dh\,n\log\frac n\varepsilon$ gates, if moreover $G$ has maximum degree at most $d$;
+\item[(a)] $2C(q)\,\frac Eh\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if $G$ has edge expansion at least $h>0$;
+\item[(b)] $C(q)\,\frac dh\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if moreover $G$ has maximum degree at most $d$;
 \item[(c)] $3\cdot10^7(1+\log q)^2\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates on uniformly random pairs of the $n$ sites;
-\item[(d)] $C(q,k)\,n\log\frac n\varepsilon$ gates, if $G$ is a star;
-\item[(e)] $C(q,k)\,E\bigl(\operatorname{diam}G+\log\frac1\varepsilon\bigr)$ gates, if $G$ is connected with maximum degree at most
+\item[(d)] $2C(q)\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if $G$ is a star;
+\item[(e)] $C'(q)\,k\log(2k)\,E\bigl(\operatorname{diam}G+\log\frac{2k}\varepsilon\bigr)$ gates, if $G$ is connected with maximum degree at most
 $q^2$.
 \end{enumerate}
 \end{theorem}
@@ -103,8 +104,8 @@ Let $k\ge2$, let $G$ be connected, and suppose that $T_2$ gates have parallel $2
 in particular if they form a strong $2$-design with error $\varepsilon$. Then the circuit is a strong $k$-design with the same error
 $\varepsilon$ after
 \begin{enumerate}
-\item[(a)] $C(q,k)\bigl(T_2+\frac Ec\log n\bigr)$ gates, where $c$ is the size of the smallest cut of $G$;
-\item[(b)] $C(q,k,D)\,T_2$ gates, if $G$ has maximum degree at most $D$.
+\item[(a)] $25\,C(q)\,k\log^2(2k)\bigl(T_2+\frac Ec\log n\bigr)$ gates, where $c$ is the size of the smallest cut of $G$;
+\item[(b)] $25\,(16D+226)\,C(q)\,k\log^2(2k)\,T_2$ gates, if $G$ has maximum degree at most $D$.
 \end{enumerate}
 If $G$ has edge expansion at least $h>0$ and maximum degree at most $d\le Ah$, and $T_2$ gates have parallel $2$-error at most
 $\frac14$, then
@@ -113,17 +114,17 @@ $\frac14$, then
 $0<\varepsilon\le\frac14$. The same holds for random pairs, with $C(q,k)$.
 \end{enumerate}
 \end{theorem}
-{\raggedright\noindent Lean: \lean{randomEdgeMatchedLogConstCasc}, \lean{randomEdgeMatchedDegAnyConstCasc}
+{\raggedright\noindent Lean: \lean{randomEdgeMatchedLogPoly}, \lean{randomEdgeMatchedDegAnyPoly}
 (\lean{Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean}); \lean{randomEdgeMatchedExpanderExConstCasc},
-\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean}).\par}
+\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascStatement.lean}).\par}
 
 \begin{theorem}[From $2$ to $k$ on every connected graph]\label{t:matched2}
 Let $k\ge2$ and $0<\varepsilon\le\frac14$, and let $G$ be connected.
 \begin{enumerate}
 \item[(a)] If $T_2$ gates have parallel $2$-error at most $\varepsilon$, then $C(q)\,k\log^2(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates
 form a strong $k$-design with error $\varepsilon$, where $C(q)=10^{15}(1+\log q)^4$.
-\item[(b)] If $T_2$ gates have parallel $2$-error at most $\varepsilon/n$, then $C(q,k)\,T_2$ gates form a strong $k$-design
-with error $\varepsilon/n$.
+\item[(b)] If $T_2$ gates have parallel $2$-error at most $\varepsilon/n$, then $C'(q)\,k\log^2(2k)\,T_2$ gates form a strong $k$-design
+with error $\varepsilon/n$, where $C'(q)=625\cdot10^{12}(1+\log q)^3$.
 \end{enumerate}
 \end{theorem}
 {\raggedright\noindent Lean: (a) \lean{randomEdgeMatchedLogLog} (\lean{Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean});
@@ -274,10 +275,10 @@ special case of Theorem~\ref{t:mixed}.\par}
 Let $k\ge2$. A circuit of two-site Haar gates on $n$ sites, on any geometry and with a fixed or random schedule of at most $L$ gates, that is
 a weak $k$-design with error at most $\tfrac14$ has
 \[
-L\ \ge\ \frac{n(\log n-9)}{4\log(q^2+1)} .
+L\ \ge\ \frac{n(\log n-9)}{4\log\frac{q^2+1}2} .
 \]
 If $T$ independent, uniformly random maximum matchings have weak $k$-design error at most $\tfrac14$, then
-$T\ge(\log n-9)/(2\log(q^2+1))$.
+$T\ge(\log n-9)/\bigl(2\log\frac{q^2+1}2\bigr)$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{gateCountLower}, \lean{matchingDepthLower} (\lean{Results/LowerBounds/GateCount.lean}).\par}
 
@@ -326,9 +327,9 @@ gates. If the schedule is random, the expected number of gates at every site is 
 
 \begin{theorem}[Random edges, growth in $n$]
 Let $k\ge2$, $n\ge3$ and $\varepsilon\le\tfrac14$, and let $T$ independent, uniformly random edges of a graph with $E$ edges form a weak
-$k$-design with error $\varepsilon$. Then $T\ge\frac{E}{24c}\log\frac1\varepsilon$ if $c$ edges join some nonempty proper set of sites to its
+$k$-design with error $\varepsilon$. Then $T\ge\frac{E}{4c}\log\frac1\varepsilon$ if $c$ edges join some nonempty proper set of sites to its
 complement, and $T\ge\frac{E}{4d}(\log m-9)$ if $m$ sites have degree at most $d$. If the design is strong and the graph is connected with
-maximum degree at most $D$, then also $T\ge\frac{\log2}{8}\,\frac ED\,\mathrm{diam}$.
+maximum degree at most $D$, then also $T\ge\frac{\log2}{4}\,\frac ED\,\mathrm{diam}$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{randomEdgeLower}; rows \lean{randomEdgeLowerComplete}, \lean{randomEdgeLowerStar},
 \lean{randomEdgeLowerPath} (\lean{Results/LowerBounds/Geometry.lean}).\par}
@@ -338,7 +339,7 @@ Let $f$ assign an integer level to every site of a graph with $E$ edges and chan
 edges join the levels $i$ and $i+1$. If $T$ independent, uniformly random edges form a strong $k$-design, $k\ge2$, with error at most
 $\tfrac14$, then for all sites $x$, $y$
 \[
-T\ \ge\ \frac{E}{10}\sum_{f(x)\le i<f(y)}\frac1{B_i} .
+T\ \ge\ \frac{\log2}{3}\,E\sum_{f(x)\le i<f(y)}\frac1{B_i} .
 \]
 \end{theorem}
 {\raggedright\noindent Lean: \lean{nestedCuts_design} (\lean{Results/LowerBounds/Geometry.lean}).\par}

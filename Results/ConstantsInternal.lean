@@ -3,9 +3,9 @@ import Mathlib
 /-!
 # The definitions behind the constants
 
-`Results/Constants.lean` defines `middleC`, `mcS`, `NarbP` and `etaArbP` from the functions in this file. No theorem
-in `Results/` mentions them directly. They are the constants of the single steps of the proofs, kept explicit so that
-every bound can be evaluated. They are not optimized.
+`Results/Constants.lean` defines `mcS`, `NarbP` and `etaArbP` from the functions in this file, and the proofs for
+random edges use the others. No theorem in `Results/` mentions them directly. They are the constants of the single
+steps of the proofs, kept explicit so that every bound can be evaluated. They are not optimized.
 
 Symbols and words used below:
 
@@ -22,11 +22,11 @@ Symbols and words used below:
   the copies of `U` and another for the copies of `Ū`.
 * A window is a list of consecutive gates that connects all sites. `g` bounds the number of later, and of earlier,
   gates of the window that share a site with a given gate.
-* A cell is a set of `lvlM` sites; the proofs use `lvlS` disjoint cells for each level.
 
 To find the proofs that use a constant, search for its name in `Designs/`.
 
-The sections: behind `mcS`, shared by `middleC` and `NarbP`, behind `middleC`, behind `NarbP` and `etaArbP`.
+The sections: behind `mcS`, shared by the theorems for random edges and `NarbP`, random edges, behind `NarbP` and
+`etaArbP`.
 -/
 
 noncomputable section
@@ -60,7 +60,7 @@ def mcLm (q : ℕ) : ℝ := (q : ℝ) ^ 2 - 1 / 2
 
 end StrongKDesign
 
-/-! ## Shared by `middleC` and `NarbP` -/
+/-! ## Shared by the theorems for random edges and `NarbP` -/
 
 namespace StrongKDesign
 
@@ -79,7 +79,7 @@ def arbLam (n q k : ℕ) (θ : ℝ) : ℝ := Real.log (4 * (k : ℝ) * (n : ℝ)
 
 end StrongKDesign
 
-/-! ## Behind `middleC` -/
+/-! ## Random edges -/
 
 namespace StrongKDesign
 
@@ -123,23 +123,6 @@ def rsP1 (q k : ℕ) (Δ : ℝ) : ℝ := 13200 * (k : ℝ) ^ 3 * Real.log q * (r
 /-- The block scale `M = max (32 pfW q k) ⌈log₂ rsP1⌉`. -/
 def rsM (q k : ℕ) (Δ : ℝ) : ℕ := max (32 * pfW q k) ⌈Real.logb 2 (rsP1 q k Δ)⌉₊
 
-/-- The constant of the static bound, `6 lcE` on `9 M + 1` sites. -/
-def rsAS (q k : ℕ) (Δ : ℝ) : ℝ := 6 * lcE q k Δ (9 * rsM q k Δ + 1)
-
-/-- The constant of the gluing over blocks, `e^{33/32} · 3 M`. -/
-def rsC0 (q k : ℕ) (Δ : ℝ) : ℝ := pfGamma * (3 * rsM q k Δ)
-
-/-- The inverse rate per gate, in units of the number of edges: `4 rsAS rsC0 + 40`. -/
-def rsMuInv (q k : ℕ) (Δ : ℝ) : ℝ := 4 * rsAS q k Δ * rsC0 q k Δ + 40
-
-/-- Upper bound on the initial value of the decaying quantity. -/
-def rsZ0 (n q k : ℕ) (Δ : ℝ) : ℝ :=
-  2 * rsC0 q k Δ * (n : ℝ) ^ 4 * (2 * rsAS q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)
-
-/-- The quantity whose base-`q` logarithm sets the cutoff `rsL` (`Designs/Constants/PairDefectStatement.lean`). -/
-def rsY (n q k : ℕ) (Δ θ : ℝ) : ℝ :=
-  80 * rsC0 q k Δ * rsC7k q k (rsM q k Δ) * (n : ℝ) ^ 4 * rsMuInv q k Δ * rsBk q k / midTmin k θ
-
 /-- The path-factorization constant `C_path = K_leaf · e^{33/32}`, with `w₀ = max 5 ⌈log_q (896 k²)⌉` and
 `K_leaf = (32 k (8 w₀) log q + 8) / Δ + 4`. -/
 def randEdgeCpath (q k : ℕ) (Δ : ℝ) : ℝ :=
@@ -148,17 +131,6 @@ def randEdgeCpath (q k : ℕ) (Δ : ℝ) : ℝ :=
 
 /-- The constant of the static inequality for a spanning tree: `3 arbK4 q k Δ · C_path`. -/
 def randTreeC (q k : ℕ) (Δ : ℝ) : ℝ := 3 * arbK4 q k Δ * randEdgeCpath q k Δ
-
-/-- Coefficient of `log n + log (1/θ)` in the bound of the logarithm in `rcNQ` (`Designs/Model/MinCutStatement.lean`).
--/
-def maCQ (q k : ℕ) (Δ : ℝ) : ℝ := |Real.log (2 * rsZ0 1 q k Δ / midTmin k 1)| + 4
-
-/-- Coefficient of `log n + log (1/θ)` in the bound of `arbLam`. -/
-def maCL (q k : ℕ) : ℝ := |arbLam 1 q k 1| + 2
-
-/-- Coefficient of `log n + log (1/θ)` in the bound of the cutoff `rsL`
-(`Designs/Constants/PairDefectStatement.lean`). -/
-def maCY (q k : ℕ) (Δ : ℝ) : ℝ := 2 * |Real.logb q (rsY 1 q k Δ 1)| + 10 * rsM q k Δ + 20
 
 /-- The constant of the count on small systems. -/
 def mlSmallC (q k : ℕ) (Δ : ℝ) : ℝ := 4 * (4 * k * Real.log q + 2) / Δ ^ 2
@@ -180,29 +152,9 @@ def mlKap (q k : ℕ) : ℝ := filRate ((q : ℝ) ^ 2)⁻¹ (k * k / 4) ^ 2
 /-- The accuracy exponent: the seed needs accuracy `(δ/64) ^ mlExp k`. -/
 def mlExp (k : ℕ) : ℕ := 2 ^ (k * k / 4 + 1)
 
-/-- Coefficient of `log n + log (1/θ)` in the bound of `mlK`
-(`Designs/Strong/Additive/HigherMoments/RandomEdges/Arith.lean`), the number `K` of sites from which on
-`C₀ κ^K ≤ q^(−2 rsL)`. -/
-def mlAK (q k : ℕ) (Δ κ C₀ : ℝ) : ℝ := (Real.log C₀ + 2 * maCY q k Δ * Real.log q) / Real.log (1 / κ) + 1
-
-/-- The constant of the cutoffs and of the gates after the seed. -/
-def mlA (q k : ℕ) (Δ κ C₀ : ℝ) : ℝ :=
-  maCY q k Δ + mlAK q k Δ κ C₀ +
-    (2 * (mlAK q k Δ κ C₀ + 2 * maCY q k Δ) * Real.log q / (1 - 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) + 1) +
-    (4 * rsMuInv q k Δ * maCQ q k Δ + (1 + 2 * randTreeC q k Δ) * maCL q k + 2)
-
 /-- The accuracy exponent of a block: `log (1/δ) ≤ mlMK k K · log (1/θ)` for the block accuracy `δ` of a target
 `τ` with `log (1/τ) ≤ K log (1/θ)`. -/
 def mlMK (k : ℕ) (K : ℝ) : ℝ := 1 + 2 ^ midJ k * (4 + K)
-
-/-- The constant of the cutoffs and of the gates after the seed (`mlA`), times the block exponent `mlMK k K`. -/
-def mlAMK (q k : ℕ) (Δ K : ℝ) : ℝ := mlA q k Δ (mlKap q k) 9 * mlMK k K
-
-/-- **The constant of the middle blocks at accuracy exponent `K`.** The four terms count the seed, the growth step with
-the entropy decay, the spectral gap, and small systems. -/
-def mlMidCK (q k : ℕ) (Δ K : ℝ) : ℝ :=
-  (2 * (mlExp k * (Real.log 64 + mlMK k K)) + 1) + mlAMK q k Δ K + midJ k * (4 / Δ ^ 2 * mlMK k K + 1) +
-    mlSmallC q k Δ * (2 * mlAMK q k Δ K * (2 + Real.log (2 * mlAMK q k Δ K)) + 1) * K
 
 /-- The accuracy exponent of the cascade: `log (2 (4k + 2)² / θ²) ≤ maKCasc k · log (1/θ)` for `θ ≤ 1/4`. -/
 def maKCasc (k : ℕ) : ℝ := 2 + Real.log (2 * (4 * (k : ℝ) + 2) ^ 2) / Real.log 4
@@ -235,31 +187,12 @@ def arbAR (n q k g : ℕ) (Δ θ : ℝ) : ℝ := 2 * arbA0R n q k g Δ θ
 /-- Sweeps for the ordinary sector: `⌈(1 + a) Λ⌉₊`. -/
 def arbNordR (n q k g : ℕ) (Δ θ : ℝ) : ℕ := ⌈(1 + arbAR n q k g Δ θ) * arbLam n q k θ⌉₊
 
-/-- Sites per cell of a pair-removal level: the least `m ≥ 2` with `(32 P)^P ≤ q^(2m)`, `P = ⌊k²/4⌋`. -/
-def lvlM (q k : ℕ) : ℕ := max 2 ((Nat.clog q ((32 * (k ^ 2 / 4)) ^ (k ^ 2 / 4)) + 1) / 2)
-
-/-- Cells per level: `⌈log₁₆ (8 / tmin²)⌉₊`. -/
-def lvlS (k : ℕ) (θ : ℝ) : ℕ := ⌈Real.logb 16 (8 / midTmin k θ ^ 2)⌉₊
-
-/-- Block-lemma constant of one cell: `(2 log 4 + 4 m k log q)/Δ + 4/(m − 1)`, `m = lvlM q k`. -/
-def lvlK (q k : ℕ) (Δ : ℝ) : ℝ :=
-  (2 * Real.log 4 + 4 * ((lvlM q k * k : ℕ) : ℝ) * Real.log q) / Δ + 4 / ((lvlM q k - 1 : ℕ) : ℝ)
-
-/-- Level rate with cell pinching: `66 K P_g`; independent of `n` and `θ`. -/
-def lvlAc (q k g : ℕ) (Δ : ℝ) : ℝ := 66 * lvlK q k Δ * arbPsweep q k g
-
-/-- Level rate: the smaller of the cell rate and the region-twirl rate when the cells fit, else the latter. -/
-def lvlA (n q k g : ℕ) (Δ θ : ℝ) : ℝ :=
-  if lvlS k θ * lvlM q k ≤ n then min (lvlAc q k g Δ) (arbA0R n q k g Δ θ) else arbA0R n q k g Δ θ
-
-/-- Windows of one level at rate `a`: `⌈(1 + a) log (2 / tmin)⌉₊`. -/
-def lvlN (a : ℝ) (k : ℕ) (θ : ℝ) : ℕ := ⌈(1 + a) * Real.log (2 / midTmin k θ)⌉₊
-
-/-- Windows per pair-removal level. -/
-def arbNlvlP (n q k g : ℕ) (Δ θ : ℝ) : ℕ := lvlN (lvlA n q k g Δ θ) k θ
-
-/-- The second bound on the error of the seed, which does not depend on `n`: `tmin² / (8 (2P)^lvlS)`, `P = ⌊k²/4⌋`. -/
-def etaLvl (k : ℕ) (θ : ℝ) : ℝ := midTmin k θ ^ 2 / (8 * (2 * ((k ^ 2 / 4 : ℕ) : ℝ)) ^ lvlS k θ)
+/-- Windows of the contracting block: `⌈log (3k/θ²) / log (1 + Δ²/(2g²))⌉₊`. One window multiplies the squared
+Hilbert–Schmidt distance to the Haar average by at most `1/(1 + Δ²/(2g²))`, for every matrix with any reference system.
+After this many windows the factor is at most `θ²/(3k)`. It does not depend on `n`, and for fixed `Δ` and `g` it grows
+like `log (k/θ)`. -/
+def arbNcon (k g : ℕ) (Δ θ : ℝ) : ℕ :=
+  ⌈Real.log (3 * (k : ℝ) / θ ^ 2) / Real.log (1 + Δ ^ 2 / (2 * (g : ℝ) ^ 2))⌉₊
 
 end StrongKDesign
 

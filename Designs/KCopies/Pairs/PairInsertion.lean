@@ -2,7 +2,7 @@ import RqcLean.Channel.PolarIsometry
 import Designs.KCopies.Averages.EntropyToError
 
 /-!
-# The paired sector as a lower-order sector (Eisert Lemma 6.1)
+# EPR insertions and intertwiners between sectors (Eisert §6.1)
 
 Eisert notes (`Notes/strong_designs_lattice_rewrite.pdf`) §6.1; roadmap milestone P10. Notation of
 `Designs/KCopies/Averages/Circuit.lean`: `parRepA p p' α U = R_{p,p'}(U) ⊗ 1_α`, `haarCE`, `gateCE`, `chanList`.
@@ -11,9 +11,8 @@ Let `A : PReg(r, r') × β → PReg(p, p') × α` intertwine the two parallel re
 `(R_{p,p'}(U) ⊗ 1_α) A = A (R_{r,r'}(U) ⊗ 1_β)` for every `U ∈ U(q^n)` (`IsSectorIntertwiner`). Its polar isometry
 `J = A†(AA†)^{-1/2}` (`Rqc.polarIso`, `RqcLean/Channel/PolarIsometry.lean`) carries every operator supported in
 `ran A` (the range projection `Π = Rqc.rangeProj A`) isometrically into the lower sector with the larger reference
-`β`, and commutes with every gate twirl and with the global twirl. Relative entropy is invariant under `J`, so an
-entropy bound of the lower sector (`EntropyLe n q r r' l θ`, any reference) holds for every state supported in
-`ran A` in the upper sector, at the same depth (`Drel_chanList_le_of_intertwiner`).
+`β`, and commutes with every gate twirl (`polarIso_gateCE`) and with the global twirl. The consequence for entropy
+bounds (`Drel_chanList_le_of_intertwiner`) is in `Misc/Designs/StrongKDesign/PairLevels/SectorLemmas.lean`.
 
 Eisert's instance is `p = r + 1`, `p' = r' + 1`, `β = (Fin p × Fin p') × α` and `A = Σ_{ij} V_{ij} ⊗ ⟨ij|`, where
 `V_{ij}` inserts the normalized EPR vector of `Reg n q` into the forward copy `i` and the conjugate copy `j`
@@ -22,23 +21,17 @@ projector onto the common kernel of the pair operators). The identification `ran
 pair projector of `RqcLean/Haar/Mixed/Commutant.lean` is not proved here; the statements are phrased with
 `rangeProj (eprIso …)`.
 
-Because the lower bound `EntropyLe` is assumed only for positive definite states and `J ρ J†` is not positive
-definite, the lower bound is first extended to all states by density (`entropyLe_psd`).
+`EntropyLe` is a statement about positive definite states; it extends to all states by density (`entropyLe_psd`).
 
 ## Main results
 
 * `entropyLe_psd`: `EntropyLe n q p p' l θ` gives `D(Φρ‖EΦρ) ≤ 2θ²` for every state `ρ`, not only positive definite
   ones;
-* `IsSectorIntertwiner`, `polarIso_haarCE`, `polarIso_gateCE`, `polarIso_chanList`: the polar isometry of an
-  intertwiner transports the global twirl, the gate twirls and the circuit channels;
-* `rangeProj_mul_chanList`, `chanList_mul_rangeProj`, `rangeProj_mul_haarCE`: the circuit channels and the global
-  twirl preserve `ran Π`;
-* `Drel_chanList_le_of_intertwiner`: **Eisert Lemma 6.1, consequence**: the lower-sector bound holds for every state
-  of the upper sector supported in `ran A`, including all internal coherences;
+* `IsSectorIntertwiner`, `polarIso_gateCE`: the polar isometry of an intertwiner transports the gate twirls;
+* `inRepCommutant_rangeProj`: `Π` is in the commutant of the upper representation;
 * `eprIns`, `eprIso`, `isSectorIntertwiner_eprIso`: Eisert's EPR insertion maps (6.3)–(6.4) and their intertwining
   relation; `eprIns_mul_conjTranspose_apply`, `eprIso_mul_conjTranspose`: `A A† = (Σ_{ij} V_{ij} V_{ij}†) ⊗ 1`,
-  with `V_{ij} V_{ij}†` the pair operator `q^{-n} Ω_{ij}`, so `rangeProj A` is the support projection of `Σ Ω_{ij}`; `Drel_chanList_le_of_paired`: the resulting bound for states in the paired sector of `(r+1, r'+1)`
-  from `EntropyLe n q r r' l θ`.
+  with `V_{ij} V_{ij}†` the pair operator `q^{-n} Ω_{ij}`, so `rangeProj A` is the support projection of `Σ Ω_{ij}`.
 -/
 
 open Matrix MeasureTheory
@@ -92,12 +85,6 @@ def IsSectorIntertwiner (p p' r r' : ℕ) (α β : Type) [Fintype α] [Decidable
 
 variable {A : Matrix (PReg n q p p' × α) (PReg n q r r' × β) ℂ}
 
-/-- The polar isometry transports the global twirl: `J (E X) J† = E' (J X J†)`. -/
-theorem polarIso_haarCE (hA : IsSectorIntertwiner p p' r r' α β A) (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    Rqc.polarIso A * haarCE p p' α X * (Rqc.polarIso A)ᴴ =
-      haarCE r r' β (Rqc.polarIso A * X * (Rqc.polarIso A)ᴴ) :=
-  Rqc.polarIso_groupTwirl _ (parRepA p p' α) (parRepA r r' β) hA X
-
 /-- The polar isometry transports every gate twirl. -/
 theorem polarIso_gateCE (hA : IsSectorIntertwiner p p' r r' α β A) (e : Edge n)
     (X : Matrix (PReg n q p p' × α) _ ℂ) :
@@ -106,85 +93,10 @@ theorem polarIso_gateCE (hA : IsSectorIntertwiner p p' r r' α β A) (e : Edge n
   Rqc.polarIso_groupTwirl _ ((parRepA p p' α).comp (gateRep e)) ((parRepA r r' β).comp (gateRep e))
     (fun g => hA (gateRep e g)) X
 
-/-- The polar isometry transports the circuit channel of every edge list. -/
-theorem polarIso_chanList (hA : IsSectorIntertwiner p p' r r' α β A) (l : List (Edge n))
-    (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    Rqc.polarIso A * chanList p p' α l X * (Rqc.polarIso A)ᴴ =
-      chanList r r' β l (Rqc.polarIso A * X * (Rqc.polarIso A)ᴴ) := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons e l ih => rw [chanList_cons, chanList_cons, ih, polarIso_gateCE hA]
-
 /-- The range projection lies in the commutant of the upper representation. -/
 theorem inRepCommutant_rangeProj (hA : IsSectorIntertwiner p p' r r' α β A) :
     Rqc.InRepCommutant (parRepA p p' α) (Rqc.rangeProj A) := fun U =>
   (Rqc.rangeProj_mul_comm (parRepA p p' α U).2 (parRepA r r' β U).2 (hA U)).symm
-
-theorem rangeProj_mul_gateCE (hA : IsSectorIntertwiner p p' r r' α β A) (e : Edge n)
-    (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    Rqc.rangeProj A * gateCE p p' α e X = gateCE p p' α e (Rqc.rangeProj A * X) :=
-  (Rqc.groupTwirl_mul_left _ (π := (parRepA p p' α).comp (gateRep e))
-    (fun g => inRepCommutant_rangeProj hA (gateRep e g)) X).symm
-
-theorem gateCE_mul_rangeProj (hA : IsSectorIntertwiner p p' r r' α β A) (e : Edge n)
-    (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    gateCE p p' α e X * Rqc.rangeProj A = gateCE p p' α e (X * Rqc.rangeProj A) :=
-  (Rqc.groupTwirl_mul_right _ (π := (parRepA p p' α).comp (gateRep e))
-    (fun g => inRepCommutant_rangeProj hA (gateRep e g)) X).symm
-
-/-- The circuit channels commute with left multiplication by `Π`. -/
-theorem rangeProj_mul_chanList (hA : IsSectorIntertwiner p p' r r' α β A) (l : List (Edge n))
-    (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    Rqc.rangeProj A * chanList p p' α l X = chanList p p' α l (Rqc.rangeProj A * X) := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons e l ih => rw [chanList_cons, chanList_cons, ih, rangeProj_mul_gateCE hA]
-
-/-- The circuit channels commute with right multiplication by `Π`. -/
-theorem chanList_mul_rangeProj (hA : IsSectorIntertwiner p p' r r' α β A) (l : List (Edge n))
-    (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    chanList p p' α l X * Rqc.rangeProj A = chanList p p' α l (X * Rqc.rangeProj A) := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons e l ih => rw [chanList_cons, chanList_cons, ih, gateCE_mul_rangeProj hA]
-
-/-- The global twirl commutes with left multiplication by `Π`. -/
-theorem rangeProj_mul_haarCE (hA : IsSectorIntertwiner p p' r r' α β A) (X : Matrix (PReg n q p p' × α) _ ℂ) :
-    Rqc.rangeProj A * haarCE p p' α X = haarCE p p' α (Rqc.rangeProj A * X) :=
-  (Rqc.groupTwirl_mul_left _ (inRepCommutant_rangeProj hA) X).symm
-
-/-- **Eisert Lemma 6.1, consequence.** If `A` intertwines the `(p, p')` representation with reference `α` and the
-`(r, r')` representation with reference `β`, then an entropy bound of the lower sector at depth `l`
-(`EntropyLe n q r r' l θ`) holds for every state `ρ` of the upper sector supported in `ran A` (`Π ρ = ρ`,
-`Π = rangeProj A`): `D(Φρ‖EΦρ) ≤ 2θ²`. Internal coherences of `ran A` are included; no inverse-Gram bound enters. -/
-theorem Drel_chanList_le_of_intertwiner (hA : IsSectorIntertwiner p p' r r' α β A) (l : List (Edge n))
-    {θ : ℝ} (hlow : EntropyLe n q r r' l θ) {ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ}
-    (hρ : ρ ∈ Rqc.stateSet (PReg n q p p' × α)) (hsupp : Rqc.rangeProj A * ρ = ρ) :
-    Rqc.Drel (chanList p p' α l ρ) (haarCE p p' α (chanList p p' α l ρ)) ≤ 2 * θ ^ 2 := by
-  set J := Rqc.polarIso A with hJ
-  set Pr := Rqc.rangeProj A with hPr
-  have hJJ : Jᴴ * J = Pr := Rqc.conjTranspose_polarIso_mul_polarIso A
-  have hPrh : Prᴴ = Pr := Rqc.conjTranspose_rangeProj A
-  have hρh : ρᴴ = ρ := hρ.1.isHermitian.eq
-  have hsupp' : ρ * Pr = ρ := by
-    have := congrArg conjTranspose hsupp
-    rwa [conjTranspose_mul, hPrh, hρh] at this
-  set X := chanList p p' α l ρ with hX
-  set Y := haarCE p p' α X with hY
-  have hXps : X.PosSemidef := posSemidef_chanList p p' α l hρ.1
-  have hYps : Y.PosSemidef := (isCondExp_haarCE p p' α).posSemidef X hXps
-  have hPrX : Pr * X = X := by rw [hX, hPr, rangeProj_mul_chanList hA, hsupp]
-  have hXPr : X * Pr = X := by rw [hX, hPr, chanList_mul_rangeProj hA, hsupp']
-  have hPrY : Pr * Y = Y := by rw [hY, hPr, rangeProj_mul_haarCE hA, ← hPr, hPrX]
-  have hiso := Rqc.Drel_conj_of_supp (K := J) hXps.isHermitian hYps.isHermitian (by rw [hJJ, hPrX])
-    (by rw [hJJ, hXPr]) (by rw [hJJ, hPrY])
-  rw [← hiso, hY, polarIso_haarCE hA, hX, polarIso_chanList hA]
-  -- the transported state is a state of the lower sector
-  have hσ : J * ρ * Jᴴ ∈ Rqc.stateSet (PReg n q r r' × β) := by
-    refine ⟨hρ.1.mul_mul_conjTranspose_same J, ?_⟩
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hJJ, hsupp]
-    exact hρ.2
-  exact entropyLe_psd hlow β hσ
 
 end Transport
 
@@ -353,17 +265,6 @@ theorem eprIso_mul_conjTranspose (r r' : ℕ) (α : Type) [Fintype α] [Decidabl
   refine Finset.sum_comm.trans (Finset.sum_congr rfl fun i _ => Finset.sum_comm.trans
     (Finset.sum_congr rfl fun j _ => ?_))
   exact (Fintype.sum_prod_type (fun y : PReg n q r r' => eprIns i j x y * star (eprIns i j x' y))).symm
-
-/-- **Eisert Lemma 6.1** (the paired sector as a lower-order sector). An entropy bound of the `(r, r')` sector at depth
-`l` (`EntropyLe n q r r' l θ`, every reference) holds at the same depth for every state of the `(r+1, r'+1)` sector
-(reference `α`) supported in the range of Eisert's `A` (`rangeProj (eprIso r r' α)`, the paired sector `ran P`). -/
-theorem Drel_chanList_le_of_paired {r r' : ℕ} (l : List (Edge n)) {θ : ℝ} (hlow : EntropyLe n q r r' l θ)
-    (α : Type) [Fintype α] [DecidableEq α]
-    {ρ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ}
-    (hρ : ρ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α)) (hsupp : Rqc.rangeProj (eprIso r r' α) * ρ = ρ) :
-    Rqc.Drel (chanList (r + 1) (r' + 1) α l ρ) (haarCE (r + 1) (r' + 1) α (chanList (r + 1) (r' + 1) α l ρ))
-      ≤ 2 * θ ^ 2 :=
-  Drel_chanList_le_of_intertwiner (isSectorIntertwiner_eprIso r r' α) l hlow hρ hsupp
 
 end EPR
 

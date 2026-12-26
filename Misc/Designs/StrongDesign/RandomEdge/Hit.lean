@@ -106,7 +106,8 @@ theorem annVoter_sum_not_subset (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (
 
 /-! ## `T` steps -/
 
-theorem annVoter_pow_succ_apply_sum (q : ℕ) (w : Edge n → ℝ) (T : ℕ) (V : Finset (Fin n))
+/-- `T + 1` steps are `T` steps followed by one step. -/
+theorem annVoter_pow_succ_apply_sum_last (q : ℕ) (w : Edge n → ℝ) (T : ℕ) (V : Finset (Fin n))
     (F : Finset (Fin n) → ℝ) :
     ∑ D, (annVoter q w ^ (T + 1)) V D * F D =
       ∑ D, (annVoter q w ^ T) V D * ∑ D', annVoter q w D D' * F D' := by
@@ -125,7 +126,7 @@ theorem sum_card_sdiff_le (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hq : 1
     have hS : ∑ D, (annVoter q w ^ (T + 1)) V D * ((D \ V).card : ℝ) ≤
         ∑ D, (annVoter q w ^ T) V D * ((D \ V).card : ℝ) +
           coefP q * ∑ D, (annVoter q w ^ T) V D * cutW w D := by
-      rw [annVoter_pow_succ_apply_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      rw [annVoter_pow_succ_apply_sum_last, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun D _ => ?_
       have h1 : ∑ D', annVoter q w D D' * ((D' \ V).card : ℝ) ≤ (D \ V).card + coefP q * cutW w D := by
         calc ∑ D', annVoter q w D D' * ((D' \ V).card : ℝ)
@@ -147,7 +148,7 @@ theorem sum_card_sdiff_le (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hq : 1
     have hC : ∑ D, (annVoter q w ^ (T + 1)) V D * (D.card : ℝ) =
         ∑ D, (annVoter q w ^ T) V D * (D.card : ℝ) +
           (2 * coefP q - 1) * ∑ D, (annVoter q w ^ T) V D * cutW w D := by
-      rw [annVoter_pow_succ_apply_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      rw [annVoter_pow_succ_apply_sum_last, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun D _ => ?_
       rw [annVoter_sum_card hw1]
       ring
@@ -167,7 +168,7 @@ theorem sum_not_subset_le (hw : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (T : �
       rw [pow_zero, Matrix.one_apply_ne (Ne.symm hD), zero_mul]
     · simp
   | succ T ih =>
-    rw [annVoter_pow_succ_apply_sum]
+    rw [annVoter_pow_succ_apply_sum_last]
     calc ∑ D, (annVoter q w ^ T) D₀ D * ∑ D', annVoter q w D D' * (if D' ⊆ V then 0 else 1)
         ≤ ∑ D, (annVoter q w ^ T) D₀ D * ((if D ⊆ V then 0 else 1) + cutW w V) :=
           Finset.sum_le_sum fun D _ =>
@@ -182,7 +183,7 @@ theorem annVoter_pow_absorbed (hw1 : ∑ e, w e = 1) {V : Finset (Fin n)} (hV : 
   induction T generalizing F with
   | zero => simp [Matrix.one_apply]
   | succ T ih =>
-    rw [annVoter_pow_succ_apply_sum, ih]
+    rw [annVoter_pow_succ_apply_sum_last, ih]
     simp_rw [annVoter_absorbed hw1 hV]
     simp
 

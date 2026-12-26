@@ -46,7 +46,7 @@ we prove:
 * `hasDerivAt_E_mul_trace_rpow`: differentiation of `n ↦ E[F · tr X_tⁿ]` under `E` for a bounded measurable weight `F` of
   the path (the core `Rqc.hasDerivAt_integral_mul_specSum_rpow` with the spectral window of `X_t`);
   `hasDerivAt_E_trace_pow_mul_trace_rpow`: the weights `(tr X_t)^j` at `n = 1`, and `hasDerivAt_E_trace_rpow`: the case
-  `j = 0`, `n ↦ E tr X_tⁿ` (`j = 1, 2` are `Covariance.hasDerivAt_E_master1`, `Coefficient.hasDerivAt_E_master2`);
+  `j = 0`, `n ↦ E tr X_tⁿ` (`j = 1` is `Covariance.hasDerivAt_E_master1`);
 * `Moments_cast2`, `Moments_cm_succ_one`, `Moments_cm_zero_one`: the cast identity `((k + 2 : ℕ) : ℝ) = k + 2`
   and the values `cm (k+1) i.succ 1 = 0`, `cm (k+1) 0 1 = k + 1` of the spherical coefficients used in `Z_sq_eq`
   and `E_Dhat`;
@@ -372,8 +372,8 @@ theorem hasDerivAt_E_mul_trace_rpow (hB : IsUnit B.det) (t : ℕ) {F : (Fin t �
     (X_mem_specIn B hB t) hF hFC n₀
 
 /-- **`∂_n E[(tr X_t)^j · tr X_tⁿ]|_{n=1} = E[(tr X_t)^j · tr X_t log X_t]`**: the weights `1, tr, tr²`
-(`j = 0, 1, 2`) of `hasDerivAt_E_trace_rpow`, `Covariance.hasDerivAt_E_master1`,
-`Coefficient.hasDerivAt_E_master2`; the weight is bounded by `(d · winHi)^j` (`abs_specSum_id_X_le`). -/
+(`j = 0, 1` are `hasDerivAt_E_trace_rpow` and `Covariance.hasDerivAt_E_master1`);
+the weight is bounded by `(d · winHi)^j` (`abs_specSum_id_X_le`). -/
 theorem hasDerivAt_E_trace_pow_mul_trace_rpow (hB : IsUnit B.det) (t j : ℕ) :
     HasDerivAt
       (fun n : ℝ => ∫ U, Rqc.specSum id (X B t U) ^ j

@@ -23,17 +23,16 @@ Source: `moment_theorem.tex`, Lemma 6.
 **Proof** (tex Lemma 6, monitoring part in `C_B` form, `C_B = B² − 1`). After normalising `tr X = 1`
 (`mt_smul`, `NoisyStatement.effStep_smul`) write `ρ = X`, `σ = U†ρU`, `T = d^{n−1} tr Yⁿ`, `T₀ = m̃_n(ρ)`, `ξ = tr(C_* σ)`,
 `C_* = Lfw − 1` (so `tr Y = 1 + ξ`, `m̃_n(Y) = T (1 + ξ)^{−n}`), and
-`L_mon = n d^{n−1} tr(σⁿ C_B)` (`Lmf`), `L_N = n d^{n−1} tr(σⁿ⁻¹ 𝒩(σ))` (`LNf`). Then
-`m̃_n(Y) − T₀ = L_mon + L_N − n T₀ ξ + R'` with `|R'| ≤ K_n (ε + η)² T₀` pathwise (`real_remainder`, from
-`pathwise_zeroth`, `pathwise_first_full` and `(1 + ξ)^{−n} = 1 − nξ + R₂`). Then
+`L_mon = n d^{n−1} tr(σⁿ C_B)` (`Lmf`). Then `m̃_n(Y) − T₀ = L_mon − n T₀ ξ + R` with `|R| ≤ K_n (ε² + η) T₀`
+for every `U` (`real_remainder`, from `pathwise_zeroth`, `pathwise_first`, `(1 + ξ)^{−n} = 1 − nξ + R₂` and
+`(ε + η)² ≤ 2(ε² + η)`). The three terms satisfy
 * `E L_mon² ≤ n² (T₀² (tr C_B)²/(d² − 1) + m̃_{2n} v_B/d²)` (`integral_xi_sq_le_gen`, the second twirl formula with
   `P = ρⁿ`, `X = Y = C_B`), with `tr C_B = −d η₁`, so `(tr C_B)²/(d² − 1) ≤ (4/3) η²`;
-* `L_N² ≤ n² η² T₀²` pathwise (`noiseL_bounds`);
 * `E (n T₀ ξ)² ≤ n² T₀² m̃_2 v_*/d² ≤ n² m̃_{2n} v_*/d²` (`integral_xi_sq_mt`, anchored `m̃_n² m̃_2 ≤ m̃_{2n}`);
-* `R'² ≤ K_n² (ε + η)⁴ T₀²`;
-and `(a + b + c + r)² ≤ 4(a² + b² + c² + r²)`, `T₀² ≤ m̃_{2n}`, `v_B, v_* ≤ v + 16 εη + 4η²`
-(`Rates.abs_vRate_sub_vB_le`, `Rates.abs_vStar_sub_vB_le`), `(ε + η)⁴ ≤ 8(ε⁴ + η²)` (`assemble`).
-The noise term `L_N` is bounded pathwise (as in the tex), so `η²` (not `η γ/d²`) appears in `Δ₂`.
+* `R² ≤ K_n² (ε² + η)² T₀² ≤ 2 K_n² (ε⁴ + η²) T₀²`;
+and `(a + b + r)² ≤ 3(a² + b² + r²)`, `T₀² ≤ m̃_{2n}`, `v_B, v_* ≤ v + 16 εη + 4η²`
+(`Rates.abs_vRate_sub_vB_le`, `Rates.abs_vStar_sub_vB_le`) give the claim (`assemble`).
+The noise contributes to `m̃_n(Y) − T₀` at order `η T₀`. This is part of `R`, because `Δ₂` contains `η²`.
 -/
 
 open Matrix MeasureTheory Rqc
@@ -65,9 +64,8 @@ theorem sq_le_of_abs_le' {x M : ℝ} (h : |x| ≤ M) : x ^ 2 ≤ M ^ 2 := by
   have := pow_le_pow_left₀ (abs_nonneg x) h 2
   rwa [sq_abs] at this
 
-theorem sq_add4_le (a b c r : ℝ) : (a + b + c + r) ^ 2 ≤ 4 * (a ^ 2 + b ^ 2 + c ^ 2 + r ^ 2) := by
-  nlinarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (a - r), sq_nonneg (b - c),
-    sq_nonneg (b - r), sq_nonneg (c - r)]
+theorem sq_add3_le (a b r : ℝ) : (a + b + r) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + r ^ 2) := by
+  nlinarith [sq_nonneg (a - b), sq_nonneg (a - r), sq_nonneg (b - r)]
 
 /-- **pathwise bound, real form**: `|T(1+ξ)^{-n} − T₀| ≤ (2ⁿ a + 3n + 2C_n) e T₀` -/
 theorem real_zeroth {n : ℕ} {T T₀ ξ e a : ℝ} (hT₀ : 0 ≤ T₀) (he : 0 ≤ e) (he6 : e ≤ 1 / 6)
@@ -103,66 +101,61 @@ theorem real_zeroth {n : ℕ} {T T₀ ξ e a : ℝ} (hT₀ : 0 ≤ T₀) (he : 0
     _ = _ := by ring
 
 /-- the constant of the remainder bound -/
-def KR (n : ℕ) (a b : ℝ) : ℝ := b + 3 * n * a + 9 * CR n * (1 + a)
+def KR (n : ℕ) (a b : ℝ) : ℝ := b + 2 * (3 * n * a + 9 * CR n * (1 + a))
 
-/-- **remainder bound, real form**: `|T(1+ξ)^{-n} − T₀ − L_m − L_N + nT₀ξ| ≤ K e² T₀` -/
-theorem real_remainder {n : ℕ} {T T₀ Lm LN ξ e a b : ℝ} (hT₀ : 0 ≤ T₀) (he : 0 ≤ e)
-    (he6 : e ≤ 1 / 6) (hξ : |ξ| ≤ 3 * e) (ha : 0 ≤ a) (hTa : |T - T₀| ≤ a * e * T₀)
-    (hTb : |T - T₀ - Lm - LN| ≤ b * e ^ 2 * T₀) :
-    |T * ((1 + ξ) ^ n)⁻¹ - T₀ - Lm - LN + n * T₀ * ξ| ≤ KR n a b * e ^ 2 * T₀ := by
+/-- **remainder bound, real form**: `|T(1+ξ)^{-n} − T₀ − L_m + nT₀ξ| ≤ K (ε² + η) T₀` -/
+theorem real_remainder {n : ℕ} {T T₀ Lm ξ ε η a b : ℝ} (hT₀ : 0 ≤ T₀) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (he6 : ε + η ≤ 1 / 6) (hξ : |ξ| ≤ 3 * (ε + η)) (ha : 0 ≤ a)
+    (hTa : |T - T₀| ≤ a * (ε + η) * T₀) (hTb : |T - T₀ - Lm| ≤ b * (ε ^ 2 + η) * T₀) :
+    |T * ((1 + ξ) ^ n)⁻¹ - T₀ - Lm + n * T₀ * ξ| ≤ KR n a b * (ε ^ 2 + η) * T₀ := by
   have hξ2 : |ξ| ≤ 1 / 2 := by linarith
   have hpos : 0 < 1 + ξ := by linarith [(abs_le.1 hξ2).1]
   have hR0 := Normalise.R2_nonneg hpos n
   have hR1 := Normalise.R2_le hξ2 n
   have hCR := CR_nonneg n
-  have e1 : T * ((1 + ξ) ^ n)⁻¹ - T₀ - Lm - LN + n * T₀ * ξ
-      = (T - T₀ - Lm - LN) + (-((n : ℝ) * ξ * (T - T₀))) + R2 n ξ * T := by
+  have e1 : T * ((1 + ξ) ^ n)⁻¹ - T₀ - Lm + n * T₀ * ξ
+      = (T - T₀ - Lm) + (-((n : ℝ) * ξ * (T - T₀))) + R2 n ξ * T := by
     unfold Normalise.R2; ring
   rw [e1]
   have hT : |T| ≤ (1 + a) * T₀ := by
     have h1 : |T| ≤ |T - T₀| + |T₀| := by
       calc |T| = |(T - T₀) + T₀| := by rw [sub_add_cancel]
         _ ≤ _ := abs_add_le _ _
-    have h2 : a * e * T₀ ≤ a * T₀ := by
-      nlinarith [mul_nonneg ha hT₀]
+    have h2 : a * (ε + η) * T₀ ≤ a * T₀ := by
+      linarith only [mul_nonneg (mul_nonneg ha hT₀) (by linarith : (0 : ℝ) ≤ 1 - (ε + η))]
     rw [abs_of_nonneg hT₀] at h1; linarith
-  have hxi2 : ξ ^ 2 ≤ (3 * e) ^ 2 := sq_le_of_abs_le' hξ
-  have b1 : |-((n : ℝ) * ξ * (T - T₀))| ≤ n * (3 * e) * (a * e * T₀) := by
+  have hxi2 : ξ ^ 2 ≤ (3 * (ε + η)) ^ 2 := sq_le_of_abs_le' hξ
+  have b1 : |-((n : ℝ) * ξ * (T - T₀))| ≤ n * (3 * (ε + η)) * (a * (ε + η) * T₀) := by
     rw [abs_neg, abs_mul, abs_mul, Nat.abs_cast]
     exact mul_le_mul (mul_le_mul_of_nonneg_left hξ (Nat.cast_nonneg n)) hTa (abs_nonneg _)
       (mul_nonneg (Nat.cast_nonneg n) (by linarith))
-  have b2 : |R2 n ξ * T| ≤ CR n * (3 * e) ^ 2 * ((1 + a) * T₀) := by
+  have b2 : |R2 n ξ * T| ≤ CR n * (3 * (ε + η)) ^ 2 * ((1 + a) * T₀) := by
     rw [abs_mul, abs_of_nonneg hR0]
     exact mul_le_mul (hR1.trans (mul_le_mul_of_nonneg_left hxi2 hCR)) hT (abs_nonneg _)
       (mul_nonneg hCR (sq_nonneg _))
-  calc _ ≤ |T - T₀ - Lm - LN + -((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := abs_add_le _ _
-    _ ≤ |T - T₀ - Lm - LN| + |-((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := by
+  have hq : (ε + η) ^ 2 ≤ 2 * (ε ^ 2 + η) := by
+    linarith only [sq_nonneg (ε - η), mul_nonneg hη (by linarith : (0 : ℝ) ≤ 1 - η)]
+  have hK : 0 ≤ (3 * n * a + 9 * CR n * (1 + a)) * T₀ := mul_nonneg (by positivity) hT₀
+  calc _ ≤ |T - T₀ - Lm + -((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := abs_add_le _ _
+    _ ≤ |T - T₀ - Lm| + |-((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := by
       gcongr; exact abs_add_le _ _
-    _ ≤ b * e ^ 2 * T₀ + n * (3 * e) * (a * e * T₀) + CR n * (3 * e) ^ 2 * ((1 + a) * T₀) :=
-      add_le_add (add_le_add hTb b1) b2
+    _ ≤ b * (ε ^ 2 + η) * T₀ + n * (3 * (ε + η)) * (a * (ε + η) * T₀)
+          + CR n * (3 * (ε + η)) ^ 2 * ((1 + a) * T₀) := add_le_add (add_le_add hTb b1) b2
+    _ = b * (ε ^ 2 + η) * T₀ + (3 * n * a + 9 * CR n * (1 + a)) * T₀ * (ε + η) ^ 2 := by ring
+    _ ≤ b * (ε ^ 2 + η) * T₀ + (3 * n * a + 9 * CR n * (1 + a)) * T₀ * (2 * (ε ^ 2 + η)) :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hq hK)
     _ = _ := by unfold KR; ring
-
-/-- `(ε + η)⁴ ≤ 8(ε⁴ + η²)` for `0 ≤ η ≤ 1` -/
-theorem pow4_le {ε η : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1) :
-    (ε + η) ^ 4 ≤ 8 * (ε ^ 4 + η ^ 2) := by
-  have h1 : (ε + η) ^ 2 ≤ 2 * (ε ^ 2 + η ^ 2) := by nlinarith [sq_nonneg (ε - η)]
-  have h3 : η ^ 4 ≤ η ^ 2 := by
-    have : η ^ 2 ≤ 1 := by nlinarith
-    nlinarith [sq_nonneg η]
-  nlinarith
 
 /-- the final bookkeeping: `x = 1/d²`, `T₀ = m̃_n`, `m2 = m̃_2`, `m2n = m̃_{2n}` -/
 theorem assemble {n KR ε η v vB vS T₀ m2 m2n x I : ℝ} (hε : 0 ≤ ε) (hη : 0 ≤ η)
-    (hη1 : η ≤ 1) (hv : 0 ≤ v) (hx : 0 ≤ x)
+    (hv : 0 ≤ v) (hx : 0 ≤ x)
     (hvB : vB ≤ v + 8 * (ε * η) + 2 * η ^ 2) (hvS : vS ≤ v + 16 * (ε * η) + 4 * η ^ 2)
     (hvS0 : 0 ≤ vS) (h1 : T₀ ^ 2 ≤ m2n) (h2 : T₀ ^ 2 * m2 ≤ m2n)
-    (hI : I ≤ 4 * (n ^ 2 * (T₀ ^ 2 * (4 / 3 * η ^ 2) + m2n * vB * x))
-        + 4 * (n * T₀) ^ 2 * (vS * m2 * x)
-        + 4 * ((n * η * T₀) ^ 2 + (KR * (ε + η) ^ 2 * T₀) ^ 2)) :
-    I ≤ (96 * n ^ 2 + 32 * KR ^ 2) * (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) * x) * m2n := by
+    (hI : I ≤ 3 * (n ^ 2 * (T₀ ^ 2 * (4 / 3 * η ^ 2) + m2n * vB * x))
+        + 3 * (n * T₀) ^ 2 * (vS * m2 * x) + 3 * (KR * (ε ^ 2 + η) * T₀) ^ 2) :
+    I ≤ (72 * n ^ 2 + 6 * KR ^ 2) * (ε ^ 4 + η ^ 2 + (v + ε * η + η ^ 2) * x) * m2n := by
   have hm2n : 0 ≤ m2n := (sq_nonneg T₀).trans h1
   have hn2 : 0 ≤ n ^ 2 := sq_nonneg n
-  have e4 := pow4_le (ε := ε) hη hη1
   have A1 : n ^ 2 * (T₀ ^ 2 * (4 / 3 * η ^ 2)) ≤ n ^ 2 * (m2n * (4 / 3 * η ^ 2)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 (by positivity)) hn2
   have A2 : n ^ 2 * (m2n * vB * x) ≤ n ^ 2 * (m2n * (v + 8 * (ε * η) + 2 * η ^ 2) * x) :=
@@ -173,15 +166,18 @@ theorem assemble {n KR ε η v vB vS T₀ m2 m2n x I : ℝ} (hε : 0 ≤ ε) (h�
     rw [this]
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ hx) hn2
     exact (mul_le_mul_of_nonneg_right h2 hvS0).trans (mul_le_mul_of_nonneg_left hvS hm2n)
-  have A5 : (KR * (ε + η) ^ 2 * T₀) ^ 2 ≤ KR ^ 2 * (8 * (ε ^ 4 + η ^ 2)) * m2n := by
-    have : (KR * (ε + η) ^ 2 * T₀) ^ 2 = KR ^ 2 * (ε + η) ^ 4 * T₀ ^ 2 := by ring
+  have A4 : (KR * (ε ^ 2 + η) * T₀) ^ 2 ≤ KR ^ 2 * (2 * (ε ^ 4 + η ^ 2)) * m2n := by
+    have e2 : (ε ^ 2 + η) ^ 2 ≤ 2 * (ε ^ 4 + η ^ 2) := by nlinarith [sq_nonneg (ε ^ 2 - η)]
+    have : (KR * (ε ^ 2 + η) * T₀) ^ 2 = KR ^ 2 * (ε ^ 2 + η) ^ 2 * T₀ ^ 2 := by ring
     rw [this]
-    exact mul_le_mul (mul_le_mul_of_nonneg_left e4 (sq_nonneg KR)) h1 (sq_nonneg _)
+    exact mul_le_mul (mul_le_mul_of_nonneg_left e2 (sq_nonneg KR)) h1 (sq_nonneg _)
       (mul_nonneg (sq_nonneg KR) (by positivity))
   have p1 : 0 ≤ n ^ 2 * ε ^ 4 * m2n := by positivity
+  have p2 : 0 ≤ n ^ 2 * η ^ 2 * m2n := by positivity
   have p3 : 0 ≤ n ^ 2 * m2n * x * v := by positivity
+  have p4 : 0 ≤ n ^ 2 * m2n * x * η ^ 2 := by positivity
   have p5 : 0 ≤ KR ^ 2 * (v + ε * η + η ^ 2) * x * m2n := by positivity
-  nlinarith
+  linarith
 
 end Real
 
@@ -259,17 +255,13 @@ def Tf (n : ℕ) (B : Mat d) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : ℝ :=
 /-- `L_mon(U) = n d^{n−1} re tr(σⁿ C_B)`, `C_B = B² − 1` -/
 def Lmf (n : ℕ) (B ρ : Mat d) (U : UG d) : ℝ := (d : ℝ) ^ (n - 1) * monC1 n (sig ρ U) (B * B - 1)
 
-/-- `L_N(U) = n d^{n−1} re tr(σⁿ⁻¹ 𝒩(σ))` -/
-def LNf (n : ℕ) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : ℝ :=
-  (d : ℝ) ^ (n - 1) * noiseL n K (sig ρ U)
-
 /-- `m̃_n(Y_U) − m̃_n(ρ) = T(U)(1 + ξ(U))^{−n} − m̃_n(ρ)` -/
 def Df (n : ℕ) (B : Mat d) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : ℝ :=
   Tf n B K ρ U * ((1 + xi ρ (Lfw (kraus B K) - 1) U) ^ n)⁻¹ - mt n ρ
 
-/-- the remainder `R' = (m̃_n(Y) − m̃_n) − L_mon − L_N + n m̃_n ξ` -/
+/-- the remainder `R = (m̃_n(Y) − m̃_n) − L_mon + n m̃_n ξ` -/
 def Rf (n : ℕ) (B : Mat d) (K : ι → Mat d) (ρ : Mat d) (U : UG d) : ℝ :=
-  Df n B K ρ U - Lmf n B ρ U - LNf n K ρ U + n * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U
+  Df n B K ρ U - Lmf n B ρ U + n * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U
 
 theorem monC1_sig (n : ℕ) (ρ C : Mat d) (U : UG d) :
     monC1 n (sig ρ U) C = n * xi (ρ ^ n) C U := by
@@ -304,12 +296,6 @@ theorem continuous_Lmf (n : ℕ) (B ρ : Mat d) : Continuous (Lmf n B ρ) := by
     funext (Lmf_eq n B ρ)
   rw [this]
   exact continuous_const.mul (continuous_xi _ _)
-
-theorem continuous_LNf (n : ℕ) (K : ι → Mat d) (ρ : Mat d) : Continuous (LNf n K ρ) := by
-  show Continuous fun U : UG d =>
-    (d : ℝ) ^ (n - 1) * ((n : ℝ) * ((sig ρ U) ^ (n - 1) * krausAdj K (sig ρ U)).trace.re)
-  exact continuous_const.mul (continuous_const.mul (continuous_re_trace
-    (((continuous_sig ρ).pow (n - 1)).matrix_mul (continuous_krausAdj_sig K ρ))))
 
 theorem intc {f : UG d → ℝ} (hf : Continuous f) : Integrable f (haarU (d := d)) :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -372,18 +358,17 @@ end Matrix
 
 /-! ## Pointwise facts -/
 
-/-- the per-`U` inputs (tr ρ = 1): `|T − T₀| ≤ a e T₀`, `|T − T₀ − L_mon − L_N| ≤ b e² T₀`, `|ξ| ≤ 3e`,
-`0 ≤ L_N ≤ nη T₀` (`e = ε + η`, `T₀ = m̃_n(ρ)`) -/
+/-- the per-`U` inputs (tr ρ = 1): `|T − T₀| ≤ a (ε + η) T₀`,
+`|T − T₀ − L_mon| ≤ b (ε² + η) T₀`, `|ξ| ≤ 3(ε + η)`, with `T₀ = m̃_n(ρ)` -/
 theorem pointwise (n : ℕ) (hn : 1 ≤ n) : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) {ε η : ℝ},
       NF B K ε η → 2 ≤ d → ε + η ≤ 1 / 6 → ∀ ρ : Mat d, ρ.PosSemidef → ρ.trace = 1 →
       ∀ U : UG d,
       |Tf n B K ρ U - mt n ρ| ≤ a * (ε + η) * mt n ρ ∧
-      |Tf n B K ρ U - mt n ρ - Lmf n B ρ U - LNf n K ρ U| ≤ b * (ε + η) ^ 2 * mt n ρ ∧
-      |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * (ε + η) ∧
-      0 ≤ LNf n K ρ U ∧ LNf n K ρ U ≤ n * η * mt n ρ := by
+      |Tf n B K ρ U - mt n ρ - Lmf n B ρ U| ≤ b * (ε ^ 2 + η) * mt n ρ ∧
+      |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * (ε + η) := by
   obtain ⟨C₀, hC₀, h₀⟩ := pathwise_zeroth n hn
-  obtain ⟨C₁, hC₁, h₁⟩ := pathwise_first_full n hn
+  obtain ⟨C₁, hC₁, h₁⟩ := pathwise_first n hn
   refine ⟨C₀, C₁, hC₀, hC₁, ?_⟩
   intro d ι _ B K ε η h hd hεη ρ hρ htr U
   have hd0 : 0 < d := by omega
@@ -394,20 +379,15 @@ theorem pointwise (n : ℕ) (hn : 1 ≤ n) : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b 
   have hσ := sig_psd hρ U
   have hP := h.toPW
   have hT0 := T0_eq htr n U
-  have hm := mt_nonneg' hρ htr hd0 hn
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · have := h₀ B K (sig ρ U) hP hσ hε0 hε3 hη0 hη1
     rw [hT0] at this
     exact this
   · have := h₁ B K (sig ρ U) hP hσ hε0 hε3 hη0 hη1
-    rw [mul_add, mul_add, hT0] at this
-    have e : Tf n B K ρ U - mt n ρ - Lmf n B ρ U - LNf n K ρ U
-        = Tf n B K ρ U - (mt n ρ + Lmf n B ρ U + LNf n K ρ U) := by ring
+    rw [mul_add, hT0] at this
+    have e : Tf n B K ρ U - mt n ρ - Lmf n B ρ U = Tf n B K ρ U - (mt n ρ + Lmf n B ρ U) := by ring
     rw [e]
-    refine this.trans ?_
-    apply mul_le_mul_of_nonneg_right _ hm
-    apply mul_le_mul_of_nonneg_left _ hC₁
-    nlinarith [mul_nonneg hε0 hη0]
+    exact this
   · obtain ⟨hlo, hhi⟩ := Rates.Cstar_bounds h hd0 (by linarith)
     have h1 := Rqc.abs_re_trace_mul_le_of_bounds hlo hhi hσ
     have h2 : (sig ρ U).trace.re = 1 := by rw [trace_sig, htr]; simp
@@ -415,10 +395,6 @@ theorem pointwise (n : ℕ) (hn : 1 ≤ n) : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b 
     calc |xi ρ (Lfw (kraus B K) - 1) U| = |((Lfw (kraus B K) - 1) * sig ρ U).trace.re| := rfl
       _ ≤ 3 * ε + η := h1
       _ ≤ 3 * (ε + η) := by linarith
-  · exact (noiseL_bounds hP hσ hη0 hn).1
-  · have := (noiseL_bounds hP hσ hη0 hn).2
-    rw [hT0] at this
-    exact this
 
 /-! ## Main results for `tr ρ = 1` -/
 
@@ -431,7 +407,7 @@ theorem core_pathwise (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   · have := CR_nonneg n
     positivity
   intro d ι _ B K ε η h hd hεη ρ hρ htr U
-  obtain ⟨h1, -, h3, -, -⟩ := hpt B K h hd hεη ρ hρ htr U
+  obtain ⟨h1, -, h3⟩ := hpt B K h hd hεη ρ hρ htr U
   have hd0 : 0 < d := by omega
   rw [effStep_eq_Yf h.herm, mt_Yf h.herm K htr]
   exact real_zeroth (mt_nonneg' hρ htr hd0 hn)
@@ -443,7 +419,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       ∫ U, (mt n (effStep (kraus B K) U ρ) - mt n ρ) ^ 2 ∂haarU
         ≤ C * Delta2 d (vRate (kraus B K)) ε η * mt (2 * n) ρ := by
   obtain ⟨a, b, ha, hb, hpt⟩ := pointwise n hn
-  refine ⟨96 * n ^ 2 + 32 * KR n a b ^ 2, by positivity, ?_⟩
+  refine ⟨72 * n ^ 2 + 6 * KR n a b ^ 2, by positivity, ?_⟩
   intro d ι _ B K ε η h hd hεη ρ hρ htr
   have hd0 : 0 < d := by omega
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -452,8 +428,6 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have hε0 := Rates.eps_nonneg h hd0
   have hη0 := Rates.eta_nonneg h hd0
   have hε1 : ε ≤ 1 := by linarith
-  have hη1 : η ≤ 1 := by linarith
-  have he0 : 0 ≤ ε + η := by linarith
   have hT₀ : 0 ≤ mt n ρ := mt_nonneg' hρ htr hd0 hn
   have hCsH : (Lfw (kraus B K) - 1).IsHermitian :=
     (NoisyStatement.Lfw_posSemidef (kraus B K)).1.sub Matrix.isHermitian_one
@@ -463,7 +437,7 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       simp
     rw [Matrix.trace_sub, h1, Matrix.trace_one, Fintype.card_fin, sub_self]
   have P := fun U => hpt B K h hd hεη ρ hρ htr U
-  have hξ : ∀ U, |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * (ε + η) := fun U => (P U).2.2.1
+  have hξ : ∀ U, |xi ρ (Lfw (kraus B K) - 1) U| ≤ 3 * (ε + η) := fun U => (P U).2.2
   have hpos : ∀ U, 0 < 1 + xi ρ (Lfw (kraus B K) - 1) U := fun U => by
     have := hξ U; linarith [(abs_le.1 this).1]
   -- rewrite the integrand
@@ -478,23 +452,22 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     show Continuous fun U => Tf n B K ρ U * ((1 + xi ρ (Lfw (kraus B K) - 1) U) ^ n)⁻¹ - mt n ρ
     exact ((continuous_Tf n B K ρ).mul this).sub continuous_const
   have cLm := continuous_Lmf n B ρ
-  have cLN := continuous_LNf n K ρ
   have cR : Continuous (Rf n B K ρ) := by
-    show Continuous fun U => Df n B K ρ U - Lmf n B ρ U - LNf n K ρ U
+    show Continuous fun U => Df n B K ρ U - Lmf n B ρ U
       + n * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U
-    exact ((cD.sub cLm).sub cLN).add (continuous_const.mul cX)
+    exact (cD.sub cLm).add (continuous_const.mul cX)
   -- pointwise remainder and the square bound
-  have hR : ∀ U, |Rf n B K ρ U| ≤ KR n a b * (ε + η) ^ 2 * mt n ρ := fun U => by
-    obtain ⟨h1, h2, h3, -, -⟩ := P U
-    exact real_remainder hT₀ he0 hεη h3 ha h1 h2
+  have hR : ∀ U, |Rf n B K ρ U| ≤ KR n a b * (ε ^ 2 + η) * mt n ρ := fun U => by
+    obtain ⟨h1, h2, h3⟩ := P U
+    exact real_remainder hT₀ hε0 hη0 hεη h3 ha h1 h2
   have hsq : ∀ U, Df n B K ρ U ^ 2 ≤
-      (4 * Lmf n B ρ U ^ 2 + 4 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
-        + 4 * (LNf n K ρ U ^ 2 + Rf n B K ρ U ^ 2) := fun U => by
-    have e1 : Df n B K ρ U = Lmf n B ρ U + LNf n K ρ U
+      (3 * Lmf n B ρ U ^ 2 + 3 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
+        + 3 * Rf n B K ρ U ^ 2 := fun U => by
+    have e1 : Df n B K ρ U = Lmf n B ρ U
         + (-((n : ℝ) * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U)) + Rf n B K ρ U := by
       unfold Rf; ring
     rw [e1]
-    have h4 := sq_add4_le (Lmf n B ρ U) (LNf n K ρ U)
+    have h4 := sq_add3_le (Lmf n B ρ U)
       (-((n : ℝ) * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U)) (Rf n B K ρ U)
     have e2 : (-((n : ℝ) * mt n ρ * xi ρ (Lfw (kraus B K) - 1) U)) ^ 2
         = ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2 := by ring
@@ -504,19 +477,18 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have iD : Integrable (fun U => Df n B K ρ U ^ 2) haarU := intc (cD.pow 2)
   have i1 : Integrable (fun U => Lmf n B ρ U ^ 2) haarU := intc (cLm.pow 2)
   have i2 : Integrable (fun U => xi ρ (Lfw (kraus B K) - 1) U ^ 2) haarU := intc (cX.pow 2)
-  have i3 : Integrable (fun U => LNf n K ρ U ^ 2 + Rf n B K ρ U ^ 2) haarU :=
-    intc ((cLN.pow 2).add (cR.pow 2))
-  have i12 : Integrable (fun U => 4 * Lmf n B ρ U ^ 2
-      + 4 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2) haarU :=
-    (i1.const_mul 4).add (i2.const_mul (4 * ((n : ℝ) * mt n ρ) ^ 2))
-  have i123 : Integrable (fun U => (4 * Lmf n B ρ U ^ 2
-      + 4 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
-      + 4 * (LNf n K ρ U ^ 2 + Rf n B K ρ U ^ 2)) haarU := i12.add (i3.const_mul 4)
-  have step1 : ∫ U, Df n B K ρ U ^ 2 ∂haarU ≤ ∫ U, ((4 * Lmf n B ρ U ^ 2
-      + 4 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
-      + 4 * (LNf n K ρ U ^ 2 + Rf n B K ρ U ^ 2)) ∂haarU := integral_mono iD i123 hsq
-  rw [integral_add i12 (i3.const_mul 4), integral_add (i1.const_mul 4)
-    (i2.const_mul (4 * ((n : ℝ) * mt n ρ) ^ 2)), integral_const_mul, integral_const_mul,
+  have i3 : Integrable (fun U => Rf n B K ρ U ^ 2) haarU := intc (cR.pow 2)
+  have i12 : Integrable (fun U => 3 * Lmf n B ρ U ^ 2
+      + 3 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2) haarU :=
+    (i1.const_mul 3).add (i2.const_mul (3 * ((n : ℝ) * mt n ρ) ^ 2))
+  have i123 : Integrable (fun U => (3 * Lmf n B ρ U ^ 2
+      + 3 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
+      + 3 * Rf n B K ρ U ^ 2) haarU := i12.add (i3.const_mul 3)
+  have step1 : ∫ U, Df n B K ρ U ^ 2 ∂haarU ≤ ∫ U, ((3 * Lmf n B ρ U ^ 2
+      + 3 * ((n : ℝ) * mt n ρ) ^ 2 * xi ρ (Lfw (kraus B K) - 1) U ^ 2)
+      + 3 * Rf n B K ρ U ^ 2) ∂haarU := integral_mono iD i123 hsq
+  rw [integral_add i12 (i3.const_mul 3), integral_add (i1.const_mul 3)
+    (i2.const_mul (3 * ((n : ℝ) * mt n ρ) ^ 2)), integral_const_mul, integral_const_mul,
     integral_const_mul] at step1
   -- (L) the monitoring term
   have hρn : (ρ ^ n).IsHermitian := hρ.1.pow n
@@ -579,17 +551,14 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       field_simp
     rw [e, div_le_div_iff_of_pos_right (den_pos hd)]
     nlinarith
-  -- (N) the pathwise terms
-  have bN : ∫ U, (LNf (m + 1) K ρ U ^ 2 + Rf (m + 1) B K ρ U ^ 2) ∂haarU
-      ≤ (((m + 1 : ℕ) : ℝ) * η * mt (m + 1) ρ) ^ 2
-        + (KR (m + 1) a b * (ε + η) ^ 2 * mt (m + 1) ρ) ^ 2 := by
-    refine (le_abs_self _).trans (Rqc.abs_integral_le_const fun U => ?_)
-    obtain ⟨-, -, -, h4, h5⟩ := P U
-    have r1 : LNf (m + 1) K ρ U ^ 2 ≤ (((m + 1 : ℕ) : ℝ) * η * mt (m + 1) ρ) ^ 2 :=
-      pow_le_pow_left₀ h4 h5 2
-    have r2 := sq_le_of_abs_le' (hR U)
-    rw [abs_of_nonneg (by positivity)]
-    linarith
+  -- (R) the remainder
+  have hR2 : ∀ U, |Rf (m + 1) B K ρ U ^ 2| ≤ (KR (m + 1) a b * (ε ^ 2 + η) * mt (m + 1) ρ) ^ 2 :=
+    fun U => by
+      rw [abs_of_nonneg (sq_nonneg _)]
+      exact sq_le_of_abs_le' (hR U)
+  have bR : ∫ U, Rf (m + 1) B K ρ U ^ 2 ∂haarU
+      ≤ (KR (m + 1) a b * (ε ^ 2 + η) * mt (m + 1) ρ) ^ 2 :=
+    (le_abs_self _).trans (Rqc.abs_integral_le_const hR2)
   -- rates
   have hv := Rates.vRate_nonneg (kraus B K) hd
   have hη₁ := Rates.eta1_le h hd0
@@ -605,17 +574,16 @@ theorem core_sq (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
   have h1 := mt_sq_le hρ htr hd0 hn
   have h2 := mt_sq_mul_le hρ htr hd0 hn
   have hI : ∫ U, Df (m + 1) B K ρ U ^ 2 ∂haarU
-      ≤ 4 * (((m + 1 : ℕ) : ℝ) ^ 2 * (mt (m + 1) ρ ^ 2 * (4 / 3 * η ^ 2)
+      ≤ 3 * (((m + 1 : ℕ) : ℝ) ^ 2 * (mt (m + 1) ρ ^ 2 * (4 / 3 * η ^ 2)
           + mt (2 * (m + 1)) ρ * Rates.vB B * (1 / (d : ℝ) ^ 2)))
-        + 4 * (((m + 1 : ℕ) : ℝ) * mt (m + 1) ρ) ^ 2
+        + 3 * (((m + 1 : ℕ) : ℝ) * mt (m + 1) ρ) ^ 2
           * (Rates.vStar (kraus B K) * mt 2 ρ * (1 / (d : ℝ) ^ 2))
-        + 4 * ((((m + 1 : ℕ) : ℝ) * η * mt (m + 1) ρ) ^ 2
-          + (KR (m + 1) a b * (ε + η) ^ 2 * mt (m + 1) ρ) ^ 2) := by
+        + 3 * (KR (m + 1) a b * (ε ^ 2 + η) * mt (m + 1) ρ) ^ 2 := by
     refine step1.trans ?_
     have := mul_le_mul_of_nonneg_left bX
-      (by positivity : (0 : ℝ) ≤ 4 * (((m + 1 : ℕ) : ℝ) * mt (m + 1) ρ) ^ 2)
+      (by positivity : (0 : ℝ) ≤ 3 * (((m + 1 : ℕ) : ℝ) * mt (m + 1) ρ) ^ 2)
     linarith
-  have fin := assemble (n := ((m + 1 : ℕ) : ℝ)) hε0 hη0 hη1 hv
+  have fin := assemble (n := ((m + 1 : ℕ) : ℝ)) hε0 hη0 hv
     (by positivity : (0 : ℝ) ≤ 1 / (d : ℝ) ^ 2) hvB hvS hvS0 h1 h2 hI
   unfold Delta2
   rw [div_eq_mul_one_div (vRate (kraus B K) + ε * η + η ^ 2)]

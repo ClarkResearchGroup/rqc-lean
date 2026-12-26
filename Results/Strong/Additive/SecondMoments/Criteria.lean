@@ -51,14 +51,14 @@ def InfluenceLower : Prop :=
 
 /-- **Connectivity criterion.** For two queries in the same direction, let at least `R` of the independent blocks `Bs`
 cross every cut of the sites with probability at least `c`. Then every advantage is at most
-`(n - 1) (1 - c (q - 1)² / (2 (q + 1)²))^R`. The other blocks are arbitrary. -/
+`(n - 1) (1 - c (q - 1)² / (2 (q² + 1)))^R`. The other blocks are arbitrary. -/
 def ConnectivityTheorem : Prop :=
   ∀ (n q : ℕ) [NeZero q], 2 ≤ q → 2 ≤ n → ∀ (Bs : List (RandomSchedule n)) (R : ℕ) (c : ℝ), 0 ≤ c →
     R ≤ countBlocks (RandomSchedule.CrossesCuts c) Bs →
     ∀ Q₁ Q₂ : Query, Q₁.forward = Q₂.forward →
       ∀ (α : Type) [Fintype α] [DecidableEq α] (x : Experiment n q α),
         (RandomSchedule.concat Bs).advantage Q₁ Q₂ x ≤
-          ((n : ℝ) - 1) * (1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) + 1) ^ 2))) ^ R
+          ((n : ℝ) - 1) * (1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)))) ^ R
 
 /-- **Independent random blocks.** The condition `Charges g β` on a block is about a set `D` of sites that changes
 with the gates: at a gate with exactly one site in `D`, either both of its sites join `D` or both leave it, and this

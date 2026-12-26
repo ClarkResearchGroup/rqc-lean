@@ -1,5 +1,5 @@
 import Misc.Designs.StrongKDesign.RandomEdge.AllToAllAnnealedStatement
-import Designs.Strong.Additive.HigherMoments.Criteria.WitnessLength
+import Misc.Designs.StrongKDesign.PairLevels.WitnessLength
 
 /-!
 # All-to-all random circuits, single logarithm in `n`: constants
@@ -8,10 +8,10 @@ This file defines the constants, gate counts and large-system hypothesis of the 
 single logarithm in `n`. The theorem itself (`witDepth`, `AllToAllKDesignWitness`) is stated in
 `Misc/Designs/Architectures/AllToAll/AllToAllWitnessStatement.lean`. The proofs in
 `Misc/Designs/StrongKDesign/RandomEdge/Witness/` and `Misc/Designs/StrongKDesign/Witness/`,
-`Designs/Strong/Additive/HigherMoments/Criteria/Constants.lean` and the statement for the star use related definitions.
+`Misc/Designs/StrongKDesign/PairLevels/Constants.lean` and the statement for the star use related definitions.
 
 `annT2` and `annNq` are defined in `Misc/Designs/StrongKDesign/RandomEdge/AllToAllAnnealedStatement.lean`, `witM1` in
-`Designs/Strong/Additive/HigherMoments/Criteria/WitnessLength.lean`, `arbEll`, `arbLam`, `etaArb`, `midJ` and `midTmin`
+`Misc/Designs/StrongKDesign/PairLevels/WitnessLength.lean`, `arbEll`, `arbLam`, `etaArb`, `midJ` and `midTmin`
 in `Results/ConstantsInternal.lean` and `kTheta` in `Misc/Designs/StrongKDesign/LadderStatement.lean`.
 
 ## Constants

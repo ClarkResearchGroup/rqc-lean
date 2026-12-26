@@ -69,8 +69,6 @@
 'StrongKDesign.rowExpander' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedLogLog' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeSharpLogLog' depends on axioms: [propext, Classical.choice, Quot.sound]
-'StrongKDesign.randomEdgeMatchedLogConstCasc' depends on axioms: [propext, Classical.choice, Quot.sound]
-'StrongKDesign.randomEdgeMatchedDegAnyConstCasc' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeSharpDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedLogPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.randomEdgeMatchedDegAnyPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
