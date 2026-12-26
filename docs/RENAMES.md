@@ -2956,3 +2956,19 @@ Deleted with the old proof: from `CutBounds/SignChain` the lemmas on `Qe` (`sum_
 Deleted: `Cu` and `cj_eq_Cu` (use `Rqc.cj u C`), `Nst`, `hR`, `RR`, `GammaR`, `hs_pb` and the lemmas about them; from `Gradient`: `gradPk`,
 `continuous_gradPk_integrand`, `continuousOn_gradPk`, `trace_mul_gradPk`, `Nw_gradPk_le`, `jensen_N`; from `StepVar`: `mint_conjTranspose`,
 `gradPk_herm`, `Zbar_herm`, `trace_Zbar`, `trace_Zbar_sq_le`, `int_ellR_sq`, `push_Nst`, `Phi`, `Phi_eq`, `Phi_nonneg`, `hsp_sq`, `continuous_hsp`.
+
+## Relative error in the sector (1, 1): one bound for every set (26 Dec 2026)
+
+`mixedCutBound` and `chainRelLower` are both read off `RelativeMixed.mean_avoid_le` (`Designs/LowerBounds/RelativeMixed/Proof`), the bound on
+the probability that the voter model started from the complement of `A` avoids `T ⊆ A`. The statements are unchanged.
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.mixedChoi` (`Designs/LowerBounds/RelativeMixed/Proof`) | the same name in `Misc/Designs/LowerBounds/RelErrorForms` |
+| `ChainWall.sum_circuitKernel_inside` (one site) | `RelativeMixed.sum_inside_circuitKernel` (any set) |
+| `ChainWall.mean_inside_le` | `RelativeMixed.mean_avoid_le` |
+
+Deleted with the old proofs: from `RelativeMixed` the quadratic forms `continuous_entry`, `entryFun`, `continuous_entryFun`, `mk_integral`,
+`quad_eq`, `quad_integral`, `mixedChoi_haar`, `quad_haar`, `integrable_entry`, `mixedChoi_rand`, `quad_rand` (use `IsLawOf.secRelUpper_iff`),
+and the counting of Pauli strings `gateKernel_nonneg`, `gateKernel_off`, `gateKernel_on`, `card_le_sum_gate`, `sum_gate_inside`, `imass`,
+`imass_nonneg`, `le_imass`, `le_sum_integral`; from `ChainWall`: `mem_inside_singleton`, `suppMap_eq_singleton_iff`.
