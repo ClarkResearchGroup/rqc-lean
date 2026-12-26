@@ -14,7 +14,7 @@ Let `V` be a set of `w` sites. A uniformly random perfect matching has `S` pairs
 
 * `permAvg_two`, `permAvg_four`: the probability that two or four fixed positions are sent into `V`.
 * `meetCount_eq`: `o = w - S`.
-* `permAvg_sum_pairIn`, `permAvg_var_pairIn_le`: `S` has mean `w (w - 1) / (2 (n - 1))` and variance at most `n / 2`.
+* `permAvg_sum_pairIn`, `permAvg_var_pairIn_le`: `S` has mean `w (w - 1) / (2 (n - 1))` and variance at most `n / 8`.
 * `sizeEx_cast`, `sizeEx_sq`: mean and variance of the size given `o`.
 -/
 
@@ -204,86 +204,53 @@ theorem two_mul_half (hn : Even n) : 2 * ((n / 2 : ℕ) : ℝ) = n := by
   have h : 2 * (n / 2) = n := Nat.two_mul_div_two_of_even hn
   exact_mod_cast h
 
-/-- The inequality behind `quadProb_le`. -/
-theorem quad_le_sq {M N w P R : ℝ} (hM : 2 * M = N) (hN : 4 ≤ N) (hw : w = 1 ∨ 2 ≤ w) (hwn : w ≤ N)
-    (hP : P * (N * (N - 1)) = w * (w - 1))
-    (hR : R * (N * (N - 1) * (N - 2) * (N - 3)) = w * (w - 1) * (w - 2) * (w - 3)) :
-    (M - 1) * R ≤ M * P ^ 2 := by
-  have h0 : 0 < N := by linarith only [hN]
-  have h1 : 0 < N - 1 := by linarith only [hN]
-  have h3 : 0 < N - 3 := by linarith only [hN]
-  have hK : 0 < 2 * N * (N - 1) ^ 2 * (N - 3) := mul_pos (mul_pos (mul_pos two_pos h0) (pow_pos h1 2)) h3
-  refine le_of_mul_le_mul_right ?_ hK
-  have e1 : (M - 1) * R * (2 * N * (N - 1) ^ 2 * (N - 3)) = (N - 1) * (w * (w - 1) * (w - 2) * (w - 3)) := by
-    linear_combination (N - 1) * hR + R * N * (N - 1) ^ 2 * (N - 3) * hM
-  have e2 : M * P ^ 2 * (2 * N * (N - 1) ^ 2 * (N - 3)) = (N - 3) * (w * (w - 1)) ^ 2 := by
-    linear_combination (N - 3) * (P * (N * (N - 1)) + w * (w - 1)) * hP + P ^ 2 * N * (N - 1) ^ 2 * (N - 3) * hM
-  have e3 : (N - 3) * (w * (w - 1)) ^ 2 - (N - 1) * (w * (w - 1) * (w - 2) * (w - 3)) =
-      w * (w - 1) * (2 * ((w - 2) * (N - w)) + 2 * ((N - 3) * (w - 1))) := by ring
-  have h4 : 0 ≤ w * (w - 1) * (2 * ((w - 2) * (N - w)) + 2 * ((N - 3) * (w - 1))) := by
-    rcases hw with hw | hw
-    · have h5 : w * (w - 1) = 0 := by rw [hw, sub_self, mul_zero]
-      rw [h5, zero_mul]
-    · have g1 : 0 ≤ (w - 2) * (N - w) := mul_nonneg (sub_nonneg.2 hw) (sub_nonneg.2 hwn)
-      have g2 : 0 ≤ (N - 3) * (w - 1) := mul_nonneg h3.le (by linarith only [hw])
-      have g3 : 0 ≤ w * (w - 1) := mul_nonneg (by linarith only [hw]) (by linarith only [hw])
-      exact mul_nonneg g3 (by linarith only [g1, g2])
-  rw [e1, e2]
-  linarith only [e3, h4]
-
 /-- The pairs inside `V` are negatively correlated. -/
-theorem quadProb_le (hn : Even n) (hn4 : 4 ≤ n) {w : ℝ} (hw : w = 1 ∨ 2 ≤ w) (hwn : w ≤ n) :
-    (((n / 2 : ℕ) : ℝ) - 1) * quadProb n w ≤ ((n / 2 : ℕ) : ℝ) * pairProb n w ^ 2 := by
+theorem quadProb_le (hn4 : 4 ≤ n) {w : ℝ} (hw : w = 1 ∨ 2 ≤ w) (hwn : w ≤ n) : quadProb n w ≤ pairProb n w ^ 2 := by
   have hN : (4 : ℝ) ≤ n := by exact_mod_cast hn4
-  have h0 : (0 : ℝ) < n := by linarith only [hN]
-  have h1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hN]
-  have h2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith only [hN]
-  have h3 : (0 : ℝ) < (n : ℝ) - 3 := by linarith only [hN]
-  exact quad_le_sq (two_mul_half hn) hN hw hwn (div_mul_cancel₀ _ (mul_pos h0 h1).ne')
-    (div_mul_cancel₀ _ (mul_pos (mul_pos (mul_pos h0 h1) h2) h3).ne')
+  have h2 : 0 < (n : ℝ) * (n - 1) := mul_pos (by linarith only [hN]) (by linarith only [hN])
+  have h4 : 0 < (n : ℝ) * (n - 1) * (n - 2) * (n - 3) :=
+    mul_pos (mul_pos h2 (by linarith only [hN])) (by linarith only [hN])
+  have h5 : 0 ≤ w * (w - 1) * (2 * (n - w) * (w * (2 * n - 3) - 3 * n + 3)) := by
+    rcases hw with hw | hw
+    · have h6 : w * (w - 1) = 0 := by rw [hw, sub_self, mul_zero]
+      rw [h6, zero_mul]
+    · have h6 : 0 ≤ (w - 2) * (2 * (n : ℝ) - 3) := mul_nonneg (sub_nonneg.2 hw) (by linarith only [hN])
+      exact mul_nonneg (mul_nonneg (by linarith only [hw]) (by linarith only [hw]))
+        (mul_nonneg (by linarith only [hwn]) (by linarith only [h6, hN]))
+  rw [quadProb, pairProb, div_pow, div_le_div_iff₀ h4 (pow_pos h2 2)]
+  refine sub_nonneg.1 ((mul_nonneg h2.le h5).trans_eq ?_)
+  ring
 
 theorem pairProb_nonneg (hn : 2 ≤ n) {w : ℝ} (hw : 1 ≤ w) : 0 ≤ pairProb n w := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   exact div_nonneg (mul_nonneg (by linarith only [hw]) (by linarith only [hw]))
     (mul_nonneg (by linarith only [hn']) (by linarith only [hn']))
 
-theorem pairProb_le_one (hn : 2 ≤ n) {w : ℝ} (hw : 1 ≤ w) (hwn : w ≤ n) : pairProb n w ≤ 1 := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have h0 : (0 : ℝ) < (n : ℝ) * (n - 1) := mul_pos (by linarith only [hn']) (by linarith only [hn'])
-  rw [pairProb, div_le_one h0]
-  exact mul_le_mul hwn (by linarith only [hwn]) (by linarith only [hw]) (by linarith only [hn'])
-
-/-- The variance of the number of pairs inside `V` is at most `n / 2`. -/
-theorem permAvg_var_pairIn_le (hn : Even n) (hn4 : 4 ≤ n) {V : Finset (Fin n)}
+/-- The variance of the number of pairs inside `V` is at most `n / 8`. -/
+theorem permAvg_var_pairIn_le (hn4 : 4 ≤ n) {V : Finset (Fin n)}
     (hw : (V.card : ℝ) = 1 ∨ 2 ≤ (V.card : ℝ)) :
-    permAvg n (fun σ => (∑ i, pairIn V σ i - ((n / 2 : ℕ) : ℝ) * pairProb n V.card) ^ 2) ≤ ((n / 2 : ℕ) : ℝ) := by
+    permAvg n (fun σ => (∑ i, pairIn V σ i - ((n / 2 : ℕ) : ℝ) * pairProb n V.card) ^ 2) ≤
+      ((n / 2 : ℕ) : ℝ) / 4 := by
   have hwn : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)
-  have hw1 : 1 ≤ (V.card : ℝ) := by
-    rcases hw with h | h
-    · exact h.ge
-    · linarith only [h]
-  have h1 := quadProb_le hn hn4 hw hwn
-  have h2 := pairProb_le_one (by omega) hw1 hwn
+  have h1 := quadProb_le hn4 hw hwn
   have h3 := permAvg_sum_pairIn V
   have h4 := permAvg_sq_pairIn V
-  have hM : 0 ≤ ((n / 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hM : 1 ≤ ((n / 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ n / 2)
   obtain ⟨P, hP⟩ : ∃ P, P = pairProb n (V.card : ℝ) := ⟨_, rfl⟩
   obtain ⟨R, hR⟩ : ∃ R, R = quadProb n (V.card : ℝ) := ⟨_, rfl⟩
   obtain ⟨M, hM'⟩ : ∃ M, M = ((n / 2 : ℕ) : ℝ) := ⟨_, rfl⟩
-  rw [← hP, ← hM'] at h1 h3 h4 ⊢
+  rw [← hP, ← hM'] at h3 h4 ⊢
   rw [← hR] at h1 h4
-  rw [← hP] at h2
+  rw [← hP] at h1
   rw [← hM'] at hM
   have e : (fun σ : Equiv.Perm (Fin n) => (∑ i, pairIn V σ i - M * P) ^ 2) =
       fun σ => (∑ i, pairIn V σ i) ^ 2 - (2 * (M * P) * ∑ i, pairIn V σ i - (M * P) ^ 2) := by
     funext σ
     ring
   rw [e, permAvg_sub, permAvg_sub, permAvg_const_mul, permAvg_const, h3, h4]
-  have g1 := mul_le_mul_of_nonneg_left h1 hM
-  have g2 := mul_le_mul_of_nonneg_left h2 hM
-  have e2 : M * (M * R + (P - R)) - (2 * (M * P) * (M * P) - (M * P) ^ 2) =
-      M * ((M - 1) * R) + M * P - M * (M * P ^ 2) := by ring
-  rw [e2]
+  have hM0 : 0 ≤ M := by linarith only [hM]
+  have g1 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hM0 (sub_nonneg.2 hM))
+  have g2 := mul_nonneg hM0 (sq_nonneg (P - 1 / 2))
   linarith only [g1, g2]
 
 /-! ## The size of the support given the number of pairs -/
