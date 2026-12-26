@@ -22,8 +22,8 @@ positive order. This is the upper one of the two inequalities that define relati
   exist in depth of order `log n`.
 * `RelRandomEdgeOrderLower`: `k` copies of `U`, uniformly random edges of a graph. The number of gates grows linearly
   in `k`. The hypothesis holds for weak and for strong `k`-designs with relative error.
-* `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut grows
-  linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for one-dimensional
+* `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut
+  grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for one-dimensional
   brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
 -/
 

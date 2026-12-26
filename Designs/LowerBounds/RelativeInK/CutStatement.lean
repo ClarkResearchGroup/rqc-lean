@@ -11,9 +11,9 @@ This file imports only Mathlib (through the Statement files it imports). The pro
 
 `cutGates A S` is the number of gates of the list `S` with exactly one end in the set `A` of sites
 (`Designs/LowerBounds/RelativeMixed/Statement.lean`), `cutAccept k a b = ∏_{j<k} (a+j)(b+j) / ((1+j)(ab+j))`
-(`Statement.lean`), and `orderRank q k = binom(k + q⁴ − 1, k)` is the dimension of the space of homogeneous polynomials
-of degree `k` in the entries of one gate (`Designs/LowerBounds/AdditiveInK/Statement.lean`). As in `Statement.lean`, only
-the upper half of the relative error is assumed, for `k` copies of `U` (`SecRelUpper _ k 0 C`).
+(`Statement.lean`), and `orderRank q k = binom(k + q⁴ − 1, k)` is the dimension of the space of homogeneous
+polynomials of degree `k` in the entries of one gate (`Designs/LowerBounds/AdditiveInK/Statement.lean`). As in
+`Statement.lean`, only the upper half of the relative error is assumed, for `k` copies of `U` (`SecRelUpper _ k 0 C`).
 
 ## Main statements
 
@@ -23,8 +23,8 @@ the upper half of the relative error is assumed, for `k` copies of `U` (`SecRelU
 
 A fixed schedule is a random schedule with one value. The statements for designs are `RelCutOrderLower`
 (`Results/LowerBounds/RelativeError.lean`) and `RelBrickworkOrderLower`
-(`Results/LowerBounds/RelativeErrorBrickwork.lean`). For independent random edges `RelIidCutBound` is stronger: there the
-schedules without a gate across the cut are enough.
+(`Results/LowerBounds/RelativeErrorBrickwork.lean`). For independent random edges `RelIidCutBound` is stronger: there
+the schedules without a gate across the cut are enough.
 -/
 
 noncomputable section

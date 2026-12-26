@@ -11,7 +11,8 @@ import Designs.Model.Segments
 * `iidSchedule`, `randLaw_iidSchedule`: `T` i.i.d. edges drawn from `w`; the law is `iidLawW n q w T`.
 * `randLaw_matchingSchedule`: the law of `T` independent random matchings (`matchingSchedule n T`,
   `Designs/Model/MatchingStatement.lean`) is `matchLaw n q T`.
-* `RandomSchedule.exists_prob_ne_zero`, `RandomSchedule.mean_eq_const`: two facts about means.
+* `RandomSchedule.exists_prob_ne_zero`, `RandomSchedule.mean_eq_const`, `RandomSchedule.exp_neg_mean_mul_log_le`:
+  facts about means.
 -/
 
 noncomputable section
@@ -39,6 +40,24 @@ theorem RandomSchedule.mean_eq_const (X : RandomSchedule n) {f : List (Edge n) �
     · rw [h ω h0]
   simp only [StrongDesign.RandomSchedule.mean, h1]
   rw [← Finset.sum_mul, X.sum_prob, one_mul]
+
+/-- **Jensen's inequality** for the exponential: `x^(−𝔼 f) ≤ 𝔼 x^(−f)` for a function `f` with values in `ℕ`. -/
+theorem RandomSchedule.exp_neg_mean_mul_log_le (X : RandomSchedule n) (f : List (Edge n) → ℕ) {x : ℝ} (hx : 0 < x) :
+    Real.exp (-((X.mean fun S => (f S : ℝ)) * Real.log x)) ≤ X.mean fun S => (x ^ f S)⁻¹ := by
+  have hj := convexOn_exp.map_sum_le (t := Finset.univ) (w := X.prob)
+    (p := fun ω => -((f (X.sched ω) : ℝ) * Real.log x))
+    (fun ω _ => X.prob_nonneg ω) X.sum_prob fun _ _ => Set.mem_univ _
+  simp only [smul_eq_mul] at hj
+  have h1 : ∑ ω, X.prob ω * -((f (X.sched ω) : ℝ) * Real.log x)
+      = -((X.mean fun S => (f S : ℝ)) * Real.log x) := by
+    rw [StrongDesign.RandomSchedule.mean, Finset.sum_mul, ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun ω _ => by ring
+  have h2 : ∀ m : ℕ, Real.exp (-((m : ℝ) * Real.log x)) = (x ^ m)⁻¹ := by
+    intro m
+    rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log hx]
+  rw [h1] at hj
+  simp only [h2] at hj
+  exact hj
 
 theorem randLaw_fixed {L : ℕ} (S : Fin L → Edge n) :
     randLaw q (RandomSchedule.fixed (List.ofFn S)) = lawAvg (q := q) S := by

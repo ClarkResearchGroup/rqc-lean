@@ -193,6 +193,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.mixedRandomBound
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+#print axioms StrongKDesign.RelativeOrder.relCutOrderLower
+
+/-! ### `Results/LowerBounds/RelativeErrorBrickwork.lean` -/
+
+#print axioms StrongKDesign.RelativeOrder.relBrickworkOrderLower
 
 /-! ### The design theorems prove the statements in `Results/` -/
 
@@ -274,6 +279,8 @@ example : StrongKDesign.NestedCutsDesign := StrongKDesign.nestedCuts_design
 example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
 example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+example : StrongKDesign.RelCutOrderLower := StrongKDesign.RelativeOrder.relCutOrderLower
+example : StrongKDesign.RelBrickworkOrderLower := StrongKDesign.RelativeOrder.relBrickworkOrderLower
 
 -- statements of headline theorems (types), to diff before/after
 #check @ExactEntropyStatement.theorem1Lim

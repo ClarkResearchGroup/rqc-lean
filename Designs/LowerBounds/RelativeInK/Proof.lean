@@ -1,5 +1,6 @@
 import Designs.LowerBounds.RelativeInK.Statement
 import Designs.LowerBounds.RelativeInK.Haar
+import Designs.Model.RandomSchedule
 import Designs.Model.TwoQueries.CircuitMeasure
 import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Designs.Operational.Relative
@@ -18,7 +19,7 @@ copies of the sites in `A` (`test` is `k!` times its expectation). If no gate ha
 the circuit is a product state across `A` (`Split`, `circuit_split`) and the test accepts with certainty
 (`test_eq_of_split`). The probability of this event is `(1 − c)^T`. Under Haar the test accepts with probability
 `cutAccept k q^|A| q^(n−|A|)` exactly (`test_haar`). The test is positive (`test_nonneg`), so the upper half of the
-relative error compares the two.
+relative error compares the two (`mean_circTest_le`, for any random schedule).
 
 ## Main results
 
@@ -389,24 +390,25 @@ theorem sum_uncrossed (T : ℕ) (w : Edge n → ℝ) (hw : ∑ e, w e = 1) (A : 
   · obtain ⟨t, ht⟩ := not_forall.mp h
     exact (Finset.prod_eq_zero (Finset.mem_univ t) (ite_eq_right ht)).symm
 
-/-- The exact inequality behind all the statements. -/
-theorem relIidCutBound : RelIidCutBound := by
-  intro n q k T w A C hq hw0 hw hC
-  rw [secRelUpper_zero_iff, choiT_iidLawW] at hC
-  have : NeZero q := ⟨by omega⟩
-  set z : Reg n q := fun _ => 0 with hz
+/-- **The test for a random schedule.** If the channel of `k` copies of `U` of the circuit with random schedule `X` is
+at most `C` times that of Haar, then its average test value is at most `C k! cutAccept k q^|A| q^(n−|A|)`. -/
+theorem mean_circTest_le (A : Finset (Fin n)) (z : Reg n q) (X : RandomSchedule n) {C : ℝ}
+    (hC : SecRelUpper (randLaw q X) k 0 C) :
+    ∑ ω, ((X.prob ω : ℝ) : ℂ) * circTest (k := k) A z (X.sched ω).get
+      ≤ ((C * cutAccept k (q ^ A.card) (q ^ (n - A.card)) * k.factorial : ℝ) : ℂ) := by
+  rw [secRelUpper_zero_iff, choiT_randLaw] at hC
   set H := haarCopies n q k z with hH
   set N : Matrix (Fin k → Reg n q) (Fin k → Reg n q) ℂ :=
-    ∑ S : Fin T → Edge n, ((schedWeight w S : ℝ) : ℂ)
-      • Matrix.of fun x y => ∫ g, copies (k := k) z (circuit S g) x y ∂gateMeasure q T with hN
+    ∑ ω, ((X.prob ω : ℝ) : ℂ)
+      • Matrix.of fun x y => ∫ g, copies (k := k) z (circuit (X.sched ω).get g) x y ∂gateMeasure q _ with hN
   -- restrict the Choi matrices to the input `z` on every copy
   let ι : (Fin k → Reg n q) → TIdx n q k := fun x => (x, fun _ => z)
   have hHsub : (haarChoi (n := n) (q := q) k).submatrix ι ι = H := by
     ext x y
     rfl
-  have hNsub : (iidChoi (q := q) k w T).submatrix ι ι = N := by
+  have hNsub : (∑ ω, (X.prob ω : ℂ) • lawChoi (q := q) k (X.sched ω).get).submatrix ι ι = N := by
     ext x y
-    simp only [iidChoi, hN, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply]
+    simp only [hN, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply]
     rfl
   have hpsd : (((C : ℝ) : ℂ) • H - N).PosSemidef := by
     have h := Matrix.PosSemidef.submatrix hC ι
@@ -414,10 +416,10 @@ theorem relIidCutBound : RelIidCutBound := by
       hHsub, hNsub] at h
     exact h
   have hlin : test A (((C : ℝ) : ℂ) • H - N) = (C : ℂ) * test A H
-      - ∑ S : Fin T → Edge n, ((schedWeight w S : ℝ) : ℂ) * circTest (k := k) A z S := by
+      - ∑ ω, ((X.prob ω : ℝ) : ℂ) * circTest (k := k) A z (X.sched ω).get := by
     have h1 : test A (((C : ℝ) : ℂ) • H - N) = (C : ℂ) * test A H - test A N := by
       simp only [test, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_sub_distrib, Finset.mul_sum]
-    have h2 : test A N = ∑ S : Fin T → Edge n, ((schedWeight w S : ℝ) : ℂ) * circTest (k := k) A z S := by
+    have h2 : test A N = ∑ ω, ((X.prob ω : ℝ) : ℂ) * circTest (k := k) A z (X.sched ω).get := by
       simp only [circTest_eq_test, test, hN, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
       conv_rhs => rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun τ _ => ?_
@@ -425,26 +427,13 @@ theorem relIidCutBound : RelIidCutBound := by
     rw [h1, h2]
   have hmain := test_nonneg A hpsd
   rw [hlin, sub_nonneg] at hmain
-  have hlow : (((1 - cutW w A) ^ T * k.factorial : ℝ) : ℂ)
-      ≤ ∑ S : Fin T → Edge n, ((schedWeight w S : ℝ) : ℂ) * circTest (k := k) A z S := by
-    rw [← sum_uncrossed T w hw A, Finset.sum_mul, Complex.ofReal_sum]
-    refine Finset.sum_le_sum fun S _ => ?_
-    have hS0 : (0 : ℂ) ≤ ((schedWeight w S : ℝ) : ℂ) := by
-      exact_mod_cast (Finset.prod_nonneg fun t _ => hw0 (S t) : 0 ≤ schedWeight w S)
-    split_ifs with h
-    · rw [circTest_uncrossed A z S h]
-      push_cast
-      exact le_rfl
-    · rw [zero_mul, Complex.ofReal_zero]
-      exact mul_nonneg hS0 (circTest_nonneg A z S)
+  refine hmain.trans_eq ?_
   have hval : test A H = (((∏ j ∈ Finset.range k, ((((q ^ A.card : ℕ) : ℝ) + j) * (((q ^ (n - A.card) : ℕ) : ℝ) + j)))
       / ∏ j ∈ Finset.range k, (((q ^ n : ℕ) : ℝ) + j) : ℝ) : ℂ) := by
     rw [hH, test_haar]
     push_cast
     rfl
-  have h := hlow.trans hmain
-  rw [hval, ← Complex.ofReal_mul, Complex.real_le_real] at h
-  have hfac : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast k.factorial_pos
+  have hfac : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
   have hacc : cutAccept k (q ^ A.card) (q ^ (n - A.card))
       = ((∏ j ∈ Finset.range k, ((((q ^ A.card : ℕ) : ℝ) + j) * (((q ^ (n - A.card) : ℕ) : ℝ) + j)))
           / ∏ j ∈ Finset.range k, (((q ^ n : ℕ) : ℝ) + j)) / k.factorial := by
@@ -456,8 +445,33 @@ theorem relIidCutBound : RelIidCutBound := by
       exact Finset.prod_congr rfl fun j _ => by push_cast; ring
     rw [cutAccept, Finset.prod_div_distrib, Finset.prod_mul_distrib (s := Finset.range k)
       (f := fun j => (1 + (j : ℝ))), hab, ← hf, div_div, mul_comm (k.factorial : ℝ)]
-  rw [hacc, mul_div_assoc', le_div_iff₀ hfac]
-  exact h
+  rw [hval, ← Complex.ofReal_mul, hacc, mul_assoc C, div_mul_cancel₀ _ hfac]
+
+/-- The exact inequality behind the statements for random edges. -/
+theorem relIidCutBound : RelIidCutBound := by
+  intro n q k T w A C hq hw0 hw hC
+  have : NeZero q := ⟨by omega⟩
+  have hfac : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast k.factorial_pos
+  rw [← randLaw_iidSchedule w hw0 hw T] at hC
+  have hmain := mean_circTest_le A (fun _ => 0) _ hC
+  have hlow : (((1 - cutW w A) ^ T * k.factorial : ℝ) : ℂ) ≤ ∑ S : Fin T → Edge n,
+      ((schedWeight w S : ℝ) : ℂ) * circTest (q := q) (k := k) A (fun _ => 0) (List.ofFn S).get := by
+    rw [← sum_uncrossed T w hw A, Finset.sum_mul, Complex.ofReal_sum]
+    refine Finset.sum_le_sum fun S _ => ?_
+    have hS0 : (0 : ℂ) ≤ ((schedWeight w S : ℝ) : ℂ) := by
+      exact_mod_cast (Finset.prod_nonneg fun t _ => hw0 (S t) : 0 ≤ schedWeight w S)
+    split_ifs with h
+    · rw [circTest_uncrossed A _ (List.ofFn S).get fun t => by
+        obtain ⟨i, hi⟩ := List.mem_ofFn.1 ((List.ofFn S).get_mem t)
+        rw [← hi]
+        exact h i]
+      push_cast
+      exact le_rfl
+    · rw [zero_mul, Complex.ofReal_zero]
+      exact mul_nonneg hS0 (circTest_nonneg A _ _)
+  have h := hlow.trans hmain
+  rw [Complex.real_le_real] at h
+  exact le_of_mul_le_mul_right h hfac
 
 /-! ## The uniform weight on the edges of a graph -/
 

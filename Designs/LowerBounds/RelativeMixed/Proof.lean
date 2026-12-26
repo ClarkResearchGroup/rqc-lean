@@ -584,21 +584,8 @@ theorem mixedGateBound_le_mean (hq : 2 ≤ q) (hn : 2 ≤ n) (X : RandomSchedule
   have hQ0 : 0 < Q := by linarith only [hQ4]
   have hl : 0 < Real.log (Q + 1) := Real.log_pos (by linarith only [hQ4])
   set t : ℝ := X.mean fun S => (siteGates v S : ℝ) with ht
-  -- Jensen's inequality for the exponential
-  have hJ : Real.exp (-(t * Real.log (Q + 1))) ≤ X.mean fun S => ((Q + 1) ^ siteGates v S)⁻¹ := by
-    have hj := convexOn_exp.map_sum_le (t := Finset.univ) (w := X.prob)
-      (p := fun ω => -((siteGates v (X.sched ω) : ℝ) * Real.log (Q + 1)))
-      (fun ω _ => X.prob_nonneg ω) X.sum_prob fun _ _ => Set.mem_univ _
-    simp only [smul_eq_mul] at hj
-    have h1 : ∑ ω, X.prob ω * -((siteGates v (X.sched ω) : ℝ) * Real.log (Q + 1)) = -(t * Real.log (Q + 1)) := by
-      rw [ht, RandomSchedule.mean, Finset.sum_mul, ← Finset.sum_neg_distrib]
-      exact Finset.sum_congr rfl fun ω _ => by ring
-    have h2 : ∀ m : ℕ, Real.exp (-((m : ℝ) * Real.log (Q + 1))) = ((Q + 1) ^ m)⁻¹ := by
-      intro m
-      rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by linarith only [hQ4])]
-    rw [h1] at hj
-    simp only [h2] at hj
-    exact hj
+  have hJ : Real.exp (-(t * Real.log (Q + 1))) ≤ X.mean fun S => ((Q + 1) ^ siteGates v S)⁻¹ :=
+    StrongKDesign.RandomSchedule.exp_neg_mean_mul_log_le X (siteGates v) (by linarith only [hQ4])
   obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hfrac : (Q - 1) / (Q ^ n - 1) ≤ (Q ^ m)⁻¹ := by
     have h1 : 1 < Q ^ n := one_lt_pow₀ (by linarith only [hQ4]) (by omega)

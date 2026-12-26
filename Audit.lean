@@ -1257,6 +1257,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relIidOrderLower
 #print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+#print axioms StrongKDesign.RelativeOrder.relCutBound
+#print axioms StrongKDesign.RelativeOrder.relCutMean
+#print axioms StrongKDesign.RelativeOrder.relCutOrderLower
+#print axioms StrongKDesign.RelativeOrder.relBrickworkOrderLower
 
 -- The operational definitions and the additive errors `SErrLe`, `WeakErrLe` (Designs/Operational/Strong.lean)
 #print axioms ApproxDesign.isStrongDesign_iff_sErrLe

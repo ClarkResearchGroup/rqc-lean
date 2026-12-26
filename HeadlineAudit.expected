@@ -109,5 +109,7 @@
 'StrongKDesign.mixedRandomBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.mixedFixedBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.RelativeOrder.relRandomEdgeOrderLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.RelativeOrder.relCutOrderLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.RelativeOrder.relBrickworkOrderLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 ExactEntropyStatement.theorem1Lim : ExactEntropyStatement.Theorem1Lim
 NoisyA.theoremA_b : NoisyA.TheoremA_b

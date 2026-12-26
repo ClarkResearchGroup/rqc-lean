@@ -21,10 +21,10 @@ edges of a graph still apply to it.
 
 | Circuit | Strong, additive, k = 2 | Strong, additive, every k | Relative error | Lower bounds |
 |---|---|---|---|---|
-| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`; weak relative: `relativeConverse` (k = 2); strong relative: `mixedFixedBound`, `mixedRandomBound` |
+| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`; strong relative: `mixedFixedBound`, `mixedRandomBound` |
 | sweeps of a graph | `diameterDesign`, `repeatedSweepDesign`, `profileK2` | `sweepSharpDesign`, `periodicDesign`, `rowDiam`, `periodicProfileDesign` | weak: `weakRelSweep` | every fixed schedule: `weakDepthNecessary`, `orderDepthLower` |
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
-| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1) | additive: `gridDBrickworkDepthLower` (k = 2); strong relative: `brickworkRelOrder` (D = 1) |
+| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1) | additive: `gridDBrickworkDepthLower` (k = 2); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder` (D = 1) |
 | path, cycle, tree, expander: sweeps | - | `rowPathCycle`, `rowTree`, `rowDaryTree`, `rowExpander` | - | additive: `treeSlowDesign` (trees of qubits of large degree) |
 | random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
 | random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | strong: `randomPairsRelDesign` | additive: `randomEdgeLowerComplete` |
@@ -40,9 +40,9 @@ designs.
 
 ## All statements
 
-The proof of each statement has the same name with a small first letter, except `nestedCuts_design` for `NestedCutsDesign`. Five proofs are in a
+The proof of each statement has the same name with a small first letter, except `nestedCuts_design` for `NestedCutsDesign`. Seven proofs are in a
 namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLower`, `OrderLower.orderMatchingLower`,
-`RelativeOrder.relRandomEdgeOrderLower` and `StrongDesign.TreeSlow.treeSlowDesign`.
+`RelativeOrder.relRandomEdgeOrderLower`, `RelativeOrder.relCutOrderLower`, `RelativeOrder.relBrickworkOrderLower` and `StrongDesign.TreeSlow.treeSlowDesign`.
 
 ### `Strong/Additive/SecondMoments/Criteria.lean`
 
@@ -221,3 +221,10 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `MixedRandomBound` | Random schedules. If, for a circuit with random schedule `X`, the channel of one copy of `U` and one of `Ū` is at most `C` times that of Haar, then the expected number of gates at every site is at least `((n−1) log q² − log C)/log(q²+1)`, and the expected total number of gates is at least `n/2` times this. | `Designs/LowerBounds/RelativeMixed/Proof.lean` |
 | `MixedFixedBound` | Fixed schedules. | `Designs/LowerBounds/RelativeMixed/Proof.lean` |
 | `RelRandomEdgeOrderLower` | Random edges of a graph: the number of gates grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/Proof.lean` |
+| `RelCutOrderLower` | Fixed circuits: the number of gates across a cut grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/CutProof.lean` |
+
+### `LowerBounds/RelativeErrorBrickwork.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `RelBrickworkOrderLower` | One-dimensional brickwork: the depth grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/CutProof.lean` |

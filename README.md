@@ -143,6 +143,7 @@ A weak k-design with relative error ε is a weak k-design with (additive) error 
 
 Lower bounds for relative error, which use only the upper half of the condition:
 - Linear growth with k: if T uniformly random edges of a graph with E edges are a weak k-design with relative error ε, with 1 ≤ k ≤ q^n, and m edges cross some cut, then m T ≥ (E − m) ((k − 1) log(16/15) − log(1 + ε)) (`RelativeOrder.relRandomEdgeOrderLower` with C = 1 + ε).
+- The same for fixed circuits: in a weak k-design with relative error ε ≤ 1, every cut with at least log_q k sites on both sides is crossed by at least (k − 1)/(2(q⁴ − 1)) gates, for k ≥ 120 (`RelativeOrder.relCutOrderLower`). One-dimensional brickwork therefore needs at least (k − 1)/(q⁴ − 1) − 1 layers, for 120 ≤ k ≤ q^⌊n/2⌋ (`RelativeOrder.relBrickworkOrderLower`).
 - One query to U and one to Ū: relative error with constant C (circuit at most C times Haar) forces at least ((n − 1) log q² − log C)/log(q² + 1) gates at every site, for every fixed circuit, and on average for every random one (`mixedFixedBound`, `mixedRandomBound`). So for relative error in this sense no architecture reaches depth of order log n.
 
 Depth of order log n is necessary, already for additive error (`weakDepthNecessary`, and `gateCountLower` for random schedules). Earlier theorems for the additive weak error, with the same order in n and ε and constants that are explicit functions of q, k and the path gap, are in `Misc/` (`weakBrickworkSweepsLogGap`, `weakRandomEdgeCutGap`).
