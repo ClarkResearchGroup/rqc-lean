@@ -122,7 +122,7 @@ theorem real_remainder {n : ℕ} {T T₀ Lm ξ ε η a b : ℝ} (hT₀ : 0 ≤ T
       calc |T| = |(T - T₀) + T₀| := by rw [sub_add_cancel]
         _ ≤ _ := abs_add_le _ _
     have h2 : a * (ε + η) * T₀ ≤ a * T₀ := by
-      nlinarith [mul_nonneg (mul_nonneg ha hT₀) (by linarith : (0 : ℝ) ≤ 1 - (ε + η))]
+      linarith only [mul_nonneg (mul_nonneg ha hT₀) (by linarith : (0 : ℝ) ≤ 1 - (ε + η))]
     rw [abs_of_nonneg hT₀] at h1; linarith
   have hxi2 : ξ ^ 2 ≤ (3 * (ε + η)) ^ 2 := sq_le_of_abs_le' hξ
   have b1 : |-((n : ℝ) * ξ * (T - T₀))| ≤ n * (3 * (ε + η)) * (a * (ε + η) * T₀) := by
@@ -134,7 +134,7 @@ theorem real_remainder {n : ℕ} {T T₀ Lm ξ ε η a b : ℝ} (hT₀ : 0 ≤ T
     exact mul_le_mul (hR1.trans (mul_le_mul_of_nonneg_left hxi2 hCR)) hT (abs_nonneg _)
       (mul_nonneg hCR (sq_nonneg _))
   have hq : (ε + η) ^ 2 ≤ 2 * (ε ^ 2 + η) := by
-    nlinarith [sq_nonneg (ε - η), mul_nonneg hη (by linarith : (0 : ℝ) ≤ 1 - η)]
+    linarith only [sq_nonneg (ε - η), mul_nonneg hη (by linarith : (0 : ℝ) ≤ 1 - η)]
   have hK : 0 ≤ (3 * n * a + 9 * CR n * (1 + a)) * T₀ := mul_nonneg (by positivity) hT₀
   calc _ ≤ |T - T₀ - Lm + -((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := abs_add_le _ _
     _ ≤ |T - T₀ - Lm| + |-((n : ℝ) * ξ * (T - T₀))| + |R2 n ξ * T| := by

@@ -70,9 +70,9 @@ theorem exists_boolTest {L : ℕ} (S : Fin L → Edge n) (A : Finset (Fin n → 
   rw [sum_singleton, sum_singleton, h, h] at h2
   have h3 : parErr (lawAvg (q := q) S) test = tv (fun b => (test.M b * listState q (List.ofFn S)).trace.re)
       fun b => (test.M b * haarCE 2 0 Unit (pure (zeroTwo n q))).trace.re :=
-    congrArg₂ tv (funext fun b => (lawAvg_parProb S test b).trans
-      (congrArg (fun X => (test.M b * X).trace.re) (circChan_eq_chanList S _)))
-      (funext fun b => haarLaw_parProb test b)
+    congrArg₂ tv (funext fun b => (lawAvg_parProb 2 0 S test b).trans
+      (congrArg (fun X => (test.M b * X).trace.re) (circChan_eq_chanList 2 0 Unit S _)))
+      (funext fun b => haarLaw_parProb 2 0 test b)
   exact ⟨test, h2.trans h3.ge⟩
 
 /-- **The test for a schedule of depth `t`**, with an exponent `E ≥ (9/5) weakLowerExp n q t`. -/

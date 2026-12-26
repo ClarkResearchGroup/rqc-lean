@@ -158,17 +158,17 @@ private theorem sum_pi_charF {r : ℝ} (T : Finset (Fin n)) :
 
 /-- `W(x) = ∏ (1 - χ_A(x))` over the sets `A` of a family: `2^k` where all `k` characters are `-1`, and `0`
 elsewhere. -/
-private def testFn (𝒫 : Finset (Finset (Fin n))) (x : Config n) : ℝ := ∏ A ∈ 𝒫, (1 - charF A x)
+private def testFn (𝒜 : Finset (Finset (Fin n))) (x : Config n) : ℝ := ∏ A ∈ 𝒜, (1 - charF A x)
 
-private theorem testFn_nonneg (𝒫 : Finset (Finset (Fin n))) (x : Config n) : 0 ≤ testFn 𝒫 x := by
+private theorem testFn_nonneg (𝒜 : Finset (Finset (Fin n))) (x : Config n) : 0 ≤ testFn 𝒜 x := by
   refine Finset.prod_nonneg fun A _ => ?_
   rcases charF_cases A x with h | h <;> rw [h] <;> norm_num
 
 /-- Characters of disjoint sets are independent under the product measure. -/
-private theorem sum_pi_testFn {r : ℝ} {𝒫 : Finset (Finset (Fin n))}
-    (hd : (𝒫 : Set (Finset (Fin n))).PairwiseDisjoint id) :
-    ∑ x, piWeight r x * testFn 𝒫 x = ∏ A ∈ 𝒫, (1 - (1 / r) ^ A.card) := by
-  have hT : ∀ 𝒯 ∈ 𝒫.powerset, ∑ x, piWeight r x * ∏ A ∈ 𝒯, (-1 * charF A x) = ∏ A ∈ 𝒯, (-1 * (1 / r) ^ A.card) := by
+private theorem sum_pi_testFn {r : ℝ} {𝒜 : Finset (Finset (Fin n))}
+    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) :
+    ∑ x, piWeight r x * testFn 𝒜 x = ∏ A ∈ 𝒜, (1 - (1 / r) ^ A.card) := by
+  have hT : ∀ 𝒯 ∈ 𝒜.powerset, ∑ x, piWeight r x * ∏ A ∈ 𝒯, (-1 * charF A x) = ∏ A ∈ 𝒯, (-1 * (1 / r) ^ A.card) := by
     intro 𝒯 h𝒯
     have hd' : (𝒯 : Set (Finset (Fin n))).PairwiseDisjoint id :=
       hd.subset (Finset.coe_subset.2 (Finset.mem_powerset.1 h𝒯))
@@ -189,15 +189,15 @@ private theorem sum_pi_testFn {r : ℝ} {𝒫 : Finset (Finset (Fin n))}
   exact Finset.sum_congr rfl hT
 
 /-- Some configuration has all characters of the family equal to `-1`. -/
-private theorem exists_testFn_eq {r : ℝ} (hr : 1 < r) {𝒫 : Finset (Finset (Fin n))} (h0 : ∀ A ∈ 𝒫, A.Nonempty)
-    (hd : (𝒫 : Set (Finset (Fin n))).PairwiseDisjoint id) : ∃ s : Config n, testFn 𝒫 s = 2 ^ 𝒫.card := by
+private theorem exists_testFn_eq {r : ℝ} (hr : 1 < r) {𝒜 : Finset (Finset (Fin n))} (h0 : ∀ A ∈ 𝒜, A.Nonempty)
+    (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) : ∃ s : Config n, testFn 𝒜 s = 2 ^ 𝒜.card := by
   have hr0 : 0 < r := by linarith
-  have h1 : ∑ x, piWeight r x * testFn 𝒫 x ≠ 0 := by
+  have h1 : ∑ x, piWeight r x * testFn 𝒜 x ≠ 0 := by
     rw [sum_pi_testFn hd]
     refine Finset.prod_ne_zero_iff.2 fun A hA => (sub_pos.2 ?_).ne'
     exact pow_lt_one₀ (by positivity) ((div_lt_one hr0).2 hr) (h0 A hA).card_pos.ne'
   obtain ⟨s, -, hs⟩ := Finset.exists_ne_zero_of_sum_ne_zero h1
-  have h2 : ∀ A ∈ 𝒫, 1 - charF A s ≠ 0 := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hs)
+  have h2 : ∀ A ∈ 𝒜, 1 - charF A s ≠ 0 := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hs)
   refine ⟨s, ?_⟩
   unfold testFn
   rw [← Finset.prod_const]
@@ -208,9 +208,9 @@ private theorem exists_testFn_eq {r : ℝ} (hr : 1 < r) {𝒫 : Finset (Finset (
     norm_num
 
 /-- A row of the Haar kernel, applied to the test function of a nonempty family. -/
-private theorem sum_sectorKernel_testFn_le (hn : 1 ≤ n) (hq : 2 ≤ q) {𝒫 : Finset (Finset (Fin n))}
-    (hne : 𝒫.Nonempty) (hd : (𝒫 : Set (Finset (Fin n))).PairwiseDisjoint id) (s : Config n) :
-    ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒫 t ≤ 2 := by
+private theorem sum_sectorKernel_testFn_le (hn : 1 ≤ n) (hq : 2 ≤ q) {𝒜 : Finset (Finset (Fin n))}
+    (hne : 𝒜.Nonempty) (hd : (𝒜 : Set (Finset (Fin n))).PairwiseDisjoint id) (s : Config n) :
+    ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒜 t ≤ 2 := by
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hc0 : 0 ≤ 1 / (q : ℝ) := by positivity
   have hc1 : 1 / (q : ℝ) ≤ 1 := ((div_lt_one (by linarith)).2 hq').le
@@ -230,20 +230,20 @@ private theorem sum_sectorKernel_testFn_le (hn : 1 ≤ n) (hq : 2 ≤ q) {𝒫 :
       rw [div_div_eq_mul_div]
       ring
     · exact (mul_pos (div_pos two_pos hD) hp).le
-  have hprod : ∏ A ∈ 𝒫, (1 - (1 / (q : ℝ)) ^ A.card) ≤ 1 - (1 / (q : ℝ)) ^ n := by
+  have hprod : ∏ A ∈ 𝒜, (1 - (1 / (q : ℝ)) ^ A.card) ≤ 1 - (1 / (q : ℝ)) ^ n := by
     obtain ⟨A, hA⟩ := hne
     have h0 : ∀ B : Finset (Fin n), 0 ≤ 1 - (1 / (q : ℝ)) ^ B.card := fun B => sub_nonneg.2 (pow_le_one₀ hc0 hc1)
     have h1 : ∀ B : Finset (Fin n), 1 - (1 / (q : ℝ)) ^ B.card ≤ 1 := fun B => sub_le_self 1 (pow_nonneg hc0 _)
-    rw [← Finset.mul_prod_erase 𝒫 _ hA]
+    rw [← Finset.mul_prod_erase 𝒜 _ hA]
     refine (mul_le_of_le_one_right (h0 A) (Finset.prod_le_one₀ (fun B _ => h0 B) fun B _ => h1 B)).trans ?_
     exact sub_le_sub_left
       (pow_le_pow_of_le_one hc0 hc1 ((Finset.card_le_univ A).trans_eq (Fintype.card_fin n))) 1
-  calc ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒫 t
-      ≤ ∑ t, 2 / (1 - (1 / (q : ℝ)) ^ n) * (piWeight (q : ℝ) t * testFn 𝒫 t) := by
+  calc ∑ t, sectorKernel (q : ℝ) s t * testFn 𝒜 t
+      ≤ ∑ t, 2 / (1 - (1 / (q : ℝ)) ^ n) * (piWeight (q : ℝ) t * testFn 𝒜 t) := by
         refine Finset.sum_le_sum fun t _ => ?_
         rw [← mul_assoc]
-        exact mul_le_mul_of_nonneg_right (hle t) (testFn_nonneg 𝒫 t)
-    _ = 2 / (1 - (1 / (q : ℝ)) ^ n) * ∏ A ∈ 𝒫, (1 - (1 / (q : ℝ)) ^ A.card) := by
+        exact mul_le_mul_of_nonneg_right (hle t) (testFn_nonneg 𝒜 t)
+    _ = 2 / (1 - (1 / (q : ℝ)) ^ n) * ∏ A ∈ 𝒜, (1 - (1 / (q : ℝ)) ^ A.card) := by
         rw [← Finset.mul_sum, sum_pi_testFn hd]
     _ ≤ 2 / (1 - (1 / (q : ℝ)) ^ n) * (1 - (1 / (q : ℝ)) ^ n) :=
         mul_le_mul_of_nonneg_left hprod (div_pos two_pos hD).le

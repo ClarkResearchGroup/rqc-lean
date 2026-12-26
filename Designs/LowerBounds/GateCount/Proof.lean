@@ -310,6 +310,8 @@ def gateExp (n q : ℕ) (x : ℝ) : ℝ :=
 
 private theorem gateExp_arith {n q : ℝ} (hn : n ≠ 0) (hq : q ≠ 0) (p D X : ℝ) :
     (n * (p / q)) ^ 2 * X / (16 * (n * D / (q * p))) = n * p ^ 3 / (16 * q * D) * X := by
+  have h : 16 * (n * D / (q * p)) = 16 * (n * D) / (q * p) := (mul_div_assoc _ _ _).symm
+  rw [h, div_div_eq_mul_div]
   linear_combination (n * p ^ 3 * q⁻¹ * D⁻¹ * X / 16 * (q * q⁻¹)) * mul_inv_cancel₀ hn +
     (n * p ^ 3 * q⁻¹ * D⁻¹ * X / 16) * mul_inv_cancel₀ hq
 

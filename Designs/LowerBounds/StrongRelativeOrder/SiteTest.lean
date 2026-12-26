@@ -199,6 +199,16 @@ def IsTriv (z : Fin n) (A : Matrix (Reg n q) (Reg n q) ℂ) : Prop :=
 theorem IsTriv.mul {z : Fin n} {A B : Matrix (Reg n q) (Reg n q) ℂ} (hA : IsTriv z A) (hB : IsTriv z B) :
     IsTriv z (A * B) := fun m => (hA m).mul_right (hB m)
 
+/-- Entries of an operator trivial at `z` vanish between strings that differ at `z`. -/
+theorem IsTriv.apply_eq_zero {z : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : IsTriv z A) {a b : Reg n q}
+    (hab : a z ≠ b z) : A a b = 0 := by
+  have h0 := congrFun (congrFun (h (Matrix.single (a z) (a z) 1)).eq a) b
+  rw [siteOp_mul_apply, mul_siteOp_apply, Finset.sum_eq_single (a z)] at h0
+  · simpa [Matrix.single_apply, hab] using h0
+  · intro c _ hc
+    simp [hc.symm]
+  · intro h; exact absurd (Finset.mem_univ _) h
+
 /-- A gate that does not touch `z` is trivial at `z`. -/
 theorem isTriv_embedGate {e : Edge n} {z : Fin n} (h1 : z ≠ e.1.1) (h2 : z ≠ e.1.2)
     (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) : IsTriv z (embedGate e u) := by
