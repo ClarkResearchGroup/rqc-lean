@@ -14,7 +14,8 @@ Strong additive error `ε`, `k ≥ 2`. The two bounds have the constants that ar
 * `TwoDesignPairsLower`: `n (1.25 log n + 0.83 log (1/ε))` gates on random pairs of sites, which is
   `2.5 log n + 1.67 log (1/ε)` gates per site.
 
-Both hold for `ε ≤ 1/8` and `log (2/ε) ≤ c n`, with `c > 0` that depends only on `q`.
+Both hold for `ε ≤ 1/8`, `n ≥ n₀` (`n` even for matchings) and `log (2/ε) ≤ c n`. The numbers `c > 0` and `n₀` depend
+only on `q`, and for random pairs also on the loss `δ` in the constant.
 -/
 
 noncomputable section

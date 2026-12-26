@@ -15,9 +15,10 @@ import Results.Definitions.ScheduleLaw
 Bob queries only `U`, `k` times, and every outcome has the right probability up to a factor `1 ± ε`
 (`ApproxDesign.IsRelativeDesign`).
 
-The constants of `RelKDesign` and `RelRandomEdge` are explicit multiples of `log q`; they are far from optimal. In the other
-statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and the number of
-layers `χ`. The dependence on `k` is explicit: through
+The constants of `RelKDesign`, `RelRandomEdge`, `RelMatching` and `RelMatchingRate` are explicit; the numerical factors in
+front of `log q` are far from optimal. `RelMatchingRate` holds for `n ≥ n₀(q, r)`, with `n₀` not explicit. In the two
+matched statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and the
+number of layers `χ`. The dependence on `k` is explicit: through
 `relCount k n ε = k L log(1 + n/L) + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the factor
 `k log(2k)`.
 

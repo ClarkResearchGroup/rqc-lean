@@ -23,8 +23,8 @@ polynomials of degree `k` in the entries of one gate (`Designs/LowerBounds/Addit
 * `RelCutGeomMean`: for every nonempty proper `A` and `1 ≤ k ≤ q^n`,
   `(k − 1) log (16/15) − log C ≤ (q⁴ − 1) log (k + 1) 𝔼 cutGates A`. The proof is in `SiteProof.lean`.
 
-A fixed schedule is a random schedule with one value. The statements for designs are `RelCutOrderLower`
-(`Results/LowerBounds/RelativeError.lean`) and `RelBrickworkOrderLower`
+A fixed schedule is a random schedule with one value. The statements for designs are `RelCutOrderLower`,
+`RelSiteOrderLower`, `RelMatchingOrderLower` (`Results/LowerBounds/RelativeError.lean`) and `RelBrickworkOrderLower`
 (`Results/LowerBounds/RelativeErrorBrickwork.lean`). For independent random edges `RelIidCutBound` is stronger: there
 the schedules without a gate across the cut are enough.
 -/

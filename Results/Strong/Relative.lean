@@ -12,8 +12,10 @@ import Results.Weak.Relative.HigherMoments
 # Strong `k`-designs with relative error
 
 Bob queries any of `U`, `Uᵀ`, `U†`, `Ū`, and every outcome of every experiment has the right probability up to a
-factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `q`, `k ≥ 2` and `ε` the depth is of order `n`, for
-upper and lower bounds.
+factor `1 ± ε` (`ApproxDesign.IsStrongRelativeDesign`). For fixed `q`, `k ≥ 2` and `ε`, random matchings and
+one-dimensional brickwork need depth of order `n`, and random pairs of order `n` gates per site; these orders hold as
+upper and lower bounds. On a general architecture, order `n k + log (1/ε)` disjoint windows suffice for fixed `q`; the
+depth can be larger, for example of order `n²` on a star.
 
 * `BrickworkRelDesign`, `MatchingRelDesign`: one-dimensional brickwork and independent random matchings, with the main term
   `(n k log q + log (1/ε)) / rate` layers. `RandomPairsRelDesign`: gates on uniformly random pairs of sites, with the main

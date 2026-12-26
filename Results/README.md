@@ -273,7 +273,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `RelativeGatesLowerSharp` | Every circuit, number of gates. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
-| `RelativeDepthLowerSharp` | Every circuit, depth. `T ≥ (log (n/ε) − log (3 (q + 1)/(q − 1))) / log ((q² + 1)/2)`; for qubits this is `1.09 log (n/ε) − 2.4`. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
+| `RelativeDepthLowerSharp` | Every circuit, depth. If every site has a gate and `ρ^n ≤ ε ≤ 1`, where `ρ² = 1 − ((q − 1)/(q + 1))⁴`, then `T ≥ (log (n/ε) − log (3 (q + 1)/(q − 1))) / log ((q² + 1)/2)`; for qubits this is `1.09 log (n/ε) − 2.4`. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
 | `RelativeDepthLowerCircuit` | Fixed circuits. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
 | `RelativeDepthLowerMatchings` | Random perfect matchings. | `Designs/LowerBounds/WeakRelative/Proof.lean` |
 | `RelativeDesignPairsLower` | Uniformly random pairs of sites. | `Designs/LowerBounds/WeakRelative/Pairs.lean` |
