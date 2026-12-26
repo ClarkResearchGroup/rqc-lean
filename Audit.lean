@@ -1211,17 +1211,12 @@ carry a `#print axioms` line in its own file. Every report should read
 -- definition in Results/Definitions/DesignVariants.lean)
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.matchingRelDesign_all
-#print axioms StrongKDesign.gateTraceMoment_two
-#print axioms StrongKDesign.gateTraceMoment_le_pow
-#print axioms StrongKDesign.gateTraceMoment_le_factorial
-#print axioms StrongKDesign.moment_count_le
-#print axioms StrongKDesign.hsN_le_of_inRepCommutant
 -- Strong relative error for one-dimensional brickwork (statements in Results/Strong/Relative.lean)
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.brickworkRelDesign_all
-#print axioms StrongKDesign.brickwork_count_le
-#print axioms StrongKDesign.brickwork_count_le_all
-#print axioms StrongKDesign.strongRelLe_of_layers
+-- Strong relative error for uniformly random pairs, and the burn-in criterion behind the three designs
+#print axioms StrongKDesign.randomPairsRelDesign
+#print axioms StrongKDesign.isStrongRelativeDesign_of_burnIn
 -- Relative error: the operational definitions and the order of the Choi matrices
 -- (Designs/Operational/Relative.lean)
 #print axioms StrongKDesign.isRelativeDesign_circuitLaw_iff

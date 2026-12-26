@@ -1,6 +1,6 @@
 import Designs.Graphs.Staircase
 import Designs.Strong.Relative.BrickworkNorm
-import Designs.Strong.Relative.BurnIn.General
+import Designs.Strong.Relative.BurnIn
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 
 /-!

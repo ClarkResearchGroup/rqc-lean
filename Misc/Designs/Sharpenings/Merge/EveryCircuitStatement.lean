@@ -4,7 +4,7 @@ import Results.Weak.Relative.HigherMoments
 /-!
 # Weak relative-error `k`-designs on every architecture, with a smaller constant: statement
 
-`RelKDesignExplicit` is `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) with the number `200000 log₂ q` in
+`RelKDesignSharp` is `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) with the number `200000 log₂ q` in
 place of `4 · 10¹¹ log q`. The notions are those of that file.
 -/
 
@@ -19,7 +19,7 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 of dimension `q ≥ 2` that contains `K ≥ 200000 log₂(q) (k L log(1 + n/L) + log(1/ε))` disjoint windows, where
 `L = log(2k)`, is a weak `k`-design with relative error `ε ≤ 1`, for every `k ≥ 1`. A window is a block of consecutive
 gates that connects all `n` sites; the gates between the windows are arbitrary. -/
-def RelKDesignExplicit : Prop :=
+def RelKDesignSharp : Prop :=
   ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → HasWindows S K IsWindow →
     200000 * Real.logb 2 q * relCount k n ε ≤ K → IsRelativeDesign (circuitLaw q S) k ε
 

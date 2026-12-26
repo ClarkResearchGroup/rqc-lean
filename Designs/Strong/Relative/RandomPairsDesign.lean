@@ -1,6 +1,6 @@
 import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.Middle
 import Designs.Strong.Additive.HigherMoments.RandomEdges.AllToAll.OneState
-import Designs.Strong.Relative.BurnIn.General
+import Designs.Strong.Relative.BurnIn
 import Designs.Strong.Relative.Matchings.LayerNorm
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
 import Results.Strong.Relative

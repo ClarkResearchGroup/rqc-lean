@@ -1,5 +1,5 @@
 import Designs.Strong.Additive.HigherMoments.Matchings.Middle
-import Designs.Strong.Relative.BurnIn.General
+import Designs.Strong.Relative.BurnIn
 import Designs.Strong.Relative.MatchingDesign
 import Designs.Strong.Relative.Matchings.LayerNorm
 import Designs.Strong.Relative.Matchings.Windows

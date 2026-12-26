@@ -78,6 +78,7 @@
 'StrongKDesign.randomEdgeStarConstCasc' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.matchingDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.matchingRelDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomPairsRelDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkRelDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.matchingRelOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkRelOrder' depends on axioms: [propext, Classical.choice, Quot.sound]

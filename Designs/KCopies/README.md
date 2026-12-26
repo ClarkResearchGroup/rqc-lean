@@ -120,16 +120,20 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HS
 `(q + 1)²/(2(q² + 1))` (`matchLayer_norm` in `Designs/Strong/Relative/MatchingNorm`, from the brickwork norm on the path), which gives `matchingRelDesign_all`
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
-For many sites `matchingRelDesign` (`Designs/Strong/Relative/Matchings/`) has a smaller depth, from two improvements. The norm of one layer is at most `r` for
-every `r > 2/(q² + 1)` and `n ≥ n₀(q, r)`, uniformly in `k` (`BlockNorms` to `LayerNorm`): the twirls over a pair of sites and over the other sites are compared
-with bounds for overlapping blocks, which start from three sites and, for qubits, from `PathGap.fourSiteTheorem`. The factor `q^(2nk)` is replaced by
-`q^(nk) m_k^(n/2)` up to a factor `q^k` (`Designs/Strong/Relative/Layers/`), where `m_k` is the average of `|tr u|^k` over `U(q²)`: a positive matrix fixed by one layer of gates is
-not much larger in norm than its global twirl.
+Half of the factor `q^(2nk)` can be saved by a burn-in (`Designs/Strong/Relative/BurnIn`). If the first part of the circuit is a weak `k`-design with relative
+error `1`, which costs `O(k L log(1 + n/L))` layers by `relKDesign` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
+`q^(nk) √(2 k!) δ`. This gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`), `matchingRelDesign` (`Designs/Strong/Relative/Matchings/Design`) and
+`randomPairsRelDesign` (`Designs/Strong/Relative/RandomPairsDesign`), with explicit constants. The contraction rates are:
 
-For a fixed circuit only the contraction is needed: `strongRelLe_of_chanList_contraction` in `Designs/Strong/Relative/Contraction` turns a contraction by `δ`
-in every sector into relative error `δ q^(2nk)`. If the circuit begins and ends with a layer of `L` disjoint gates, `strongRelLe_of_layers`
-(`Designs/Strong/Relative/Layers/Conversion`) has the factor `q^(nk) q^((n − 2L) k) m_k^L` instead. For brickwork on the open chain every layer after the first
-contracts by `2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`), which gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`).
+- brickwork on the open chain: every layer after the first contracts by `2q/(q² + 1)` (`Designs/Strong/Relative/BrickworkNorm`);
+- random matchings: the norm of one layer is at most `r` for every `r > 2/(q² + 1)` and `n ≥ n₀(q, r)`, uniformly in `k` (`BlockNorms` to `LayerNorm` in
+  `Designs/Strong/Relative/Matchings/`): the twirls over a pair of sites and over the other sites are compared with bounds for overlapping blocks, which start from
+  three sites and, for qubits, from `PathGap.fourSiteTheorem`;
+- random pairs: one gate contracts by `1 − 2γ/n` for every `γ < (q² − 1)/(q² + 1)` and many sites, from the same bounds.
+
+For a fixed circuit without a burn-in, `strongRelLe_of_chanList_contraction` in `Designs/Strong/Relative/Contraction` turns a contraction by `δ` in every sector into
+relative error `δ q^(2nk)`; this gives `brickworkRelDesign_all`. Versions with the factor `q^(nk) m_k^(n/2)`, where `m_k` is the average of `|tr u|^k` over `U(q²)`, are in
+`Misc/Designs/Sharpenings/LayerMoment/`; they have no burn-in and are better for `k = 2` and for few sites.
 
 Depth of order `n` is necessary for every `k ≥ 2`: `matchingRelOrder` and `brickworkRelOrder` in `Designs/LowerBounds/RelativeDepth/`.
 
@@ -142,8 +146,8 @@ in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `
 `Designs/Operational/RelativeForms` proves that all of them are the same condition.
 
 `Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with
-`C(q) (k L log(1 + n/L) + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
-gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. It uses
+`C (k L log(1 + n/L) + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
+gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. The constants are explicit multiples of `log q`. It uses
 the norm of the two brickwork layers on a path (`brickworkBound_two_overlap` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`), but no
 2-design count, no entropy and no strong-design result.
 
@@ -161,7 +165,7 @@ In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/Hi
    two brickwork layers on this path (`Merging/PathPair`). For qubits and a single site an induction on the size of the other block improves the
    result (`Merging/SiteGap`).
 2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). One iteration
-   (`Merging/Iterate`, `exists_step_count_scales`) uses only this gain, in proportion to the number of blocks, and the bound of step 3 after
+   (`Merging/Iterate`, `singlesP_le_of_scales`) uses only this gain, in proportion to the number of blocks, and the bound of step 3 after
    every number of gates. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
    at least `c` times the number of blocks (`RandomEdges/OneGate`).
 3. The initial cost is at most `κ^(blocks − 1)`, and at most `κ^(2 N₁)` for every partition (`Merging/InitialCost`). `log κ` is of order

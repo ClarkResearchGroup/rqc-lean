@@ -144,6 +144,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Strong/Relative.lean` -/
 
 #print axioms StrongKDesign.matchingRelDesign
+#print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.matchingRelOrder
 #print axioms StrongKDesign.brickworkRelOrder
@@ -242,6 +243,7 @@ example : StrongKDesign.RandomEdgeAllToAllConstCasc := StrongKDesign.randomEdgeA
 example : StrongKDesign.RandomEdgeStarConstCasc := StrongKDesign.randomEdgeStarConstCasc
 example : StrongKDesign.MatchingDesign := StrongKDesign.matchingDesign
 example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
+example : StrongKDesign.RandomPairsRelDesign := StrongKDesign.randomPairsRelDesign
 example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
 example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
 example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder

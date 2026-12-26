@@ -195,7 +195,7 @@ theorem isStrongRelativeDesign_of_layerFactor {q k n T : ℕ} {ε κ : ℝ} (hq 
 
 /-- **Strong relative-error `k`-designs from independent random matchings, for every number `n ≥ 2` of sites and every
 `ε > 0`**, in depth `(2 n k log q + log (1/ε)) / log (2 (q² + 1) / (q + 1)²)`. For many sites and `ε ≤ 1`, `MatchingRelDesign`
-(`Results/Strong/Relative.lean`) has less than half of the main term, and a burn-in. -/
+(`Results/Strong/Relative.lean`) has a burn-in and, for `r` close to `2 / (q² + 1)`, less than half of the main term. -/
 def MatchingRelDesignAll : Prop :=
   ∀ (q k n : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, (2 * n * k * Real.log q + Real.log (1 / ε)) /

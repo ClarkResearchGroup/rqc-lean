@@ -221,27 +221,39 @@ A random unitary is a strong $k$-design \emph{with relative error} $\varepsilon$
 to any of $U$, $U^T$, $U^\dagger$, $\bar U$, the probability of every outcome is within a factor $1\pm\varepsilon$ of the one for a
 Haar-random unitary (Lean: \lean{ApproxDesign.IsStrongRelativeDesign}, \lean{Results/Definitions/DesignVariants.lean}). Let
 \[
-m_k=\int_{U(q^2)}|\tr u|^k\,du ,\qquad m_2=1,\qquad m_k\le q^{2(k-2)}\quad(k\ge2).
+M_0=k\,\ell\log\Bigl(1+\frac n\ell\Bigr),\qquad \ell=\log(2k).
 \]
+The terms with $M_0$ below are the cost of a burn-in: the first part of the circuit is a weak $k$-design with relative error $1$
+(Theorem~\ref{t:rel}). They are of lower order than $nk$ if $\log k=o(n)$.
+
+\begin{theorem}[One-dimensional brickwork, relative error]\label{t:relbrick}
+Let $q\ge2$, $k\ge1$, $n\ge2$ and $0<\varepsilon\le1$. On an open chain of $n$ sites
+\[
+T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}+10^{12}\log(q)\,M_0
+\]
+alternating layers of brickwork form a strong $k$-design with relative error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{brickworkRelDesign} (\lean{Results/Strong/Relative.lean}).\par}
 
 \begin{theorem}[Random matchings, relative error]\label{t:relmatch}
 Let every layer apply gates to an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs of the $n$ sites. For all
-$q\ge2$ and $\frac2{q^2+1}<r<1$ there is $n_0(q,r)$ such that, for $n\ge n_0(q,r)$, $k\ge2$ and $0<\varepsilon\le1$,
+$q\ge2$ and $\frac2{q^2+1}<r<1$ there is $n_0(q,r)$ such that, for $n\ge n_0(q,r)$, $k\ge1$ and $0<\varepsilon\le1$,
 \[
-T\ \ge\ \frac{n\bigl(k\log q+\frac12\log m_k\bigr)+\log\frac1\varepsilon}{\log\frac1r}
+T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac1r}+10^{13}\log(q)\,M_0
 \]
 layers form a strong $k$-design with relative error $\varepsilon$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{matchingRelDesign} (\lean{Results/Strong/Relative.lean}). The threshold $n_0$ is existential.\par}
 
-\begin{theorem}[One-dimensional brickwork, relative error]\label{t:relbrick}
-Let $q\ge2$, $k\ge2$, $n\ge2$ and $0<\varepsilon\le1$. On an open chain of $n$ sites
+\begin{theorem}[Random pairs, relative error]\label{t:relpairs}
+Let each gate act on an independent, uniformly random pair of the $n$ sites. For all $q\ge2$ and $0<\gamma<\frac{q^2-1}{q^2+1}$ there
+is $n_0(q,\gamma)$ such that, for $n\ge n_0(q,\gamma)$, $k\ge1$ and $0<\varepsilon\le1$,
 \[
-T\ \ge\ 1+\frac{(n+2)\,k\log q+\frac{n-2}2\log m_k+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}
+T\ \ge\ n\left(\frac{nk\log q+\log\frac1\varepsilon}{2\gamma}+2\cdot10^{12}\log(q)\,M_0\right)
 \]
-alternating layers of brickwork form a strong $k$-design with relative error $\varepsilon$.
+gates form a strong $k$-design with relative error $\varepsilon$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{brickworkRelDesign} (\lean{Results/Strong/Relative.lean}).\par}
+{\raggedright\noindent Lean: \lean{randomPairsRelDesign} (\lean{Results/Strong/Relative.lean}). The threshold $n_0$ is existential.\par}
 
 \begin{theorem}[The depth is linear in $n$]\label{t:relorder}
 Let $q\ge2$, $k\ge2$, $n\ge2$ and $\varepsilon>0$. If $T$ layers of random matchings, or of brickwork on an open chain, form a strong
@@ -349,17 +361,16 @@ $t\ge\bigl(\log n-c(q,\varepsilon)\bigr)/\bigl(2\log(q^2+1)\bigr)$, provided $q^
 \section{Weak $k$-designs}
 
 A circuit is a weak $k$-design \emph{with relative error} $\varepsilon$ if its $k$-copy channel lies between $(1-\varepsilon)$ and
-$(1+\varepsilon)$ times the one of a Haar-random unitary, in the completely positive order. The constants in this section are
-existential.
+$(1+\varepsilon)$ times the one of a Haar-random unitary, in the completely positive order.
 
 \begin{theorem}[Every architecture]\label{t:rel}
 Let $q\ge2$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$, and let
 $M=k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon$.
 \begin{enumerate}
-\item[(a)] Any fixed circuit that contains $C(q)\,M$ disjoint blocks, each a run of consecutive gates that
+\item[(a)] Any fixed circuit that contains $4\cdot10^{11}\log(q)\,M$ disjoint blocks, each a run of consecutive gates that
 connects all $n$ sites, is a weak $k$-design with relative error $\varepsilon$.
 \item[(b)] Let each gate act on a random pair drawn from a distribution that gives probability at least $c>0$ to the pairs crossing
-any cut of the sites into two nonempty parts. After $\frac{C(q)}c\,M$ gates the circuit is a weak $k$-design with
+any cut of the sites into two nonempty parts. After $\frac{2\cdot10^{12}\log q}c\,M$ gates the circuit is a weak $k$-design with
 relative error $\varepsilon$.
 \end{enumerate}
 In both cases every adaptive experiment with $k$ queries that are all to $U$ or $U^T$, or all to $U^\dagger$ or $\bar U$, also has error
@@ -374,7 +385,8 @@ sentence on queries that also include $U^T$, or are all to $U^\dagger$ or $\bar 
 \begin{theorem}[From $2$ to $k$ with relative error]
 Let $q\ge2$, $k\ge1$ and $0<\varepsilon\le\frac14$, and let each gate act on a uniformly random edge of a connected graph. If $T_2$ gates
 form a weak $2$-design with relative error $\varepsilon$, or only with additive error $\varepsilon$, then
-$C(q)\,k\log(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$.
+$C(q)\,k\log(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$. The constant $C(q)$ is
+existential.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relRandomEdgeMatched}, \lean{relRandomEdgeMatchedAdd}
 (\lean{Results/Weak/Relative/HigherMoments.lean}).\par}

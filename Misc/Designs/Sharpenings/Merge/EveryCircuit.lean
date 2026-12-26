@@ -10,7 +10,7 @@ import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
 * `procK_le_exp`: the start bound `exp (Λ (m - 1))` for `m` blocks, `Λ = (34 + 4 log₂ q) k log (2 k)`.
 * `hsN_chanList_le_explicit`: `(2400 c + 120) relCount k n ε` windows, `c = 34 + 4 log₂ q`, bring the squared norm of
   every PSD matrix within the factor `1 + ε` of its value after the global Haar twirl.
-* **`relKDesignExplicit`**: the proof of `RelKDesignExplicit`.
+* **`relKDesignSharp`**: the proof of `RelKDesignSharp`.
 
 The squared norm satisfies the merge recursion (`mergeRecursionBound`). For every word it is at most `exp (Λ (m - 1))`
 times its Haar value, where `m` is the number of blocks and `Λ = c k log (2 k)`, and at most `exp β` times that value,
@@ -163,8 +163,8 @@ theorem hsN_chanList_le_explicit {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn
       (Nat.le_ceil _) (Nat.le_ceil _) (Nat.le_ceil _) (hasWindowsL_le hl hsum)
     rwa [inv_mul_le_iff₀ h0, hfin, mul_comm] at h
 
-/-- **Weak relative-error `k`-designs on every architecture, explicit constant**: the proof of `RelKDesignExplicit`. -/
-theorem relKDesignExplicit : RelKDesignExplicit := by
+/-- **Weak relative-error `k`-designs on every architecture, explicit constant**: the proof of `RelKDesignSharp`. -/
+theorem relKDesignSharp : RelKDesignSharp := by
   intro q k n L K S ε hq hk hn hε hε1 hS hK
   refine (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2
     ((forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_)

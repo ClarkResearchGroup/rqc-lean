@@ -1,4 +1,4 @@
-import Designs.Strong.Relative.BurnIn.General
+import Designs.Strong.Relative.BurnIn
 
 /-!
 # The product of a burn-in and an independent second part

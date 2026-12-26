@@ -90,8 +90,8 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 `Δ`, and let the sweep `B` contain every edge of `G` exactly once, in at most `χ` layers of disjoint gates. A circuit
 that contains `t ≥ C (k log(2k) log(1 + n/log(2k)) + log(1/ε))` consecutive repetitions of `B`, with arbitrary gates
 before and after them, is a weak `k`-design with relative error `ε ≤ 1`, for every `k ≥ 1`. The constant `C` depends
-on `q`, `Δ` and `χ` only, not on `k`, `n`, `G`, `B` or `ε`. This is a special case of `RelKDesign`, where `C` depends
-on `q` only. -/
+on `q`, `Δ` and `χ` only, not on `k`, `n`, `G`, `B` or `ε`. This is a special case of `RelKDesign`, where the
+constant depends on `q` only. -/
 def WeakRelSweep : Prop :=
   ∀ (q Δ χ : ℕ), 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (k n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B : List (Edge n)) (t : ℕ) (W₀ W₁ : List (Edge n))

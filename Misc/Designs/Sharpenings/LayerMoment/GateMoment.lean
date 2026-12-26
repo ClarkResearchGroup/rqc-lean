@@ -1,6 +1,6 @@
 import Designs.KCopies.HilbertSchmidt.TraceMoments
 import Designs.Model.TwoQueries.CircuitMeasure
-import Designs.Strong.Relative.BurnIn.General
+import Designs.Strong.Relative.BurnIn
 import Misc.Designs.Sharpenings.LayerMoment.Statement
 import RqcLean.Haar.Index
 

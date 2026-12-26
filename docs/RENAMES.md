@@ -2522,5 +2522,36 @@ The proof in `Designs/Strong/Additive/HigherMoments/RandomEdges/AllToAll/` uses 
 | `staticYH_le_drop`, `staticY_le_drop` | `StaticLe.staticYH_le_drop`, `StaticLe.staticY_le_drop` |
 | `aFwdLe_allToAll_large` | `aFwdLe_allToAll_of_static` |
 
-Deleted: `allToAll_logs`, `allToAll_const_le`, `allToAllOrdC`, `allToAllOrdC_pos`. New theorems are in the folders `BurnIn`, `Merge`, `Sharp1D`,
-`PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` of `Misc/Designs/Sharpenings/`.
+Deleted: `allToAll_logs`, `allToAll_const_le`, `allToAllOrdC`, `allToAllOrdC_pos`.
+
+Statements in `Results/` that changed under the same name:
+
+| statement | now | earlier version |
+|---|---|---|
+| `RelKDesign` | the constant is `4·10¹¹ log q` | the same with an existential constant `C(q)` |
+| `RelRandomEdge` | the constant is `2·10¹² log q` | the same with an existential constant `C(q)` |
+| `BrickworkRelDesign` | main term `n k log q` and a burn-in of `10¹² log(q) relCount k n 1` layers, for `k ≥ 1` | `BrickworkRelDesignMoment`, proof `brickworkRelDesignMoment` |
+| `MatchingRelDesign` | main term `n k log q` and a burn-in of `10¹³ log(q) relCount k n 1` layers, for `k ≥ 1` | `MatchingRelDesignMoment`, proof `matchingRelDesignMoment` |
+
+New in `Results/Strong/Relative`: `RandomPairsRelDesign`. The earlier versions and `gateTraceMoment` are in
+`Misc/Designs/Sharpenings/LayerMoment/Statement`.
+
+| old module | new module |
+|---|---|
+| `Designs/Strong/Relative/Layers/{Conversion, GateMoment, InvariantNorm, LayerInvariance}` | the same names in `Misc/Designs/Sharpenings/LayerMoment/` |
+| `Designs/Strong/Relative/Matchings/Conversion` | `Misc/Designs/Sharpenings/LayerMoment/MatchingConversion` |
+| `Designs/Strong/Relative/Matchings/Count` | `Misc/Designs/Sharpenings/LayerMoment/Matchings` |
+| `Designs/Strong/Relative/BrickworkDesign` (bounds with `gateTraceMoment`) | `Misc/Designs/Sharpenings/LayerMoment/Brickwork` |
+
+`norm_trace_le_card` and `norm_trace_parRep` moved to `Designs/Strong/Relative/BurnIn`.
+
+| old name | new name |
+|---|---|
+| `exists_step_count_scales` | `singlesP_le_of_scales` |
+| `exists_step_count` | `singlesP_le_of_steps` |
+| `exists_window_count` | `singlesP_le_of_windows` |
+
+These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN_annChanW_le`, `relIidDesignLe_of_scales` have explicit numbers
+in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
+Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
+`BurnInProduct` of `Misc/Designs/Sharpenings/`.
