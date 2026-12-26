@@ -2,6 +2,11 @@ import Misc.Designs.Sharpenings.GridWeak.Boxes
 
 /-!
 # Conflicts of a set of sites with the layers of the brickwork
+
+* `wt_layer_le`: a layer of disjoint gates gives the factor `r ^ conf G A`.
+* `block_free`, `block_any`: conflicts in one block, the two layers of one direction.
+* `wt_grid_le`: `P + 1` periods of the brickwork give at least `4 (D - c) P` conflicts if `c < D` directions are cut by
+  a side near `z`, and `D P` if `c = D`.
 -/
 
 open Finset Matrix
@@ -134,18 +139,16 @@ def st (x : Fin (L ^ D)) (j : Fin D) (a : ℕ) : Fin (L ^ D) :=
 theorem symm_val (x : Fin (L ^ D)) (i : Fin D) : ((finFunctionFinEquiv.symm x i : Fin L) : ℕ) = dg x i :=
   finFunctionFinEquiv_symm_apply_val x i
 
-theorem dg_lt (x : Fin (L ^ D)) (i : Fin D) : dg x i < L := symm_val x i ▸ (finFunctionFinEquiv.symm x i).2
-
 theorem dg_ext {x y : Fin (L ^ D)} (h : ∀ i, dg x i = dg y i) : x = y :=
   finFunctionFinEquiv.symm.injective (funext fun i => Fin.ext (by rw [symm_val, symm_val, h]))
 
 theorem dg_st_self (x : Fin (L ^ D)) (j : Fin D) {a : ℕ} (h : a < L) : dg (st x j a) j = a := by
-  rw [← symm_val, st, dite_eq_left h, Equiv.symm_apply_apply, Function.update_self]
+  rw [st, dite_eq_left h, dg_equiv, Function.update_self]
 
 theorem dg_st_ne (x : Fin (L ^ D)) {i j : Fin D} (hij : i ≠ j) (a : ℕ) : dg (st x j a) i = dg x i := by
   unfold st
   split_ifs with h
-  · rw [← symm_val, Equiv.symm_apply_apply, Function.update_of_ne hij, symm_val]
+  · rw [dg_equiv, Function.update_of_ne hij, symm_val]
   · rfl
 
 theorem st_dg (x : Fin (L ^ D)) (j : Fin D) : st x j (dg x j) = x := dg_ext fun i => by
@@ -544,10 +547,10 @@ theorem exists_dg_ne (z : Fin (L ^ D)) {R : ℕ} (hL : 2 * R + 2 ≤ L) (j : Fin
     ∃ u < L, ∀ x ∈ box z R, dg x j ≠ u := by
   by_cases h : R < dg z j
   · refine ⟨0, by omega, fun x hx => ?_⟩
-    have := (Finset.mem_filter.1 hx).2 j
+    have := mem_box.1 hx j
     omega
   · refine ⟨L - 1, by omega, fun x hx => ?_⟩
-    have := (Finset.mem_filter.1 hx).2 j
+    have := mem_box.1 hx j
     omega
 
 /-- At least one conflict for each block. -/
@@ -604,14 +607,14 @@ theorem wt_blocks_free {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) 
         simpa [cuts] using hc
       have := block_free (order_block hD hσ hpair s).2 ho hcl h₁ h₂ hne fun x hx => by
         have hx' : x ∈ box z R := hx.elim (fun h => hR.1 h) fun h => h.elim (fun h => hR.2.1 h) fun h => hR.2.2 h
-        have := (Finset.mem_filter.1 hx').2 (σ (2 * (s + 1))).1
+        have := mem_box.1 hx' (σ (2 * (s + 1))).1
         omega
       rw [ite_eq_left hc]
       omega
 
 theorem wt_grid_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (z : Fin (L ^ D)) {ρ P a : ℕ}
-    (hL : 2 * (ρ + 2 * D * (P + 1)) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (hA : A.Nonempty) (hAb : A ⊆ box z ρ) :
+    (hL : 2 * (ρ + 2 * D * (P + 1)) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (_hA : A.Nonempty) (hAb : A ⊆ box z ρ) :
     wt r (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤
       r ^ (if (cuts z (ρ + 2 * D * (P + 1))).card = D then D * P
         else 4 * (D - (cuts z (ρ + 2 * D * (P + 1))).card) * P) := by
