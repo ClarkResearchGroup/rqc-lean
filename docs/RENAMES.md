@@ -2555,3 +2555,23 @@ These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN
 in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
+
+## Sweeps in any order at degree `q² + 1` (26 Dec 2026)
+
+| statement | new form | old form |
+|---|---|---|
+| `DiameterDesign`, part (ii), `Δ = q² + 1` | consecutive sweeps that each fire every edge exactly once (`Tiled R (FiresOnce G)`), in any order, which may differ from sweep to sweep; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated `R` times; constant `C(q, Δ, χ)` |
+| `RepeatedSweepDesign` | the same hypotheses, every `Δ`; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated; constant `C(q, Δ, χ)` |
+| `DiameterSweeps` | the same hypotheses, `Δ ≤ q² + 1`; constant `C(q, Δ)` | one `LayeredSweep G χ B₀` repeated; constant `C(q, Δ, χ)` |
+
+A layered sweep fires every edge once: `LayeredSweep.firesOnce`, now in `Designs/Model/LayeredSweep`.
+
+| old name | new name |
+|---|---|
+| `StrongKDesign.IntervalProj.FiresOnce` (in `Misc/Designs/StrongKDesign/IntervalProj/SweepContraction`) | `StrongKDesign.FiresOnce` (in `Designs/Model/LayeredSweepStatement`) |
+| `Diam.repeated_below` | `Diam.sweeps_below` |
+| `Diam.block_contract` | `Diam.sweep_contract`, for one sweep and the potential `Diam.aheadMass` |
+
+Deleted: the module `Designs/Strong/Additive/SecondMoments/Sweeps/DiamRestart` (`lyapunov_pow`, `lyapunov_tail`, `pow_entry_nonneg`,
+`restart_contracts`) and, in `StrongKDesign.Diam`, `exists_layers`, `second_le_first`, `trace_le`, `sweep_two_le`, `ex_sum`, `cTwo`,
+`cU`, `ex_ind_le`, `ex_ind_after`, `ind_step_self`, `Simple.sublist`.

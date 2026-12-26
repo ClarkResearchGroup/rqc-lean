@@ -51,7 +51,7 @@ For a connected graph G on n sites, further strong 2-design counts are in the na
 |---|---|---|
 | Sweeps of any connected graph, maximum degree Δ | 24 Δ Σ_G + 26 log(2n/ε) sweeps | `profileK2` |
 | Sweeps, maximum degree at most Δ ≠ q² + 1 | C(q, Δ) (D^α n^(1−α) + log(n/ε)) sweeps, D = diam G, α = min(1, log q² / log(Δ − 1)); so α = 1 for Δ ≤ q² | `diameterDesign` |
-| One fixed sweep repeated, any maximum degree Δ | the same count with C(q, Δ, χ), χ the number of matching layers of the sweep | `repeatedSweepDesign` |
+| Consecutive sweeps with every edge exactly once, in any order, any maximum degree Δ | the same count; the order may differ from sweep to sweep | `repeatedSweepDesign` |
 | A schedule on the edges of G chosen for G and ε, maximum degree Δ | depth C(q, Δ) (diam G + log(n/ε)) | `twoDesignChosen` |
 | Independent random maximum matchings of the complete graph | 136 log(2n/ε) layers | `StrongDesign.twoDesignMatchings` |
 | Independent random perfect matchings, n ≥ 10 even, ε ≤ 1 | (2 log n + log(2/ε))/log(1/ρ) layers, ρ = 1/2 + 2u/3 − u²/6 with u = 2/(q² + 1); for qubits 6.64 log n + 3.32 log(1/ε) + 2.31 | `StrongDesign.twoDesignPerfectMatchings` |
