@@ -254,7 +254,7 @@ theorem mul_le_div_log {N x : ℝ} (hN : 0 ≤ N) (hx0 : 0 < x) : N * (1 / x) �
   exact div_le_div_of_nonneg_left hN h1 h2
 
 /-- The last step: `R` is the number of gates per unit of logarithm and `W` the sum of the logarithms. -/
-theorem pairs_arith {R W N T δ C : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hR0 : 0 < R) (hR : 12 ≤ δ * R) (hW : 1 ≤ W)
+theorem pairs_arith {R W N T δ C : ℝ} (hδ1 : δ ≤ 1) (hR0 : 0 < R) (hR : 12 ≤ δ * R) (hW : 1 ≤ W)
     (hC : 4 * C ≤ δ * W) (hN : (1 - δ / 4) * W - C ≤ N) (hT : (R - 3) * N - 3 ≤ T) : (1 - δ) * (R * W) ≤ T := by
   have h1 : (1 - δ / 2) * W ≤ N := by linarith only [hC, hN]
   have h2 : 0 ≤ (1 - δ / 2) * W := mul_nonneg (by linarith only [hδ1]) (by linarith only [hW])
@@ -298,7 +298,7 @@ open SharpLower StrongKDesign RandomSchedule
 /-- **Random pairs of sites: the sharp lower bound for strong 2-designs.** -/
 theorem twoDesignPairsLower : TwoDesignPairsLower := by
   intro q δ hq hδ
-  haveI : NeZero q := ⟨by omega⟩
+  have : NeZero q := ⟨by omega⟩
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = (q : ℝ) ^ 2 := ⟨_, rfl⟩
   have hQ4 : 4 ≤ Q := by
@@ -502,7 +502,7 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
       mul_le_mul_of_nonneg_left (by linarith only [hW, hlogn1, hlogε, hlog8]) hδ.le
     linarith only [h2, h3, h4, le_abs_self C, hδ]
   refine pairs_arith (N := (Real.log (1 / ε) - Real.log 8) + (Real.log n - Real.log 6) +
-    (Real.log n / 2 - Real.log L / 2 - b)) hδ hδ1 hR0 hδR hW1 hCW ?_ ?_
+    (Real.log n / 2 - Real.log L / 2 - b)) hδ1 hR0 hδR hW1 hCW ?_ ?_
   · linarith only [hC, hW, hloglog, hLW']
   · linarith only [hdepth, g1, g2, g3, g4, g5, hlogε, hN2, hN3]
 

@@ -32,6 +32,7 @@ the same number of windows.
 -/
 
 open Finset
+open scoped ComplexOrder
 
 noncomputable section
 

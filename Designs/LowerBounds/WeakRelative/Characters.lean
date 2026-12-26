@@ -124,8 +124,10 @@ theorem schedAct_compl (q : ℝ) (S : List (Edge n)) (A : Finset (Fin n)) :
 /-! ## The sign kernel -/
 
 theorem schedKernel_get_cons (q : ℝ) (e : Edge n) (S : List (Edge n)) :
-    schedKernel q (toGateList (e :: S).get) = schedKernel q (toGateList S.get) * gateKernel q (toGate e) := by
-  have h : ∀ (W : List (Gate n)) (g : Gate n), schedKernel q (W ++ [g]) = schedKernel q W * gateKernel q g :=
+    schedKernel q (toGateList (e :: S).get) =
+      schedKernel q (toGateList S.get) * BlockEquilibration.gateKernel q (toGate e) := by
+  have h : ∀ (W : List (Gate n)) (g : Gate n),
+      schedKernel q (W ++ [g]) = schedKernel q W * BlockEquilibration.gateKernel q g :=
     fun W g => by simp [schedKernel, List.prod_append]
   rw [toGateList_get, toGateList_get, List.map_cons, List.reverse_cons, h]
 
@@ -137,7 +139,7 @@ theorem mulVec_charF {q : ℝ} (hq : 1 < q) (S : List (Edge n)) (A : Finset (Fin
     rw [toGateList_get]
     simp [schedKernel, schedAct]
   | cons e S ih =>
-    have h : (gateKernel q (toGate e)).mulVec (charF A) =
+    have h : (BlockEquilibration.gateKernel q (toGate e)).mulVec (charF A) =
         ((if Crosses A (e.1.1, e.1.2) then eta q else 1) / 2) •
           (charF (pullback A e.1.1 e.1.2) + charF (pullback A e.1.2 e.1.1)) := by
       funext y

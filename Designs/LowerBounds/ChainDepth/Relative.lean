@@ -405,7 +405,7 @@ theorem chainRelLower : ChainRelLower := by
       (q : ℝ) ^ (N - 1) * X.mean fun S => ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a := by
     have h1 : sineFactor q N ^ T * ((q : ℝ) * Real.sin (Real.pi / N)) ≤ X.mean fun S =>
         (q : ℝ) ^ (N - 1) * ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a := by
-      refine le_mean_of_forall X
+      refine ChainWall.le_mean_of_forall X
         (f := fun S => (q : ℝ) ^ (N - 1) * ∑ a ∈ RelativeMixed.inside q {last}, circuitKernel S.get s a) fun ω => ?_
       have h := le_ex_notLast (show 1 ≤ q by omega) hN (hX ω).1 (hX ω).2 hlast
       rw [← sum_circuitKernel_inside hq hlast (X.sched ω) hs] at h

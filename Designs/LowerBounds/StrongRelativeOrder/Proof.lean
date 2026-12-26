@@ -90,7 +90,7 @@ theorem ne_of_not_cross {v : Fin n} {e : Edge n}
 
 /-! ## Logarithms -/
 
-theorem log_four_pow_mul_factorial_le {k : ℕ} (hk : 1 ≤ k) :
+theorem log_four_pow_mul_factorial_le (k : ℕ) :
     Real.log (4 ^ k * (k.factorial : ℝ)) ≤ k * Real.log (4 * k) := by
   have hfac : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast k.factorial_pos
   have h1 : (k.factorial : ℝ) ≤ (k : ℝ) ^ k := by exact_mod_cast Nat.factorial_le_pow k
@@ -111,7 +111,7 @@ theorem log_le_of_mul_le {k : ℕ} {x C : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hk
   have h2 : Real.log (((q : ℝ) ^ (n - 1)) ^ (2 * k)) = 2 * k * (((n : ℝ) - 1) * Real.log q) := by
     rw [Real.log_pow, Real.log_pow, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sub hn, Nat.cast_one]
   rw [Real.log_mul hx.ne' hN.ne', Real.log_mul hC.ne' hF.ne', h2] at h1
-  have h3 := log_four_pow_mul_factorial_le hk
+  have h3 := log_four_pow_mul_factorial_le k
   linarith only [h1, h3]
 
 /-! ## Independent random edges -/
@@ -309,7 +309,7 @@ theorem strongRelRandomPairsOrder : StrongRelRandomPairsOrder := by
   have hn0 : (n : ℝ) ≠ 0 := (by linarith only [hnR] : (0 : ℝ) < n).ne'
   have hn1 : (n : ℝ) - 1 ≠ 0 := (by linarith only [hnR] : (0 : ℝ) < (n : ℝ) - 1).ne'
   have hc : cutW (unifW n) {v} = 2 / n := by
-    rw [cutW_unifW hn, Finset.card_singleton, Nat.cast_one, div_eq_div_iff (mul_ne_zero hn0 hn1) hn0]
+    rw [TwoDesign.cutW_unifW hn, Finset.card_singleton, Nat.cast_one, div_eq_div_iff (mul_ne_zero hn0 hn1) hn0]
     ring
   rw [hc] at h
   have h' := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (α := ℝ) n)

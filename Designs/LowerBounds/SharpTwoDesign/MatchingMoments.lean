@@ -86,7 +86,7 @@ theorem permAvg_two (V : Finset (Fin n)) {a b : Fin n} (hab : a ≠ b) :
     funext σ
     refine if_congr ?_ rfl rfl
     simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]
-  rw [e, h, card_pair hab, Nat.cast_choose_two, Nat.cast_choose_two, div_div_eq_mul_div,
+  rw [e, h, Finset.card_pair hab, Nat.cast_choose_two, Nat.cast_choose_two, div_div_eq_mul_div,
     div_mul_cancel₀ _ two_ne_zero]
   rfl
 
@@ -101,7 +101,8 @@ theorem permAvg_four (V : Finset (Fin n)) {a b c d : Fin n} (hab : a ≠ b) (hac
     refine if_congr ?_ rfl rfl
     simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq, and_assoc]
   have hcard : ({a, b, c, d} : Finset (Fin n)).card = 4 := by
-    rw [card_insert_of_notMem (by simp [hab, hac, had]), card_insert_of_notMem (by simp [hbc, hbd]), card_pair hcd]
+    rw [card_insert_of_notMem (by simp [hab, hac, had]), card_insert_of_notMem (by simp [hbc, hbd]),
+      Finset.card_pair hcd]
   have h24 : (24 : ℝ) ≠ 0 := by norm_num
   rw [e, h, hcard, cast_choose_four, cast_choose_four, div_div_eq_mul_div, div_mul_cancel₀ _ h24]
   rfl
@@ -126,7 +127,7 @@ theorem sum_halves (hn : Even n) (f : Fin n → ℝ) :
     ext x
     simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff]
     omega
-  refine (sum_congr e fun _ _ => rfl).trans (sum_pair fun h => ?_)
+  refine (sum_congr e fun _ _ => rfl).trans (Finset.sum_pair fun h => ?_)
   have h1 : 2 * i.val = 2 * i.val + 1 := congrArg Fin.val h
   omega
 

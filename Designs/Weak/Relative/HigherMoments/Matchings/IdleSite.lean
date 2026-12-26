@@ -21,6 +21,7 @@ leaving out its twirl costs at most a factor `q ^ (2 k)` in the squared norm.
 -/
 
 open Finset
+open scoped ComplexOrder
 
 noncomputable section
 

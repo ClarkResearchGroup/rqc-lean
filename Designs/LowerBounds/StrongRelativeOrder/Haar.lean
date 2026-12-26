@@ -136,7 +136,7 @@ theorem inc_conjTranspose_mul_self {i : β → ι} (hi : Function.Injective i) :
   · subst h
     simp [inc]
   · have h' : i y ≠ i y' := fun e => h (hi e)
-    simp [inc, Matrix.one_apply, h, h']
+    simp [inc, h, h']
 
 omit [Fintype β] [DecidableEq β] in
 theorem inc_conjTranspose_mul_of_disjoint {i₀ i₁ : β → ι} (h : ∀ y y', i₀ y ≠ i₁ y') : (inc i₀)ᴴ * inc i₁ = 0 := by

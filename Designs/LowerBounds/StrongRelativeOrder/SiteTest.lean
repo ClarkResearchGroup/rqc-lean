@@ -150,20 +150,20 @@ theorem apply_siteIns {v : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : Cone
       A (siteIns v a y) (siteIns v a y') := by
     rw [ConeLower.siteOp_mul_apply, Finset.sum_eq_single a]
     · rw [siteIns_self v b y, update_siteIns]
-      simp [Matrix.single_apply]
+      simp
     · intro c _ hc
       rw [siteIns_self v b y]
-      simp [Matrix.single_apply, hc.symm]
+      simp [hc.symm]
     · intro h'
       exact absurd (Finset.mem_univ _) h'
   have e2 : (A * ConeLower.siteOp v (Matrix.single b a 1)) (siteIns v b y) (siteIns v a y') =
       A (siteIns v b y) (siteIns v b y') := by
     rw [ConeLower.mul_siteOp_apply, Finset.sum_eq_single b]
     · rw [siteIns_self v a y', update_siteIns]
-      simp [Matrix.single_apply]
+      simp
     · intro c _ hc
       rw [siteIns_self v a y']
-      simp [Matrix.single_apply, hc.symm]
+      simp [hc.symm]
     · intro h'
       exact absurd (Finset.mem_univ _) h'
   have h0 := congrFun (congrFun (h (Matrix.single b a 1)).eq (siteIns v b y)) (siteIns v a y')
@@ -192,9 +192,7 @@ theorem cornerSum_of_isTriv {v : Fin n} {U : Matrix (Reg n q) (Reg n q) ℂ}
         · rw [siteIns_of_ne _ _ hj]
       change Uᴴ (siteIns v a y') x * U x (siteIns v a y') = 0
       rw [h.apply_eq_zero hxv, mul_zero]
-    · change U (siteIns v a y) (siteIns v a y') * star (U (siteIns v a y) (siteIns v a y')) =
-        Uᴴ (siteIns v a y') (siteIns v a y) * U (siteIns v a y) (siteIns v a y')
-      rw [Matrix.conjTranspose_apply, mul_comm]
+    · rw [Matrix.conjTranspose_apply, mul_comm]
   calc cornerSum (siteIns v a) (siteIns v b) U
       = ∑ y' : OffReg q v, ∑ y : OffReg q v,
           U (siteIns v b y) (siteIns v b y') * star (U (siteIns v a y) (siteIns v a y')) := by
