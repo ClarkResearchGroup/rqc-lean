@@ -13,12 +13,13 @@ import Results.Definitions.Laws
 Bob queries only `U`, `k` times, and every outcome has the right probability up to a factor `1 ± ε`
 (`ApproxDesign.IsRelativeDesign`).
 
-The constants `C` depend on the local dimension `q` only; in `WeakRelSweep` the statement also lets `C` depend on the
-degree bound `Δ` and the number of layers `χ`. The dependence on `k` is explicit: through
+The constants of `RelKDesign` and `RelRandomEdge` are explicit multiples of `log q`; they are far from optimal. In the other
+statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and the number of
+layers `χ`. The dependence on `k` is explicit: through
 `relCount k n ε = k L log(1 + n/L) + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the factor
 `k log(2k)`.
 
-* `RelKDesign`: every fixed schedule that contains `C relCount k n ε` disjoint windows. A window is a block of
+* `RelKDesign`: every fixed schedule that contains `4 · 10¹¹ log(q) relCount k n ε` disjoint windows. A window is a block of
   consecutive gates that connects all sites.
 * `RelRandomEdge`: random gates with any distribution of the pairs, in terms of the least weight of a cut.
 * `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched`: random edges of a connected graph, from a 2-design count for the
@@ -37,25 +38,22 @@ open ApproxDesign (IsRelativeDesign circuitLaw randomEdgeLaw IsWeakDesign)
 def relCount (k n : ℕ) (ε : ℝ) : ℝ :=
   k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k)) + Real.log (1 / ε)
 
-/-- **Weak relative-error `k`-designs on every architecture.** For all `q ≥ 2` there is `C` such that for every `k ≥ 1`
-every fixed schedule on `n ≥ 2` sites that contains `K ≥ C (k L log(1 + n/L) + log(1/ε))` disjoint windows, where
-`L = log(2k)`, is a weak `k`-design with relative error `ε ≤ 1`. A window is a block of consecutive gates that connects
-all `n` sites; the gates between the windows are arbitrary. `C` does not depend on `k`, `n`, the schedule or `ε`. -/
+/-- **Weak relative-error `k`-designs on every architecture.** For `q ≥ 2` and `k ≥ 1`, every fixed schedule on `n ≥ 2`
+sites that contains `K ≥ 4 · 10¹¹ log(q) (k L log(1 + n/L) + log(1/ε))` disjoint windows, where `L = log(2k)`, is a weak
+`k`-design with relative error `ε ≤ 1`. A window is a block of consecutive gates that connects all `n` sites; the gates
+between the windows are arbitrary. -/
 def RelKDesign : Prop :=
-  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
-    ∀ (k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-      HasWindows S K IsWindow → C * relCount k n ε ≤ K →
-      IsRelativeDesign (circuitLaw q S) k ε
+  ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
+    HasWindows S K IsWindow → 4 * 10 ^ 11 * Real.log q * relCount k n ε ≤ K →
+    IsRelativeDesign (circuitLaw q S) k ε
 
 /-- **Weak relative-error `k`-designs from random edges.** Each gate acts on a pair of sites drawn independently from
-a probability distribution `w`. For all `q ≥ 2` there is `C` such that for every `k ≥ 1`, if for every nonempty proper
-set of sites a gate has exactly one end in the set with probability at least `c > 0`, then
-`T ≥ (C / c) (k L log(1 + n/L) + log(1/ε))` gates, where `L = log(2k)`, form a weak `k`-design with relative error
-`ε ≤ 1`. `C` does not depend on `k`, `n`, `w`, `c` or `ε`. -/
+a probability distribution `w`. Let `q ≥ 2` and `k ≥ 1`. If for every nonempty proper set of sites a gate has exactly one
+end in the set with probability at least `c > 0`, then `T ≥ (2 · 10¹² log(q) / c) (k L log(1 + n/L) + log(1/ε))` gates,
+where `L = log(2k)`, form a weak `k`-design with relative error `ε ≤ 1`. -/
 def RelRandomEdge : Prop :=
-  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
-    ∀ (k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c →
-      C / c * relCount k n ε ≤ T → IsRelativeDesign (randomEdgeLaw q w T) k ε
+  ∀ (q k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c →
+    IsCutBoundE w c → 2 * 10 ^ 12 * Real.log q / c * relCount k n ε ≤ T → IsRelativeDesign (randomEdgeLaw q w T) k ε
 
 /-- **From a weak 2-design with additive error to a weak `k`-design with relative error**, random edges of any
 connected graph. If `T₂` uniformly random edges of `G` form a weak 2-design with additive error `ε ≤ 1/4`, then
