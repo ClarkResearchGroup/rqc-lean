@@ -2783,3 +2783,28 @@ on sites; the arguments `st`, `W`, `p` and `Q` of the general form are gone. `ex
 Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen.Params` with its lemmas, `Chosen.tileRho`, `Chosen.tileRho_bounds`,
 `Chosen.connIn_pair`, `Chosen.exists_colouring`, `Chosen.shuf_flatMap`, `Chosen.round_small`, `Chosen.round_large`, `Chosen.blockGates_reverse`,
 `Chosen.Shuf.reverse`.
+
+## Random perfect matchings, two queries in the same direction, one class at a time (26 Dec 2026)
+
+The bound follows one class of the partition behind `sameVal` through a layer (`Designs/TwoCopies/Criteria/ClassValue`, `oneClassVal`), and
+the connectivity criterion `mean_sameVal_le_of_crossesCuts` uses the same lemma. `TwoDesignPerfectMatchings` is unchanged.
+
+| statement | now | earlier version |
+|---|---|---|
+| `MatchingSameDirection`, `matchingSameDirection` | advantage at most `(n − 1) ρ^T` for even `n ≥ 2` and all `T` | at most `2 (n − 1)² ρ^T` for even `n ≥ 10` and `T ≥ 1` |
+
+| old module | new module |
+|---|---|
+| `Designs/TwoCopies/LabelChain/{GateLists, EdgeCoupling, TotalVariation}` | `Misc/Designs/Sharpenings/LabelChain/` (same file names) |
+| `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/{SameMoments, SamePairs, SameLayer}` | `Misc/Designs/Sharpenings/MatchingsHoles/` (same file names) |
+| `Designs/Strong/Additive/SecondMoments/Matchings/Sharp/SameInequality` | the lemmas still used (`labM2`, `labM4`, `flipProb_le`) are in `Misc/Designs/Sharpenings/MatchingsHoles/SameLayer` |
+
+| old name | new name |
+|---|---|
+| `labelKernel_matchingBlock`, `labelKernel_matchingBlock_rev`, `labelKernel_matchingSchedule`, `labelKernel_matchingSchedule_rev`, `everyTouched_matchSched` (`Matchings/Sharp/SameDirection`) | the same names in `Misc/Designs/Sharpenings/MatchingsHoles/SameDirection` |
+| `StrongDesign.SharpLower.sum_halves` (real values) | `StrongDesign.sum_halves` (any commutative monoid, `Matchings/MatchingLayer`) |
+| `classSet`, `Crossed`, `numClasses_joinGates_add_le` (private in `Designs/TwoCopies/Criteria/SameValue`) | private in `Misc/Designs/Sharpenings/Connectivity` |
+
+Deleted with the old proof: `spinOn_congr`, `abs_rest_sub_le`, `siteBound`, `potP`, `sum_siteBound`, `layer_typeP`, `meanPot`, `cubic_nonneg`,
+`potC*`, `potB*_nonneg`, `labM6`, `meanPot_eq`, `meanPot_le`, `fibSum_potP`, `labelMoment_six`, `layerMean_typeP`, `layerMean_edgeBound`,
+`matchingRate_mem`, `edge_after_layers`, `sum_pos_sector_sub_matching_le`.
