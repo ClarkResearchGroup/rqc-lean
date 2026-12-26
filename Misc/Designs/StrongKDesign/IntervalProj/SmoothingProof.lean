@@ -2,7 +2,7 @@ import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
 import Misc.Designs.StrongKDesign.IntervalProj.Numerics
-import Results.Weak.Relative.HigherMoments
+import Misc.Designs.StrongKDesign.IntervalProj.Statement
 
 /-!
 # Weak `k`-designs in relative error from a fixed sweep, by smoothing
@@ -14,10 +14,11 @@ depends on `q`, `Δ` and `χ` only.
 
 ## Main results
 
-* `weakRelSweep_smoothing : WeakRelSweep`.
+* `weakRelSweep_smoothing : WeakRelSweepSmoothing`.
 
-Superseded: `IntervalProj.weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean`) proves the same
-statement as a special case of `relKDesign`. This is an independent proof, which does not use the merging of blocks.
+Superseded: `IntervalProj.weakRelSweep` (`Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean`) has the smaller
+count `k min(L, n) + L log n + log (1/ε)`, as a special case of `relKDesign`. The proof here is independent of that
+one and does not use the merging of blocks.
 
 Proof. For `n` below a multiple of `L` the contraction in Hilbert–Schmidt norm suffices. For larger `n` the Choi
 matrix is the state of two copies of the sites after gates on the left copy, and `4 l + s` sweeps are `l` sweeps on
@@ -40,7 +41,7 @@ open StrongDesign
 theorem sweepRate_pos (g : ℕ) (γ : ℝ) : 0 < sweepRate g γ := by unfold sweepRate; positivity
 
 /-- **Weak `k`-designs in relative error from a fixed sweep**, by smoothing the Choi matrix. -/
-theorem weakRelSweep_smoothing : WeakRelSweep := by
+theorem weakRelSweep_smoothing : WeakRelSweepSmoothing := by
   intro q Δ χ hq
   obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
   rcases Nat.eq_zero_or_pos Δ with rfl | hΔ
@@ -68,7 +69,7 @@ theorem weakRelSweep_smoothing : WeakRelSweep := by
   have hMε : ε / ((q : ℝ) ^ n) ^ k * ((q : ℝ) ^ n) ^ k ≤ ε := by rw [div_mul_cancel₀ _ hh.ne']
   obtain ⟨b, hb1, hb, hLb, hb9⟩ := exists_block hk
   have hbq : 24 * k ^ 2 ≤ q ^ b := hb.trans (Nat.pow_le_pow_left hq b)
-  rw [relCount] at ht
+  rw [mergeCount] at ht
   refine (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2 ?_
   refine (relDesignLe_iff_weakRelLe (q := q) (by omega) k S ε).1
     (weakRelLe_of_op k (by omega) hγ hgap hk hn hG hdeg hfo hS hM hMε ?_)
