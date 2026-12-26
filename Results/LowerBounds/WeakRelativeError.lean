@@ -53,7 +53,7 @@ def RelativeDepthLowerSharp : Prop :=
     (∀ ω, X.prob ω ≠ 0 → EveryTouched (X.sched ω).get ∧ IsLayered (X.sched ω).get T) → ε ≤ 1 →
     Real.sqrt (1 - (((q : ℝ) - 1) / (q + 1)) ^ 4) ^ n ≤ ε →
     IsRelativeDesign (scheduleLaw q X) k ε →
-      (Real.log (n / ε) - Real.log (3 * (q + 1) / (q - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
+      (Real.log (n / ε) - Real.log (3 * ((q : ℝ) + 1) / ((q : ℝ) - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
 
 /-- **Fixed circuits**: `RelativeDepthLowerSharp` for a schedule `S` that is fixed in advance, for example brickwork in
 any dimension. -/
@@ -61,7 +61,7 @@ def RelativeDepthLowerCircuit : Prop :=
   ∀ (n q k L T : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ n → 2 ≤ k → EveryTouched S → IsLayered S T → ε ≤ 1 →
     Real.sqrt (1 - (((q : ℝ) - 1) / (q + 1)) ^ 4) ^ n ≤ ε →
     IsRelativeDesign (circuitLaw q S) k ε →
-      (Real.log (n / ε) - Real.log (3 * (q + 1) / (q - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
+      (Real.log (n / ε) - Real.log (3 * ((q : ℝ) + 1) / ((q : ℝ) - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
 
 /-- **Random perfect matchings**: `RelativeDepthLowerSharp` for `T ≥ 1` independent uniformly random perfect matchings
 of an even number `n` of sites. -/
@@ -69,7 +69,7 @@ def RelativeDepthLowerMatchings : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ n → Even n → 2 ≤ k → 1 ≤ T → ε ≤ 1 →
     Real.sqrt (1 - (((q : ℝ) - 1) / (q + 1)) ^ 4) ^ n ≤ ε →
     IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε →
-      (Real.log (n / ε) - Real.log (3 * (q + 1) / (q - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
+      (Real.log (n / ε) - Real.log (3 * ((q : ℝ) + 1) / ((q : ℝ) - 1))) / Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ T
 
 /-- **Uniformly random pairs of sites.** If `T` independent gates on uniformly random pairs of `n ≥ 8 q` sites form a
 weak `k`-design, `k ≥ 2`, with relative error `ε`, and `ρ^n ≤ ε ≤ 1` with `ρ² = 1 − ((q − 1)/(q + 1))⁴`, then
@@ -90,7 +90,7 @@ def RelativeDesignPairsLowerCount : Prop :=
     Real.sqrt (1 - (((q : ℝ) - 1) / (q + 1)) ^ 4) ^ n ≤ ε →
     IsRelativeDesign (scheduleLaw q (randomEdges (unifW n) h0 h1 T)) k ε →
       (((q : ℝ) ^ 2 + 1) / (2 * ((q : ℝ) ^ 2 - 1)) * n - 1) *
-        (Real.log (n / ε) - Real.log (3 * (q + 1) / (q - 1))) ≤ T
+        (Real.log (n / ε) - Real.log (3 * ((q : ℝ) + 1) / ((q : ℝ) - 1))) ≤ T
 
 end StrongKDesign
 
