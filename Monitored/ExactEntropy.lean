@@ -39,13 +39,9 @@ import ExactEntropy.Fluct.EntropyBounds
 import ExactEntropy.Analysis.DBounds
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Variance.Spectral
-import ExactEntropy.Variance.AffSq
 import ExactEntropy.Variance.Pointwise
-import ExactEntropy.Variance.LipschitzStep
 import ExactEntropy.Variance.Klein2
-import ExactEntropy.Variance.LogSqBound
-import ExactEntropy.Variance.UpperGrad
-import ExactEntropy.Variance.ExpectedGradient
+import ExactEntropy.Variance.SpectralWindows
 import ExactEntropy.VarianceConditionalStatement
 import ExactEntropy.ThetaFree.Scalar
 import ExactEntropy.ThetaFree.Gradient

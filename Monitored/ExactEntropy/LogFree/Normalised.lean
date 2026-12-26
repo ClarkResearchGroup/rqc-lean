@@ -1,5 +1,5 @@
 import ExactEntropy.ThetaFree.StepVar
-import ExactEntropy.Variance.ExpectedGradient
+import ExactEntropy.Variance.SpectralWindows
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Basic

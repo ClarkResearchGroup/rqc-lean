@@ -132,10 +132,12 @@ later. It does not mention designs or circuits and imports only `RqcLean`. Its u
 
 Parts of the core library that no main-line result uses. Files here import only `RqcLean` and each other. The users are
 `Misc/Designs/StrongKDesign/{Witness, RandomEdge/Witness, Graph/Cells}/` (explicit
-constants for all-to-all circuits and for expanders) and `Misc/Designs/StrongKDesign/Middle/PathGapPos`.
+constants for all-to-all circuits and for expanders), `Misc/Designs/StrongKDesign/Middle/PathGapPos` and `Misc/ExactEntropy/`.
 
 | File | What it proves | Why it is here |
 |---|---|---|
+| `Analysis/EulerMaclaurin` | The Euler–Maclaurin formula with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`) | No user |
+| `Haar/Poincare/{Defs, UpperGradientPath, Mollifier, Smooth, Main}` | The Poincaré inequality on `U(d)` for phase-invariant functions with an upper gradient, constant `2/d` (`PoincareU`, `poincareU`) | Used only by the variance bounds Var1, Var2 in `Misc/ExactEntropy/`; the main line uses the core's `var_le_of_pathGrad`, for functions with an explicit gradient |
 | `Entropy/BlockCE` | The block conditional expectation of a projection (`isCondExp_blockCE`), the compression bound `D(QρQ‖F(QρQ)) ≤ D(ρ‖Eρ)` (`Drel_compress_le`), relative entropies of blocks | Used only by the witness bounds |
 | `Entropy/FamilyPinch` | Relative entropy after pinching by commuting projections, bounded by the blocks and the weight of the bad patterns (`IsProjFamily.Drel_famPinch_le_witness`) | As above |
 | `Entropy/PatternCE` | The conditional expectation of a family of patterns (`PatData.isCondExp_patCE`) | Used only by the cell construction for expanders |
@@ -149,7 +151,7 @@ constants for all-to-all circuits and for expanders) and `Misc/Designs/StrongKDe
 
 | Folder / files | What it proves | Why it is here |
 |---|---|---|
-| `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/Moment*}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
+| `ExactEntropy/{VarianceConditional*, VarianceUnconditional*, VarianceThetaFree*, PoincareBridge, ThetaFree/VarianceBound, Variance/}`, `ExactEntropy/Conc{,ThetaFree}Statement`, `EntropyRates/Conc{,ThetaFree}Proof` | Variance bounds Var1, Var2, Var2′ and the concentration bounds `theoremConc`, `theoremConc2` | The log-free variance bound Var3 and `theoremConc3` are asymptotically better (no log² factor) |
 | `ExactEntropy/{Proof, Main, MainCleanAll}`, `EntropyRates/{FifthPowerRemainder, Profiles/Main, Theorem3Proof}` | Theorems 1, 2, 3, 3′ of the mean entropy (rate notes 1–3) | Theorem 4 (`EntropyRates/Proof.lean`) and `theoremMeanAllTau` are asymptotically better. |
 | `Noisy/SingleKrausProof` | `NoisyStatement.Ex_trace_sq_of_P`, a second proof of `Rqc.HaarStep.Ex_trace_sq` | The core proves the same formula directly |
 

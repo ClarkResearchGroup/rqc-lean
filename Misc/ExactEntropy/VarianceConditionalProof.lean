@@ -1,17 +1,17 @@
 import Misc.ExactEntropy.VarianceConditionalStatement
 import ExactEntropy.Bridge
-import ExactEntropy.Variance.LogSqBound
+import Misc.ExactEntropy.Variance.LogSqBound
 import Misc.ExactEntropy.Variance.MomentBound
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Entropy.Klein
-import RqcLean.Haar.Poincare.Defs
+import Misc.RqcLean.Haar.Poincare.Defs
 
 /-!
 # Proof of the variance bounds (the `log²` bound and the moment bound)
 
 `ExactEntropyStatement.theoremVar1 : ExactEntropyStatement.TheoremVar1`
 (`Misc/ExactEntropy/VarianceConditionalStatement.lean`), from the library theorem `Variance.var_S_logSq`
-(`ExactEntropy/Variance/LogSqBound.lean`), which has the constant `35` where the statement has `138`.  Bridges:
+(`Misc/ExactEntropy/Variance/LogSqBound.lean`), which has the constant `35` where the statement has `138`.  Bridges:
 * `hs ↔ Rqc.hs`, `PoincareU' ↔ Rqc.PoincareU` (both definitional);
 * `VarS B t = Variance.pvar t (Sm ∘ Walk.X B t)` (`VarS_eq`, `ExactEntropy/Bridge.lean`);
 * `ε B ≤ 1/33` gives the eigenvalue bounds `|λᵢ(Bᴴ B) − 1| ≤ ε B` used by `var_S_logSq`.

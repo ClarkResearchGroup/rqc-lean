@@ -620,9 +620,14 @@ import Misc.ExactEntropy.OneStep.Zeta3
 import Misc.ExactEntropy.Proof
 import Misc.ExactEntropy.Statement
 import Misc.ExactEntropy.ThetaFree.VarianceBound
+import Misc.ExactEntropy.Variance.AffSq
+import Misc.ExactEntropy.Variance.ExpectedGradient
+import Misc.ExactEntropy.Variance.LipschitzStep
+import Misc.ExactEntropy.Variance.LogSqBound
 import Misc.ExactEntropy.Variance.MomentBound
 import Misc.ExactEntropy.Variance.Moments
 import Misc.ExactEntropy.Variance.MomentsScalar
+import Misc.ExactEntropy.Variance.UpperGrad
 import Misc.ExactEntropy.VarianceConditionalProof
 import Misc.ExactEntropy.VarianceConditionalStatement
 import Misc.ExactEntropy.VarianceThetaFreeProof
@@ -660,6 +665,7 @@ import Misc.PcgLean.Thm11
 import Misc.PcgLean.Thm11OfCert
 import Misc.PcgLean.ThmDefs
 import Misc.PcgLean.TwoBitReduction
+import Misc.RqcLean.Analysis.EulerMaclaurin
 import Misc.RqcLean.Channel.CellDepolariser
 import Misc.RqcLean.Entropy.BlockCE
 import Misc.RqcLean.Entropy.CPContraction
@@ -670,6 +676,11 @@ import Misc.RqcLean.Entropy.Transport
 import Misc.RqcLean.Entropy.TwoPoint
 import Misc.RqcLean.Graph.ClusterCongestion
 import Misc.RqcLean.Graph.ClusterWalk
+import Misc.RqcLean.Haar.Poincare.Defs
+import Misc.RqcLean.Haar.Poincare.Main
+import Misc.RqcLean.Haar.Poincare.Mollifier
+import Misc.RqcLean.Haar.Poincare.Smooth
+import Misc.RqcLean.Haar.Poincare.UpperGradientPath
 import Misc.RqcLean.Probability.IIDSkipCount
 
 /-! # Misc

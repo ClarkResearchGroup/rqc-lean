@@ -896,3 +896,31 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.secLe_level_of_cohStep
 #print axioms StrongKDesign.entropyLe_mixed_of_cohStep
 #print axioms StrongKDesign.middleWinAt_of_levels
+
+-- the Poincaré inequality on U(d) for upper gradients and the Euler-Maclaurin formula, moved 2026-12-26
+-- (Misc/RqcLean/{Haar/Poincare/, Analysis/EulerMaclaurin.lean})
+#print axioms Rqc.EulerMaclaurin.euler_maclaurin_eq
+#print axioms Rqc.EulerMaclaurin.euler_maclaurin_bound
+#print axioms Rqc.PoincareU_lip
+#print axioms Rqc.Poincare.hs_pathU_sub_le
+#print axioms Rqc.Poincare.ug_path
+#print axioms Rqc.Poincare.int_ΓSm_sq_le
+#print axioms Rqc.Poincare.tendsto_varU_gSm
+#print axioms Rqc.Poincare.pathGrad_gSm
+#print axioms Rqc.Poincare.var_le_of_upperGrad
+#print axioms Rqc.poincareU
+
+-- its use for the walk entropy, moved 2026-12-26 (Misc/ExactEntropy/Variance/)
+#print axioms Variance.affSq_step
+#print axioms Variance.affSq_step_uv
+#print axioms Variance.propA_S
+#print axioms Variance.cvar_le
+#print axioms Variance.quad_comm_bound
+#print axioms Variance.step_loewner
+#print axioms Variance.g_lipschitz
+#print axioms Variance.g_phase
+#print axioms Variance.modulus_P1
+#print axioms Variance.var_S_logSq
+#print axioms Variance.g_upperGrad
+#print axioms Variance.continuous_Gamma_g
+#print axioms Variance.continuous_g

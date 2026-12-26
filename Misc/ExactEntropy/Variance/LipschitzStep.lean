@@ -1,6 +1,5 @@
-import ExactEntropy.Variance.Spectral
-import ExactEntropy.Variance.AffSq
-import ExactEntropy.Variance.Telescope
+import ExactEntropy.Variance.SpectralWindows
+import Misc.ExactEntropy.Variance.AffSq
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Channel.HaarStep
 import RqcLean.Matrix.Positive.AffineInvariantForm
@@ -18,7 +17,6 @@ as in `AffSq`), and `g u = F (HaarStep.step B u Y) = F (Bᴴ uᴴ Y u B)` for a 
 * `quad_comm_bound` : for `R = uᴴ v`, `|re ⟨x, (R C Rᴴ − C) x⟩| ≤ min (2ε hs(u − v)) (2ε) · ‖x‖²`;
 * `loewner_A` / `step_loewner` : with `η = min (2ε hs(u − v)) (2ε) / (1 − ε)`,
   `(1 − η) K(uAuᴴ)Kᴴ ⪯ K(vAvᴴ)Kᴴ ⪯ (1 + η) K(uAuᴴ)Kᴴ` for every `K`;
-* `step_swap` : `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` when `Y = G Gᴴ` (the swap trick);
 * `g_lipschitz` : for `F` spectral with the abstract Loewner modulus
   `X ≻ 0, 0 < a ≤ b, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M`,
   `|g u − g v| ≤ 4εM / (1 − ε) · hs(u − v)` for `Y ≻ 0`, `3ε < 1`.
@@ -192,20 +190,6 @@ theorem step_loewner {C u v : Mat} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) 
       Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, c1]
   exact ⟨key _ ▸ hL.1.mul_mul_conjTranspose_same (K * u),
     key2 _ ▸ hL.2.mul_mul_conjTranspose_same (K * u)⟩
-
-/-! ## The swap trick -/
-
-/-- `F (step B u Y) = F (Gᴴ (u A uᴴ) G)` for spectral `F`, `Y = G Gᴴ`, `A = B Bᴴ`. -/
-theorem step_swap {F : Mat → ℝ} (hF : IsSpectral F) (B G : Mat) (u : Rqc.UG d) :
-    F (HaarStep.step B u (G * Gᴴ)) = F (Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G) := by
-  have h := hF.swap (Bᴴ * (u : Mat)ᴴ * G)
-  have e1 : HaarStep.step B u (G * Gᴴ) = (Bᴴ * (u : Mat)ᴴ * G) * (Bᴴ * (u : Mat)ᴴ * G)ᴴ := by
-    rw [step_eq]
-    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-  have e2 : (Bᴴ * (u : Mat)ᴴ * G)ᴴ * (Bᴴ * (u : Mat)ᴴ * G) =
-      Gᴴ * ((u : Mat) * (B * Bᴴ) * (u : Mat)ᴴ) * G := by
-    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-  rw [e1, h, e2]
 
 /-! ## The Lipschitz bound -/
 

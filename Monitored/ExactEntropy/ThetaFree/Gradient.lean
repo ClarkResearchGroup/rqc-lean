@@ -1,4 +1,4 @@
-import ExactEntropy.Variance.ExpectedGradient
+import ExactEntropy.Variance.SpectralWindows
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity

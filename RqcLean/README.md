@@ -37,8 +37,8 @@ Build with `lake build RqcLean` (Mathlib `v4.34.1`, Lean `v4.34.1`).
 `Rqc.Cubic` (degree-3 twirl), `Rqc.DiagMoments` (diagonal tables), `Rqc.HC` (Dirichlet row, secular map, Schur complement
 `schurC`, Harish-Chandra), `Rqc.Spherical` (alternants, `vand`, `staircase`, `shift`, `rpowSum`, `alternantPsi`), `Rqc.Spectral`
 (pivot-transform `psi`, `HarishChandra`, `master`), `Rqc.CharFormula`, `Rqc.PowerSums` (`p`, `ε`, `κ`), `Rqc.Poincare`
-(proof of the Poincare inequality), `Rqc.Weingarten` (degree-`k` calculus: `tpow`, `tensorProd`, `slotOp`, `permOp`, `twirlK`, `gram`, `Wg`), `Rqc.Chain`,
-`Rqc.LogConvex`, `Rqc.EulerMaclaurin`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
+(paths in `U(d)` and the coupling bound for variances), `Rqc.Weingarten` (degree-`k` calculus: `tpow`, `tensorProd`, `slotOp`, `permOp`, `twirlK`, `gram`, `Wg`), `Rqc.Chain`,
+`Rqc.LogConvex`, `Rqc.LogTaylor`. Check the file header of a module for its namespace; `open Rqc.PowerSums` etc.
 
 **Objects.**
 - `UG d := Matrix.unitaryGroup (Fin d) ℂ` (an `abbrev`, `d` explicit). Matrices are `Matrix (Fin d) (Fin d) ℂ`, indexed
@@ -78,8 +78,8 @@ see them as different, so Mathlib's `star`-spelled unitary API is used through `
 
 **Hypotheses on `d`.** Degree 1 needs `0 < d` in the `Fin d` statements (`twirl_eq` takes it as an unused `_hd`; the `ι` forms `twirlι_eq` and `eq_smul_one_of_comm_unitaryι` have no hypothesis); degree 2 needs `2 ≤ d` (`hd : 2 ≤ d`; `2 ≤ card ι` for the `ι` forms); the degree-3 table and the explicit degree-3 Weingarten function
 `3 ≤ d`; `diag4` needs `4 ≤ d`. The first fundamental theorem and the Gram-system forms of the Weingarten and moment formulas of degree `k` hold for every `k` and `d`
-(`Weingarten/AllDegrees`); the forms written through `Wg d k` and the `_of_le` statements need `k ≤ d` (`h : k ≤ d`). `harishChandra`, `master` and
-`poincareU` hold for every `d`; the Dirichlet statements are for `U(k+1)` and the degree-2/degree-4 spherical expansions for
+(`Weingarten/AllDegrees`); the forms written through `Wg d k` and the `_of_le` statements need `k ≤ d` (`h : k ≤ d`). `harishChandra` and
+`master` hold for every `d`; the Dirichlet statements are for `U(k+1)` and the degree-2/degree-4 spherical expansions for
 `d = k + 2` / `k + 4`.
 
 **Real vs complex.** Twirl identities are complex matrix identities; trace formulas are complex-valued. Real parts appear
@@ -93,7 +93,7 @@ Those files are the audit surface: a reader checks what is proved by reading one
 `#print axioms`. The project proofs then bridge to this core, mostly by `rfl`: `haar_eq : haar = Rqc.haarU := rfl`,
 `hs_eq : hs M = Rqc.hs M := rfl`, `PoincareU'_iff` (`Iff.rfl`), and for the Kraus chain of `Noisy`
 `effStep_eq_krausAdj : effStep K u X = Rqc.krausAdj K (uᴴ * X * u)` (`rfl`). Consequently the *bodies* of `haarU`, `frobSq`, `hs` and
-`PoincareU` must not change, and the core must never import a project or Statement file (the Statement-layer bridge
+`PoincareU` (`Misc/RqcLean/Haar/Poincare/Defs.lean`) must not change, and the core must never import a project or Statement file (the Statement-layer bridge
 `ExactEntropyStatement.poincareU'` therefore lives in `Misc/ExactEntropy/PoincareBridge.lean`). Do not edit a Statement file
 without saying so.
 
@@ -123,7 +123,6 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `Poly`, ...) are not core modules; 
 | `Analysis/LogCosh` | (Mathlib only) `√(log cosh)` is subadditive on `ℝ` (`sqrt_log_cosh_add_le`); the scalar S-divergence `sdivReal x y = log((x+y)/2) − ½(log x + log y)` and its triangle inequality `sqrt_sdivReal_triangle` |
 | `Analysis/Gronwall` | scalar recursions: `rec_growth` (`x_{s+1} ≤ A x_s + b`) and `rec_budget` (`u_{s+1} ≤ (1 − c + α) u_s + b` with a bound on `r ∑_{s<t} (1 − g)^s`, `g ≤ c`; `geoSum`) |
 | `Analysis/Moments` | `momentMean x k = (1/d)Σ xᵢᵏ`: monotonicity and log-convexity from Chebyshev's sum inequality |
-| `Analysis/EulerMaclaurin` | Euler-Maclaurin with two Bernoulli terms on `[0,1]` (`euler_maclaurin_eq`, `euler_maclaurin_bound`), scaled Bernoulli polynomials `scaledBernoulli1..4` |
 | `Analysis/Monotone` | derivative-sign and convexity lemmas with `HasDerivAt` and `HasDerivWithinAt` variants: monotone on `[a,∞)`, `(a,∞)` or `[a,b]` (`monotoneOn_Ici_of_hasDerivWithinAt_nonneg`, `monotoneOn_Ici_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `monotoneOn_Icc_of_continuousOn_hasDerivAt_nonneg`, `monotoneOn_Icc_of_hasDerivAt_nonneg`), `antitoneOn_Icc_of_hasDerivAt_nonpos`; sign of `f` from `f a = 0` and `f' ≥ 0` (`nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`) or `f b = 0` and `f' ≤ 0` (`nonneg_Icc_of_hasDerivAt_nonpos`); `nonneg_of_deriv_nonneg` (`f 0 = 0`, `f' ≥ 0` on `[0,∞)` ⇒ `f ≥ 0` there), `nonneg_of_deriv2_nonneg` (second order, `f 0 = f' 0 = 0`, `f'' ≥ 0` on `(a,∞)`); second-order convexity: `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg` (`f` continuous on `[a,∞)`, `HasDerivAt f (f' x) x` and `HasDerivAt f' (f'' x) x` for `x > a`, sign of `f''`) and `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg` (the same on `[a,b]`) |
 | `Analysis/MellinDeriv` | (Mathlib only, scalar results only) dominated differentiation of `n ↦ ∫ F gⁿ`: `exists_bound_rpow_log`, `abs_log_le_of_mem_Icc`, `hasDerivAt_integral_mul_of_bounded` (abstract form), `hasDerivAt_integral_mul_rpow` (compact space, continuous `F`, positive continuous `g`, every `n₀`); the spectral-sum form `n ↦ ∫ F · tr Mⁿ` is `Matrix/Eigenvalues/SpectralSumDeriv` |
 
@@ -233,16 +232,12 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/Degree2` | bridge to the `Fin d × Fin d` operator API: `idxTwoEquiv`, `reindex_tpow_two` (`= A ⊗ₖ A`), `reindex_permOp_swap` (`= swapOp`), `reindex_permOp_one`, `reindex_twirlK_two`, and `twirl2_operator_of_weingarten` (a second proof of `twirl2_operator`) |
 | `Weingarten/Degree3` | the case `k = 3` written out (`3 ≤ d`): `cycles3`, `numCycles_fin_three` (`numCycles` on `Perm (Fin 3)`), `gram_k3_apply` (`d³`, `d²`, `d`), `wg3` and `Wg_k3_apply : Wg d 3 σ τ = wg3 d (σ⁻¹ * τ)`, `sum_wg3`, `integral_prod_mul_prod_star_k3`, `twirlK_k3`; the sixth moment of an entry (`integral_norm_pow_six`) and the third moments of `U diag(c) U†` (`integral_cj_diagonal_pow_three`; for `Σ c = 0`, `twirlK_k3_tpow_diagonal_apply`, used by `Haar/Twirl3`) |
 
-### Haar/Poincare (all in `Rqc.Poincare` except the statement and the headline)
+### Haar/Poincare (all in `Rqc.Poincare`)
 | Module | Provides |
 |---|---|
-| `Poincare/Defs` | `Rqc.PoincareU d` and its Lipschitz corollary `PoincareU_lip` |
 | `Poincare/ShortLog` | every unitary is `exp(iH)` with a *short* Hermitian `H` (`exists_short_log`, constant `Bd`) |
-| `Poincare/Path` | paths `U exp(iθK)`, chordal HS bound, upper gradients along paths (`ug_path`) |
-| `Poincare/Mollifier` | approximate identity `κn` on `U(d)`, mollifications `gSm`, `ΓSm`, convergence of `varU` |
+| `Poincare/Path` | paths `U exp(iθK)`: group law, derivative, continuity |
 | `Poincare/Coupling` | geodesic coupling: `varU f ≤ Bd d/(2(d²-1)) ∫ tr Φ²` for a path gradient `Φ` (`PathGrad`) |
-| `Poincare/Smooth` | path gradients of mollifications; `var_le_of_upperGrad` |
-| `Poincare/Main` | `Rqc.poincareU d : PoincareU d` for every `d`, no hypotheses |
 
 ### Spectral
 | Module | Provides |
@@ -521,14 +516,13 @@ moments of `Haar/DiagMoments`, section 4.4, are proved separately).
 - Proof ingredients, reusable: `HC.integral_box_det`, `HC.hasFDerivAt_secularPhi`, `HC.abs_det_jacM`, `HC.lintegral_rowNormSq_haar_box`
   (Dixon-Anderson), `HC.charpoly_compression`, `HC.exists_unitary_compression`, `HC.psi_peel`.
 
-### 4.8 Poincare inequality on U(d) (`Haar/Poincare/*`)
-- `Rqc.PoincareU d`: for continuous phase-invariant `g` and continuous `Γ` with `|g v - g u| ≤ (Γ u + δ) hs(v - u)`
-  for `v` near `u` (every `δ > 0`), `Var_haar g ≤ (2/d) ∫ Γ² dhaar`.
-- **`Rqc.poincareU (d : ℕ) : PoincareU d`**, for every `d`, no hypotheses. Corollary `Rqc.PoincareU_lip`: a phase-invariant
-  `L`-Lipschitz `g` (in `hs`) has `Var g ≤ (2/d) L²`.
-- Proof: geodesic coupling, not Bakry-Emery. `Poincare.exists_short_log` (`tr H² - (tr H)²/d ≤ Bd d`), `Poincare.var_le_of_pathGrad`
-  (`varU f ≤ Bd d/(2(d²-1)) ∫ tr Φ²`, using `integral_trace_conj_sq_real`), `Bd_le : Bd d/(2(d²-1)) ≤ 2/d`,
-  `Poincare.var_le_of_upperGrad` (the `2 ≤ d` case), `Poincare.ug_path`.
+### 4.8 Variance bound for functions with a gradient on U(d) (`Haar/Poincare/*`)
+- **`Rqc.Poincare.var_le_of_pathGrad`**: if `Φ` is a continuous Hermitian traceless gradient of `f` along all paths
+  `θ ↦ U exp(iθK)` (`PathGrad f Φ`), then `varU f ≤ Bd d/(2(d²-1)) ∫ tr Φ²`, and `Bd_le : Bd d/(2(d²-1)) ≤ 2/d` (`2 ≤ d`).
+- Proof: geodesic coupling, not Bakry-Emery. `Poincare.exists_short_log` (`tr H² - (tr H)²/d ≤ Bd d`) and the degree-two twirl
+  `integral_trace_conj_sq_real`.
+- The Poincaré inequality `Rqc.poincareU` for functions with only an upper gradient is in `Misc/RqcLean/Haar/Poincare/`, because no
+  main-line result uses it.
 
 ### 4.9 i.i.d. chains (`Circuit/Chain`, namespace `Rqc.Chain`; `Probability/Path`)
 For a gate space `(G, μ)` and a step `φ : G → S → S`: `chain φ x t g` applies `g 0, …, g (t-1)`; `markovOp μ φ f x = ∫ f(φ g x) dμ`;
@@ -586,8 +580,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 `sum_mul_log_le_log_sum_sq` (`Σ μ log μ ≤ log Σ μ²`); integrals: `integrable_of_continuous`, `sq_integral_sub`,
 `tail_le_of_mean_var` (shifted Chebyshev), `cauchy_schwarz_nonneg`, `integral_le_sq_sum_of_integral_sq_le` (Minkowski in `L²`); `abs_log_one_add_sub_le_sq`, `abs_log_one_add_le`, `log_one_add_ge_cubic`; `exp_neg_le_one_sub_add_sq_half`, `abs_exp_neg_sub_one_le`, `sum_exp_neg_le`;
 `rec_growth`, `rec_budget`; `LogConvex.momentMean_mul_le`, `LogConvex.prod_momentMean_le`
-(anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); `EulerMaclaurin.euler_maclaurin_eq`, `euler_maclaurin_bound`
-(remainder `≤ n⁻⁴/720 ∫|f⁗|`); derivative signs (`Analysis/Monotone`): `monotoneOn_Icc_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonpos`, `nonneg_of_deriv2_nonneg`, and the second-order `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg`, `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg`; harmonic sums (`Analysis/Harmonic`): `sum_Icc_inv_le_one_add_log`, `sum_Ioc_inv_le_log`; differentiation of Mellin-type moments under the integral: `hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`, Mathlib only: `d/dn E[F gⁿ] = E[F gⁿ log g]`) and its spectral-sum form `hasDerivAt_integral_mul_specSum_rpow` (`Matrix/Eigenvalues/SpectralSumDeriv`: `d/dn E[F tr Mⁿ] = E[F tr (Mⁿ log M)]`).
+(anchored log-convexity `∏ m̃_{kᵢ} ≤ m̃_{1+Σ(kᵢ-1)}`); derivative signs (`Analysis/Monotone`): `monotoneOn_Icc_of_hasDerivAt_nonneg`, `monotoneOn_Ioi_of_hasDerivAt_nonneg`, `nonneg_Ici_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonneg`, `nonneg_Icc_of_hasDerivAt_nonpos`, `nonneg_of_deriv2_nonneg`, and the second-order `concaveOn_Ici_of_hasDerivAt2_nonpos`, `convexOn_Ici_of_hasDerivAt2_nonneg`, `concaveOn_Icc_of_hasDerivAt2_nonpos`, `convexOn_Icc_of_hasDerivAt2_nonneg`; harmonic sums (`Analysis/Harmonic`): `sum_Icc_inv_le_one_add_log`, `sum_Ioc_inv_le_log`; differentiation of Mellin-type moments under the integral: `hasDerivAt_integral_mul_rpow` (`Analysis/MellinDeriv`, Mathlib only: `d/dn E[F gⁿ] = E[F gⁿ log g]`) and its spectral-sum form `hasDerivAt_integral_mul_specSum_rpow` (`Matrix/Eigenvalues/SpectralSumDeriv`: `d/dn E[F tr Mⁿ] = E[F tr (Mⁿ log M)]`).
 
 ### 4.13 Haar measure on `U(ι)`, partial traces and local gates (`Haar/Index`, `Matrix/PartialTrace`, `Circuit/Local`)
 `ι` is any finite index type. An `n`-site register of local dimension `q` has the basis `Reg n q := Fin n → Fin q`; for `S : Finset (Fin n)`,
@@ -603,7 +596,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 - Not in the core: brickwork layers (a circuit as a product of embedded gates on ordered sites), the degree-2 local twirl, positivity of the partial trace.
 - **What is `Fin d`-indexed, and why.**
   (a) `cj` and the rest of its API (`cj_mul`, `cj_add`, `cj_posDef`, `integral_cj_comp(₂)`; each statement about `haarU` and `UG d` would be a mechanical copy with no consumer for another index type), the trace corollaries of `Twirl1`, `Twirl2`, `Twirl2Real` (`integral_trace_XPYQ`, ..., stated with `d` and `(d : ℂ)`; they follow from `twirl2gι_eq` by the same one-line rewriting if a consumer appears) and the moment tables `Twirl3`, `DiagMoments` (explicit formulas in `d` for the diagonal entries of `U diag(c) U†`, with case splits on which indices coincide; 170 occurrences of `Fin d` on 134 lines, and a generic `ι` would gain nothing the `Fin d` statements do not give).
-  (b) `Poincare/` proves `PoincareU d`, whose body is protected (the Statement files compare it with their own copy by `Iff.rfl`), so it stays on `UG d` and `haarU`; `Weingarten/` already uses the index set `Idx d k = Fin k → Fin d`; `RowDirichlet` is about the first row of a Haar unitary.
+  (b) `Poincare/` proves the coupling bound `var_le_of_pathGrad` on `UG d` and `haarU`, its only use; `Weingarten/` already uses the index set `Idx d k = Fin k → Fin d`; `RowDirichlet` is about the first row of a Haar unitary.
   (c) `Matrix/Pivots/Cholesky`, `Matrix/Pivots/SchurPivot`, `Matrix/Eigenvalues/Diagonalization`, `Spectral/{Psi, Alternant, Labels, CharFormula}` and `Spectral/HarishChandra/*`: leading principal minors, pivots `π_m`, flags of coordinate subspaces and the staircase labels `δ = (d-1, …, 0)` need a total order on the index set (the `Fin.castSucc` / `Fin.succ` peeling of the Harish-Chandra induction); a generic version needs `[LinearOrder ι]` or a chosen `ι ≃ Fin (card ι)`, and `Fin d` is the natural carrier of the statements about ordered eigenvalues.
   (d) `Matrix/Eigenvalues/SpectralSum`, `Matrix/Eigenvalues/TracePower`, `Matrix/Positive/Loewner`, `Matrix/Functions/Log`, `Entropy/Klein`, `Matrix/Positive/AffineInvariantForm`, `Matrix/HilbertSchmidt/Norm`, `Matrix/Eigenvalues/UnitaryInvariant`, `Matrix/Eigenvalues/SpectralSumDeriv`, `Entropy/Gradient`: spectral functionals and Loewner micro-lemmas that use `Fin d` only as a dimension (Mathlib's `IsHermitian.eigenvalues` is already indexed by any `Fintype`); there is no obstruction, but every use in `ExactEntropy`, `EntropyRates` and `Noisy` is `Fin d` (the walk `W_t` and the Kraus families live on `ℂ^d`), so the change would be `d → card ι` in the statements of these modules and at every call site. `Matrix/Basic` mixes generic lemmas (the vector sums of squares, `reindex_*_equiv`) with six `Fin d` trace and positivity facts (`trace_pow_mul_comm`, `trace_eq_ofReal`, `posDef_conjTranspose_mul_self_of_isUnit`, ...) and belongs with the modules of (d); `Matrix/HilbertSchmidt/Bicommutant`, `Matrix/PartialTrace` are generic already.
   (e) `Channel/{Kraus, HaarStep}` (maps on `Matrix (Fin d) (Fin d) ℂ`: the Kraus families and the Haar step of the walk on `ℂ^d`; `Kraus` sits on `Matrix/Basic`) and `Spectral/{PowerSums, Pieri, Master, PartitionPivots}` (power sums of a label `c : Fin d → ℝ`; `Pieri`, `Master` and `PartitionPivots` sit on the modules of (c)). `Circuit/Chain` and `Channel/EffectChain` are generic already (an abstract group `G` acting on an abstract state space `S`).
@@ -612,7 +605,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
 
 - **`Monitored/ExactEntropy/` and `Monitored/EntropyRates/`** (entropy of `W_t = U_t B ⋯ U_1 B`; `EntropyRates` is the leaf library of the second-order results): most of their files import the core, most often `Spectral.PowerSums`
   (64 files), `Matrix.Eigenvalues.SpectralSum`, `Spectral.Master`, `Spectral.Alternant`, `Entropy.Klein`, `Matrix.HilbertSchmidt.Norm`, `Spectral.Psi`,
-  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by `Misc/ExactEntropy/OneStep/Zeta3`; `Spectral.HarishChandra.Assembly` is used by one or two files, and `Analysis.EulerMaclaurin` by none; `Rqc.Spectral.pieri` (`Spectral/Pieri`) is used by `Walk/Moments` (`E_altRatio_trace_rpow`, the process-level statement for an arbitrary base label), `Covariance/Master1`, whose `master1` is a short corollary; the label and moment derivatives of `Walk/Moments` and `Covariance/Master1` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
+  `Probability.Integrable` and `Haar.DiagMoments`; `Spectral.PartitionPivots` is used by `Misc/ExactEntropy/OneStep/Zeta3`; `Spectral.HarishChandra.Assembly` is used by one or two files; `Rqc.Spectral.pieri` (`Spectral/Pieri`) is used by `Walk/Moments` (`E_altRatio_trace_rpow`, the process-level statement for an arbitrary base label), `Covariance/Master1`, whose `master1` is a short corollary; the label and moment derivatives of `Walk/Moments` and `Covariance/Master1` are short corollaries of `Rqc.hasDerivAt_integral_mul_rpow` (label derivatives) and `Rqc.hasDerivAt_integral_mul_specSum_rpow` (`E`-derivatives); the harmonic-number bounds of `Analysis/Harmonic` enter through `Tools/EulerMaclaurinKernel` (`EulerMaclaurin.H_le_one_add_log`, `H_mono`, `H_add_le`, `sum_inv_add`) and in `Covariance/CovB`, `FirstOrderTerm/Sums`. The walk `Walk.X` is an `Rqc.Chain` of the step `B`
   with the newest gate first (`Monitored/ExactEntropy/Walk/Chain.lean`, which also holds the newest-first recognition lemmas); `Variance.Pk`/`P1`/`cvar` are
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `Monitored/EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
@@ -621,7 +614,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); the entropy variance bounds use
-  `Rqc.Poincare.var_le_of_pathGrad` (`ThetaFree/EntropyPath.lean`); `Rqc.poincareU` discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
+  `Rqc.Poincare.var_le_of_pathGrad` (`ThetaFree/EntropyPath.lean`); `Rqc.poincareU` (`Misc/RqcLean/Haar/Poincare/Main`) discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
 - **`Monitored/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
   `Monitored/Noisy/TheoremA/`): 17 of its 30 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_markovOpPow` in
@@ -638,9 +631,9 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   project user: the projects use only the trace formulas derived from them (`integral_trace_XPYQ`, `integral_trace_mul_trace`,
   `integral_trace_conj_sq` and the `Haar/Twirl2Real` corollaries).
 - **Axioms.** `RqcLean/Audit.lean` (`import RqcLean`) contains the `#print axioms` lines for the headline results above
-  (`Rqc.poincareU`, `Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Weingarten.exists_eq_sum_permOp`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
+  (`Rqc.HC.harishChandra`, `Rqc.twirl2_operator`, `Rqc.Weingarten.twirlK_eq_sum_Wg`, `Rqc.Weingarten.exists_eq_sum_permOp`, `Rqc.Chain.integral_chain`, `Rqc.klein`, the
   Kraus-map lemmas, ...). Each must print `[propext, Classical.choice, Quot.sound]` (or a subset). `lake build RqcLean`
   builds `Audit.lean` and prints the lines (it is not imported by the umbrella `RqcLean.lean`). To check one theorem without
-  editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.poincareU` and run `lake env lean <file>`.
+  editing the repo, write a scratch file with `import RqcLean` and `#print axioms Rqc.klein` and run `lake env lean <file>`.
   Rules: never add a global `axiom`; keep every headline theorem at these three axioms; when adding a core module, regenerate
   the `RqcLean.lean` umbrella (it lists every module except `Audit`) and add the module's headline results to `Audit.lean`.

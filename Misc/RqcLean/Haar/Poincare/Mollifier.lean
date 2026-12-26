@@ -1,4 +1,5 @@
 import RqcLean.Haar.Basic
+import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Probability.Integrable
 import Mathlib.MeasureTheory.Integral.Prod
@@ -15,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
   uniformly to `g` and `varU (gSm g n) → varU g` (`varU f` is the Haar variance of `f`).
 * `ΓSm Γ n U = ∫ κn n W * Γ (W U)` satisfies `∫ (ΓSm Γ n)² ≤ ∫ Γ²`.
 
-Part 3 of the Poincaré inequality on `U(d)`; all declarations are in the namespace `Rqc.Poincare`.  The right and
+All declarations are in the namespace `Rqc.Poincare`.  The right and
 inversion invariance of `haarU` used here are the instances of `RqcLean.Haar.Basic`.
 -/
 
@@ -283,12 +284,6 @@ theorem exists_delta [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ
   have : (W, U) ∈ N := huv (Set.mk_mem_prod (hball W hW) (hv (mem_univ U)))
   exact this
 
-theorem exists_bound {g : UG d → ℝ} (hg : Continuous g) : ∃ M, 0 ≤ M ∧ ∀ x, |g x| ≤ M := by
-  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hg.continuousOn
-  exact ⟨|C|, abs_nonneg _, fun x => by
-    have := hC x (mem_univ x); rw [Real.norm_eq_abs] at this
-    exact this.trans (le_abs_self C)⟩
-
 /-- uniform convergence of the mollifications -/
 theorem gSm_uniform [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ U, |gSm g n U - g U| ≤ ε := by
@@ -340,9 +335,6 @@ theorem gSm_uniform [NeZero d] {g : UG d → ℝ} (hg : Continuous g) {ε : ℝ}
   linarith
 
 /-! ## Variance -/
-
-/-- `Var f = ∫ (f − ∫ f)²` with respect to `haarU` -/
-def varU (f : UG d → ℝ) : ℝ := ∫ U, (f U - ∫ V, f V ∂haarU) ^ 2 ∂haarU
 
 theorem varU_diff {f h : UG d → ℝ} (hf : Continuous f) (hh : Continuous h) {ε M : ℝ}
     (hε : 0 ≤ ε) (hfh : ∀ x, |f x - h x| ≤ ε) (hM : ∀ x, |h x| ≤ M) :

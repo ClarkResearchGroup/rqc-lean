@@ -1,4 +1,4 @@
-import RqcLean.Haar.Poincare.Main
+import Misc.RqcLean.Haar.Poincare.Main
 import Misc.ExactEntropy.VarianceConditionalStatement
 
 /-!

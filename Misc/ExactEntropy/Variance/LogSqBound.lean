@@ -1,6 +1,6 @@
-import ExactEntropy.Variance.LipschitzStep
-import ExactEntropy.Variance.UpperGrad
-import RqcLean.Haar.Poincare.Defs
+import ExactEntropy.Variance.SpectralWindows
+import Misc.ExactEntropy.Variance.LipschitzStep
+import Misc.RqcLean.Haar.Poincare.Defs
 import ExactEntropy.Variance.Telescope
 import ExactEntropy.Walk.Moments
 import RqcLean.Matrix.Eigenvalues.SpectralSum
@@ -18,7 +18,7 @@ Setting: `A = Bᴴ B` with eigenvalues in `[1 − ε, 1 + ε]`, `0 ≤ ε ≤ 1/
 
 * The entropy `Sm` is not continuous on all matrices (it jumps off the Hermitian matrices and at
   `0`), so the telescope of `Telescope.lean` is applied to observables that are only
-  *window-regular* (`WinReg`, `UpperGrad.lean`): continuous and bounded on every Rayleigh window
+  *window-regular* (`WinReg`, `ExactEntropy/Variance/SpectralWindows.lean`): continuous and bounded on every Rayleigh window
   `specIn a b`, `a > 0`.  The walk stays surely in such a window (`Walk.X_mem_specIn`) and `WinReg` is
   preserved by `P1` (`WinReg.P1step`).
 * `Modulus F M` is the Loewner modulus `X ≻ 0, aX ⪯ Y ⪯ bX ⇒ |F X − F Y| ≤ (1 − a/b)·M`;
@@ -41,44 +41,6 @@ namespace Variance
 variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
-
-/-! ## Set-up of the per-step bounds -/
-
-/-- **Set-up of the per-step bounds.**  If the eigenvalues of `Bᴴ B` lie within `ε < 1` of `1`, then `B`
-is invertible and `C = B Bᴴ − 1` is Hermitian with `−ε ⪯ C ⪯ ε`. -/
-theorem walk_setup {B : Mat} {ε : ℝ} (hε1 : ε < 1)
-    (heig : ∀ i, |(isHermitian_conjTranspose_mul_self B).eigenvalues i - 1| ≤ ε) :
-    IsUnit B.det ∧ (B * Bᴴ - 1)ᴴ = B * Bᴴ - 1 ∧
-      (ε • (1 : Mat) - (B * Bᴴ - 1)).PosSemidef ∧ (ε • (1 : Mat) + (B * Bᴴ - 1)).PosSemidef := by
-  have heig' : ∀ i, 1 - ε ≤ (isHermitian_conjTranspose_mul_self B).eigenvalues i ∧
-      (isHermitian_conjTranspose_mul_self B).eigenvalues i ≤ 1 + ε := fun i => by
-    have := abs_le.mp (heig i); constructor <;> linarith
-  have hlo : 0 < 1 - ε := by linarith
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have hApd : (Bᴴ * B).PosDef := by
-      have e : Bᴴ * B = (1 - ε) • (1 : Mat) + (Bᴴ * B - (1 - ε) • (1 : Mat)) := by abel
-      rw [e]
-      exact (PosDef.one.smul hlo).add_posSemidef
-        (psd_sub_of_eig_ge (isHermitian_conjTranspose_mul_self B) fun i => (heig' i).1)
-    have hdet := hApd.det_pos
-    rw [det_mul, det_conjTranspose] at hdet
-    rw [isUnit_iff_ne_zero]
-    intro h0
-    rw [h0, mul_zero] at hdet
-    exact lt_irrefl _ hdet
-  · rw [conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose]
-  · have hH' := isHermitian_mul_conjTranspose_self B
-    have heigBB : ∀ i, 1 - ε ≤ hH'.eigenvalues i ∧ hH'.eigenvalues i ≤ 1 + ε := fun i => by
-      rw [eig_mul_conj_eq B]; exact heig' i
-    have e : ε • (1 : Mat) - (B * Bᴴ - 1) = (1 + ε) • (1 : Mat) - B * Bᴴ := by
-      rw [add_smul, one_smul]; abel
-    rw [e]; exact psd_sub_of_eig_le hH' fun i => (heigBB i).2
-  · have hH' := isHermitian_mul_conjTranspose_self B
-    have heigBB : ∀ i, 1 - ε ≤ hH'.eigenvalues i ∧ hH'.eigenvalues i ≤ 1 + ε := fun i => by
-      rw [eig_mul_conj_eq B]; exact heig' i
-    have e : ε • (1 : Mat) + (B * Bᴴ - 1) = B * Bᴴ - (1 - ε) • (1 : Mat) := by
-      rw [sub_smul, one_smul]; abel
-    rw [e]; exact psd_sub_of_eig_ge hH' fun i => (heigBB i).1
 
 /-! ## One step on windows and on the Loewner order -/
 

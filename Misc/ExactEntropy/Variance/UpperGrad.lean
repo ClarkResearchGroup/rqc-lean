@@ -1,5 +1,5 @@
-import ExactEntropy.Variance.Klein2
-import ExactEntropy.Variance.LipschitzStep
+import ExactEntropy.Variance.SpectralWindows
+import Misc.ExactEntropy.Variance.LipschitzStep
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
@@ -22,9 +22,8 @@ With `F = Pk B Sm s` (`F N = E Sm(N_s)`, the entropy after `s` further steps sta
   It holds for `(Sm, √Gm)` (`klein2` plus the trace ratio `tr N / tr N' ≤ 1/c`) and is preserved by
   `P1` (congruence invariance of `affSq` and of `⪰` inside the average), hence holds for
   `(Pk Sm s, GammaF s)`.
-* `WinReg F` : continuity and boundedness on every spectral window `specIn a b` (`0 < a`);
-  preserved by `P1` (dominated convergence), true for `Sm` and `√Gm`.  `WinReg.continuous_X` : `V ↦ F (X_t V)` is continuous, the hypothesis of the telescope
-  (`Variance.var_telescope`, `Telescope.lean`).
+* The regularity needed (`WinReg`, continuity and boundedness on spectral windows) is in
+  `ExactEntropy/Variance/SpectralWindows.lean`.
 * `two_sided` : `|g v − g u| ≤ max(Γ_F(N_u), Γ_F(N_v)) · (2ε/(1−ε)) hs(u−v) / (1 − η)`,
   `η = min(2ε hs(u−v), 2ε)/(1−ε)` (via `step_swap`, `step_loewner`, `affSq_congr`, `affSq_step_uv`).
 * `g_upperGrad` : the `∀ᶠ` clause of `PoincareU` with `Γ_g u = (2ε/(1−ε)) · GammaF B s (step B u Y)`;
@@ -45,7 +44,7 @@ variable {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 
-/-! ## Congruence form of the step and spectral windows -/
+/-! ## Congruence form of the step -/
 
 theorem step_eq_K (B : Mat) (u : Rqc.UG d) (N : Mat) :
     HaarStep.step B u N = (Bᴴ * (u : Mat)ᴴ) * N * (Bᴴ * (u : Mat)ᴴ)ᴴ := by
@@ -56,143 +55,6 @@ theorem isUnit_K {B : Mat} (hB : IsUnit B.det) (u : Rqc.UG d) :
     IsUnit (Bᴴ * (u : Mat)ᴴ).det := by
   rw [det_mul, det_conjTranspose]
   exact hB.star.mul (isUnit_det_of_right_inverse (conjTranspose_mul_self_of_mem_unitaryGroup u.2))
-
-theorem step_mem_specIn {B : Mat} (hB : IsUnit B.det) {a b : ℝ} (ha : 0 < a) {N : Mat}
-    (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) :
-    HaarStep.step B u N ∈
-      Rqc.specIn (a / (Rqc.frobSq B⁻¹ + 1)) (max b 0 * Rqc.frobSq B) := by
-  have hK : HaarStep.step B u N = ((u : Mat) * B)ᴴ * N * ((u : Mat) * B) := by
-    rw [step_eq]
-    simp only [conjTranspose_mul, Matrix.mul_assoc]
-  refine ⟨?_, fun x => ?_⟩
-  · rw [hK]; exact isHermitian_conjTranspose_mul_mul _ hN.1
-  rw [hK, quad_congr, re_dot_self]
-  set y := ((u : Mat) * B) *ᵥ x
-  obtain ⟨h1, h2⟩ := hN.2 y
-  rw [re_dot_self] at h1 h2
-  have hu : (u : Mat)ᴴ * (u : Mat) = 1 := conjTranspose_mul_self_of_mem_unitaryGroup u.2
-  have hy : Rqc.vecNormSq y = Rqc.vecNormSq (B *ᵥ x) := by
-    simp only [y, ← mulVec_mulVec]; exact vecNormSq_mulVec_of_isometry hu _
-  have hup : Rqc.vecNormSq (B *ᵥ x) ≤ Rqc.frobSq B * Rqc.vecNormSq x := Rqc.normSq_mulVec_le B x
-  have hlo : Rqc.vecNormSq x ≤ Rqc.frobSq B⁻¹ * Rqc.vecNormSq (B *ᵥ x) := by
-    have h := Rqc.normSq_mulVec_le B⁻¹ (B *ᵥ x)
-    rwa [mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec] at h
-  have hf := Rqc.frobSq_nonneg B⁻¹
-  have hBx0 := vecNormSq_nonneg (B *ᵥ x)
-  rw [hy] at h1 h2
-  constructor
-  · rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-    nlinarith
-  · have hb : b * Rqc.vecNormSq (B *ᵥ x) ≤ max b 0 * Rqc.vecNormSq (B *ᵥ x) :=
-      mul_le_mul_of_nonneg_right (le_max_left _ _) hBx0
-    have := mul_le_mul_of_nonneg_left hup (le_max_right b 0)
-    nlinarith
-
-theorem continuous_step_left (B N : Mat) :
-    Continuous fun u : Rqc.UG d => HaarStep.step B u N := by
-  have hu : Continuous fun u : Rqc.UG d => (u : Mat) := Rqc.continuous_coe
-  simp only [step_eq]
-  exact (((continuous_const.matrix_mul hu.star).matrix_mul continuous_const).matrix_mul
-    hu).matrix_mul continuous_const
-
-theorem continuous_step_right (B : Mat) (u : Rqc.UG d) :
-    Continuous fun N : Mat => HaarStep.step B u N := by
-  simp only [step_eq]
-  exact ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const).matrix_mul
-    continuous_const
-
-/-! ## Regularity on spectral windows -/
-
-/-- continuity and boundedness on every spectral window `specIn a b`, `0 < a` -/
-def WinReg (F : Mat → ℝ) : Prop :=
-  ∀ a b : ℝ, 0 < a →
-    ContinuousOn F (Rqc.specIn a b) ∧ ∃ M : ℝ, ∀ X ∈ Rqc.specIn a b, |F X| ≤ M
-
-/-- along the walk, `V ↦ f (X_t V)` is continuous for window-regular `f` -/
-theorem WinReg.continuous_X {f : Mat → ℝ} (hf : WinReg f) {B : Mat} (hB : IsUnit B.det) (t : ℕ) :
-    Continuous fun V => f (Walk.X B t V) :=
-  (hf _ _ (Walk.winLo_pos B t)).1.comp_continuous (Walk.continuous_X B t) (Walk.X_mem_specIn B hB t)
-
-theorem WinReg.continuous_comp {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
-    {a b : ℝ} (ha : 0 < a) {N : Mat} (hN : N ∈ Rqc.specIn a b) :
-    Continuous fun u : Rqc.UG d => F (HaarStep.step B u N) :=
-  (hF _ (max b 0 * Rqc.frobSq B) (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹]))).1.comp_continuous
-    (continuous_step_left B N) (fun u => step_mem_specIn hB ha hN u)
-
-theorem WinReg.continuous_comp_posDef {F : Mat → ℝ} (hF : WinReg F) {B : Mat}
-    (hB : IsUnit B.det) {N : Mat} (hN : N.PosDef) :
-    Continuous fun u : Rqc.UG d => F (HaarStep.step B u N) := by
-  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN
-  exact hF.continuous_comp hB ha hab
-
-theorem WinReg.P1step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det) :
-    WinReg (P1 B F) := by
-  intro a b ha
-  have ha' : 0 < a / (Rqc.frobSq B⁻¹ + 1) := div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])
-  obtain ⟨hc, M, hM⟩ := hF _ (max b 0 * Rqc.frobSq B) ha'
-  have hmem := fun {N : Mat} (hN : N ∈ Rqc.specIn a b) (u : Rqc.UG d) =>
-    step_mem_specIn hB ha hN u
-  refine ⟨?_, M, fun X hX => ?_⟩
-  · refine continuousOn_of_dominated (bound := fun _ => M) (fun X hX => ?_) (fun X hX => ?_)
-      (integrable_const _) (Filter.Eventually.of_forall fun u => ?_)
-    · exact (hF.continuous_comp hB ha hX).aestronglyMeasurable
-    · exact Filter.Eventually.of_forall fun u => by
-        rw [Real.norm_eq_abs]; exact hM _ (hmem hX u)
-    · exact hc.comp (continuous_step_right B u).continuousOn fun N hN => hmem hN u
-  · have h := norm_integral_le_of_norm_le_const (μ := Rqc.haarU (d := d))
-      (f := fun u => F (HaarStep.step B u X)) (C := M)
-      (Filter.Eventually.of_forall fun u => by rw [Real.norm_eq_abs]; exact hM _ (hmem hX u))
-    simpa [Variance.P1, probReal_univ] using h
-
-theorem WinReg.Pkstep {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det) (k : ℕ) :
-    WinReg (Pk B F k) := by
-  induction k generalizing F with
-  | zero => exact hF
-  | succ k ih => exact ih (hF.P1step hB)
-
-theorem WinReg_Sm : WinReg (Rqc.vnEntropy (ι := Fin d)) := by
-  intro a b ha
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · refine ⟨continuousOn_const (c := (0 : ℝ)) |>.congr fun X _ => vnEntropy_dim_zero hd X, 0,
-      fun X _ => by rw [vnEntropy_dim_zero hd X]; simp⟩
-  have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ hx => lt_of_lt_of_le ha hx.1
-  have clog : ContinuousOn Real.log (Set.Icc a b) :=
-    Real.continuousOn_log.mono fun x hx => (hsub hx).ne'
-  have c2 := Rqc.continuousOn_specSum (d := d) (fun x => x * Real.log x)
-    (continuousOn_id.mul clog)
-  have c5 := Rqc.continuousOn_specSum (d := d) (a := a) (b := b) id continuousOn_id
-  have hpos : ∀ X ∈ (Rqc.specIn a b : Set Mat), 0 < Rqc.specSum id X := by
-    intro X hX
-    have hP := specIn_posDef ha hX
-    rw [Rqc.specSum_of_isHermitian hP.1]
-    exact Finset.sum_pos (fun j _ => hP.eigenvalues_pos j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  refine ⟨?_, Real.log d, fun X hX => ?_⟩
-  · refine ((c5.log fun X hX => (hpos X hX).ne').sub (c2.div c5 fun X hX => (hpos X hX).ne'))
-      |>.congr fun X hX => ?_
-    exact vnEntropy_eq_log_specSum (specIn_posDef ha hX) hd
-  · have hP := specIn_posDef ha hX
-    rw [vnEntropy_eq_Sent hP.1]
-    have h0 := Rqc.Sent_nonneg (normEig_pos hP) (normEig_sum hP hd)
-    have h1 := Rqc.Sent_le_log (normEig_pos hP) (normEig_sum hP hd)
-    rw [abs_of_nonneg h0]; exact h1
-
-theorem WinReg_sqrtGm : WinReg (fun X : Mat => Real.sqrt (Rqc.vnGradSq X)) := by
-  intro a b ha
-  refine ⟨(continuousOn_vnGradSq ha).sqrt, Real.sqrt (4 * Real.exp (-2) + Real.log d ^ 2),
-    fun X hX => ?_⟩
-  rw [abs_of_nonneg (Real.sqrt_nonneg _)]
-  refine Real.sqrt_le_sqrt ?_
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · rw [vnGradSq_dim_zero hd X]; positivity
-  have hP := specIn_posDef ha hX
-  have hpos := normEig_pos hP
-  have hsum := normEig_sum hP hd
-  rw [vnGradSq_of_isHermitian hP.1]
-  have h := Pointwise.G_le_aux hpos hsum 1 (Rqc.entry_le_one_of_sum_eq_one hpos hsum)
-  have h0 := Rqc.Sent_nonneg hpos hsum
-  have h1 := Rqc.Sent_le_log hpos hsum
-  have : Rqc.Sent (normEig hP.1) ^ 2 ≤ Real.log d ^ 2 := pow_le_pow_left₀ h0 h1 2
-  linarith
 
 /-! ## The Klein gradient property and its propagation by `P1` -/
 
@@ -224,22 +86,12 @@ theorem KG_Sm : KG (Rqc.vnEntropy (ι := Fin d)) (fun X => Real.sqrt (Rqc.vnGrad
   rw [div_le_div_iff₀ ht' hc]
   nlinarith [mul_le_mul_of_nonneg_left htr hP]
 
-theorem step_posDef {B : Mat} (hB : IsUnit B.det) {N : Mat} (hN : N.PosDef)
-    (u : Rqc.UG d) : (HaarStep.step B u N).PosDef := by
-  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN
-  exact specIn_posDef (div_pos ha (by linarith [Rqc.frobSq_nonneg B⁻¹])) (step_mem_specIn hB ha hab u)
-
 theorem congr_sub (K N N' : Mat) (c : ℝ) :
     K * N' * Kᴴ - c • (K * N * Kᴴ) = K * (N' - c • N) * Kᴴ := by
   simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 theorem congr_sub' (K N N' : Mat) : K * N' * Kᴴ - K * N * Kᴴ = K * (N' - N) * Kᴴ := by
   simp only [Matrix.mul_sub, Matrix.sub_mul]
-
-theorem integrable_comp_step {F : Mat → ℝ} (hF : WinReg F) {B : Mat} (hB : IsUnit B.det)
-    {N : Mat} (hN : N.PosDef) :
-    Integrable (fun u : Rqc.UG d => F (HaarStep.step B u N)) Rqc.haarU :=
-  Rqc.integrable_of_continuous _ (hF.continuous_comp_posDef hB hN)
 
 theorem KG.P1step {F H : Mat → ℝ} (hKG : KG F H) (hF : WinReg F) (hH : WinReg H) {B : Mat}
     (hB : IsUnit B.det) : KG (Variance.P1 B F) (Variance.P1 B H) := by
@@ -266,18 +118,6 @@ theorem KG.Pkstep {F H : Mat → ℝ} (hKG : KG F H) (hF : WinReg F) (hH : WinRe
   | zero => exact hKG
   | succ k ih => exact ih (hKG.P1step hF hH hB) (hF.P1step hB) (hH.P1step hB)
 
-theorem IsSpectral.Pk {f : Mat → ℝ} (hf : IsSpectral f) (B : Mat) (k : ℕ) :
-    IsSpectral (Variance.Pk B f k) := by
-  induction k generalizing f with
-  | zero => exact hf
-  | succ k ih => exact ih (isSpectral_P1_step f B)
-
-theorem Pk_nonneg {f : Mat → ℝ} (hf : ∀ X, 0 ≤ f X) (B : Mat) (k : ℕ) (X : Mat) :
-    0 ≤ Variance.Pk B f k X := by
-  induction k generalizing f with
-  | zero => exact hf X
-  | succ k ih => exact ih (fun Y => integral_nonneg fun u => hf _)
-
 /-! ## `Γ_F` and the upper-gradient clause -/
 
 /-- `Γ_F (N) = E √G(N_s)`: the Markov operator `P^s` applied to `√Gm` -/
@@ -301,21 +141,6 @@ theorem hs_zero : hs (0 : Mat) = 0 := by simp [hs, Rqc.frobSq]
 section main
 
 variable {B C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
-
-theorem isUnit_det_of_BB (hε1 : ε < 1) (hBB : B * Bᴴ = 1 + C)
-    (hlo : (ε • (1 : Mat) + C).PosSemidef) : IsUnit B.det := by
-  have h1ε : 0 < 1 - ε := by linarith
-  have hApd : (1 + C).PosDef := by
-    have e : 1 + C = (1 - ε) • (1 : Mat) + (ε • (1 : Mat) + C) := by
-      rw [sub_smul, one_smul]; abel
-    rw [e]
-    exact (PosDef.one.smul h1ε).add_posSemidef hlo
-  have hdet := hApd.det_pos
-  rw [← hBB, det_mul, det_conjTranspose] at hdet
-  rw [isUnit_iff_ne_zero]
-  intro h0
-  rw [h0, zero_mul] at hdet
-  exact lt_irrefl _ hdet
 
 variable (hε0 : 0 ≤ ε) (hε3 : 3 * ε < 1) (hC : Cᴴ = C) (hBB : B * Bᴴ = 1 + C)
     (hup : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) - C).PosSemidef)

@@ -1,6 +1,6 @@
 import ExactEntropy.LogFree.Normalised
 import ExactEntropy.LogFree.Scalar
-import ExactEntropy.Variance.LogSqBound
+import ExactEntropy.Variance.SpectralWindows
 import RqcLean.Analysis.Gronwall
 import RqcLean.Haar.Twirl2Real
 import ExactEntropy.Tools.IncrementTraces
