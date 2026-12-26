@@ -3,33 +3,28 @@ import Designs.TwoCopies.WeightFunction.WeightOneGate
 import Designs.TwoCopies.VoterReduction.Coins
 
 /-!
-# Weights that move along an edge when the edge fires
+# Weights that move along an edge when a gate acts on it
 
-`G` is a connected graph on `Fin m`. A state `D` (a set of sites) has a set `st D` of active vertices of `G`; an update
-of the edge `{x, y}` makes both ends active with probability at least `p` if one of them is active, and changes no
-other vertex (`Fires`). Two cases: the vertices are the sites and an update is one gate (`fires_gate`), or the
-vertices are tiles and a tile is active if it is full.
+`G` is a connected graph on the sites. For weights `u` on the sites let `out u D` be the total weight of the sites
+outside `D`, the set of active sites. Two facts:
 
-For weights `u` on the vertices let `out u S` be the total weight of the vertices outside `S`. Two facts:
-
-* One update of `{x, y}` does not increase `out` in expectation, even if weight is moved between `x` and `y` at that
-  moment, as long as the ratio of the two weights before the update is between `1/Q` and `Q`, where
-  `(1 - p) (Q + 1) ≤ 1` (`Fires.out_le`).
-* Let `k_o(z) = λ^{-dist(o, z)}`, `λ < Q`. Let `o` be the centre with the smallest relative weight of inactive vertices.
-  Start with the weights `(1 - κ) k_o` on the inactive vertices and a little more than `k_o` on the active ones, with the
-  same total, and move the difference along the breadth-first tree from `o`, each tree edge at its last update. All
+* One gate on `{x, y}` does not increase `out` in expectation, even if weight is moved between `x` and `y` at that
+  moment, as long as the ratio of the two weights before the gate is between `q⁻²` and `q²` (`gate_out_le`).
+* Let `k_o(z) = λ^{-dist(o, z)}`, `λ < q²`. Let `o` be the centre with the smallest relative weight of inactive sites.
+  Start with the weights `(1 - κ) k_o` on the inactive sites and a little more than `k_o` on the active ones, with the
+  same total, and move the difference along the breadth-first tree from `o`, each tree edge at its last gate. All
   weights on the way stay within a factor `1 ± κΩ` of `k_o`, so the ratio condition holds. At the end the weights are
   `k_o`.
 
-Hence a list of updates that contains every edge of `G` multiplies the smallest relative weight of the inactive vertices
-by at most `1 - κ` in expectation. No conflict has to be counted.
+Hence a gate list that contains every edge of `G` multiplies the smallest relative weight of the inactive sites by at
+most `1 - κ` in expectation. No conflict has to be counted.
 
 ## Main results
 
-* `window_le`: the contraction for a list of updates that contains every edge of `G`.
-* `list_le`: no increase for an arbitrary list of updates of edges of `G`.
+* `window_le`: the contraction for a gate list that contains every edge of `G`.
+* `list_le`: no increase for an arbitrary list of gates on edges of `G`.
 * `edge_le`: one gate on a random edge, `1 - κ w_min`.
-* `rate_le`: the value `κ = (Q - λ)/((Q + λ) Ω)` is allowed.
+* `rate_le`: the value `κ = (Q - λ)/((Q + λ) Ω)`, `Q = q²`, is allowed.
 * `pot_contract`: the same for the potential `pot`, the smallest relative weight over all centres.
 -/
 
@@ -41,34 +36,25 @@ namespace StrongDesign.Moving
 
 open StrongDesign.Coins
 
-variable {m n q : ℕ} {G : SimpleGraph (Fin m)} {lam : ℝ} {o : Fin m}
+variable {n q : ℕ} {G : SimpleGraph (Fin n)} {lam : ℝ} {o : Fin n}
 
 /-- Total weight outside `S`. -/
-def out (u : Fin m → ℝ) (S : Finset (Fin m)) : ℝ := ∑ z ∈ Sᶜ, u z
+def out (u : Fin n → ℝ) (S : Finset (Fin n)) : ℝ := ∑ z ∈ Sᶜ, u z
 
-/-! ## One update -/
+/-! ## One gate -/
 
 /-- The weights `a` and `b` differ only by a shift between `x` and `y`, and `a` satisfies the ratio condition there. -/
-structure Shift (Q : ℝ) (a b : Fin m → ℝ) (x y : Fin m) : Prop where
+structure Shift (Q : ℝ) (a b : Fin n → ℝ) (x y : Fin n) : Prop where
   off : ∀ z, z ≠ x → z ≠ y → a z = b z
   sum : a x + a y = b x + b y
   nonneg : ∀ z, 0 ≤ b z
   left : a y ≤ Q * a x
   right : a x ≤ Q * a y
 
-theorem Shift.symm {Q : ℝ} {a b : Fin m → ℝ} {x y : Fin m} (h : Shift Q a b x y) : Shift Q a b y x :=
+theorem Shift.symm {Q : ℝ} {a b : Fin n → ℝ} {x y : Fin n} (h : Shift Q a b x y) : Shift Q a b y x :=
   ⟨fun z h1 h2 => h.off z h2 h1, by linarith only [h.sum], h.nonneg, h.right, h.left⟩
 
-/-- The gate list `W` is an update of the edge `{x, y}`. -/
-structure Fires (q : ℕ) (st : Finset (Fin n) → Finset (Fin m)) (p : ℝ) (W : List (Edge n)) (x y : Fin m) :
-    Prop where
-  ne : x ≠ y
-  outside : ∀ (D : Finset (Fin n)) (F F' : Finset (Fin n) → ℝ),
-    (∀ D', (∀ z, z ≠ x → z ≠ y → (z ∈ st D' ↔ z ∈ st D)) → F D' ≤ F' D') → ex q W D F ≤ ex q W D F'
-  stay : ∀ D, x ∈ st D → y ∈ st D → ∀ F : Finset (Fin n) → ℝ, ex q W D F = F D
-  fill : ∀ D, x ∈ st D ∨ y ∈ st D → p ≤ ex q W D (fun D' => if x ∈ st D' ∧ y ∈ st D' then 1 else 0)
-
-theorem out_split (u : Fin m → ℝ) {x y : Fin m} (hxy : x ≠ y) (S : Finset (Fin m)) :
+theorem out_split (u : Fin n → ℝ) {x y : Fin n} (hxy : x ≠ y) (S : Finset (Fin n)) :
     out u S = ∑ z ∈ (univ.erase x).erase y, (if z ∈ S then 0 else u z) + (if x ∈ S then 0 else u x) +
       (if y ∈ S then 0 else u y) := by
   have h : out u S = ∑ z, if z ∈ S then 0 else u z := by
@@ -78,103 +64,76 @@ theorem out_split (u : Fin m → ℝ) {x y : Fin m} (hxy : x ≠ y) (S : Finset 
   rw [h, ← sum_erase_add _ _ (mem_univ x), ← sum_erase_add (univ.erase x) _ (mem_erase.2 ⟨hxy.symm, mem_univ y⟩)]
   ring
 
-/-- One update does not increase the weight outside, even if weight is shifted between the two ends. -/
-theorem Fires.out_le {st : Finset (Fin n) → Finset (Fin m)} {p Q : ℝ} {W : List (Edge n)} {x y : Fin m}
-    (hf : Fires q st p W x y) (hp : p ≤ 1) (hQ : 0 ≤ Q) (hpQ : (1 - p) * (Q + 1) ≤ 1) {a b : Fin m → ℝ}
-    (h : Shift Q a b x y) (D : Finset (Fin n)) : ex q W D (fun D' => out b (st D')) ≤ out a (st D) := by
-  set C := ∑ z ∈ (univ.erase x).erase y, (if z ∈ st D then 0 else a z) with hC
-  have hCb : ∀ D', (∀ z, z ≠ x → z ≠ y → (z ∈ st D' ↔ z ∈ st D)) →
-      ∑ z ∈ (univ.erase x).erase y, (if z ∈ st D' then 0 else b z) = C := fun D' hD' => by
-    refine sum_congr rfl fun z hz => ?_
-    simp only [mem_erase, mem_univ, and_true] at hz
-    simp only [hD' z hz.2 hz.1, h.off z hz.2 hz.1]
-  have hx := h.nonneg x
-  have hy := h.nonneg y
-  have hs : 0 ≤ a x + a y := by rw [h.sum]; exact add_nonneg hx hy
-  rw [out_split a hf.ne, ← hC]
-  by_cases h2 : x ∈ st D ∧ y ∈ st D
-  · rw [hf.stay D h2.1 h2.2, out_split b hf.ne, hCb D fun _ _ _ => Iff.rfl]
-    simp [h2.1, h2.2]
-  -- the weight after the update is at most `C + (b x + b y) (1 - 1[both ends active])`
-  have key := hf.outside D (fun D' => out b (st D'))
-    (fun D' => (C + (b x + b y)) + (-(b x + b y)) * (if x ∈ st D' ∧ y ∈ st D' then 1 else 0)) fun D' hD' => by
-      rw [out_split b hf.ne, hCb D' hD']
-      by_cases h3 : x ∈ st D' <;> by_cases h4 : y ∈ st D' <;> simp only [h3, h4, and_true, and_false, ↓reduceIte] <;>
-        linarith only [hx, hy]
-  rw [ex_add, ex_const, ex_smul] at key
-  have h0 : 0 ≤ ex q W D (fun D' => if x ∈ st D' ∧ y ∈ st D' then (1 : ℝ) else 0) :=
-    ex_nonneg _ _ _ fun D' => by split_ifs <;> norm_num
-  by_cases h1 : x ∈ st D ∨ y ∈ st D
-  · have h3 := mul_le_mul_of_nonneg_left (hf.fill D h1) (add_nonneg hx hy)
-    have h4 : (a x + a y) * (1 - p) ≤ (if x ∈ st D then 0 else a x) + (if y ∈ st D then 0 else a y) := by
-      have h1p : 0 ≤ 1 - p := by linarith only [hp]
-      have aux : ∀ s t : ℝ, 0 ≤ s + t → s ≤ Q * t → (s + t) * (1 - p) ≤ t := fun s t hst hle => by
-        have ht : 0 ≤ t := by
-          by_contra hneg
-          push Not at hneg
-          nlinarith only [hst, hle, hneg, mul_nonneg hQ (by linarith only [hneg] : 0 ≤ -t)]
-        have e1 : (s + t) * (1 - p) ≤ ((Q + 1) * t) * (1 - p) :=
-          mul_le_mul_of_nonneg_right (by linarith only [hle]) h1p
-        have e2 := mul_le_mul_of_nonneg_right hpQ ht
-        linarith only [e1, e2]
-      by_cases hxD : x ∈ st D
-      · have hyD : y ∉ st D := fun h' => h2 ⟨hxD, h'⟩
-        simpa only [hxD, hyD, ↓reduceIte, zero_add] using aux (a x) (a y) hs h.right
-      · simpa only [hxD, h1.resolve_left hxD, ↓reduceIte, add_zero, add_comm (a y)] using
-          aux (a y) (a x) (by linarith only [hs]) h.left
-    rw [h.sum] at h4
-    linarith only [key, h3, h4]
-  · rw [not_or] at h1
-    simp only [h1.1, h1.2, ↓reduceIte]
-    have := mul_nonneg (add_nonneg hx hy) h0
-    linarith only [key, this, h.sum]
-
-/-- One gate is an update of its edge, with the sites as vertices. -/
-theorem fires_gate (e : Edge n) : Fires q (fun D => D) (coefP q) [e] e.1.1 e.1.2 where
-  ne := e.2
-  outside D F F' h := by
-    have hmem : ∀ β, F (step D e β) ≤ F' (step D e β) := fun β =>
-      h _ fun z h1 h2 => mem_step_iff β (Or.inr ⟨h1, h2⟩)
-    simp only [ex_cons, ex_nil]
-    exact add_le_add (mul_le_mul_of_nonneg_left (hmem _) (coefP_nonneg q))
-      (mul_le_mul_of_nonneg_left (hmem _) (one_sub_coefP_nonneg q))
-  stay D h1 h2 F := by
-    have hc : ¬ IsConflict D e := by simp [IsConflict, h1, h2]
-    simp only [ex_cons, ex_nil, step_of_not_conflict hc]
-    ring
-  fill D h := by
-    have h1 := one_sub_coefP_nonneg q
-    simp only [ex_cons, ex_nil]
-    have ht : e.1.1 ∈ step D e true ∧ e.1.2 ∈ step D e true := by
-      by_cases hc : IsConflict D e
-      · rw [step_true hc]; simp
-      · rw [step_of_not_conflict hc]
-        unfold IsConflict at hc
-        tauto
-    rw [ite_eq_left ht, mul_one]
-    refine le_add_of_nonneg_right (mul_nonneg h1 ?_)
-    split_ifs <;> norm_num
-
 theorem one_sub_coefP_mul (q : ℕ) : (1 - coefP q) * ((q : ℝ) ^ 2 + 1) ≤ 1 := by
   have : ((q : ℝ) ^ 2 + 1) ≠ 0 := by positivity
   unfold coefP
   rw [sub_mul, div_mul_cancel₀ _ this]
   linarith only
 
+/-- One gate does not increase the weight outside in expectation, even if weight is moved between its two ends. -/
+theorem gate_out_le {e : Edge n} {a b : Fin n → ℝ} (h : Shift ((q : ℝ) ^ 2) a b e.1.1 e.1.2) (D : Finset (Fin n)) :
+    ex q [e] D (fun D' => out b D') ≤ out a D := by
+  have hC : ∀ D' : Finset (Fin n), (∀ z, z ≠ e.1.1 → z ≠ e.1.2 → (z ∈ D' ↔ z ∈ D)) →
+      ∑ z ∈ (univ.erase e.1.1).erase e.1.2, (if z ∈ D' then 0 else b z) =
+        ∑ z ∈ (univ.erase e.1.1).erase e.1.2, (if z ∈ D then 0 else a z) := fun D' hD' => by
+    refine sum_congr rfl fun z hz => ?_
+    simp only [mem_erase, mem_univ, and_true] at hz
+    simp only [hD' z hz.2 hz.1, h.off z hz.2 hz.1]
+  have hs : 0 ≤ a e.1.1 + a e.1.2 := by
+    rw [h.sum]
+    exact add_nonneg (h.nonneg _) (h.nonneg _)
+  simp only [ex_cons, ex_nil]
+  rw [out_split a e.2 D]
+  by_cases hc : IsConflict D e
+  · -- both ends are active with probability `p`, none of them otherwise
+    have t1 : e.1.1 ∈ step D e true ∧ e.1.2 ∈ step D e true := by rw [step_true hc]; simp
+    have f1 : e.1.1 ∉ step D e false ∧ e.1.2 ∉ step D e false := by rw [step_false hc]; simp
+    rw [out_split b e.2 (step D e true), out_split b e.2 (step D e false),
+      hC (step D e true) fun z h1 h2 => mem_step_iff true (Or.inr ⟨h1, h2⟩),
+      hC (step D e false) fun z h1 h2 => mem_step_iff false (Or.inr ⟨h1, h2⟩)]
+    simp only [t1.1, t1.2, f1.1, f1.2, ↓reduceIte]
+    have aux : ∀ s t : ℝ, 0 ≤ s + t → s ≤ (q : ℝ) ^ 2 * t → (1 - coefP q) * (s + t) ≤ t := fun s t hst hle => by
+      have ht : 0 ≤ t := by
+        by_contra hneg
+        push Not at hneg
+        nlinarith only [hst, hle, hneg, mul_nonneg (sq_nonneg (q : ℝ)) (by linarith only [hneg] : 0 ≤ -t)]
+      have e1 := mul_le_mul_of_nonneg_left (by linarith only [hle] : s + t ≤ ((q : ℝ) ^ 2 + 1) * t)
+        (one_sub_coefP_nonneg q)
+      have e2 := mul_le_mul_of_nonneg_right (one_sub_coefP_mul q) ht
+      linarith only [e1, e2]
+    have hs' : (1 - coefP q) * (a e.1.1 + a e.1.2) = (1 - coefP q) * (b e.1.1 + b e.1.2) := by rw [h.sum]
+    rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · simp only [h1, h2, ↓reduceIte]
+      linarith only [aux _ _ hs h.right, hs']
+    · simp only [h1, h2, ↓reduceIte]
+      linarith only [aux _ _ (by linarith only [hs]) h.left, hs']
+  · simp only [step_of_not_conflict hc]
+    rw [out_split b e.2 D, hC D fun _ _ _ => Iff.rfl]
+    have h3 : (if e.1.1 ∈ D then 0 else b e.1.1) + (if e.1.2 ∈ D then 0 else b e.1.2) =
+        (if e.1.1 ∈ D then 0 else a e.1.1) + (if e.1.2 ∈ D then 0 else a e.1.2) := by
+      unfold IsConflict at hc
+      by_cases h1 : e.1.1 ∈ D
+      · have h2 : e.1.2 ∈ D := by_contra fun h2 => hc (Or.inl ⟨h1, h2⟩)
+        simp only [h1, h2, ↓reduceIte]
+      · have h2 : e.1.2 ∉ D := fun h2 => hc (Or.inr ⟨h1, h2⟩)
+        simp only [h1, h2, ↓reduceIte]
+        exact h.sum.symm
+    linarith only [h3]
+
 /-! ## Sums over the descendants in the breadth-first tree -/
 
-instance (t z : Fin m) : Decidable (BfsDesc G o t z) := by unfold BfsDesc; infer_instance
+instance (t z : Fin n) : Decidable (BfsDesc G o t z) := by unfold BfsDesc; infer_instance
 
 /-- The children of `x` in the breadth-first tree from `o`. -/
-def ch (G : SimpleGraph (Fin m)) (o x : Fin m) : Finset (Fin m) := univ.filter fun c => c ≠ o ∧ bfsPar G o c = x
+def ch (G : SimpleGraph (Fin n)) (o x : Fin n) : Finset (Fin n) := univ.filter fun c => c ≠ o ∧ bfsPar G o c = x
 
 /-- Sum of `r` over the descendants of `x`, with `x` itself. -/
-def amt (G : SimpleGraph (Fin m)) (o : Fin m) (r : Fin m → ℝ) (x : Fin m) : ℝ :=
+def amt (G : SimpleGraph (Fin n)) (o : Fin n) (r : Fin n → ℝ) (x : Fin n) : ℝ :=
   ∑ z ∈ univ.filter (BfsDesc G o x), r z
 
-theorem mem_ch {x c : Fin m} : c ∈ ch G o x ↔ c ≠ o ∧ bfsPar G o c = x := by simp [ch]
+theorem mem_ch {x c : Fin n} : c ∈ ch G o x ↔ c ≠ o ∧ bfsPar G o c = x := by simp [ch]
 
-theorem amt_eq (hG : G.Connected) (r : Fin m → ℝ) (x : Fin m) :
+theorem amt_eq (hG : G.Connected) (r : Fin n → ℝ) (x : Fin n) :
     amt G o r x = r x + ∑ c ∈ ch G o x, amt G o r c := by
   have hd : ∀ c ∈ ch G o x, G.dist o x + 1 = G.dist o c := fun c hc => by
     rw [mem_ch] at hc
@@ -209,7 +168,7 @@ theorem amt_eq (hG : G.Connected) (r : Fin m → ℝ) (x : Fin m) :
     rintro c hc ⟨h1, -⟩
     have := hd c hc
     omega
-  have hdisj : (ch G o x : Set (Fin m)).PairwiseDisjoint fun c => univ.filter (BfsDesc G o c) := by
+  have hdisj : (ch G o x : Set (Fin n)).PairwiseDisjoint fun c => univ.filter (BfsDesc G o c) := by
     intro c hc c' hc' hne
     refine disjoint_left.2 fun z hz hz' => hne ?_
     have h1 := (mem_filter.1 hz).2.2
@@ -220,28 +179,28 @@ theorem amt_eq (hG : G.Connected) (r : Fin m → ℝ) (x : Fin m) :
   unfold amt
   rw [hset, sum_insert hnot, sum_biUnion hdisj]
 
-theorem amt_root (hG : G.Connected) (r : Fin m → ℝ) : amt G o r o = ∑ z, r z := by
+theorem amt_root (hG : G.Connected) (r : Fin n → ℝ) : amt G o r o = ∑ z, r z := by
   unfold amt
   rw [filter_true_of_mem fun z _ => ?_]
   exact ⟨by simp, by simpa using iter_dist hG z⟩
 
-theorem amt_nonneg {r : Fin m → ℝ} (h : ∀ z, 0 ≤ r z) (x : Fin m) : 0 ≤ amt G o r x := sum_nonneg fun z _ => h z
+theorem amt_nonneg {r : Fin n → ℝ} (h : ∀ z, 0 ≤ r z) (x : Fin n) : 0 ≤ amt G o r x := sum_nonneg fun z _ => h z
 
-theorem amt_sub (g h : Fin m → ℝ) (x : Fin m) : amt G o (fun z => g z - h z) x = amt G o g x - amt G o h x :=
+theorem amt_sub (g h : Fin n → ℝ) (x : Fin n) : amt G o (fun z => g z - h z) x = amt G o g x - amt G o h x :=
   sum_sub_distrib _ _
 
 /-! ## The weights on the way -/
 
 /-- The weights `w`, after the amount `amt r c` has been moved from `c` to its parent for every `c ∈ P`. -/
-def mid (G : SimpleGraph (Fin m)) (o : Fin m) (w r : Fin m → ℝ) (P : Finset (Fin m)) (x : Fin m) : ℝ :=
+def mid (G : SimpleGraph (Fin n)) (o : Fin n) (w r : Fin n → ℝ) (P : Finset (Fin n)) (x : Fin n) : ℝ :=
   w x - (if x ∈ P then amt G o r x else 0) + ∑ c ∈ ch G o x, if c ∈ P then amt G o r c else 0
 
-variable {w r : Fin m → ℝ}
+variable {w r : Fin n → ℝ}
 
-theorem mid_empty (x : Fin m) : mid G o w r ∅ x = w x := by simp [mid]
+theorem mid_empty (x : Fin n) : mid G o w r ∅ x = w x := by simp [mid]
 
 /-- All amounts moved: the weights are `w - r`. -/
-theorem mid_all (hG : G.Connected) (hr : ∑ z, r z = 0) {P : Finset (Fin m)} (hP : ∀ y, y ≠ o → y ∈ P) (x : Fin m) :
+theorem mid_all (hG : G.Connected) (hr : ∑ z, r z = 0) {P : Finset (Fin n)} (hP : ∀ y, y ≠ o → y ∈ P) (x : Fin n) :
     mid G o w r P x = w x - r x := by
   have h1 : (if x ∈ P then amt G o r x else 0) = amt G o r x := by
     by_cases hx : x = o
@@ -253,7 +212,7 @@ theorem mid_all (hG : G.Connected) (hr : ∑ z, r z = 0) {P : Finset (Fin m)} (h
   rw [h1, h2, amt_eq hG r x]
   ring
 
-theorem mid_insert {P : Finset (Fin m)} {y : Fin m} (hy : y ∉ P) (hyo : y ≠ o) (x : Fin m) :
+theorem mid_insert {P : Finset (Fin n)} {y : Fin n} (hy : y ∉ P) (hyo : y ≠ o) (x : Fin n) :
     mid G o w r (insert y P) x = mid G o w r P x - (if x = y then amt G o r y else 0) +
       (if x = bfsPar G o y then amt G o r y else 0) := by
   have h1 : (if x ∈ insert y P then amt G o r x else 0) =
@@ -276,10 +235,10 @@ theorem mid_insert {P : Finset (Fin m)} {y : Fin m} (hy : y ∉ P) (hyo : y ≠ 
   ring
 
 /-- The weights on the way are close to `w`. -/
-theorem abs_mid_sub_le (hG : G.Connected) {g h b : Fin m → ℝ} (hg0 : ∀ z, 0 ≤ g z) (hh0 : ∀ z, 0 ≤ h z)
-    (hg : ∀ y, amt G o g y ≤ b y) (hh : ∀ y, amt G o h y ≤ b y) (P : Finset (Fin m)) (x : Fin m) :
+theorem abs_mid_sub_le (hG : G.Connected) {g h b : Fin n → ℝ} (hg0 : ∀ z, 0 ≤ g z) (hh0 : ∀ z, 0 ≤ h z)
+    (hg : ∀ y, amt G o g y ≤ b y) (hh : ∀ y, amt G o h y ≤ b y) (P : Finset (Fin n)) (x : Fin n) :
     |mid G o w (fun z => g z - h z) P x - w x| ≤ b x := by
-  have key : ∀ f : Fin m → ℝ, (∀ z, 0 ≤ f z) → 0 ≤ (∑ c ∈ ch G o x, if c ∈ P then amt G o f c else 0) ∧
+  have key : ∀ f : Fin n → ℝ, (∀ z, 0 ≤ f z) → 0 ≤ (∑ c ∈ ch G o x, if c ∈ P then amt G o f c else 0) ∧
       (∑ c ∈ ch G o x, if c ∈ P then amt G o f c else 0) ≤ amt G o f x := fun f hf => by
     refine ⟨sum_nonneg fun c _ => ?_, ?_⟩
     · split_ifs <;> [exact amt_nonneg hf c; exact le_rfl]
@@ -299,8 +258,8 @@ theorem abs_mid_sub_le (hG : G.Connected) {g h b : Fin m → ℝ} (hg0 : ∀ z, 
   constructor <;> split_ifs <;> linarith only [g1, g2, h1, h2, hgx, hhx]
 
 /-- The ratio condition for weights close to `w`. -/
-theorem ratio_le {a : Fin m → ℝ} {Q β : ℝ} (hβ0 : 0 ≤ β) (hQ : 0 ≤ Q) (hβ : lam * (1 + β) ≤ Q * (1 - β))
-    (ha : ∀ x, |a x - w x| ≤ β * w x) {x y : Fin m} (hy : 0 ≤ w y) (hxy : w x ≤ lam * w y) : a x ≤ Q * a y := by
+theorem ratio_le {a : Fin n → ℝ} {Q β : ℝ} (hβ0 : 0 ≤ β) (hQ : 0 ≤ Q) (hβ : lam * (1 + β) ≤ Q * (1 - β))
+    (ha : ∀ x, |a x - w x| ≤ β * w x) {x y : Fin n} (hy : 0 ≤ w y) (hxy : w x ≤ lam * w y) : a x ≤ Q * a y := by
   have h1 := (abs_le.1 (ha x)).2
   have h2 := (abs_le.1 (ha y)).1
   calc a x ≤ (1 + β) * w x := by linarith only [h1]
@@ -312,8 +271,8 @@ theorem ratio_le {a : Fin m → ℝ} {Q β : ℝ} (hβ0 : 0 ≤ β) (hQ : 0 ≤ 
 
 /-- A shift between weights that are both close to `k_o`. -/
 theorem shift_of_close (hG : G.Connected) (hl : 1 ≤ lam) {Q β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hQ : 0 ≤ Q)
-    (hβ : lam * (1 + β) ≤ Q * (1 - β)) {a b : Fin m → ℝ} (ha : ∀ x, |a x - kWt G lam o x| ≤ β * kWt G lam o x)
-    (hb : ∀ x, |b x - kWt G lam o x| ≤ β * kWt G lam o x) {x y : Fin m} (hxy : G.Adj x y)
+    (hβ : lam * (1 + β) ≤ Q * (1 - β)) {a b : Fin n → ℝ} (ha : ∀ x, |a x - kWt G lam o x| ≤ β * kWt G lam o x)
+    (hb : ∀ x, |b x - kWt G lam o x| ≤ β * kWt G lam o x) {x y : Fin n} (hxy : G.Adj x y)
     (off : ∀ z, z ≠ x → z ≠ y → a z = b z) (sum : a x + a y = b x + b y) : Shift Q a b x y where
   off := off
   sum := sum
@@ -325,7 +284,7 @@ theorem shift_of_close (hG : G.Connected) (hl : 1 ≤ lam) {Q β : ℝ} (hβ0 : 
   right := ratio_le hβ0 hQ hβ ha (kWt_nonneg (by linarith only [hl]) _) (kWt_le_lam_mul G hl hG hxy o)
 
 /-- A tree edge determines its lower end. -/
-theorem treeEdge_inj (hG : G.Connected) {c c' : Fin m} (hc : c ≠ o) (hc' : c' ≠ o)
+theorem treeEdge_inj (hG : G.Connected) {c c' : Fin n} (hc : c ≠ o) (hc' : c' ≠ o)
     (h : s(bfsPar G o c, c) = s(bfsPar G o c', c')) : c = c' := by
   rcases Sym2.eq_iff.1 h with ⟨-, h1⟩ | ⟨h1, h2⟩
   · exact h1
@@ -337,9 +296,9 @@ theorem treeEdge_inj (hG : G.Connected) {c c' : Fin m} (hc : c ≠ o) (hc' : c' 
 
 /-- Moving one amount along its tree edge is a shift. -/
 theorem shift_mid (hG : G.Connected) (hl : 1 ≤ lam) {Q β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hQ : 0 ≤ Q)
-    (hβ : lam * (1 + β) ≤ Q * (1 - β)) {a b : Fin m → ℝ} (ha : ∀ x, |a x - kWt G lam o x| ≤ β * kWt G lam o x)
-    (hb : ∀ x, |b x - kWt G lam o x| ≤ β * kWt G lam o x) {c : Fin m} (hc : c ≠ o) {f : ℝ}
-    (hab : ∀ x, a x = b x - (if x = c then f else 0) + (if x = bfsPar G o c then f else 0)) {x y : Fin m}
+    (hβ : lam * (1 + β) ≤ Q * (1 - β)) {a b : Fin n → ℝ} (ha : ∀ x, |a x - kWt G lam o x| ≤ β * kWt G lam o x)
+    (hb : ∀ x, |b x - kWt G lam o x| ≤ β * kWt G lam o x) {c : Fin n} (hc : c ≠ o) {f : ℝ}
+    (hab : ∀ x, a x = b x - (if x = c then f else 0) + (if x = bfsPar G o c then f else 0)) {x y : Fin n}
     (hxy : s(x, y) = s(bfsPar G o c, c)) : Shift Q a b x y := by
   have hne := bfsPar_ne hG hc
   have main : Shift Q a b (bfsPar G o c) c :=
@@ -349,40 +308,41 @@ theorem shift_mid (hG : G.Connected) (hl : 1 ≤ lam) {Q β : ℝ} (hβ0 : 0 ≤
   rcases Sym2.eq_iff.1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   exacts [main, main.symm]
 
-/-! ## A list of updates -/
+/-! ## A list of gates -/
 
 section Lists
 
-variable {γ : Type*} {st : Finset (Fin n) → Finset (Fin m)} {p Q β : ℝ} {W : γ → List (Edge n)} {x y : γ → Fin m}
+variable {β : ℝ}
 
 open Classical in
-/-- The vertices whose tree edge occurs in `l`. -/
-def below (G : SimpleGraph (Fin m)) (o : Fin m) (x y : γ → Fin m) (l : List γ) : Finset (Fin m) :=
-  univ.filter fun c => c ≠ o ∧ ∃ g ∈ l, s(x g, y g) = s(bfsPar G o c, c)
+/-- The sites whose tree edge occurs in `l`. -/
+def below (G : SimpleGraph (Fin n)) (o : Fin n) (l : List (Edge n)) : Finset (Fin n) :=
+  univ.filter fun c => c ≠ o ∧ ∃ e ∈ l, edgeSym e = s(bfsPar G o c, c)
 
-theorem mem_below {l : List γ} {c : Fin m} :
-    c ∈ below G o x y l ↔ c ≠ o ∧ ∃ g ∈ l, s(x g, y g) = s(bfsPar G o c, c) := by simp [below]
+theorem mem_below {l : List (Edge n)} {c : Fin n} :
+    c ∈ below G o l ↔ c ≠ o ∧ ∃ e ∈ l, edgeSym e = s(bfsPar G o c, c) := by simp [below]
 
-/-- The induction over the list, first update removed: each amount moves at the last update of its tree edge. -/
-theorem flow_le (hG : G.Connected) (hl : 1 ≤ lam) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hQ : 0 ≤ Q)
-    (hβ : lam * (1 + β) ≤ Q * (1 - β)) (hp : p ≤ 1) (hpQ : (1 - p) * (Q + 1) ≤ 1)
-    (hclose : ∀ P z, |mid G o (kWt G lam o) r P z - kWt G lam o z| ≤ β * kWt G lam o z) (l : List γ)
-    (hlf : ∀ g ∈ l, Fires q st p (W g) (x g) (y g)) (hla : ∀ g ∈ l, G.Adj (x g) (y g)) (D : Finset (Fin n)) :
-    ex q (l.flatMap W) D (fun D' => defW G lam o (st D')) ≤
-      out (mid G o (kWt G lam o) r (below G o x y l)) (st D) := by
+/-- The induction over the list, first gate removed: each amount moves at the last gate on its tree edge. -/
+theorem flow_le (hG : G.Connected) (hl : 1 ≤ lam) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hβ : lam * (1 + β) ≤ (q : ℝ) ^ 2 * (1 - β))
+    (hclose : ∀ P z, |mid G o (kWt G lam o) r P z - kWt G lam o z| ≤ β * kWt G lam o z) (l : List (Edge n))
+    (hla : ∀ e ∈ l, G.Adj e.1.1 e.1.2) (D : Finset (Fin n)) :
+    ex q l D (defW G lam o) ≤ out (mid G o (kWt G lam o) r (below G o l)) D := by
+  have hQ : (0 : ℝ) ≤ (q : ℝ) ^ 2 := by positivity
   induction l generalizing D with
   | nil =>
-    have h0 : below G o x y ([] : List γ) = ∅ := by ext c; simp [mem_below]
-    rw [List.flatMap_nil, ex_nil, h0]
+    have h0 : below G o ([] : List (Edge n)) = ∅ := by ext c; simp [mem_below]
+    rw [ex_nil, h0]
     exact le_of_eq (sum_congr rfl fun z _ => (mid_empty z).symm)
   | cons g l ih =>
-    rw [List.flatMap_cons, ex_append]
-    refine (ex_mono q _ D fun E => ih (fun g' h => hlf g' (List.mem_cons_of_mem _ h))
-      (fun g' h => hla g' (List.mem_cons_of_mem _ h)) E).trans ?_
-    refine (hlf g (by simp)).out_le hp hQ hpQ ?_ D
-    by_cases hc : ∃ c, c ≠ o ∧ c ∉ below G o x y l ∧ s(x g, y g) = s(bfsPar G o c, c)
+    have hcons : ex q (g :: l) D (defW G lam o) = ex q [g] D (fun E => ex q l E (defW G lam o)) :=
+      ex_append q [g] l D _
+    rw [hcons]
+    refine (ex_mono q _ D fun E => ih (fun g' h => hla g' (List.mem_cons_of_mem _ h)) E).trans ?_
+    refine gate_out_le ?_ D
+    by_cases hc : ∃ c, c ≠ o ∧ c ∉ below G o l ∧ edgeSym g = s(bfsPar G o c, c)
     · obtain ⟨c, hco, hcl, hcg⟩ := hc
-      have h1 : below G o x y (g :: l) = insert c (below G o x y l) := by
+      have h1 : below G o (g :: l) = insert c (below G o l) := by
         ext c'
         rw [mem_insert, mem_below, mem_below]
         simp only [List.mem_cons, exists_eq_or_imp]
@@ -395,9 +355,9 @@ theorem flow_le (hG : G.Connected) (hl : 1 ≤ lam) (hβ0 : 0 ≤ β) (hβ1 : β
           · exact ⟨h1, Or.inr h2⟩
       rw [h1]
       exact shift_mid hG hl hβ0 hβ1 hQ hβ (hclose _) (hclose _) hco (mid_insert hcl hco) hcg
-    · have h1 : below G o x y (g :: l) = below G o x y l := by
+    · have h1 : below G o (g :: l) = below G o l := by
         ext c
-        by_cases hcl : c ∈ below G o x y l
+        by_cases hcl : c ∈ below G o l
         · simp only [hcl, iff_true]
           obtain ⟨h1, g', h2, h3⟩ := mem_below.1 hcl
           exact mem_below.2 ⟨h1, g', List.mem_cons_of_mem _ h2, h3⟩
@@ -410,28 +370,27 @@ theorem flow_le (hG : G.Connected) (hl : 1 ≤ lam) (hβ0 : 0 ≤ β) (hβ1 : β
       rw [h1]
       exact shift_of_close hG hl hβ0 hβ1 hQ hβ (hclose _) (hclose _) (hla g (by simp)) (fun _ _ _ => rfl) rfl
 
-/-- Updates of edges of `G` do not increase the weight of the inactive vertices. -/
-theorem list_le (hG : G.Connected) (hl : 1 ≤ lam) (hlQ : lam ≤ Q) (hp : p ≤ 1) (hpQ : (1 - p) * (Q + 1) ≤ 1)
-    (l : List γ) (hlf : ∀ g ∈ l, Fires q st p (W g) (x g) (y g)) (hla : ∀ g ∈ l, G.Adj (x g) (y g))
-    (D : Finset (Fin n)) : ex q (l.flatMap W) D (fun D' => defW G lam o (st D')) ≤ defW G lam o (st D) := by
+/-- Gates on edges of `G` do not increase the weight of the inactive sites in expectation. -/
+theorem list_le (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam ≤ (q : ℝ) ^ 2) (l : List (Edge n))
+    (hla : ∀ e ∈ l, G.Adj e.1.1 e.1.2) (D : Finset (Fin n)) : ex q l D (defW G lam o) ≤ defW G lam o D := by
   have hmid : ∀ P z, mid G o (kWt G lam o) (fun _ => 0) P z = kWt G lam o z := fun P z => by simp [mid, amt]
-  refine (flow_le (β := 0) (r := fun _ => 0) hG hl le_rfl zero_le_one (by linarith only [hl, hlQ])
-    (by linarith only [hlQ]) hp hpQ (fun P z => by simp [hmid]) l hlf hla D).trans_eq ?_
+  refine (flow_le (β := 0) (r := fun _ => 0) hG hl le_rfl zero_le_one (by linarith only [hlq])
+    (fun P z => by simp [hmid]) l hla D).trans_eq ?_
   exact sum_congr rfl fun z _ => hmid _ z
 
 end Lists
 
 /-! ## The starting weights -/
 
-/-- `o` has the smallest relative weight of the vertices outside `S`. -/
-def IsMin (G : SimpleGraph (Fin m)) (lam : ℝ) (o : Fin m) (S : Finset (Fin m)) : Prop :=
+/-- `o` has the smallest relative weight of the sites outside `S`. -/
+def IsMin (G : SimpleGraph (Fin n)) (lam : ℝ) (o : Fin n) (S : Finset (Fin n)) : Prop :=
   ∀ o', defW G lam o S / volW G lam o ≤ defW G lam o' S / volW G lam o'
 
 /-- The amounts to move: with these `k_o - r` is `(1 - κ) k_o` outside `S`, the total is unchanged, and all weights on
 the way are close to `k_o`. -/
 theorem exists_start (hG : G.Connected) (hl : 1 ≤ lam) {κ β : ℝ} (hκ : 0 ≤ κ) (hκβ : ∀ o, κ * volW G lam o ≤ β)
-    {S : Finset (Fin m)} (hS : S.Nonempty) (hmin : IsMin G lam o S) :
-    ∃ r : Fin m → ℝ, ∑ z, r z = 0 ∧ (∀ z ∉ S, r z = κ * kWt G lam o z) ∧
+    {S : Finset (Fin n)} (hS : S.Nonempty) (hmin : IsMin G lam o S) :
+    ∃ r : Fin n → ℝ, ∑ z, r z = 0 ∧ (∀ z ∉ S, r z = κ * kWt G lam o z) ∧
       ∀ P z, |mid G o (kWt G lam o) r P z - kWt G lam o z| ≤ β * kWt G lam o z := by
   have hl0 : 0 < lam := by linarith only [hl]
   have hk := fun o z => (kWt_pos G hl0 o z).le
@@ -440,8 +399,8 @@ theorem exists_start (hG : G.Connected) (hl : 1 ≤ lam) {κ β : ℝ} (hκ : 0 
   have hZ0 : 0 ≤ Z := defW_nonneg G hl0 o S
   have hA0 : 0 < A := sum_pos (fun z _ => kWt_pos G hl0 o z) hS
   have hAZ : A + Z = volW G lam o := massW_add_defW G lam o S
-  set g : Fin m → ℝ := fun z => if z ∈ S then 0 else κ * kWt G lam o z with hgdef
-  set h : Fin m → ℝ := fun z => if z ∈ S then κ * (Z / A) * kWt G lam o z else 0 with hhdef
+  set g : Fin n → ℝ := fun z => if z ∈ S then 0 else κ * kWt G lam o z with hgdef
+  set h : Fin n → ℝ := fun z => if z ∈ S then κ * (Z / A) * kWt G lam o z else 0 with hhdef
   have hκZ : 0 ≤ κ * (Z / A) := mul_nonneg hκ (div_nonneg hZ0 hA0.le)
   have hg0 : ∀ z, 0 ≤ g z := fun z => by
     simp only [hgdef]; split_ifs <;> [exact le_rfl; exact mul_nonneg hκ (hk o z)]
@@ -499,25 +458,23 @@ theorem exists_start (hG : G.Connected) (hl : 1 ≤ lam) {κ β : ℝ} (hκ : 0 
     rw [div_le_iff₀ hA0]
     linarith only [h2]
 
-theorem out_start {κ : ℝ} {S : Finset (Fin m)} (hr : ∀ z ∉ S, r z = κ * kWt G lam o z) (t : ℝ) :
+theorem out_start {κ : ℝ} {S : Finset (Fin n)} (hr : ∀ z ∉ S, r z = κ * kWt G lam o z) (t : ℝ) :
     out (fun z => kWt G lam o z - t * r z) S = (1 - t * κ) * defW G lam o S := by
   rw [out, defW, mul_sum]
   exact sum_congr rfl fun z hz => by rw [hr z (mem_compl.1 hz)]; ring
 
 /-! ## The contraction -/
 
-/-- **One window.** If `l` contains every edge of `G`, the weight of the inactive vertices for the minimising centre is
-multiplied by at most `1 - κ`. -/
-theorem window_le {γ : Type*} {st : Finset (Fin n) → Finset (Fin m)} {p Q κ β : ℝ} {W : γ → List (Edge n)}
-    {x y : γ → Fin m} (hG : G.Connected) (hl : 1 ≤ lam) (hQ : 0 ≤ Q) (hκ : 0 ≤ κ)
-    (hκβ : ∀ o, κ * volW G lam o ≤ β) (hβ1 : β ≤ 1) (hβ : lam * (1 + β) ≤ Q * (1 - β)) (hp : p ≤ 1)
-    (hpQ : (1 - p) * (Q + 1) ≤ 1) (l : List γ) (hlf : ∀ g ∈ l, Fires q st p (W g) (x g) (y g))
-    (hla : ∀ g ∈ l, G.Adj (x g) (y g)) (hcov : ∀ i j, G.Adj i j → ∃ g ∈ l, s(x g, y g) = s(i, j))
-    {D : Finset (Fin n)} (hD : (st D).Nonempty) (hmin : IsMin G lam o (st D)) :
-    ex q (l.flatMap W) D (fun D' => defW G lam o (st D')) ≤ (1 - κ) * defW G lam o (st D) := by
+/-- **One window.** If `l` contains every edge of `G`, the weight of the inactive sites for the minimising centre is
+multiplied by at most `1 - κ` in expectation. -/
+theorem window_le {κ β : ℝ} (hG : G.Connected) (hl : 1 ≤ lam) (hκ : 0 ≤ κ) (hκβ : ∀ o, κ * volW G lam o ≤ β)
+    (hβ1 : β ≤ 1) (hβ : lam * (1 + β) ≤ (q : ℝ) ^ 2 * (1 - β)) (l : List (Edge n))
+    (hla : ∀ e ∈ l, G.Adj e.1.1 e.1.2) (hcov : ∀ i j, G.Adj i j → ∃ e ∈ l, edgeSym e = s(i, j))
+    {D : Finset (Fin n)} (hD : D.Nonempty) (hmin : IsMin G lam o D) :
+    ex q l D (defW G lam o) ≤ (1 - κ) * defW G lam o D := by
   have hβ0 : 0 ≤ β := (mul_nonneg hκ (zero_le_one.trans (one_le_volW G (by linarith only [hl]) o))).trans (hκβ o)
   obtain ⟨r, hr0, hr, hclose⟩ := exists_start hG hl hκ hκβ hD hmin
-  refine (flow_le hG hl hβ0 hβ1 hQ hβ hp hpQ hclose l hlf hla D).trans_eq ?_
+  refine (flow_le hG hl hβ0 hβ1 hβ hclose l hla D).trans_eq ?_
   have h := out_start hr 1
   rw [one_mul] at h
   rw [← h]
@@ -527,7 +484,7 @@ theorem window_le {γ : Type*} {st : Finset (Fin n) → Finset (Fin m)} {p Q κ 
 
 /-- **One gate on a random edge.** The weight of the inactive sites for the minimising centre is multiplied by at most
 `1 - w_min κ` in expectation. -/
-theorem edge_le {G : SimpleGraph (Fin n)} {o : Fin n} {pr : Edge n → ℝ} {κ β wmin : ℝ} (hG : G.Connected)
+theorem edge_le {pr : Edge n → ℝ} {κ β wmin : ℝ} (hG : G.Connected)
     (hl : 1 ≤ lam) (hκ : 0 ≤ κ) (hκβ : ∀ o, κ * volW G lam o ≤ β) (hβ1 : β ≤ 1)
     (hβ : lam * (1 + β) ≤ (q : ℝ) ^ 2 * (1 - β)) (hpr : ∀ e, 0 ≤ pr e) (hsum : ∑ e, pr e = 1)
     (hadj : ∀ e, pr e ≠ 0 → G.Adj e.1.1 e.1.2) (hw0 : 0 < wmin)
@@ -554,8 +511,8 @@ theorem edge_le {G : SimpleGraph (Fin n)} {o : Fin n} {pr : Edge n → ℝ} {κ 
     by_cases he : pr e = 0
     · simp [he]
     refine mul_le_mul_of_nonneg_left ?_ (hpr e)
-    refine (fires_gate (q := q) e).out_le (Q := (q : ℝ) ^ 2) (coefP_le_one q) (by positivity) (one_sub_coefP_mul q)
-      (a := a e) (b := k) ?_ V
+    show ex q [e] V (fun D => out k D) ≤ out (a e) V
+    refine gate_out_le ?_ V
     have hkk : ∀ z, |k z - k z| ≤ β * k z := fun z => by simpa using mul_nonneg hβ0 (hk z)
     by_cases hc : ∃ c, c ≠ o ∧ edgeSym e = s(bfsPar G o c, c)
     · obtain ⟨c, hco, hce⟩ := hc
@@ -627,25 +584,25 @@ theorem rate_le {Q Ω : ℝ} (hl : 1 ≤ lam) (hlQ : lam ≤ Q) (hΩ : ∀ o, vo
 
 /-! ## The smallest relative weight -/
 
-/-- The smallest relative weight of the vertices outside `S`, over all centres. -/
-def relW (G : SimpleGraph (Fin m)) (lam : ℝ) (S : Finset (Fin m)) : ℝ :=
-  ⨅ o : Fin m, defW G lam o S / volW G lam o
+/-- The smallest relative weight of the sites outside `S`, over all centres. -/
+def relW (G : SimpleGraph (Fin n)) (lam : ℝ) (S : Finset (Fin n)) : ℝ :=
+  ⨅ o : Fin n, defW G lam o S / volW G lam o
 
-theorem relW_le (o : Fin m) (S : Finset (Fin m)) : relW G lam S ≤ defW G lam o S / volW G lam o :=
+theorem relW_le (o : Fin n) (S : Finset (Fin n)) : relW G lam S ≤ defW G lam o S / volW G lam o :=
   ciInf_le (Finite.bddBelow_range _) o
 
-theorem relW_nonneg (hl0 : 0 < lam) (S : Finset (Fin m)) : 0 ≤ relW G lam S :=
+theorem relW_nonneg (hl0 : 0 < lam) (S : Finset (Fin n)) : 0 ≤ relW G lam S :=
   Real.iInf_nonneg fun o => div_nonneg (defW_nonneg G hl0 o S) (zero_le_one.trans (one_le_volW G hl0 o))
 
-theorem exists_isMin [Nonempty (Fin m)] (G : SimpleGraph (Fin m)) (lam : ℝ) (S : Finset (Fin m)) :
+theorem exists_isMin [Nonempty (Fin n)] (G : SimpleGraph (Fin n)) (lam : ℝ) (S : Finset (Fin n)) :
     ∃ o, IsMin G lam o S ∧ relW G lam S = defW G lam o S / volW G lam o := by
-  obtain ⟨o, ho⟩ := exists_eq_ciInf_of_finite (f := fun o : Fin m => defW G lam o S / volW G lam o)
+  obtain ⟨o, ho⟩ := exists_eq_ciInf_of_finite (f := fun o : Fin n => defW G lam o S / volW G lam o)
   exact ⟨o, fun o' => ho.le.trans (relW_le o' S), ho.symm⟩
 
-theorem relW_univ [Nonempty (Fin m)] : relW G lam univ = 0 := by simp [relW, defW]
+theorem relW_univ [Nonempty (Fin n)] : relW G lam univ = 0 := by simp [relW, defW]
 
 /-- An active centre has relative weight at most `1 - 1/Ω`. -/
-theorem relW_le_of_nonempty (hl0 : 0 < lam) {Ω : ℝ} (hΩ : ∀ o, volW G lam o ≤ Ω) {S : Finset (Fin m)}
+theorem relW_le_of_nonempty (hl0 : 0 < lam) {Ω : ℝ} (hΩ : ∀ o, volW G lam o ≤ Ω) {S : Finset (Fin n)}
     (hS : S.Nonempty) : relW G lam S ≤ 1 - 1 / Ω := by
   obtain ⟨v, hv⟩ := hS
   have h1 := one_le_volW G hl0 v
@@ -663,33 +620,30 @@ theorem relW_le_of_nonempty (hl0 : 0 < lam) {Ω : ℝ} (hΩ : ∀ o, volW G lam 
 
 /-! ## The potential -/
 
-/-- The potential of a state: `0` at the empty set, the smallest relative weight of the inactive vertices otherwise. -/
-def pot (G : SimpleGraph (Fin m)) (lam : ℝ) (st : Finset (Fin n) → Finset (Fin m)) (D : Finset (Fin n)) : ℝ :=
-  if D = ∅ then 0 else relW G lam (st D)
+/-- The potential of a set: `0` at the empty set, the smallest relative weight of the inactive sites otherwise. -/
+def pot (G : SimpleGraph (Fin n)) (lam : ℝ) (D : Finset (Fin n)) : ℝ := if D = ∅ then 0 else relW G lam D
 
-variable {st : Finset (Fin n) → Finset (Fin m)}
+theorem pot_empty : pot G lam ∅ = 0 := by simp [pot]
 
-theorem pot_empty : pot G lam st ∅ = 0 := by simp [pot]
+theorem pot_of_ne {D : Finset (Fin n)} (hD : D ≠ ∅) : pot G lam D = relW G lam D := ite_eq_right hD
 
-theorem pot_of_ne {D : Finset (Fin n)} (hD : D ≠ ∅) : pot G lam st D = relW G lam (st D) := ite_eq_right hD
-
-theorem pot_nonneg (hl0 : 0 < lam) (D : Finset (Fin n)) : 0 ≤ pot G lam st D := by
+theorem pot_nonneg (hl0 : 0 < lam) (D : Finset (Fin n)) : 0 ≤ pot G lam D := by
   unfold pot
   split_ifs <;> [exact le_rfl; exact relW_nonneg hl0 _]
 
-theorem pot_le (hl0 : 0 < lam) (o : Fin m) (D : Finset (Fin n)) :
-    pot G lam st D ≤ (volW G lam o)⁻¹ * defW G lam o (st D) := by
+theorem pot_le (hl0 : 0 < lam) (o : Fin n) (D : Finset (Fin n)) :
+    pot G lam D ≤ (volW G lam o)⁻¹ * defW G lam o D := by
   rw [← div_eq_inv_mul]
   unfold pot
   split_ifs
   exacts [div_nonneg (defW_nonneg G hl0 o _) (zero_le_one.trans (one_le_volW G hl0 o)), relW_le o _]
 
 /-- A contraction for the minimising centre is a contraction of the potential. -/
-theorem pot_contract [Nonempty (Fin m)] (hl0 : 0 < lam) {B : List (Edge n)} {η : ℝ} {D : Finset (Fin n)}
-    (hD : D ≠ ∅) (h : ∀ o, IsMin G lam o (st D) →
-      ex q B D (fun D' => defW G lam o (st D')) ≤ η * defW G lam o (st D)) :
-    ex q B D (pot G lam st) ≤ η * pot G lam st D := by
-  obtain ⟨o, ho, he⟩ := exists_isMin G lam (st D)
+theorem pot_contract (hl0 : 0 < lam) {B : List (Edge n)} {η : ℝ} {D : Finset (Fin n)} (hD : D ≠ ∅)
+    (h : ∀ o, IsMin G lam o D → ex q B D (defW G lam o) ≤ η * defW G lam o D) :
+    ex q B D (pot G lam) ≤ η * pot G lam D := by
+  have : Nonempty (Fin n) := ⟨(nonempty_iff_ne_empty.2 hD).choose⟩
+  obtain ⟨o, ho, he⟩ := exists_isMin G lam D
   have hv : 0 ≤ (volW G lam o)⁻¹ := inv_nonneg.2 (zero_le_one.trans (one_le_volW G hl0 o))
   refine (ex_mono q B D fun D' => pot_le hl0 o D').trans ?_
   rw [ex_smul, pot_of_ne hD, he, div_eq_inv_mul, mul_left_comm]

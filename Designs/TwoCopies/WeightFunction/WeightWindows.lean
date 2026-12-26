@@ -5,8 +5,8 @@ import Designs.TwoCopies.VoterReduction.ReductionProof
 # Theorem W: windows on every graph
 
 The potential `F(V)` is `0` at the empty set and otherwise the smallest value, over the centres `o`, of the relative
-weight `D_o(V)/Ω_o` of the inactive sites (`Moving.pot`, with the sites as vertices). Gates on edges of `G` do not
-increase it in expectation, and a block that fires every edge of `G` multiplies it by at most
+weight `D_o(V)/Ω_o` of the inactive sites (`Moving.pot`). Gates on edges of `G` do not increase it in expectation, and a
+block that fires every edge of `G` multiplies it by at most
 `1 - (q² - λ)/((q² + λ) Ω)` (`Moving.window_le`), hence by at most `1 - ρ` with the constant `ρ = rhoW` of
 `Designs/Model/TwoQueries/WeightStatement.lean`. Since `F ≤ 1 - 1/Ω`, and `Ω λ^{diam} F` is at least the number of
 inactive sites, both `alpha` and the expected number of inactive sites are at most `Ω² λ^{diam} (1 - ρ)^R`.
@@ -29,8 +29,8 @@ open StrongDesign.Coins StrongDesign.Moving
 
 variable {n : ℕ}
 
-/-- The potential with the sites as vertices. -/
-def siteF (G : SimpleGraph (Fin n)) (lam : ℝ) : Finset (Fin n) → ℝ := pot G lam fun D => D
+/-- The potential `F`. -/
+def siteF (G : SimpleGraph (Fin n)) (lam : ℝ) : Finset (Fin n) → ℝ := pot G lam
 
 section
 
@@ -81,12 +81,9 @@ theorem ex_siteF_le (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ) ^
     (hW : ∀ e ∈ W, G.Adj e.1.1 e.1.2) (V : Finset (Fin n)) : ex q W V (siteF G lam) ≤ siteF G lam V := by
   by_cases hV : V = ∅
   · rw [ex_of_absorbed q W (Or.inl hV)]
-  have : Nonempty (Fin n) := ⟨(nonempty_iff_ne_empty.2 hV).choose⟩
-  have h := pot_contract (G := G) (st := fun D => D) (q := q) (B := W) (η := 1) (by linarith only [hl] : 0 < lam) hV
-    fun o _ => by
-      have h1 := list_le (o := o) (st := fun D => D) hG hl hlq.le (coefP_le_one q) (one_sub_coefP_mul q) W
-        (fun e _ => fires_gate e) hW V
-      rwa [List.flatMap_singleton', ← one_mul (defW G lam o V)] at h1
+  have h := pot_contract (G := G) (q := q) (B := W) (η := 1) (by linarith only [hl] : 0 < lam) hV fun o _ => by
+    rw [one_mul]
+    exact list_le hG hl hlq.le W hW V
   rwa [one_mul] at h
 
 /-- One block firing every edge of `G` multiplies `E F` by at most `1 - κ`, `κ = (q² - λ)/((q² + λ) Ω)`. -/
@@ -96,13 +93,9 @@ theorem ex_siteF_block (hG : G.Connected) (hl : 1 ≤ lam) (hlq : lam < (q : ℝ
       (1 - ((q : ℝ) ^ 2 - lam) / (((q : ℝ) ^ 2 + lam) * Ω)) * siteF G lam V := by
   by_cases hV : V = ∅
   · rw [ex_of_absorbed q B (Or.inl hV), hV, siteF, pot_empty, mul_zero]
-  have hne := nonempty_iff_ne_empty.2 hV
-  have : Nonempty (Fin n) := ⟨hne.choose⟩
   obtain ⟨h1, h2, h3, h4⟩ := rate_le hl hlq.le hΩ hΩ1
-  refine pot_contract (G := G) (st := fun D => D) (by linarith only [hl] : 0 < lam) hV fun o ho => ?_
-  have h := window_le (st := fun D => D) hG hl (by positivity) h1 h2 h3 h4 (coefP_le_one q) (one_sub_coefP_mul q) B
-    (fun e _ => fires_gate e) hB hcov hne ho
-  rwa [List.flatMap_singleton'] at h
+  exact pot_contract (G := G) (by linarith only [hl] : 0 < lam) hV fun o ho =>
+    window_le hG hl h1 h2 h3 h4 B hB hcov (nonempty_iff_ne_empty.2 hV) ho
 
 end
 
