@@ -210,6 +210,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.randomEdgeLowerStar
 #print axioms StrongKDesign.randomEdgeLowerPath
 #print axioms StrongKDesign.nestedCuts_design
+#print axioms StrongKDesign.starSweepsLower
 
 /-! ### `Results/LowerBounds/RelativeError.lean` -/
 
@@ -229,6 +230,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.strongRelFixedOrder
 #print axioms StrongKDesign.strongRelDepthOrder
 #print axioms StrongKDesign.strongRelRandomPairsOrder
+#print axioms StrongKDesign.strongRelMinCutOrder
 
 /-! ### `Results/LowerBounds/TwoDesignsSharp.lean` -/
 
@@ -341,6 +343,7 @@ example : StrongKDesign.RandomEdgeLowerComplete := StrongKDesign.randomEdgeLower
 example : StrongKDesign.RandomEdgeLowerStar := StrongKDesign.randomEdgeLowerStar
 example : StrongKDesign.RandomEdgeLowerPath := StrongKDesign.randomEdgeLowerPath
 example : StrongKDesign.NestedCutsDesign := StrongKDesign.nestedCuts_design
+example : StrongKDesign.StarSweepsLower := StrongKDesign.starSweepsLower
 example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
 example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
@@ -351,6 +354,7 @@ example : StrongKDesign.RelBrickworkOrderLower := StrongKDesign.RelativeOrder.re
 example : StrongKDesign.StrongRelFixedOrder := StrongKDesign.strongRelFixedOrder
 example : StrongKDesign.StrongRelDepthOrder := StrongKDesign.strongRelDepthOrder
 example : StrongKDesign.StrongRelRandomPairsOrder := StrongKDesign.strongRelRandomPairsOrder
+example : StrongKDesign.StrongRelMinCutOrder := StrongKDesign.strongRelMinCutOrder
 example : StrongDesign.TwoDesignPerfectMatchingsLower := StrongDesign.twoDesignPerfectMatchingsLower
 example : StrongDesign.TwoDesignPairsLower := StrongDesign.twoDesignPairsLower
 example : StrongKDesign.RelativeGatesLowerSharp := StrongKDesign.relativeGatesLowerSharp

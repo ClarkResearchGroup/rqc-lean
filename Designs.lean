@@ -175,6 +175,9 @@ import Designs.LowerBounds.SharpTwoDesign.Experiment
 import Designs.LowerBounds.SharpTwoDesign.MatchingMoments
 import Designs.LowerBounds.SharpTwoDesign.Matchings
 import Designs.LowerBounds.SharpTwoDesign.Pairs
+import Designs.LowerBounds.StarSweeps.Proof
+import Designs.LowerBounds.StrongRelativeOrder.CutProof
+import Designs.LowerBounds.StrongRelativeOrder.CutStatement
 import Designs.LowerBounds.StrongRelativeOrder.Haar
 import Designs.LowerBounds.StrongRelativeOrder.Proof
 import Designs.LowerBounds.StrongRelativeOrder.SiteTest

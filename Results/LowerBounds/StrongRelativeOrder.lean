@@ -1,4 +1,6 @@
 import Designs.Model.AllToAllStatement
+import Designs.Model.GraphWeightStatement
+import Designs.Model.MinCutDefsStatement
 import Designs.Model.TwoQueries.CriteriaStatement
 import Designs.Model.TwoQueries.LightConeStatement
 import Designs.Model.TwoQueries.Statement
@@ -20,6 +22,9 @@ given `t` one may take the best `k ≤ t/2`.
   `T ≥ strongOrderBound n q k (1 + ε)`. This covers uniformly random perfect matchings and brickwork in any dimension.
 * `StrongRelRandomPairsOrder`: gates on independent uniformly random pairs of sites. The number of gates is at least
   about `n k (n − 1) log q`, without the factor `1 / log k`.
+* `StrongRelMinCutOrder`: gates on uniformly random edges of a connected graph with `E` edges and
+  smallest cut `c`. The number of gates is at least of order `(E / c) n t`, for `t` up to
+  `q^((n−1)/2) / 2`.
 
 For fixed `q` and `ε` and `4k ≤ q^(n−1)`, `strongOrderBound n q k (1 + ε)` is at least of order `n k / log (k + 1)`
 (`le_strongOrderBound` in `Designs/LowerBounds/StrongRelativeOrder/Proof.lean`). The versions that assume only the upper
@@ -63,6 +68,21 @@ def StrongRelRandomPairsOrder : Prop :=
   ∀ (n q k t T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → 2 * k ≤ t →
     IsStrongRelativeDesign (randomEdgeLaw q (unifW n) T) t ε →
       ((n : ℝ) - 2) * (k * (2 * ((n : ℝ) - 1) * Real.log q - Real.log (4 * k)) - Real.log (1 + ε)) ≤ 2 * T
+
+/-- **Random edges of a connected graph, in terms of the smallest cut.** Let `G` be a connected
+graph on `n ≥ 2` sites with `E = reE G` edges, `c` of them in a smallest cut (`IsMinCut G c`). If
+`T` gates on independent uniformly random edges of `G` form a strong `t`-design with relative error
+`ε`, then `(E − c) (k ((n−1) log q − log (4k)) − log (1 + ε)) ≤ c T` for every `k` with `2k ≤ t`. If
+moreover `n ≥ 3`, `2 ≤ t`, `4t² ≤ q^(n−1)` and `ε ≤ 1`, then `T ≥ (log q / 54) (E / c) n t`. -/
+def StrongRelMinCutOrder : Prop :=
+  ∀ (n q t T c : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ),
+    2 ≤ q → 2 ≤ n → G.Connected → IsMinCut G c →
+      IsStrongRelativeDesign (randomEdgeLaw q (reW G) T) t ε →
+      (∀ k : ℕ, 2 * k ≤ t →
+        ((reE G : ℝ) - c) * (k * (((n : ℝ) - 1) * Real.log q - Real.log (4 * k)) -
+          Real.log (1 + ε)) ≤ c * T) ∧
+      (3 ≤ n → 2 ≤ t → 4 * t ^ 2 ≤ q ^ (n - 1) → ε ≤ 1 →
+        Real.log q / 54 * ((reE G : ℝ) / c) * (n * t) ≤ T)
 
 end StrongKDesign
 
