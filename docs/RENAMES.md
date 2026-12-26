@@ -2807,4 +2807,5 @@ the moment, for one system with small errors (`Apriori.SmallErr`). There is no E
 Deleted from `Noisy/TheoremA/Hierarchy`: `eulStep`, `eul`, `eul_succ`, `eulStep_eq`, `eul_zero`, `eul_one`, `eul_basic`, `eul_nonneg`,
 `hB_eul_nonpos`, `statSup_super`, `eul_le_stat`, `noiseSup`, `hA_noiseSup`, `eul_le_noiseless`, `eul_le_noiseless_exp`; from `HierODE`: `expSup`,
 `hasDerivAt_expSup`, `hA_expSup`, `one_le_expSup`, `expSup_le_succ`, `expSup_super`; from `Apriori`: `pos_of_trace`, `chain_step`, `boundA`,
-`boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas.
+`boundB`, `one_le_boundA`, `one_le_boundB`, `apriori_a_of`, `apriori_b_of`; from `ChainMarkov`: `mtProd` and its lemmas; from `MomentProof`:
+`pair_mem_PW`, `single_mem_PW`, `final_bound`, `small_rates`.

@@ -210,7 +210,7 @@ theorem step_pointwise {n : ℕ} (hn : 2 ≤ n) {H R C' : ℝ} (hH : 1 ≤ H) (h
   have hRZ : R ≤ R * mt n X := le_mul_of_one_le_right hR0 hZ1
   have hx : ∀ j, 1 ≤ j → j ≤ n → |mt j X - e j| ≤ (1 + R) * mt n X := fun j hj1 hj2 => by
     refine (abs_sub _ _).trans ?_
-    linarith [hmZ j hj1 hj2, he j hj1 hj2]
+    linarith only [hmZ j hj1 hj2, he j hj1 hj2, hRZ]
   -- the lower-order error
   obtain ⟨D, hD⟩ : ∃ D : ℝ, D = ∑ j ∈ Finset.range (n - 1), |mt (j + 1) X - e (j + 1)| := ⟨_, rfl⟩
   have hD0 : 0 ≤ D := by rw [hD]; exact Finset.sum_nonneg fun _ _ => abs_nonneg _
@@ -239,7 +239,6 @@ theorem step_pointwise {n : ℕ} (hn : 2 ≤ n) {H R C' : ℝ} (hH : 1 ≤ H) (h
     calc D ^ 2 * mt n X ^ 4 ≤ (n * ((1 + R) * mt n X)) ^ 2 * mt n X ^ 4 :=
           mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hD0 hDle 2) (pow_nonneg hZ0 4)
       _ = U * mt n X ^ 6 := by rw [hU]; ring
-  have hNDZ : 0 ≤ N * (D * mt n X) := mul_nonneg hN0 (mul_nonneg hD0 hZ0)
   -- the remainder `G` of the mean
   obtain ⟨G, hG⟩ : ∃ G : ℝ, G = Pstep (kraus B K) (mt n) X - y - (1 - γ * n) * (mt n X - e n) := ⟨_, rfl⟩
   have hBn : hB (fun k => mt k X) n - hB e n
@@ -284,7 +283,7 @@ theorem step_pointwise {n : ℕ} (hn : 2 ≤ n) {H R C' : ℝ} (hH : 1 ≤ H) (h
         + γ * (N * (D * mt n X)) + (v + γ) * (c * (C * mt n X)) + (v + γ) * (c * (C' * mt n X)) := by
       rw [hL]; ring
     rw [s3]
-    linarith [hone'.trans t1, hy.trans t4]
+    linarith only [s1, s2, t2, t3, hone'.trans t1, hy.trans t4]
   -- its square
   obtain ⟨S, hS⟩ : ∃ S : ℝ, S = ∑ j ∈ Finset.range (n - 1), (mt (j + 1) X - e (j + 1)) ^ 2 := ⟨_, rfl⟩
   have hS0 : 0 ≤ S := by rw [hS]; exact Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -316,7 +315,7 @@ theorem step_pointwise {n : ℕ} (hn : 2 ≤ n) {H R C' : ℝ} (hH : 1 ≤ H) (h
           mul_le_mul_of_nonneg_left hG2 (by linarith)
       _ = 2 * ((v + γ) ^ 2 * E) + 2 * (4 * H / (v + γ) * (v + γ) ^ 2) * E := by ring
       _ = 2 * ((v + γ) ^ 2 * E) + 2 * (4 * H * (v + γ)) * E := by rw [hia]
-      _ ≤ 2 * (H * (v + γ) * E) + 2 * (4 * H * (v + γ)) * E := by linarith
+      _ ≤ 2 * (H * (v + γ) * E) + 2 * (4 * H * (v + γ)) * E := by linarith only [h3]
       _ = (v + γ) * (10 * H * E) := by ring
   -- the fluctuation
   have hfl2 : C₂ * Δ₂ * mt (2 * n) X ≤ (v + γ) * (C₂ * (c * mt (2 * n) X)) := by

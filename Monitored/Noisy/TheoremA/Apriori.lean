@@ -262,8 +262,8 @@ theorem Emt_le_of_budget {H : ℝ} (hH : 0 ≤ H) (k : ℕ) (hk : 1 ≤ k) : ∃
       have : 0 ≤ κ * (κ - 1) / 2 := div_nonneg (mul_nonneg hk0.le (by linarith)) zero_le_two
       exact add_nonneg (mul_nonneg hv this) (mul_nonneg hγ hk0.le)
     have hcoef : v * (κ * (κ - 1) / 2) + γ * κ ≤ κ ^ 2 * (v + γ) := by
-      have e1 : κ * (κ - 1) / 2 ≤ κ ^ 2 := by nlinarith [sq_nonneg κ]
-      have e2 : κ ≤ κ ^ 2 := by nlinarith
+      have e1 : κ * (κ - 1) / 2 ≤ κ ^ 2 := by linarith only [sq_nonneg κ, hk0]
+      have e2 : κ ≤ κ ^ 2 := by rw [sq]; exact le_mul_of_one_le_left hk0.le hk1
       have h1 := mul_le_mul_of_nonneg_left e1 hv
       have h2 := mul_le_mul_of_nonneg_left e2 hγ
       linarith
@@ -279,7 +279,7 @@ theorem Emt_le_of_budget {H : ℝ} (hH : 0 ≤ H) (k : ℕ) (hk : 1 ≤ k) : ∃
         rw [Nat.add_sub_cancel] at h1
         have h2 := mul_le_mul_of_nonneg_left hU hcoef0
         have h3 := mul_le_mul_of_nonneg_right hcoef hM0
-        linarith) t le_rfl
+        linarith only [h1, h2, h3]) t le_rfl
     refine h.trans (le_of_eq ?_)
     have e0 : Emt (kraus B K) (k + 1) 0 = 1 := Emt_zero hd0 _ (by omega)
     have e1 : 2 * (κ ^ 2 * (v + γ) * M) * H / (v + γ) = 2 * (κ ^ 2 * M) * H := by
