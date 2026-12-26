@@ -222,7 +222,7 @@ A random unitary is a strong $k$-design \emph{with relative error} $\varepsilon$
 to any of $U$, $U^T$, $U^\dagger$, $\bar U$, the probability of every outcome is within a factor $1\pm\varepsilon$ of the one for a
 Haar-random unitary (Lean: \lean{ApproxDesign.IsStrongRelativeDesign}, \lean{Results/Definitions/DesignVariants.lean}). Let
 \[
-M_0=k\,\ell\log\Bigl(1+\frac n\ell\Bigr),\qquad \ell=\log(2k).
+M_0=k\min(\ell,n)+\ell\log n,\qquad \ell=\log(2k).
 \]
 The terms with $M_0$ below are the cost of a burn-in: the first part of the circuit is a weak $k$-design with relative error $1$
 (Theorem~\ref{t:rel}). They are of lower order than $nk$ if $\log k=o(n)$.
@@ -366,7 +366,7 @@ $(1+\varepsilon)$ times the one of a Haar-random unitary, in the completely posi
 
 \begin{theorem}[Every architecture]\label{t:rel}
 Let $q\ge2$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$, and let
-$M=k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon$.
+$M=k\min(\ell,n)+\ell\log n+\log\frac1\varepsilon$.
 \begin{enumerate}
 \item[(a)] Any fixed circuit that contains $4\cdot10^{11}\log(q)\,M$ disjoint blocks, each a run of consecutive gates that
 connects all $n$ sites, is a weak $k$-design with relative error $\varepsilon$.
@@ -386,7 +386,7 @@ sentence on queries that also include $U^T$, or are all to $U^\dagger$ or $\bar 
 \begin{theorem}[From $2$ to $k$ with relative error]
 Let $q\ge2$, $k\ge1$ and $0<\varepsilon\le\frac14$, and let each gate act on a uniformly random edge of a connected graph. If $T_2$ gates
 form a weak $2$-design with relative error $\varepsilon$, or only with additive error $\varepsilon$, then
-$C(q)\,k\log(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$. The constant $C(q)$ is
+$C(q)\log(2k)\bigl(k+\log(1+\log n)\bigr)T_2$ gates form a weak $k$-design with relative error $\varepsilon$. The constant $C(q)$ is
 existential.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relRandomEdgeMatched}, \lean{relRandomEdgeMatchedAdd}
@@ -394,7 +394,7 @@ existential.
 
 \begin{theorem}[One sweep, repeated]
 Let $G$ be a connected graph of maximum degree at most $\Delta$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$. A circuit of
-$C(q,\Delta,\chi)\bigl(k\,\ell\log(1+\frac n\ell)+\log\frac1\varepsilon\bigr)$ repetitions of one layered sweep of $G$ with $\chi$ layers is a weak
+$C(q,\Delta,\chi)\bigl(k\min(\ell,n)+\ell\log n+\log\frac1\varepsilon\bigr)$ repetitions of one layered sweep of $G$ with $\chi$ layers is a weak
 $k$-design with relative error $\varepsilon$. This is a special case of Theorem~\ref{t:rel}(a).
 \end{theorem}
 {\raggedright\noindent Lean: \lean{IntervalProj.weakRelSweep} (\lean{Results/Weak/Relative/HigherMoments.lean}).\par}

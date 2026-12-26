@@ -822,6 +822,8 @@ import RqcLean
 #print axioms Rqc.CPLe.ampConj
 #print axioms Rqc.Weingarten.regionTwirl_specE
 #print axioms Rqc.Weingarten.twBC_comp_twAB_cpLe_exp_spec
+-- Haar/Weingarten/FirstCopyTwirl.lean (the twirl of one of t + 1 copies)
+#print axioms Rqc.Weingarten.posSemidef_sq_smul_firstCopyTwirl_sub
 -- Wave 4: Entropy/Sector/PositiveLift.lean, Channel/CondExp.lean (tools for Eisert Lemma 5.3)
 #print axioms Rqc.Drel_le_log_of_posSemidef
 #print axioms Rqc.mul_cfc_eq_cfc_mul

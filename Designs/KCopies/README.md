@@ -128,7 +128,7 @@ relative error `δ q^(2nk)` (`relSandwich_of_contraction` in `RqcLean/Channel/HS
 (`Designs/Strong/Relative/MatchingDesign`) in depth `O(nk + log(1/ε))` with explicit constants. No 2-design seed is used.
 
 Half of the factor `q^(2nk)` can be saved by a burn-in (`Designs/Strong/Relative/BurnIn`). If the first part of the circuit is a weak `k`-design with relative
-error `1`, which costs `O(k L log(1 + n/L))` layers by `relKDesign`, `relMatching` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
+error `1`, which costs `O(k min(L, n) + L log n)` layers, `L = log(2k)`, by `relKDesign`, `relMatching` or `relRandomEdge`, and the rest contracts by `δ`, then the whole has strong relative error at most
 `q^(nk) √(2 k!) δ`. This gives `brickworkRelDesign` (`Designs/Strong/Relative/BrickworkDesign`), `matchingRelDesign` (`Designs/Strong/Relative/Matchings/Design`) and
 `randomPairsRelDesign` (`Designs/Strong/Relative/RandomPairsDesign`), with explicit constants. The contraction rates are:
 
@@ -153,13 +153,13 @@ in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `
 `Designs/Operational/RelativeForms` proves that all of them are the same condition.
 
 `Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with
-`C (k L log(1 + n/L) + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
+`C (k min(L, n) + L log n + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
 gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. The constants are explicit multiples of `log q`. It uses
 the norm of the two brickwork layers on a path (`brickworkBound_two_overlap` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`), but no
 2-design count, no entropy and no strong-design result.
 
 `relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
-relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q) k log(2k) (1 + log(1 + log n)) T₂` gates. It takes the bounds on the
+relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q) log(2k) (k + log(1 + log n)) T₂` gates. It takes the bounds on the
 edge cuts from the proof of `randomEdgeMatchedLogLog` (`X_of_design`, `Designs/Graphs/CutClasses`) and the iteration below with one scale for
 each cut level `2^l c` (`Designs/Weak/Relative/HigherMoments/RandomEdges/CutLevels`, `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`).
 
@@ -171,18 +171,22 @@ In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/Hi
    proof orders the sites of the two blocks as one path in which the gate is the only edge between them, and uses the norm `2q/(q² + 1)` of the
    two brickwork layers on this path (`Merging/PathPair`). For qubits and a single site an induction on the size of the other block improves the
    result (`Merging/SiteGap`).
-2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). One iteration
-   (`Merging/Iterate`, `singlesP_le_of_scales`) uses only this gain, in proportion to the number of blocks, and the bound of step 3 after
-   every number of gates. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
+2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). The iteration
+   (`Merging/Iterate`) uses only this gain, in proportion to the number of blocks, and the bounds of step 3. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
    at least `c` times the number of blocks (`RandomEdges/OneGate`).
-3. The initial cost is at most `κ^(blocks − 1)`, and at most `κ^(2 N₁)` for every partition (`Merging/InitialCost`). `log κ` is of order
-   `k log(2k)`, and `Merging/Count` chooses `κ` and `N₁` such that the count has the form above.
+3. The initial cost is bounded by a recursion in the number of copies. The Haar twirl of the first of `t + 1` copies turns it into a
+   part of the reference, and this costs a factor `(t + 1)²` per block, for every `q` and every size of the blocks (`Merging/LowerCopy`,
+   `hsN_partCE_succ_le`, from `RqcLean/Haar/Weingarten/FirstCopyTwirl`). The iteration runs with one copy more at a time
+   (`Merging/CopyRecursion`, `CopyFamily.singlesP_le`), so the count contains `k L + L log n` and not a product of `k` and `log n`. For
+   `n < L` the bound `q^(2nk)` on the whole initial cost is used instead (`Merging/InitialCost`). `Merging/CopyChannels`
+   (`hsN_partCE_singlesP_le`) combines the two cases for fixed circuits, random gates and random matchings.
 4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RqcLean/Channel/HSToRelativeError`, `Merging/Choi`,
    `Criteria/Proof`; `RandomEdges/Choi`, `RandomEdges/Proof`).
 5. Random gates can miss a site. Each missed site costs a constant factor, and further gates of the same order remove this cost
    (`RandomEdges/UntouchedSites`).
 
-The merging inequality and the iteration are due to Li (arXiv:2612.28380), who treats all-to-all and 1D brickwork circuits.
+The merging inequality, the iteration and the idea of lowering the number of copies one at a time are due to Li (arXiv:2612.28380), who
+treats all-to-all and 1D brickwork circuits.
 
 ## Other parts
 
@@ -216,7 +220,7 @@ the path gap does not.
   compared with Haar. The assembly is `Design.lean`, `Half.lean` and `ColouredSweep.lean` there.
 - **Weak designs in relative error**: `IntervalProj.weakRelSweep` is a special case of `relKDesign`
   (`Designs/Weak/Relative/HigherMoments/Criteria/Proof`, see "Weak relative-error designs" above) and uses no 2-design seed. An independent
-  proof with the Choi matrix on two copies of the sites (`weakRelSweep_smoothing`) is in `Misc/Designs/StrongKDesign/IntervalProj/SmoothingProof`.
+  proof with the Choi matrix on two copies of the sites, for the larger count `k L log(1 + n/L) + log(1/ε)` (`weakRelSweep_smoothing`), is in `Misc/Designs/StrongKDesign/IntervalProj/SmoothingProof`.
 - **Lower bounds** that no proof here uses are in `Designs/LowerBounds/`.
 
 ## Sources

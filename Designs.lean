@@ -572,9 +572,12 @@ import Designs.Weak.Relative.HigherMoments.Matchings.IdleSite
 import Designs.Weak.Relative.HigherMoments.Matchings.Proof
 import Designs.Weak.Relative.HigherMoments.Matchings.Step
 import Designs.Weak.Relative.HigherMoments.Merging.Choi
+import Designs.Weak.Relative.HigherMoments.Merging.CopyChannels
+import Designs.Weak.Relative.HigherMoments.Merging.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
+import Designs.Weak.Relative.HigherMoments.Merging.LowerCopy
 import Designs.Weak.Relative.HigherMoments.Merging.Merge
 import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 import Designs.Weak.Relative.HigherMoments.Merging.PathPair

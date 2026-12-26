@@ -371,36 +371,43 @@ theorem isStrongRelativeDesign_of_burnIn (hq : 1 ≤ q) {ν ν₁ : Measure (UG 
 /-! ## The norm after the burn-in in terms of `relCount` -/
 
 theorem relCount_one (k n : ℕ) :
-    relCount k n 1 = k * (Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
-  rw [relCount, div_one, Real.log_one, add_zero, mul_assoc]
+    relCount k n 1 = k * min (Real.log (2 * k)) n + Real.log (2 * k) * Real.log n := by
+  rw [relCount, div_one, Real.log_one, add_zero]
 
 /-- `1 ≤ 6 log(q) relCount k n 1`. -/
 theorem one_le_log_mul_relCount (hq : 2 ≤ q) {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     1 ≤ 6 * (Real.log q * relCount k n 1) := by
-  have h := one_add_log_le hk hn
-  have h1 := Real.log_nonneg (show (1 : ℝ) ≤ n by exact_mod_cast hn)
+  have hlog2 := Real.log_two_gt_d9
+  have hL := log_two_le_log_two_mul hk
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have h2 : 1 ≤ 3 * relCount k n 1 := by
-    rw [relCount_one, mul_left_comm]
-    exact one_le_mul_of_one_le_of_one_le hk' (by linarith only [h, h1])
-  have h3 := mul_le_mul_of_nonneg_right (half_le_log_q hq)
-    (show 0 ≤ relCount k n 1 by linarith only [h2])
-  linarith only [h2, h3]
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have h1 : 1 / 3 ≤ min (Real.log (2 * k)) (n : ℝ) :=
+    le_min (by linarith only [hlog2, hL]) (by linarith only [hn'])
+  have h2 : min (Real.log (2 * k)) (n : ℝ) ≤ k * min (Real.log (2 * k)) (n : ℝ) :=
+    le_mul_of_one_le_left (by linarith only [h1]) hk'
+  have h3 : 0 ≤ Real.log (2 * k) * Real.log n :=
+    mul_nonneg (by linarith only [hlog2, hL]) (Real.log_natCast_nonneg n)
+  have h4 : 1 ≤ 3 * relCount k n 1 := by
+    rw [relCount_one]
+    linarith only [h1, h2, h3]
+  have h5 := mul_le_mul_of_nonneg_right (half_le_log_q hq)
+    (show 0 ≤ relCount k n 1 by linarith only [h4])
+  linarith only [h4, h5]
 
 /-- `k log (2k)` or `k n` is at most `2 relCount k n 1`. -/
 theorem le_relCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     k * Real.log (2 * k) ≤ 2 * relCount k n 1 ∨ k * n ≤ 2 * relCount k n 1 := by
-  have h2 := Real.log_two_gt_d9
-  have hL : 0 < Real.log (2 * k) := (Real.log_pos (by norm_num)).trans_le (log_two_le_log_two_mul hk)
+  have hL : 0 ≤ Real.log (2 * k) := (Real.log_nonneg one_le_two).trans (log_two_le_log_two_mul hk)
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  rw [relCount_one, mul_left_comm]
+  have h1 : 0 ≤ Real.log (2 * k) * Real.log n := mul_nonneg hL (Real.log_natCast_nonneg n)
+  rw [relCount_one]
   rcases le_total (Real.log (2 * k)) n with h | h
-  · have h1 : 1 ≤ n / Real.log (2 * k) := (one_le_div hL).2 h
-    have h3 : Real.log 2 ≤ Real.log (1 + n / Real.log (2 * k)) := Real.log_le_log two_pos (by linarith only [h1])
-    refine .inl (mul_le_mul_of_nonneg_left ?_ hk0)
-    rw [mul_left_comm]
-    exact le_mul_of_one_le_right hL.le (by linarith only [h2, h3])
-  · exact .inr (mul_le_mul_of_nonneg_left (le_two_mul_log hL (Nat.cast_nonneg n) h) hk0)
+  · have h2 : 0 ≤ k * Real.log (2 * k) := mul_nonneg hk0 hL
+    rw [min_eq_left h]
+    exact .inl (by linarith only [h1, h2])
+  · have h2 : (0 : ℝ) ≤ k * n := mul_nonneg hk0 (Nat.cast_nonneg n)
+    rw [min_eq_right h]
+    exact .inr (by linarith only [h1, h2])
 
 /-- `4 k! ≤ exp (k log (2k))²`. -/
 theorem four_mul_factorial_le {k : ℕ} (hk : 1 ≤ k) :

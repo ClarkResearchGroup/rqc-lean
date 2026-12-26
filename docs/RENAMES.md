@@ -3037,3 +3037,14 @@ The proof of the profile comparison bounds `|f''|` and the correction sum termwi
 New: `PhiGap.abs_f2_le`, `abs_cell_le`, `abs_Q_le`; `FirstOrderTerm.eps4_rhs_le` (`Misc/EntropyRates/FifthPowerRemainder`, a step of the proof of
 `main_eps2`). Deleted from `Profiles.PhiGap`: `integral_f2`, `f1_zero`, `f1_one`, `cell_upper`, `cell_lower`, `neg_f1_le`, `f2_nonpos_of_le_one`,
 `xi`, `xi_facts`, `integral_pos_neg_parts`, `sum_Icc_sq`, `Sw_nonneg`, `sumB_sub_Sw_ge`.
+
+## 26 December: relative error with `k + log n`
+
+`relCount` in `Results/Weak/Relative/HigherMoments` is now `k * min (log (2k)) n + log (2k) * log n + log (1/ε)`; the theorems that use it
+keep their names. The old count is `mergeCount` in `Misc/Designs/Sharpenings/Merge/EveryCircuitStatement`.
+
+The start of the merging proof is new (`Merging/LowerCopy`, `CopyRecursion` and `CopyChannels`, which use
+`RqcLean/Haar/Weingarten/FirstCopyTwirl`), and `singlesP_le_of_start` replaces `singlesP_le_of_scales`, `singlesP_le_of_steps` and
+`singlesP_le_of_windows`. Deleted with the old start: `StartConst` and its lemmas, `exists_startConst`, `startConst_relKappa`,
+`iter_start_le`, `iter_phase_one`, `iter_phase_one_step`, `iter_phase_one_scales`, `iter_log_le`, `natCast_le_three_mul_count`,
+`LawScales.unit_third_le`.
