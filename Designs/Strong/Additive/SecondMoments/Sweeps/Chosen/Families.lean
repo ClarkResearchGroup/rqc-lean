@@ -179,8 +179,8 @@ theorem fam_loss (ht : RootedTree r par dep) (hq : 2 ≤ q) {Δ : ℕ} (hdeg : �
     set v := 1 / (2 * (c : ℝ)) * famWt r par o (entry r par u o) with hv
     have hv0 : 0 ≤ v := mul_nonneg (by positivity) (hw _)
     have hve : famWt r par o (entry r par u o) = 2 * c * v := by
-      rw [hv]
-      field_simp
+      have hc0 : 2 * (c : ℝ) ≠ 0 := mul_ne_zero two_ne_zero (zero_lt_one.trans_le hc').ne'
+      rw [hv, ← mul_assoc, mul_one_div_cancel hc0, one_mul]
     have h1 : ∀ x ∈ fam r par u \ D, famWt r par o x = v := fun x hx =>
       famWt_of_ne ht o (mem_sdiff.1 hx).1 fun h => (mem_sdiff.1 hx).2 (by rw [h]; exact he)
     have hJ : ∑ x ∈ fam r par u \ D, famWt r par o x = k * v := by
@@ -281,7 +281,7 @@ theorem group_keep (hin : ∀ u, InB (S u) (W u))
       exact ih hnd' hd' D p hy hY' hp hpu' hFc
     have hYu : Disjoint Y (S u) := by_contra fun h => hs (hY u (by simp) h)
     -- after the update of `u` the assumptions still hold for the remaining blocks
-    have next : ∀ E, (∀ x ∉ S u, (x ∈ E ↔ x ∈ D)) → y ∈ E → ∀ p' : ℝ, p' ≤ 1 → (∀ v ∈ us, y ∈ S v → p' ≤ 1 / 2) →
+    have hnext : ∀ E, (∀ x ∉ S u, (x ∈ E ↔ x ∈ D)) → y ∈ E → ∀ p' : ℝ, p' ≤ 1 → (∀ v ∈ us, y ∈ S v → p' ≤ 1 / 2) →
         p' * c ≤ ex q (us.flatMap W) E F := fun E hE hyE p' hp' hpu'' =>
       ih hnd' hd' E p' hyE
         (fun v hv hYv => (settled_congr fun x hx =>
@@ -292,7 +292,7 @@ theorem group_keep (hin : ∀ u, InB (S u) (W u))
         (G := fun E => ex q (us.flatMap W) E F) fun E hE => by
           show c * (if S u ⊆ E then 1 else 0) ≤ ex q (us.flatMap W) E F
           by_cases h : S u ⊆ E
-          · have h2 := next E hE (h hyu) 1 le_rfl fun v hv hyv => absurd hyv (disjoint_left.1 (hdu v hv) hyu)
+          · have h2 := hnext E hE (h hyu) 1 le_rfl fun v hv hyv => absurd hyv (disjoint_left.1 (hdu v hv) hyu)
             rw [ite_eq_left h]
             linarith
           · rw [ite_eq_right h, mul_zero]
@@ -302,7 +302,7 @@ theorem group_keep (hin : ∀ u, InB (S u) (W u))
       have h3 := mul_le_mul_of_nonneg_right (hpu u (by simp) hyu) hc
       linarith
     · have h1 := ex_le_of_outside (q := q) (hin u) D (F := fun _ => p * c)
-        (G := fun E => ex q (us.flatMap W) E F) fun E hE => next E hE ((hE y hyu).2 hy) p hp hpu'
+        (G := fun E => ex q (us.flatMap W) E F) fun E hE => hnext E hE ((hE y hyu).2 hy) p hp hpu'
       rwa [ex_const] at h1
 
 /-- The inactive sites `Y` of `B` that no update changes still count, with probability at least `1/2`, as inactive sites
@@ -314,7 +314,7 @@ theorem group_keep_mix (hin : ∀ u, InB (S u) (W u))
     (hYB : Y ⊆ B \ D) (hY : ∀ x ∈ Y, ∀ u ∈ us, x ∈ S u → Disjoint D (S u) ∨ S u ⊆ D) :
     1 / 2 * ∑ x ∈ Y, w x ≤ ex q (us.flatMap W) D (mix w B) := by
   obtain ⟨y, hyD, hyB⟩ := not_disjoint_iff.1 hB
-  refine group_keep hin hfill (sum_nonneg fun x _ => hw x) (mix_nonneg hw B) us hnd hd D (1 / 2) hyD
+  refine group_keep (Y := Y) hin hfill (sum_nonneg fun x _ => hw x) (mix_nonneg hw B) us hnd hd D (1 / 2) hyD
     (fun u hu h => ?_) (by norm_num) (fun _ _ _ => le_rfl) fun E hyE hE => ?_
   · obtain ⟨x, hxY, hxS⟩ := not_disjoint_iff.1 h
     exact hY x hxY u hu hxS
@@ -361,16 +361,18 @@ theorem two_groups_drop (hin : ∀ u, InB (S u) (W u))
     (sum_le_sum hY).trans (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun v _ _ =>
       ex_nonneg _ _ _ (mix_nonneg hw (S v)))
   rw [← mul_sum] at hM
-  have hdT : ∀ i ∈ T, ∀ j ∈ T, i ≠ j → Disjoint ((S i \ D).filter fun x => ¬ P x) ((S j \ D).filter fun x => ¬ P x) :=
-    fun i hi j hj hij => disjoint_left.2 fun x h3 h4 =>
-      disjoint_left.1 (hdv i (List.mem_toFinset.1 (mem_filter.1 hi).1) j (List.mem_toFinset.1 (mem_filter.1 hj).1) hij)
-        (mem_sdiff.1 (mem_filter.1 h3).1).1 (mem_sdiff.1 (mem_filter.1 h4).1).1
-  have hdT' : ∀ i ∈ T', ∀ j ∈ T', i ≠ j → Disjoint (S i \ D) (S j \ D) := fun i hi j hj hij =>
-    disjoint_left.2 fun x h3 h4 =>
-      disjoint_left.1 (hdu i (List.mem_toFinset.1 (mem_filter.1 hi).1) j (List.mem_toFinset.1 (mem_filter.1 hj).1) hij)
-        (mem_sdiff.1 h3).1 (mem_sdiff.1 h4).1
+  have hmem : ∀ v ∈ T, v ∈ vs := fun v h => List.mem_toFinset.1 (mem_filter.1 h).1
+  have hmem' : ∀ u ∈ T', u ∈ us := fun u h => List.mem_toFinset.1 (mem_filter.1 h).1
+  have hdT : (T : Set (Fin n)).PairwiseDisjoint fun v => (S v \ D).filter fun x => ¬ P x := by
+    intro i hi j hj hij
+    exact disjoint_left.2 fun x h3 h4 => disjoint_left.1 (hdv i (hmem i (mem_coe.1 hi)) j (hmem j (mem_coe.1 hj)) hij)
+      (mem_sdiff.1 (mem_filter.1 h3).1).1 (mem_sdiff.1 (mem_filter.1 h4).1).1
+  have hdT' : (T' : Set (Fin n)).PairwiseDisjoint fun u => S u \ D := by
+    intro i hi j hj hij
+    exact disjoint_left.2 fun x h3 h4 => disjoint_left.1 (hdu i (hmem' i (mem_coe.1 hi)) j (hmem' j (mem_coe.1 hj)) hij)
+      (mem_sdiff.1 h3).1 (mem_sdiff.1 h4).1
   have hZ : ∑ v ∈ T, ∑ x ∈ (S v \ D).filter (fun x => ¬ P x), w x ≤ ∑ u ∈ T', ∑ x ∈ S u \ D, w x := by
-    rw [← sum_biUnion fun i hi j hj hij => hdT i hi j hj hij, ← sum_biUnion fun i hi j hj hij => hdT' i hi j hj hij]
+    rw [← sum_biUnion hdT, ← sum_biUnion hdT']
     refine sum_le_sum_of_subset_of_nonneg (fun x hx => ?_) fun x _ _ => hw x
     obtain ⟨v, -, hxv⟩ := mem_biUnion.1 hx
     obtain ⟨h3, h4⟩ := mem_filter.1 hxv
@@ -382,8 +384,8 @@ theorem two_groups_drop (hin : ∀ u, InB (S u) (W u))
       ∑ v ∈ T, ∑ x ∈ (S v \ D).filter (fun x => ¬ P x), w x := by
     rw [← sum_add_distrib]
     exact sum_congr rfl fun v _ => (sum_filter_add_sum_filter_not _ _ _).symm
-  have h3 := hT us
-  have h4 := hT vs
+  have h3 : ∑ u ∈ us.toFinset, mix w (S u) D = ∑ u ∈ T', ∑ x ∈ S u \ D, w x := hT us
+  have h4 : ∑ v ∈ vs.toFinset, mix w (S v) D = ∑ v ∈ T, ∑ x ∈ S v \ D, w x := hT vs
   rw [ex_append]
   linarith
 

@@ -351,7 +351,7 @@ theorem famWt_ge (ht : RootedTree r par dep) (o : Fin n) {Δ : ℕ} (hΔ : 1 ≤
       intro z hz
       by_cases h : z = r
       · rw [h]
-        have h2 := mul_le_of_le_one_left (famWt_nonneg (r := r) (par := par) o r) 
+        have h2 := mul_le_of_le_one_left (famWt_nonneg (r := r) (par := par) o r)
           (pow_le_one₀ h0 h1 : (1 / (2 * (Δ : ℝ))) ^ (d + 1) ≤ 1)
         exact ⟨h2, h2⟩
       · obtain ⟨a, b⟩ := ih (par z) (by have := ht.dep_par z h; omega)
