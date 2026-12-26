@@ -226,7 +226,7 @@ theorem cutAccept_le_exp {a b : ℕ} (hk : 1 ≤ k) (ha : k ≤ a) (hb : k ≤ b
           mul_le_mul_of_nonneg_right h5 (by positivity)
       _ = 4 * ((1 + j) * (a * b)) := by ring
       _ ≤ 4 * ((1 + j) * (a * b + j)) := by gcongr; linarith only [hj0]
-  have h2 : (k : ℝ) ^ k / k.factorial ≤ Real.exp k := Real.pow_div_factorial_le_exp hk0.le k
+  have h2 : (k : ℝ) ^ k / k.factorial ≤ Real.exp k := Real.pow_div_factorial_le_exp _ hk0.le k
   have h3 : Real.exp (-(k * Real.log (k / (4 * Real.exp 1)))) = 4 ^ k * Real.exp k / (k : ℝ) ^ k := by
     rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by positivity), div_pow, mul_pow, inv_div, ← Real.exp_nat_mul,
       mul_one]
