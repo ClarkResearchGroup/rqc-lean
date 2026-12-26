@@ -26,7 +26,6 @@ import ExactEntropy.Walk.Chain
 import ExactEntropy.Tools.IncrementTraces
 import ExactEntropy.Walk.GramSchmidt
 import ExactEntropy.Walk.Moments
-import ExactEntropy.Brownian.Model
 import ExactEntropy.Setting
 import ExactEntropy.OneStep.Rel
 import ExactEntropy.MeanChannel.Process

@@ -19,8 +19,8 @@ import RqcLean.Spectral.PowerSums
   `FirstOrderTerm.mean3` with `EulerMaclaurin.EDbound_tilde`, `FirstOrderTerm.cov3` with `Coefficient.covB_bound`, and
   `Coefficient.varZ_VB` with `Coefficient.VB_bound`. `2.72 + 2.265 + 4 + 0.012 = 8.997`.
 * **`Main.main_eps4`** (Theorem 1): `… ≤ 9.5ε² + R₄/d³ + (P²(1+log d)²/2 + K̃)/d⁴` (`AllTau.absorb4`, `c = 0`).
-* **`Main.main_eps4_phi`** (Corollary 1.2): closed-form `φ`, `… ≤ 9.5ε² + R₄/d³ + ((P(1+log d) + τ/2)²/2 + K̃)/d⁴`
-  (`Profiles.abs_Phi_add_phiC_le`, then `AllTau.absorb4` with `c = τ/2`: no extra `ε²`).
+* **`Main.main_eps4_phi`** (Corollary 1.2): closed-form `φ`, with the same right-hand side
+  (`Profiles.abs_Phi_add_phiC_le`, then `AllTau.absorb4` with `c = τ(2.6 + τ/4)`).
 * `Main.main_eps4_envelope`: Theorem 1 with `150(1+τ)³log(2+τ)/d³` (`AllTau.R4_le`).
 * **`Main.main_eps4_all`** (Prop. 7.1, Lean form): all `τ`, `φ` form,
   `… ≤ 9.5ε² + 1300(1+τ)³log(2+τ)/d³ + 9(1+τ)⁴(1+log d)²/d⁴`.
@@ -163,15 +163,15 @@ theorem main_eps4 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
   intro ε τ qs
   have h := main_eps4_q B hB htr hd hε hp2 t ht hτd
   simp only at h
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
+  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hτ0 : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
   have hqε : Coefficient.qq (stepC B) ≤ ε := (div_le_iff₀ hp2).mpr (Rqc.PowerSums.abs_p3_le _)
-  have hab := AllTau.absorb4 d (Coefficient.qq (stepC B)) ε τ 0 hdR hqε hτ0 le_rfl
+  have hab := AllTau.absorb4 d (Coefficient.qq (stepC B)) ε τ 0 hdR hqε hτ0 le_rfl (by positivity)
   have hqdef' : |Rqc.PowerSums.p (stepC B) 3| / Rqc.PowerSums.p (stepC B) 2 = Coefficient.qq (stepC B) := rfl
   rw [hqdef'] at h
   have hsplit : (FirstOrderTerm.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
-      = (FirstOrderTerm.Pt τ * (1 + log d) + 0) ^ 2 / (2 * (d : ℝ) ^ 4) + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
-    field_simp; ring
+      = (FirstOrderTerm.Pt τ * (1 + log d)) ^ 2 / (2 * (d : ℝ) ^ 4) + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
+    ring
   have hz : Coefficient.qq (stepC B) * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ) + 0 / (d : ℝ) ^ 2)
       = Coefficient.qq (stepC B) * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ)) := by ring
   rw [hz] at hab
@@ -188,11 +188,11 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     |∫ U, Fluct.S B t U ∂(Walk.P t)
         - (log d - EulerMaclaurin.D τ + qs * Profiles.phiC τ + Coefficient.g τ / (d : ℝ) ^ 2)|
       ≤ 9.5 * ε ^ 2 + AllTau.R4 τ / (d : ℝ) ^ 3
-        + ((FirstOrderTerm.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4 := by
+        + (FirstOrderTerm.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4 := by
   intro ε τ qs
   have h := main_eps4_q B hB htr hd hε hp2 t ht hτd
   simp only at h
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
+  have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
   have hτ0 : 0 < τ := mul_pos (Rqc.PowerSums.κ_pos (by omega) _ hp2) (by exact_mod_cast ht)
   set q := Coefficient.qq (stepC B) with hqdef
   have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
@@ -203,31 +203,29 @@ theorem main_eps4_phi (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
     show |Rqc.PowerSums.p (stepC B) 3 / Rqc.PowerSums.p (stepC B) 2| = q
     rw [abs_div, abs_of_pos hp2]
     rfl
-  have hphi : |Profiles.phiC τ + FirstOrderTerm.Phi τ d| ≤ τ / (2 * (d : ℝ) ^ 2) := by
+  have hphi : |Profiles.phiC τ + FirstOrderTerm.Phi τ d| ≤ τ * (2.6 + τ / 4) / (d : ℝ) ^ 2 := by
     rw [add_comm]; exact Profiles.abs_Phi_add_phiC_le d hd τ hτ0
   have hdiff :
       |(log d - EulerMaclaurin.D τ - qs * FirstOrderTerm.Phi τ d + Coefficient.g τ / (d : ℝ) ^ 2)
           - (log d - EulerMaclaurin.D τ + qs * Profiles.phiC τ + Coefficient.g τ / (d : ℝ) ^ 2)|
-        ≤ q * ((τ / 2) / (d : ℝ) ^ 2) := by
+        ≤ q * (τ * (2.6 + τ / 4) / (d : ℝ) ^ 2) := by
     have heq :
         (log d - EulerMaclaurin.D τ - qs * FirstOrderTerm.Phi τ d + Coefficient.g τ / (d : ℝ) ^ 2)
             - (log d - EulerMaclaurin.D τ + qs * Profiles.phiC τ + Coefficient.g τ / (d : ℝ) ^ 2)
           = -(qs * (Profiles.phiC τ + FirstOrderTerm.Phi τ d)) := by ring
     rw [heq, abs_neg, abs_mul, hqsabs]
-    have : τ / (2 * (d : ℝ) ^ 2) = (τ / 2) / (d : ℝ) ^ 2 := by ring
-    rw [← this]
     exact mul_le_mul_of_nonneg_left hphi hq0
   have htri := abs_sub_le (∫ U, Fluct.S B t U ∂(Walk.P t))
     (log d - EulerMaclaurin.D τ - qs * FirstOrderTerm.Phi τ d + Coefficient.g τ / (d : ℝ) ^ 2)
     (log d - EulerMaclaurin.D τ + qs * Profiles.phiC τ + Coefficient.g τ / (d : ℝ) ^ 2)
-  have hab := AllTau.absorb4 d q ε τ (τ / 2) hdR hqε hτ0.le (by linarith)
-  have hsplit : ((FirstOrderTerm.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
-      = (FirstOrderTerm.Pt τ * (1 + log d) + τ / 2) ^ 2 / (2 * (d : ℝ) ^ 4)
+  have hab := AllTau.absorb4 d q ε τ (τ * (2.6 + τ / 4)) hdR hqε hτ0.le (by positivity) le_rfl
+  have hsplit : (FirstOrderTerm.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
+      = (FirstOrderTerm.Pt τ * (1 + log d)) ^ 2 / (2 * (d : ℝ) ^ 4)
         + EulerMaclaurin.Ktilde τ / (d : ℝ) ^ 4 := by
-    field_simp
-  have hmul : q * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ) + τ / 2 / (d : ℝ) ^ 2)
+    ring
+  have hmul : q * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ) + τ * (2.6 + τ / 4) / (d : ℝ) ^ 2)
       = q * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ))
-        + q * ((τ / 2) / (d : ℝ) ^ 2) := by ring
+        + q * (τ * (2.6 + τ / 4) / (d : ℝ) ^ 2) := by ring
   rw [hmul] at hab
   rw [hsplit]
   linarith
@@ -278,7 +276,7 @@ theorem main_eps4_all (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd :
       apply div_le_div_of_nonneg_right _ (by positivity)
       linarith
     have hc := AllTau.d4_coeff_le τ (log d) hτ0.le hlogd0
-    have hc' : ((FirstOrderTerm.Pt τ * (1 + log d) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
+    have hc' : (FirstOrderTerm.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
         ≤ 9 * (1 + τ) ^ 4 * (1 + log d) ^ 2 / (d : ℝ) ^ 4 :=
       div_le_div_of_nonneg_right hc (by positivity)
     linarith

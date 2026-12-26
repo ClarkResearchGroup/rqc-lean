@@ -10,6 +10,7 @@ of Theorem 3'.
 
 * `Rm`, `Rcoef`, `Rprime`: the definitions of the remainder (`rfl`-equal to those of `Misc/ExactEntropy/Statement.lean`);
 * `R4_le_Rcoef`: `R₄(τ) + K(τ)/16 ≤ R(τ)`; `log_sq_bound`: `(1 + log d)² ≤ 0.89 d` for `d ≥ 16`;
+* `eps4_rhs_le`: the right-hand side of `Main.main_eps4` and `Main.main_eps4_phi` is at most `15.4ε² + R′(τ)/d³`;
 * `Rcoef_le`, `Rprime_le`: the envelopes `380(1+τ)⁵`, `490(1+τ)⁵`; `Covariance.K_le_rate`, `Coefficient.EDEM_bound`;
 * **`Main.main_eps2`**, `Main.main_eps2_envelope`, `Main.fluct_eps2`.
 -/
@@ -20,8 +21,7 @@ noncomputable section
 
 namespace Covariance
 
-/-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`
-(analogous to `EulerMaclaurin.R`, one Taylor order lower). -/
+/-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`. -/
 private def rate_Q (s : ℝ) : ℝ := 1 - Real.exp (-s) * (1 + s + s ^ 2 / 2 + s ^ 3 / 6)
 
 private theorem hasDerivAt_rate_Q (s : ℝ) : HasDerivAt rate_Q (Real.exp (-s) * s ^ 3 / 6) s := by
@@ -88,7 +88,7 @@ def Rcoef (τ : ℝ) : ℝ :=
   0.084 * (1 + τ) ^ 3 + ((0.635 * ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + EulerMaclaurin.K τ / 16
     + Rm τ
 
-/-- the Euler–Maclaurin error in the form `K(τ)/(16d³)`, `d ≥ 16` -/
+/-- the error of `EDEM` against its limit in the form `K(τ)/(16d³)`, `d ≥ 16` -/
 theorem EDEM_bound (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2|
       ≤ EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
@@ -337,6 +337,30 @@ theorem Rprime_le (τ : ℝ) (hτ : 0 ≤ τ) : Rprime τ ≤ 490 * (1 + τ) ^ 5
   unfold Rprime
   nlinarith
 
+/-- the right-hand side of `Main.main_eps4` and `Main.main_eps4_phi` is at most `15.4ε² + R′(τ)/d³` -/
+theorem eps4_rhs_le (d ε τ : ℝ) (hdR : 16 ≤ d) (hτ : 0 ≤ τ) :
+    9.5 * ε ^ 2 + AllTau.R4 τ / d ^ 3 + (Pt τ ^ 2 * (1 + Real.log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / d ^ 4
+      ≤ 15.4 * ε ^ 2 + Rprime τ / d ^ 3 := by
+  have hd0 : 0 < d := by linarith only [hdR]
+  have hR := Coefficient.R4_le_Rcoef τ hτ
+  have hK := EulerMaclaurin.Ktilde_le_K τ hτ
+  have hlog := mul_le_mul_of_nonneg_left (log_sq_bound d hdR) (sq_nonneg (Pt τ))
+  have hK0 : 0 ≤ EulerMaclaurin.K τ := (EulerMaclaurin.Ktilde_nonneg τ hτ).trans hK
+  have h1 : (Pt τ ^ 2 * (1 + Real.log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / d ^ 4
+      ≤ (0.445 * Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / d ^ 3 := by
+    have e : (0.445 * Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / d ^ 3
+        = (0.445 * Pt τ ^ 2 + EulerMaclaurin.K τ / 16) * d / d ^ 4 := by field_simp
+    rw [e]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    nlinarith only [hlog, hK, mul_nonneg hK0 (sub_nonneg.2 hdR)]
+  have h2 : AllTau.R4 τ / d ^ 3 + (0.445 * Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / d ^ 3
+      ≤ Rprime τ / d ^ 3 := by
+    rw [← add_div]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    unfold Rprime
+    linarith only [hR]
+  linarith only [h1, h2, sq_nonneg ε]
+
 end FirstOrderTerm
 
 namespace Main
@@ -355,29 +379,10 @@ theorem main_eps2 (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 
       ≤ 15.4 * ε ^ 2 + FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3 := by
   intro ε τ qs
   have hdR : (16 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith only [hdR]
   have hτ : 0 ≤ τ := mul_nonneg (Rqc.PowerSums.κ_pos (by omega) _ hp2).le (Nat.cast_nonneg t)
   have h := main_eps4 B hB htr hd hε hp2 t ht hτd
   simp only at h
-  refine h.trans ?_
-  have hR := Coefficient.R4_le_Rcoef τ hτ
-  have hK := EulerMaclaurin.Ktilde_le_K τ hτ
-  have hlog := mul_le_mul_of_nonneg_left (FirstOrderTerm.log_sq_bound d hdR) (sq_nonneg (FirstOrderTerm.Pt τ))
-  have hK0 : 0 ≤ EulerMaclaurin.K τ := (EulerMaclaurin.Ktilde_nonneg τ hτ).trans hK
-  have h1 : (FirstOrderTerm.Pt τ ^ 2 * (1 + log d) ^ 2 / 2 + EulerMaclaurin.Ktilde τ) / (d : ℝ) ^ 4
-      ≤ (0.445 * FirstOrderTerm.Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3 := by
-    have e : (0.445 * FirstOrderTerm.Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3
-        = (0.445 * FirstOrderTerm.Pt τ ^ 2 + EulerMaclaurin.K τ / 16) * d / (d : ℝ) ^ 4 := by field_simp
-    rw [e]
-    refine div_le_div_of_nonneg_right ?_ (by positivity)
-    nlinarith only [hlog, hK, mul_nonneg hK0 (sub_nonneg.2 hdR)]
-  have h2 : AllTau.R4 τ / (d : ℝ) ^ 3 + (0.445 * FirstOrderTerm.Pt τ ^ 2 + EulerMaclaurin.K τ / 16) / (d : ℝ) ^ 3
-      ≤ FirstOrderTerm.Rprime τ / (d : ℝ) ^ 3 := by
-    rw [← add_div]
-    refine div_le_div_of_nonneg_right ?_ (by positivity)
-    unfold FirstOrderTerm.Rprime
-    linarith only [hR]
-  linarith only [h1, h2, sq_nonneg ε]
+  exact h.trans (FirstOrderTerm.eps4_rhs_le d ε τ hdR hτ)
 
 /-- **Theorem 1** of rate_note3 with the envelope `R′(τ) ≤ 490(1+τ)⁵` -/
 theorem main_eps2_envelope (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 16 ≤ d)

@@ -1,5 +1,5 @@
 import EntropyRates.Covariance.Master1
-import ExactEntropy.Brownian.Model
+import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Tools.EulerMaclaurinKernel
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import ExactEntropy.Walk.Process
@@ -21,7 +21,7 @@ import RqcLean.Spectral.Psi
   `Fluct.zeta11_stepMat`; `E D̂` is `Walk.E_Dhat`, the note's `v2, Cor. 24`).
 * `covB d τ` (`def:covB`): the right side with every `ψ_L(A)^t` replaced by `e^{τΛ(L−δ)}`, written
   out with `α = τ(d−1)/d²`, `α′ = τ(d+1)/d²`, `z_m = e^{−τ(m−1)/d}`, `θ_B = e^{−τ/d²}`, and `E D̂`
-  replaced by `EulerMaclaurin.EDEM τ d` (`= Brownian.EDhatB d τ`, `Brownian.ED_brownian`).
+  replaced by its value `EulerMaclaurin.EDEM τ d` in the same model.
 -/
 
 open MeasureTheory Matrix Finset

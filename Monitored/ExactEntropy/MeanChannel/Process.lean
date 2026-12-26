@@ -1,6 +1,6 @@
 import ExactEntropy.OneStep.Rel
 import ExactEntropy.Tools.PowerSumBounds
-import ExactEntropy.Brownian.Model
+import ExactEntropy.EulerMaclaurinJ
 import ExactEntropy.MeanChannel
 import ExactEntropy.CleanFromExplicit
 import ExactEntropy.Walk.Process
@@ -9,7 +9,7 @@ import RqcLean.Spectral.PowerSums
 import RqcLean.Spectral.Psi
 
 /-!
-# §5 Mean channel = distance to the Brownian model; Proposition 4 on the process
+# §5 Mean channel; Proposition 4 on the process
 
 `prop:mean-vs-D` and `cor:meansimple` for the monitored process `Walk.X B t` itself (no `Model`, no
 `PivotFacts`; only Harish-Chandra's formula `Rqc.HC.harishChandra`, which enters through
@@ -17,11 +17,11 @@ import RqcLean.Spectral.Psi
 
 Structure: with `τ = κ t`,
 
-  `E D̂_t − D(τ) = (E D̂_t − E_{ν_{τ,d}} D̂) + (EDEM(τ,d) − D(τ))`,
+  `E D̂_t − D(τ) = (E D̂_t − EDEM(τ,d)) + (EDEM(τ,d) − D(τ))`.
 
-using `E_{ν_{τ,d}} D̂ = EDEM(τ,d)` (`Brownian.ED_brownian`, `thm:ED-brownian`).
-* `MeanChannel.gap` — the display of §5: `E D̂_t − E_ν D̂ = t[g₁ − κ(d−1)/(2d²)]
-  − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]` (`Walk.E_Dhat` against `Brownian.ED_brownian`);
+In the paper `EDEM(τ,d)` is the mean of `D̂` in the Brownian model `ν_{τ,d}` (`thm:ED-brownian`); here it is only a formula.
+* `MeanChannel.gap` — the display of §5: `E D̂_t − EDEM(τ,d) = t[g₁ − κ(d−1)/(2d²)]
+  − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]` (from `Walk.E_Dhat`);
 * `MeanChannel.comparison` — the first bracket: `lem:m1` (`OneStep.m1`), `prop:rel` (`OneStep.rel_log`),
   `lem:mean` (`MeanChannel.mean_channel`);
 * `MeanChannel.mean_vs_D_gen` — `prop:mean-vs-D` (second bracket: `EulerMaclaurin.EDbound`);
@@ -45,22 +45,22 @@ section process
 
 variable {k : ℕ} (B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
 
-/-- **The mean channel is the distance to the Brownian model** :
-`E D̂_t − E_{ν_{τ,d}} D̂ = t[g₁ − κ(d−1)/(2d²)] − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]`,
+/-- **The mean channel**: the difference of `E D̂_t` and `EDEM(τ,d)`,
+`E D̂_t − EDEM(τ,d) = t[g₁ − κ(d−1)/(2d²)] − (1/d) Σ_{j=1}^{d−1} ((d−j)/j)[ζ_{j+1}^t − e^{−τj/d}]`,
 `τ = κ t`, `d = k + 1`. -/
 theorem gap (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = (k + 1 : ℕ)) (t : ℕ) {g₁ : ℝ}
     (hg : HasDerivAt (fun n => Rqc.Spectral.psi (shift (staircase (k + 1)) n 0) (Setting.stepMat B))
       g₁ 1) :
     ∫ U, Walk.Dhat B t U ∂(Walk.P t)
-        - Brownian.EDhatB (k + 1) (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t)
+        - EulerMaclaurin.EDEM (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t) (k + 1)
       = t * (g₁ - Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * (((k + 1 : ℕ) : ℝ) - 1)
             / (2 * ((k + 1 : ℕ) : ℝ) ^ 2))
         - 1 / ((k + 1 : ℕ) : ℝ) * ∑ j ∈ Icc 1 (k + 1 - 1), (((k + 1 : ℕ) : ℝ) - j) / j
             * (OneStep.zeta B (j + 1) ^ t
               - Real.exp (-(Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t * j / ((k + 1 : ℕ) : ℝ)))) := by
   have hE := Walk.E_Dhat B hB htr t hg
-  rw [Brownian.ED_brownian (by omega), hE]
+  rw [hE]
   unfold EulerMaclaurin.EDEM
   simp only [OneStep.psi_shift_one_eq_zeta, Fin.val_succ]
   set κ0 := Rqc.PowerSums.κ (k + 1) (Setting.stepC B)
@@ -88,8 +88,8 @@ theorem gap (hB : IsUnit B.det)
   simp only [neg_mul, neg_div]
   ring
 
-/-- **Comparison with the Brownian model** (first bracket of `prop:mean-vs-D`):
-`|E D̂_t − E_{ν_{τ,d}} D̂| ≤ η̄/(1−η̄) + τ(d−1)ρ₁/(2d²)`. -/
+/-- **Comparison with `EDEM`** (first bracket of `prop:mean-vs-D`):
+`|E D̂_t − EDEM(τ,d)| ≤ η̄/(1−η̄) + τ(d−1)ρ₁/(2d²)`. -/
 theorem comparison (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = (k + 1 : ℕ)) (hd : 3 ≤ k + 1)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
@@ -100,7 +100,7 @@ theorem comparison (hB : IsUnit B.det)
         ≤ ηb)
     (hηb1 : ηb < 1) :
     |∫ U, Walk.Dhat B t U ∂(Walk.P t)
-        - Brownian.EDhatB (k + 1) (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t)|
+        - EulerMaclaurin.EDEM (Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t) (k + 1)|
       ≤ ηb / (1 - ηb)
         + Rqc.PowerSums.κ (k + 1) (Setting.stepC B) * t * (((k + 1 : ℕ) : ℝ) - 1)
             * OneStep.ρ₁P (k + 1) (Setting.stepC B) / (2 * ((k + 1 : ℕ) : ℝ) ^ 2) := by
@@ -190,8 +190,7 @@ variable {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-- **Proposition 4** (`prop:mean-vs-D`) on the process, general `η̄`:
 `|E D̂_t − D(τ)| ≤ |δD(τ)|/d² + K(τ)/d⁴ + η̄/(1−η̄) + τ(d−1)ρ₁/(2d²)`, `τ = κ t`.
-Proof: `E D̂_t − D = (E D̂_t − E_ν D̂) + (EDEM − D)` (`comparison`, `Brownian.ED_brownian`,
-`EulerMaclaurin.EDbound`). -/
+Proof: `E D̂_t − D = (E D̂_t − EDEM) + (EDEM − D)` (`comparison`, `EulerMaclaurin.EDbound`). -/
 theorem mean_vs_D_gen (hB : IsUnit B.det)
     (htr : (Setting.stepMat B).trace.re = d) (hd : 3 ≤ d)
     (hε : Rqc.PowerSums.ε (Setting.stepC B) ≤ 1 / 33) (hp2 : 0 < Rqc.PowerSums.p (Setting.stepC B) 2)
@@ -211,10 +210,9 @@ theorem mean_vs_D_gen (hB : IsUnit B.det)
   have hκpos : 0 < Rqc.PowerSums.κ (k + 1) (Setting.stepC B) :=
     Rqc.PowerSums.κ_pos (by omega) _ hp2
   have hτpos : 0 < τ := by positivity
-  -- first bracket: comparison with the Brownian model, `E_ν D̂ = EDEM`
+  -- first bracket: comparison with `EDEM`
   have h1 := comparison B hB htr hd hε hp2 t ht ηb hηb hηb1
-  rw [Brownian.ED_brownian (by omega)] at h1
-  -- second bracket: Euler–Maclaurin
+  -- second bracket: `EDEM` against its limit
   have h2 := EulerMaclaurin.EDbound τ hτpos (k + 1) (by omega)
   have h3 : |EulerMaclaurin.δD τ / ((k + 1 : ℕ) : ℝ) ^ 2|
       = |EulerMaclaurin.δD τ| / ((k + 1 : ℕ) : ℝ) ^ 2 := by

@@ -9,7 +9,8 @@ import EntropyRates.Proof
 `ExactEntropyStatement.theorem3` and `theorem3'` are the proofs of the propositions `Theorem3`, `Theorem3'` stated in
 `Misc/ExactEntropy/Statement.lean`. `theorem3` (all `t ≥ 1`, closed-form limiting profile `φ`) is proved from
 `Main.main_eps2_all`, and `theorem3'` (explicit remainder `R′(τ)/d³`, `τ ≤ d/8`) from `Main.main_eps2_phi`
-(`Misc/EntropyRates/Profiles/Main.lean`). Theorem 4 is proved in `EntropyRates/Proof.lean`, which also holds `g_eq`, `φ_eq`.
+(`Misc/EntropyRates/Profiles/Main.lean`), whose right-hand side lacks the term `τε/(2d²)`. Theorem 4 is proved in
+`EntropyRates/Proof.lean`, which also holds `g_eq`, `φ_eq`.
 
 The lemmas relating the profile functions of `Statement.lean` to those of the rate notes that only Theorem 3' needs are
 below (`ellT_eq`, `sT_eq`, `MT_eq`, `Rm_eq`, `Rcoef_eq`, `Pt_eq`, `Rprime_eq`; `Rcoef_eq` uses `K_eq` of
@@ -68,6 +69,10 @@ theorem theorem3' : ExactEntropyStatement.Theorem3' := by
   have h1 := Main.main_eps2_phi B hB htr hd hε hp2 t ht hτd
   dsimp only at h1
   rw [hSeq, D_eq _ hκpos, φ_eq, g_eq, Rprime_eq]
+  have h0 : 0 ≤ κ B * t * ε B / (2 * (d : ℝ) ^ 2) :=
+    div_nonneg (mul_nonneg hκpos.le (norm_nonneg _)) (by positivity)
+  refine le_trans (b := 15.4 * ε B ^ 2 + FirstOrderTerm.Rprime (κ B * t) / (d : ℝ) ^ 3) ?_
+    (by linarith only [h0])
   convert h1 using 3
   all_goals rfl
 
