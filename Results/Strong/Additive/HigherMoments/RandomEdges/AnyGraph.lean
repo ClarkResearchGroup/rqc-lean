@@ -19,6 +19,13 @@ If `T₂` gates give a strong 2-design with some error of at most `1/4`, the fol
 * `RandomEdgeMatchedDegAnyConstCasc`: `50 (16 D + 226) middleC q k T₂` gates for maximum degree at most `D`.
 * `RandomEdgeMatchedErrDivNConst`: `1250 middleC q k T₂` gates if the error is at most `1/(4n)`.
 
+The same with a number of gates polynomial in `k`, where `randomEdgePolyC q = 10¹² (1 + log q)³`:
+
+* `RandomEdgeSharpDesign`: `2 T₂ + randomEdgePolyC q (E/c) k log(2k) log(2nk/θ)` gates for error `θ`, if the 2-design has
+  error at most `θ⁴/(160000 k⁶)`.
+* `RandomEdgeMatchedLogPoly`: `25 randomEdgePolyC q · k log²(2k) (T₂ + (E/c) log n)` gates.
+* `RandomEdgeMatchedDegAnyPoly`: `25 (16 D + 226) randomEdgePolyC q · k log²(2k) T₂` gates for maximum degree at most `D`.
+
 Explicit counts:
 
 * `RandomEdgeExpansionConstCasc`, `RandomEdgeExpansionDegConstCasc`: graphs with edge expansion at least `h`.
@@ -62,6 +69,44 @@ def RandomEdgeMatchedDegAnyConstCasc : Prop :=
     ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
       2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
       IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ → 50 * (16 * (D : ℝ) + 226) * middleC q k * (T₂ : ℝ) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
+
+/-- The constant `10¹² (1 + log q)³` of the statements polynomial in `k`; it depends on `q` only. -/
+def randomEdgePolyC (q : ℕ) : ℝ := 10 ^ 12 * (1 + Real.log q) ^ 3
+
+/-- **From a 2-design of small error to a `k`-design, polynomial in `k`.** Let `c` be the edge connectivity of the
+connected graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a strong 2-design with error
+`θ⁴/(160000 k⁶)`, then every `T ≥ 2 T₂ + 10¹² (1 + log q)³ (E/c) k log(2k) log(2nk/θ)` of them form a strong
+`θ`-approximate `k`-design. -/
+def RandomEdgeSharpDesign : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)) →
+      2 * (T₂ : ℝ) + randomEdgePolyC q * ((reE G : ℝ) / c * rowA k n θ) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
+
+/-- **From a 2-design to a `k`-design of the same error, polynomial in `k`, with an additional term `(E/c) log n`.** Let
+`c` be the edge connectivity of the connected graph `G` and `θ ≤ 1/4`. If `T₂` uniformly random edges of `G` form a
+strong `θ`-approximate 2-design, then every `T ≥ 25 · 10¹² (1 + log q)³ · k log²(2k) · (T₂ + (E/c) log n)` of them form a
+strong `θ`-approximate `k`-design. -/
+def RandomEdgeMatchedLogPoly : Prop :=
+  ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
+    ∀ (n c : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → IsMinCut G c →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
+      25 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T →
+      IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
+
+/-- **From a 2-design to a `k`-design of the same error at bounded degree, polynomial in `k`.** For maximum degree at
+most `D` and `θ ≤ 1/4`: if `T₂` uniformly random edges of `G` form a strong `θ`-approximate 2-design, then every
+`T ≥ 25 · 10¹² (1 + log q)³ · (16 D + 226) · k log²(2k) · T₂` of them form a strong `θ`-approximate `k`-design. -/
+def RandomEdgeMatchedDegAnyPoly : Prop :=
+  ∀ (q k D : ℕ), 2 ≤ q → 2 ≤ k →
+    ∀ (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (T₂ T : ℕ),
+      2 ≤ n → 0 < θ → θ ≤ 1 / 4 → G.Connected → MaxDegLe G D →
+      IsStrongDesign (randomEdgeLaw q (reW G) T₂) 2 θ →
+      25 * randomEdgePolyC q * (16 * (D : ℝ) + 226) * (k * Real.log (2 * k) ^ 2) * (T₂ : ℝ) ≤ T →
       IsStrongDesign (randomEdgeLaw q (reW G) T) k θ
 
 /-- **From a 2-design to a `k`-design of error `θ/n`, constant factor.** Let `θ ≤ 1/4`. If `T₂` uniformly random edges
