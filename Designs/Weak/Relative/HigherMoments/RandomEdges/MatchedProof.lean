@@ -66,17 +66,16 @@ theorem relIidDesignLe_of_classes {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C 
       C * (k * Real.log (2 * k) * (X * (1 + Real.log (1 + Real.log n))) +
         (G.edgeFinset.card : ℝ) / c * Real.log (1 / ε)) ≤ T →
       ∀ t ≤ k, RelIidDesignLe q t (reW G) T ε := by
-  obtain ⟨C, hC, H⟩ := relIidDesignLe_of_scales hq
-  obtain ⟨b, hb⟩ : ∃ b, b = 36 + 4 * (Real.log q / Real.log 2) := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = 36 + 5 * (Real.log q / Real.log 2) := ⟨_, rfl⟩
   have hb1 : 1 ≤ b := by
     have : 0 ≤ Real.log q / Real.log 2 := div_nonneg (Real.log_natCast_nonneg q) (Real.log_nonneg one_le_two)
     linarith only [hb, this]
-  refine ⟨64 * C * b, by positivity, fun k n G _ c ε X T hk hn hconn hc1 hcut hcn hX hXc hε hε1 hT => ?_⟩
+  refine ⟨64 * 3010000000 * b, by positivity, fun k n G _ c ε X T hk hn hconn hc1 hcut hcn hX hXc hε hε1 hT t ht => ?_⟩
   rw [← reE_eq_card_edgeFinset] at hcn hX hXc hT
   obtain ⟨J, hJ, hJ', hJ1⟩ := exists_scale_count n
   have hscales := lawScales_reW hn hconn hc1 hcut hcn hX hXc hJ hJ'
-  refine H k n n J _ _ _ _ _ _ _ _ T ε hk (by omega) hε hε1 (startConst_relKappa (by omega) k n) hscales.toRateScales
-    (fun _ _ => rfl) hscales (le_trans ?_ hT)
+  refine relIidDesignLe_of_scales hq hk (by omega) hε hε1 (startConst_relKappa (by omega) k n) hscales.toRateScales
+    (fun _ _ => rfl) hscales (le_trans ?_ hT) ht
   have hE0 : (0 : ℝ) ≤ (reE G : ℝ) / c := by positivity
   have hX0 : 0 ≤ X := hE0.trans hXc
   have h1 : ((J : ℝ) + 1) * (16 * X) ≤ 64 * (X * (1 + Real.log (1 + Real.log n))) := by
@@ -86,25 +85,27 @@ theorem relIidDesignLe_of_classes {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C 
   have h2 : Real.log (1 / ε) / (((2 ^ 0 * c : ℕ) : ℝ) / (4 * reE G)) = 4 * ((reE G : ℝ) / c * Real.log (1 / ε)) := by
     rw [pow_zero, one_mul, div_div_eq_mul_div]
     ring
-  -- `1 + log κ + k ≤ b k log (2 k)`
+  -- `1 + log κ + (1 + log q) k ≤ b k log (2 k)`
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have h3 : 1 + Real.log (relKappa q k) + k ≤ b * (k * Real.log (2 * k)) := by
+  have h3 : 1 + Real.log (relKappa q k) + (1 + Real.log q) * k ≤ b * (k * Real.log (2 * k)) := by
     have h4 := relKappa_log_le hq hk
     have h5 := mul_le_mul_of_nonneg_left (log_two_le_log_two_mul hk) hk0
     have h6 := mul_le_mul_of_nonneg_left Real.log_two_gt_d9.le hk0
+    have h7 := mul_le_mul_of_nonneg_left h5 (div_nonneg (Real.log_natCast_nonneg q) (Real.log_nonneg one_le_two))
+    have h8 : Real.log q / Real.log 2 * (k * Real.log 2) = Real.log q * k := by field_simp
     rw [hb]
-    linarith only [h4, h5, h6, hk0]
+    linarith only [h4, h5, h6, h7, h8, hk0]
   have hkL : 0 ≤ k * Real.log (2 * k) :=
     mul_nonneg hk0 ((Real.log_nonneg one_le_two).trans (log_two_le_log_two_mul hk))
   have h7 := mul_le_mul_of_nonneg_right h3 (by positivity : 0 ≤ ((J : ℝ) + 1) * (16 * X))
   have h8 := mul_le_mul_of_nonneg_left h1 (mul_nonneg (zero_le_one.trans hb1) hkL)
   have h9 : 4 * ((reE G : ℝ) / c * Real.log (1 / ε)) ≤ 64 * b * ((reE G : ℝ) / c * Real.log (1 / ε)) :=
     mul_le_mul_of_nonneg_right (by linarith only [hb1]) (mul_nonneg hE0 hl)
-  rw [h2, show 64 * C * b * (k * Real.log (2 * k) * (X * (1 + Real.log (1 + Real.log n))) +
+  rw [h2, show 64 * 3010000000 * b * (k * Real.log (2 * k) * (X * (1 + Real.log (1 + Real.log n))) +
     (reE G : ℝ) / c * Real.log (1 / ε)) =
-    C * (b * (k * Real.log (2 * k)) * (64 * (X * (1 + Real.log (1 + Real.log n)))) +
+    3010000000 * (b * (k * Real.log (2 * k)) * (64 * (X * (1 + Real.log (1 + Real.log n)))) +
       64 * b * ((reE G : ℝ) / c * Real.log (1 / ε))) by ring]
-  refine mul_le_mul_of_nonneg_left ?_ hC.le
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
   linarith only [h7, h8, h9]
 
 /-- On two sites every circuit with at least two gates has relative error `0`. -/

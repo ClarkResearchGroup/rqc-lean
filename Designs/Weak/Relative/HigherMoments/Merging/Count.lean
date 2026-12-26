@@ -4,8 +4,8 @@ import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 # Relative-error `k`-designs: the constants of the iteration
 
 The iteration (`Merging/Iterate.lean`) needs start bounds of the form `κ ^ (blocks − 1)` and `κ ^ (2 N₁)` and takes
-about `(1 + log κ) (1 + log N₁) + log n` windows. This file chooses `κ` and `N₁` such that this number is at most a
-constant, which depends only on `q`, times `k L log (1 + n / L)` with `L = log (2 k)`.
+about `(1 + log κ) (1 + log N₁) + log n` windows. This file chooses `κ` and `N₁` such that this number is at most
+`173 log(q) k L log (1 + n / L)` with `L = log (2 k)`.
 
 * `StartConst`: the conditions on `κ` and `N₁`; `StartConst.hsN_partCE_le` and `StartConst.hsN_partCE_le_total` are the
   start bounds that follow.
@@ -113,12 +113,11 @@ theorem one_add_log_le {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     generalize Real.log (1 + n / L) = M at *
     nlinarith only [h3, h4, h5, hL2, hlog2, mul_nonneg (sub_nonneg.2 hL2) (sub_nonneg.2 h3)]
 
-/-- **The constants of the iteration.** There is `C`, depending only on `q`, such that for all `k ≥ 1` and `n ≥ 2` there
-are `κ` and `N₁` with the start bounds and `(1 + log κ) (1 + log N₁) + log n ≤ C k L log (1 + n / L)`, where
-`L = log (2 k)`. -/
-theorem exists_startConst {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ k n : ℕ, 1 ≤ k → 2 ≤ n →
+/-- **The constants of the iteration.** For all `k ≥ 1` and `n ≥ 2` there are `κ` and `N₁` with the start bounds and
+`(1 + log κ) (1 + log N₁) + log n ≤ 173 log(q) k L log (1 + n / L)`, where `L = log (2 k)`. -/
+theorem exists_startConst {q k n : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) :
     ∃ (κ : ℝ) (N₁ : ℕ), 1 ≤ N₁ ∧ StartConst q k n κ N₁ ∧ (1 + Real.log κ) * (1 + Real.log N₁) + Real.log n ≤
-      C * (k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
+      173 * Real.log q * (k * Real.log (2 * k) * Real.log (1 + n / Real.log (2 * k))) := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hlog2 := Real.log_two_gt_d9
   have hlog2' := Real.log_two_lt_d9
@@ -132,7 +131,12 @@ theorem exists_startConst {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ 
   have hc34 : 34 ≤ c := by
     have : 0 ≤ Real.log q / Real.log 2 := div_nonneg hlq.le (by linarith only [hlog2])
     linarith only [hc, this]
-  refine ⟨3 * c + 3 + 4 * Real.log q, by linarith only [hc34, hlq], fun k n hk hn => ?_⟩
+  have hcD : 3 * c + 3 + 4 * Real.log q ≤ 173 * Real.log q := by
+    have h1 : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
+    have h2 : Real.log q / Real.log 2 ≤ 1.4427 * Real.log q := by
+      rw [div_le_iff₀ (by linarith only [hlog2])]
+      nlinarith only [hlq, hlog2]
+    linarith only [hc, h1, h2, hlog2]
   have hL2 := log_two_le_log_two_mul hk
   have hκ := relKappa_log_le hq hk
   rw [← hc] at hκ
@@ -153,6 +157,7 @@ theorem exists_startConst {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ 
   have hD : 0 ≤ (k - 1) * (L * Real.log (1 + n / L)) := by
     have : 0 ≤ (k : ℝ) - 1 := sub_nonneg.2 hk1
     positivity
+  have hZ := mul_le_mul_of_nonneg_right hcD (by positivity : 0 ≤ k * L * Real.log (1 + n / L))
   rcases le_total L (n : ℝ) with h | h
   · -- `n ≥ L`
     obtain ⟨U, hU⟩ : ∃ U, U = c * (k * L) := ⟨_, rfl⟩
@@ -194,7 +199,7 @@ theorem exists_startConst {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ 
       have h4 := mul_le_mul_of_nonneg_left h3 (by linarith only [hU2] : 0 ≤ U)
       have h5 : U * (3 * M) = 3 * c * (k * L * M) := by rw [hU]; ring
       have h6 : 0 ≤ 4 * Real.log q * (k * L * M) := by positivity
-      linarith only [h4, h5, h6, hlogn, hD]
+      linarith only [h4, h5, h6, hlogn, hD, hZ]
   · -- `n < L`
     refine ⟨(q : ℝ) ^ (2 * n * k), 1, le_rfl, ⟨one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q)), Or.inr le_rfl,
       Or.inr (le_self_pow₀ (one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ q))) (by norm_num))⟩, ?_⟩
@@ -203,7 +208,7 @@ theorem exists_startConst {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ 
     rw [hpow, Real.log_exp, Nat.cast_one, Real.log_one, add_zero, mul_one]
     generalize Real.log (1 + n / L) = M at *
     have h2 : 0 ≤ 3 * c * (k * L * M) := by positivity
-    linarith only [h1, h2, hlogn, hD]
+    linarith only [h1, h2, hlogn, hD, hZ]
 
 end StrongKDesign
 

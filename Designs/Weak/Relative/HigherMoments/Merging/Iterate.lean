@@ -9,11 +9,11 @@ Let `F 0, F 1, …` be real functions of a partition `P` of the sites with the b
 `F 0 P ≤ κ ^ (2 N₁)`. Suppose that each of the first `N` steps improves exponential bounds in the potential `Φ = potPhi`
 (`StepGain`) at the rate `r l` for partitions with at least `2 R l` blocks, for scales `l = 0, …, J` from `R 0 = 1` to
 `R (J + 1) = n` (`RateScales`). This file shows that `F N` at the partition into single sites is at most `1 + ε` as soon
-as `N ≥ C ((1 + log κ) (J + 1) X₁ + (J + 1) X₂ + log (1 / ε) / r 0)`, where `X₂` bounds all `(1 + log R (l + 1)) / r l`,
-and `X₁` does the same with `R (J + 1) = N₁`. The constant `C` is absolute. With a single scale of rate `r` this is
-`r N ≥ C ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))`. A real function `K l P` of a gate word `l` that satisfies
-the merge recursion `MergeRec` gives such a sequence with a single scale and `r = 1`: one step appends one window to the
-word.
+as `N ≥ 501000000 ((1 + log κ) (J + 1) X₁ + (J + 1) X₂ + log (1 / ε) / r 0)`, where `X₂` bounds all
+`(1 + log R (l + 1)) / r l`, and `X₁` does the same with `R (J + 1) = N₁`. With a single scale of rate `r` it is enough
+that `r N ≥ 1002000000 ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))`. A real function `K l P` of a gate word `l`
+that satisfies the merge recursion `MergeRec` gives such a sequence with a single scale and `r = 1`: one step appends
+one window to the word.
 
 ## Main results
 
@@ -23,9 +23,9 @@ word.
   partitions with at least `M` blocks.
 * `StepGain.affine`: this property is stable under `F ↦ x F + y` with `x ≥ 0`.
 * `MergeRec.stepGain`: appending one window to the gate word is such a step, with `r = 1` and `M = 2`.
-* **`exists_step_count_scales`**: the bound `F N (singlesP n) ≤ 1 + ε` for a system of scales.
-* `exists_step_count`: the same for a single scale of rate `r`.
-* `exists_window_count`: the bound `K l (singlesP n) ≤ 1 + ε` for words with many windows.
+* **`singlesP_le_of_scales`**: the bound `F N (singlesP n) ≤ 1 + ε` for a system of scales.
+* `singlesP_le_of_steps`: the same for a single scale of rate `r`.
+* `singlesP_le_of_windows`: the bound `K l (singlesP n) ≤ 1 + ε` for words with many windows.
 
 ## Proof idea
 
@@ -591,28 +591,32 @@ theorem iter_log_le {A X ρ ε : ℝ} {J R : ℕ} (hA : 1 ≤ A) (hR : 1 ≤ R) 
   have h3 := mul_le_mul_of_nonneg_left hX (by positivity : 0 ≤ (Real.log A + 1) * (J + 1))
   linarith
 
-/-- **The number of steps for a system of scales.** There is an absolute constant `C` with the following property. Let
-`F 0, …, F N` be functions of partitions with `F j P ≤ κ ^ (blocks − 1)` and `F 0 P ≤ κ ^ (2 N₁)`, such that each step
-improves exponential bounds at the rate `r l` for partitions with at least `2 R l` blocks, for all scales `l ≤ J`. Let
-`X₁` and `X₂` be time bounds for these scales with the last number `N₁` and `n`. Then `F N` is at most `1 + ε` at the
-partition into single sites, if `N ≥ C ((1 + log κ) (J + 1) X₁ + (J + 1) X₂ + log (1 / ε) / r 0)`. -/
-theorem exists_step_count_scales :
-    ∃ C : ℝ, 0 < C ∧ ∀ (κ : ℝ) (n N₁ J : ℕ) (R₁ R₂ : ℕ → ℕ) (r : ℕ → ℝ) (X₁ X₂ : ℝ), 1 ≤ κ → 1 ≤ n →
-      RateScales N₁ J R₁ r X₁ → RateScales n J R₂ r X₂ → (∀ l ≤ J, R₁ l = R₂ l) →
-      ∀ (F : ℕ → List (Finset (Fin n)) → ℝ) (N : ℕ), (∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) →
-      (∀ P, ValidP P → F 0 P ≤ κ ^ (2 * N₁)) →
-      (∀ j < N, ∀ l ≤ J, StepGain (r l) (2 * R₂ l) (F j) (F (j + 1))) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      C * ((1 + Real.log κ) * ((J + 1) * X₁) + (J + 1) * X₂ + Real.log (1 / ε) / r 0) ≤ N →
-      F N (singlesP n) ≤ 1 + ε := by
+/-- **The number of steps for a system of scales.** Let `F 0, …, F N` be functions of partitions with
+`F j P ≤ κ ^ (blocks − 1)` and `F 0 P ≤ κ ^ (2 N₁)`, such that each step improves exponential bounds at the rate `r l`
+for partitions with at least `2 R l` blocks, for all scales `l ≤ J`. Let `X₁` and `X₂` be time bounds for these scales
+with the last number `N₁` and `n`. Then `F N` is at most `1 + ε` at the partition into single sites, if
+`N ≥ 501000000 ((1 + log κ) (J + 1) X₁ + (J + 1) X₂ + log (1 / ε) / r 0)`. -/
+theorem singlesP_le_of_scales {κ : ℝ} {n N₁ J : ℕ} {R₁ R₂ : ℕ → ℕ} {r : ℕ → ℝ} {X₁ X₂ : ℝ} (hκ : 1 ≤ κ) (hn : 1 ≤ n)
+    (hR₁ : RateScales N₁ J R₁ r X₁) (hR₂ : RateScales n J R₂ r X₂) (hR : ∀ l ≤ J, R₁ l = R₂ l)
+    {F : ℕ → List (Finset (Fin n)) → ℝ} {N : ℕ} (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1))
+    (h00 : ∀ P, ValidP P → F 0 P ≤ κ ^ (2 * N₁))
+    (hF : ∀ j < N, ∀ l ≤ J, StepGain (r l) (2 * R₂ l) (F j) (F (j + 1))) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hN : 501000000 * ((1 + Real.log κ) * ((J + 1) * X₁) + (J + 1) * X₂ + Real.log (1 / ε) / r 0) ≤ N) :
+    F N (singlesP n) ≤ 1 + ε := by
   obtain ⟨x₀, hx₀⟩ : ∃ x₀ : ℝ, x₀ = Real.exp (1 / 200000) := ⟨_, rfl⟩
   have hx₀1 : 1 < x₀ := by rw [hx₀]; exact Real.one_lt_exp_iff.2 (by norm_num)
   obtain ⟨D, hD⟩ : ∃ D, D = x₀ / (x₀ - 1) := ⟨_, rfl⟩
   have hD1 : 1 ≤ D := by rw [hD, one_le_div (by linarith only [hx₀1])]; linarith only []
   obtain ⟨c₀, hc₀⟩ : ∃ c₀, c₀ = Real.log (80 * D) := ⟨_, rfl⟩
   have hc₀0 : 0 ≤ c₀ := by rw [hc₀]; exact Real.log_nonneg (by linarith only [hD1])
-  refine ⟨500000000 + 20000 * c₀, by positivity, ?_⟩
-  intro κ n N₁ J R₁ R₂ r X₁ X₂ hκ hn hR₁ hR₂ hR F N h0 h00 hF ε hε hε1 hN
+  have hc₀50 : c₀ ≤ 50 := by
+    have h1 : D ≤ 200001 := by
+      rw [hD, div_le_iff₀ (by linarith only [hx₀1])]
+      linarith only [hx₀ ▸ Real.add_one_le_exp (1 / 200000 : ℝ)]
+    have h2 := Real.log_le_log (by linarith only [hD1]) (by linarith only [h1] : 80 * D ≤ 2 ^ 24)
+    rw [Real.log_pow] at h2
+    push_cast at h2
+    linarith only [hc₀, h2, Real.log_two_lt_d9]
   obtain ⟨L, hL⟩ : ∃ L, L = Real.log κ := ⟨_, rfl⟩
   have hL0 : 0 ≤ L := by rw [hL]; exact Real.log_nonneg hκ
   rw [← hL] at hN
@@ -648,13 +652,12 @@ theorem exists_step_count_scales :
     have h3 : (J : ℝ) + 1 ≤ (J + 1) * ((1 + L) * X₁) :=
       le_mul_of_one_le_right (by positivity) (one_le_mul_of_one_le_of_one_le (by linarith only [hL0]) hX₁)
     have h4 : (J : ℝ) + 1 ≤ (J + 1) * X₂ := le_mul_of_one_le_right (by positivity) hX₂
-    have h5 : 0 ≤ c₀ * ((1 + L) * ((J + 1) * X₁)) := by positivity
-    have h6 := mul_nonneg hc₀0 hle
     have h7 : 0 ≤ (1 + L) * ((J + 1) * X₁) := by positivity
     have h8 : 0 ≤ (J + 1) * X₂ := by positivity
+    have h9 := mul_le_mul_of_nonneg_right hc₀50 h8
     rw [hT]
     push_cast
-    linarith only [h1, h2, h3, h4, h5, h6, h7, h8, hle]
+    linarith only [h1, h2, h3, h4, h7, h8, h9, hle]
   obtain ⟨m₀, rfl⟩ : ∃ m₀, N = (J + 1) * m₁ + J * m₂ + m₀ := by
     refine Nat.exists_eq_add_of_le ?_
     exact_mod_cast (by linarith only [hsplit, hT0] : (((J + 1) * m₁ + J * m₂ : ℕ) : ℝ) ≤ N)
@@ -774,22 +777,19 @@ theorem exists_step_count_scales :
   have h13 : C₃ * (2 * (ε / (2 * C₃))) = ε := by field_simp
   linarith only [h12, h13]
 
-/-- **The number of steps with a single rate.** There is an absolute constant `C` such that a sequence of functions of
-partitions with the bounds `κ ^ (blocks − 1)` and `F 0 ≤ κ ^ (2 N₁)`, in which each of the first `N` steps improves
-exponential bounds at the rate `r ≤ 1`, is at most `1 + ε` at the partition into single sites, if
-`r N ≥ C ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))`. This is the case of a single scale of
-`exists_step_count_scales`. -/
-theorem exists_step_count :
-    ∃ C : ℝ, 0 < C ∧ ∀ (κ : ℝ) (n N₁ : ℕ) (r : ℝ), 1 ≤ κ → 1 ≤ n → 1 ≤ N₁ → 0 < r → r ≤ 1 →
-      ∀ (F : ℕ → List (Finset (Fin n)) → ℝ) (N : ℕ), (∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) →
-      (∀ P, ValidP P → F 0 P ≤ κ ^ (2 * N₁)) → (∀ j < N, StepGain r 2 (F j) (F (j + 1))) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
-      C * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) ≤ r * N →
-      F N (singlesP n) ≤ 1 + ε := by
-  obtain ⟨C, hC, H⟩ := exists_step_count_scales
-  refine ⟨2 * C, by positivity, fun κ n N₁ r hκ hn hN₁ hr hr1 F N h0 h00 hF ε hε hε1 hN => ?_⟩
-  refine H κ n N₁ 0 _ _ _ _ _ hκ hn (RateScales.single hN₁ hr hr1) (RateScales.single hn hr hr1) (fun l hl => ?_) F N
-    h0 h00 (fun j hj l hl => ?_) ε hε hε1 ?_
+/-- **The number of steps with a single rate.** A sequence of functions of partitions with the bounds
+`κ ^ (blocks − 1)` and `F 0 ≤ κ ^ (2 N₁)`, in which each of the first `N` steps improves exponential bounds at the rate
+`r ≤ 1`, is at most `1 + ε` at the partition into single sites, if
+`r N ≥ 1002000000 ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))`. This is the case of a single scale of
+`singlesP_le_of_scales`. -/
+theorem singlesP_le_of_steps {κ : ℝ} {n N₁ : ℕ} {r : ℝ} (hκ : 1 ≤ κ) (hn : 1 ≤ n) (hN₁ : 1 ≤ N₁) (hr : 0 < r)
+    (hr1 : r ≤ 1) {F : ℕ → List (Finset (Fin n)) → ℝ} {N : ℕ}
+    (h0 : ∀ j P, ValidP P → F j P ≤ κ ^ (nBlocks P - 1)) (h00 : ∀ P, ValidP P → F 0 P ≤ κ ^ (2 * N₁))
+    (hF : ∀ j < N, StepGain r 2 (F j) (F (j + 1))) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hN : 1002000000 * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) ≤ r * N) :
+    F N (singlesP n) ≤ 1 + ε := by
+  refine singlesP_le_of_scales hκ hn (RateScales.single hN₁ hr hr1) (RateScales.single hn hr hr1) (fun l hl => ?_) h0
+    h00 (fun j hj l hl => ?_) hε hε1 ?_
   · obtain rfl : l = 0 := by omega
     rfl
   · obtain rfl : l = 0 := by omega
@@ -799,17 +799,13 @@ theorem exists_step_count :
         (le_add_of_nonneg_right (Real.log_natCast_nonneg _))
     have h2 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
     have h3 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
-    have e : C * ((1 + Real.log κ) * (((0 : ℕ) + 1) * ((1 + Real.log N₁) / r)) +
+    have e : 501000000 * ((1 + Real.log κ) * (((0 : ℕ) + 1) * ((1 + Real.log N₁) / r)) +
         ((0 : ℕ) + 1) * ((1 + Real.log n) / r) + Real.log (1 / ε) / r) =
-        C * ((1 + Real.log κ) * (1 + Real.log N₁) + (1 + Real.log n) + Real.log (1 / ε)) / r := by
+        501000000 * ((1 + Real.log κ) * (1 + Real.log N₁) + (1 + Real.log n) + Real.log (1 / ε)) / r := by
       push_cast
       ring
     rw [e, div_le_iff₀ hr, mul_comm (N : ℝ) r]
-    refine le_trans ?_ hN
-    have h4 := mul_le_mul_of_nonneg_left
-      (show (1 + Real.log κ) * (1 + Real.log N₁) + (1 + Real.log n) + Real.log (1 / ε) ≤
-        2 * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) by linarith only [h1, h2, h3]) hC.le
-    linarith only [h4]
+    linarith only [h1, h2, h3, hN]
 
 /-! ## Gate words with many windows -/
 
@@ -831,21 +827,18 @@ theorem exists_window_prefixes {n : ℕ} {Q : List (Edge n) → Prop} (N : ℕ) 
       exact hu j h
     · exact ⟨W, hW, Function.update_self ..⟩
 
-/-- **The number of windows.** There is an absolute constant `C` such that every function `K` with the merge recursion
-and the bounds `κ ^ (blocks − 1)` and `κ ^ (2 N₁)` is at most `1 + ε` at the partition into single sites, for every gate
-word with at least `C ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))` disjoint windows. -/
-theorem exists_window_count :
-    ∃ C : ℝ, 0 < C ∧ ∀ (κ : ℝ) (n N₁ : ℕ), 1 ≤ κ → 1 ≤ n → 1 ≤ N₁ →
-      ∀ K : List (Edge n) → List (Finset (Fin n)) → ℝ, MergeRec K →
-      (∀ l P, ValidP P → K l P ≤ κ ^ (nBlocks P - 1)) → (∀ l P, ValidP P → K l P ≤ κ ^ (2 * N₁)) →
-      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (l : List (Edge n)) (N : ℕ), HasWindowsL l N IsWindow →
-      C * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) ≤ N →
-      K l (singlesP n) ≤ 1 + ε := by
-  obtain ⟨C, hC, H⟩ := exists_step_count
-  refine ⟨C, hC, fun κ n N₁ hκ hn hN₁ K hK h0 h00 ε hε hε1 l N hl hN => ?_⟩
+/-- **The number of windows.** Every function `K` with the merge recursion and the bounds `κ ^ (blocks − 1)` and
+`κ ^ (2 N₁)` is at most `1 + ε` at the partition into single sites, for every gate word with at least
+`1002000000 ((1 + log κ) (1 + log N₁) + log n + log (1 / ε))` disjoint windows. -/
+theorem singlesP_le_of_windows {κ : ℝ} {n N₁ : ℕ} (hκ : 1 ≤ κ) (hn : 1 ≤ n) (hN₁ : 1 ≤ N₁)
+    {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec K)
+    (h0 : ∀ l P, ValidP P → K l P ≤ κ ^ (nBlocks P - 1)) (h00 : ∀ l P, ValidP P → K l P ≤ κ ^ (2 * N₁)) {ε : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) {l : List (Edge n)} {N : ℕ} (hl : HasWindowsL l N IsWindow)
+    (hN : 1002000000 * ((1 + Real.log κ) * (1 + Real.log N₁) + Real.log n + Real.log (1 / ε)) ≤ N) :
+    K l (singlesP n) ≤ 1 + ε := by
   obtain ⟨u, rfl, hu⟩ := exists_window_prefixes N l hl
-  refine H κ n N₁ 1 hκ hn hN₁ one_pos le_rfl (fun j => K (u j)) N (fun j => h0 (u j)) (h00 (u 0)) (fun j hj => ?_) ε hε
-    hε1 (by rwa [one_mul])
+  refine singlesP_le_of_steps (F := fun j => K (u j)) hκ hn hN₁ one_pos le_rfl (fun j => h0 (u j)) (h00 (u 0))
+    (fun j hj => ?_) hε hε1 (by rwa [one_mul])
   obtain ⟨W, hW, h⟩ := hu j hj
   simpa only [h] using hK.stepGain (u j) hW
 
