@@ -2933,3 +2933,26 @@ Deleted with the old proof: from `CutBounds/SignChain` the lemmas on `Qe` (`sum_
 `signOp_variance_le`, ...); from `CutBounds/SwapOperators`: `trace_wallOp_avgGateCEw`, `trace_wallOp_annChanW`; from `CutBounds/ManyCuts`:
 `circuit_mean`, `circuit_variance`, `pow_mul_le_iterate_Qe`, `iterate_Qe_haarSwap`, `mean_diff_ge`, `mean_diff_sq_le`; from
 `LowerBounds/GateCount/Sign`: `evL_const`, `siteSum_eq_sum`, `evL_exp_siteSum_eq`.
+
+## The entropy variance with the later gates fixed (26 Dec 2026)
+
+`ThetaFree.cvar_step_le`, `ThetaFree.pvar_le_steps`, `ThetaFree.hs_Dinc_le`, `ThetaFree.D_hs_le` and all constants are unchanged. The proof of
+`cvar_step_le` applies the Poincaré coupling to the entropy at fixed later gates, after removing its linear part, and then averages over these gates.
+
+| old module | new module |
+|---|---|
+| `ExactEntropy/ThetaFree/RUpperGrad` | deleted; `ExactEntropy/ThetaFree/EntropyPath` (`remS`, `gradR`, `pathGrad_remS`, `var_remS_le`) takes its place |
+| `ExactEntropy/Tools/SchurTest` | deleted; the bound for the logarithm term is in `ExactEntropy/ThetaFree/Increment` |
+
+| old name | new name |
+|---|---|
+| `SchurTest.logterm_hs_le` | `ThetaFree.logterm_hs_le`, without the hypothesis `C ≤ ε` |
+| `SchurTest.{schur_weight_le, schur_bound}` | `ThetaFree.log_sandwich_le` (`tr((log B − log A) A (log B − log A) B) ≤ ‖B − A‖₂²`) |
+| `ThetaFree.{unitary_one_add, conj_add_smul, conj_sub_smul}` (`StepVar`) | the same names in `EntropyPath`, stated with `cj u C` |
+| `ThetaFree.mink_two` (`Assembly`) | the same name in `StepVar` |
+| `ThetaFree.int_Phi_le` | `ThetaFree.int_Dinc_sq_le` (one fixed frame `F`) |
+| `ThetaFree.var_RR_le` | `ThetaFree.var_frame_le`, `ThetaFree.var_average_le` |
+
+Deleted: `Cu` and `cj_eq_Cu` (use `Rqc.cj u C`), `Nst`, `hR`, `RR`, `GammaR`, `hs_pb` and the lemmas about them; from `Gradient`: `gradPk`,
+`continuous_gradPk_integrand`, `continuousOn_gradPk`, `trace_mul_gradPk`, `Nw_gradPk_le`, `jensen_N`; from `StepVar`: `mint_conjTranspose`,
+`gradPk_herm`, `Zbar_herm`, `trace_Zbar`, `trace_Zbar_sq_le`, `int_ellR_sq`, `push_Nst`, `Phi`, `Phi_eq`, `Phi_nonneg`, `hsp_sq`, `continuous_hsp`.

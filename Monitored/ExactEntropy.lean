@@ -7,7 +7,6 @@ import ExactEntropy.Tools.FracLe
 import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.PivotPerturbation
-import ExactEntropy.Tools.SchurTest
 import ExactEntropy.OneStep.Zeta4
 import ExactEntropy.OneStep.Zeta4Proof
 import ExactEntropy.OneStep.Em2SqAlg
@@ -53,7 +52,7 @@ import ExactEntropy.ThetaFree.Scalar
 import ExactEntropy.ThetaFree.Gradient
 import ExactEntropy.ThetaFree.IncrTwirl
 import ExactEntropy.ThetaFree.Increment
-import ExactEntropy.ThetaFree.RUpperGrad
+import ExactEntropy.ThetaFree.EntropyPath
 import ExactEntropy.ThetaFree.StepVar
 import ExactEntropy.ThetaFree.Assembly
 import ExactEntropy.LogFree.Scalar

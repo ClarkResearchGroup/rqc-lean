@@ -1,17 +1,16 @@
-import ExactEntropy.ThetaFree.RUpperGrad
+import ExactEntropy.ThetaFree.EntropyPath
 import ExactEntropy.ThetaFree.IncrTwirl
 import ExactEntropy.ThetaFree.Increment
 import ExactEntropy.ThetaFree.Scalar
 import RqcLean.Haar.Poincare.Coupling
-import RqcLean.Haar.Poincare.Main
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.Minkowski
 import RqcLean.Entropy.Gradient
 import RqcLean.Matrix.Eigenvalues.Diagonalization
 import RqcLean.Entropy.Klein
 import RqcLean.Matrix.Positive.Loewner
-import ExactEntropy.Tools.SchurTest
 import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 
 /-!
@@ -25,12 +24,14 @@ At a positive definite state `Y` (factored `Y = G Gᴴ`, `N₀ = Gᴴ G`), with 
 (`cvar_step_le`), where `LamSq X = Λ₀(Gm X, qf X, δ)²`, `qf X = tr X²/(tr X)²` (`= tr ρ²`),
 `Λ₀ = IncrTwirl.Lam0` evaluated with `Ḡ := G(ρ)` itself.
 
-Proof: `h = hR = RR + ℓ + const` (`RUpperGrad`), Minkowski in `L²(U)` (`Rqc.integral_le_sq_sum_of_integral_sq_le`);
-* linear part: exact twirl `integral_trace_conj_sq_real` on `Z̄` (traceless, Hermitian), then
-  `Nw_gradPk_le` (Jensen) and spectral swap;
-* remainder: `poincareU` with `Γ = GammaR`, `(E_V f)² ≤ E_V f²`, `EU_swap`, and for every future
-  path `V` the Haar-averaged increment bound `EU_D_sq_le` fed with the pointwise `D_hs_le`
-  (frame `F = G W_V`), then `Pk_eq_integral` and the spectral swap.
+Proof.  Given the later gates `V`, the entropy after the step is `S(Fᴴ (1 + C′) F)` with `F = G W_V` and
+`C′ = cj u C`.
+* `var_frame_le`, for one fixed `F`: the part of `S` that is linear in `C′` has mean square `P · Gm (Fᴴ F)`
+  (`integral_trace_conj_sq_real` for the traceless Hermitian `Y0 F`); the rest is `remS F C`, whose variance is at most
+  `(8ε²/d) ∫ ‖Dinc F C′‖₂²` (`var_remS_le`), and `int_Dinc_sq_le` bounds the integral by the Haar-averaged increment
+  bound `EU_D_sq_le`.  Minkowski in `L²(U)` adds the two parts.
+* `var_average_le`: the variance of an average over `V` is at most the average of the variances, so the bound for fixed
+  `F` can be averaged over `V` (`mink_two`, `Pk_eq_integral` and the spectral swap).
 -/
 
 open Rqc
@@ -147,104 +148,9 @@ theorem WinReg_LamSq (ε : ℝ) : WinReg (LamSq (d := d) ε) := by
     rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) hL 2
 
-/-! ## The linear part -/
+/-! ## The variance for one fixed frame `F` -/
 
 variable {B G C : Matrix (Fin d) (Fin d) ℂ} {ε : ℝ}
-
-theorem mint_conjTranspose {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
-    (μ : Measure Ω) (F : Ω → Mat) : (mint μ F)ᴴ = mint μ (fun x => (F x)ᴴ) := by
-  ext i j
-  simp only [mint, conjTranspose_apply, Matrix.of_apply, RCLike.star_def]
-  exact (integral_conj).symm
-
-theorem gradPk_herm (B : Mat) (k : ℕ) {Y : Mat} (hY : Y.IsHermitian) :
-    (gradPk B k Y)ᴴ = gradPk B k Y := by
-  unfold gradPk
-  rw [mint_conjTranspose]
-  congr 1
-  funext V
-  have hp : (push B k V Y).IsHermitian := by
-    unfold push Matrix.IsHermitian
-    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hY.eq, Matrix.mul_assoc]
-  rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, gradS_isHermitian _ hp,
-    Matrix.mul_assoc]
-
-theorem Zbar_herm (B G : Mat) (s : ℕ) : (Zbar B G s)ᴴ = Zbar B G s := by
-  unfold Zbar
-  rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
-    gradPk_herm B s (isHermitian_conjTranspose_mul_self G), Matrix.mul_assoc]
-
-theorem trace_Zbar (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) : (Zbar B G s).trace = 0 := by
-  unfold Zbar
-  rw [trace_mul_comm, ← Matrix.mul_assoc]
-  exact trace_mul_gradPk hB s (posDef_conjTranspose_mul_self_of_isUnit hG)
-
-/-- `re tr(Z̄²) ≤ P^s G (G Gᴴ)` (Jensen and the spectral swap) -/
-theorem trace_Zbar_sq_le (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    (Zbar B G s * Zbar B G s).trace.re ≤ Pk B Rqc.vnGradSq s (G * Gᴴ) := by
-  rw [re_trace_mul_self_eq_frobSq (Zbar_herm B G s)]
-  unfold Zbar
-  rw [frobSq_conj_eq_sandwichNormSq, (IsSpectral.Pk isSpectral_vnGradSq B s).swap G]
-  exact Nw_gradPk_le hB s (posDef_conjTranspose_mul_self_of_isUnit hG)
-
-/-- the linear part: `∫ ℓ² = P · re tr(Z̄²)` -/
-theorem int_ellR_sq (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC : Cᴴ = C)
-    (hC0 : C.trace = 0) (s : ℕ) :
-    ∫ u, ellR B G C s u ^ 2 ∂Rqc.haarU
-      = (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (Zbar B G s * Zbar B G s).trace.re := by
-  have h := Rqc.integral_trace_conj_sq_real (Zbar B G s) C (Zbar_herm B G s) hC
-    (trace_Zbar hB hG s) hd
-  have e : ∀ u : Rqc.UG d, ellR B G C s u
-      = (Zbar B G s * ((u : Mat) * C * (u : Mat)ᴴ)).trace.re := fun u => by
-    unfold ellR Cu; rfl
-  simp_rw [e]
-  rw [h, hC0, Complex.zero_re]
-  ring
-
-/-! ## The remainder: frame along a future path -/
-
-theorem unitary_one_add (C : Mat) (u : Rqc.UG d) :
-    (u : Mat) * (1 + C) * (u : Mat)ᴴ = 1 + Cu C u := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
-  unfold Cu; rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu]
-
-theorem cj_eq_Cu (C : Mat) (u : Rqc.UG d) : cj u C = Cu C u := by
-  simp only [cj, Cu]
-
-theorem conj_add_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
-    (u : Mat) * (ε • (1 : Mat) + C) * (u : Mat)ᴴ = cj u C + ε • (1 : Mat) := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
-  rw [cj_eq_Cu]; unfold Cu
-  rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
-  abel
-
-theorem conj_sub_smul (C : Mat) (ε : ℝ) (u : Rqc.UG d) :
-    (u : Mat) * (ε • (1 : Mat) - C) * (u : Mat)ᴴ = ε • (1 : Mat) - cj u C := by
-  have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
-  rw [cj_eq_Cu]; unfold Cu
-  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hu]
-
-theorem push_N0 (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) :
-    push B s V (Gᴴ * G) = (G * Walk.W B s V)ᴴ * (G * Walk.W B s V) := by
-  unfold push; rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
-
-theorem push_Nst (B G C : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) (u : Rqc.UG d) :
-    push B s V (Nst G C u) = (G * Walk.W B s V)ᴴ * (1 + Cu C u) * (G * Walk.W B s V) := by
-  unfold push Nst; rw [unitary_one_add, conjTranspose_mul]; simp only [Matrix.mul_assoc]
-
-/-- `Φ(u, V) = ‖D_K(u)‖₂²` along the future path `V` -/
-def Phi (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) : ℝ :=
-  Rqc.sandwichNormSq (push B s V (Gᴴ * G)) (DK B G C s V u)
-
-theorem Phi_eq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
-    Phi B G C s u V = Rqc.sandwichNormSq ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))
-      (gradS ((G * Walk.W B s V)ᴴ * (1 + Cu C u) * (G * Walk.W B s V))
-        - gradS ((G * Walk.W B s V)ᴴ * (G * Walk.W B s V))) := by
-  unfold Phi DK; rw [push_N0, push_Nst]
-
-theorem Phi_nonneg (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
-    0 ≤ Phi B G C s u V := by
-  rw [Phi_eq, Nw_eq_frobSq_Dinc]; exact Rqc.frobSq_nonneg _
 
 theorem q_eq_qf {F : Mat} (hT : 0 < Tr F) :
     ((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re = qf (Fᴴ * F) := by
@@ -260,16 +166,20 @@ theorem q_eq_qf {F : Mat} (hT : 0 < Tr F) :
   rw [← hT']
   field_simp
 
-theorem hsp_sq (B G C : Mat) (s : ℕ) (u : Rqc.UG d) (V : Fin s → Rqc.UG d) :
-    hs (pb B G s V (DK B G C s V u)) ^ 2 = Phi B G C s u V := by
-  rw [hs_pb]; exact Real.sq_sqrt (Phi_nonneg B G C s u V)
+theorem push_conj (B G X : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) :
+    push B s V (Gᴴ * X * G) = (G * Walk.W B s V)ᴴ * X * (G * Walk.W B s V) := by
+  unfold push; rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-theorem continuous_LamSq_push (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    Continuous fun V : Fin s → Rqc.UG d => LamSq ε (push B s V (Gᴴ * G)) := by
-  obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn (posDef_conjTranspose_mul_self_of_isUnit hG)
-  obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha (b := b)
-  exact ((WinReg_LamSq ε) a' b' ha').1.comp_continuous (continuous_push_left B s _)
-    fun V => hm _ hab V
+theorem push_N0 (B G : Mat) (s : ℕ) (V : Fin s → Rqc.UG d) :
+    push B s V (Gᴴ * G) = (G * Walk.W B s V)ᴴ * (G * Walk.W B s V) := by
+  unfold push; rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
+
+theorem p2_div_nonneg (hd : 2 ≤ d) (hC : Cᴴ = C) : 0 ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by
+  have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
+    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+    nlinarith only [this]
+  rw [re_trace_mul_self_eq_frobSq hC]
+  exact div_nonneg (Rqc.frobSq_nonneg _) hd1
 
 section rem
 
@@ -278,117 +188,179 @@ variable (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
     (hlo : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) + C).PosSemidef)
 include hε0 hε1 hC hup hlo
 
-/-- per future path: `∫_U Φ(U, V) ≤ P (1-ε)⁻⁴ LamSq(push V N₀)` -/
-theorem int_Phi_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : C.trace = 0)
-    (s : ℕ) (V : Fin s → Rqc.UG d) :
-    ∫ u, Phi B G C s u V ∂Rqc.haarU
-      ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4
-        * LamSq ε (push B s V (Gᴴ * G)) := by
-  set F := G * Walk.W B s V with hFdef
-  have hF : IsUnit F.det := by
-    rw [hFdef, det_mul]; exact hG.mul (Walk.isUnit_det_W B hB s V)
+/-- `∫_U ‖Dinc F (U C Uᴴ)‖₂² ≤ P (1-ε)⁻⁴ LamSq(Fᴴ F)` -/
+theorem int_Dinc_sq_le (hd : 2 ≤ d) (hC0 : C.trace = 0) {F : Mat} (hF : IsUnit F.det) :
+    ∫ u, Rqc.frobSq (Dinc F (cj u C)) ∂Rqc.haarU
+      ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4 * LamSq ε (Fᴴ * F) := by
   have hT : 0 < Tr F := Tr_pos (by omega) hF
   have hp0' : 0 ≤ (C * C).trace.re := by
-    have h := Rqc.trace_conjTranspose_mul_self_eq C
-    rw [hC] at h; rw [h, Complex.ofReal_re]; exact Rqc.frobSq_nonneg _
+    rw [re_trace_mul_self_eq_frobSq hC]; exact Rqc.frobSq_nonneg _
   rcases hp0'.lt_or_eq with hp0 | hp0
   · have hδ := (r_facts hε0 hε1).2.2
     have key := EU_D_sq_le hd (Mfr F) (Y0 F) C (Y0_isHermitian F) hC (trace_Gam hT) (trace_Y0 hF)
       hC0 (((Mfr F)ᴴ * Mfr F * ((Mfr F)ᴴ * Mfr F)).trace.re) (Rqc.vnGradSq (Fᴴ * F)) (Rqc.vnGradSq (Fᴴ * F))
       ((C * C).trace.re) (Real.log ((1 + ε) / (1 - ε))) ε (trace_Gam_sq F) (q_le_one hT)
       (trace_Y0_sq hF) (vnGradSq_nonneg _) le_rfl (Rqc.trace_mul_eq_ofReal hC hC) hp0 hδ hε1
-      (fun U => Phi B G C s U V) (fun U => Phi_nonneg B G C s U V) (fun U => by
-        have hlo' : (cj U C + ε • (1 : Mat)).PosSemidef := by
-          rw [← conj_add_smul]; exact hlo.mul_mul_conjTranspose_same _
+      (fun U => Rqc.frobSq (Dinc F (cj U C))) (fun U => Rqc.frobSq_nonneg _) (fun U => by
         have hhi' : (ε • (1 : Mat) - cj U C).PosSemidef := by
           rw [← conj_sub_smul]; exact hup.mul_mul_conjTranspose_same _
-        have h := D_hs_le (by omega) hF (isHermitian_cj hC U) hε0 hε1 hlo' hhi'
-        rw [trace_Y0_sq hF, Complex.ofReal_re, cj_eq_Cu] at h
-        rw [Phi_eq]
+        have h := D_hs_le (by omega) hF (isHermitian_cj hC U) hε0 hε1 (cj_add_smul_posSemidef hlo U) hhi'
+        rw [Nw_eq_frobSq_Dinc, trace_Y0_sq hF, Complex.ofReal_re] at h
         unfold ptBound reTrCpCp reTrCp reTrCpSq
-        simp only [cj_eq_Cu]
         exact h)
     refine key.trans (le_of_eq ?_)
-    rw [push_N0, LamSq, q_eq_qf hT]
-  · -- `p₂ = 0` forces `C = 0`, and then `Φ ≡ 0`
+    rw [LamSq, q_eq_qf hT]
+  · -- `p₂ = 0` forces `C = 0`, and then the increment vanishes
     have hC0' : C = 0 := by
-      have h := Rqc.trace_conjTranspose_mul_self_eq C
-      rw [hC] at h
       have h2 : (Cᴴ * C).trace = 0 := by
         rw [hC, Rqc.trace_mul_eq_ofReal hC hC, ← hp0, Complex.ofReal_zero]
       exact (Matrix.trace_conjTranspose_mul_self_eq_zero_iff).mp h2
-    have hz : ∀ u, Phi B G C s u V = 0 := fun u => by
-      unfold Phi DK Nst
-      have hu : (u : Mat) * (u : Mat)ᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup u.2
-      rw [hC0', add_zero, Matrix.mul_one, hu, Matrix.mul_one, sub_self]
-      simp [Rqc.sandwichNormSq]
+    have hz : ∀ u : Rqc.UG d, Rqc.frobSq (Dinc F (cj u C)) = 0 := fun u => by
+      have h0 : cj u C = 0 := by
+        rw [hC0']
+        show (u : Mat) * 0 * (u : Mat)ᴴ = 0
+        rw [Matrix.mul_zero, Matrix.zero_mul]
+      rw [h0]
+      unfold Dinc
+      rw [add_zero, Matrix.mul_one, sub_self, Matrix.mul_zero, Matrix.zero_mul]
+      simp [Rqc.frobSq]
     simp_rw [hz, integral_zero]
     rw [← hp0]; simp
 
-omit hε0 hC hup in
-theorem continuous_hsp (hB : IsUnit B.det) (hG : IsUnit G.det) (s : ℕ) :
-    Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
-      hs (pb B G s p.2 (DK B G C s p.2 p.1)) := by
-  have hX' := continuous_push_gen B G C s
-    (w := fun p : Rqc.UG d × (Fin s → Rqc.UG d) => p.1) (V := fun p => p.2)
-    continuous_fst continuous_snd
-  have hX0 : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) =>
-      push B s p.2 (Gᴴ * G) := (continuous_push_left B s _).comp continuous_snd
-  have hg' := continuousOn_gradS.comp_continuous hX'
-    fun p => push_posDef hB s p.2 (Nst_posDef hG hε1 hlo p.1)
-  have hg0 := continuousOn_gradS.comp_continuous hX0 fun p => push_posDef hB s p.2 (posDef_conjTranspose_mul_self_of_isUnit hG)
-  unfold DK
-  exact continuous_hs.comp (continuous_pb B G s continuous_snd (hg'.sub hg0))
+/-- **The variance for one fixed frame**:
+`Var_u S(Fᴴ (1 + u C uᴴ) F) ≤ (√(P · Gm(Fᴴ F)) + √(8ε²/d · P (1-ε)⁻⁴ · LamSq(Fᴴ F)))²`. -/
+theorem var_frame_le (hd : 2 ≤ d) (hC0 : C.trace = 0) {F : Mat} (hF : IsUnit F.det) :
+    ∫ u, (Rqc.vnEntropy (Fᴴ * (1 + cj u C) * F)
+        - ∫ w, Rqc.vnEntropy (Fᴴ * (1 + cj w C) * F) ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
+      ≤ (Real.sqrt ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Rqc.vnGradSq (Fᴴ * F))
+        + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
+            * LamSq ε (Fᴴ * F))) ^ 2 := by
+  have hP := p2_div_nonneg hd hC
+  have hRc : Continuous (remS F C) := (continuous_entS hF hε1 hlo).add (continuous_linS F C)
+  obtain ⟨l, hl⟩ : ∃ l : Rqc.UG d → ℝ, ∀ u, l u = (Y0 F * cj u C).trace.re := ⟨_, fun _ => rfl⟩
+  have hlc : Continuous l := by
+    rw [show l = fun u => (Y0 F * cj u C).trace.re from funext hl]
+    exact continuous_linS F C
+  set A := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Rqc.vnGradSq (Fᴴ * F) with hA
+  set Bv := 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4 * LamSq ε (Fᴴ * F) with hBv
+  have hA0 : 0 ≤ A := mul_nonneg hP (vnGradSq_nonneg _)
+  have hB0 : 0 ≤ Bv := by
+    have h1 : 0 ≤ LamSq ε (Fᴴ * F) := sq_nonneg _
+    have h2 : 0 ≤ (1 - ε)⁻¹ := inv_nonneg.2 (by linarith only [hε1])
+    exact mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hP) (pow_nonneg h2 4)) h1
+  have il := integrable_haarU_of_continuous _ hlc
+  have iR := integrable_haarU_of_continuous _ hRc
+  have hsplit : ∀ u, Rqc.vnEntropy (Fᴴ * (1 + cj u C) * F) = remS F C u - l u := fun u => by
+    rw [hl]; unfold remS; ring
+  have hint : ∫ w, Rqc.vnEntropy (Fᴴ * (1 + cj w C) * F) ∂Rqc.haarU
+      = (∫ w, remS F C w ∂Rqc.haarU) - ∫ w, l w ∂Rqc.haarU := by
+    simp_rw [hsplit]
+    exact integral_sub iR il
+  -- the linear part
+  have hVl : ∫ u, (l u - ∫ w, l w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU ≤ A := by
+    have h := Rqc.integral_trace_conj_sq_real (Y0 F) C (Y0_isHermitian F) hC (trace_Y0 hF) hd
+    have h2 : ∫ u, l u ^ 2 ∂Rqc.haarU = A := by
+      simp only [hl]
+      rw [h, hC0, Complex.zero_re, trace_Y0_sq hF, Complex.ofReal_re, hA]
+      ring
+    rw [Rqc.sq_integral_sub _ il (integrable_haarU_of_continuous _ (hlc.pow 2)), h2]
+    linarith only [sq_nonneg (∫ w, l w ∂Rqc.haarU)]
+  -- the rest
+  have hVR : ∫ u, (remS F C u - ∫ w, remS F C w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU ≤ Bv := by
+    refine (var_remS_le hd hF hε1 hC hup hlo).trans ?_
+    calc 8 * ε ^ 2 / d * ∫ u, Rqc.frobSq (Dinc F (cj u C)) ∂Rqc.haarU
+        ≤ 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4 * LamSq ε (Fᴴ * F)) :=
+          mul_le_mul_of_nonneg_left (int_Dinc_sq_le hε0 hε1 hC hup hlo hd hC0 hF) (by positivity)
+      _ = Bv := by rw [hBv]; ring
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le Rqc.haarU (Finset.univ : Finset (Fin 2))
+    (fun i u => if i = 0 then -(l u - ∫ w, l w ∂Rqc.haarU)
+      else remS F C u - ∫ w, remS F C w ∂Rqc.haarU)
+    (fun i => if i = 0 then Real.sqrt A else Real.sqrt Bv)
+    (fun i _ => by split_ifs <;> exact Real.sqrt_nonneg _)
+    (fun i _ => by
+      split_ifs
+      · exact integrable_haarU_of_continuous _ ((hlc.sub continuous_const).neg.pow 2)
+      · exact integrable_haarU_of_continuous _ ((hRc.sub continuous_const).pow 2))
+    (fun i _ => by
+      split_ifs
+      · simp only [neg_sq]
+        rw [Real.sq_sqrt hA0]; exact hVl
+      · rw [Real.sq_sqrt hB0]; exact hVR)
+    (fun u => (Rqc.vnEntropy (Fᴴ * (1 + cj u C) * F)
+      - ∫ w, Rqc.vnEntropy (Fᴴ * (1 + cj w C) * F) ∂Rqc.haarU) ^ 2)
+    (fun u => sq_nonneg _)
+    (fun u => by
+      simp only [Fin.sum_univ_two, Fin.isValue, ite_true, one_ne_zero, ite_false]
+      rw [hint, hsplit]
+      exact le_of_eq (by ring))
+  simpa [Fin.sum_univ_two] using key
 
-/-- **Remainder (Poincaré step)**:
-`Var_U R ≤ 8ε²/d · P (1-ε)⁻⁴ · P^s LamSq (G Gᴴ)`. -/
-theorem var_RR_le (hd : 2 ≤ d) (hB : IsUnit B.det) (hG : IsUnit G.det) (hC0 : C.trace = 0)
-    (s : ℕ) :
-    ∫ u, (RR B G C s u - ∫ w, RR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
-      ≤ 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
-        * Pk B (LamSq ε) s (G * Gᴴ) := by
-  set K := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * (1 - ε)⁻¹ ^ 4 with hK
-  have hPo := Rqc.poincareU d (fun u => RR B G C s u) (fun u => GammaR B G C ε s u)
-    (continuous_RR hB hG hε1 hlo s) (continuous_GammaR hB hG hε1 hlo s)
-    (fun u v z h => RR_phase s u v z h) (RR_upperGrad hB hG hε0 hε1 hC hup hlo s)
-  refine hPo.trans ?_
-  set hsp : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ :=
-    fun u V => hs (pb B G s V (DK B G C s V u)) with hhsp
-  have hc : Continuous (Function.uncurry hsp) := continuous_hsp hε1 hlo hB hG s
-  have hc2 : Continuous (Function.uncurry fun u V => hsp u V ^ 2) := hc.pow 2
-  have hGe : ∀ u, GammaR B G C ε s u = 2 * ε * ∫ V, hsp u V ∂Walk.P s := fun u => by
-    unfold GammaR; simp only [hhsp, hs_pb]
-  have h1 : ∀ u, GammaR B G C ε s u ^ 2 ≤ 4 * ε ^ 2 * ∫ V, hsp u V ^ 2 ∂Walk.P s := fun u => by
-    rw [hGe, mul_pow]
-    have hcu : Continuous (hsp u) := hc.uncurry_left u
-    have := Rqc.Poincare.sq_integral_le (μ := Walk.P (d := d) s)
-      (Walk.integrable_of_continuous_path hcu) (Walk.integrable_of_continuous_path (hcu.pow 2))
-    have e : (2 * ε) ^ 2 = 4 * ε ^ 2 := by ring
-    rw [e]
-    exact mul_le_mul_of_nonneg_left this (by positivity)
-  have h2 : ∫ u, GammaR B G C ε s u ^ 2 ∂Rqc.haarU
-      ≤ ∫ u, 4 * ε ^ 2 * ∫ V, hsp u V ^ 2 ∂Walk.P s ∂Rqc.haarU :=
-    integral_mono_of_nonneg (Filter.Eventually.of_forall fun u => sq_nonneg _)
-      (integrable_haarU_of_continuous _ ((continuous_pint hc2).const_mul _))
-      (Filter.Eventually.of_forall h1)
-  rw [integral_const_mul, EU_swap s hc2] at h2
-  have h4 : ∫ V, ∫ u, hsp u V ^ 2 ∂Rqc.haarU ∂Walk.P s
-      ≤ ∫ V, K * LamSq ε (push B s V (Gᴴ * G)) ∂Walk.P s := by
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun V =>
-      integral_nonneg fun u => sq_nonneg _)
-      (Walk.integrable_of_continuous_path ((continuous_LamSq_push hB hG s).const_mul K))
-      (Filter.Eventually.of_forall fun V => ?_)
-    simp only [hhsp, hsp_sq]
-    exact int_Phi_le hε0 hε1 hC hup hlo hd hB hG hC0 s V
-  have h5 : ∫ V, K * LamSq ε (push B s V (Gᴴ * G)) ∂Walk.P s = K * Pk B (LamSq ε) s (G * Gᴴ) := by
-    rw [integral_const_mul, ← Pk_eq_integral (WinReg_LamSq ε) hB s (posDef_conjTranspose_mul_self_of_isUnit hG),
-      (IsSpectral.Pk (LamSq_spectral ε) B s).swap G]
-  have h2d : (0 : ℝ) ≤ 2 / d := by positivity
-  calc 2 / (d : ℝ) * ∫ u, GammaR B G C ε s u ^ 2 ∂Rqc.haarU
-      ≤ 2 / (d : ℝ) * (4 * ε ^ 2 * (K * Pk B (LamSq ε) s (G * Gᴴ))) := by
-        refine mul_le_mul_of_nonneg_left (h2.trans ?_) h2d
-        exact mul_le_mul_of_nonneg_left (h4.trans h5.le) (by positivity)
-    _ = _ := by rw [hK]; ring
+end rem
+
+/-! ## Averaging over the later gates -/
+
+/-- continuity of a parameter integral over the path measure -/
+theorem continuous_pint {s : ℕ} {f : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ}
+    (hf : Continuous (Function.uncurry f)) :
+    Continuous fun u => ∫ V, f u V ∂Walk.P s := by
+  have h := continuous_parametric_integral_of_continuous (μ := Walk.P (d := d) s) hf isCompact_univ
+  simp only [Measure.restrict_univ] at h
+  exact h
+
+/-- the variance (in `u`) of an average over `V` is at most the average of the variances -/
+theorem var_average_le {s : ℕ} {h : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ}
+    (hh : Continuous (Function.uncurry h)) :
+    ∫ u, ((∫ V, h u V ∂Walk.P s) - ∫ w, ∫ V, h w V ∂Walk.P s ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
+      ≤ ∫ V, ∫ u, (h u V - ∫ w, h w V ∂Rqc.haarU) ^ 2 ∂Rqc.haarU ∂Walk.P s := by
+  have hm : Continuous fun V : Fin s → Rqc.UG d => ∫ w, h w V ∂Rqc.haarU :=
+    Rqc.Poincare.cont_param (F := fun (V : Fin s → Rqc.UG d) (w : Rqc.UG d) => h w V) (hh.comp continuous_swap)
+  have hk : Continuous (Function.uncurry fun (u : Rqc.UG d) (V : Fin s → Rqc.UG d) =>
+      (h u V - ∫ w, h w V ∂Rqc.haarU) ^ 2) :=
+    (hh.sub (hm.comp continuous_snd)).pow 2
+  have hu : ∀ u, ((∫ V, h u V ∂Walk.P s) - ∫ w, ∫ V, h w V ∂Walk.P s ∂Rqc.haarU) ^ 2
+      ≤ ∫ V, (h u V - ∫ w, h w V ∂Rqc.haarU) ^ 2 ∂Walk.P s := fun u => by
+    have h1 : Continuous (h u) := hh.uncurry_left u
+    have h2 : Continuous fun V => h u V - ∫ w, h w V ∂Rqc.haarU := h1.sub hm
+    rw [EU_swap s hh, ← integral_sub (Walk.integrable_of_continuous_path h1)
+      (Walk.integrable_of_continuous_path hm)]
+    exact Rqc.Poincare.sq_integral_le (Walk.integrable_of_continuous_path h2)
+      (Walk.integrable_of_continuous_path (h2.pow 2))
+  rw [← EU_swap s hk]
+  exact integral_mono_of_nonneg (Filter.Eventually.of_forall fun u => sq_nonneg _)
+    (integrable_haarU_of_continuous _ (continuous_pint hk)) (Filter.Eventually.of_forall hu)
+
+theorem mink_two {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (a b : Ω → ℝ)
+    (ha0 : ∀ x, 0 ≤ a x) (hb0 : ∀ x, 0 ≤ b x) (ha : Integrable a μ) (hb : Integrable b μ) :
+    ∫ x, (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2 ∂μ
+      ≤ (Real.sqrt (∫ x, a x ∂μ) + Real.sqrt (∫ x, b x ∂μ)) ^ 2 := by
+  have Ia : 0 ≤ ∫ x, a x ∂μ := integral_nonneg ha0
+  have Ib : 0 ≤ ∫ x, b x ∂μ := integral_nonneg hb0
+  have key := Rqc.integral_le_sq_sum_of_integral_sq_le μ (Finset.univ : Finset (Fin 2))
+    (fun i x => ![Real.sqrt (a x), Real.sqrt (b x)] i)
+    ![Real.sqrt (∫ x, a x ∂μ), Real.sqrt (∫ x, b x ∂μ)]
+    (fun i _ => by fin_cases i <;> simp)
+    (fun i _ => by
+      fin_cases i
+      · show Integrable (fun x => Real.sqrt (a x) ^ 2) μ
+        simp_rw [Real.sq_sqrt (ha0 _)]; exact ha
+      · show Integrable (fun x => Real.sqrt (b x) ^ 2) μ
+        simp_rw [Real.sq_sqrt (hb0 _)]; exact hb)
+    (fun i _ => by
+      fin_cases i
+      · show ∫ x, Real.sqrt (a x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, a x ∂μ) ^ 2
+        simp_rw [Real.sq_sqrt (ha0 _)]; rw [Real.sq_sqrt Ia]
+      · show ∫ x, Real.sqrt (b x) ^ 2 ∂μ ≤ Real.sqrt (∫ x, b x ∂μ) ^ 2
+        simp_rw [Real.sq_sqrt (hb0 _)]; rw [Real.sq_sqrt Ib])
+    (fun x => (Real.sqrt (a x) + Real.sqrt (b x)) ^ 2) (fun x => sq_nonneg _)
+    (fun x => by simp [Fin.sum_univ_two])
+  simpa [Fin.sum_univ_two] using key
+
+section steps
+
+variable (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hC : Cᴴ = C)
+    (hup : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) - C).PosSemidef)
+    (hlo : (ε • (1 : Matrix (Fin d) (Fin d) ℂ) + C).PosSemidef)
+include hε0 hε1 hC hup hlo
 
 /-- **One martingale step** (factor form `Y = G Gᴴ`). -/
 theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.det)
@@ -398,71 +370,63 @@ theorem cvar_step_le_G (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hG : IsUnit G.de
         + Real.sqrt (8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
             * Pk B (LamSq ε) s (G * Gᴴ))) ^ 2 := by
   have hB := isUnit_det_of_BB hε1 hBB hlo
-  set A := (C * C).trace.re / ((d : ℝ) ^ 2 - 1) * Pk B Rqc.vnGradSq s (G * Gᴴ) with hA
-  set Bv := 8 * ε ^ 2 / d * ((C * C).trace.re / ((d : ℝ) ^ 2 - 1)) * (1 - ε)⁻¹ ^ 4
-    * Pk B (LamSq ε) s (G * Gᴴ) with hBv
-  set c := Pk B Rqc.vnEntropy s (Gᴴ * G) with hc
-  have hRc := continuous_RR hB hG hε1 hlo s
-  have hlc : Continuous fun u : Rqc.UG d => ellR B G C s u := by
-    unfold ellR
-    exact Complex.continuous_re.comp ((continuous_const.matrix_mul (continuous_Cu C)).matrix_trace)
-  have hsplit : ∀ u, hR B G C s u = RR B G C s u + c + ellR B G C s u := fun u => by
-    unfold RR; ring
-  have hhc : Continuous fun u : Rqc.UG d => hR B G C s u := by
-    simp_rw [hsplit]; exact (hRc.add continuous_const).add hlc
-  have iR := integrable_haarU_of_continuous _ hRc
-  have il := integrable_haarU_of_continuous _ hlc
-  have ih := integrable_haarU_of_continuous _ hhc
-  -- cvar as a variance of `hR`
+  have hN0 : (Gᴴ * G).PosDef := posDef_conjTranspose_mul_self_of_isUnit hG
+  have hF : ∀ V : Fin s → Rqc.UG d, IsUnit (G * Walk.W B s V).det := fun V => by
+    rw [det_mul]; exact hG.mul (Walk.isUnit_det_W B hB s V)
+  have hP := p2_div_nonneg hd hC
+  set P := (C * C).trace.re / ((d : ℝ) ^ 2 - 1)
+  set K := 8 * ε ^ 2 / d * P * (1 - ε)⁻¹ ^ 4
+  have hK0 : 0 ≤ K :=
+    mul_nonneg (mul_nonneg (by positivity) hP) (pow_nonneg (inv_nonneg.2 (by linarith only [hε1])) 4)
+  -- the entropy after the step, given the later gates
+  set h : Rqc.UG d → (Fin s → Rqc.UG d) → ℝ := fun u V =>
+    Rqc.vnEntropy ((G * Walk.W B s V)ᴴ * (1 + cj u C) * (G * Walk.W B s V)) with hh
+  have hhc : Continuous (Function.uncurry h) := by
+    have hW : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => G * Walk.W B s p.2 :=
+      continuous_const.matrix_mul ((Walk.continuous_W B s).comp continuous_snd)
+    have hcj : Continuous fun p : Rqc.UG d × (Fin s → Rqc.UG d) => 1 + cj p.1 C :=
+      continuous_const.add ((continuous_cj C).comp continuous_fst)
+    have hc := continuousOn_vnEntropy_posDef.comp_continuous
+      ((hW.matrix_conjTranspose.matrix_mul hcj).matrix_mul hW)
+      fun p => ThetaFree.step_posDef (hF p.2) hε1 (cj_add_smul_posSemidef hlo p.1)
+    exact hc
+  have hstep : ∀ u, Pk B Rqc.vnEntropy s (HaarStep.step B u (G * Gᴴ)) = ∫ V, h u V ∂Walk.P s := fun u => by
+    rw [step_swap (IsSpectral.Pk isSpectral_vnEntropy B s), hBB, unitary_one_add,
+      Pk_eq_integral WinReg_Sm hB s (ThetaFree.step_posDef hG hε1 (cj_add_smul_posSemidef hlo u))]
+    simp only [push_conj, hh]
   have hcv : cvar B (Pk B Rqc.vnEntropy s) (G * Gᴴ)
-      = ∫ u, (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
-    rw [Rqc.sq_integral_sub _ ih (integrable_haarU_of_continuous _ (hhc.pow 2))]
+      = ∫ u, ((∫ V, h u V ∂Walk.P s) - ∫ w, ∫ V, h w V ∂Walk.P s ∂Rqc.haarU) ^ 2 ∂Rqc.haarU := by
+    have hc := continuous_pint hhc
+    rw [Rqc.sq_integral_sub _ (integrable_haarU_of_continuous _ hc)
+      (integrable_haarU_of_continuous _ (hc.pow 2))]
     unfold cvar P1
-    simp_rw [hR_eq_step hBB]
-  have hint : ∫ w, hR B G C s w ∂Rqc.haarU
-      = (∫ w, RR B G C s w ∂Rqc.haarU) + c + ∫ w, ellR B G C s w ∂Rqc.haarU := by
-    simp_rw [hsplit]
-    have i2 : Integrable (fun w => RR B G C s w + c) Rqc.haarU := iR.add (integrable_const c)
-    rw [integral_add i2 il, integral_add iR (integrable_const c), integral_const]
-    simp
-  -- the two variances
-  have hVl : ∫ u, (ellR B G C s u - ∫ w, ellR B G C s w ∂Rqc.haarU) ^ 2 ∂Rqc.haarU
-      ≤ A := by
-    rw [Rqc.sq_integral_sub _ il (integrable_haarU_of_continuous _ (hlc.pow 2)),
-      int_ellR_sq hd hB hG hC hC0 s]
-    have hP : 0 ≤ (C * C).trace.re / ((d : ℝ) ^ 2 - 1) := by
-      have h := Rqc.trace_conjTranspose_mul_self_eq C
-      rw [hC] at h
-      have hd1 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by
-        have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-        nlinarith
-      rw [h, Complex.ofReal_re]; exact div_nonneg (Rqc.frobSq_nonneg _) hd1
-    have := mul_le_mul_of_nonneg_left (trace_Zbar_sq_le hB hG s) hP
-    nlinarith [sq_nonneg (∫ w, ellR B G C s w ∂Rqc.haarU)]
-  have hVR := var_RR_le hε0 hε1 hC hup hlo hd hB hG hC0 s
-  have hA0 : 0 ≤ A := le_trans (integral_nonneg fun _ => sq_nonneg _) hVl
-  have hB0 : 0 ≤ Bv := le_trans (integral_nonneg fun _ => sq_nonneg _) hVR
-  rw [hcv]
-  have key := Rqc.integral_le_sq_sum_of_integral_sq_le Rqc.haarU (Finset.univ : Finset (Fin 2))
-    (fun i u => if i = 0 then ellR B G C s u - ∫ w, ellR B G C s w ∂Rqc.haarU
-      else RR B G C s u - ∫ w, RR B G C s w ∂Rqc.haarU)
-    (fun i => if i = 0 then Real.sqrt A else Real.sqrt Bv)
-    (fun i _ => by split_ifs <;> exact Real.sqrt_nonneg _)
-    (fun i _ => by
-      split_ifs
-      · exact integrable_haarU_of_continuous _ ((hlc.sub continuous_const).pow 2)
-      · exact integrable_haarU_of_continuous _ ((hRc.sub continuous_const).pow 2))
-    (fun i _ => by
-      split_ifs
-      · rw [Real.sq_sqrt hA0]; exact hVl
-      · rw [Real.sq_sqrt hB0]; exact hVR)
-    (fun u => (hR B G C s u - ∫ w, hR B G C s w ∂Rqc.haarU) ^ 2)
-    (fun u => sq_nonneg _)
-    (fun u => by
-      simp only [Fin.sum_univ_two, Fin.isValue, ite_true, one_ne_zero, ite_false]
-      rw [hint, hsplit]
-      exact le_of_eq (by ring))
-  simpa [Fin.sum_univ_two] using key
+    simp_rw [hstep]
+  -- the two averaged bounds
+  have ha : Continuous fun V : Fin s → Rqc.UG d => P * Rqc.vnGradSq (push B s V (Gᴴ * G)) := by
+    obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN0
+    obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha (b := b)
+    exact continuous_const.mul (((WinReg_Gm (d := d)) a' b' ha').1.comp_continuous
+      (continuous_push_left B s _) fun V => hm _ hab V)
+  have hb : Continuous fun V : Fin s → Rqc.UG d => K * LamSq ε (push B s V (Gᴴ * G)) := by
+    obtain ⟨a, b, ha, hab⟩ := posDef_mem_specIn hN0
+    obtain ⟨a', b', ha', hm⟩ := push_mem_specIn hB s ha (b := b)
+    exact continuous_const.mul (((WinReg_LamSq ε) a' b' ha').1.comp_continuous
+      (continuous_push_left B s _) fun V => hm _ hab V)
+  have ea : ∫ V, P * Rqc.vnGradSq (push B s V (Gᴴ * G)) ∂Walk.P s = P * Pk B Rqc.vnGradSq s (G * Gᴴ) := by
+    rw [integral_const_mul, ← Pk_eq_integral WinReg_Gm hB s hN0, (IsSpectral.Pk isSpectral_vnGradSq B s).swap G]
+  have eb : ∫ V, K * LamSq ε (push B s V (Gᴴ * G)) ∂Walk.P s = K * Pk B (LamSq ε) s (G * Gᴴ) := by
+    rw [integral_const_mul, ← Pk_eq_integral (WinReg_LamSq ε) hB s hN0,
+      (IsSpectral.Pk (LamSq_spectral ε) B s).swap G]
+  rw [hcv, ← ea, ← eb]
+  refine (var_average_le hhc).trans (le_trans ?_ (mink_two (Walk.P (d := d) s)
+    (fun V => P * Rqc.vnGradSq (push B s V (Gᴴ * G))) (fun V => K * LamSq ε (push B s V (Gᴴ * G)))
+    (fun V => mul_nonneg hP (vnGradSq_nonneg _)) (fun V => mul_nonneg hK0 (sq_nonneg _))
+    (Walk.integrable_of_continuous_path ha) (Walk.integrable_of_continuous_path hb)))
+  refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun V => integral_nonneg fun u => sq_nonneg _)
+    (Walk.integrable_of_continuous_path ((ha.sqrt.add hb.sqrt).pow 2)) (Filter.Eventually.of_forall fun V => ?_)
+  have hV := var_frame_le hε0 hε1 hC hup hlo hd hC0 (hF V)
+  rw [← push_N0] at hV
+  exact hV
 
 /-- **One martingale step** at a positive definite state `Y`:
 `cvar (P^s S)(Y) ≤ (√(P · P^s Gm Y) + √(8ε²/d · P (1-ε)⁻⁴ · P^s LamSq Y))²`, `P = p₂/(d²−1)`. -/
@@ -475,6 +439,6 @@ theorem cvar_step_le (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 + C) (hC0 : C.trace = 0)
   obtain ⟨G, rfl, hG⟩ := exists_factor_of_posDef hY
   exact cvar_step_le_G hε0 hε1 hC hup hlo hd hBB hG hC0 s
 
-end rem
+end steps
 
 end ThetaFree

@@ -40,7 +40,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 
 ## Dependencies: the spine and the leaf
 
-- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 146 modules (71 here, 75 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
+- **Spine.** `theorem1Lim → theoremConc3 → {theoremMeanAllTau, theoremVar3_final}`. Its import closure (`Theorem1Lim.lean`) is 144 modules (70 here, 74 in the core). It uses `Walk/`, `Fluct/` (3 of 4; not `EntropyBounds`), `OneStep/` (7 of 8; not `Pivots`),
   the `Tools/` files, `Variance/`, `ThetaFree/`, all of `LogFree/`, and the bridge
   `Bridge.lean`, which holds the Statement-to-library lemmas (`pathMeasure_eq`, `S_eq`, `isUnit_det_of_ε_lt_one`, …).
 - **Not on the spine, still here:** `OneStep/Pivots`, `Fluct/EntropyBounds` and `Analysis/DBounds`, which the rate notes in `EntropyRates` and the proofs in `Misc/` use.
@@ -154,20 +154,21 @@ parts). They import only Mathlib and the core, so they could move again; the nam
   `ThetaFree/IncrTwirl`, `LogFree/StepM2`, `LogFree/HalfMoment`).
 - `Tools/PivotPerturbation.lean` — the pivot of `1 + C` for a small Hermitian `C`: invertibility of `1 + C'`, the remainder bound
   `0 ≤ b†C'²(1+C')⁻¹b ≤ |C'b|²/(1−ε)` and the Schur-complement identity (used by `OneStep/PivotAlgebra.lean`).
-- `Tools/SchurTest.lean` — the Schur test for the logarithm term `hs(M†(log(M(1+C)M†) − log MM†)M) ≤ (1−ε)⁻¹ √re tr(ΓCΓC)`
-  (used by `ThetaFree/Increment.lean`, `ThetaFree/StepVar.lean`).
 
 ## Variance of `S_t`
 
 Three generations, each stated in its own Statement file (see the table above). The Poincaré inequality on `U(d)` with constant `2/d`
-is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no hypotheses).
+is `Rqc.poincareU` in the core (`RqcLean/Haar/Poincare/*`, geodesic coupling, no hypotheses). The first generation uses it; the other two use
+only the coupling bound `Rqc.Poincare.var_le_of_pathGrad`, for functions with an explicit gradient.
 - **Conditional on a Poincaré hypothesis: the `log²` and moment bounds** (`Variance/`, `Misc/ExactEntropy/VarianceConditionalStatement.lean`, `Misc/ExactEntropy/VarianceConditionalProof.lean`): `Telescope` (the walk is an `Rqc.Chain`; one
   `Variance.var_telescope`), `Spectral`, `AffSq`, `Klein2`, `Pointwise` (pointwise bounds on the entropy gradient), `LipschitzStep`
   (one-step Loewner comparison), `UpperGrad` (upper gradient of `u ↦ P^s S (step B u Y)`), `ExpectedGradient` (`Var S_t ≤ 8tε²/((1−ε)²d) · E G(X_t)`),
   `LogSqBound` (`Var S_t ≤ 35 t ε² log² d / d`; the Statement files in `Misc/` have the constant 138); `Misc/ExactEntropy/Variance/{MomentBound, Moments, MomentsScalar}` and `Misc/ExactEntropy/VarianceUnconditionalProof.lean` (which removes the Poincaré hypothesis
   using `Misc/ExactEntropy/PoincareBridge.lean`). `TheoremVar1Final` is the only bound valid for `d ≥ 2` without trace normalisation.
-- **θ-free** (`ThetaFree/`, `Misc/ExactEntropy/VarianceThetaFreeStatement.lean`, `Misc/ExactEntropy/VarianceThetaFreeProof.lean`): `Gradient`, `IncrTwirl`, `Increment`, `RUpperGrad`,
-  `StepVar` (one martingale step, uses `Rqc.poincareU`), `Scalar`, `Assembly`, and `Misc/ExactEntropy/ThetaFree/VarianceBound` (the moment inputs and the main theorem `var_S_thetaFree`; it uses
+- **θ-free** (`ThetaFree/`, `Misc/ExactEntropy/VarianceThetaFreeStatement.lean`, `Misc/ExactEntropy/VarianceThetaFreeProof.lean`): `Gradient` (the pushed state along
+  the later gates), `IncrTwirl`, `Increment` (the entropy change under one step, split into a linear part and a rest; the logarithm term is bounded by `logterm_hs_le`),
+  `EntropyPath` (the variance of the rest over one Haar gate, `var_remS_le`, from its gradient along `U exp(iθK)`),
+  `StepVar` (one martingale step: the bound for fixed later gates, `var_frame_le`, averaged over them), `Scalar`, `Assembly`, and `Misc/ExactEntropy/ThetaFree/VarianceBound` (the moment inputs and the main theorem `var_S_thetaFree`; it uses
   `Misc/ExactEntropy/Variance/MomentBound`).
 - **Log-free** (`LogFree/`, `VarianceLogFreeStatement.lean`, `VarianceLogFreeProof.lean`): `Scalar`, `Renyi` (Rényi sandwich, pointwise bound on `dG`),
   `Normalised`, `StepM2`, `StepM3` (normalised moments `m̃₂`, `m̃₃` along the walk), `HalfMoment` (`E tr X_t^{1/2}` from the exact formula
