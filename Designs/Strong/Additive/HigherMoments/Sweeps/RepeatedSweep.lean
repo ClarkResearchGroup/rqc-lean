@@ -1,3 +1,4 @@
+import Designs.Model.LayeredSweep
 import Designs.Model.SweepStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
@@ -163,10 +164,10 @@ theorem periodicDesign : PeriodicDesign := by
       (B₀ : List (Edge n)), 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
       K2Tiled n q (fun B => B = B₀) (fun ε => Cd * (sweepPhi q Δ G + Real.log ((n : ℝ) / ε))) := by
     by_cases hΔ : Δ ≤ q ^ 2 + 1
-    · obtain ⟨Cd, hCd, Hd⟩ := diameterSweeps q Δ χ hq hΔ
+    · obtain ⟨Cd, hCd, Hd⟩ := diameterSweeps q Δ hq hΔ
       refine ⟨Cd, hCd, fun n G _ B₀ hn hconn hdeg hB => ?_⟩
       simp only [sweepPhi, ite_eq_left hΔ]
-      exact Hd n G B₀ hn hconn hdeg hB
+      exact K2Tiled.anti (Hd n G hn hconn hdeg) fun B h => h ▸ hB.firesOnce
     · obtain ⟨Cd, hCd, Hd⟩ := pathPowerK2 q Δ hq (by omega)
       refine ⟨Cd, hCd, fun n G _ B₀ hn hconn hdeg hB => ?_⟩
       simp only [sweepPhi, ite_eq_right hΔ]
