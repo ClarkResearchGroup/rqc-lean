@@ -101,8 +101,9 @@ theorem flips_tree {f : Config n → ℝ} (hf : ∀ x, 0 ≤ f x) (par : Fin n �
         set e : Gate n := ⟨⟨k, hk⟩, par ⟨k, hk⟩, fun he => hp.ne (congrArg Fin.val he.symm)⟩ with he
         have hvk : v k * f x ≤ f (e.flip x) := by
           have := hfl (e.flip x)
-          rw [flip_flip] at this
-          simpa only [hv, dite_eq_left hk] using this
+          rw [BlockEquilibration.flip_flip] at this
+          simp only [hv]
+          rwa [dite_eq_left (show k < n from hk)]
         refine (mul_le_mul_of_nonneg_left hvk hP).trans
           (ih (Nat.le_of_succ_le hk) _ ((parity_gate_flip e x).trans hxy) fun i hi => ?_)
         rcases hi.eq_or_lt with hi | hi
@@ -122,6 +123,10 @@ theorem flips_tree {f : Config n → ℝ} (hf : ∀ x, 0 ≤ f x) (par : Fin n �
 
 /-! ## The parameters -/
 
+private theorem log_le_nat {a : ℝ} (ha : 0 < a) (k : ℕ) (h : a ≤ 2.7 ^ k) : Real.log a ≤ k := by
+  rw [Real.log_le_iff_le_exp ha, ← mul_one (k : ℝ), Real.exp_nat_mul]
+  exact h.trans (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) k)
+
 private theorem exp_neg_le {a b x : ℝ} (hx : 0 < x) (h : a ≤ Real.log x - b) : Real.exp a * Real.exp b ≤ x := by
   rw [← Real.exp_add, ← Real.exp_log hx, Real.exp_le_exp]
   linarith
@@ -129,7 +134,7 @@ private theorem exp_neg_le {a b x : ℝ} (hx : 0 < x) (h : a ≤ Real.log x - b)
 /-- `T₀` is at most the depth of the theorem, and the boxes have radius at most `B/2`. -/
 private theorem params_arith {D Λ ℓ e X y R : ℝ} (hD : 2 ≤ D) (hΛ : Λ = 1 + (D * ℓ + e)) (he : 0 ≤ e) (hℓ : 6 ≤ ℓ)
     (hXℓ : X ≤ ℓ) (hX0 : 0 ≤ X) (hy : 0 ≤ y) (hX : X ≤ 6 + D + 2 * y) (hR : 1 / 5 ≤ R) {w₁ w₂ P m T : ℝ}
-    (hT : T = 2 * D * (w₁ + w₂ + (P + 1))) (hm0 : 0 ≤ m) (hT0 : 0 ≤ T) (hw₁ : w₁ ≤ 9 * (2 + D * X) + 1)
+    (hT : T = 2 * D * (w₁ + w₂ + (P + 1))) (hT0 : 0 ≤ T) (hw₁ : w₁ ≤ 9 * (2 + D * X) + 1)
     (hw₂ : w₂ ≤ 18 * (2 + D * X) + 1) (hP : P ≤ ℓ / (4 * R) + (e + 5 + D * X) / (2 * R) + 1)
     (hm : m ≤ 3 + (D * ℓ + e) + 1) :
     T ≤ D * ℓ / (2 * R) + 10 * D * e + 500 * D ^ 3 * (1 + y) ∧
@@ -221,22 +226,14 @@ theorem exists_params {q ε : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hε : 0 < ε) 
   have hB0 : 0 < 1000 * D * Λ ^ 2 := by positivity
   obtain ⟨X, hX⟩ : ∃ X, X = Real.log (1000 * D * Λ ^ 2) := ⟨_, rfl⟩
   have hXℓ : X ≤ ℓ := by rw [hX, hℓ]; exact Real.log_le_log hB0 hL
-  have hexp : ∀ k : ℕ, Real.exp k = Real.exp 1 ^ k := fun k => by rw [← Real.exp_nat_mul, mul_one]
   have hX6 : 6 ≤ X := by
     rw [hX, Real.le_log_iff_exp_le hB0]
     have h1 : Real.exp 6 ≤ 3 ^ 6 := by
-      have := hexp 6
-      push_cast at this
-      rw [this]
+      rw [show (6 : ℝ) = (6 : ℕ) * 1 by norm_num, Real.exp_nat_mul]
       exact pow_le_pow_left₀ (Real.exp_pos _).le (by linarith [Real.exp_one_lt_d9]) 6
     nlinarith only [h1, hD2, hΛ1]
   have hXle : X ≤ 6 + D + 2 * Real.log Λ := by
-    have h1 : Real.log 1000 ≤ 7 := by
-      rw [Real.log_le_iff_le_exp (by norm_num)]
-      have := hexp 7
-      push_cast at this
-      rw [this]
-      exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9] : 2.7 ≤ _) 7)
+    have h1 : Real.log 1000 ≤ 7 := by exact_mod_cast log_le_nat (a := 1000) (by norm_num) 7 (by norm_num)
     have h2 := Real.log_le_sub_one_of_pos hD0
     rw [hX, Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) hD0.ne', Real.log_pow]
     push_cast
@@ -255,12 +252,7 @@ theorem exists_params {q ε : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hε : 0 < ε) 
     rw [← mul_neg, Real.exp_nat_mul]
     exact pow_le_pow_left₀ ha (by linarith [Real.add_one_le_exp (-a)]) w
   have hδ : Real.log (ε / (72 * Real.exp (D * X))) ≥ -e - 5 - D * X := by
-    have h1 : Real.log 72 ≤ 5 := by
-      rw [Real.log_le_iff_le_exp (by norm_num)]
-      have := hexp 5
-      push_cast at this
-      rw [this]
-      exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9] : 2.7 ≤ _) 5)
+    have h1 : Real.log 72 ≤ 5 := by exact_mod_cast log_le_nat (a := 72) (by norm_num) 5 (by norm_num)
     rw [Real.log_div hε.ne' (by positivity), Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp, he']
     linarith only [h1]
   have hceil : ∀ {a : ℝ}, 0 ≤ a → (⌈a⌉₊ : ℝ) ≤ a + 1 := fun ha => (Nat.ceil_lt_add_one ha).le
@@ -283,7 +275,7 @@ theorem exists_params {q ε : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hε : 0 < ε) 
     exact inv_anti₀ (by norm_num) (by linarith [Real.add_one_le_exp (2 : ℝ)])
   obtain ⟨T₀, hT₀⟩ : ∃ T₀, T₀ = 2 * D * (w₁ + w₂ + (P + 1)) := ⟨_, rfl⟩
   obtain ⟨hA, hA'⟩ := params_arith (T := T₀) hD2 hΛ he0 (hX6.trans hXℓ) hXℓ (by linarith) hy hXle hR5
-    (by rw [hT₀]; push_cast; ring) (Nat.cast_nonneg m) (Nat.cast_nonneg _) (hceil (by positivity))
+    (by rw [hT₀]; push_cast; ring) (Nat.cast_nonneg _) (hceil (by positivity))
     (hceil (by positivity)) (hceil (by positivity)) (hceil (by positivity))
   refine ⟨w₁, w₂, P, m, T₀, 1000 * D * Λ ^ 2, hT₀, ?_, hL, ?_, ?_, ?_, ?_, ?_, hA⟩
   · unfold rad
@@ -317,12 +309,7 @@ theorem exists_params {q ε : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hε : 0 < ε) 
       rw [Real.exp_neg, one_div]
       exact inv_anti₀ (Real.exp_pos _) (by linarith [Real.exp_one_lt_d9])
     have h2 : (L : ℝ) ^ D = Real.exp (D * ℓ) := by rw [hℓ, Real.exp_nat_mul, Real.exp_log hL0]
-    have h8 : Real.log 8 ≤ 3 := by
-      rw [Real.log_le_iff_le_exp (by norm_num)]
-      have := hexp 3
-      push_cast at this
-      rw [this]
-      exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9] : 2 ≤ _) 3)
+    have h8 : Real.log 8 ≤ 3 := by exact_mod_cast log_le_nat (a := 8) (by norm_num) 3 (by norm_num)
     rw [h2, mul_comm]
     refine (mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le).trans (exp_neg_le (by positivity) ?_)
     rw [Real.log_div hε.ne' (by norm_num), he']
@@ -452,7 +439,7 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
   have hcpos : 0 < 1 - ε / 2 := by linarith only [hε1]
   choose par hpar hadj using exists_par (L := L) (D := D)
   have hcov : ∀ k, ∃ e ∈ toGateList (brickwork L D T σ).get, k = e.fst ∨ k = e.snd := by
-    refine cover_toGateList (everyTouched_of (R := T / (2 * D)) hn2 _ ?_
+    refine cover_toGateList (Grid.everyTouched_of (R := T / (2 * D)) hn2 _ ?_
       (hasWindows_mono (fun B hB => GridD.isWindow_of_gridD (by omega) hB)
         (GridDBrick.hasWindows_brickwork hσ (List.ofFn_get _))))
     rw [Nat.le_div_iff_mul_le (by omega), one_mul]
@@ -461,12 +448,12 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
     ((StrongKDesign.relErr_iff_weakRelLe (q := q) (by omega) _ ε).1 (relErr_of_momentBetween
       (momentBetween_of_kernel_ratio (by omega) hq hcov fun ς τ hςτ => ?_)))
   rw [hgates]
-  obtain ⟨h2, h3⟩ := ratio_of_compare_col hq1 hcpos (fun τ τ' h h' => ?_) τ hςτ
-  · refine ⟨by linarith only [h2, hε], h3.trans ?_⟩
-    rw [div_le_iff₀ hcpos]
-    nlinarith only [hε, hε1]
-  · have h0 : ∀ y, 0 ≤ schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς y /
-        piWeight q y := fun y => div_nonneg (schedKernel_nonneg hq1 _ _ _) (piWeight_pos hq1 y).le
+  have h0 : ∀ y, 0 ≤ schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς y /
+      piWeight q y := fun y => div_nonneg (schedKernel_nonneg hq1 _ _ _) (piWeight_pos hq1 y).le
+  have hcmp : ∀ τ τ', parity τ = parity ς → parity τ' = parity ς → (1 - ε / 2) *
+      (schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς τ / piWeight q τ) ≤
+      schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς τ' / piWeight q τ' := by
+    intro τ τ' h h'
     refine (mul_le_mul_of_nonneg_right hc (h0 τ)).trans ?_
     refine flips_tree h0 (fun x => if hx : x.1 ≠ 0 then par x hx else x)
       (fun x hx => by rw [dite_eq_left hx]; exact hpar x hx) (fun z => 1 - 2 * lam z) (fun z => by linarith [hlam1 z])
@@ -474,6 +461,10 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
     have hf := flipLe_of_near hq1 (hlam0 x) (fun τ => near_append hq1
       (near_site hq2 hD hσ hpair hT₀ hB hBL hw₁ hw₂ (hadj x hx) (le_refl (θ x)) (hθ1 x) τ) (slab L D σ T₀ (T - T₀)) ς)
     simpa only [dite_eq_left hx] using hf
+  obtain ⟨h2, h3⟩ := ratio_of_compare_col hq1 hcpos hcmp τ hςτ
+  refine ⟨by linarith only [h2, hε], h3.trans ?_⟩
+  rw [div_le_iff₀ hcpos]
+  nlinarith only [hε, hε1]
 
 end StrongDesign.GridWeak
 
