@@ -84,9 +84,9 @@ theorem cm_half (m : Fin d) : cm d m (1 / 2) = halfP m * halfG (d - 1 - (m : ℕ
   obtain ⟨F, hF⟩ : ∃ F : ℕ → ℝ, ∀ l, F l =
       if l = (m : ℕ) then 1 else ((l : ℝ) - (m : ℕ) + 1 / 2) / ((l : ℝ) - (m : ℕ)) :=
     ⟨fun l => if l = (m : ℕ) then 1 else ((l : ℝ) - (m : ℕ) + 1 / 2) / ((l : ℝ) - (m : ℕ)), fun _ => rfl⟩
-  have hFm : F (m : ℕ) = 1 := by rw [hF, if_pos rfl]
+  have hFm : F (m : ℕ) = 1 := by rw [hF, ite_eq_left rfl]
   have hFne : ∀ l : ℕ, l ≠ (m : ℕ) → F l = ((l : ℝ) - (m : ℕ) + 1 / 2) / ((l : ℝ) - (m : ℕ)) :=
-    fun l hl => by rw [hF, if_neg hl]
+    fun l hl => by rw [hF, ite_eq_right hl]
   have h1 : cm d m (1 / 2) = ∏ l ∈ Finset.range d, F l := by
     have e1 : cm d m (1 / 2) = ∏ j ∈ Finset.univ.erase m, F (j : ℕ) := by
       unfold cm
