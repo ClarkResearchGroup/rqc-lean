@@ -28,12 +28,14 @@ section Weights
 
 variable {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {a : ℕ} {ℓ : ℝ}
 
+omit [DecidableRel G.Adj] in
 /-- Every block has a site. -/
 private theorem ld_nonempty (W : WBlocks G a ℓ) (i : W.ι) : (W.A i).Nonempty := by
   obtain ⟨z, hz⟩ := W.ne i
   induction z using Sym2.ind with
   | _ u v => exact ⟨u, ((W.conn i).2.1 u).2 ⟨_, hz, Sym2.mem_mk_left u v⟩⟩
 
+omit [DecidableRel G.Adj] in
 /-- Every site of a block lies on an edge of the block. -/
 private theorem ld_inc (W : WBlocks G a ℓ) (i : W.ι) :
     ∀ x ∈ W.A i, ∃ y, G.Adj x y ∧ s(x, y) ∈ W.Γ i := by
@@ -42,6 +44,7 @@ private theorem ld_inc (W : WBlocks G a ℓ) (i : W.ι) :
   obtain ⟨y, rfl⟩ := hxz
   exact ⟨y, W.sub i hz, hz⟩
 
+omit [DecidableRel G.Adj] in
 /-- Blocks that contain one of the pairs `f t`, `t ∈ T`, have total weight at most `ℓ |T|`. -/
 private theorem ld_hit (W : WBlocks G a ℓ) {τ : Type*} (T : Finset τ) (f : τ → Sym2 (Fin n))
     (I : Finset W.ι) (h : ∀ i ∈ I, ∃ t ∈ T, f t ∈ W.Γ i) : ∑ i ∈ I, W.w i ≤ ℓ * T.card := by
@@ -253,9 +256,8 @@ private theorem ld_wls_le (W : WBlocks G a ℓ) {σ : State (Fin n) → ℝ} {T 
   unfold WLS
   have h2 : ∀ I : Finset W.ι, ∑ i ∈ I, W.w i * T i ≤ ∑ i, W.w i * T i := fun I =>
     sum_le_sum_of_subset_of_nonneg (subset_univ I) fun i _ _ => mul_nonneg (W.w_nonneg i) (hT i)
-  refine le_trans ?_ (h2 _)
-  exact sum_le_sum fun i hi =>
-    mul_le_mul_of_nonneg_left (h i (mem_filter.1 hi).2) (W.w_nonneg i)
+  refine le_trans (sum_le_sum fun i hi => ?_) (h2 _)
+  exact mul_le_mul_of_nonneg_left (h i (mem_filter.1 hi).2) (W.w_nonneg i)
 
 open Classical in
 /-- An inequality between two operator sums for every active start gives one for `WLS`. -/
@@ -601,7 +603,7 @@ theorem exitLoad_le (hd : d.Valid) (hr : Room d β b₁)
       hmul hg0 hmug hβ1 (hW.b_mem j) (fun A hA => hW.weight j hj A hA.1 hA.2.1.le) m)
     refine mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right ?_ hE.le)
       (sub_nonneg.2 (prodW_bounds (hW.b_mem j) _).1)
-    exact_mod_cast card_filter_le _ _
+    classical exact_mod_cast card_filter_le _ _
   -- decomposition of `Rw`
   have hdec : ∀ s : State (Fin n), Rw J eps epsK b s.1 * ((xc G κ s.1 : ℝ) / G.edgeFinset.card) =
       (1 + ∑ j ∈ range J, eps j + epsK) * ((xc G κ s.1 : ℝ) / G.edgeFinset.card) +
@@ -638,7 +640,7 @@ theorem exitLoad_le (hd : d.Valid) (hr : Room d β b₁)
     (by linarith only [hes, heK1] : 1 + ∑ j ∈ range J, eps j + epsK ≤ 4)
     (mul_nonneg (mul_nonneg zero_le_two hsC) hT0)
   rw [mul_add] at h4
-  rw [hC, add_mul]
+  rw [hC]
   refine (add_le_add (h7.trans h8) ((add_le_add h2 h3).trans h4)).trans_eq ?_
   ring
 
@@ -873,6 +875,7 @@ theorem stopTotal_le (hd : d.Valid) (hr : Room d β b₁)
 theorem srcTotal_le (hd : d.Valid) (hr : Room d β b₁) (hg : Geo d G c K) {κ : ℕ} (hκ : c ≤ κ)
     (hκE : κ ≤ G.edgeFinset.card) (W : WBlocks G d.a (famLoad d)) (t m : ℕ) :
     WLS d W κ K (gapMu d β) (srcS Y t) m ≤ wSrcC d * ∑ z ∈ G.edgeFinset, Y.jj t z := by
+  classical
   have hE := hg.E_pos
   have hmu0 := (hr.gapMu_pos hd).le
   have hmul := (ld_room hd hr).2.2.2.2

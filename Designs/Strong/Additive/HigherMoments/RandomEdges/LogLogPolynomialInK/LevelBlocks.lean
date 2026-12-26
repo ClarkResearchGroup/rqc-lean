@@ -37,12 +37,12 @@ private def actW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (κ K : ℕ) (x 
 private theorem actW_of_act {κ K : ℕ} {x : ℝ} {A : Finset (Fin n)} (h : Act G κ K A) :
     actW G κ K x A = x := by
   unfold actW
-  exact if_pos h
+  exact ite_eq_left h
 
 private theorem actW_of_not {κ K : ℕ} {x : ℝ} {A : Finset (Fin n)} (h : ¬ Act G κ K A) :
     actW G κ K x A = 0 := by
   unfold actW
-  exact if_neg h
+  exact ite_eq_right h
 
 private theorem actW_nonneg {κ K : ℕ} {x : ℝ} {A : Finset (Fin n)} (hx : 0 ≤ x) :
     0 ≤ actW G κ K x A := by
@@ -68,8 +68,8 @@ private theorem sum_filter_act {ι : Type*} {κ K : ℕ} (s : Finset ι) (A : ι
   rw [sum_filter]
   refine sum_congr rfl fun i _ => ?_
   by_cases h : Act G κ K (A i)
-  · rw [if_pos h, actW_of_act h]
-  · rw [if_neg h, actW_of_not h]
+  · rw [ite_eq_left h, actW_of_act h]
+  · rw [ite_eq_right h, actW_of_not h]
 
 /-! ## Blocks, crossing edges and classes -/
 
@@ -155,7 +155,7 @@ private theorem class_weight_le {S : Finset (Fin n)} (hS : S ∈ classes G κ)
         split_ifs
         exacts [hx i, le_rfl]
       by_cases hi : A i = S
-      · rw [if_pos hi]
+      · rw [ite_eq_left hi]
         obtain ⟨z, hz⟩ := nonempty_of_conn (hconn i) (hne i)
         have hzc : z ∉ crossEdges G κ :=
           not_cross_of_subset_cls (hconn i) (subset_of_eq (hi.trans hv₀.symm)) hz
@@ -172,15 +172,15 @@ private theorem class_weight_le {S : Finset (Fin n)} (hS : S ∈ classes G κ)
             exact mem_filter.2 ⟨mem_product.2 ⟨hu, hv⟩, fun h => hzc (hF h)⟩
           have h1 := single_le_sum
             (f := fun q : Fin n × Fin n => if s(q.1, q.2) ∈ Γ i then x i else 0) hnn hq
-          have h2 : x i = if s(u, v) ∈ Γ i then x i else 0 := (if_pos hz).symm
+          have h2 : x i = if s(u, v) ∈ Γ i then x i else 0 := (ite_eq_left hz).symm
           exact h2.le.trans h1
-      · rw [if_neg hi]
+      · rw [ite_eq_right hi]
         exact sum_nonneg hnn
     have hP8 : ∀ q ∈ P, ∑ i, (if s(q.1, q.2) ∈ Γ i then x i else 0) ≤ (8 : ℝ) := by
       intro q hq
       rw [hP] at hq
       have h := hload s(q.1, q.2)
-      rw [if_neg (mem_filter.1 hq).2, mul_zero, add_zero, mul_one] at h
+      rw [ite_eq_right (mem_filter.1 hq).2, mul_zero, add_zero, mul_one] at h
       exact h
     calc ∑ i, (if A i = S then x i else 0)
         ≤ ∑ i, ∑ q ∈ P, (if s(q.1, q.2) ∈ Γ i then x i else 0) := sum_le_sum fun i _ => hpt i
@@ -188,7 +188,7 @@ private theorem class_weight_le {S : Finset (Fin n)} (hS : S ∈ classes G κ)
       _ ≤ ∑ _q ∈ P, (8 : ℝ) := sum_le_sum hP8
       _ = (P.card : ℝ) * 8 := by rw [sum_const, nsmul_eq_mul]
       _ ≤ 8 * (a : ℝ) ^ 2 := by linarith only [hPc]
-  · refine le_trans (le_of_eq (sum_eq_zero fun i _ => if_neg fun hi => hSa ?_)) (by positivity)
+  · refine le_trans (le_of_eq (sum_eq_zero fun i _ => ite_eq_right fun hi => hSa ?_)) (by positivity)
     rw [← hi]
     exact hcard i
 
@@ -202,7 +202,7 @@ private theorem inactive_sum_le (hn0 : 0 < n) (haK : a < K) (hκ : 1 ≤ κ)
       8 * (1 + (κ : ℝ) * if e ∈ F then (1 : ℝ) else 0)) :
     ∑ i, (x i - actW G κ K (x i) (A i)) ≤
       (16 + 8 * (a : ℝ) ^ 2) * ((κ : ℝ) * (classes G κ).card) := by
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn0⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn0⟩⟩
   have hi1 : ∀ i, ∀ e : Sym2 (Fin n), (0 : ℝ) ≤ if e ∈ Γ i then x i else 0 := fun i e => by
     split_ifs
     exacts [hx i, le_rfl]
@@ -225,11 +225,11 @@ private theorem inactive_sum_le (hn0 : 0 < n) (haK : a < K) (hκ : 1 ≤ κ)
         ⟨e, he, hei⟩ | hS
       · have h3 := single_le_sum (f := fun e : Sym2 (Fin n) => if e ∈ Γ i then x i else 0)
           (fun e _ => hi1 i e) he
-        have h4 : x i = if e ∈ Γ i then x i else 0 := (if_pos hei).symm
+        have h4 : x i = if e ∈ Γ i then x i else 0 := (ite_eq_left hei).symm
         exact (h4.le.trans h3).trans (le_add_of_nonneg_right h2)
       · have h3 := single_le_sum (f := fun S : Finset (Fin n) => if A i = S then x i else 0)
           (fun S _ => hi2 i S) hS
-        have h4 : x i = if A i = A i then x i else 0 := (if_pos rfl).symm
+        have h4 : x i = if A i = A i then x i else 0 := (ite_eq_left rfl).symm
         exact (h4.le.trans h3).trans (le_add_of_nonneg_left h1)
   have hcr : ((crossEdges G κ).card : ℝ) ≤ (κ : ℝ) * (classes G κ).card := by
     have h := (card_crossEdges_le G κ).trans (Nat.mul_le_mul_left κ (Nat.sub_le _ 1))
@@ -339,10 +339,10 @@ private theorem exists_levelPacking (hn : 2 ≤ n) (hconn : G.Connected) {κ : �
     rw [hsw]
     by_cases ha : G.Adj e.1.1 e.1.2
     · have ha' : G.Adj (edgeSwap e).1.1 (edgeSwap e).1.2 := ha.symm
-      rw [if_pos ha, if_pos ha']
+      rw [ite_eq_left ha, ite_eq_left ha']
       exact le_of_eq (by ring)
     · have ha' : ¬ G.Adj (edgeSwap e).1.1 (edgeSwap e).1.2 := fun h => ha h.symm
-      rw [if_neg ha, if_neg ha', add_zero]
+      rw [ite_eq_right ha, ite_eq_right ha', add_zero]
       exact div_nonneg (hf0 _) hW.le
   have hc0 : 0 ≤ 2 / ((κ : ℝ) / W) := (div_pos two_pos (div_pos hκ0 hW)).le
   calc (κ : ℝ) * ∑ i, π i * (((T i).count e + (T i).count (edgeSwap e) : ℕ) : ℝ)
@@ -431,7 +431,7 @@ private theorem tree_load (h : LevelPacking G κ π T F) (VP : ∀ i, VPath (T i
         obtain ⟨j, _, hj⟩ := mem_biUnion.1 hs
         exact segEdges_not_diag (VP i) j _ hj (Sym2.mk_isDiag_iff.2 rfl)
       refine le_trans (le_of_eq (sum_eq_zero fun i _ => sum_eq_zero fun s _ =>
-        if_neg (hnot i s))) ?_
+        ite_eq_right (hnot i s))) ?_
       refine mul_nonneg (by norm_num) (add_nonneg zero_le_one
         (mul_nonneg (Nat.cast_nonneg κ) ?_))
       split_ifs
@@ -446,12 +446,12 @@ private theorem treeBlocks_load (h : LevelPacking G κ π T F) (VP : ∀ i, VPat
   by_cases hz : z ∈ F
   · refine le_trans (le_of_eq (sum_eq_zero fun p _ => ?_)) (by norm_num)
     by_cases hp : z ∈ trE VP M p
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       exact actW_of_not
         (not_act_of_cross (ivBlock_facts (VP p.1) hM hMn p.2.2).1 hp (h.link_sub hz))
-    · exact if_neg hp
+    · exact ite_eq_right hp
   · have h1 := tree_load h VP hM hMn z
-    rw [if_neg hz, mul_zero, add_zero, mul_one] at h1
+    rw [ite_eq_right hz, mul_zero, add_zero, mul_one] at h1
     refine le_trans (sum_le_sum fun p _ => ?_) h1
     split_ifs
     · exact actW_le (mul_nonneg (Nat.cast_nonneg κ) (h.nonneg p.1))
@@ -594,15 +594,18 @@ variable {ℓ ℓ' ℓ₁ ℓ₂ : ℝ}
 private def famSum (W : WBlocks G a ℓ) (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) : ℝ :=
   ∑ i, W.w i * g (W.A i) (W.Γ i)
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_mono (W : WBlocks G a ℓ) (h : ℓ ≤ ℓ')
     (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) : famSum (W.mono h) g = famSum W g := rfl
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_sum (W₁ : WBlocks G a ℓ₁) (W₂ : WBlocks G a ℓ₂)
     (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) :
     famSum (W₁.sum W₂) g = famSum W₁ g + famSum W₂ g :=
   Fintype.sum_sum_type (fun i : W₁.ι ⊕ W₂.ι =>
     (W₁.sum W₂).w i * g ((W₁.sum W₂).A i) ((W₁.sum W₂).Γ i))
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_scale (W : WBlocks G a ℓ) {x : ℝ} (hx : 0 ≤ x)
     (g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ) :
     famSum (W.scale hx) g = x * famSum W g := by
@@ -610,6 +613,7 @@ private theorem famSum_scale (W : WBlocks G a ℓ) {x : ℝ} (hx : 0 ≤ x)
   rw [mul_sum]
   exact sum_congr rfl fun i _ => mul_assoc _ _ _
 
+omit [DecidableRel G.Adj] in
 private theorem famSum_nonneg (W : WBlocks G a ℓ)
     {g : Finset (Fin n) → Finset (Sym2 (Fin n)) → ℝ} (hg : ∀ A Γ, 0 ≤ g A Γ) :
     0 ≤ famSum W g := sum_nonneg fun i _ => mul_nonneg (W.w_nonneg i) (hg _ _)

@@ -519,7 +519,7 @@ private theorem llp_c7_linear (hq : 2 ≤ q) (k : ℕ) {M : ℕ} (hM : 1 ≤ M) 
         mul_le_mul_of_nonneg_left h2 (by positivity)
     _ = M * (6 * (k : ℝ) ^ 2 * (10 + 104 / 5 * (k : ℝ) * 10 * Real.log q)) := by ring
 
-private theorem llp_c7_one_le (hq : 2 ≤ q) (hk : 2 ≤ k) :
+private theorem llp_c7_one_le (hk : 2 ≤ k) :
     rsC7k q k 1 ≤ 1248 * ((k : ℝ) ^ 3 * (1 + Real.log q)) := by
   have hK := llp_two hk
   have hK1 : (1 : ℝ) ≤ k := by linarith only [hK]
@@ -573,7 +573,7 @@ private theorem llp_arg_le (hq : 2 ≤ q) (hk : 2 ≤ k) :
       ≤ 4 * 1038 * 49 ^ 2 * 10 * (2700000 * (3 * 10 ^ 6 * ((k : ℝ) ^ 4 * (1 + Real.log q)) *
           (2 ^ 28 * ((k : ℝ) ^ 3 * (1 + Real.log q) ^ 2)))) *
             (1248 * ((k : ℝ) ^ 3 * (1 + Real.log q))) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left h1 (by norm_num)) (llp_c7_one_le hq hk)
+        mul_le_mul (mul_le_mul_of_nonneg_left h1 (by norm_num)) (llp_c7_one_le hk)
           (rsC7k_pos hq hk 1).le (by positivity)
     _ = 4 * 1038 * 49 ^ 2 * 10 * 2700000 * (3 * 10 ^ 6) * 2 ^ 28 * 1248 *
           ((k : ℝ) ^ 10 * (1 + Real.log q) ^ 4) := by ring
