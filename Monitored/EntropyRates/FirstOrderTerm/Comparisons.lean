@@ -1,12 +1,12 @@
-import EntropyRates.FirstOrderTerm.BulkInst
+import EntropyRates.FirstOrderTerm.Bulk
 import EntropyRates.FirstOrderTerm.Boundary
 import RqcLean.Spectral.PowerSums
 
 /-!
 # The covariance `Cov(D̂,Z)` against its Brownian value
 
-`cov3`: `|Cov(D̂,Z) − Cov_B| ≤ (τq/d²)(2.93 + 2.36 log d + 0.51τ) + 2.222ε²` (`regroup_cov`; rows `Δ_I, Δ_II, g₁, W₂` of
-`Boundary`; `bulk_gamma`): `1.081 + 1/3 + 1 + 0.508 = 2.9223`, `0.01707 + 0.2297 + 0.01143 + 0.2714 + 1.692 = 2.2216`.
+`cov3`: `|Cov(D̂,Z) − Cov_B| ≤ (τq/d²)(2.93 + 2.36 log d + 0.51τ) + 2.265ε²` (`regroup_cov`; rows `Δ_I, Δ_II, g₁, W₂` of
+`Boundary`; `bulk_gamma`): `1.081 + 1/3 + 1 + 0.508 = 2.9223`, `0.01707 + 0.2297 + 0.01143 + 0.2714 + 1.735 = 2.2646`.
 -/
 
 open Real Finset
@@ -27,7 +27,7 @@ theorem cov3 {d : ℕ} (B : Matrix (Fin d) (Fin d) ℂ) (hB : IsUnit B.det)
     (t : ℕ) (ht : 1 ≤ t) (hτd : Rqc.PowerSums.κ d (Setting.stepC B) * t ≤ (d : ℝ) / 8) :
     |dCov B t| ≤ Rqc.PowerSums.κ d (Setting.stepC B) * t * Coefficient.qq (Setting.stepC B) / (d : ℝ) ^ 2
         * (2.93 + 2.36 * Real.log d + 0.51 * (Rqc.PowerSums.κ d (Setting.stepC B) * t))
-      + 2.222 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
+      + 2.265 * Rqc.PowerSums.ε (Setting.stepC B) ^ 2 := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 3 := ⟨d - 3, by omega⟩
   have hr := regroup_cov B hB htr hd hε hp2 t
   have hI := dI_q B hB htr hd hε hp2 t ht hτd

@@ -2570,4 +2570,5 @@ Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsL
 
 Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(Z−1)³]`: `AllTau/{Cubic, Holder, LogZ, LogZStep, Pointwise, Renyi, XiBound}`,
 `Coefficient/{BrownianComparison, BrownianComparisonBulk, Bulk, BulkLabels, Decomposition, Deriv3, Deriv3Haar, Deriv3Scalar, ExactT2, Master2, Weights2}`,
-`Covariance/{KBound, LogRatioBound}`, `FirstOrderTerm/{BoundaryG, BoundaryGAux, Main, Theta}`.
+`Covariance/{KBound, LogRatioBound}`, `FirstOrderTerm/{BoundaryG, BoundaryGAux, BulkInst, BulkInstScalar, Main, Theta}`. `FirstOrderTerm.bulk_gamma` is now in
+`FirstOrderTerm/Bulk`, proved directly; the generic `bulk_comparison` is deleted.

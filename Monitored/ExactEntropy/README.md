@@ -48,7 +48,7 @@ On the process: `Main.main_clean`, `Main.main_explicit`, `Main.main_explicit_ful
 - **Moved to `Misc/ExactEntropy/`:** the proofs of Theorems 1 and 2 (`Proof`, `Main`, `MainCleanAll`), the conditional, unconditional and θ-free variance proofs with the
   unconditional and θ-free Statement files and `PoincareBridge`, the Statement files `ConcStatement` and `ConcThetaFreeStatement`, and the helper modules of the moment variance bound
   (`Misc/ExactEntropy/Variance/{Moments, MomentsScalar, MomentBound}`, `Misc/ExactEntropy/ThetaFree/VarianceBound`). Nothing here imports them; none of them reaches `EntropyRates`.
-- **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (39 files) are the library
+- **Leaf.** The rate notes, the closed-form profiles and `Proof.lean` of Theorem 4 (37 files) are the library
   `EntropyRates`, which imports `ExactEntropy` and the core; nothing in `ExactEntropy` imports it. The modules that both sides need are here:
   `OneStep/Pivots` (the pivots `π_m(I + C̃)`), `Fluct/EntropyBounds`, `Analysis/DBounds`; the label identities behind the split are the core module `RqcLean/Spectral/PartitionPivots`.
 - Generations of variance bounds: the `log²` and moment bounds (`Variance/`, conditional on Poincaré; the unconditional proof and the moment bounds are in `Misc/`), the θ-free bound (`ThetaFree/`; the final assembly is in `Misc/`), the log-free bound

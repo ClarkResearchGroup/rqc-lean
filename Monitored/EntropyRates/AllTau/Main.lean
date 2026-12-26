@@ -17,7 +17,7 @@ import RqcLean.Spectral.PowerSums
   + q·τ/d²·(2.93 + 2.36 log d + 0.51τ) + R₄(τ)/d³ + K̃(τ)/d⁴`, `q = |p₃|/p₂`. By `AllTau.entropy_split`, `E S` is
   `log d − E D̂ + Cov(D̂,Z) − (1/2 + D(τ)) Var Z` up to the concentration of `S`; the three terms are
   `FirstOrderTerm.mean3` with `EulerMaclaurin.EDbound_tilde`, `FirstOrderTerm.cov3` with `Coefficient.covB_bound`, and
-  `Coefficient.varZ_VB` with `Coefficient.VB_bound`. `2.72 + 2.222 + 4 + 0.012 ≤ 9`.
+  `Coefficient.varZ_VB` with `Coefficient.VB_bound`. `2.72 + 2.265 + 4 + 0.012 = 8.997`.
 * **`Main.main_eps4`** (Theorem 1): `… ≤ 9.5ε² + R₄/d³ + (P²(1+log d)²/2 + K̃)/d⁴` (`AllTau.absorb4`, `c = 0`).
 * **`Main.main_eps4_phi`** (Corollary 1.2): closed-form `φ`, `… ≤ 9.5ε² + R₄/d³ + ((P(1+log d) + τ/2)²/2 + K̃)/d⁴`
   (`Profiles.abs_Phi_add_phiC_le`, then `AllTau.absorb4` with `c = τ/2`: no extra `ε²`).
@@ -124,7 +124,7 @@ theorem main_eps4_q (hB : IsUnit B.det) (htr : (stepMat B).trace.re = d) (hd : 1
     unfold AllTau.R4; ring
   have hl0 : 0 ≤ l * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) :=
     mul_nonneg (Real.log_nonneg (by linarith only [hτ])) hT3
-  have hcov' : |CZ - CB| ≤ q * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ)) + 2.222 * ε ^ 2 := by
+  have hcov' : |CZ - CB| ≤ q * (τ / (d : ℝ) ^ 2 * (2.93 + 2.36 * Real.log d + 0.51 * τ)) + 2.265 * ε ^ 2 := by
     refine hcov.trans (le_of_eq ?_)
     ring
   have e12 : 1.2 * (1 + τ) ^ 3 / (d : ℝ) ^ 3 = 1.2 * ((1 + τ) ^ 3 / (d : ℝ) ^ 3) := by ring

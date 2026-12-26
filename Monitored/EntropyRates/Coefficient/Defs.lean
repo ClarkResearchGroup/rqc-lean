@@ -1,3 +1,4 @@
+import ExactEntropy.Setting
 import EntropyRates.Covariance.Defs
 import ExactEntropy.EulerMaclaurin
 import RqcLean.Spectral.PowerSums

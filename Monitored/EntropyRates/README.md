@@ -3,7 +3,7 @@
 `EntropyRates` is a **leaf library**: it imports `RqcLean` (the core, namespace `Rqc`; `../../RqcLean/README.md`) and `ExactEntropy`
 (`../ExactEntropy/README.md`), and on the main line only the two audit files `Audit.lean` and `HeadlineAudit.lean` import it
 (`grep -rn --include="*.lean" "import EntropyRates" RqcLean Monitored/ExactEntropy Monitored/Noisy Designs Results HigherMoment` is empty). In `Misc/`, four files of
-`Misc/EntropyRates/` import it. It has 39 files and 9.3k lines
+`Misc/EntropyRates/` import it. It has 37 files and 8.7k lines
 (the root file `EntropyRates.lean` is not counted); the import closure is `RqcLean`, `ExactEntropy` and these files (module counts of the closure were not recomputed after the move of `Misc/`).
 
 It holds everything that goes beyond the `O(1/d)` mean of `ExactEntropy`: the refinement of `Main.main_clean` to second order in `1/d`, the closed-form profiles `φ(τ)` and `g(τ)`, and the proof of Theorem 4. The proofs of Theorems 3 and 3′ and of the two concentration bounds `theoremConc` and `theoremConc2` that need Theorem 4 are in `Misc/EntropyRates/` (they are superseded by Theorem 4, resp. by `theoremConc3`). The
@@ -54,7 +54,7 @@ this repository.
 |---|---|---|---|
 | `Covariance/` | `Covariance` | 11 | the covariance `Cov(D̂, Z)` exactly and in the Brownian model, the master formula with base label `δ + e₁`, the fourth moment of `Z − 1` |
 | `Coefficient/` | `Coefficient` (`Coefficient.ThirdOrder`, `Coefficient.ExpPoly`) | 9 | the exact `d⁻²` coefficient `g(τ)`: Brownian expansions of `V` and `Cov(D̂,Z)` |
-| `FirstOrderTerm/` | `FirstOrderTerm` | 10 | `E D̂` with the first-order term `(p₃/p₂) φ(τ)`, and `Cov(D̂,Z)` against its Brownian value |
+| `FirstOrderTerm/` | `FirstOrderTerm` | 8 | `E D̂` with the first-order term `(p₃/p₂) φ(τ)`, and `Cov(D̂,Z)` against its Brownian value |
 | `AllTau/` | `AllTau` | 5 | `entropy_split` and the assembly (`Main.main_eps4`) |
 | `Profiles/` | `Profiles` | 2 | the closed-form profiles `φ(τ)`, `g(τ)` and their finite-`d` gap |
 | `Tools/` | `DiagMomentClosedForms` | 1 | closed forms of the core diagonal moments, used by `Covariance/PivotMoments` only |
@@ -80,7 +80,7 @@ this repository.
 ### `FirstOrderTerm/`
 - `Defs.lean`, `Drift.lean` (the exact first-order drift), `Sums.lean`, `Mean.lean` (`mean3`: `E D̂` with its exact first-order term).
 - `Comparisons.lean` — `cov3`, from `Regroup.lean` (`regroup_cov`), `Boundary.lean` (the boundary terms in `q(τ/d²)K + bε²` form),
-  `Bulk.lean` (the generic bulk comparison), `BulkInst.lean`, `BulkInstScalar.lean` (its instance) and `Brackets.lean` (the Brownian bracket).
+  `Bulk.lean` (`bulk_gamma`, the sum over `m ≥ 3`) and `Brackets.lean` (the Brownian bracket).
 
 ### `AllTau/` — all `τ` at second order (`Theorem4`)
 - `Defs.lean` (`R4`), `Concentration.lean` (`entropy_split`, above), `Absorb.lean`, `Envelope.lean` (`R4_le`), `Main.lean`.
