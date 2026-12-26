@@ -116,39 +116,15 @@ theorem isTriv_chainGates (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) {A
 /-- The first layer of a brickwork circuit, split off. -/
 private theorem chainCircuit_split {T : ℕ} (s : ℕ) (g : GateArray n q (T + 1)) :
     chainCircuit s g = chainCircuit (s + 1) (fun t : Fin T => g t.succ) * chainGates (s % 2) (g 0) := by
-  have h1 : chainCircuit s g =
-      (List.ofFn fun t : Fin (T + 1) => chainGates ((s + t.1) % 2) (g t)).reverse.prod := rfl
-  have h2 : (fun t : Fin T => chainGates ((s + t.succ.1) % 2) (g t.succ)) =
-      fun t : Fin T => chainGates ((s + 1 + t.1) % 2) (g t.succ) := by
-    funext t
-    have h : (s + t.succ.1) % 2 = (s + 1 + t.1) % 2 := by
-      have ht : t.succ.1 = t.1 + 1 := rfl
-      omega
-    rw [h]
-  have h3 : chainGates ((s + ((0 : Fin (T + 1)) : ℕ)) % 2) (g 0) = chainGates (s % 2) (g 0) := by
-    have h : (s + ((0 : Fin (T + 1)) : ℕ)) % 2 = s % 2 := by
-      have h0 : ((0 : Fin (T + 1)) : ℕ) = 0 := rfl
-      omega
-    rw [h]
-  rw [h1, List.ofFn_succ, List.reverse_cons, List.prod_append, List.prod_singleton]
-  refine (congrArg₂ (fun (F : Fin T → Matrix (Reg n q) (Reg n q) ℂ) (M : Matrix (Reg n q) (Reg n q) ℂ) =>
-    (List.ofFn F).reverse.prod * M) h2 h3).trans ?_
-  rfl
+  simp only [chainCircuit, ofFn_reverse_prod_succ, Fin.val_succ, Fin.val_zero, add_zero, add_assoc, add_comm 1]
 
-private theorem isTriv_chainCircuit_aux : ∀ (T s c : ℕ) (g : GateArray n q T) (A : Matrix (Reg n q) (Reg n q) ℂ),
-    (∀ z : Fin n, c < z.1 → ConeLower.IsTriv z A) → ∀ z : Fin n, c + T < z.1 →
-      ConeLower.IsTriv z (chainCircuit s g * A * (chainCircuit s g)ᴴ) := by
-  intro T
-  induction T with
-  | zero =>
-    intro s c g A hA z hz
-    have h1 : chainCircuit s g = 1 := by
-      unfold chainCircuit
-      rw [List.ofFn_zero, List.reverse_nil, List.prod_nil]
-    rw [h1, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
-    exact hA z (by omega)
+/-- `T` layers of brickwork spread an operator by at most `T` sites. -/
+theorem isTriv_chainCircuit {T : ℕ} (s : ℕ) (g : GateArray n q T) {A : Matrix (Reg n q) (Reg n q) ℂ} {c : ℕ}
+    (hA : ∀ z : Fin n, c < z.1 → ConeLower.IsTriv z A) (z : Fin n) (hz : c + T < z.1) :
+    ConeLower.IsTriv z (chainCircuit s g * A * (chainCircuit s g)ᴴ) := by
+  induction T generalizing s c A with
+  | zero => simpa [chainCircuit] using hA z (by omega)
   | succ T ih =>
-    intro s c g A hA z hz
     have h1 : chainCircuit s g * A * (chainCircuit s g)ᴴ =
         chainCircuit (s + 1) (fun t : Fin T => g t.succ) *
           (chainGates (s % 2) (g 0) * A * (chainGates (s % 2) (g 0))ᴴ) *
@@ -156,14 +132,7 @@ private theorem isTriv_chainCircuit_aux : ∀ (T s c : ℕ) (g : GateArray n q T
       rw [chainCircuit_split, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
     rw [h1]
-    exact ih (s + 1) (c + 1) (fun t : Fin T => g t.succ) _
-      (fun w hw => isTriv_chainGates (s % 2) (g 0) hA w hw) z (by omega)
-
-/-- `T` layers of brickwork spread an operator by at most `T` sites. -/
-theorem isTriv_chainCircuit {T : ℕ} (s : ℕ) (g : GateArray n q T) {A : Matrix (Reg n q) (Reg n q) ℂ} {c : ℕ}
-    (hA : ∀ z : Fin n, c < z.1 → ConeLower.IsTriv z A) (z : Fin n) (hz : c + T < z.1) :
-    ConeLower.IsTriv z (chainCircuit s g * A * (chainCircuit s g)ᴴ) :=
-  isTriv_chainCircuit_aux T s c g A hA z hz
+    exact ih (s + 1) _ (isTriv_chainGates (s % 2) (g 0) hA) (by omega)
 
 /-! ## The error -/
 

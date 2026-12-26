@@ -1,5 +1,4 @@
 import Designs.CutBounds.SwapOperators
-import Designs.KCopies.Averages.DisjointGates
 import Designs.TwoCopies.ConnectedBlocks.TwoCopyOperators
 import Misc.Designs.ExactTwoDesigns.Basics
 
@@ -169,9 +168,7 @@ theorem siteUG_reindexUG (k : Fin n) (u : UG (↥({k} : Finset (Fin n)) → Fin 
   (Rqc.reindexUG (siteConf q k)).symm_apply_apply u
 
 theorem agreeOff_singleton_iff (k : Fin n) (x y : Reg n q) :
-    AgreeOff {k} x y ↔ ∀ j, j ≠ k → x j = y j :=
-  ⟨fun h j hj => h j fun h' => hj (Finset.mem_singleton.1 h'),
-    fun h j hj => h j fun h' => hj (Finset.mem_singleton.2 h')⟩
+    AgreeOff {k} x y ↔ ∀ j, j ≠ k → x j = y j := by simp [AgreeOff]
 
 theorem embedRegion_site (k : Fin n) (u : UG (↥({k} : Finset (Fin n)) → Fin q)) (x y : Reg n q) :
     embedRegion {k} (u : Matrix (↥({k} : Finset (Fin n)) → Fin q) (↥({k} : Finset (Fin n)) → Fin q) ℂ) x y =
@@ -452,16 +449,11 @@ theorem inRepCommutant_gate_wallOp {S : Finset (Fin n)} {e : Edge n} (he : ¬ Is
     Rqc.InRepCommutant ((parRepA (n := n) (q := q) 2 0 Unit).comp (gateRep e)) (wallOp S) :=
   (Rqc.groupTwirl_eq_self_iff (haar (Fin q × Fin q))).1 (gateCE_wallOp S e he)
 
-theorem not_isConflict_union (S : Finset (Fin n)) (e : Edge n) : ¬ IsConflict (S ∪ {e.1.1, e.1.2}) e := by
-  have hx : e.1.1 ∈ S ∪ {e.1.1, e.1.2} := by simp
-  have hy : e.1.2 ∈ S ∪ {e.1.1, e.1.2} := by simp
-  exact fun h => h.elim (fun h => h.2 hy) fun h => h.1 hx
-
 theorem gateConj_wallOp (e : Edge n) (g : UG (Fin q × Fin q)) (S : Finset (Fin n)) :
     gateConj e g (wallOp S) = pairJ e (conjPair g (pairWall e S)) * wallOp (S ∪ {e.1.1, e.1.2}) := by
   have hc : wallOp (S ∪ {e.1.1, e.1.2}) * (parRepA 2 0 Unit (gateRep e g) : TwoMat n q)ᴴ =
       (parRepA 2 0 Unit (gateRep e g) : TwoMat n q)ᴴ * wallOp (S ∪ {e.1.1, e.1.2}) :=
-    (inRepCommutant_gate_wallOp (q := q) (not_isConflict_union S e)).conjTranspose_comm g
+    (inRepCommutant_gate_wallOp (q := q) (not_isConflict_union_ends S e)).conjTranspose_comm g
   calc gateConj e g (wallOp S)
       = (parRepA 2 0 Unit (gateRep e g) : TwoMat n q) * (pairJ e (pairWall e S) * wallOp (S ∪ {e.1.1, e.1.2})) *
           (parRepA 2 0 Unit (gateRep e g) : TwoMat n q)ᴴ :=
@@ -524,19 +516,6 @@ theorem conjPair_mul_swapOp (g : UG (Fin q × Fin q)) (M : PairMat q) :
   mul_mul_right_comm_of_comm (Rqc.mul_conjTranspose_comm_of_comm (kronecker_mem_unitary g.2 g.2)
     (Rqc.twirl2op_swapOp_mul_kk g).symm)
 
-theorem fst_mem_symmDiff_iff (S : Finset (Fin n)) (e : Edge n) :
-    e.1.1 ∈ symmDiff S {e.1.1, e.1.2} ↔ e.1.1 ∉ S := by
-  have h : e.1.1 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) := Finset.mem_insert_self _ _
-  rw [Finset.mem_symmDiff]
-  tauto
-
-theorem snd_mem_symmDiff_iff (S : Finset (Fin n)) (e : Edge n) :
-    e.1.2 ∈ symmDiff S {e.1.1, e.1.2} ↔ e.1.2 ∉ S := by
-  have h : e.1.2 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) :=
-    Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  rw [Finset.mem_symmDiff]
-  tauto
-
 theorem symmDiff_union_edge (S : Finset (Fin n)) (e : Edge n) :
     symmDiff S {e.1.1, e.1.2} ∪ {e.1.1, e.1.2} = S ∪ {e.1.1, e.1.2} := by
   ext x
@@ -548,12 +527,10 @@ theorem pairWall_cases {S : Finset (Fin n)} {e : Edge n} (he : IsConflict S e) :
     (pairWall e S = swapSnd q ∧ pairWall e (symmDiff S {e.1.1, e.1.2}) = swapSnd q * Rqc.swapOp) ∨
       (pairWall e S = swapSnd q * Rqc.swapOp ∧ pairWall e (symmDiff S {e.1.1, e.1.2}) = swapSnd q) := by
   rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · refine Or.inl ⟨pairWall_of_fst_mem h1 h2, pairWall_of_snd_mem ?_ ?_⟩
-    · exact fun h => (fst_mem_symmDiff_iff S e).1 h h1
-    · exact (snd_mem_symmDiff_iff S e).2 h2
-  · refine Or.inr ⟨pairWall_of_snd_mem h1 h2, pairWall_of_fst_mem ?_ ?_⟩
-    · exact (fst_mem_symmDiff_iff S e).2 h1
-    · exact fun h => (snd_mem_symmDiff_iff S e).1 h h2
+  · exact Or.inl ⟨pairWall_of_fst_mem h1 h2,
+      pairWall_of_snd_mem (by simp [Finset.mem_symmDiff, h1]) (by simp [Finset.mem_symmDiff, h2])⟩
+  · exact Or.inr ⟨pairWall_of_snd_mem h1 h2,
+      pairWall_of_fst_mem (by simp [Finset.mem_symmDiff, h1]) (by simp [Finset.mem_symmDiff, h2])⟩
 
 /-! ### The gate SWAP -/
 

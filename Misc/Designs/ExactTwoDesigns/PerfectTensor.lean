@@ -109,97 +109,28 @@ theorem perfectTensorOdd : PerfectTensorOdd := by
   let f : Equiv.Perm (Fin q × Fin q) :=
     Equiv.ofBijective _ (Finite.injective_iff_bijective.1 (sumDiff_injective hq))
   refine ⟨permGate f, isPerfectTensor_permGate f ?_ ?_ ?_ ?_⟩ <;> refine Finite.injective_iff_bijective.1 ?_ <;>
-    intro x y h
-  · have h1 : x.1 + x.2 = y.1 + y.2 := (Prod.ext_iff.1 h).1
-    have h2 : x.2 = y.2 := (Prod.ext_iff.1 h).2
-    rw [h2] at h1
-    exact Prod.ext (add_right_cancel h1) h2
-  · have h1 : x.1 - x.2 = y.1 - y.2 := (Prod.ext_iff.1 h).1
-    have h2 : x.2 = y.2 := (Prod.ext_iff.1 h).2
-    rw [h2] at h1
-    exact Prod.ext (sub_left_inj.1 h1) h2
-  · have h1 : x.1 - x.2 = y.1 - y.2 := (Prod.ext_iff.1 h).1
-    have h2 : x.1 = y.1 := (Prod.ext_iff.1 h).2
-    rw [h2] at h1
-    exact Prod.ext h2 (sub_right_inj.1 h1)
-  · have h1 : x.1 + x.2 = y.1 + y.2 := (Prod.ext_iff.1 h).1
-    have h2 : x.1 = y.1 := (Prod.ext_iff.1 h).2
-    rw [h2] at h1
-    exact Prod.ext h2 (add_left_cancel h1)
+    rintro ⟨a, b⟩ ⟨c, d⟩ h <;> simp only [f, Equiv.ofBijective_apply, Prod.mk.injEq] at h <;>
+    obtain ⟨h, rfl⟩ := h <;> simpa using h
 
 /-! ## Dimension four -/
 
 /-- The value `2 a + b` as the pair of bits `(a, b)`. -/
 def fourBits : Fin 4 ≃ Fin 2 × Fin 2 := (finProdFinEquiv (m := 2) (n := 2)).symm
 
-/-- Two values below `4`, each as a pair of bits. -/
-private abbrev TwoBits := (Fin 2 × Fin 2) × (Fin 2 × Fin 2)
-
 /-- In bits, `((x₀, x₁), (y₀, y₁)) ↦ ((x₀ + y₀, x₁ + y₀ + y₁), (x₀ + x₁ + y₀ + y₁, x₁ + y₀))`. -/
 def bitPerm : Equiv.Perm ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) where
   toFun x := ((x.1.1 + x.2.1, x.1.2 + x.2.1 + x.2.2), (x.1.1 + x.1.2 + x.2.1 + x.2.2, x.1.2 + x.2.1))
   invFun z := ((z.1.2 + z.2.1, z.1.1 + z.1.2 + z.2.1 + z.2.2), (z.1.1 + z.1.2 + z.2.1, z.1.2 + z.2.2))
-  left_inv := by
-    rintro ⟨⟨a, b⟩, c, d⟩
-    revert a b c d
-    decide +kernel
-  right_inv := by
-    rintro ⟨⟨a, b⟩, c, d⟩
-    revert a b c d
-    decide +kernel
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- `bitPerm` on pairs of values below `4`. -/
 def fourPerm : Equiv.Perm (Fin 4 × Fin 4) :=
   ((Equiv.prodCongr fourBits fourBits).trans bitPerm).trans (Equiv.prodCongr fourBits fourBits).symm
 
-theorem fourPerm_apply (x : Fin 4 × Fin 4) : fourPerm x =
-    (fourBits.symm (bitPerm (fourBits x.1, fourBits x.2)).1, fourBits.symm (bitPerm (fourBits x.1, fourBits x.2)).2) :=
-  rfl
-
-/-- A map on pairs of values below `4` is bijective if its form on pairs of bits is injective. -/
-private theorem bijective_of_bits {F : Fin 4 × Fin 4 → Fin 4 × Fin 4}
-    (G : TwoBits → TwoBits) (hG : Function.Injective G)
-    (hF : ∀ x, (fourBits (F x).1, fourBits (F x).2) = G (fourBits x.1, fourBits x.2)) : Function.Bijective F := by
-  refine Finite.injective_iff_bijective.1 fun x y h => ?_
-  have h1 : G (fourBits x.1, fourBits x.2) = G (fourBits y.1, fourBits y.2) := by rw [← hF, ← hF, h]
-  have h2 := hG h1
-  exact Prod.ext (fourBits.injective (Prod.ext_iff.1 h2).1) (fourBits.injective (Prod.ext_iff.1 h2).2)
-
-private theorem bits_injective₁ :
-    Function.Injective fun x : TwoBits => ((bitPerm x).1, x.2) := by
-  refine Function.LeftInverse.injective (g := fun z : TwoBits => ((z.1.1 + z.2.1, z.1.2 + z.2.1 + z.2.2), z.2)) ?_
-  rintro ⟨⟨a, b⟩, c, d⟩
-  revert a b c d
-  decide +kernel
-
-private theorem bits_injective₂ :
-    Function.Injective fun x : TwoBits => ((bitPerm x).2, x.2) := by
-  refine Function.LeftInverse.injective (g := fun z : TwoBits => ((z.1.1 + z.1.2 + z.2.2, z.1.2 + z.2.1), z.2)) ?_
-  rintro ⟨⟨a, b⟩, c, d⟩
-  revert a b c d
-  decide +kernel
-
-private theorem bits_injective₃ :
-    Function.Injective fun x : TwoBits => ((bitPerm x).2, x.1) := by
-  refine Function.LeftInverse.injective (g := fun z : TwoBits => (z.2, (z.1.2 + z.2.2, z.1.1 + z.2.1 + z.1.2))) ?_
-  rintro ⟨⟨a, b⟩, c, d⟩
-  revert a b c d
-  decide +kernel
-
-private theorem bits_injective₄ :
-    Function.Injective fun x : TwoBits => ((bitPerm x).1, x.1) := by
-  refine Function.LeftInverse.injective
-    (g := fun z : TwoBits => (z.2, (z.1.1 + z.2.1, z.1.2 + z.2.2 + z.1.1 + z.2.1))) ?_
-  rintro ⟨⟨a, b⟩, c, d⟩
-  revert a b c d
-  decide +kernel
-
 /-- The gate of `fourPerm` is a perfect tensor. -/
-theorem isPerfectTensor_fourPerm : IsPerfectTensor (permGate fourPerm) := by
-  refine isPerfectTensor_permGate fourPerm (bijective_of_bits _ bits_injective₁ fun x => ?_)
-    (bijective_of_bits _ bits_injective₂ fun x => ?_) (bijective_of_bits _ bits_injective₃ fun x => ?_)
-    (bijective_of_bits _ bits_injective₄ fun x => ?_) <;>
-  simp only [fourPerm_apply, Equiv.apply_symm_apply]
+theorem isPerfectTensor_fourPerm : IsPerfectTensor (permGate fourPerm) :=
+  isPerfectTensor_permGate fourPerm (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem perfectTensorFour : PerfectTensorFour := ⟨permGate fourPerm, isPerfectTensor_fourPerm⟩
 

@@ -1,4 +1,5 @@
 import Designs.CutBounds.OneCutNorm
+import Designs.KCopies.Averages.DisjointGates
 import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Misc.Designs.ExactTwoDesigns.Statement
 
@@ -13,6 +14,9 @@ and its law.
   `1 - (q² + 1) b + (q² + 1) b · cutAvg` of a dressed gate. `layerKer`, `exactKer`: the products of these kernels over
   one layer and over the circuit `exactGates`.
 * `lawTw`, `gateConj`: two copies of a random gate and of a fixed gate, acting on operators by conjugation.
+* `map_ofFn_prod`, `continuous_ofFn_prod`, …: products of lists of the form `List.ofFn f`, in both orders.
+* `layerGate`: one factor of a layer `chainGates`. The factors of a layer commute (`commute_layerGate`), so their order
+  does not matter (`chainGates_eq_reverse`).
 * `chainCircuit_mem_unitary`, `continuous_chainCircuit`: the brickwork circuit is unitary and continuous in its gates.
 * `chainLaw_eq_map`, `isProbabilityMeasure_chainLaw`: its law is the image of the law of the gates, and a probability
   measure.
@@ -29,6 +33,39 @@ open StrongDesign
 
 variable {n q : ℕ}
 
+/-! ## Products of lists -/
+
+section Lists
+
+variable {M N : Type*} [Monoid M] [Monoid N] {m : ℕ}
+
+theorem ofFn_reverse_prod_succ (f : Fin (m + 1) → M) :
+    (List.ofFn f).reverse.prod = (List.ofFn fun i : Fin m => f i.succ).reverse.prod * f 0 := by
+  rw [List.ofFn_succ, List.reverse_cons, List.prod_append, List.prod_singleton]
+
+theorem map_ofFn_prod (φ : M →* N) (g : Fin m → M) :
+    φ (List.ofFn g).prod = (List.ofFn fun i => φ (g i)).prod := by
+  rw [map_list_prod, List.map_ofFn]
+  rfl
+
+theorem map_ofFn_reverse_prod (φ : M →* N) (g : Fin m → M) :
+    φ (List.ofFn g).reverse.prod = (List.ofFn fun i => φ (g i)).reverse.prod := by
+  rw [map_list_prod, List.map_reverse, List.map_ofFn]
+  rfl
+
+variable {X : Type*} [TopologicalSpace X] [TopologicalSpace M] [ContinuousMul M] {F : Fin m → X → M}
+
+theorem continuous_ofFn_prod (hF : ∀ i, Continuous (F i)) : Continuous fun x => (List.ofFn fun i => F i x).prod := by
+  simp only [List.ofFn_eq_map]
+  exact continuous_list_prod _ fun i _ => hF i
+
+theorem continuous_ofFn_reverse_prod (hF : ∀ i, Continuous (F i)) :
+    Continuous fun x => (List.ofFn fun i => F i x).reverse.prod := by
+  simp only [List.ofFn_eq_map, ← List.map_reverse]
+  exact continuous_list_prod _ fun i _ => hF i
+
+end Lists
+
 /-! ## Alternating words in a monoid -/
 
 /-- The product of the `T i` with `i < m` and `i % 2 = r % 2`, in increasing order of `i`. -/
@@ -40,6 +77,9 @@ def braidAlt {M : Type*} [Monoid M] (T : ℕ → M) (m r k : ℕ) : M :=
   ((List.range k).map fun j => braidLayer T m (r + j)).prod
 
 /-! ## Kernels on functions of a set of sites -/
+
+theorem not_isConflict_union_ends (S : Finset (Fin n)) (e : Edge n) : ¬ IsConflict (S ∪ {e.1.1, e.1.2}) e := by
+  simp [IsConflict]
 
 /-- The kernel of a Haar gate on `e`, on functions of a set of sites. -/
 def cutAvg (q : ℕ) (e : Edge n) : Module.End ℝ (Finset (Fin n) → ℂ) where
@@ -84,50 +124,60 @@ def lawTw (ν : Measure (UG (Fin q × Fin q))) [IsProbabilityMeasure ν] (e : Ed
 def gateConj (e : Edge n) (g : UG (Fin q × Fin q)) (X : TwoMat n q) : TwoMat n q :=
   (parRepA 2 0 Unit (gateRep e g) : TwoMat n q) * X * (parRepA 2 0 Unit (gateRep e g) : TwoMat n q)ᴴ
 
+/-! ## One layer -/
+
+/-- The gate `u` on the bond `i` if this bond belongs to the layer `r`, otherwise the identity. -/
+def layerGate (r : ℕ) (i : Fin (n - 1)) (u : UG (Fin q × Fin q)) : Matrix (Reg n q) (Reg n q) ℂ :=
+  if i.1 % 2 = r then embedGate (pathEdge n i) (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1
+
+theorem chainGates_eq (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
+    chainGates r h = (List.ofFn fun i => layerGate r i (h i)).prod := rfl
+
+theorem continuous_layerGate (r : ℕ) (i : Fin (n - 1)) : Continuous (layerGate (q := q) r i) :=
+  Continuous.if_const _ ((continuous_embedGate (pathEdge n i)).comp continuous_subtype_val) continuous_const
+
+theorem not_touches_pathEdge {i j : Fin (n - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1) :
+    ¬ Touches (pathEdge n i) (pathEdge n j) := by
+  simp only [not_touches_iff, pathEdge, ne_eq, Fin.mk.injEq]
+  omega
+
+/-- The gates of one layer commute. -/
+theorem commute_layerGate {r : ℕ} {i j : Fin (n - 1)} (hij : i ≠ j) (u v : UG (Fin q × Fin q)) :
+    Commute (layerGate r i u) (layerGate r j v) := by
+  have h := Fin.val_ne_of_ne hij
+  unfold layerGate
+  split_ifs
+  · exact embedGate_comm (not_touches_pathEdge (by omega)) _ _
+  · exact Commute.one_right _
+  · exact Commute.one_left _
+  · exact Commute.one_left _
+
+/-- The gates of a layer may be multiplied in the opposite order. -/
+theorem chainGates_eq_reverse (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
+    chainGates r h = (List.ofFn fun i => layerGate r i (h i)).reverse.prod :=
+  (List.reverse_perm _).symm.prod_eq' (List.pairwise_ofFn.2 fun _ _ hij => commute_layerGate hij.ne _ _)
+
 /-! ## The brickwork circuit is unitary and continuous -/
 
 theorem chainGates_mem_unitary (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
     chainGates r h ∈ unitaryGroup (Reg n q) ℂ := by
-  unfold chainGates
   refine Submonoid.list_prod_mem _ fun x hx => ?_
   obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
-  by_cases hi : i.1 % 2 = r
-  · simp only [ite_eq_left hi]
-    exact Mixed.embedGate_mem_unitary (h i).2
-  · simp only [ite_eq_right hi]
-    exact one_mem _
+  split_ifs
+  · exact Mixed.embedGate_mem_unitary (h i).2
+  · exact one_mem _
 
 theorem chainCircuit_mem_unitary {T : ℕ} (s : ℕ) (g : GateArray n q T) :
     chainCircuit s g ∈ unitaryGroup (Reg n q) ℂ := by
-  unfold chainCircuit
   refine Submonoid.list_prod_mem _ fun x hx => ?_
-  rw [List.mem_reverse, List.mem_ofFn] at hx
-  obtain ⟨t, rfl⟩ := hx
+  obtain ⟨t, rfl⟩ := List.mem_ofFn.1 (List.mem_reverse.1 hx)
   exact chainGates_mem_unitary _ (g t)
 
-theorem continuous_chainGates (r : ℕ) : Continuous (chainGates (n := n) (q := q) r) := by
-  have h1 : ∀ h : Fin (n - 1) → UG (Fin q × Fin q), chainGates r h =
-      ((List.finRange (n - 1)).map fun i => if i.1 % 2 = r then
-        embedGate (pathEdge n i) (h i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1).prod := by
-    intro h
-    unfold chainGates
-    rw [List.ofFn_eq_map]
-  rw [show chainGates (n := n) (q := q) r = _ from funext h1]
-  refine continuous_list_prod _ fun i _ => ?_
-  show Continuous fun h : Fin (n - 1) → UG (Fin q × Fin q) => if i.1 % 2 = r then
-    embedGate (pathEdge n i) (h i : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) else 1
-  exact Continuous.if_const _
-    ((continuous_embedGate (pathEdge n i)).comp (continuous_subtype_val.comp (continuous_apply i))) continuous_const
+theorem continuous_chainGates (r : ℕ) : Continuous (chainGates (n := n) (q := q) r) :=
+  continuous_ofFn_prod fun i => (continuous_layerGate r i).comp (continuous_apply i)
 
-theorem continuous_chainCircuit {T : ℕ} (s : ℕ) : Continuous (chainCircuit (n := n) (q := q) (T := T) s) := by
-  have h1 : ∀ g : GateArray n q T, chainCircuit s g =
-      ((List.finRange T).reverse.map fun t => chainGates ((s + t.1) % 2) (g t)).prod := by
-    intro g
-    unfold chainCircuit
-    rw [List.ofFn_eq_map, List.map_reverse]
-  rw [show chainCircuit (n := n) (q := q) (T := T) s = _ from funext h1]
-  refine continuous_list_prod _ fun t _ => ?_
-  exact (continuous_chainGates ((s + t.1) % 2)).comp (continuous_apply t)
+theorem continuous_chainCircuit {T : ℕ} (s : ℕ) : Continuous (chainCircuit (n := n) (q := q) (T := T) s) :=
+  continuous_ofFn_reverse_prod fun t => (continuous_chainGates ((s + t.1) % 2)).comp (continuous_apply t)
 
 /-! ## The law of the circuit -/
 
@@ -149,7 +199,6 @@ theorem chainLaw_eq_map {T : ℕ} (s : ℕ) (P : Measure (GateArray n q T)) :
 theorem isProbabilityMeasure_chainLaw {T : ℕ} (s : ℕ) (P : Measure (GateArray n q T)) [IsProbabilityMeasure P] :
     IsProbabilityMeasure (chainLaw s P) := by
   rw [chainLaw_eq_map]
-  constructor
-  rw [Measure.map_apply (continuous_chainCircuit_ug s).measurable MeasurableSet.univ, Set.preimage_univ, measure_univ]
+  infer_instance
 
 end StrongKDesign

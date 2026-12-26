@@ -76,24 +76,14 @@ def parPart (T : ℕ → M) (r i : ℕ) : M := if i % 2 = r % 2 then T i else 1
 
 theorem parPart_congr {T T' : ℕ → M} {r r' i j : ℕ} (hp : i % 2 = r % 2 ↔ j % 2 = r' % 2) (h : T i = T' j) :
     parPart T r i = parPart T' r' j := by
-  by_cases h0 : i % 2 = r % 2
-  · have e1 : parPart T r i = T i := ite_eq_left h0
-    have e2 : parPart T' r' j = T' j := ite_eq_left (hp.1 h0)
-    rw [e1, e2, h]
-  · have e1 : parPart T r i = 1 := ite_eq_right h0
-    have e2 : parPart T' r' j = 1 := ite_eq_right fun h1 => h0 (hp.2 h1)
-    rw [e1, e2]
+  simp only [parPart, hp, h]
 
 theorem mul_parPart {D : M} {T T' : ℕ → M} {r i j : ℕ} (hp : i % 2 = r % 2 ↔ j % 2 = r % 2)
     (h : i % 2 = r % 2 → D * T i = T' j * D) : D * parPart T r i = parPart T' r j * D := by
-  by_cases h0 : i % 2 = r % 2
-  · have e1 : parPart T r i = T i := ite_eq_left h0
-    have e2 : parPart T' r j = T' j := ite_eq_left (hp.1 h0)
-    rw [e1, e2]
-    exact h h0
-  · have e1 : parPart T r i = 1 := ite_eq_right h0
-    have e2 : parPart T' r j = 1 := ite_eq_right fun h1 => h0 (hp.2 h1)
-    rw [e1, e2, mul_one, one_mul]
+  unfold parPart
+  by_cases h0 : j % 2 = r % 2
+  · rw [ite_eq_left (hp.2 h0), ite_eq_left h0, h (hp.2 h0)]
+  · rw [ite_eq_right (mt hp.1 h0), ite_eq_right h0, mul_one, one_mul]
 
 theorem braidLayer_eq_wordSeg (T : ℕ → M) (m r : ℕ) : braidLayer T m r = wordSeg (parPart T r) 0 m := by
   induction m with
@@ -103,9 +93,7 @@ theorem braidLayer_eq_wordSeg (T : ℕ → M) (m r : ℕ) : braidLayer T m r = w
       unfold braidLayer
       rw [List.range_succ, List.filter_append, List.map_append, List.prod_append]
       congr 1
-      by_cases h : m % 2 = r % 2
-      · simp [parPart, h]
-      · simp [parPart, h]
+      by_cases h : m % 2 = r % 2 <;> simp [parPart, h]
     rw [h1, ih, wordSeg_succ, zero_add]
 
 theorem braidLayer_congr (T : ℕ → M) (m : ℕ) {r r' : ℕ} (h : r % 2 = r' % 2) :

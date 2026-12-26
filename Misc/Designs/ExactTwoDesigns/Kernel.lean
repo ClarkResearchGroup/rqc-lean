@@ -41,9 +41,6 @@ theorem cutAvg_of_not_conflict (h : CutFun n) {S : Finset (Fin n)} {e : Edge n} 
     cutAvg q e h S = h S := by
   rw [cutAvg_apply, ite_eq_right he]
 
-theorem not_isConflict_union_ends (S : Finset (Fin n)) (e : Edge n) : ¬ IsConflict (S ∪ {e.1.1, e.1.2}) e := by
-  simp [IsConflict]
-
 theorem not_isConflict_sdiff_ends (S : Finset (Fin n)) (e : Edge n) : ¬ IsConflict (S \ {e.1.1, e.1.2}) e := by
   simp [IsConflict]
 
@@ -56,18 +53,10 @@ theorem cutAvg_mul_self (e : Edge n) : cutAvg q e * cutAvg q e = cutAvg q e := b
   · rw [cutAvg_of_not_conflict _ he]
 
 theorem isConflict_union_iff {S A : Finset (Fin n)} {f : Edge n} (h1 : f.1.1 ∉ A) (h2 : f.1.2 ∉ A) :
-    IsConflict (S ∪ A) f ↔ IsConflict S f := by
-  have m1 : f.1.1 ∈ S ∪ A ↔ f.1.1 ∈ S := by rw [Finset.mem_union]; exact or_iff_left h1
-  have m2 : f.1.2 ∈ S ∪ A ↔ f.1.2 ∈ S := by rw [Finset.mem_union]; exact or_iff_left h2
-  unfold IsConflict
-  rw [m1, m2]
+    IsConflict (S ∪ A) f ↔ IsConflict S f := by simp [IsConflict, h1, h2]
 
 theorem isConflict_sdiff_iff {S A : Finset (Fin n)} {f : Edge n} (h1 : f.1.1 ∉ A) (h2 : f.1.2 ∉ A) :
-    IsConflict (S \ A) f ↔ IsConflict S f := by
-  have m1 : f.1.1 ∈ S \ A ↔ f.1.1 ∈ S := by rw [Finset.mem_sdiff]; exact and_iff_left h1
-  have m2 : f.1.2 ∈ S \ A ↔ f.1.2 ∈ S := by rw [Finset.mem_sdiff]; exact and_iff_left h2
-  unfold IsConflict
-  rw [m1, m2]
+    IsConflict (S \ A) f ↔ IsConflict S f := by simp [IsConflict, h1, h2]
 
 /-- Kernels of Haar gates on disjoint pairs of sites commute. -/
 theorem cutAvg_comm_of_disjoint {e f : Edge n}
@@ -75,12 +64,10 @@ theorem cutAvg_comm_of_disjoint {e f : Edge n}
     cutAvg q e * cutAvg q f = cutAvg q f * cutAvg q e := by
   have hA : ∀ x, x ∈ ({e.1.1, e.1.2} : Finset (Fin n)) → x ∉ ({f.1.1, f.1.2} : Finset (Fin n)) :=
     fun x h => Finset.disjoint_left.1 hd h
-  have a1 : f.1.1 ∉ ({e.1.1, e.1.2} : Finset (Fin n)) := fun h => hA _ h (Finset.mem_insert_self _ _)
-  have a2 : f.1.2 ∉ ({e.1.1, e.1.2} : Finset (Fin n)) :=
-    fun h => hA _ h (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-  have b1 : e.1.1 ∉ ({f.1.1, f.1.2} : Finset (Fin n)) := hA _ (Finset.mem_insert_self _ _)
-  have b2 : e.1.2 ∉ ({f.1.1, f.1.2} : Finset (Fin n)) :=
-    hA _ (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
+  have a1 : f.1.1 ∉ ({e.1.1, e.1.2} : Finset (Fin n)) := fun h => hA _ h (by simp)
+  have a2 : f.1.2 ∉ ({e.1.1, e.1.2} : Finset (Fin n)) := fun h => hA _ h (by simp)
+  have b1 : e.1.1 ∉ ({f.1.1, f.1.2} : Finset (Fin n)) := hA _ (by simp)
+  have b2 : e.1.2 ∉ ({f.1.1, f.1.2} : Finset (Fin n)) := hA _ (by simp)
   refine LinearMap.ext fun h => funext fun S => ?_
   rw [Module.End.mul_apply, Module.End.mul_apply]
   by_cases h1 : IsConflict S e <;> by_cases h2 : IsConflict S f
@@ -89,17 +76,15 @@ theorem cutAvg_comm_of_disjoint {e f : Edge n}
     have e2 : (S ∪ {e.1.1, e.1.2}) \ {f.1.1, f.1.2} = S \ {f.1.1, f.1.2} ∪ {e.1.1, e.1.2} := by
       ext x
       have hx := hA x
-      rw [Finset.mem_sdiff, Finset.mem_union, Finset.mem_union, Finset.mem_sdiff]
+      simp only [Finset.mem_sdiff, Finset.mem_union]
       tauto
     have e3 : S \ {e.1.1, e.1.2} ∪ {f.1.1, f.1.2} = (S ∪ {f.1.1, f.1.2}) \ {e.1.1, e.1.2} := by
       ext x
       have hx := hA x
-      rw [Finset.mem_union, Finset.mem_sdiff, Finset.mem_sdiff, Finset.mem_union]
+      simp only [Finset.mem_sdiff, Finset.mem_union]
       tauto
-    have e4 : (S \ {e.1.1, e.1.2}) \ {f.1.1, f.1.2} = (S \ {f.1.1, f.1.2}) \ {e.1.1, e.1.2} := by
-      ext x
-      rw [Finset.mem_sdiff, Finset.mem_sdiff, Finset.mem_sdiff, Finset.mem_sdiff]
-      tauto
+    have e4 : (S \ {e.1.1, e.1.2}) \ {f.1.1, f.1.2} = (S \ {f.1.1, f.1.2}) \ {e.1.1, e.1.2} :=
+      sdiff_right_comm _ _ _
     rw [cutAvg_of_conflict _ h1, cutAvg_of_conflict _ ((isConflict_union_iff a1 a2).2 h2),
       cutAvg_of_conflict _ ((isConflict_sdiff_iff a1 a2).2 h2), cutAvg_of_conflict _ h2,
       cutAvg_of_conflict _ ((isConflict_union_iff b1 b2).2 h1),
@@ -143,37 +128,13 @@ theorem mem_triSet {S : Finset (Fin n)} {x y z : Fin n} {a b d : Bool} {w : Fin 
 theorem triSet_symm (S : Finset (Fin n)) (x y z : Fin n) (a b d : Bool) :
     triSet S x y z a b d = triSet S z y x d b a := by
   ext w
-  rw [mem_triSet, mem_triSet]
-  constructor
-  · rintro (h | h | h | ⟨h1, h2, h3, h⟩)
-    · exact Or.inr (Or.inr (Or.inl h))
-    · exact Or.inr (Or.inl h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inr ⟨h3, h2, h1, h⟩))
-  · rintro (h | h | h | ⟨h1, h2, h3, h⟩)
-    · exact Or.inr (Or.inr (Or.inl h))
-    · exact Or.inr (Or.inl h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inr ⟨h3, h2, h1, h⟩))
+  simp only [mem_triSet]
+  tauto
 
 theorem eq_triSet (S : Finset (Fin n)) (x y z : Fin n) :
     S = triSet S x y z (decide (x ∈ S)) (decide (y ∈ S)) (decide (z ∈ S)) := by
   ext w
-  simp only [mem_triSet, decide_eq_true_eq]
-  constructor
-  · intro hw
-    by_cases h1 : w = x
-    · exact Or.inl ⟨h1, h1 ▸ hw⟩
-    by_cases h2 : w = y
-    · exact Or.inr (Or.inl ⟨h2, h2 ▸ hw⟩)
-    by_cases h3 : w = z
-    · exact Or.inr (Or.inr (Or.inl ⟨h3, h3 ▸ hw⟩))
-    exact Or.inr (Or.inr (Or.inr ⟨h1, h2, h3, hw⟩))
-  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨_, _, _, h⟩)
-    · rw [h1]; exact h2
-    · rw [h1]; exact h2
-    · rw [h1]; exact h2
-    · exact h
+  grind [mem_triSet]
 
 section TriSet
 
@@ -187,35 +148,15 @@ theorem mem_triSet_snd (hxy : x ≠ y) (hyz : y ≠ z) {a b d : Bool} : y ∈ tr
   rw [mem_triSet]
   simp [hxy.symm, hyz]
 
-theorem triSet_union (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (a b d : Bool) :
+theorem triSet_union (a b d : Bool) :
     triSet S x y z a b d ∪ {x, y} = triSet S x y z true true d := by
   ext w
-  rw [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-  by_cases h1 : w = x
-  · rw [h1]
-    exact iff_of_true (Or.inr (Or.inl rfl)) ((mem_triSet_fst hxy hxz).2 rfl)
-  by_cases h2 : w = y
-  · rw [h2]
-    exact iff_of_true (Or.inr (Or.inr rfl)) ((mem_triSet_snd hxy hyz).2 rfl)
-  have h3 : w ∈ triSet S x y z a b d ↔ w ∈ triSet S x y z true true d := by
-    rw [mem_triSet, mem_triSet]
-    simp [h1, h2]
-  tauto
+  grind [mem_triSet]
 
-theorem triSet_sdiff (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (a b d : Bool) :
+theorem triSet_sdiff (hxz : x ≠ z) (hyz : y ≠ z) (a b d : Bool) :
     triSet S x y z a b d \ {x, y} = triSet S x y z false false d := by
   ext w
-  rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-  by_cases h1 : w = x
-  · rw [h1]
-    exact iff_of_false (fun h => h.2 (Or.inl rfl)) fun h => Bool.false_ne_true ((mem_triSet_fst hxy hxz).1 h)
-  by_cases h2 : w = y
-  · rw [h2]
-    exact iff_of_false (fun h => h.2 (Or.inr rfl)) fun h => Bool.false_ne_true ((mem_triSet_snd hxy hyz).1 h)
-  have h3 : w ∈ triSet S x y z a b d ↔ w ∈ triSet S x y z false false d := by
-    rw [mem_triSet, mem_triSet]
-    simp [h1, h2]
-  tauto
+  grind [mem_triSet]
 
 /-- The kernel of a Haar gate on the first two of three sites. -/
 theorem cutAvg_triSet {e : Edge n} (he : (e.1.1 = x ∧ e.1.2 = y) ∨ (e.1.1 = y ∧ e.1.2 = x)) (hxy : x ≠ y)
@@ -245,10 +186,10 @@ theorem cutAvg_triSet {e : Edge n} (he : (e.1.1 = x ∧ e.1.2 = y) ∨ (e.1.1 = 
     tauto
   · have hc : IsConflict (triSet S x y z true false d) e :=
       (hconf _).2 (Or.inl ⟨(mx _ _).2 rfl, fun h' => Bool.false_ne_true ((my _ _).1 h')⟩)
-    rw [cutAvg_of_conflict h hc, hpair, triSet_union hxy hxz hyz, triSet_sdiff hxy hxz hyz, hr]
+    rw [cutAvg_of_conflict h hc, hpair, triSet_union, triSet_sdiff hxz hyz, hr]
   · have hc : IsConflict (triSet S x y z false true d) e :=
       (hconf _).2 (Or.inr ⟨fun h' => Bool.false_ne_true ((mx _ _).1 h'), (my _ _).2 rfl⟩)
-    rw [cutAvg_of_conflict h hc, hpair, triSet_union hxy hxz hyz, triSet_sdiff hxy hxz hyz, hr]
+    rw [cutAvg_of_conflict h hc, hpair, triSet_union, triSet_sdiff hxz hyz, hr]
 
 end TriSet
 
@@ -442,6 +383,13 @@ theorem bondKer_one (hq : 2 ≤ q) (i : ℕ) : bondKer n q (swapWeight q 1) i = 
 /-- The exchange of `i` and `i + 1`. -/
 def adjSwap (i w : ℕ) : ℕ := if w = i then i + 1 else if w = i + 1 then i else w
 
+theorem adjSwap_left (i : ℕ) : adjSwap i i = i + 1 := ite_eq_left rfl
+
+theorem adjSwap_right (i : ℕ) : adjSwap i (i + 1) = i := (ite_eq_right i.succ_ne_self).trans (ite_eq_left rfl)
+
+theorem adjSwap_of_ne {i w : ℕ} (h1 : w ≠ i) (h2 : w ≠ i + 1) : adjSwap i w = w :=
+  (ite_eq_right h1).trans (ite_eq_right h2)
+
 theorem adjSwap_braid (i w : ℕ) :
     adjSwap i (adjSwap (i + 1) (adjSwap i w)) = adjSwap (i + 1) (adjSwap i (adjSwap (i + 1) w)) := by
   unfold adjSwap
@@ -471,26 +419,13 @@ theorem twistOp_braid {i : ℕ} (hi : i + 1 < n - 1) :
         (bondR n q (i + 1) (((y ∘ adjSwap (i + 1)) ∘ adjSwap i) (i + 1))
           (((y ∘ adjSwap (i + 1)) ∘ adjSwap i) (i + 1 + 1))
           (f (((y ∘ adjSwap (i + 1)) ∘ adjSwap i) ∘ adjSwap (i + 1)))))
-  have p1 : adjSwap i (i + 1) = i := by unfold adjSwap; split_ifs <;> omega
-  have p2 : adjSwap i (i + 1 + 1) = i + 1 + 1 := by unfold adjSwap; split_ifs <;> omega
-  have p3 : adjSwap i (adjSwap (i + 1) i) = i + 1 := by unfold adjSwap; split_ifs <;> omega
-  have p4 : adjSwap i (adjSwap (i + 1) (i + 1)) = i + 1 + 1 := by unfold adjSwap; split_ifs <;> omega
-  have p5 : adjSwap (i + 1) i = i := by unfold adjSwap; split_ifs <;> omega
-  have p6 : adjSwap (i + 1) (i + 1) = i + 1 + 1 := by unfold adjSwap; split_ifs <;> omega
-  have p7 : adjSwap (i + 1) (adjSwap i (i + 1)) = i := by unfold adjSwap; split_ifs <;> omega
-  have p8 : adjSwap (i + 1) (adjSwap i (i + 1 + 1)) = i + 1 := by unfold adjSwap; split_ifs <;> omega
-  have a1 : (y ∘ adjSwap i) (i + 1) = y i := congrArg y p1
-  have a2 : (y ∘ adjSwap i) (i + 1 + 1) = y (i + 1 + 1) := congrArg y p2
-  have a3 : ((y ∘ adjSwap i) ∘ adjSwap (i + 1)) i = y (i + 1) := congrArg y p3
-  have a4 : ((y ∘ adjSwap i) ∘ adjSwap (i + 1)) (i + 1) = y (i + 1 + 1) := congrArg y p4
-  have a5 : (y ∘ adjSwap (i + 1)) i = y i := congrArg y p5
-  have a6 : (y ∘ adjSwap (i + 1)) (i + 1) = y (i + 1 + 1) := congrArg y p6
-  have a7 : ((y ∘ adjSwap (i + 1)) ∘ adjSwap i) (i + 1) = y i := congrArg y p7
-  have a8 : ((y ∘ adjSwap (i + 1)) ∘ adjSwap i) (i + 1 + 1) = y (i + 1) := congrArg y p8
+  have p1 : adjSwap i (i + 1 + 1) = i + 1 + 1 := adjSwap_of_ne (by omega) (by omega)
+  have p2 : adjSwap (i + 1) i = i := adjSwap_of_ne (by omega) (by omega)
   have hy : ((y ∘ adjSwap i) ∘ adjSwap (i + 1)) ∘ adjSwap i =
       ((y ∘ adjSwap (i + 1)) ∘ adjSwap i) ∘ adjSwap (i + 1) :=
     funext fun w => congrArg y (adjSwap_braid i w)
-  rw [a1, a2, a3, a4, a5, a6, a7, a8, hy]
+  rw [hy]
+  simp only [Function.comp_apply, adjSwap_left, adjSwap_right, p1, p2]
   exact LinearMap.congr_fun (bondR_braid (q := q) hi (y i) (y (i + 1)) (y (i + 1 + 1))) _
 
 theorem twistOp_comm {i j : ℕ} (hij : i + 2 ≤ j) (hj : j < n - 1) :
@@ -500,17 +435,14 @@ theorem twistOp_comm {i j : ℕ} (hij : i + 2 ≤ j) (hj : j < n - 1) :
       (bondR n q j ((y ∘ adjSwap i) j) ((y ∘ adjSwap i) (j + 1)) (f ((y ∘ adjSwap i) ∘ adjSwap j))) =
     bondR n q j (y j) (y (j + 1))
       (bondR n q i ((y ∘ adjSwap j) i) ((y ∘ adjSwap j) (i + 1)) (f ((y ∘ adjSwap j) ∘ adjSwap i)))
-  have p1 : adjSwap i j = j := by unfold adjSwap; split_ifs <;> omega
-  have p2 : adjSwap i (j + 1) = j + 1 := by unfold adjSwap; split_ifs <;> omega
-  have p3 : adjSwap j i = i := by unfold adjSwap; split_ifs <;> omega
-  have p4 : adjSwap j (i + 1) = i + 1 := by unfold adjSwap; split_ifs <;> omega
-  have a1 : (y ∘ adjSwap i) j = y j := congrArg y p1
-  have a2 : (y ∘ adjSwap i) (j + 1) = y (j + 1) := congrArg y p2
-  have a3 : (y ∘ adjSwap j) i = y i := congrArg y p3
-  have a4 : (y ∘ adjSwap j) (i + 1) = y (i + 1) := congrArg y p4
+  have p1 : adjSwap i j = j := adjSwap_of_ne (by omega) (by omega)
+  have p2 : adjSwap i (j + 1) = j + 1 := adjSwap_of_ne (by omega) (by omega)
+  have p3 : adjSwap j i = i := adjSwap_of_ne (by omega) (by omega)
+  have p4 : adjSwap j (i + 1) = i + 1 := adjSwap_of_ne (by omega) (by omega)
   have hy : (y ∘ adjSwap i) ∘ adjSwap j = (y ∘ adjSwap j) ∘ adjSwap i :=
     funext fun w => congrArg y (adjSwap_comm hij w)
-  rw [a1, a2, a3, a4, hy]
+  rw [hy]
+  simp only [Function.comp_apply, p1, p2, p3, p4]
   exact LinearMap.congr_fun (bondR_commute (q := q) hij hj (y i) (y (i + 1)) (y j) (y (j + 1))) _
 
 /-! ## One layer -/
@@ -537,148 +469,78 @@ theorem wordSeg_twistOp_apply (r k : ℕ) (y : ℕ → ℝ) : ∀ f : ParFun n,
     rfl
   | succ k ih =>
     intro f
-    by_cases hk : k % 2 = r % 2
-    · have l1 : (wordSeg (parPart (twistOp n q) r) 0 (k + 1) : Function.End (ParFun n)) =
-          wordSeg (parPart (twistOp n q) r) 0 k * twistOp n q k := by
-        have h : parPart (twistOp n q) r k = twistOp n q k := ite_eq_left hk
-        rw [wordSeg_succ, zero_add, h]
-      have l2 : (wordSeg (bondLayer n q r y) 0 (k + 1) : Module.End ℝ (CutFun n)) =
-          wordSeg (bondLayer n q r y) 0 k * bondR n q k (y k) (y (k + 1)) := by
-        have h : bondLayer n q r y k = bondR n q k (y k) (y (k + 1)) := ite_eq_left hk
-        rw [wordSeg_succ, zero_add, h]
-      have p1 : layerSwap r k k = k := by unfold layerSwap; split_ifs <;> omega
-      have p2 : layerSwap r k (k + 1) = k + 1 := by unfold layerSwap; split_ifs <;> omega
-      have p3 : ∀ w, layerSwap r k (adjSwap k w) = layerSwap r (k + 1) w := by
-        intro w
-        unfold layerSwap adjSwap
-        split_ifs <;> omega
-      have a1 : (y ∘ layerSwap r k) k = y k := congrArg y p1
-      have a2 : (y ∘ layerSwap r k) (k + 1) = y (k + 1) := congrArg y p2
-      have a3 : (y ∘ layerSwap r k) ∘ adjSwap k = y ∘ layerSwap r (k + 1) := funext fun w => congrArg y (p3 w)
-      have h : twistOp n q k f (y ∘ layerSwap r k) =
-          bondR n q k (y k) (y (k + 1)) (f (y ∘ layerSwap r (k + 1))) := by
-        change bondR n q k ((y ∘ layerSwap r k) k) ((y ∘ layerSwap r k) (k + 1))
-          (f ((y ∘ layerSwap r k) ∘ adjSwap k)) = _
-        rw [a1, a2, a3]
-      rw [l1, l2]
-      exact (ih (twistOp n q k f)).trans
-        (congrArg (fun v => (wordSeg (bondLayer n q r y) 0 k : Module.End ℝ (CutFun n)) v) h)
-    · have l1 : (wordSeg (parPart (twistOp n q) r) 0 (k + 1) : Function.End (ParFun n)) =
-          wordSeg (parPart (twistOp n q) r) 0 k := by
-        have h : parPart (twistOp n q) r k = 1 := ite_eq_right hk
-        rw [wordSeg_succ, zero_add, h, mul_one]
-      have l2 : (wordSeg (bondLayer n q r y) 0 (k + 1) : Module.End ℝ (CutFun n)) =
-          wordSeg (bondLayer n q r y) 0 k := by
-        have h : bondLayer n q r y k = 1 := ite_eq_right hk
-        rw [wordSeg_succ, zero_add, h, mul_one]
-      have a3 : y ∘ layerSwap r k = y ∘ layerSwap r (k + 1) := by
-        refine funext fun w => congrArg y ?_
-        unfold layerSwap
-        split_ifs <;> omega
-      rw [l1, l2, ← a3]
-      exact ih f
+    have h : (parPart (twistOp n q) r k : Function.End (ParFun n)) f (y ∘ layerSwap r k) =
+        bondLayer n q r y k (f (y ∘ layerSwap r (k + 1))) := by
+      by_cases hk : k % 2 = r % 2
+      · have p1 : layerSwap r k k = k := by unfold layerSwap; split_ifs <;> omega
+        have p2 : layerSwap r k (k + 1) = k + 1 := by unfold layerSwap; split_ifs <;> omega
+        have p3 : (y ∘ layerSwap r k) ∘ adjSwap k = y ∘ layerSwap r (k + 1) := funext fun w => congrArg y <| by
+          unfold layerSwap adjSwap
+          split_ifs <;> omega
+        rw [show parPart (twistOp n q) r k = twistOp n q k from ite_eq_left hk,
+          show bondLayer n q r y k = bondR n q k (y k) (y (k + 1)) from ite_eq_left hk]
+        change bondR n q k (y (layerSwap r k k)) (y (layerSwap r k (k + 1))) (f ((y ∘ layerSwap r k) ∘ adjSwap k)) = _
+        rw [p1, p2, p3]
+      · have p : y ∘ layerSwap r k = y ∘ layerSwap r (k + 1) := funext fun w => congrArg y <| by
+          unfold layerSwap
+          split_ifs <;> omega
+        rw [show parPart (twistOp n q) r k = 1 from ite_eq_right hk,
+          show bondLayer n q r y k = 1 from ite_eq_right hk, p]
+        rfl
+    rw [wordSeg_succ, wordSeg_succ, zero_add]
+    exact (ih (parPart (twistOp n q) r k f)).trans
+      (congrArg (fun v => (wordSeg (bondLayer n q r y) 0 k : Module.End ℝ (CutFun n)) v) h)
 
 /-! ## The parameters of the circuit -/
 
-/-- The label of site `x` before layer `t`: the parameter of the site is `q^(2 lineLab)`. -/
+/-- The label of site `x` before layer `t`. It is `0` if there is no site `x`. -/
 def lineLab (n s t x : ℕ) : ℕ :=
-  if x % 2 = (s + t) % 2 then max (x + 1 - t) (t - x) else min (x + t + 1) (2 * n - x - t)
+  if n ≤ x then 0 else if x % 2 = (s + t) % 2 then max (x + 1 - t) (t - x) else min (x + t + 1) (2 * n - x - t)
 
 /-- The parameter of site `x` before layer `t`. -/
-def lineParam (n q s t x : ℕ) : ℝ := if x < n then (q : ℝ) ^ (2 * lineLab n s t x) else 1
+def lineParam (n q s t x : ℕ) : ℝ := (q : ℝ) ^ (2 * lineLab n s t x)
 
-theorem lineParam_of_lt {s t x : ℕ} (hx : x < n) : lineParam n q s t x = (q : ℝ) ^ (2 * lineLab n s t x) :=
-  ite_eq_left hx
-
-theorem lineParam_ne_zero (hq : 2 ≤ q) (s t x : ℕ) : lineParam n q s t x ≠ 0 := by
-  have h : (q : ℝ) ≠ 0 := by exact_mod_cast (show q ≠ 0 by omega)
-  unfold lineParam
-  split_ifs
-  · exact pow_ne_zero _ h
-  · exact one_ne_zero
+theorem lineParam_ne_zero (hq : 2 ≤ q) (s t x : ℕ) : lineParam n q s t x ≠ 0 :=
+  pow_ne_zero _ (Nat.cast_ne_zero.2 (by omega))
 
 theorem lineParam_zero (s s' : ℕ) : lineParam n q s 0 = lineParam n q s' 0 := by
-  refine funext fun x => ?_
-  have h : ∀ s, x < n → lineLab n s 0 x = x + 1 := by
-    intro s hx
+  funext x
+  have h : lineLab n s 0 x = lineLab n s' 0 x := by
     unfold lineLab
     split_ifs <;> omega
-  by_cases hx : x < n
-  · rw [lineParam_of_lt hx, lineParam_of_lt hx, h s hx, h s' hx]
-  · have e1 : lineParam n q s 0 x = 1 := ite_eq_right hx
-    have e2 : lineParam n q s' 0 x = 1 := ite_eq_right hx
-    rw [e1, e2]
+  rw [lineParam, h, lineParam]
 
 theorem lineParam_succ {s t i : ℕ} (ht : t < n) (hi : i < n - 1) (hp : i % 2 = (s + t) % 2) :
     lineParam n q s t (i + 1) = (q : ℝ) ^ (2 * crossGap n t i) * lineParam n q s t i := by
-  have h : lineLab n s t (i + 1) = lineLab n s t i + crossGap n t i := by
+  have h : lineLab n s t (i + 1) = crossGap n t i + lineLab n s t i := by
     unfold lineLab crossGap
-    rw [ite_eq_right (show ¬ (i + 1) % 2 = (s + t) % 2 by omega), ite_eq_left hp]
-    omega
-  rw [lineParam_of_lt (show i + 1 < n by omega), lineParam_of_lt (show i < n by omega), h, ← pow_add]
-  congr 1
-  omega
+    split_ifs <;> omega
+  rw [lineParam, lineParam, h, ← pow_add, mul_add]
 
 theorem lineParam_comp {s t : ℕ} (ht : t < n) :
     lineParam n q s t ∘ layerSwap (s + t) (n - 1) = lineParam n q s (t + 1) := by
-  refine funext fun x => ?_
-  change lineParam n q s t (layerSwap (s + t) (n - 1) x) = lineParam n q s (t + 1) x
-  have h1 : layerSwap (s + t) (n - 1) x < n ↔ x < n := by
-    unfold layerSwap
-    split_ifs <;> omega
-  by_cases hx : x < n
-  · have h2 : lineLab n s t (layerSwap (s + t) (n - 1) x) = lineLab n s (t + 1) x := by
-      by_cases hp : x % 2 = (s + t) % 2
-      · by_cases h3 : x < n - 1
-        · have h4 : layerSwap (s + t) (n - 1) x = x + 1 := by
-            unfold layerSwap
-            rw [ite_eq_left hp, ite_eq_left h3]
-          rw [h4]
-          unfold lineLab
-          rw [ite_eq_right (show ¬ (x + 1) % 2 = (s + t) % 2 by omega),
-            ite_eq_right (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
-          omega
-        · have h4 : layerSwap (s + t) (n - 1) x = x := by
-            unfold layerSwap
-            rw [ite_eq_left hp, ite_eq_right h3]
-          rw [h4]
-          unfold lineLab
-          rw [ite_eq_left hp, ite_eq_right (show ¬ x % 2 = (s + (t + 1)) % 2 by omega)]
-          omega
-      · by_cases h3 : 1 ≤ x ∧ x ≤ n - 1
-        · have h4 : layerSwap (s + t) (n - 1) x = x - 1 := by
-            unfold layerSwap
-            rw [ite_eq_right hp, ite_eq_left h3]
-          rw [h4]
-          unfold lineLab
-          rw [ite_eq_left (show (x - 1) % 2 = (s + t) % 2 by omega),
-            ite_eq_left (show x % 2 = (s + (t + 1)) % 2 by omega)]
-          omega
-        · have h4 : layerSwap (s + t) (n - 1) x = x := by
-            unfold layerSwap
-            rw [ite_eq_right hp, ite_eq_right h3]
-          rw [h4]
-          unfold lineLab
-          rw [ite_eq_right hp, ite_eq_left (show x % 2 = (s + (t + 1)) % 2 by omega)]
-          omega
-    rw [lineParam_of_lt (h1.2 hx), lineParam_of_lt hx, h2]
-  · have e1 : lineParam n q s t (layerSwap (s + t) (n - 1) x) = 1 := ite_eq_right (mt h1.1 hx)
-    have e2 : lineParam n q s (t + 1) x = 1 := ite_eq_right hx
-    rw [e1, e2]
+  funext x
+  have h : lineLab n s t (layerSwap (s + t) (n - 1) x) = lineLab n s (t + 1) x := by
+    have h1 : n ≤ layerSwap (s + t) (n - 1) x ↔ n ≤ x := by
+      unfold layerSwap
+      split_ifs <;> omega
+    simp only [lineLab, h1]
+    by_cases hx : n ≤ x
+    · rw [ite_eq_left hx, ite_eq_left hx]
+    · rw [ite_eq_right hx, ite_eq_right hx]
+      unfold layerSwap
+      split_ifs <;> omega
+  rw [Function.comp_apply, lineParam, h, lineParam]
 
 /-! ## The kernel of the circuit as a word -/
 
 theorem prod_ofFn_eq_wordSeg {M : Type*} [Monoid M] (g : ℕ → M) (m : ℕ) :
     (List.ofFn fun i : Fin m => g i.1).prod = wordSeg g 0 m := by
-  have h1 : ∀ k, ((List.range k).map g).prod = wordSeg g 0 k := by
-    intro k
-    induction k with
-    | zero => simp [wordSeg]
-    | succ k ih =>
-      rw [List.range_succ, List.map_append, List.prod_append, ih, List.map_cons, List.map_nil, List.prod_singleton,
-        wordSeg_succ, zero_add]
-  rw [← h1, List.ofFn_eq_map, ← List.map_coe_finRange_eq_range, List.map_map]
-  rfl
+  induction m with
+  | zero => simp [wordSeg]
+  | succ m ih =>
+    rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton, wordSeg_succ, zero_add]
+    exact congrArg (· * g m) ih
 
 /-- The factors of `layerKer n q t (r % 2)`. -/
 def layerFactor (n q t r i : ℕ) : Module.End ℝ (CutFun n) :=

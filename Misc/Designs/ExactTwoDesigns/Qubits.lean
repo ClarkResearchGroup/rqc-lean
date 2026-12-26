@@ -76,9 +76,9 @@ theorem groupTwirl_map_reindexUG {m r : ℕ} (φ : Reg m r ≃ Reg n q) {ν : Me
 
 /-- The values `x j` of the pairs of qubits as `2 m` bits: `x j = 2 (bit 2 j) + (bit 2 j + 1)`. -/
 def pairBits (m : ℕ) : Reg m 4 ≃ Reg (2 * m) 2 where
-  toFun x i := if i.1 % 2 = 0 then ((finProdFinEquiv (m := 2) (n := 2)).symm (x ⟨i.1 / 2, by omega⟩)).1
-    else ((finProdFinEquiv (m := 2) (n := 2)).symm (x ⟨i.1 / 2, by omega⟩)).2
-  invFun y j := finProdFinEquiv (m := 2) (n := 2) (y ⟨2 * j.1, by omega⟩, y ⟨2 * j.1 + 1, by omega⟩)
+  toFun x i := if i.1 % 2 = 0 then (fourBits (x ⟨i.1 / 2, by omega⟩)).1
+    else (fourBits (x ⟨i.1 / 2, by omega⟩)).2
+  invFun y j := fourBits.symm (y ⟨2 * j.1, by omega⟩, y ⟨2 * j.1 + 1, by omega⟩)
   left_inv x := by
     funext j
     have e0 : 2 * j.1 % 2 = 0 := by omega
@@ -139,11 +139,6 @@ section Lists
 
 variable {M N : Type*} [Monoid M] [Monoid N]
 
-private theorem hom_ofFn (φ : M →* N) {k : ℕ} (g : Fin k → M) :
-    φ (List.ofFn g).prod = (List.ofFn fun i => φ (g i)).prod := by
-  have h : (List.ofFn g).map φ = List.ofFn (φ ∘ g) := by rw [List.map_ofFn]
-  exact (map_list_prod φ _).trans (congrArg List.prod h)
-
 /-- The product of the `a i * b i` is the product of the `a i` times the product of the `b i`, if factors with
 different indices commute. -/
 private theorem ofFn_prod_mul {k : ℕ} (a b : Fin k → M) (h : ∀ i j, i ≠ j → Commute (b i) (a j)) :
@@ -157,15 +152,28 @@ private theorem ofFn_prod_mul {k : ℕ} (a b : Fin k → M) (h : ∀ i j, i ≠ 
       exact h 0 i.succ (Fin.succ_ne_zero i).symm
     have h2 := ih (fun i => a i.succ) (fun i => b i.succ) fun i j hij =>
       h i.succ j.succ fun e => hij (Fin.succ_injective _ e)
-    have e1 : (List.ofFn fun i => a i * b i).prod =
-        a 0 * b 0 * (List.ofFn fun i : Fin k => a i.succ * b i.succ).prod := by
-      rw [List.ofFn_succ, List.prod_cons]
-    have e2 : (List.ofFn a).prod = a 0 * (List.ofFn fun i : Fin k => a i.succ).prod := by
-      rw [List.ofFn_succ, List.prod_cons]
-    have e3 : (List.ofFn b).prod = b 0 * (List.ofFn fun i : Fin k => b i.succ).prod := by
-      rw [List.ofFn_succ, List.prod_cons]
-    rw [e1, e2, e3, h2]
+    simp only [List.ofFn_succ, List.prod_cons, h2]
     exact h1.mul_mul_mul_comm _ _
+
+/-- The product of the `f j` with `j % 2 = r`. -/
+private def layerProd {k : ℕ} (r : ℕ) (f : Fin k → M) : M :=
+  (List.ofFn fun j : Fin k => if j.1 % 2 = r then f j else 1).prod
+
+private theorem map_layerProd (φ : M →* N) {k : ℕ} (r : ℕ) (f : Fin k → M) :
+    φ (layerProd r f) = layerProd r fun j => φ (f j) := by
+  simp only [layerProd, map_ofFn_prod, apply_ite φ, map_one]
+
+private theorem layerProd_mul {k : ℕ} (r : ℕ) (a b : Fin k → M)
+    (h : ∀ i j : Fin k, i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1 → Commute (b i) (a j)) :
+    layerProd r (fun i => a i * b i) = layerProd r a * layerProd r b := by
+  have h1 : ∀ i : Fin k, (if i.1 % 2 = r then a i * b i else 1) =
+      (if i.1 % 2 = r then a i else 1) * if i.1 % 2 = r then b i else 1 := fun i => by split_ifs <;> simp
+  simp only [layerProd, h1]
+  refine ofFn_prod_mul _ _ fun i j hij => ?_
+  have h2 := Fin.val_ne_of_ne hij
+  split_ifs
+  · exact h i j (by omega)
+  all_goals simp
 
 private theorem ofFn_prod_single {k : ℕ} (f : Fin k → M) (i : Fin k) (h : ∀ j, j ≠ i → f j = 1) :
     (List.ofFn f).prod = f i := by
@@ -215,65 +223,28 @@ private theorem bondGate_mul (i : Fin (n - 1)) (g g' : UG (Fin q × Fin q)) :
     bondGate i (g * g') = bondGate i g * bondGate i g' :=
   (Mixed.embedGate_mul (e := pathEdge n i) (g : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) g').symm
 
-private theorem not_touches_bond {i j : Fin (n - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1) :
-    ¬ Touches (pathEdge n i) (pathEdge n j) := by
-  refine not_touches_iff.2 ⟨fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_⟩
-  · have h1 : i.1 = j.1 := (congrArg Fin.val e :)
-    omega
-  · have h1 : i.1 = j.1 + 1 := congrArg Fin.val e
-    omega
-  · have h1 : i.1 + 1 = j.1 := congrArg Fin.val e
-    omega
-  · have h1 : i.1 + 1 = j.1 + 1 := congrArg Fin.val e
-    omega
-
 private theorem commute_bondGate {i j : Fin (n - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1)
     (g g' : UG (Fin q × Fin q)) : Commute (bondGate i g) (bondGate j g') :=
-  embedGate_comm (not_touches_bond h) _ _
-
-private theorem chainGates_eq (r : ℕ) (h : Fin (n - 1) → UG (Fin q × Fin q)) :
-    chainGates r h = (List.ofFn fun i : Fin (n - 1) => if i.1 % 2 = r then bondGate i (h i) else 1).prod := rfl
+  embedGate_comm (not_touches_pathEdge h) _ _
 
 /-- A layer is multiplicative in its gates. -/
 theorem chainGates_mul (r : ℕ) (h h' : Fin (n - 1) → UG (Fin q × Fin q)) :
     chainGates r (h * h') = chainGates r h * chainGates r h' := by
-  have hc : ∀ i j : Fin (n - 1), i ≠ j → Commute (if i.1 % 2 = r then bondGate i (h' i) else 1)
-      (if j.1 % 2 = r then bondGate j (h j) else 1) := by
-    intro i j hij
-    by_cases hi : i.1 % 2 = r
-    · by_cases hj : j.1 % 2 = r
-      · have h1 : i.1 ≠ j.1 := fun e => hij (Fin.ext e)
-        rw [ite_eq_left hi, ite_eq_left hj]
-        exact commute_bondGate (by omega) _ _
-      · rw [ite_eq_right hj]
-        exact Commute.one_right _
-    · rw [ite_eq_right hi]
-      exact Commute.one_left _
-  rw [chainGates_eq, chainGates_eq, chainGates_eq]
-  refine Eq.trans ?_ (ofFn_prod_mul (fun j : Fin (n - 1) => if j.1 % 2 = r then bondGate j (h j) else 1)
-    (fun i : Fin (n - 1) => if i.1 % 2 = r then bondGate i (h' i) else 1) hc)
-  refine congrArg (fun f : Fin (n - 1) → Matrix (Reg n q) (Reg n q) ℂ => (List.ofFn f).prod) (funext fun i => ?_)
-  by_cases hi : i.1 % 2 = r
-  · simp only [ite_eq_left hi]
-    exact bondGate_mul i (h i) (h' i)
-  · simp only [ite_eq_right hi, mul_one]
+  have h1 : (fun i => bondGate i ((h * h') i)) = fun i => bondGate i (h i) * bondGate i (h' i) :=
+    funext fun i => bondGate_mul i (h i) (h' i)
+  exact (congrArg (layerProd r) h1).trans (layerProd_mul r _ _ fun i j hij => commute_bondGate hij _ _)
 
 theorem chainGates_one (r : ℕ) : chainGates r (1 : Fin (n - 1) → UG (Fin q × Fin q)) = 1 := by
-  rw [chainGates_eq]
   refine List.prod_eq_one fun x hx => ?_
   obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
-  by_cases hi : i.1 % 2 = r
-  · simp only [ite_eq_left hi]
-    exact bondGate_one i
-  · simp only [ite_eq_right hi]
+  show (if i.1 % 2 = r then bondGate i 1 else 1) = 1
+  rw [bondGate_one, ite_self]
 
-private theorem chainGates_ofFn (r : ℕ) {k : ℕ} (G : Fin k → Fin (n - 1) → UG (Fin q × Fin q)) :
-    chainGates r (List.ofFn G).prod = (List.ofFn fun j => chainGates r (G j)).prod := by
-  let φ : (Fin (n - 1) → UG (Fin q × Fin q)) →* Matrix (Reg n q) (Reg n q) ℂ :=
-    { toFun := chainGates r
-      map_one' := chainGates_one r
-      map_mul' := chainGates_mul r }
-  exact hom_ofFn φ G
+/-- The operator of a layer as a function of its gates. -/
+private def chainHom (r : ℕ) : (Fin (n - 1) → UG (Fin q × Fin q)) →* Matrix (Reg n q) (Reg n q) ℂ where
+  toFun := chainGates r
+  map_one' := chainGates_one r
+  map_mul' := chainGates_mul r
 
 /-- The gates of a layer with only one gate, `g` on the bond `i`. -/
 private def oneGate (i : Fin (n - 1)) (g : UG (Fin q × Fin q)) : Fin (n - 1) → UG (Fin q × Fin q) :=
@@ -284,17 +255,11 @@ private theorem continuous_oneGate (i : Fin (n - 1)) : Continuous (oneGate (q :=
 
 private theorem chainGates_oneGate {r : ℕ} {i : Fin (n - 1)} (hi : i.1 % 2 = r) (g : UG (Fin q × Fin q)) :
     chainGates r (oneGate i g) = bondGate i g := by
-  rw [chainGates_eq]
   refine (ofFn_prod_single _ i fun j hj => ?_).trans ?_
   · show (if j.1 % 2 = r then bondGate j (oneGate i g j) else 1) = 1
-    have h1 : oneGate i g j = 1 := ite_eq_right hj
-    by_cases hj' : j.1 % 2 = r
-    · rw [ite_eq_left hj', h1]
-      exact bondGate_one j
-    · exact ite_eq_right hj'
+    rw [show oneGate i g j = 1 from ite_eq_right hj, bondGate_one, ite_self]
   · show (if i.1 % 2 = r then bondGate i (oneGate i g i) else 1) = bondGate i g
-    have h1 : oneGate i g i = g := ite_eq_left rfl
-    rw [ite_eq_left hi, h1]
+    rw [ite_eq_left hi, show oneGate i g i = g from ite_eq_left rfl]
 
 /-! ## Gates that permute the basis states -/
 
@@ -383,14 +348,8 @@ private theorem bondGate_permGate (i : Fin (n - 1)) (f : Equiv.Perm (Fin q × Fi
 private def bitShear : Equiv.Perm (Fin 2 × Fin 2) where
   toFun x := (x.2, x.1 + x.2)
   invFun z := (z.1 + z.2, z.1)
-  left_inv := by
-    rintro ⟨a, b⟩
-    revert a b
-    decide +kernel
-  right_inv := by
-    rintro ⟨a, b⟩
-    revert a b
-    decide +kernel
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- The three choices for the gate `g` of a dressed gate: identity, swap, perfect tensor. -/
 private def choicePerm : Fin 3 → Equiv.Perm (Fin 4 × Fin 4) := ![Equiv.refl _, Equiv.prodComm _ _, fourPerm]
@@ -524,7 +483,7 @@ private def siteGate (u : UG (Fin 4)) : UG (Fin 2 × Fin 2) := Rqc.reindexUG fou
 private theorem reindex_local {j : Fin (m - 1)} {i₀ i₂ : Fin (2 * m - 1)} (h₀ : i₀.1 = 2 * j.1)
     (h₂ : i₂.1 = 2 * j.1 + 2) (x : UG (Fin 4) × UG (Fin 4)) :
     pairHom m (bondGate j (localGate x)) = bondGate i₀ (siteGate x.1) * bondGate i₂ (siteGate x.2) := by
-  have ht : ¬ Touches (pathEdge (2 * m) i₀) (pathEdge (2 * m) i₂) := not_touches_bond (Or.inl (by omega))
+  have ht : ¬ Touches (pathEdge (2 * m) i₀) (pathEdge (2 * m) i₂) := not_touches_pathEdge (Or.inl (by omega))
   ext y y'
   rw [bondGate, bondGate, bondGate, embedGate_mul_embedGate ht]
   show embedGate (pathEdge m j) (localGate x : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ) ((pairBits m).symm y)
@@ -589,20 +548,17 @@ private def subBond (j : Fin (m - 1)) (a : ℕ) (ha : a ≤ 2) : Fin (2 * m - 1)
 
 /-- The gates on qubits for the one-site gates `x j` on the pairs `j, j + 1`, for the bonds `j` of the layer `r`. -/
 private def evenGates (r : ℕ) (x : Fin (m - 1) → UG (Fin 4) × UG (Fin 4)) : Fin (2 * m - 1) → UG (Fin 2 × Fin 2) :=
-  (List.ofFn fun j : Fin (m - 1) => if j.1 % 2 = r then
-    oneGate (subBond j 0 (by omega)) (siteGate (x j).1) * oneGate (subBond j 2 (by omega)) (siteGate (x j).2)
-    else 1).prod
+  layerProd r fun j => oneGate (subBond j 0 (by omega)) (siteGate (x j).1) *
+    oneGate (subBond j 2 (by omega)) (siteGate (x j).2)
 
 /-- The gates of the first and of the third layer for the choices `c j`. -/
 private def outerGates (r : ℕ) (c : Fin (m - 1) → Fin 3) : Fin (2 * m - 1) → UG (Fin 2 × Fin 2) :=
-  (List.ofFn fun j : Fin (m - 1) => if j.1 % 2 = r then
-    oneGate (subBond j 1 (by omega)) (permGate (bitGate (c j))) else 1).prod
+  layerProd r fun j => oneGate (subBond j 1 (by omega)) (permGate (bitGate (c j)))
 
 /-- The gates of the second layer for the choices `c j`. -/
 private def innerGates (r : ℕ) (c : Fin (m - 1) → Fin 3) : Fin (2 * m - 1) → UG (Fin 2 × Fin 2) :=
-  (List.ofFn fun j : Fin (m - 1) => if j.1 % 2 = r then
-    oneGate (subBond j 0 (by omega)) (permGate (bitGate (c j)).symm) *
-      oneGate (subBond j 2 (by omega)) (permGate (bitGate (c j)).symm) else 1).prod
+  layerProd r fun j => oneGate (subBond j 0 (by omega)) (permGate (bitGate (c j)).symm) *
+    oneGate (subBond j 2 (by omega)) (permGate (bitGate (c j)).symm)
 
 private theorem subBond_mod (j : Fin (m - 1)) (a : ℕ) (ha : a ≤ 2) : (subBond j a ha).1 % 2 = a % 2 := by
   show (2 * j.1 + a) % 2 = a % 2
@@ -615,52 +571,11 @@ private theorem chainGates_even (j : Fin (m - 1)) (g g' : UG (Fin 2 × Fin 2)) :
   have h2 : (subBond j 2 (by omega)).1 % 2 = 0 := subBond_mod j 2 _
   rw [chainGates_mul, chainGates_oneGate h0, chainGates_oneGate h2]
 
-private theorem pairHom_chainGates (r : ℕ) (h : Fin (m - 1) → UG (Fin 4 × Fin 4)) : pairHom m (chainGates r h) =
-    (List.ofFn fun j : Fin (m - 1) => pairHom m (if j.1 % 2 = r then bondGate j (h j) else 1)).prod := by
-  rw [chainGates_eq]
-  exact hom_ofFn (pairHom m) fun j : Fin (m - 1) => if j.1 % 2 = r then bondGate j (h j) else 1
-
 private theorem reindex_localLayer (r : ℕ) (x : Fin (m - 1) → UG (Fin 4) × UG (Fin 4)) :
     pairHom m (chainGates r fun j => localGate (x j)) = chainGates 0 (evenGates r x) := by
-  rw [pairHom_chainGates, evenGates, chainGates_ofFn]
-  refine congrArg (fun f : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ => (List.ofFn f).prod)
-    (funext fun j => ?_)
-  by_cases hj : j.1 % 2 = r
-  · simp only [ite_eq_left hj]
-    rw [chainGates_even]
-    have h0 : (subBond j 0 (by omega)).1 = 2 * j.1 := rfl
-    have h2 : (subBond j 2 (by omega)).1 = 2 * j.1 + 2 := rfl
-    exact reindex_local h0 h2 (x j)
-  · simp only [ite_eq_right hj]
-    rw [map_one, chainGates_one]
-
-/-- The operator of the bond `j` in the first and the third layer. -/
-private def outerOp (r : ℕ) (c : Fin (m - 1) → Fin 3) (j : Fin (m - 1)) : Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ :=
-  if j.1 % 2 = r then bondGate (subBond j 1 (by omega)) (permGate (bitGate (c j))) else 1
-
-/-- The operator of the bond `j` in the second layer. -/
-private def innerOp (r : ℕ) (c : Fin (m - 1) → Fin 3) (j : Fin (m - 1)) : Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ :=
-  if j.1 % 2 = r then bondGate (subBond j 0 (by omega)) (permGate (bitGate (c j)).symm) *
-    bondGate (subBond j 2 (by omega)) (permGate (bitGate (c j)).symm) else 1
-
-private theorem chainGates_outerGates (r : ℕ) (c : Fin (m - 1) → Fin 3) :
-    chainGates 1 (outerGates r c) = (List.ofFn (outerOp r c)).prod := by
-  rw [outerGates, chainGates_ofFn]
-  refine congrArg (fun f : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ => (List.ofFn f).prod)
-    (funext fun j => ?_)
-  by_cases hj : j.1 % 2 = r
-  · have h1 : (subBond j 1 (by omega)).1 % 2 = 1 := subBond_mod j 1 _
-    rw [outerOp, ite_eq_left hj, ite_eq_left hj, chainGates_oneGate h1]
-  · rw [outerOp, ite_eq_right hj, ite_eq_right hj, chainGates_one]
-
-private theorem chainGates_innerGates (r : ℕ) (c : Fin (m - 1) → Fin 3) :
-    chainGates 0 (innerGates r c) = (List.ofFn (innerOp r c)).prod := by
-  rw [innerGates, chainGates_ofFn]
-  refine congrArg (fun f : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ => (List.ofFn f).prod)
-    (funext fun j => ?_)
-  by_cases hj : j.1 % 2 = r
-  · rw [innerOp, ite_eq_left hj, ite_eq_left hj, chainGates_even]
-  · rw [innerOp, ite_eq_right hj, ite_eq_right hj, chainGates_one]
+  refine (map_layerProd (pairHom m) r fun j => bondGate j (localGate (x j))).trans
+    (Eq.trans (congrArg (layerProd r) (funext fun j => ?_)) (map_layerProd (chainHom 0) r _).symm)
+  exact (reindex_local rfl rfl (x j)).trans (chainGates_even j _ _).symm
 
 /-- Two bonds of the pairs in the same layer have bonds of the qubits without a common site. -/
 private theorem commute_subBond {i j : Fin (m - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1) {a b : ℕ} (ha : a ≤ 2)
@@ -670,41 +585,27 @@ private theorem commute_subBond {i j : Fin (m - 1)} (h : i.1 + 2 ≤ j.1 ∨ j.1
   show 2 * i.1 + a + 2 ≤ 2 * j.1 + b ∨ 2 * j.1 + b + 2 ≤ 2 * i.1 + a
   omega
 
-private theorem commute_ops (r : ℕ) (c : Fin (m - 1) → Fin 3) {i j : Fin (m - 1)} (hij : i ≠ j) :
-    Commute (outerOp r c i) (outerOp r c j) ∧ Commute (innerOp r c i) (outerOp r c j) := by
-  unfold outerOp innerOp
-  by_cases hj : j.1 % 2 = r
-  · by_cases hi : i.1 % 2 = r
-    · have h1 : i.1 ≠ j.1 := fun e => hij (Fin.ext e)
-      have h2 : i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1 := by omega
-      rw [ite_eq_left hi, ite_eq_left hi, ite_eq_left hj]
-      exact ⟨commute_subBond h2 _ _ (Or.inr rfl) _ _,
-        (commute_subBond h2 _ _ (Or.inr rfl) _ _).mul_left (commute_subBond h2 _ _ (Or.inr rfl) _ _)⟩
-    · rw [ite_eq_right hi, ite_eq_right hi]
-      exact ⟨Commute.one_left _, Commute.one_left _⟩
-  · rw [ite_eq_right hj]
-    exact ⟨Commute.one_right _, Commute.one_right _⟩
-
 private theorem reindex_choiceLayer (r : ℕ) (c : Fin (m - 1) → Fin 3) :
     pairHom m (chainGates r fun j => permGate (choicePerm (c j))) =
       chainGates 1 (outerGates r c) * chainGates 0 (innerGates r c) * chainGates 1 (outerGates r c) := by
-  have h1 : (List.ofFn fun j => outerOp r c j * innerOp r c j).prod =
-      (List.ofFn (outerOp r c)).prod * (List.ofFn (innerOp r c)).prod :=
-    ofFn_prod_mul _ _ fun i j hij => (commute_ops r c hij).2
-  have h2 : (List.ofFn fun j => outerOp r c j * innerOp r c j * outerOp r c j).prod =
-      (List.ofFn fun j => outerOp r c j * innerOp r c j).prod * (List.ofFn (outerOp r c)).prod :=
-    ofFn_prod_mul (fun j => outerOp r c j * innerOp r c j) (outerOp r c) fun i j hij =>
-      (commute_ops r c hij).1.mul_right (commute_ops r c hij.symm).2.symm
-  rw [chainGates_outerGates, chainGates_innerGates, ← h1, ← h2, pairHom_chainGates]
-  refine congrArg (fun f : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ => (List.ofFn f).prod)
-    (funext fun j => ?_)
-  by_cases hj : j.1 % 2 = r
-  · rw [outerOp, innerOp, ite_eq_left hj, ite_eq_left hj, ite_eq_left hj]
-    have h0 : (subBond j 0 (by omega)).1 = 2 * j.1 := rfl
-    have h1 : (subBond j 1 (by omega)).1 = 2 * j.1 + 1 := rfl
-    have h2 : (subBond j 2 (by omega)).1 = 2 * j.1 + 2 := rfl
-    exact reindex_choice h0 h1 h2 (c j)
-  · rw [outerOp, innerOp, ite_eq_right hj, ite_eq_right hj, ite_eq_right hj, map_one, mul_one, mul_one]
+  -- the operators of the bond `j` in the first and the third layer, and in the second layer
+  let A : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ := fun j =>
+    bondGate (subBond j 1 (by omega)) (permGate (bitGate (c j)))
+  let B : Fin (m - 1) → Matrix (Reg (2 * m) 2) (Reg (2 * m) 2) ℂ := fun j =>
+    bondGate (subBond j 0 (by omega)) (permGate (bitGate (c j)).symm) *
+      bondGate (subBond j 2 (by omega)) (permGate (bitGate (c j)).symm)
+  have hA : chainGates 1 (outerGates r c) = layerProd r A := (map_layerProd (chainHom 1) r _).trans
+    (congrArg (layerProd r) (funext fun j => chainGates_oneGate (subBond_mod j 1 _) _))
+  have hB : chainGates 0 (innerGates r c) = layerProd r B := (map_layerProd (chainHom 0) r _).trans
+    (congrArg (layerProd r) (funext fun j => chainGates_even j _ _))
+  have hAA : ∀ i j : Fin (m - 1), i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1 → Commute (A i) (A j) := fun i j h =>
+    commute_subBond h _ _ (Or.inr rfl) _ _
+  have hBA : ∀ i j : Fin (m - 1), i.1 + 2 ≤ j.1 ∨ j.1 + 2 ≤ i.1 → Commute (B i) (A j) := fun i j h =>
+    (commute_subBond h _ _ (Or.inr rfl) _ _).mul_left (commute_subBond h _ _ (Or.inr rfl) _ _)
+  rw [hA, hB, ← layerProd_mul r A B hBA, ← layerProd_mul r (fun j => A j * B j) A fun i j h =>
+    (hAA i j h).mul_right (hBA j i h.symm).symm]
+  exact (map_layerProd (pairHom m) r fun j => bondGate j (permGate (choicePerm (c j)))).trans
+    (congrArg (layerProd r) (funext fun j => reindex_choice rfl rfl rfl (c j)))
 
 end Pairs
 
@@ -765,31 +666,23 @@ private def pairLayer (k : ℕ) : Matrix (Reg m 4) (Reg m 4) ℂ :=
 
 private theorem qubitLayer_zero (K : ℕ) :
     qubitLayer ω (4 * K) = chainGates 0 (vGates ω K) * chainGates 0 (uGates ω K) := by
-  have h1 : 4 * K % 2 = 0 := by omega
-  have h2 : 4 * K % 4 = 0 := by omega
-  have h3 : 4 * K / 4 = K := by omega
-  rw [qubitLayer, qubitGates, h1, ite_eq_left h2, h3, chainGates_mul]
+  rw [qubitLayer, qubitGates, ite_eq_left (show 4 * K % 4 = 0 by omega), show 4 * K % 2 = 0 by omega,
+    show 4 * K / 4 = K by omega, chainGates_mul]
 
 private theorem qubitLayer_one (K : ℕ) : qubitLayer ω (4 * K + 1) = chainGates 1 (oGates ω K) := by
-  have h1 : (4 * K + 1) % 2 = 1 := by omega
-  have h2 : ¬ (4 * K + 1) % 4 = 0 := by omega
-  have h3 : ¬ (4 * K + 1) % 4 = 2 := by omega
-  have h4 : (4 * K + 1) / 4 = K := by omega
-  rw [qubitLayer, qubitGates, h1, ite_eq_right h2, ite_eq_right h3, h4]
+  rw [qubitLayer, qubitGates, ite_eq_right (show ¬ (4 * K + 1) % 4 = 0 by omega),
+    ite_eq_right (show ¬ (4 * K + 1) % 4 = 2 by omega), show (4 * K + 1) % 2 = 1 by omega,
+    show (4 * K + 1) / 4 = K by omega]
 
 private theorem qubitLayer_two (K : ℕ) : qubitLayer ω (4 * K + 1 + 1) = chainGates 0 (iGates ω K) := by
-  have h1 : (4 * K + 1 + 1) % 2 = 0 := by omega
-  have h2 : ¬ (4 * K + 1 + 1) % 4 = 0 := by omega
-  have h3 : (4 * K + 1 + 1) % 4 = 2 := by omega
-  have h4 : (4 * K + 1 + 1) / 4 = K := by omega
-  rw [qubitLayer, qubitGates, h1, ite_eq_right h2, ite_eq_left h3, h4]
+  rw [qubitLayer, qubitGates, ite_eq_right (show ¬ (4 * K + 1 + 1) % 4 = 0 by omega),
+    ite_eq_left (show (4 * K + 1 + 1) % 4 = 2 by omega), show (4 * K + 1 + 1) % 2 = 0 by omega,
+    show (4 * K + 1 + 1) / 4 = K by omega]
 
 private theorem qubitLayer_three (K : ℕ) : qubitLayer ω (4 * K + 1 + 1 + 1) = chainGates 1 (oGates ω K) := by
-  have h1 : (4 * K + 1 + 1 + 1) % 2 = 1 := by omega
-  have h2 : ¬ (4 * K + 1 + 1 + 1) % 4 = 0 := by omega
-  have h3 : ¬ (4 * K + 1 + 1 + 1) % 4 = 2 := by omega
-  have h4 : (4 * K + 1 + 1 + 1) / 4 = K := by omega
-  rw [qubitLayer, qubitGates, h1, ite_eq_right h2, ite_eq_right h3, h4]
+  rw [qubitLayer, qubitGates, ite_eq_right (show ¬ (4 * K + 1 + 1 + 1) % 4 = 0 by omega),
+    ite_eq_right (show ¬ (4 * K + 1 + 1 + 1) % 4 = 2 by omega), show (4 * K + 1 + 1 + 1) % 2 = 1 by omega,
+    show (4 * K + 1 + 1 + 1) / 4 = K by omega]
 
 /-- After `4 K` qubit layers, only the `u` of the last pair layer are missing. -/
 private theorem uGates_mul_desc (K : ℕ) (hK : K ≤ m) :
@@ -824,19 +717,10 @@ private theorem chainCircuit_zero_eq {T : ℕ} (g : GateArray n q T) (f : ℕ �
 /-! ### The gates are measurable functions of the data -/
 
 private theorem continuous_evenGates (r : ℕ) : Continuous (evenGates (m := m) r) := by
-  have h1 : evenGates (m := m) r = fun x => ((List.finRange (m - 1)).map fun j : Fin (m - 1) => if j.1 % 2 = r then
-      oneGate (subBond j 0 (by omega)) (siteGate (x j).1) * oneGate (subBond j 2 (by omega)) (siteGate (x j).2)
-      else 1).prod := funext fun x => by rw [evenGates, List.ofFn_eq_map]
-  rw [h1]
-  refine continuous_list_prod _ fun j _ => ?_
   have hs : Continuous siteGate := Rqc.continuous_reindexUG fourBits
-  have h2 : Continuous fun x : Fin (m - 1) → UG (Fin 4) × UG (Fin 4) =>
-      oneGate (subBond j 0 (by omega)) (siteGate (x j).1) :=
-    (continuous_oneGate _).comp (hs.comp (continuous_fst.comp (continuous_apply j)))
-  have h3 : Continuous fun x : Fin (m - 1) → UG (Fin 4) × UG (Fin 4) =>
-      oneGate (subBond j 2 (by omega)) (siteGate (x j).2) :=
-    (continuous_oneGate _).comp (hs.comp (continuous_snd.comp (continuous_apply j)))
-  exact Continuous.if_const _ (h2.mul h3) continuous_const
+  exact continuous_ofFn_prod fun j => Continuous.if_const _
+    (((continuous_oneGate _).comp (hs.comp (continuous_fst.comp (continuous_apply j)))).mul
+      ((continuous_oneGate _).comp (hs.comp (continuous_snd.comp (continuous_apply j))))) continuous_const
 
 private theorem measurable_gates {F : ℕ → (Fin (m - 1) → GateData) → Fin (2 * m - 1) → UG (Fin 2 × Fin 2)}
     (hF : ∀ r, Measurable (F r)) (k : ℕ) : Measurable fun ω : Fin m → Fin (m - 1) → GateData =>
@@ -925,9 +809,9 @@ private def dataLaw (b : ℝ) : Measure GateData :=
 
 private theorem isProbabilityMeasure_choiceLaw {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     IsProbabilityMeasure (choiceLaw b) := by
-  have h2 := (isProbabilityMeasure_gateMix (q := 4) (by norm_num) (swapTwo 4) h0 h1).measure_univ
-  rw [← map_choiceLaw, Measure.map_apply (measurable_of_finite _) MeasurableSet.univ, Set.preimage_univ] at h2
-  exact ⟨h2⟩
+  have h2 := isProbabilityMeasure_gateMix (q := 4) (by norm_num) (swapTwo 4) h0 h1
+  rw [← map_choiceLaw] at h2
+  exact Measure.isProbabilityMeasure_of_map (measurable_of_finite _).aemeasurable
 
 private theorem isProbabilityMeasure_dataLaw {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     IsProbabilityMeasure (dataLaw b) := by
@@ -940,34 +824,19 @@ private theorem measurable_factors (W : UG (Fin 4 × Fin 4)) : Measurable
     (Prod.map id (Prod.map ![1, swapTwo 4, W] id) :
       GateData → (UG (Fin 4) × UG (Fin 4)) × (UG (Fin 4 × Fin 4) × (UG (Fin 4) × UG (Fin 4)))) := by
   have hG : Measurable (![1, swapTwo 4, W] : Fin 3 → UG (Fin 4 × Fin 4)) := measurable_of_finite _
-  have h : Measurable fun d : GateData => (d.1, ((![1, swapTwo 4, W] : Fin 3 → UG (Fin 4 × Fin 4)) d.2.1, d.2.2)) :=
-    measurable_fst.prodMk ((hG.comp (measurable_fst.comp measurable_snd)).prodMk (measurable_snd.comp measurable_snd))
-  exact h
+  exact measurable_id.prodMap (hG.prodMap measurable_id)
 
-private theorem ofData_eq (W : UG (Fin 4 × Fin 4)) : ofData W =
-    (fun x : (UG (Fin 4) × UG (Fin 4)) × (UG (Fin 4 × Fin 4) × (UG (Fin 4) × UG (Fin 4))) =>
-      localGate x.1 * x.2.1 * localGate x.2.2) ∘ Prod.map id (Prod.map ![1, swapTwo 4, W] id) := by
-  funext d
-  rfl
-
-private theorem measurable_ofData (W : UG (Fin 4 × Fin 4)) : Measurable (ofData W) := by
-  rw [ofData_eq]
-  exact continuous_dressed.measurable.comp (measurable_factors W)
+private theorem measurable_ofData (W : UG (Fin 4 × Fin 4)) : Measurable (ofData W) :=
+  continuous_dressed.measurable.comp (measurable_factors W)
 
 private theorem map_ofData (W : UG (Fin 4 × Fin 4)) {b : ℝ} (h0 : 0 ≤ b) (h1 : ((4 : ℕ) : ℝ) ^ 2 * b ≤ 1) :
     (dataLaw b).map (ofData W) = dressedGate W b := by
   have hc := isProbabilityMeasure_choiceLaw h0 h1
   have hG : Measurable (![1, swapTwo 4, W] : Fin 3 → UG (Fin 4 × Fin 4)) := measurable_of_finite _
-  have hid : Measurable (id : UG (Fin 4) × UG (Fin 4) → UG (Fin 4) × UG (Fin 4)) := measurable_id
-  have hGi : Measurable (Prod.map ![1, swapTwo 4, W] id :
-      Fin 3 × (UG (Fin 4) × UG (Fin 4)) → UG (Fin 4 × Fin 4) × (UG (Fin 4) × UG (Fin 4))) := by
-    have h : Measurable fun x : Fin 3 × (UG (Fin 4) × UG (Fin 4)) =>
-        ((![1, swapTwo 4, W] : Fin 3 → UG (Fin 4 × Fin 4)) x.1, x.2) := (hG.comp measurable_fst).prodMk measurable_snd
-    exact h
-  have e1 := Measure.map_prod_map (choiceLaw b) ((haar (Fin 4)).prod (haar (Fin 4))) hG hid
+  have e1 := Measure.map_prod_map (choiceLaw b) ((haar (Fin 4)).prod (haar (Fin 4))) hG measurable_id
   rw [Measure.map_id, map_choiceLaw] at e1
   have e2 := Measure.map_prod_map ((haar (Fin 4)).prod (haar (Fin 4)))
-    ((choiceLaw b).prod ((haar (Fin 4)).prod (haar (Fin 4)))) hid hGi
+    ((choiceLaw b).prod ((haar (Fin 4)).prod (haar (Fin 4)))) measurable_id (hG.prodMap measurable_id)
   rw [Measure.map_id, ← e1] at e2
   rw [dressedGate, e2]
   exact (Measure.map_map continuous_dressed.measurable (measurable_factors W)).symm
@@ -1018,9 +887,7 @@ theorem exactQubitChain : ExactQubitChain := by
       hD0 h1
   have hE1 : IsProbabilityMeasure (exactGates m W) := by
     rw [← hE]
-    exact ⟨by rw [Measure.map_apply hD MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
-  have hP : IsProbabilityMeasure (Λ.map γ) :=
-    ⟨by rw [Measure.map_apply hγ1 MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+    infer_instance
   -- the circuit on the qubits is the relabelled circuit on the pairs
   have hc1 : Measurable fun g : GateArray (2 * m) 2 (2 * (2 * m) + 1) =>
       (⟨chainCircuit 0 g, chainCircuit_mem_unitary 0 g⟩ : UG (Reg (2 * m) 2)) :=
@@ -1033,11 +900,7 @@ theorem exactQubitChain : ExactQubitChain := by
     exact congrArg (fun f : (Fin m → Fin (m - 1) → GateData) → UG (Reg (2 * m) 2) => Measure.map f Λ)
       (funext fun ω => Subtype.ext (hγ2 ω))
   have h1 : IsProbabilityMeasure (chainLaw 0 (exactGates m W)) := isProbabilityMeasure_chainLaw 0 (exactGates m W)
-  have h2 : IsProbabilityMeasure (chainLaw 0 (Λ.map γ)) := isProbabilityMeasure_chainLaw 0 (Λ.map γ)
-  have h3 : IsProbabilityMeasure ((chainLaw 0 (exactGates m W)).map (Rqc.reindexUG (pairBits m))) := by
-    rw [← hlaw]
-    exact h2
-  refine ⟨Λ.map γ, hP, ?_⟩
+  refine ⟨Λ.map γ, inferInstance, ?_⟩
   rw [hlaw]
   exact isStrongDesign_of_groupTwirl_eq
     (groupTwirl_map_reindexUG (pairBits m) (groupTwirl_exactGates (q := 4) (by norm_num) hm2 0 hW))

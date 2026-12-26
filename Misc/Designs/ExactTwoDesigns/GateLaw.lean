@@ -79,8 +79,8 @@ theorem continuous_dressed : Continuous
 theorem isProbabilityMeasure_dressedGate (hq : 2 ≤ q) (W : UG (Fin q × Fin q)) {b : ℝ} (h0 : 0 ≤ b)
     (h1 : (q : ℝ) ^ 2 * b ≤ 1) : IsProbabilityMeasure (dressedGate W b) := by
   have hm := isProbabilityMeasure_gateMix hq W h0 h1
-  constructor
-  rw [dressedGate, Measure.map_apply continuous_dressed.measurable MeasurableSet.univ, Set.preimage_univ, measure_univ]
+  unfold dressedGate
+  infer_instance
 
 /-! ## Independent Haar gates on the two sites of an edge -/
 
@@ -104,16 +104,7 @@ theorem gateRep_localGate (e : Edge n) (u v : UG (Fin q)) :
     gateRep e (localGate (u, v)) = regionRep {e.1.1} (siteUG e.1.1 u) * regionRep {e.1.2} (siteUG e.1.2 v) := by
   have hd : Disjoint ({e.1.1} : Finset (Fin n)) {e.1.2} := Finset.disjoint_singleton.2 e.2
   have hiff : ∀ x y : Reg n q, (∀ k, k ≠ e.1.1 → k ≠ e.1.2 → x k = y k) ↔ AgreeOff ({e.1.1} ∪ {e.1.2}) x y := by
-    intro x y
-    constructor
-    · intro h k hk
-      exact h k (fun h' => hk (Finset.mem_union_left _ (Finset.mem_singleton.2 h')))
-        fun h' => hk (Finset.mem_union_right _ (Finset.mem_singleton.2 h'))
-    · intro h k hk1 hk2
-      refine h k fun hk => ?_
-      rcases Finset.mem_union.1 hk with h' | h'
-      · exact hk1 (Finset.mem_singleton.1 h')
-      · exact hk2 (Finset.mem_singleton.1 h')
+    simp [AgreeOff]
   refine Subtype.ext (Matrix.ext fun x y => ?_)
   show embedGate e ((u : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ (v : Matrix (Fin q) (Fin q) ℂ)) x y =
     (embedRegion {e.1.1} (siteUG e.1.1 u : Matrix (↥({e.1.1} : Finset (Fin n)) → Fin q) _ ℂ) *
@@ -337,11 +328,7 @@ theorem lawTw_regionCE_comm (ν : Measure (UG (Fin q × Fin q))) [IsProbabilityM
     lawTw ν e (regionCE 2 0 Unit {k} X) = regionCE 2 0 Unit {k} (lawTw ν e X) := by
   have m1 : e.1.1 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) := Finset.mem_insert_self _ _
   have m2 : e.1.2 ∈ ({e.1.1, e.1.2} : Finset (Fin n)) := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  have hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) {k} := by
-    refine Finset.disjoint_singleton_right.2 fun h => ?_
-    rcases Finset.mem_insert.1 h with h' | h'
-    · exact hk.1 h'
-    · exact hk.2 (Finset.mem_singleton.1 h')
+  have hd : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) {k} := by simp [hk.1, hk.2]
   have hc : ∀ (g : UG (Fin q × Fin q)) (u : UG (↥({k} : Finset (Fin n)) → Fin q)),
       gateRep e g * regionRep {k} u = regionRep {k} u * gateRep e g := by
     intro g u
