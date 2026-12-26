@@ -438,6 +438,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.relativeDesignPairsSharp
 #print axioms StrongDesign.twoDesignPerfectMatchingsLarge
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_osc
+#print axioms StrongDesign.advantage_same_le_labelKernel
 
 -- Random-edge profile, complete graph with a designed schedule, two cliques
 #print axioms StrongDesign.profileAbar

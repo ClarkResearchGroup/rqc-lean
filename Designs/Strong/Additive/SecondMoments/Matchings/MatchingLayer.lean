@@ -15,6 +15,7 @@ cost is at least `|A|(n − |A|)/n` for every `n ≥ 2`. For even `n` the exact 
 
 * `minConf_eq_cnt`: for pairwise disjoint gates, `minConf B V` is the number of gates straddling `V`.
 * `wallCost_matchLayer_le_card`: `wallCost (matchLayer perm) A ≤ A.card`.
+* `exists_cnt_matchLayer_add`: for even `n`, the number of straddling gates has the parity of `|A|`.
 * `straddle_card`: for `a ≠ b`, `n(n − 1) · #{σ : exactly one of σ a, σ b is in A} = 2 |A|(n − |A|) n!`.
 -/
 
@@ -120,6 +121,37 @@ theorem cnt_matchLayer (perm : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
   unfold cnt matchLayer
   rw [countP_eq_sum_ite, Fin.sum_univ_def, List.map_map]
   rfl
+
+/-- A sum over all positions, pair by pair. -/
+theorem sum_halves {M : Type*} [AddCommMonoid M] (hn : Even n) (f : Fin n → M) :
+    ∑ x, f x = ∑ i : Fin (n / 2), (f ⟨2 * i.val, by omega⟩ + f ⟨2 * i.val + 1, by omega⟩) := by
+  obtain ⟨m, hm⟩ := hn
+  have hg : ∀ x : Fin n, x.val / 2 < n / 2 := fun x => by
+    have := x.isLt
+    omega
+  refine (Finset.sum_fiberwise univ (fun x : Fin n => (⟨x.val / 2, hg x⟩ : Fin (n / 2))) f).symm.trans
+    (Finset.sum_congr rfl fun i _ => ?_)
+  have hi := i.isLt
+  have e : (univ.filter fun x : Fin n => (⟨x.val / 2, hg x⟩ : Fin (n / 2)) = i) =
+      {(⟨2 * i.val, by omega⟩ : Fin n), ⟨2 * i.val + 1, by omega⟩} := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff]
+    omega
+  refine (Finset.sum_congr e fun _ _ => rfl).trans (Finset.sum_pair fun h => ?_)
+  have h1 : 2 * i.val = 2 * i.val + 1 := congrArg Fin.val h
+  omega
+
+/-- For even `n`, the number of sites of `A` minus the number of pairs with exactly one site in `A` is even. -/
+theorem exists_cnt_matchLayer_add (hn : Even n) (perm : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
+    ∃ k, cnt A (matchLayer perm) + 2 * k = A.card := by
+  refine ⟨∑ i : Fin (n / 2), if ptA perm i ∈ A ∧ ptB perm i ∈ A then 1 else 0, ?_⟩
+  have h1 : ∑ x, (if perm x ∈ A then 1 else 0) = A.card :=
+    (Equiv.sum_comp perm fun y => if y ∈ A then (1 : ℕ) else 0).trans (by simp)
+  rw [← h1, sum_halves hn fun x => if perm x ∈ A then (1 : ℕ) else 0, cnt_matchLayer, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  change _ = (if ptA perm i ∈ A then 1 else 0) + if ptB perm i ∈ A then 1 else 0
+  by_cases ha : ptA perm i ∈ A <;> by_cases hb : ptB perm i ∈ A <;> simp [ha, hb]
 
 theorem cnt_matchLayer_le (perm : Equiv.Perm (Fin n)) (A : Finset (Fin n)) : cnt A (matchLayer perm) ≤ A.card := by
   classical

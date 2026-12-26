@@ -385,10 +385,6 @@ import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeDirection
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeGates
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.OppositeLayer
 import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameDirection
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameInequality
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameLayer
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameMoments
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SamePairs
 import Designs.Strong.Additive.SecondMoments.Matchings.TwoQuery
 import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.Strong.Additive.SecondMoments.RandomEdges.HittingBound
@@ -519,6 +515,7 @@ import Designs.TwoCopies.ConnectedBlocks.SetPartitions
 import Designs.TwoCopies.ConnectedBlocks.TwoCopyOperators
 import Designs.TwoCopies.ConnectedBlocks.TwoCopyTwirl
 import Designs.TwoCopies.ConnectedBlocks.VoterGenealogy
+import Designs.TwoCopies.Criteria.ClassValue
 import Designs.TwoCopies.Criteria.CriteriaProof
 import Designs.TwoCopies.Criteria.HittingRate
 import Designs.TwoCopies.Criteria.InfluenceDecay
@@ -533,9 +530,6 @@ import Designs.TwoCopies.Criteria.SameValue
 import Designs.TwoCopies.Criteria.ScheduleAverages
 import Designs.TwoCopies.FlipRatio.CircuitBound
 import Designs.TwoCopies.FlipRatio.OneGate
-import Designs.TwoCopies.LabelChain.EdgeCoupling
-import Designs.TwoCopies.LabelChain.GateLists
-import Designs.TwoCopies.LabelChain.TotalVariation
 import Designs.TwoCopies.MeasurableError.Proof
 import Designs.TwoCopies.MeasurableError.Statement
 import Designs.TwoCopies.SupportCoupling.Coupling

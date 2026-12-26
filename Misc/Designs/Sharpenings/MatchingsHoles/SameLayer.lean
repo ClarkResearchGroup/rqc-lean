@@ -1,17 +1,18 @@
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SamePairs
-import Designs.Strong.Additive.SecondMoments.Matchings.Sharp.SameInequality
+import Misc.Designs.Sharpenings.MatchingsHoles.SamePairs
 
 /-!
 # One random matching layer on two label strings that differ at two sites
 
 `edgeBound p s N z i j` bounds `|g z - g z'|` for strings that differ at `i` and `j`: by `p (1 + (S/N)²)` if the two labels
 are equal (type P) and by `s` if not (type S), `N = n - 2`. Averaging `g` over one random matching layer turns the bound
-with `(p, s)` into the bound with `(ρ p + s/2, s (n - 2)/(2 (n - 1)))`, `ρ = 1/2 + 2u/3 - u²/6`, `u = 2/(r² + 1)`.
+`s` for type S into `s (n - 2)/(2 (n - 1))`. For type P, `SameDirection.lean` has the step with another potential.
 
 ## Main results
 
 * `layerMean r g`: the average of `g` over one layer.
-* `layerMean_edgeBound`: the step above, for even `n ≥ 10` and `r ≥ 2`.
+* `fibSum_mates`, `labelMoment_two`, `labelMoment_four`: means of products of two and four labels.
+* `flipProb_le`: a difference of type P becomes one of type S with probability at most `1/2`.
+* `layerMean_typeS`: the step above for type S, for even `n`.
 -/
 
 open Finset Matrix
@@ -28,7 +29,7 @@ variable {n : ℕ} {r : ℝ}
 def layerMean (r : ℝ) (g : Config n → ℝ) (x : Config n) : ℝ :=
   (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), (schedKernel r ((matchLayer σ).map toGate) *ᵥ g) x
 
-/-! ## Mean of the potential -/
+/-! ## Means over a layer -/
 
 theorem fibSum_const (k k' a b : Fin n) (c : ℝ) : fibSum k k' a b (fun _ => c) = fib k k' a b * c := by
   have := fibSum_const_mul (k := k) (k' := k') (a := a) (b := b) c fun _ => 1
@@ -75,47 +76,14 @@ theorem fibSum_mates :
   funext σ
   rw [labProd, Finset.prod_pair (mate_ne_mate hn h)]
 
-/-- The mean of the potential after a layer, on the event that the difference stays of type P. -/
-theorem fibSum_potP (η : ℝ) :
-    fibSum k k' a b (fun σ => potP η ((n : ℝ) - 2) (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))))
-        (eqOn (restGates σ k k') x)) =
-      fib k k' a b * meanPot (η ^ 2) ((n : ℝ) - 2) (labelMoment ((n : ℝ) - 2) S 2) (labelMoment ((n : ℝ) - 2) S 4)
-        (labelMoment ((n : ℝ) - 2) S 6) := by
-  have hk : k ≠ k' := fun e => h (by rw [e]; rfl)
-  have hM := mateSet_mates hn h
-  have hc := Finset.card_pair (mate_ne_mate hn h)
-  have a1 := fibSum_mates hn h x hS
-  have a2 := fibSum_labProd_mul_eqOn hk x hS hn h (mateSet_empty k k')
-  have a3 := fibSum_labProd_mul_eqOn_sq hk x hS hn h (mateSet_empty k k')
-  have a4 := fibSum_labProd_mul_eqOn hk x hS hn h hM
-  have a5 := fibSum_labProd_mul_eqOn_sq hk x hS hn h hM
-  have a0 : fibSum k k' a b (fun _ => (1 : ℝ)) = fib k k' a b := fibSum_one
-  rw [hc] at a4 a5
-  simp only [Finset.card_empty, Nat.zero_add, labelMoment.eq_1, labProd, Finset.prod_empty, one_mul] at a2 a3
-  simp only [Nat.reduceAdd, labProd, Finset.prod_pair (mate_ne_mate hn h)] at a4 a5
-  set N : ℝ := (n : ℝ) - 2 with hN
-  have e : (fun σ : Equiv.Perm (Fin n) => potP η N (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))))
-      (eqOn (restGates σ k k') x)) = fun σ =>
-      (1 / 2 + (1 + η ^ 2) / N ^ 2) * 1 +
-      ((η ^ 2 / 2 + (1 + η ^ 2) / N ^ 2) * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k')))) +
-      (((1 - η ^ 2) / N ^ 2 + 2 * η ^ 2 / N ^ 2) * eqOn (restGates σ k k') x +
-      ((η ^ 2 / 2 / N ^ 2) * eqOn (restGates σ k k') x ^ 2 +
-      ((η ^ 2 * (1 - η ^ 2) / N ^ 2 + 2 * η ^ 2 / N ^ 2) *
-        (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))) * eqOn (restGates σ k k') x) +
-      (η ^ 2 * η ^ 2 / 2 / N ^ 2) *
-        (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k'))) * eqOn (restGates σ k k') x ^ 2))))) := by
-    funext σ
-    unfold potP
-    ring
-  rw [e]
-  simp only [fibSum_add, fibSum_const_mul]
-  rw [a0, a1, a2, a3, a4, a5]
-  unfold meanPot
-  ring
-
 end Mean
 
 /-! ## Values of the means -/
+
+/-- The means of the products of two and four labels, for `N` labels with `S² = Y`. -/
+def labM2 (N Y : ℝ) : ℝ := (Y - N) / (N * (N - 1))
+def labM4 (N Y : ℝ) : ℝ :=
+  (3 * N ^ 2 - 6 * N * Y - 6 * N + Y ^ 2 + 8 * Y) / (N * (N - 1) * (N - 2) * (N - 3))
 
 theorem labelMoment_two {N S : ℝ} (hN : 8 ≤ N) : labelMoment N S 2 = labM2 N (S ^ 2) := by
   have h0 : N ≠ 0 := by linarith
@@ -134,20 +102,34 @@ theorem labelMoment_four {N S : ℝ} (hN : 8 ≤ N) : labelMoment N S 4 = labM4 
   field_simp
   ring
 
-theorem labelMoment_six {N S : ℝ} (hN : 8 ≤ N) : labelMoment N S 6 = labM6 N (S ^ 2) := by
-  have h0 : N ≠ 0 := by linarith
-  have h1 : N - 1 ≠ 0 := by intro h; linarith
-  have h2 : N - 2 ≠ 0 := by intro h; linarith
-  have h3 : N - 3 ≠ 0 := by intro h; linarith
-  have h4 : N - 4 ≠ 0 := by intro h; linarith
-  have h5 : N - 5 ≠ 0 := by intro h; linarith
-  have e3 : N - (1 + 1) = N - 2 := by ring
-  have e4 : N - (2 + 1) = N - 3 := by ring
-  have e5 : N - (3 + 1) = N - 4 := by ring
-  have e6 : N - (4 + 1) = N - 5 := by ring
-  simp only [labelMoment, labM6, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add, e3, e4, e5, e6]
-  field_simp
-  ring
+/-- A difference of type P becomes one of type S with probability at most `1/2` in a layer. -/
+theorem flipProb_le {N u Y : ℝ} (hN : 8 ≤ N) (h0 : 0 ≤ u) (h1 : u ≤ 2 / 5) (hY0 : 0 ≤ Y) :
+    N / (N + 1) * (1 - (2 * u - u ^ 2) * labM2 N Y) ≤ 1 := by
+  have h2 : -(1 / (N - 1)) ≤ labM2 N Y := by
+    have h3 : 0 < N - 1 := by linarith
+    have h4 : 0 < N := by linarith
+    have : labM2 N Y = -(1 / (N - 1)) + Y / (N * (N - 1)) := by
+      unfold labM2
+      field_simp
+      ring
+    rw [this]
+    have : 0 ≤ Y / (N * (N - 1)) := by positivity
+    linarith
+  have h3 : 1 / (N - 1) ≤ 1 / 7 := one_div_le_one_div_of_le (by norm_num) (by linarith)
+  have h5 : 1 / (N - 1) * N = 1 + 1 / (N - 1) := by
+    have : N - 1 ≠ 0 := by intro h; linarith
+    field_simp
+    ring
+  have hR0 : 0 ≤ 2 * u - u ^ 2 := by nlinarith
+  have hR1 : 2 * u - u ^ 2 ≤ 16 / 25 := by nlinarith
+  have h6 : 0 ≤ 1 / (N - 1) := one_div_nonneg.2 (by linarith)
+  rw [div_mul_eq_mul_div, div_le_one (by linarith)]
+  have h7 : N * (1 - (2 * u - u ^ 2) * labM2 N Y) ≤ N * (1 + (2 * u - u ^ 2) * (1 / (N - 1))) :=
+    mul_le_mul_of_nonneg_left (by nlinarith) (by linarith)
+  have h8 : N * (1 + (2 * u - u ^ 2) * (1 / (N - 1))) = N + (2 * u - u ^ 2) * (1 + 1 / (N - 1)) := by
+    rw [← h5]
+    ring
+  nlinarith
 
 /-! ## The step -/
 
@@ -199,64 +181,6 @@ theorem abs_inv_factorial_mul_sum_le (t : Equiv.Perm (Fin n) → ℝ) :
   exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
 
 variable {p s : ℝ} {g : Config n → ℝ}
-
-/-- One layer, a difference of type P. -/
-theorem layerMean_typeP (hr : 2 ≤ r) (hn : Even n) (hn10 : 10 ≤ n) (hp : 0 ≤ p) (hs : 0 ≤ s)
-    (hg : ∀ (e : Gate n) (z : Config n), |g z - g (e.flip z)| ≤ edgeBound p s ((n : ℝ) - 2) z e.fst e.snd)
-    (e : Gate n) (x : Config n) (hx : x e.fst = x e.snd) :
-    |layerMean r g x - layerMean r g (e.flip x)| ≤
-      ((1 / 2 + 2 * (2 / (r ^ 2 + 1)) / 3 - (2 / (r ^ 2 + 1)) ^ 2 / 6) * p + s / 2) *
-        (1 + (spinSum x - spin (x e.fst) - spin (x e.snd)) ^ 2 / ((n : ℝ) - 2) ^ 2) := by
-  have hr1 : 1 < r := by linarith
-  obtain ⟨a, b, hab⟩ := e
-  simp only at hx ⊢
-  set S := spinSum x - spin (x a) - spin (x b) with hS
-  set N : ℝ := (n : ℝ) - 2 with hN
-  set u : ℝ := 2 / (r ^ 2 + 1) with hu
-  have hN8 : 8 ≤ N := by
-    have : (10 : ℝ) ≤ n := by exact_mod_cast hn10
-    linarith
-  have hu0 : 0 ≤ u := by positivity
-  have hu1 : u ≤ 2 / 5 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
-  have hYN : S ^ 2 ≤ N ^ 2 := abs_spinSum_sub_le x hab
-  set M2 := labelMoment N S 2 with hM2
-  set B := p * meanPot (eta r ^ 2) N M2 (labelMoment N S 4) (labelMoment N S 6) +
-    s * ((1 - eta r ^ 2 * M2) / 2) with hB
-  have key : (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n),
-      |(schedKernel r ((matchLayer σ).map toGate) *ᵥ g) x -
-        (schedKernel r ((matchLayer σ).map toGate) *ᵥ g) (Gate.flip ⟨a, b, hab⟩ x)| ≤ ((n : ℝ) - 2) / (n - 1) * B := by
-    refine sum_perm_le hn (by omega) hab _ (fun σ k k' ha hb h => ?_) fun k k' h => ?_
-    · have hk : k ≠ k' := fun e => hab (by rw [← ha, ← hb, e])
-      subst ha hb
-      rw [layer_matched hr1 hn σ h hk, sched_cons_mulVec, gate_mulVec_flip hr1, sub_self, abs_zero]
-    · refine (fibSum_mono (G := fun σ =>
-        p * potP (eta r) N (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k')))) (eqOn (restGates σ k k') x) +
-          (s / 2 * 1 + -(s * eta r ^ 2 / 2) * (spin (x (σ (mate hn k))) * spin (x (σ (mate hn k')))))) ?_).trans
-        (le_of_eq ?_)
-      · intro σ ha hb
-        subst ha hb
-        rw [layer_split hr1 hn σ h]
-        refine (layer_typeP hr1 hg (four_sites hn σ h) (restOf_restGates hn σ h) x hx).trans (le_of_eq ?_)
-        ring
-      · rw [fibSum_add, fibSum_add, fibSum_const_mul, fibSum_const_mul, fibSum_const_mul, fibSum_one,
-          fibSum_potP hn h x hS.symm, fibSum_mates hn h x hS.symm]
-        ring
-  have hfrac : ((n : ℝ) - 2) / (n - 1) = N / (N + 1) := by
-    rw [hN]
-    congr 1
-    ring
-  have h1 := meanPot_le hN8 hu0 hu1 (sq_nonneg S) hYN
-  have h2 := flipProb_le hN8 hu0 hu1 (sq_nonneg S)
-  rw [← eta_sq, ← labelMoment_two hN8] at h1 h2
-  rw [← labelMoment_four hN8, ← labelMoment_six hN8] at h1
-  have h3 : 0 ≤ S ^ 2 / N ^ 2 := by positivity
-  rw [layerMean_sub]
-  refine (abs_inv_factorial_mul_sum_le _).trans (key.trans ?_)
-  rw [hfrac, hB]
-  have h4 := mul_le_mul_of_nonneg_left h1 hp
-  have h5 := mul_le_mul_of_nonneg_left h2 (div_nonneg hs zero_le_two)
-  have h6 := mul_nonneg (div_nonneg hs zero_le_two) h3
-  linarith
 
 /-- One layer, a difference of type S. -/
 theorem layerMean_typeS (hr : 1 < r) (hn : Even n) (hn2 : 2 ≤ n) (hs : 0 ≤ s) {N : ℝ}
@@ -349,17 +273,5 @@ theorem layerMean_typeS (hr : 1 < r) (hn : Even n) (hn2 : 2 ≤ n) (hs : 0 ≤ s
     subst ha hb
     rw [layer_split hr hn σ hk]
     exact layer_typeS hr hs hbound (four_sites hn σ hk) (restOf_restGates hn σ hk) x hx
-
-/-- **One random matching layer.** -/
-theorem layerMean_edgeBound (hr : 2 ≤ r) (hn : Even n) (hn10 : 10 ≤ n) (hp : 0 ≤ p) (hs : 0 ≤ s)
-    (hg : ∀ (e : Gate n) (z : Config n), |g z - g (e.flip z)| ≤ edgeBound p s ((n : ℝ) - 2) z e.fst e.snd)
-    (e : Gate n) (x : Config n) :
-    |layerMean r g x - layerMean r g (e.flip x)| ≤
-      edgeBound ((1 / 2 + 2 * (2 / (r ^ 2 + 1)) / 3 - (2 / (r ^ 2 + 1)) ^ 2 / 6) * p + s / 2)
-        (((n : ℝ) - 2) / (n - 1) * (s / 2)) ((n : ℝ) - 2) x e.fst e.snd := by
-  unfold edgeBound
-  split_ifs with hx
-  · exact layerMean_typeP hr hn hn10 hp hs hg e x hx
-  · exact layerMean_typeS (by linarith) hn (by omega) hs hg e x hx
 
 end StrongDesign

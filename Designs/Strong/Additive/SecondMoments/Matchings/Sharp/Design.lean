@@ -7,8 +7,9 @@ import Designs.Operational.Strong
 # Strong 2-designs from random perfect matchings
 
 `twoDesignPerfectMatchings`: for even `n ≥ 10`, `T ≥ (2 log n + log (2/ε)) / log (1/ρ)` random perfect matching layers
-with `ρ = matchingRate q` form a strong `ε`-approximate 2-design. Both kinds of two-query experiments have advantage at
-most `2 (n - 1)² ρ^T` (`matchingSameDirection`, `matchingOppositeDirection`).
+with `ρ = matchingRate q` form a strong `ε`-approximate 2-design. Two queries in the same direction have advantage at most
+`(n - 1) ρ^T` (`matchingSameDirection`), two in opposite directions at most `2 (n - 1)² ρ^T`
+(`matchingOppositeDirection`).
 -/
 
 noncomputable section
@@ -60,7 +61,9 @@ theorem twoDesignPerfectMatchings : TwoDesignPerfectMatchings := by
   refine (ApproxDesign.isStrongDesign_scheduleLaw_iff (matchingSchedule n T) 2 ε).2 ?_
   refine sErrLe_randLaw_two_iff.2 fun Q₁ Q₂ α _ _ x => ?_
   by_cases hQ : Q₁.forward = Q₂.forward
-  · exact (matchingSameDirection n q T hq hn hn10 hT1 Q₁ Q₂ hQ α x).trans hbound
+  · have h1 : (n : ℝ) - 1 ≤ 2 * ((n : ℝ) - 1) ^ 2 := by nlinarith only [hn']
+    exact (matchingSameDirection n q T hq hn (by omega) Q₁ Q₂ hQ α x).trans
+      ((mul_le_mul_of_nonneg_right h1 (pow_nonneg hρ0.le T)).trans hbound)
   · exact (matchingOppositeDirection n q T hq hn hn10 hT1 Q₁ Q₂ hQ α x).trans hbound
 
 end StrongDesign

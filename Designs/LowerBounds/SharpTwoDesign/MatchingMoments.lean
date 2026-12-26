@@ -113,24 +113,6 @@ theorem permAvg_four (V : Finset (Fin n)) {a b c d : Fin n} (hab : a ≠ b) (hac
 def pairIn (V : Finset (Fin n)) (σ : Equiv.Perm (Fin n)) (i : Fin (n / 2)) : ℝ :=
   if ptA σ i ∈ V ∧ ptB σ i ∈ V then 1 else 0
 
-theorem sum_halves (hn : Even n) (f : Fin n → ℝ) :
-    ∑ x, f x = ∑ i : Fin (n / 2), (f ⟨2 * i.val, by omega⟩ + f ⟨2 * i.val + 1, by omega⟩) := by
-  obtain ⟨m, hm⟩ := hn
-  have hg : ∀ x : Fin n, x.val / 2 < n / 2 := fun x => by
-    have := x.isLt
-    omega
-  refine (Finset.sum_fiberwise univ (fun x : Fin n => (⟨x.val / 2, hg x⟩ : Fin (n / 2))) f).symm.trans
-    (sum_congr rfl fun i _ => ?_)
-  have hi := i.isLt
-  have e : (univ.filter fun x : Fin n => (⟨x.val / 2, hg x⟩ : Fin (n / 2)) = i) =
-      {(⟨2 * i.val, by omega⟩ : Fin n), ⟨2 * i.val + 1, by omega⟩} := by
-    ext x
-    simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff]
-    omega
-  refine (sum_congr e fun _ _ => rfl).trans (Finset.sum_pair fun h => ?_)
-  have h1 : 2 * i.val = 2 * i.val + 1 := congrArg Fin.val h
-  omega
-
 /-- The number of pairs that meet `V` is `|V|` minus the number of pairs inside `V`. -/
 theorem meetCount_eq (hn : Even n) (σ : Equiv.Perm (Fin n)) (V : Finset (Fin n)) :
     (meetCount V (matchLayer σ) : ℝ) = V.card - ∑ i, pairIn V σ i := by

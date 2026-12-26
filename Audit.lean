@@ -812,7 +812,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongDesign.twoDesignPerfectMatchings
 #print axioms StrongDesign.matchingSameDirection
 #print axioms StrongDesign.matchingOppositeDirection
-#print axioms StrongDesign.advantage_same_le_labelKernel
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteLag
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_siteGap
 #print axioms StrongDesign.advantage_opposite_le_of_touched

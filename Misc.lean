@@ -201,6 +201,9 @@ import Misc.Designs.Sharpenings.Hypercube
 import Misc.Designs.Sharpenings.HypercubeStatement
 import Misc.Designs.Sharpenings.InfluenceBlocks
 import Misc.Designs.Sharpenings.InfluenceBlocksStatement
+import Misc.Designs.Sharpenings.LabelChain.EdgeCoupling
+import Misc.Designs.Sharpenings.LabelChain.GateLists
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Misc.Designs.Sharpenings.LayerMoment.Brickwork
 import Misc.Designs.Sharpenings.LayerMoment.Conversion
 import Misc.Designs.Sharpenings.LayerMoment.GateMoment
@@ -216,6 +219,9 @@ import Misc.Designs.Sharpenings.MatchingsHoles.Gates
 import Misc.Designs.Sharpenings.MatchingsHoles.Layer
 import Misc.Designs.Sharpenings.MatchingsHoles.Positions
 import Misc.Designs.Sharpenings.MatchingsHoles.SameDirection
+import Misc.Designs.Sharpenings.MatchingsHoles.SameLayer
+import Misc.Designs.Sharpenings.MatchingsHoles.SameMoments
+import Misc.Designs.Sharpenings.MatchingsHoles.SamePairs
 import Misc.Designs.Sharpenings.MatchingsHoles.Statement
 import Misc.Designs.Sharpenings.Merge.Brickwork
 import Misc.Designs.Sharpenings.Merge.BrickworkStatement

@@ -5,7 +5,7 @@ import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
 import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.TwoCopies.Criteria.SameKernel
-import Designs.TwoCopies.LabelChain.TotalVariation
+import Misc.Designs.Sharpenings.LabelChain.TotalVariation
 import Designs.Weak.Relative.SecondMoments.Converse
 import Misc.Designs.BlockEquilibration.WallCost.Chars
 import Misc.Designs.Sharpenings.GridSpeed.Statement
