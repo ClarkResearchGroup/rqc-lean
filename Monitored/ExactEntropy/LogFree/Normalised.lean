@@ -15,16 +15,14 @@ import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
 For a positive definite `X` with eigenvalues `λᵢ` and `xᵢ = d λᵢ / tr X`:
 
 * `m2n X = d · qf X = d tr X² / (tr X)²`       (`m̃₂`),
-* `m3n X = d² tr X³ / (tr X)³`                  (`m̃₃`),
-* `mhn X = Σᵢ √λᵢ / √(d tr X)`                  (`m̃_{1/2} = (1/d) Σ √xᵢ`, via `Rqc.specSum`).
+* `m3n X = d² tr X³ / (tr X)³`                  (`m̃₃`).
 
 Contents:
-* bridges: `m2n_eq_mt`, `m3n_eq_mt` (`= Pointwise.mt (normEig hX) n`), `mhn_eq_normEig`
-  (`= (1/d) Σ √(d · normEig)`), `m2n_walk` (`= Walk.m2 / Walk.Z²`);
-* spectral invariance `m2n_spectral`, `m3n_spectral`, `mhn_spectral`, and the swaps
-  `m2n_swap` etc. (`f (F Fᴴ) = f (Fᴴ F)`);
-* bounds for `X ≻ 0`: `1 ≤ m2n ≤ d`, `m2n² ≤ m3n ≤ d²`, `0 < mhn ≤ 1`;
-* regularity: `continuousOn_m2n/m3n/mhn` on `specIn a b` (`0 < a`), `WinReg_m2n/m3n/mhn`;
+* bridges: `m2n_eq_mt`, `m3n_eq_mt` (`= Pointwise.mt (normEig hX) n`), `m2n_walk` (`= Walk.m2 / Walk.Z²`);
+* spectral invariance `m2n_spectral`, `m3n_spectral`, and the swaps `m2n_swap`, `m3n_swap`
+  (`f (F Fᴴ) = f (Fᴴ F)`);
+* bounds for `X ≻ 0`: `1 ≤ m2n ≤ d`, `m2n² ≤ m3n ≤ d²`;
+* regularity: `continuousOn_m2n/m3n` on `specIn a b` (`0 < a`), `WinReg_m2n/m3n`;
 * the frame (`ThetaFree/Increment`): `Γ = (Mfr F)ᴴ Mfr F`, `a = re tr(Γ C′)`:
   `m2n_step : m2n (Fᴴ(1+C′)F) = d re tr((Γ(1+C′))²)/(1+a)²`,
   `m3n_step : m3n (Fᴴ(1+C′)F) = d² re tr((Γ(1+C′))³)/(1+a)³`,
@@ -53,9 +51,6 @@ def m2n (X : Mat) : ℝ := (d : ℝ) * ThetaFree.qf X
 
 /-- `m̃₃(X/tr X) = d² tr X³/(tr X)³` -/
 def m3n (X : Mat) : ℝ := (d : ℝ) ^ 2 * (X * X * X).trace.re / X.trace.re ^ 3
-
-/-- `m̃_{1/2}(X/tr X) = Σ √λᵢ / √(d tr X)` -/
-def mhn (X : Mat) : ℝ := Rqc.specSum Real.sqrt X / Real.sqrt ((d : ℝ) * X.trace.re)
 
 theorem m2n_def (X : Mat) : m2n X = (d : ℝ) * (X * X).trace.re / X.trace.re ^ 2 := by
   unfold m2n ThetaFree.qf; ring
@@ -89,22 +84,6 @@ theorem m3n_eq_mt {X : Mat} (hX : X.IsHermitian) :
   rw [← Finset.mul_sum, div_eq_mul_inv]
   field_simp
 
-theorem mhn_eq_normEig (hd : 0 < d) {X : Mat} (hX : X.PosDef) :
-    mhn X = (1 / (d : ℝ)) * ∑ i, Real.sqrt ((d : ℝ) * Rqc.normEig hX.1 i) := by
-  unfold mhn Rqc.normEig
-  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
-  have hp := hX.eigenvalues_pos
-  set S := ∑ j, hX.1.eigenvalues j
-  have hS : 0 < S := Finset.sum_pos (fun j _ => hp j) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
-  have hdr : (0 : ℝ) < d := by exact_mod_cast hd
-  have e : ∀ i, Real.sqrt ((d : ℝ) * (hX.1.eigenvalues i / S))
-      = Real.sqrt d / Real.sqrt S * Real.sqrt (hX.1.eigenvalues i) := fun i => by
-    rw [Real.sqrt_mul hdr.le, Real.sqrt_div' _ hS.le]; ring
-  simp_rw [e]
-  rw [← Finset.mul_sum, Real.sqrt_mul hdr.le]
-  field_simp
-  rw [Real.sq_sqrt hdr.le]
-
 /-- `m̃₂(X_t) = m̂₂ / Z²` along the walk -/
 theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d) :
     m2n (Walk.X B t U) = Walk.m2 B t U / Walk.Z B t U ^ 2 := by
@@ -122,15 +101,6 @@ theorem m2n_walk (B : Mat) (hB : IsUnit B.det) (t : ℕ) (U : Fin t → Rqc.UG d
 
 /-! ## Spectral invariance -/
 
-theorem specSum_spectral (f : ℝ → ℝ) : Rqc.IsSpectral (Rqc.specSum (d := d) f) := by
-  intro Q hQ X
-  by_cases hX : X.IsHermitian
-  · have hY := (Rqc.isHermitian_conj_iff hQ X).mpr hX
-    rw [Rqc.specSum_of_isHermitian hX, Rqc.specSum_of_isHermitian hY]
-    rw [(hY.eigenvalues_eq_eigenvalues_iff hX).mpr (Rqc.charpoly_conj_unitary hQ X)]
-  · have hY : ¬ (Q * X * Qᴴ).IsHermitian := fun h => hX ((Rqc.isHermitian_conj_iff hQ X).mp h)
-    simp [Rqc.specSum, hX, hY]
-
 theorem m2n_spectral : Rqc.IsSpectral (m2n (d := d)) := by
   intro Q hQ X; unfold m2n; rw [ThetaFree.qf_spectral Q hQ X]
 
@@ -144,16 +114,8 @@ theorem m3n_spectral : Rqc.IsSpectral (m3n (d := d)) := by
       _ = _ := by rw [hQ']; simp only [Matrix.mul_one, Matrix.mul_assoc]
   rw [e3, Rqc.trace_conj_of_isometry hQ', Rqc.trace_conj_of_isometry hQ']
 
-theorem mhn_spectral : Rqc.IsSpectral (mhn (d := d)) := by
-  intro Q hQ X
-  unfold mhn
-  have hQ' : Qᴴ * Q = 1 := Rqc.conjTranspose_mul_self_of_mem_unitaryGroup hQ
-  rw [specSum_spectral Real.sqrt Q hQ X, Rqc.trace_conj_of_isometry hQ']
-
 theorem m2n_swap (F : Mat) : m2n (F * Fᴴ) = m2n (Fᴴ * F) := m2n_spectral.swap F
 theorem m3n_swap (F : Mat) : m3n (F * Fᴴ) = m3n (Fᴴ * F) := m3n_spectral.swap F
-theorem mhn_swap (F : Mat) : mhn (F * Fᴴ) = mhn (Fᴴ * F) := mhn_spectral.swap F
-
 /-! ## Bounds for `X ≻ 0` -/
 
 theorem sq_sum_le_card_mul (f : Fin d → ℝ) : (∑ i, f i) ^ 2 ≤ (d : ℝ) * ∑ i, f i ^ 2 := by
@@ -232,25 +194,6 @@ theorem m3n_le : m3n X ≤ (d : ℝ) ^ 2 := by
           nlinarith
     _ = (∑ j, hX.1.eigenvalues j) ^ 3 := by rw [← Finset.mul_sum]; ring
 
-theorem mhn_pos : 0 < mhn X := by
-  unfold mhn
-  rw [Rqc.specSum_of_isHermitian hX.1]
-  have hp := hX.eigenvalues_pos
-  have hdr : (0 : ℝ) < d := by exact_mod_cast hd
-  exact div_pos (Finset.sum_pos (fun i _ => Real.sqrt_pos.2 (hp i)) ⟨⟨0, hd⟩, Finset.mem_univ _⟩)
-    (Real.sqrt_pos.2 (mul_pos hdr (Rqc.trace_re_pos hd hX)))
-
-theorem mhn_le_one : mhn X ≤ 1 := by
-  unfold mhn
-  rw [Rqc.specSum_of_isHermitian hX.1, Rqc.re_trace_eq_sum_eigenvalues hX.1]
-  have hp := hX.eigenvalues_pos
-  have hS := sum_pos' hd hX
-  have hdr : (0 : ℝ) < d := by exact_mod_cast hd
-  rw [div_le_one (Real.sqrt_pos.2 (mul_pos hdr hS))]
-  have h := sq_sum_le_card_mul (fun i => Real.sqrt (hX.1.eigenvalues i))
-  simp_rw [Real.sq_sqrt (hp _).le] at h
-  exact Real.le_sqrt_of_sq_le h
-
 end bounds
 
 /-! ## Continuity on spectral windows and `WinReg` -/
@@ -274,19 +217,6 @@ theorem continuousOn_m3n {a b : ℝ} (ha : 0 < a) :
   intro X hX
   exact pow_ne_zero _ (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)).ne'
 
-theorem continuousOn_mhn {a b : ℝ} (ha : 0 < a) :
-    ContinuousOn (mhn (d := d)) (Rqc.specIn a b) := by
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · subst hd
-    exact (continuous_const (y := mhn (0 : Matrix (Fin 0) (Fin 0) ℂ))).continuousOn.congr
-      fun X _ => by rw [Subsingleton.elim X 0]
-  have hdr : (0 : ℝ) < d := by exact_mod_cast hd
-  refine (Rqc.continuousOn_specSum Real.sqrt Real.continuous_sqrt.continuousOn).div
-    ((continuous_const.mul Rqc.continuous_trace_re).sqrt.continuousOn) ?_
-  intro X hX
-  exact (Real.sqrt_pos.2 (mul_pos hdr
-    (Rqc.trace_re_pos hd (Rqc.specIn_posDef ha hX)))).ne'
-
 theorem WinReg_m2n : Variance.WinReg (m2n (d := d)) := by
   intro a b ha
   refine ⟨continuousOn_m2n ha, d, fun X hX => ?_⟩
@@ -302,14 +232,6 @@ theorem WinReg_m3n : Variance.WinReg (m3n (d := d)) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd; simp [m3n]
   rw [abs_of_nonneg (m3n_nonneg hd hP)]; exact m3n_le hd hP
-
-theorem WinReg_mhn : Variance.WinReg (mhn (d := d)) := by
-  intro a b ha
-  refine ⟨continuousOn_mhn ha, 1, fun X hX => ?_⟩
-  have hP := Rqc.specIn_posDef ha hX
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · subst hd; simp [mhn, Rqc.specSum]
-  rw [abs_of_nonneg (mhn_pos hd hP).le]; exact mhn_le_one hd hP
 
 /-! ## Trace algebra -/
 

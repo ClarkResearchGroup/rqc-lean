@@ -8,7 +8,6 @@ import ExactEntropy.Tools.PowerSumBounds
 import ExactEntropy.Tools.ConfluentWeights
 import ExactEntropy.Tools.PivotPerturbation
 import ExactEntropy.Tools.SchurTest
-import ExactEntropy.Tools.SqrtResolvent
 import ExactEntropy.OneStep.Zeta4
 import ExactEntropy.OneStep.Zeta4Proof
 import ExactEntropy.OneStep.Em2SqAlg
@@ -64,7 +63,7 @@ import ExactEntropy.LogFree.MeanIdentity
 import ExactEntropy.LogFree.MeanAllTau
 import ExactEntropy.LogFree.StepM2
 import ExactEntropy.LogFree.StepM3
-import ExactEntropy.LogFree.StepMh
+import ExactEntropy.LogFree.HalfMoment
 import ExactEntropy.LogFree.Moments
 import ExactEntropy.LogFree.VarianceBound
 import ExactEntropy.VarianceLogFreeStatement
