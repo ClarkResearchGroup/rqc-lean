@@ -1,10 +1,11 @@
 import Designs.Model.LayeredSweepStatement
 
 /-!
-# Layered sweeps of a graph: reversal
+# Layered sweeps of a graph
 
-`LayeredSweep.reverse`: the reversed list of a layered sweep is a layered sweep with the same number of layers
-(`layers_reverse` is the statement about the layers alone).
+* `LayeredSweep.firesOnce`: a layered sweep fires every edge exactly once.
+* `LayeredSweep.reverse`: the reversed list of a layered sweep is a layered sweep with the same number of layers
+  (`layers_reverse` is the statement about the layers alone).
 -/
 
 namespace StrongKDesign
@@ -12,6 +13,9 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n χ : ℕ} {B : List (Edge n)}
+
+theorem LayeredSweep.firesOnce {G : SimpleGraph (Fin n)} (h : LayeredSweep G χ B) : FiresOnce G B :=
+  ⟨h.1, h.2.1, h.2.2.1⟩
 
 theorem layers_reverse
     (h : ∃ Ls : List (List (Edge n)), Ls.length ≤ χ ∧ B = Ls.flatten ∧ ∀ L ∈ Ls, L.Pairwise GateDisjoint) :
