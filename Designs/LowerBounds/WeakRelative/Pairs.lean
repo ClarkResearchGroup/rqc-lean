@@ -317,7 +317,6 @@ theorem mul_sub_one_div_le {q : ℝ} (hq : 2 ≤ q) (hn : 8 * q ≤ n) {x ε : �
   -- first use, with `r = 1`
   have s1 : (2 - 1 ^ n) * ∏ _i : Fin n, (1 + x) ≤ ∑ A, H A :=
     le_sum_of_le (y := fun _ => x) (r := 1) (fun _ => hx0) hH1' hH2 zero_le_one fun _ => by
-      change 4 * x ≤ 1 ^ 2 * (1 + x) ^ 2
       linarith only [sq_nonneg (1 - x)]
   rw [one_pow] at s1
   have s2 : 1 + n * (q * x - 1) / (q + 1) ≤ 4 := by
