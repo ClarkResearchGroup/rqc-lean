@@ -76,6 +76,7 @@ theorem one_le_expFactor (hq : 1 ≤ q) {s : ℝ} (hs : 0 ≤ s) : 1 ≤ expFact
   have h3 : 0 ≤ 2 * coefP q - 1 := by
     have h := speed_nonneg hq
     have h' := coefP_eq_half q
+    generalize ((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) = v at h h'
     linarith only [h, h']
   have h4 := mul_nonneg h3 hs
   unfold expFactor
@@ -99,7 +100,7 @@ theorem expFactor_le (hq : 1 ≤ q) {s : ℝ} (hs : 0 ≤ s) :
     have h := mul_nonneg hv hs
     linarith only [h]
   calc expFactor q s = Real.cosh s + v * Real.sinh s := e1
-    _ ≤ Real.cosh s + v * (s * Real.cosh s) := add_le_add_right h1 _
+    _ ≤ Real.cosh s + v * (s * Real.cosh s) := add_le_add le_rfl h1
     _ = Real.cosh s * (1 + v * s) := by ring
     _ ≤ Real.exp (s ^ 2 / 2) * Real.exp (v * s) :=
         mul_le_mul (Real.cosh_le_exp_half_sq s) h2 h3 (Real.exp_pos _).le
@@ -236,6 +237,7 @@ theorem chainDepthLower : ChainDepthLower := by
     have h1 := Real.log_le_log hc0 (hP.trans (voterInfluence_le hq1 hX hfirst hlast hs.le))
     rw [Real.log_exp] at h1
     rw [one_div, Real.log_inv]
+    generalize (T : ℝ) * (((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) * s + s ^ 2 / 2) = A at h1 ⊢
     linarith only [h1]
   have hrad : 0 < 2 * ((n : ℝ) - 1) * Real.log (1 / (3 / 4 - ε)) * (((q : ℝ) ^ 2 + 1) / ((q : ℝ) ^ 2 - 1)) :=
     mul_pos (mul_pos (mul_pos two_pos hN) hl) hw
