@@ -160,6 +160,12 @@ theorem log_add_one_div_le (hq : 2 ≤ q) : Real.log ((q : ℝ) + 1 / q) ≤ Rea
   have h1 : 1 / (q : ℝ) ≤ 1 := (div_le_one hq0).2 (by linarith only [hqr])
   exact Real.log_le_log (by linarith only [hq0, h]) (by nlinarith only [hqr, h1])
 
+theorem log_half_le (hq : 2 ≤ q) :
+    0 < Real.log (((q : ℝ) ^ 2 + 1) / 2) ∧ Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ Real.log ((q : ℝ) ^ 2 + 1) := by
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hD : 0 < (q : ℝ) ^ 2 + 1 := by positivity
+  exact ⟨Real.log_pos (by nlinarith only [hqr]), Real.log_le_log (half_pos hD) (half_le_self hD.le)⟩
+
 /-- **Jensen's inequality** applied to `mean_pow_siteGates_le`. -/
 theorem exp_neg_mean_siteGates_le (hq : 2 ≤ q) (hn : 3 ≤ n) (X : RandomSchedule n) {ε : ℝ}
     (herr : ParErrLe (randLaw q X) 2 0 ε) (v : Fin n) :
@@ -220,6 +226,7 @@ theorem gateCountError_of_weakErrLe (n q k L : ℕ) (X : RandomSchedule n) (ε :
   set lam := Real.log ((q : ℝ) ^ 2 + 1)
   set mu := Real.log ((q : ℝ) + 1 / q)
   have hlam0 : 0 < lam := hmu0.trans_le hmu
+  have hhalf := mul_le_mul_of_nonneg_left (log_half_le hq).2 (Nat.cast_nonneg (α := ℝ) L)
   -- the part with `log (1/ε)`
   have hmean : X.mean (fun S => (S.length : ℝ)) ≤ L :=
     mean_le_of_prob_ne_zero X fun ω h0 => Nat.cast_le.2 (hlen ω h0)
@@ -231,10 +238,10 @@ theorem gateCountError_of_weakErrLe (n q k L : ℕ) (X : RandomSchedule n) (ε :
     rw [one_div, Real.log_inv, Real.log_mul (by norm_num) hε0.ne']
   rw [hlog] at h1
   -- the part with `log n`
-  rw [div_le_iff₀ (by linarith only [hlam0])] at h2
+  rw [div_le_iff₀ (mul_pos (by norm_num) (log_half_le hq).1)] at h2
   have h5 : 0 ≤ (n : ℝ) * (2 - Real.log 6) := mul_nonneg hn0.le (sub_nonneg.2 log_six_le)
   rw [div_le_iff₀ (by linarith only [hlam0]), Real.log_div hn0.ne' hε0.ne']
-  linarith only [h1, h2, h3, h4, h5]
+  linarith only [h1, h2, h3, h4, h5, hhalf]
 
 /-- **Depth: growth with `n` and `ε`**, from the error against parallel queries. -/
 theorem depthError_of_weakErrLe (n q k T : ℕ) (X : RandomSchedule n) (ε : ℝ) (hq : 2 ≤ q) (hn : 3 ≤ n) (hk : 2 ≤ k)
@@ -263,10 +270,11 @@ theorem depthError_of_weakErrLe (n q k T : ℕ) (X : RandomSchedule n) (ε : ℝ
   set lam := Real.log ((q : ℝ) ^ 2 + 1)
   set mu := Real.log ((q : ℝ) + 1 / q)
   have hlam0 : 0 < lam := hmu0.trans_le hmu
-  rw [div_le_iff₀ (by linarith only [hlam0])] at h2
+  have hhalf := mul_le_mul_of_nonneg_left (log_half_le hq).2 (Nat.cast_nonneg (α := ℝ) L)
+  rw [div_le_iff₀ (mul_pos (by norm_num) (log_half_le hq).1)] at h2
   have h3 : 2 * lam * (2 * (L : ℝ)) ≤ 2 * lam * (T * n) :=
     mul_le_mul_of_nonneg_left hLr (by linarith only [hlam0])
-  have h4 : (n : ℝ) * (Real.log n - 9) ≤ n * (2 * lam * T) := by linarith only [h2, h3]
+  have h4 : (n : ℝ) * (Real.log n - 9) ≤ n * (2 * lam * T) := by linarith only [h2, h3, hhalf]
   have h5 : Real.log n - 9 ≤ 2 * lam * T := le_of_mul_le_mul_left h4 hn0
   have h6 : 2 * mu * (T : ℝ) ≤ 2 * lam * T :=
     mul_le_mul_of_nonneg_right (by linarith only [hmu]) (Nat.cast_nonneg T)

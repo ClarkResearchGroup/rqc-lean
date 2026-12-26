@@ -275,10 +275,10 @@ special case of Theorem~\ref{t:mixed}.\par}
 Let $k\ge2$. A circuit of two-site Haar gates on $n$ sites, on any geometry and with a fixed or random schedule of at most $L$ gates, that is
 a weak $k$-design with error at most $\tfrac14$ has
 \[
-L\ \ge\ \frac{n(\log n-9)}{4\log(q^2+1)} .
+L\ \ge\ \frac{n(\log n-9)}{4\log\frac{q^2+1}2} .
 \]
 If $T$ independent, uniformly random maximum matchings have weak $k$-design error at most $\tfrac14$, then
-$T\ge(\log n-9)/(2\log(q^2+1))$.
+$T\ge(\log n-9)/\bigl(2\log\frac{q^2+1}2\bigr)$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{gateCountLower}, \lean{matchingDepthLower} (\lean{Results/LowerBounds/GateCount.lean}).\par}
 

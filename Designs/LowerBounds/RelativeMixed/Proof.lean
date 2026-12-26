@@ -1,6 +1,5 @@
 import Designs.LowerBounds.RelativeMixed.Statement
 import Designs.Model.RandomSchedule
-import Designs.LowerBounds.WeakDepth.Chain
 import Designs.Model.TwoQueries.CircuitTwirl
 import Designs.TwoCopies.Criteria.MixedLower
 
@@ -221,6 +220,24 @@ theorem card_inside (A : Finset (Fin n)) : ((inside q A).card : ℝ) = ((q : ℝ
   push_cast
   ring
 
+theorem gateKernel_nonneg (hq : 2 ≤ q) (e : Edge n) (s r : PString n q) : 0 ≤ gateKernel (q := q) e s r := by
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h4 : (0 : ℝ) < (q : ℝ) ^ 4 - 1 := by nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hq' 4]
+  unfold gateKernel
+  split_ifs
+  all_goals first | exact (one_div_pos.mpr h4).le | norm_num
+
+theorem gateKernel_off {e : Edge n} {s : PString n q} (h : s e.1.1 = 0 ∧ s e.1.2 = 0) (r : PString n q) :
+    gateKernel (q := q) e s r = if r = s then 1 else 0 := by
+  unfold gateKernel
+  rw [ite_eq_left h]
+
+theorem gateKernel_on {e : Edge n} {s r : PString n q} (hs : ¬(s e.1.1 = 0 ∧ s e.1.2 = 0))
+    (hr1 : ∀ k, k ≠ e.1.1 → k ≠ e.1.2 → r k = s k) (hr2 : ¬(r e.1.1 = 0 ∧ r e.1.2 = 0)) :
+    gateKernel (q := q) e s r = 1 / ((q : ℝ) ^ 4 - 1) := by
+  unfold gateKernel
+  rw [ite_eq_right hs, ite_eq_left ⟨hr1, hr2⟩]
+
 /-- If every choice of new labels in `T` gives a string of `inside q A`, the gate puts at least `|T|/(q⁴ − 1)` on
 `inside q A`. -/
 theorem card_le_sum_gate (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : PString n q} (hs : s ∈ inside q A)
@@ -262,7 +279,7 @@ theorem card_le_sum_gate (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : P
     rw [← nsmul_eq_mul, ← Finset.sum_const]
     refine Finset.sum_congr rfl fun r hr => ?_
     have h := (Finset.mem_filter.mp hr).2
-    exact WeakLower.gateKernel_on hon h.1 h.2
+    exact gateKernel_on hon h.1 h.2
   have h4 : (0 : ℝ) ≤ 1 / ((q : ℝ) ^ 4 - 1) := by
     have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have h16 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hq' 4
@@ -272,7 +289,7 @@ theorem card_le_sum_gate (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : P
     _ = ∑ r ∈ F, gateKernel e s r := hval.symm
     _ ≤ ∑ r ∈ inside q A, gateKernel e s r :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          fun r _ _ => WeakLower.gateKernel_nonneg hq e s r
+          fun r _ _ => gateKernel_nonneg hq e s r
 
 /-- A gate keeps a string of `inside q A` in this set with probability at least `1`, or `1/(q²+1)` if it acts across
 `A`. -/
@@ -286,7 +303,7 @@ theorem sum_gate_inside (hq : 2 ≤ q) (A : Finset (Fin n)) (e : Edge n) {s : PS
   have hsA := (mem_inside.mp hs).2
   have hfrac : ((q : ℝ) ^ 2 + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith only [hq'])
   by_cases hoff : s e.1.1 = 0 ∧ s e.1.2 = 0
-  · simp only [WeakLower.gateKernel_off hoff, Finset.sum_ite_eq', hs, ↓reduceIte]
+  · simp only [gateKernel_off hoff, Finset.sum_ite_eq', hs, ↓reduceIte]
     split_ifs
     exacts [le_rfl, hfrac]
   have hq1 : 1 ≤ q * q := Nat.mul_pos (NeZero.pos q) (NeZero.pos q)
@@ -344,7 +361,7 @@ theorem imass_nonneg (hq : 2 ≤ q) (A : Finset (Fin n)) (c : List (Edge n)) (s 
     | cons e c ih =>
       intro s a
       rw [List.map_cons, List.prod_cons, Matrix.mul_apply]
-      exact Finset.sum_nonneg fun r _ => mul_nonneg (WeakLower.gateKernel_nonneg hq e s r) (ih r a)
+      exact Finset.sum_nonneg fun r _ => mul_nonneg (gateKernel_nonneg hq e s r) (ih r a)
   exact Finset.sum_nonneg fun a _ => h c s a
 
 theorem le_imass (hq : 2 ≤ q) (A : Finset (Fin n)) : ∀ (c : List (Edge n)) (s : PString n q), s ∈ inside q A →
@@ -361,9 +378,9 @@ theorem le_imass (hq : 2 ≤ q) (A : Finset (Fin n)) : ∀ (c : List (Edge n)) (
     have hstep : (∑ r ∈ inside q A, gateKernel e s r) * (Q1 ^ cutGates A c)⁻¹ ≤ imass A (e :: c) s := by
       rw [hrec, Finset.sum_mul]
       refine le_trans (Finset.sum_le_sum fun r hr => ?_) (Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.subset_univ _) fun r _ _ => mul_nonneg (WeakLower.gateKernel_nonneg hq e s r)
+        (Finset.subset_univ _) fun r _ _ => mul_nonneg (gateKernel_nonneg hq e s r)
           (imass_nonneg hq A c r))
-      exact mul_le_mul_of_nonneg_left (le_imass hq A c r hr) (WeakLower.gateKernel_nonneg hq e s r)
+      exact mul_le_mul_of_nonneg_left (le_imass hq A c r hr) (gateKernel_nonneg hq e s r)
     refine le_trans ?_ hstep
     have hg := sum_gate_inside hq A e hs
     have hcount : (Q1 ^ cutGates A (e :: c))⁻¹ =

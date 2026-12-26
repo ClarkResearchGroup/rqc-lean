@@ -458,6 +458,7 @@ import Misc.Designs.StrongKDesign.RandomEdge.Exp.Static
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.Step1W
 import Misc.Designs.StrongKDesign.RandomEdge.Exp.WeightW
 import Misc.Designs.StrongKDesign.RandomEdge.ExpanderStatement
+import Misc.Designs.StrongKDesign.RandomEdge.Matched.CollisionTest
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.Convert
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.CouponLower
 import Misc.Designs.StrongKDesign.RandomEdge.Matched.UntouchedSites

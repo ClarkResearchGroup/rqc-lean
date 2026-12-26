@@ -215,8 +215,8 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `GateCountLower` | Gate count. A circuit whose schedule, fixed or random, never has more than `L` gates and that is a weak `k`-design, `k ≥ 2`, with additive error `1/4` has `L ≥ n (log n − 9) / (4 log (q² + 1))`. | `Designs/LowerBounds/GateCount/Proof.lean` |
-| `MatchingDepthLower` | Depth of random matchings. If `T` layers, each an independent uniformly random maximum matching of the complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then `T ≥ (log n − 9) / (2 log (q² + 1))`. | `Designs/LowerBounds/GateCount/Proof.lean` |
+| `GateCountLower` | Gate count. A circuit whose schedule, fixed or random, never has more than `L` gates and that is a weak `k`-design, `k ≥ 2`, with additive error `1/4` has `L ≥ n (log n − 9) / (4 log((q² + 1)/2))`. | `Designs/LowerBounds/GateCount/Proof.lean` |
+| `MatchingDepthLower` | Depth of random matchings. If `T` layers, each an independent uniformly random maximum matching of the complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then `T ≥ (log n − 9) / (2 log((q² + 1)/2))`. | `Designs/LowerBounds/GateCount/Proof.lean` |
 | `WeakDepthNecessary` | Depth needed by a fixed schedule, order `log n`. If a schedule of depth `t` on `n ≥ 1` sites is a weak `ε`-approximate `k`-design with `ε < 1`, `k ≥ 2` and `2/(1 − ε) ≤ q^n + 1`, then `log n − log(2 q² (q + 1)² (q − 1)⁻² log(4/(1 − ε))) ≤ 2 t log(q² + 1)`. | `Designs/LowerBounds/WeakDepth/Proof.lean` |
 | `OrderDepthLower` | Depth needed by a fixed schedule: growth with `k`, order `k / log(2k)` for fixed `q`. | `Designs/LowerBounds/AdditiveInK/Proof.lean` |
 | `OrderGraphLower` | Random edges of a graph: growth with `k`, order `n k / log(k E)` gates for fixed `q` and `ε`, where `E ≥ 1` is the number of edges. | `Designs/LowerBounds/AdditiveInK/Proof.lean` |
