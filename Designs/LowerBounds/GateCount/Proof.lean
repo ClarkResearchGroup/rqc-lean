@@ -12,15 +12,26 @@ import Results.LowerBounds.GateCount
 /-!
 # Every random circuit needs order `n log n` gates to be a weak `k`-design
 
-The test: input `|0…0⟩` on two copies, measure the swap of the two copies of every site, accept if the sum of the `n`
-signs exceeds its Haar mean by `5√n`. It does not depend on the schedule. If every schedule has fewer than
-`n (log n − 9) / (4 log (q² + 1))` gates, each schedule is accepted with probability at least `3/5` and the Haar
-ensemble with probability at most `1/5`.
+The test: input `|0…0⟩` on two copies, measure the swap of the two copies of every site, accept if the sum `X` of the
+`n` signs is at least `n/q + g/2`. Here `g = n (1 − 1/q) e^{−x/2}`, and `x` is any number with
+`4 L log((q²+1)/2) ≤ n x`, `L` the number of gates.
+
+* A list of `L` gates has `𝔼X ≥ n/q + g` and `𝔼 e^{θX} ≤ exp(θ 𝔼X + θ² V)` with `V = n (q²+1)/(q (q−1))`
+  (`Sign.lean`), so it is rejected with probability at most `e^{−g²/(16V)}`.
+* Under Haar `𝔼 e^{θX} ≤ 2 exp(n (θ/q + θ²/2))` for `θ ≥ 0`, so the test accepts with probability at most
+  `2 e^{−g²/(16V)}`.
+
+Hence `1 − ε ≤ 3 e^{−g²/(16V)}`. This holds for every error `ε < 1` and also for a random schedule, because the test
+does not depend on the schedule.
 
 ## Main results
 
 * `tv_siteTest_le`: the error against parallel queries bounds the distance of the outcome laws of the site swap test.
-* `gateCount_of_weakErrLe`, `matchingDepth_of_weakErrLe`: the bounds from the error against parallel queries.
+* `le_sum_accept`, `sum_accept_haar_le`: the two acceptance probabilities.
+* `one_sub_le_of_parErrLe`: `1 − ε ≤ 3 exp(−n (q−1)³ e^{−x} / (16 q (q²+1)))`.
+* `gateCount_general`: `log n − log(16 q (q²+1) (q−1)⁻³ log(3/(1−ε))) ≤ (4L/n) log((q²+1)/2)`, for every error `ε < 1`
+  and every fixed or random schedule with at most `L` gates.
+* `gateCount_of_weakErrLe`, `matchingDepth_of_weakErrLe`: the case `ε = 1/4`, from the error against parallel queries.
 * `gateCountLower : GateCountLower`.
 * `matchingDepthLower : MatchingDepthLower`.
 -/
@@ -38,7 +49,7 @@ variable {n q : ℕ}
 
 namespace GateCount
 
-/-! ## Two facts about finite laws -/
+/-! ## Three facts about finite laws -/
 
 /-- Chebyshev's inequality for a finite law. -/
 theorem sum_filter_le_of_variance {Ω : Type*} [Fintype Ω] {P : Ω → ℝ} (hP : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1)
@@ -71,6 +82,17 @@ theorem sum_sub_le_tv {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {P Q : Ω → �
   unfold tv
   linarith
 
+/-- The exponential Markov inequality for a finite law. -/
+theorem sum_filter_le_exp {Ω : Type*} [Fintype Ω] {P : Ω → ℝ} (hP : ∀ x, 0 ≤ P x) (f : Ω → ℝ) {θ u : ℝ}
+    (A : Finset Ω) (hA : ∀ x ∈ A, u ≤ θ * f x) :
+    ∑ x ∈ A, P x ≤ Real.exp (-u) * ∑ x, Real.exp (θ * f x) * P x := by
+  rw [mul_sum]
+  refine le_trans (sum_le_sum fun x hx => ?_) (sum_le_sum_of_subset_of_nonneg (subset_univ A) fun x _ _ =>
+    mul_nonneg (Real.exp_pos _).le (mul_nonneg (Real.exp_pos _).le (hP x)))
+  have h0 : 0 ≤ -u + θ * f x := by linarith only [hA x hx]
+  have h := mul_le_mul_of_nonneg_right (Real.one_le_exp h0) (hP x)
+  rwa [one_mul, Real.exp_add, mul_assoc] at h
+
 /-! ## The outcome law of a fixed list of gates -/
 
 variable [NeZero q]
@@ -98,31 +120,20 @@ theorem trace_wallOp_listState (hq : 2 ≤ q) (r : List (Edge n)) (B : Finset (F
     rw [h, trace_mul_gateCE_wallOp hq, pull, gateOp]
     simp only [ih]
 
-theorem sum_siteSum_signLaw (hq : 2 ≤ q) (r : List (Edge n)) :
-    ∑ s, siteSum (patSet s) * signLaw (listState q r.reverse) s =
-      evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r siteSum := by
-  have h : (siteSum : Finset (Fin n) → ℝ) = ∑ i, chiB {i} := by
-    funext D
-    rw [Finset.sum_apply]
-    rfl
-  conv_rhs => rw [h, map_sum]
-  simp only [siteSum, sum_mul]
-  rw [sum_comm]
-  refine sum_congr rfl fun i _ => ?_
-  rw [sum_chiB_signLaw, trace_wallOp_listState hq, evL_chiB]
+theorem sum_chiB_listState (hq : 2 ≤ q) (l : List (Edge n)) (B : Finset (Fin n)) :
+    ∑ s, chiB B (patSet s) * signLaw (listState q l) s = pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse B := by
+  have h := trace_wallOp_listState hq l.reverse B
+  rw [List.reverse_reverse] at h
+  rw [sum_chiB_signLaw]
+  exact h
 
-theorem sum_siteSum_sq_signLaw (hq : 2 ≤ q) (r : List (Edge n)) :
-    ∑ s, siteSum (patSet s) ^ 2 * signLaw (listState q r.reverse) s =
-      evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r (siteSum ^ 2) := by
-  have h : (siteSum : Finset (Fin n) → ℝ) ^ 2 = ∑ p : Fin n × Fin n, chiB (symmDiff {p.1} {p.2}) := by
-    funext D
-    rw [Finset.sum_apply, Pi.pow_apply]
-    exact sq_sum_chiB (fun i => ({i} : Finset (Fin n))) D
-  conv_rhs => rw [h, map_sum]
-  simp only [siteSum, sq_sum_chiB, sum_mul]
+/-- The exponential moment of the sum of the signs is a combination of the means of the products of signs. -/
+theorem sum_exp_siteSum (P : (Fin n → Bool) → ℝ) (θ : ℝ) :
+    ∑ s, Real.exp (θ * siteSum (patSet s)) * P s = ∑ A : Finset (Fin n),
+      Real.sinh θ ^ A.card * Real.cosh θ ^ (n - A.card) * ∑ s, chiB A (patSet s) * P s := by
+  simp only [exp_siteSum, sum_mul, mul_sum]
   rw [sum_comm]
-  refine sum_congr rfl fun p _ => ?_
-  rw [sum_chiB_signLaw, trace_wallOp_listState hq, evL_chiB]
+  exact sum_congr rfl fun A _ => sum_congr rfl fun s _ => mul_assoc _ _ _
 
 /-- **The site swap test.** If the two-copy error of the circuit with random schedule `X` against parallel queries is at
 most `ε`, then the outcome law of the test, averaged over the schedule, is within `ε` of its law under Haar in total
@@ -145,224 +156,215 @@ theorem tv_siteTest_le (X : RandomSchedule n) {ε : ℝ} (herr : ParErrLe (randL
   simp only [hlaw, haarLaw_parProb] at h
   exact h
 
+/-! ## The exponential moment under Haar -/
+
+omit [NeZero q] in
+theorem cosh_add_sinh_div_le (hq : 2 ≤ q) (θ : ℝ) :
+    Real.cosh θ + Real.sinh θ / q ≤ Real.exp (θ / q + θ ^ 2 / 2) := by
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h0 : 0 ≤ 1 / (q : ℝ) := by positivity
+  have h1 : 1 / (q : ℝ) ≤ 1 := (div_le_one (by linarith only [hqr])).2 (by linarith only [hqr])
+  have h2 := Rqc.bernoulli_mgf_le (p := (1 + 1 / (q : ℝ)) / 2) (by linarith only [h0]) (by linarith only [h1]) (2 * θ)
+  have h3 : Real.exp (-θ) * Real.exp (2 * θ) = Real.exp θ := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  calc Real.cosh θ + Real.sinh θ / q
+      = Real.exp (-θ) * (1 - (1 + 1 / (q : ℝ)) / 2 + (1 + 1 / (q : ℝ)) / 2 * Real.exp (2 * θ)) := by
+        rw [Real.cosh_eq, Real.sinh_eq]
+        linear_combination (-((1 + 1 / (q : ℝ)) / 2)) * h3
+    _ ≤ Real.exp (-θ) * Real.exp (2 * θ * ((1 + 1 / (q : ℝ)) / 2) + (2 * θ) ^ 2 / 8) :=
+        mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le
+    _ = Real.exp (θ / q + θ ^ 2 / 2) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+
+/-- **The exponential moment of the sum of the signs under Haar.** -/
+theorem haar_exp_siteSum_le (hq : 2 ≤ q) (hn : 1 ≤ n) {θ : ℝ} (hθ : 0 ≤ θ) :
+    ∑ s, Real.exp (θ * siteSum (patSet s)) * signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s ≤
+      2 * Real.exp (n * (θ / q + θ ^ 2 / 2)) := by
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq0 : (0 : ℝ) < q := by linarith only [hqr]
+  have hN : (0 : ℝ) < (q : ℝ) ^ n := pow_pos hq0 n
+  rw [sum_exp_siteSum]
+  simp only [haar_mean hq hn]
+  have hS : 0 ≤ Real.sinh θ := Real.sinh_nonneg_iff.2 hθ
+  have hC : 0 < Real.cosh θ := Real.cosh_pos θ
+  have hCS : 0 ≤ Real.cosh θ - Real.sinh θ := by
+    have h : Real.cosh θ - Real.sinh θ = Real.exp (-θ) := by
+      rw [Real.cosh_eq, Real.sinh_eq]
+      ring
+    rw [h]
+    exact (Real.exp_pos _).le
+  have hK := cosh_add_sinh_div_le hq θ
+  generalize Real.sinh θ = S at *
+  generalize Real.cosh θ = C at *
+  -- the sum over all sets
+  have h1 : ∑ A : Finset (Fin n), S ^ A.card * C ^ (n - A.card) * haarSwap n q A.card =
+      ((q * S + C) ^ n + (S + q * C) ^ n) / ((q : ℝ) ^ n + 1) := by
+    have h2 : ∀ A : Finset (Fin n), S ^ A.card * C ^ (n - A.card) * haarSwap n q A.card =
+        ((q * S) ^ A.card * C ^ (n - A.card) + S ^ A.card * (q * C) ^ (n - A.card)) / ((q : ℝ) ^ n + 1) := by
+      intro A
+      have hA : A.card ≤ n := by simpa using card_le_univ A
+      have h3 : (q : ℝ) ^ n / (q : ℝ) ^ A.card = (q : ℝ) ^ (n - A.card) := by
+        rw [pow_sub₀ _ hq0.ne' hA, div_eq_mul_inv]
+      rw [haarSwap, h3, mul_pow, mul_pow]
+      ring
+    simp only [h2]
+    rw [← sum_div, sum_add_distrib, Fin.sum_pow_mul_eq_add_pow, Fin.sum_pow_mul_eq_add_pow]
+  -- both terms are at most `(q K)^n`, `K = cosh θ + sinh θ / q`
+  have h4 : S + q * C = q * (C + S / q) := by
+    have h : S / q * q = S := div_mul_cancel₀ _ hq0.ne'
+    linear_combination (-1 : ℝ) * h
+  have h5 : q * S + C ≤ S + q * C := by
+    have h := mul_nonneg (show 0 ≤ (q : ℝ) - 1 by linarith only [hqr]) hCS
+    linarith only [h]
+  have h6 : (q * S + C) ^ n ≤ (S + q * C) ^ n :=
+    pow_le_pow_left₀ (add_nonneg (mul_nonneg hq0.le hS) hC.le) h5 n
+  have h7 : 0 ≤ (C + S / q) ^ n := pow_nonneg (add_nonneg hC.le (div_nonneg hS hq0.le)) n
+  have h8 : (S + q * C) ^ n = (q : ℝ) ^ n * (C + S / q) ^ n := by rw [h4, mul_pow]
+  have h9 : (C + S / q) ^ n ≤ Real.exp (n * (θ / q + θ ^ 2 / 2)) := by
+    rw [Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (add_nonneg hC.le (div_nonneg hS hq0.le)) hK n
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left h9 zero_le_two)
+  rw [h1, div_le_iff₀ (add_pos hN one_pos)]
+  rw [h8] at h6 ⊢
+  linarith only [h6, h7]
+
 /-! ## The two acceptance probabilities -/
 
-/-- The Haar mean of the sum of the signs. -/
-def haarSum (n q : ℕ) : ℝ := ∑ _i : Fin n, haarSwap n q 1
+/-- The accepted outcomes: the sum of the signs is at least `n/q + g/2`. -/
+def accept (n q : ℕ) (g : ℝ) : Finset (Fin n → Bool) :=
+  univ.filter fun s => n / q + g / 2 ≤ siteSum (patSet s)
 
-/-- The accepted outcomes: the sum of the signs is at least its Haar mean plus `5√n`. -/
-def accept (n q : ℕ) : Finset (Fin n → Bool) :=
-  univ.filter fun s => haarSum n q + 5 * Real.sqrt n ≤ siteSum (patSet s)
-
-omit [NeZero q] in
-theorem haarSum_le (hq : 2 ≤ q) (hn : 1 ≤ n) : haarSum n q ≤ n / q + 1 := by
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq0 : (0 : ℝ) < q := by linarith
-  have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hnq : (n : ℝ) * q ≤ (q : ℝ) ^ n := by
-    have h1 : n ≤ q ^ (n - 1) := by
-      have h2 := Nat.lt_two_pow_self (n := n - 1)
-      have h3 := Nat.pow_le_pow_left hq (n - 1)
-      omega
-    have h4 : n * q ≤ q ^ n := by
-      calc n * q ≤ q ^ (n - 1) * q := Nat.mul_le_mul_right _ h1
-        _ = q ^ n := by rw [← pow_succ, Nat.sub_add_cancel hn]
-    exact_mod_cast h4
-  have h : haarSwap n q 1 ≤ 1 / q + 1 / n := by
-    unfold haarSwap
-    rw [pow_one]
-    generalize (q : ℝ) ^ n = N at *
-    generalize (q : ℝ) = Q at *
-    have hN : 0 < N := lt_of_lt_of_le (by positivity) hnq
-    have h1 : (Q + N / Q) / (N + 1) = 1 / Q + (Q - 1 / Q) / (N + 1) := by
-      field_simp
-      ring
-    have h2 : (Q - 1 / Q) / (N + 1) ≤ 1 / n := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
-      have h3 : 0 ≤ 1 / Q * n := by positivity
-      nlinarith only [h3, hnq]
-    rw [h1]
-    linarith
-  unfold haarSum
-  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  refine (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)).trans (le_of_eq ?_)
-  have : (n : ℝ) ≠ 0 := by positivity
-  field_simp
-
-theorem sum_accept_haar_le (hq : 2 ≤ q) (hn : 1 ≤ n) :
-    ∑ s ∈ accept n q, signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s ≤ 1 / 5 := by
-  set Q := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) with hQ
-  have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt (Nat.cast_nonneg _)
-  have hs0 : 0 < Real.sqrt n := Real.sqrt_pos.2 (by positivity)
-  have hmean : ∑ s, siteSum (patSet s) * Q s = haarSum n q := by
-    simp only [siteSum, sum_mul]
-    rw [sum_comm]
-    refine sum_congr rfl fun i _ => ?_
-    rw [hQ, haar_mean hq hn, card_singleton]
-  have hsec : ∑ s, siteSum (patSet s) ^ 2 * Q s =
-      ∑ p : Fin n × Fin n, haarSwap n q (symmDiff ({p.1} : Finset (Fin n)) {p.2}).card := by
-    simp only [siteSum, sq_sum_chiB, sum_mul]
-    rw [sum_comm]
-    exact sum_congr rfl fun p _ => haar_mean hq hn _
-  have hvar : ∑ s, siteSum (patSet s) ^ 2 * Q s - haarSum n q ^ 2 ≤ 5 * n := by
-    have h := haar_variance_aux (n := n) (q := q) (ι := Fin n) hq (B := fun i => {i})
-      (fun i => singleton_nonempty i) (fun i j hij => disjoint_singleton.2 hij)
-    simp only [card_singleton, Fintype.card_fin] at h
-    rw [hsec]
-    simpa only [haarSum, card_singleton] using h
-  have h := sum_filter_le_of_variance (P := Q)
+/-- Under Haar the test accepts with probability at most `2 e^{−g²/(16V)}`, for every `V ≥ n/2`. -/
+theorem sum_accept_haar_le (hq : 2 ≤ q) (hn : 1 ≤ n) {g V : ℝ} (hg : 0 ≤ g) (hV : (n : ℝ) ≤ 2 * V) :
+    ∑ s ∈ accept n q g, signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s ≤ 2 * Real.exp (-(g ^ 2 / (16 * V))) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hθ : 0 ≤ g / (2 * n) := by positivity
+  have h1 := sum_filter_le_exp (P := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))))
     (signLaw_nonneg ((isCondExp_haarCE 2 0 Unit).posSemidef _ (posSemidef_pure (zeroTwo n q))))
-    (sum_signLaw (by rw [(isCondExp_haarCE 2 0 Unit).trace, trace_pure]))
-    (fun s => siteSum (patSet s)) hmean hvar (t := 5 * Real.sqrt n) (by positivity) (accept n q) fun s hs => by
-      have h1 := (mem_filter.1 hs).2
-      exact le_trans (by linarith) (le_abs_self _)
-  refine h.trans (le_of_eq ?_)
-  rw [mul_pow, hsq]
-  have : (n : ℝ) ≠ 0 := by positivity
-  field_simp
+    (fun s => siteSum (patSet s)) (θ := g / (2 * n)) (u := g / (2 * n) * (n / q + g / 2)) (accept n q g)
+    fun s hs => mul_le_mul_of_nonneg_left (mem_filter.1 hs).2 hθ
+  have h2 := h1.trans (mul_le_mul_of_nonneg_left (haar_exp_siteSum_le hq hn hθ) (Real.exp_pos _).le)
+  refine h2.trans ?_
+  rw [mul_left_comm, ← Real.exp_add]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) zero_le_two
+  have h3 : -(g / (2 * n) * (n / q + g / 2)) + n * (g / (2 * n) / q + (g / (2 * n)) ^ 2 / 2) = -(g ^ 2 / (8 * n)) := by
+    linear_combination (g ^ 2 * (n : ℝ)⁻¹ / 8) * mul_inv_cancel₀ hn0.ne'
+  have h4 : g ^ 2 / (16 * V) ≤ g ^ 2 / (8 * n) :=
+    div_le_div_of_nonneg_left (sq_nonneg g) (by linarith only [hn0]) (by linarith only [hV])
+  rw [h3]
+  linarith only [h4]
 
-/-- A list of gates for which the one-site bounds `(q² + 1)^(−t_v)` add up to at least `22√n` is accepted with
-probability at least `3/5`. -/
-theorem le_sum_accept (hq : 2 ≤ q) (hn : 1 ≤ n) (l : List (Edge n))
-    (hX : 22 * Real.sqrt n ≤ ∑ v, (((q : ℝ) ^ 2 + 1)⁻¹) ^ siteDeg l v) :
-    3 / 5 ≤ ∑ s ∈ accept n q, signLaw (listState q l) s := by
-  obtain ⟨r, rfl⟩ : ∃ r : List (Edge n), l = r.reverse := ⟨l.reverse, (List.reverse_reverse l).symm⟩
-  simp only [siteDeg_reverse] at hX
+/-- A list of gates for which the mean `m` of the sum of the signs has `m ≥ n/q + g` and `n − m ≤ (1 − 2a) V` is
+accepted with probability at least `1 − e^{−g²/(16V)}`. -/
+theorem le_sum_accept (hq : 2 ≤ q) (l : List (Edge n)) {g V : ℝ} (hg : 0 ≤ g) (hV : 0 < V)
+    (hm : n / q + g ≤ evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum)
+    (hW : n - evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum ≤ V * (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1)))) :
+    1 - Real.exp (-(g ^ 2 / (16 * V))) ≤ ∑ s ∈ accept n q g, signLaw (listState q l) s := by
   have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt (Nat.cast_nonneg _)
-  have hs1 : 1 ≤ Real.sqrt n := Real.one_le_sqrt.2 hnr
   set a : ℝ := (q : ℝ) / ((q : ℝ) ^ 2 + 1) with ha
   have ha0 : 0 ≤ a := by positivity
-  have ha1 : a ≤ 2 / 5 := by
-    rw [ha, div_le_div_iff₀ (by positivity) (by norm_num)]
+  have ha1 : a < 1 / 2 := by
+    rw [ha, div_lt_div_iff₀ (by positivity) (by norm_num)]
     nlinarith only [hqr]
-  set P := signLaw (listState q r.reverse) with hP
-  set m := evL a r siteSum with hm
-  have hmean : ∑ s, siteSum (patSet s) * P s = m := sum_siteSum_signLaw hq r
-  have hgap : haarSum n q + 10 * Real.sqrt n ≤ m := by
-    have h1 : ∑ v, gval q (siteDeg r v) ≤ m := by
-      have h : (siteSum : Finset (Fin n) → ℝ) = ∑ i, chiB {i} := by
-        funext D
-        rw [Finset.sum_apply]
-        rfl
-      rw [hm, h, map_sum]
-      refine sum_le_sum fun v _ => ?_
-      rw [evL_chiB]
-      simpa using prod_le_pull hq r {v}
-    have h2 : ∑ v, gval q (siteDeg r v) =
-        n / q + (1 - 1 / q) * ∑ v, (((q : ℝ) ^ 2 + 1)⁻¹) ^ siteDeg r v := by
-      unfold gval
-      rw [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_sum, mul_one_div]
-    have h3 : (1 : ℝ) / 2 ≤ 1 - 1 / q := by
-      have : (1 : ℝ) / q ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hqr
-      linarith
-    have h4 := mul_le_mul h3 hX (by positivity) (le_trans (by norm_num) h3)
-    have h5 := haarSum_le hq hn
-    linarith
-  have hvar : ∑ s, siteSum (patSet s) ^ 2 * P s - m ^ 2 ≤ 10 * n := by
-    rw [hP, sum_siteSum_sq_signLaw hq]
-    exact variance_sites_le ha0 ha1 r
-  have hP1 : ∑ s, P s = 1 := sum_signLaw (trace_listState _)
-  have h := sum_filter_le_of_variance (P := P) (signLaw_nonneg (posSemidef_listState _)) hP1
-    (fun s => siteSum (patSet s)) hmean hvar (t := 5 * Real.sqrt n) (by positivity) (accept n q)ᶜ fun s hs => by
-      have h1 : siteSum (patSet s) < haarSum n q + 5 * Real.sqrt n := by
-        simpa [accept] using hs
-      rw [abs_sub_comm]
-      exact le_trans (by linarith) (le_abs_self _)
-  have h6 : 10 * (n : ℝ) / (5 * Real.sqrt n) ^ 2 = 2 / 5 := by
-    rw [mul_pow, hsq]
-    have : (n : ℝ) ≠ 0 := by positivity
-    field_simp
-    norm_num
-  have h7 := sum_add_sum_compl (accept n q) P
-  linarith
+  set m := evL a l.reverse siteSum with hmdef
+  set θ : ℝ := g / (4 * V) with hθdef
+  have hθ : 0 ≤ θ := div_nonneg hg (by linarith only [hV])
+  -- the exponential moment
+  have hmgf : ∑ s, Real.exp (-θ * siteSum (patSet s)) * signLaw (listState q l) s ≤
+      Real.exp (-θ * m + θ ^ 2 * V) := by
+    rw [sum_exp_siteSum]
+    simp only [sum_chiB_listState hq]
+    rw [← ha, ← evL_exp_siteSum_eq]
+    refine (evL_exp_siteSum_le ha0 ha1 (-θ) l.reverse).trans (Real.exp_le_exp.2 ?_)
+    have h1 : (n - m) / (1 - 2 * a) ≤ V := (div_le_iff₀ (by linarith only [ha1])).2 hW
+    have h2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg θ)
+    rw [neg_sq, ← hmdef]
+    linarith only [h2]
+  -- Markov's inequality for the rejected outcomes
+  have h3 := sum_filter_le_exp (P := signLaw (listState q l)) (signLaw_nonneg (posSemidef_listState _))
+    (fun s => siteSum (patSet s)) (θ := -θ) (u := -θ * (n / q + g / 2)) (accept n q g)ᶜ fun s hs => by
+      have h : siteSum (patSet s) < n / q + g / 2 := by simpa [accept] using hs
+      exact mul_le_mul_of_nonpos_left h.le (neg_nonpos.2 hθ)
+  have h4 := h3.trans (mul_le_mul_of_nonneg_left hmgf (Real.exp_pos _).le)
+  rw [← Real.exp_add] at h4
+  have h5 : -(-θ * (n / q + g / 2)) + (-θ * m + θ ^ 2 * V) ≤ -(g ^ 2 / (16 * V)) := by
+    have h6 := mul_le_mul_of_nonneg_left hm hθ
+    have h7 : θ * g / 2 - θ ^ 2 * V = g ^ 2 / (16 * V) := by
+      rw [hθdef]
+      linear_combination (-(g ^ 2 * V⁻¹ / 16)) * mul_inv_cancel₀ hV.ne'
+    linarith only [h6, h7]
+  have h8 := h4.trans (Real.exp_le_exp.2 h5)
+  have h9 := sum_add_sum_compl (accept n q g) (signLaw (listState q l))
+  rw [sum_signLaw (trace_listState l)] at h9
+  linarith only [h8, h9]
 
-/-! ## Few gates give few gates per site -/
+/-! ## Few gates -/
 
-omit [NeZero q] in
-/-- If `L` is below the bound, a list of at most `L` gates has `∑_v (q² + 1)^(−t_v) ≥ 22√n`. -/
-theorem le_sum_pow_siteDeg (hq : 2 ≤ q) (hn : 1 ≤ n) (l : List (Edge n)) {L : ℕ} (hl : l.length ≤ L)
-    (hL : (L : ℝ) < n * (Real.log n - 9) / (4 * Real.log ((q : ℝ) ^ 2 + 1))) :
-    22 * Real.sqrt n ≤ ∑ v, (((q : ℝ) ^ 2 + 1)⁻¹) ^ siteDeg l v := by
+/-- The exponent `n (q−1)³ e^{−x} / (16 q (q²+1))` in the bound for the error. -/
+def gateExp (n q : ℕ) (x : ℝ) : ℝ :=
+  n * ((q : ℝ) - 1) ^ 3 / (16 * q * ((q : ℝ) ^ 2 + 1)) * Real.exp (-x)
+
+private theorem gateExp_arith {n q : ℝ} (hn : n ≠ 0) (hq : q ≠ 0) (p D X : ℝ) :
+    (n * (p / q)) ^ 2 * X / (16 * (n * D / (q * p))) = n * p ^ 3 / (16 * q * D) * X := by
+  linear_combination (n * p ^ 3 * q⁻¹ * D⁻¹ * X / 16 * (q * q⁻¹)) * mul_inv_cancel₀ hn +
+    (n * p ^ 3 * q⁻¹ * D⁻¹ * X / 16) * mul_inv_cancel₀ hq
+
+/-- **The test separates few gates from Haar.** One set of outcomes has probability at most `2 e^{−E}` under Haar, and
+at least `1 − e^{−E}` for every list of `L` gates with `4 L log((q²+1)/2) ≤ n x`; here `E = gateExp n q x`. -/
+theorem exists_accept (hq : 2 ≤ q) (hn : 1 ≤ n) (x : ℝ) : ∃ A : Finset (Fin n → Bool),
+    ∑ s ∈ A, signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s ≤ 2 * Real.exp (-gateExp n q x) ∧
+    ∀ l : List (Edge n), 4 * l.length * Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ n * x →
+      1 - Real.exp (-gateExp n q x) ≤ ∑ s ∈ A, signLaw (listState q l) s := by
   have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hnr : (0 : ℝ) < n := by exact_mod_cast hn
-  set lam := Real.log ((q : ℝ) ^ 2 + 1) with hlam
-  have hlam0 : 0 < lam := Real.log_pos (by nlinarith only [hqr])
-  set m : ℝ := 2 * L / n with hm
-  have hpow : ∀ t : ℕ, (((q : ℝ) ^ 2 + 1)⁻¹) ^ t = Real.exp (-(t * lam)) := by
-    intro t
-    rw [Real.exp_neg, Real.exp_nat_mul, hlam, Real.exp_log (by positivity), inv_pow]
-  have htan : ∀ t : ℕ, Real.exp (-(m * lam)) * (1 + (m - t) * lam) ≤ (((q : ℝ) ^ 2 + 1)⁻¹) ^ t := by
-    intro t
-    have h1 := Real.add_one_le_exp ((m - t) * lam)
-    have h2 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-(m * lam))).le
-    rw [← Real.exp_add, show -(m * lam) + (m - t) * lam = -(t * lam) by ring, ← hpow, add_comm] at h2
-    exact h2
-  have hdeg : ∑ v, (siteDeg l v : ℝ) ≤ 2 * L := by
-    rw [← Nat.cast_sum, sum_siteDeg]
-    exact_mod_cast Nat.mul_le_mul_left 2 hl
-  have hsum : (n : ℝ) * Real.exp (-(m * lam)) ≤ ∑ v, (((q : ℝ) ^ 2 + 1)⁻¹) ^ siteDeg l v := by
-    refine le_trans ?_ (sum_le_sum fun v _ => htan (siteDeg l v))
-    rw [← mul_sum, mul_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-    have h1 : ∑ v, (1 + (m - (siteDeg l v : ℝ)) * lam) = n + (2 * L - ∑ v, (siteDeg l v : ℝ)) * lam := by
-      rw [sum_add_distrib, ← sum_mul, sum_sub_distrib]
-      simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, hm]
-      rw [mul_div_cancel₀ _ hnr.ne']
-    rw [h1]
-    have h2 := mul_nonneg (sub_nonneg.2 hdeg) hlam0.le
-    linarith
-  have hml : m * lam ≤ Real.log n / 2 - 9 / 2 := by
-    have h1 := (lt_div_iff₀ (by positivity)).1 hL
-    rw [hm, div_mul_eq_mul_div, div_le_iff₀ hnr]
-    linarith
-  have h22 : (22 : ℝ) ≤ Real.exp (9 / 2) := by
-    have h1 : (2.7 : ℝ) ^ 4 ≤ Real.exp 1 ^ 4 :=
-      pow_le_pow_left₀ (by norm_num) (le_trans (by norm_num) Real.exp_one_gt_d9.le) 4
-    rw [← Real.exp_nat_mul] at h1
-    have h2 : Real.exp ((4 : ℕ) * 1) ≤ Real.exp (9 / 2) := Real.exp_le_exp.2 (by norm_num)
-    exact le_trans (by norm_num) (h1.trans h2)
-  have hsqrt : (n : ℝ) * Real.exp (-(Real.log n / 2)) = Real.sqrt n := by
-    have h1 : Real.sqrt n = Real.exp (Real.log n / 2) := by
-      rw [← Real.log_sqrt hnr.le, Real.exp_log (Real.sqrt_pos.2 hnr)]
-    rw [Real.exp_neg, ← h1, ← div_eq_mul_inv, Real.div_sqrt]
-  refine le_trans ?_ hsum
-  have h3 : Real.exp (-(Real.log n / 2)) * Real.exp (9 / 2) ≤ Real.exp (-(m * lam)) := by
-    rw [← Real.exp_add]
-    exact Real.exp_le_exp.2 (by linarith)
-  have h4 := mul_le_mul_of_nonneg_left h3 hnr.le
-  rw [← mul_assoc, hsqrt] at h4
-  refine le_trans ?_ h4
-  rw [mul_comm]
-  exact mul_le_mul_of_nonneg_left h22 (Real.sqrt_nonneg _)
+  have hq0 : (0 : ℝ) < q := by linarith only [hqr]
+  have hq1 : 0 < (q : ℝ) - 1 := by linarith only [hqr]
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hD : 0 < (q : ℝ) ^ 2 + 1 := by positivity
+  have hinv : 1 / (q : ℝ) ≤ 1 := (div_le_one hq0).2 (by linarith only [hqr])
+  set g : ℝ := n * (1 - 1 / q) * Real.exp (-(x / 2)) with hgdef
+  set V : ℝ := n * ((q : ℝ) ^ 2 + 1) / (q * ((q : ℝ) - 1)) with hVdef
+  have hg : 0 ≤ g := mul_nonneg (mul_nonneg hn0.le (sub_nonneg.2 hinv)) (Real.exp_pos _).le
+  have hV : 0 < V := div_pos (mul_pos hn0 hD) (mul_pos hq0 hq1)
+  have hnV : (n : ℝ) ≤ 2 * V := by
+    have h : (n : ℝ) ≤ V := by
+      rw [hVdef, le_div_iff₀ (mul_pos hq0 hq1)]
+      exact mul_le_mul_of_nonneg_left (by nlinarith only [hq0]) hn0.le
+    linarith only [h, hV]
+  have hE : g ^ 2 / (16 * V) = gateExp n q x := by
+    have h1 : Real.exp (-(x / 2)) ^ 2 = Real.exp (-x) := by
+      rw [← Real.exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    have h2 : (1 : ℝ) - 1 / q = (q - 1) / q := by rw [sub_div, div_self hq0.ne']
+    rw [hgdef, hVdef, gateExp, mul_pow, h1, h2]
+    exact gateExp_arith hn0.ne' hq0.ne' _ _ _
+  rw [← hE]
+  refine ⟨accept n q g, sum_accept_haar_le hq hn hg hnV, fun l hl => ?_⟩
+  have hm : n / q + g ≤ evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse siteSum :=
+    le_evL_siteSum hqr hn l.reverse (x := x) (by rwa [List.length_reverse])
+  refine le_sum_accept hq l hg hV hm ?_
+  have h3 : V * (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1))) = n - n / q := by
+    have h4 : ((q : ℝ) ^ 2 + 1) * (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1))) = ((q : ℝ) - 1) ^ 2 := by
+      linear_combination (-2 : ℝ) * mul_div_cancel₀ (q : ℝ) hD.ne'
+    rw [hVdef, div_mul_eq_mul_div, mul_assoc, h4, div_eq_iff (mul_pos hq0 hq1).ne']
+    linear_combination ((q : ℝ) - 1) * div_mul_cancel₀ (n : ℝ) hq0.ne'
+  rw [h3]
+  linarith only [hm, hg]
 
-end GateCount
-
-/-! ## The theorems -/
-
-/-- **Gate count from the error against parallel queries.** A random circuit whose schedules all have at most `L` gates
-and whose weak `k`-error `WeakErrLe` is at most `1/4` (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
-theorem gateCount_of_weakErrLe (n q k L : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (X : RandomSchedule n)
-    (hlen : ∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) (hweak : WeakErrLe (randLaw q X) k (1 / 4)) :
-    (n : ℝ) * (Real.log n - 9) / (4 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ L := by
-  have : NeZero q := ⟨by omega⟩
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hlam0 : 0 < Real.log ((q : ℝ) ^ 2 + 1) := Real.log_pos (by nlinarith only [hqr])
-  by_cases hlog : Real.log n ≤ 9
-  · refine le_trans ?_ (Nat.cast_nonneg L)
-    exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (by linarith))
-      (by positivity)
-  have hn : 1 ≤ n := by
-    rcases Nat.eq_zero_or_pos n with h | h
-    · exact absurd (show Real.log n ≤ 9 by rw [h]; simp) hlog
-    · exact h
-  by_contra hcon
-  rw [not_le] at hcon
+/-- **The error after few gates.** If the schedules of a random circuit have at most `n x / (4 log((q²+1)/2))` gates,
+its error `ε` against two parallel queries satisfies `1 − ε ≤ 3 e^{−E}`, `E = gateExp n q x`. -/
+theorem one_sub_le_of_parErrLe (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {x ε : ℝ}
+    (hlen : ∀ ω, X.prob ω ≠ 0 → 4 * (X.sched ω).length * Real.log (((q : ℝ) ^ 2 + 1) / 2) ≤ n * x)
+    (herr : ParErrLe (randLaw q X) 2 0 ε) : 1 - ε ≤ 3 * Real.exp (-gateExp n q x) := by
+  obtain ⟨A, hA1, hA2⟩ := exists_accept (n := n) (q := q) hq hn x
   set P : (Fin n → Bool) → ℝ := fun s => X.mean fun l => signLaw (listState q l) s with hP
   set Q := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) with hQ
-  have htv : tv P Q ≤ 1 / 4 := tv_siteTest_le X (hweak 2 hk)
+  have htv : tv P Q ≤ ε := tv_siteTest_le X herr
   have hsumP : ∀ A : Finset (Fin n → Bool), ∑ s ∈ A, P s = X.mean fun l => ∑ s ∈ A, signLaw (listState q l) s := by
     intro A
     simp only [hP, StrongDesign.RandomSchedule.mean, mul_sum]
@@ -371,32 +373,124 @@ theorem gateCount_of_weakErrLe (n q k L : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (X 
     rw [hsumP]
     exact RandomSchedule.mean_eq_const X fun _ _ => sum_signLaw (trace_listState _)
   have hQ1 : ∑ s, Q s = 1 := sum_signLaw (by rw [(isCondExp_haarCE 2 0 Unit).trace, trace_pure])
-  have hPacc : 3 / 5 ≤ ∑ s ∈ accept n q, P s := by
+  have hPacc : 1 - Real.exp (-gateExp n q x) ≤ ∑ s ∈ A, P s := by
     rw [hsumP]
-    have h : ∀ ω, X.prob ω * (3 / 5) ≤ X.prob ω * ∑ s ∈ accept n q, signLaw (listState q (X.sched ω)) s := by
+    have h : ∀ ω, X.prob ω * (1 - Real.exp (-gateExp n q x)) ≤
+        X.prob ω * ∑ s ∈ A, signLaw (listState q (X.sched ω)) s := by
       intro ω
       by_cases h0 : X.prob ω = 0
       · rw [h0, zero_mul, zero_mul]
-      · exact mul_le_mul_of_nonneg_left
-          (le_sum_accept hq hn _ (le_sum_pow_siteDeg hq hn _ (hlen ω h0) hcon)) (X.prob_nonneg ω)
+      · exact mul_le_mul_of_nonneg_left (hA2 _ (hlen ω h0)) (X.prob_nonneg ω)
     refine le_trans (le_of_eq ?_) (sum_le_sum fun ω _ => h ω)
     rw [← sum_mul, X.sum_prob, one_mul]
-  have h1 := sum_sub_le_tv hP1 hQ1 (accept n q)
-  have h2 := sum_accept_haar_le (q := q) hq hn
-  rw [← hQ] at h2
-  linarith
+  have h1 := sum_sub_le_tv hP1 hQ1 A
+  linarith only [h1, htv, hPacc, hA1]
+
+end GateCount
+
+/-! ## The theorems -/
+
+/-- **Gate count for every error below `1`.** A random circuit whose schedules all have at most `L` gates and whose
+error against two parallel queries is at most `ε < 1` has
+`log n − log(16 q (q² + 1) (q − 1)⁻³ log(3/(1 − ε))) ≤ (4L/n) log((q² + 1)/2)`. -/
+theorem gateCount_general (n q L : ℕ) (hq : 2 ≤ q) (hn : 1 ≤ n) (X : RandomSchedule n) {ε : ℝ} (hε : ε < 1)
+    (hlen : ∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) (herr : ParErrLe (randLaw q X) 2 0 ε) :
+    Real.log n - Real.log (16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 * Real.log (3 / (1 - ε))) ≤
+      4 * L / n * Real.log (((q : ℝ) ^ 2 + 1) / 2) := by
+  have : NeZero q := ⟨by omega⟩
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq0 : (0 : ℝ) < q := by linarith only [hqr]
+  have hq1 : 0 < ((q : ℝ) - 1) ^ 3 := pow_pos (by linarith only [hqr]) 3
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlam : 0 < Real.log (((q : ℝ) ^ 2 + 1) / 2) := Real.log_pos (by nlinarith only [hqr])
+  set lam := Real.log (((q : ℝ) ^ 2 + 1) / 2)
+  set x : ℝ := 4 * L / n * lam with hx
+  have hnx : (n : ℝ) * x = 4 * L * lam := by
+    rw [hx, ← mul_assoc, mul_div_cancel₀ _ hn0.ne']
+  have h1 : 1 - ε ≤ 3 * Real.exp (-GateCount.gateExp n q x) := by
+    refine one_sub_le_of_parErrLe hq hn X (fun ω h0 => ?_) herr
+    rw [hnx]
+    have h : ((X.sched ω).length : ℝ) ≤ L := by exact_mod_cast hlen ω h0
+    exact mul_le_mul_of_nonneg_right (by linarith only [h]) hlam.le
+  have hγ : 0 < 1 - ε := sub_pos.2 hε
+  set C : ℝ := 16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 with hC
+  have hC0 : 0 < C := div_pos (by positivity) hq1
+  -- the exponent is at most `log (3/(1-ε))`
+  have h2 : GateCount.gateExp n q x ≤ Real.log (3 / (1 - ε)) := by
+    have h := Real.log_le_log hγ h1
+    rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at h
+    rw [Real.log_div (by norm_num) hγ.ne']
+    linarith only [h]
+  have h3 : GateCount.gateExp n q x = n / C * Real.exp (-x) := by
+    rw [GateCount.gateExp, hC, div_div_eq_mul_div]
+  have h4 : 0 < GateCount.gateExp n q x := by
+    rw [h3]
+    exact mul_pos (div_pos hn0 hC0) (Real.exp_pos _)
+  have h5 : (n : ℝ) ≤ C * Real.log (3 / (1 - ε)) * Real.exp x := by
+    have h6 : (n : ℝ) = C * GateCount.gateExp n q x * Real.exp x := by
+      have h7 : Real.exp (-x) * Real.exp x = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      have h8 : C * (n / C) = n := mul_div_cancel₀ _ hC0.ne'
+      rw [h3]
+      linear_combination (-(C * (n / C))) * h7 - h8
+    refine h6.le.trans ?_
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 hC0.le) (Real.exp_pos _).le
+  have h9 := Real.log_le_log hn0 h5
+  rw [Real.log_mul (mul_pos hC0 (h4.trans_le h2)).ne' (Real.exp_pos _).ne', Real.log_exp] at h9
+  linarith only [h9]
+
+/-- **Gate count from the error against parallel queries.** A random circuit whose schedules all have at most `L` gates
+and whose weak `k`-error `WeakErrLe` is at most `1/4` (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log((q² + 1)/2))`. -/
+theorem gateCount_of_weakErrLe (n q k L : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (X : RandomSchedule n)
+    (hlen : ∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) (hweak : WeakErrLe (randLaw q X) k (1 / 4)) :
+    (n : ℝ) * (Real.log n - 9) / (4 * Real.log (((q : ℝ) ^ 2 + 1) / 2)) ≤ L := by
+  rcases Nat.eq_zero_or_pos n with h | hn
+  · rw [h, Nat.cast_zero, zero_mul, zero_div]
+    exact Nat.cast_nonneg L
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlam : 0 < Real.log (((q : ℝ) ^ 2 + 1) / 2) := Real.log_pos (by nlinarith only [hqr])
+  have hq1 : 0 < ((q : ℝ) - 1) ^ 3 := pow_pos (by linarith only [hqr]) 3
+  have h1 := gateCount_general n q L hq hn X (by norm_num) hlen (hweak 2 hk)
+  -- the constant is at most `e⁹`
+  have h2 : 16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 ≤ 160 := by
+    rw [div_le_iff₀ hq1]
+    obtain ⟨u, hu0, hu⟩ : ∃ u : ℝ, 0 ≤ u ∧ (q : ℝ) = u + 2 := ⟨q - 2, by linarith only [hqr], by ring⟩
+    rw [hu]
+    have h : 160 * (u + 2 - 1) ^ 3 - 16 * (u + 2) * ((u + 2) ^ 2 + 1) = 144 * u ^ 3 + 384 * u ^ 2 + 272 * u := by ring
+    have h' : 0 ≤ 144 * u ^ 3 + 384 * u ^ 2 + 272 * u := by positivity
+    linarith only [h, h']
+  have h3 : Real.log (3 / (1 - 1 / 4)) ≤ 3 := by
+    exact (Real.log_le_sub_one_of_pos (by norm_num)).trans (le_of_eq (by norm_num))
+  have h4 : 0 < Real.log (3 / (1 - 1 / 4)) := Real.log_pos (by norm_num)
+  have h5 : 0 < 16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 := div_pos (by positivity) hq1
+  have h6 : Real.log (16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 * Real.log (3 / (1 - 1 / 4))) ≤ 9 := by
+    have h7 : 16 * q * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 3 * Real.log (3 / (1 - 1 / 4)) ≤ Real.exp 9 := by
+      have h8 : (2.7 : ℝ) ^ 9 ≤ Real.exp 1 ^ 9 :=
+        pow_le_pow_left₀ (by norm_num) (le_trans (by norm_num) Real.exp_one_gt_d9.le) 9
+      have h9 : Real.exp 9 = Real.exp 1 ^ 9 := by
+        rw [← Real.exp_nat_mul]
+        norm_num
+      rw [h9]
+      refine le_trans (mul_le_mul h2 h3 h4.le (by norm_num)) (le_trans (by norm_num) h8)
+    exact (Real.log_le_log (mul_pos h5 h4) h7).trans_eq (Real.log_exp 9)
+  rw [div_le_iff₀ (mul_pos (by norm_num) hlam)]
+  have h10 : Real.log n - 9 ≤ 4 * L / n * Real.log (((q : ℝ) ^ 2 + 1) / 2) := by linarith only [h1, h6]
+  have h11 := mul_le_mul_of_nonneg_left h10 hn0.le
+  rw [← mul_assoc, mul_div_cancel₀ _ hn0.ne'] at h11
+  linarith only [h11]
 
 /-- **Gate count.** A random circuit whose schedules all have at most `L` gates and that is a weak `1/4`-approximate
-`k`-design (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log (q² + 1))`. -/
+`k`-design (`k ≥ 2`) has `L ≥ n (log n − 9) / (4 log((q² + 1)/2))`. -/
 theorem gateCountLower : GateCountLower := fun n q k L hq hk X hlen hweak =>
   gateCount_of_weakErrLe n q k L hq hk X hlen (ApproxDesign.weakErrLe_randLaw_of_isWeakDesign (by omega) hweak)
 
 /-- **Depth of random matchings from the error against parallel queries.** `T` layers of independent random maximum
-matchings with weak `k`-error `WeakErrLe` at most `1/4` (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log (q² + 1))`. -/
+matchings with weak `k`-error `WeakErrLe` at most `1/4` (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log((q² + 1)/2))`. -/
 theorem matchingDepth_of_weakErrLe (n q k T : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hweak : WeakErrLe (matchLaw n q T) k (1 / 4)) : (Real.log n - 9) / (2 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ T := by
+    (hweak : WeakErrLe (matchLaw n q T) k (1 / 4)) :
+    (Real.log n - 9) / (2 * Real.log (((q : ℝ) ^ 2 + 1) / 2)) ≤ T := by
   have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hlam0 : 0 < Real.log ((q : ℝ) ^ 2 + 1) := Real.log_pos (by nlinarith only [hqr])
+  have hlam0 : 0 < Real.log (((q : ℝ) ^ 2 + 1) / 2) := Real.log_pos (by nlinarith only [hqr])
   rcases Nat.eq_zero_or_pos n with hn | hn
   · refine le_trans ?_ (Nat.cast_nonneg T)
     rw [hn]
@@ -416,7 +510,7 @@ theorem matchingDepth_of_weakErrLe (n q k T : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k)
   linarith
 
 /-- **Depth of random matchings.** `T` layers of independent random maximum matchings that form a weak
-`1/4`-approximate `k`-design (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log (q² + 1))`. -/
+`1/4`-approximate `k`-design (`k ≥ 2`) have `T ≥ (log n − 9) / (2 log((q² + 1)/2))`. -/
 theorem matchingDepthLower : MatchingDepthLower := fun n q k T hq hk hweak =>
   matchingDepth_of_weakErrLe n q k T hq hk (ApproxDesign.weakErrLe_matchLaw_of_isWeakDesign (by omega) hweak)
 

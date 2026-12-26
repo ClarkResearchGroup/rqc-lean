@@ -1046,9 +1046,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- StrongKDesign weak additive k-designs (error notion in Designs/Model/WeakStatement.lean)
 -- depth lower bound for weak k-designs, Ω(log n) for every error < 1 (statements in
 -- Designs/LowerBounds/WeakDepth/Statement.lean)
-#print axioms StrongKDesign.WeakLower.dmass_add
-#print axioms StrongKDesign.WeakLower.dmass_single_lower
-#print axioms StrongKDesign.WeakLower.exists_packing
+#print axioms StrongKDesign.WeakLower.exists_accept_of_isLayered
 #print axioms StrongKDesign.weakDepthLower
 #print axioms StrongKDesign.weakDepthLowerErr
 #print axioms StrongKDesign.weakDepthLowerQubit
@@ -1344,6 +1342,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.matchedExpander_of_aFwdLe
 #print axioms StrongKDesign.matchedAllToAll_of_aFwdLe
 #print axioms StrongKDesign.weakRelLe_of_parErrLe_two
+#print axioms StrongKDesign.gateCount_general
 #print axioms StrongKDesign.gateCount_of_weakErrLe
 #print axioms StrongKDesign.matchingDepth_of_weakErrLe
 #print axioms StrongKDesign.randomEdgeForwardBounds_of_weakErrLe

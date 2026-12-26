@@ -34,21 +34,21 @@ open StrongDesign
 open ApproxDesign (IsWeakDesign scheduleLaw circuitLaw randomEdgeLaw)
 
 /-- **Gate count.** A circuit whose schedule, fixed or random, never has more than `L` gates and that is a weak
-`k`-design, `k ≥ 2`, with additive error `1/4` has `L ≥ n (log n − 9) / (4 log (q² + 1))`. The bound is positive for
+`k`-design, `k ≥ 2`, with additive error `1/4` has `L ≥ n (log n − 9) / (4 log((q² + 1)/2))`. The bound is positive for
 `n > e⁹ ≈ 8100`. -/
 def GateCountLower : Prop :=
   ∀ (n q k L : ℕ), 2 ≤ q → 2 ≤ k → ∀ X : RandomSchedule n,
     (∀ ω, X.prob ω ≠ 0 → (X.sched ω).length ≤ L) →
     IsWeakDesign (scheduleLaw q X) k (1 / 4) →
-    (n : ℝ) * (Real.log n - 9) / (4 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ L
+    (n : ℝ) * (Real.log n - 9) / (4 * Real.log (((q : ℝ) ^ 2 + 1) / 2)) ≤ L
 
 /-- **Depth of random matchings.** If `T` layers, each an independent uniformly random maximum matching of the
-complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then `T ≥ (log n − 9) / (2 log (q² + 1))`.
+complete graph, form a weak `k`-design, `k ≥ 2`, with additive error `1/4`, then `T ≥ (log n − 9) / (2 log((q² + 1)/2))`.
 -/
 def MatchingDepthLower : Prop :=
   ∀ (n q k T : ℕ), 2 ≤ q → 2 ≤ k →
     IsWeakDesign (scheduleLaw q (matchingSchedule n T)) k (1 / 4) →
-    (Real.log n - 9) / (2 * Real.log ((q : ℝ) ^ 2 + 1)) ≤ T
+    (Real.log n - 9) / (2 * Real.log (((q : ℝ) ^ 2 + 1) / 2)) ≤ T
 
 /-- **Depth needed by a fixed schedule**, order `log n`. If a schedule of depth `t` on `n ≥ 1` sites is a weak
 `ε`-approximate `k`-design with `ε < 1`, `k ≥ 2` and `2/(1 − ε) ≤ q^n + 1`, then `log n − log(2 q² (q + 1)² (q − 1)⁻²
