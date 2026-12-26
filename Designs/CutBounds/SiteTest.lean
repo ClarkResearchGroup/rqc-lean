@@ -359,8 +359,9 @@ theorem sum_signLaw_le_exp (hq : 2 ≤ q) {ι : Type*} [Fintype ι] {B : ι → 
   generalize evL a l.reverse (fun D => ∑ i, chiB (B i) D) = m at hW hA hmgf
   set θ : ℝ := u / (2 * V) with hθdef
   have hθ : 0 ≤ θ := div_nonneg hu (by linarith only [hV])
-  have h1 := sum_filter_le_exp (signLaw_nonneg (posSemidef_listState l)) (fun s => ∑ i, chiB (B i) (patSet s))
-    (θ := -θ) (u := -θ * (m - u)) A fun s hs => mul_le_mul_of_nonpos_left (hA s hs) (neg_nonpos.2 hθ)
+  have h1 := sum_filter_le_exp (P := signLaw (listState q l)) (signLaw_nonneg (posSemidef_listState l))
+    (fun s => ∑ i, chiB (B i) (patSet s)) (θ := -θ) (u := -θ * (m - u)) A
+    fun s hs => mul_le_mul_of_nonpos_left (hA s hs) (neg_nonpos.2 hθ)
   have h2 : ∑ s, Real.exp (-θ * ∑ i, chiB (B i) (patSet s)) * signLaw (listState q l) s ≤
       Real.exp (-θ * m + (-θ) ^ 2 * ((Fintype.card ι - m) / (1 - 2 * a))) :=
     (hlaw fun D => Real.exp (-θ * ∑ i, chiB (B i) D)).trans_le (hmgf (-θ))
