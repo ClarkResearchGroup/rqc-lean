@@ -19,9 +19,9 @@ import Designs.CutBounds.CutFacts
 import Designs.CutBounds.LightCone
 import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
-import Designs.CutBounds.OneCutNorm
 import Designs.CutBounds.SignChain
 import Designs.CutBounds.SwapOperators
+import Designs.CutBounds.WallOperator
 import Designs.Graphs.BfsTree
 import Designs.Graphs.BlockFamily
 import Designs.Graphs.Brickwork

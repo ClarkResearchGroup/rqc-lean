@@ -1,6 +1,6 @@
-import Designs.CutBounds.LightCone
 import Designs.LowerBounds.StrongRelativeOrder.Haar
 import Designs.Model.TwoQueries.CircuitMeasure
+import Designs.Model.TwoQueries.CriteriaStatement
 import Designs.Operational.Relative
 import Designs.Operational.Strong
 import Designs.TwoCopies.VoterReduction.MixedUnitary
@@ -16,6 +16,7 @@ configuration with the value `a` at `v` and `y` elsewhere. The test function is
 
 ## Main results
 
+* `IsTriv z A`: `A` commutes with every operator at the site `z`; `isTriv_embedGate`: gates that do not touch `z`.
 * `secForm_cornerVec`: `F(U)^k` is the form `secForm (cornerVec _ _ k) U`, and `formAvg_cornerVec` for its averages.
 * `formAvg_haar_siteVec_le`: the Haar average of `|F|^(2k)` is at most `4^k k!`.
 * `cornerSum_of_isTriv`: `F(U) = q^(n−1)` if the unitary `U` commutes with all operators at `v`.
@@ -141,14 +142,102 @@ theorem card_offReg (q : ℕ) (v : Fin n) : Fintype.card (OffReg q v) = q ^ (n -
       Fintype.card_fin]
   rw [Fintype.card_fun, h, Fintype.card_fin]
 
+/-! ## Operators at one site -/
+
+theorem siteOp_apply (z : Fin n) (m : Matrix (Fin q) (Fin q) ℂ) (x y : Reg n q) :
+    siteOp z m x y = if ∀ k, k ≠ z → x k = y k then m (x z) (y z) else 0 := rfl
+
+/-- A sum over the strings that agree with `x` off `z` is a sum over the value at `z`. -/
+theorem sum_agree (z : Fin n) (x : Reg n q) (f : Reg n q → ℂ) :
+    ∑ w, (if ∀ k, k ≠ z → x k = w k then f w else 0) = ∑ c, f (Function.update x z c) := by
+  rw [← Finset.sum_filter]
+  symm
+  refine Finset.sum_nbij' (fun c => Function.update x z c) (fun w => w z) ?_ ?_ ?_ ?_ ?_
+  · intro c _
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    intro k hk
+    rw [Function.update_of_ne hk]
+  · intro w _
+    exact Finset.mem_univ _
+  · intro c _
+    simp
+  · intro w hw
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
+    funext k
+    by_cases hk : k = z
+    · subst hk; simp
+    · rw [Function.update_of_ne hk, hw k hk]
+  · intro c _
+    rfl
+
+theorem siteOp_mul_apply (z : Fin n) (m : Matrix (Fin q) (Fin q) ℂ) (A : Matrix (Reg n q) (Reg n q) ℂ)
+    (x y : Reg n q) : (siteOp z m * A) x y = ∑ c, m (x z) c * A (Function.update x z c) y := by
+  rw [Matrix.mul_apply]
+  simp only [siteOp_apply, ite_mul, zero_mul]
+  rw [sum_agree z x fun w => m (x z) (w z) * A w y]
+  simp
+
+theorem mul_siteOp_apply (z : Fin n) (m : Matrix (Fin q) (Fin q) ℂ) (A : Matrix (Reg n q) (Reg n q) ℂ)
+    (x y : Reg n q) : (A * siteOp z m) x y = ∑ c, A x (Function.update y z c) * m c (y z) := by
+  rw [Matrix.mul_apply]
+  have h : ∀ w : Reg n q, A x w * siteOp z m w y =
+      if ∀ k, k ≠ z → y k = w k then A x w * m (w z) (y z) else 0 := by
+    intro w
+    have hiff : (∀ k, k ≠ z → w k = y k) ↔ ∀ k, k ≠ z → y k = w k :=
+      ⟨fun h k hk => (h k hk).symm, fun h k hk => (h k hk).symm⟩
+    simp only [siteOp_apply, hiff, mul_ite, mul_zero]
+  simp only [h]
+  rw [sum_agree z y fun w => A x w * m (w z) (y z)]
+  simp
+
+/-! ## Operators that are trivial at a site -/
+
+/-- `A` commutes with every operator at the site `z`. -/
+def IsTriv (z : Fin n) (A : Matrix (Reg n q) (Reg n q) ℂ) : Prop :=
+  ∀ m : Matrix (Fin q) (Fin q) ℂ, Commute (siteOp z m) A
+
+theorem IsTriv.mul {z : Fin n} {A B : Matrix (Reg n q) (Reg n q) ℂ} (hA : IsTriv z A) (hB : IsTriv z B) :
+    IsTriv z (A * B) := fun m => (hA m).mul_right (hB m)
+
+/-- A gate that does not touch `z` is trivial at `z`. -/
+theorem isTriv_embedGate {e : Edge n} {z : Fin n} (h1 : z ≠ e.1.1) (h2 : z ≠ e.1.2)
+    (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) : IsTriv z (embedGate e u) := by
+  intro m
+  show siteOp z m * embedGate e u = embedGate e u * siteOp z m
+  ext x y
+  rw [siteOp_mul_apply, mul_siteOp_apply, Finset.sum_eq_single (y z), Finset.sum_eq_single (x z)]
+  · rw [embedGate_apply, embedGate_apply]
+    have hiff : (∀ k, k ≠ e.1.1 → k ≠ e.1.2 → Function.update x z (y z) k = y k) ↔
+        ∀ k, k ≠ e.1.1 → k ≠ e.1.2 → x k = Function.update y z (x z) k := by
+      refine forall_congr' fun k => forall_congr' fun _ => forall_congr' fun _ => ?_
+      by_cases hk : k = z
+      · subst hk; simp
+      · rw [Function.update_of_ne hk, Function.update_of_ne hk]
+    simp only [hiff, Function.update_of_ne h1.symm, Function.update_of_ne h2.symm]
+    ring
+  · intro c _ hc
+    rw [embedGate_apply, ite_eq_right, zero_mul]
+    intro h
+    have := h z h1 h2
+    rw [Function.update_self] at this
+    exact hc this.symm
+  · intro h; exact absurd (Finset.mem_univ _) h
+  · intro c _ hc
+    rw [embedGate_apply, ite_eq_right, mul_zero]
+    intro h
+    have := h z h1 h2
+    rw [Function.update_self] at this
+    exact hc this
+  · intro h; exact absurd (Finset.mem_univ _) h
+
 /-! ## Unitaries that act trivially at `v` -/
 
 /-- An operator that is trivial at `v` has the same entries for every value of `v`. -/
-theorem apply_siteIns {v : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : ConeLower.IsTriv v A) (a b : Fin q)
+theorem apply_siteIns {v : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : IsTriv v A) (a b : Fin q)
     (y y' : OffReg q v) : A (siteIns v a y) (siteIns v a y') = A (siteIns v b y) (siteIns v b y') := by
-  have e1 : (ConeLower.siteOp v (Matrix.single b a 1) * A) (siteIns v b y) (siteIns v a y') =
+  have e1 : (siteOp v (Matrix.single b a 1) * A) (siteIns v b y) (siteIns v a y') =
       A (siteIns v a y) (siteIns v a y') := by
-    rw [ConeLower.siteOp_mul_apply, Finset.sum_eq_single a]
+    rw [siteOp_mul_apply, Finset.sum_eq_single a]
     · rw [siteIns_self v b y, update_siteIns]
       simp
     · intro c _ hc
@@ -156,9 +245,9 @@ theorem apply_siteIns {v : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : Cone
       simp [hc.symm]
     · intro h'
       exact absurd (Finset.mem_univ _) h'
-  have e2 : (A * ConeLower.siteOp v (Matrix.single b a 1)) (siteIns v b y) (siteIns v a y') =
+  have e2 : (A * siteOp v (Matrix.single b a 1)) (siteIns v b y) (siteIns v a y') =
       A (siteIns v b y) (siteIns v b y') := by
-    rw [ConeLower.mul_siteOp_apply, Finset.sum_eq_single b]
+    rw [mul_siteOp_apply, Finset.sum_eq_single b]
     · rw [siteIns_self v a y', update_siteIns]
       simp
     · intro c _ hc
@@ -171,7 +260,7 @@ theorem apply_siteIns {v : Fin n} {A : Matrix (Reg n q) (Reg n q) ℂ} (h : Cone
 
 /-- **The value on an untouched site**: `F(U) = q^(n−1)`. -/
 theorem cornerSum_of_isTriv {v : Fin n} {U : Matrix (Reg n q) (Reg n q) ℂ}
-    (hU : U ∈ Matrix.unitaryGroup (Reg n q) ℂ) (h : ConeLower.IsTriv v U) (a b : Fin q) :
+    (hU : U ∈ Matrix.unitaryGroup (Reg n q) ℂ) (h : IsTriv v U) (a b : Fin q) :
     cornerSum (siteIns v a) (siteIns v b) U = (q : ℂ) ^ (n - 1) := by
   -- the columns of `U` are normalised, and `U` does not change the value of `v`
   have hcol : ∀ y' : OffReg q v,
@@ -205,13 +294,13 @@ theorem cornerSum_of_isTriv {v : Fin n} {U : Matrix (Reg n q) (Reg n q) ℂ}
 
 /-- A circuit without a gate at `v` is trivial at `v`. -/
 theorem isTriv_circuit {L : ℕ} (S : Fin L → Edge n) {v : Fin n} (hS : ∀ t, (S t).1.1 ≠ v ∧ (S t).1.2 ≠ v)
-    (g : Fin L → UG (Fin q × Fin q)) : ConeLower.IsTriv v (circuit S g) := by
+    (g : Fin L → UG (Fin q × Fin q)) : IsTriv v (circuit S g) := by
   unfold circuit
-  refine List.prod_induction (ConeLower.IsTriv v) (fun _ _ => ConeLower.IsTriv.mul)
+  refine List.prod_induction (IsTriv v) (fun _ _ => IsTriv.mul)
     (fun _ => Commute.one_right _) fun M hM => ?_
   rw [List.mem_reverse, List.mem_ofFn] at hM
   obtain ⟨t, rfl⟩ := hM
-  exact ConeLower.isTriv_embedGate (hS t).1.symm (hS t).2.symm _
+  exact isTriv_embedGate (hS t).1.symm (hS t).2.symm _
 
 /-! ## The test vector at a site -/
 

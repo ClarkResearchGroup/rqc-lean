@@ -45,7 +45,7 @@ theorem randomEdgeForwardBounds_of_weakErrLe {G : SimpleGraph (Fin n)} [Decidabl
     (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
     (h : WeakErrLe (iidLawW n q (reW G) T) k ε) : RandomEdgeForwardBounds G T ε := by
   refine ⟨fun S hS hS' => ?_, fun F d hd => ?_, fun r b B hb hne hnu hdis hbd => ?_⟩
-  · exact graph_log_lower_of_parErrLe (G := G) hq hn hS hS' (c := reBd G S) rfl hε (h 2 hk)
+  · exact graph_log_lower_quarter (G := G) hq hn hS hS' (c := reBd G S) rfl hε (h 2 hk)
   · exact lowDegree_lower (G := G) hq (by omega) hε (h 2 hk) F hd
   · rcases Nat.eq_zero_or_pos (reE G) with hE | hE
     · simp [hE]
@@ -59,7 +59,7 @@ theorem randomEdgeLower : RandomEdgeLower := by
   replace h := ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg G) h
   refine ⟨?_, fun hconn D hD => ?_⟩
   · exact randomEdgeForwardBounds_of_weakErrLe hq hk hn hε (weakErrLe_iidLawW_of_sErrLe (by omega) h)
-  · exact ConeLower.cone_lower_diam hq (by omega) hconn hD hε
+  · exact ConeLower.cone_lower_diam_quarter hq (by omega) hconn hD hε
       (aFwdLe_iidLawW_of_sErrLe (by omega) h 1 1 (by omega))
 
 /-! ## The complete graph -/
@@ -67,7 +67,7 @@ theorem randomEdgeLower : RandomEdgeLower := by
 /-- Random pairs of sites, from the error against parallel queries. -/
 theorem randomEdgeLowerComplete_of_weakErrLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
     (h : WeakErrLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) T) k ε) :
-    (n : ℝ) / 48 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 8 * (Real.log n - 9) ≤ T := by
+    (n : ℝ) / 8 * Real.log (1 / ε) ≤ T ∧ (n : ℝ) / 8 * (Real.log n - 9) ≤ T := by
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
@@ -99,7 +99,7 @@ theorem randomEdgeLowerComplete_of_weakErrLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn :
       omega
     have := h1 {v} (Finset.singleton_nonempty v) huniv
     rw [hc, hE, Nat.cast_sub hn1, Nat.cast_one] at this
-    have he : (n : ℝ) / 48 = 1 / 24 * ((n : ℝ) * (n - 1) / 2 / (n - 1)) := by field_simp; ring
+    have he : (n : ℝ) / 8 = 1 / 4 * ((n : ℝ) * (n - 1) / 2 / (n - 1)) := by field_simp; ring
     rw [he]
     exact this
   · have := h2 Finset.univ (n - 1) fun v _ => (hdeg v).le
@@ -119,7 +119,7 @@ theorem randomEdgeLowerComplete : RandomEdgeLowerComplete := by
 /-- Random edges of the star with centre `z`, from the error against parallel queries. -/
 theorem randomEdgeLowerStar_of_weakErrLe (z : Fin n) (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 3 ≤ n) (hε : ε ≤ 1 / 4)
     (h : WeakErrLe (iidLawW n q (reW (starGraph z)) T) k ε) :
-    ((n : ℝ) - 1) / 24 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 4 * (Real.log ((n : ℝ) - 1) - 9) ≤ T := by
+    ((n : ℝ) - 1) / 4 * Real.log (1 / ε) ≤ T ∧ ((n : ℝ) - 1) / 4 * (Real.log ((n : ℝ) - 1) - 9) ≤ T := by
   obtain ⟨h1, h2, -⟩ := randomEdgeForwardBounds_of_weakErrLe hq hk hn hε h
   have hn1 : (1 : ℕ) ≤ n := by omega
   have hleaves : (Finset.univ.erase z).card = n - 1 := by
@@ -157,7 +157,7 @@ theorem randomEdgeLowerStar_of_weakErrLe (z : Fin n) (hq : 2 ≤ q) (hk : 2 ≤ 
       omega
     have := h1 {v} (Finset.singleton_nonempty v) huniv
     rw [hc, hE, Nat.cast_one, div_one] at this
-    have he : ((n : ℝ) - 1) / 24 = 1 / 24 * ((n : ℝ) - 1) := by ring
+    have he : ((n : ℝ) - 1) / 4 = 1 / 4 * ((n : ℝ) - 1) := by ring
     rw [he]
     exact this
   · have hdeg : ∀ v ∈ Finset.univ.erase z, (Finset.univ.filter fun u => (starGraph z).Adj v u).card ≤ 1 := by
@@ -244,9 +244,9 @@ theorem randomEdgeLowerPath : RandomEdgeLowerPath := by
     (aFwdLe_iidLawW_of_sErrLe (by omega) h 1 1 (by omega)) 0 (Fin.last m)
   rw [hE, Nat.cast_ofNat] at key
   have hdist' : (m : ℝ) ≤ ((SimpleGraph.pathGraph (m + 1)).dist 0 (Fin.last m) : ℝ) := by exact_mod_cast hdist
-  have hc : (0 : ℝ) ≤ Real.log 2 / 8 * ((m : ℝ) / 2) :=
+  have hc : (0 : ℝ) ≤ Real.log 2 / 4 * ((m : ℝ) / 2) :=
     mul_nonneg (div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)) (by positivity)
-  have hsimp : Real.log 2 / 16 * (((m + 1 : ℕ) : ℝ) - 1) ^ 2 = Real.log 2 / 8 * ((m : ℝ) / 2) * m := by
+  have hsimp : Real.log 2 / 8 * (((m + 1 : ℕ) : ℝ) - 1) ^ 2 = Real.log 2 / 4 * ((m : ℝ) / 2) * m := by
     push_cast
     ring
   rw [hsimp]

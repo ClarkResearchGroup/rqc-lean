@@ -1,12 +1,14 @@
-import Designs.CutBounds.OneCut
+import Designs.CutBounds.WallOperator
+import Designs.Graphs.EdgeWeight
+import Designs.Model.Sanity
 import Designs.KCopies.Step6DefectShrinks.Scaled
 import Designs.CutBounds.SignChain
 
 /-!
 # Swap operators under random gates and under Haar
 
-Quantum input of `manyCuts_lower` (`ManyCuts.lean`). On two copies of the register
-(sector `(2, 0)`), `wallOp Bᶜ` is the swap of the two copies of the sites of `B`.
+Quantum input of `cut_lower_of_parErrLe` (`OneCut.lean`) and `manyCuts_lower` (`ManyCuts.lean`). On two copies of
+the register (sector `(2, 0)`), `wallOp Bᶜ` is the swap of the two copies of the sites of `B`.
 
 ## Main results
 
@@ -16,6 +18,7 @@ Quantum input of `manyCuts_lower` (`ManyCuts.lean`). On two copies of the regist
   `λ = 2q/(q²+1)`.
 * `trace_wallOp_annChanW`: after `T` gates on an input with all means `1`, the mean of `wallOp Bᶜ` is `(Qe^T 1) B`.
 * `trace_wallOp_haarCE`: under Haar it is `(q^|B| + q^(n−|B|))/(q^n + 1)`.
+* `trace_wallOp_zero`: all means are `1` on the input `|0…0⟩` (`zeroTwo`).
 -/
 
 open Matrix StrongDesign
@@ -394,6 +397,33 @@ theorem trace_wallOp_haarCE (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n))
     rw [eq_div_iff hN1, h3]
   rw [← hE.trace_mul, hxy, Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, trace_add, trace_smul,
     trace_smul, smul_eq_mul, smul_eq_mul, h1, h0, mul_one, mul_one, hsum, Complex.ofReal_re]
+
+/-! ## The input `|0…0⟩` -/
+
+section Zero
+
+variable [NeZero q]
+
+/-- `|0…0⟩` on both copies. -/
+def zeroTwo (n q : ℕ) [NeZero q] : Two n q := siteE n q fun _ => (0, 0)
+
+theorem wallPerm_zeroTwo (S : Finset (Fin n)) : wallPerm S (zeroTwo n q) = zeroTwo n q := by
+  refine Prod.ext (Prod.ext ?_ rfl) rfl
+  funext i k
+  by_cases h : k ∈ S <;> fin_cases i <;> simp [wallPerm, h, zeroTwo, siteE] <;> rfl
+
+theorem trace_wallOp_zero (S : Finset (Fin n)) : (wallOp S * pure (zeroTwo n q)).trace = 1 := by
+  rw [Matrix.trace, Finset.sum_eq_single (zeroTwo n q)]
+  · rw [Matrix.diag_apply, wallOp_mul_apply, wallPerm_zeroTwo]
+    simp [pure]
+  · intro x _ hx
+    rw [Matrix.diag_apply, wallOp_mul_apply]
+    have h : wallPerm S x ≠ zeroTwo n q := fun h => hx (by
+      rw [← wallPerm_wallPerm S x, h, wallPerm_zeroTwo])
+    simp [pure, Matrix.diagonal_apply, h]
+  · simp
+
+end Zero
 
 end StrongKDesign
 

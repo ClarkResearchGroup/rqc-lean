@@ -2,25 +2,21 @@ import Designs.KCopies.Averages.RandomEdge
 import RqcLean.Haar.Twirl2Operator
 
 /-!
-# The domain wall across a cut: moments and projection norm
+# Swaps of the two copies of a set of sites
 
-Tools for the `k = 2` lower bound of `OneCut.lean`. Paper: `Notes/14_12_tree_packing_lift.tex`,
-section `s:lower`.
+Operators for the test in `OneCut.lean` and `ManyCuts.lean`. Paper: `Notes/14_12_tree_packing_lift.tex`, section
+`s:lower`.
 
 ## Main definitions
 
-* `hsForm L`: the real bilinear form `(X, Y) ↦ re tr(X† L(Y))`.
 * `wallOp S`: on two copies of the register (sector `(2, 0)`, trivial reference), the identity on the two copies of
   the sites of `S` and the swap of the two copies of the sites outside `S`.
 
 ## Main results
 
-* `pow_mul_le_moment`: for `M` self-adjoint and positive for the Hilbert–Schmidt form,
-  `r ⟨d, d⟩ ≤ ⟨d, M d⟩` implies `r^t ⟨d, d⟩ ≤ ⟨d, M^t d⟩` (log-convexity of the moments).
 * `gateCE_wallOp`: a gate that does not cross the cut fixes `wallOp S`.
 * `trace_wallOp`: `tr (wallOp S) = q^n q^|S|`.
-* `wall_proj_le`: the Haar twirl `Π` satisfies `tr (w Π(w)) ≤ (2/5) q^{2n}` for `w = wallOp S`, `S` nonempty and
-  proper, `q ≥ 2`.
+* `haarCE_two_mem_span`: the Haar twirl of two copies lands in the span of the identity and the swap of all sites.
 -/
 
 open Matrix
@@ -31,111 +27,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-! ## Log-convexity of moments -/
-
-section Moments
-
-/-- A nonnegative log-convex sequence with `r m₀ ≤ m₁` satisfies `r^t m₀ ≤ m_t`. -/
-theorem pow_mul_le_of_logConvex {m : ℕ → ℝ} {r : ℝ} (hr : 0 ≤ r) (hnn : ∀ t, 0 ≤ m t) (h1 : r * m 0 ≤ m 1)
-    (hcs : ∀ t, m (t + 1) ^ 2 ≤ m t * m (t + 2)) (t : ℕ) : r ^ t * m 0 ≤ m t := by
-  rcases hr.eq_or_lt with h | hr
-  · subst h
-    rcases Nat.eq_zero_or_pos t with h | h
-    · subst h; simp
-    · rw [zero_pow h.ne', zero_mul]; exact hnn t
-  rcases (hnn 0).eq_or_lt with h0 | h0
-  · rw [← h0, mul_zero]; exact hnn t
-  have key : ∀ s, 0 < m s ∧ r * m s ≤ m (s + 1) := by
-    intro s
-    induction s with
-    | zero => exact ⟨h0, h1⟩
-    | succ s ih =>
-      obtain ⟨hs, hs1⟩ := ih
-      have hpos : 0 < m (s + 1) := lt_of_lt_of_le (mul_pos hr hs) hs1
-      refine ⟨hpos, ?_⟩
-      have h2 : m s * (r * m (s + 1)) ≤ m s * m (s + 2) :=
-        calc m s * (r * m (s + 1)) = (r * m s) * m (s + 1) := by ring
-          _ ≤ m (s + 1) * m (s + 1) := mul_le_mul_of_nonneg_right hs1 hpos.le
-          _ = m (s + 1) ^ 2 := by ring
-          _ ≤ _ := hcs s
-      exact le_of_mul_le_mul_left h2 hs
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    calc r ^ (t + 1) * m 0 = r * (r ^ t * m 0) := by ring
-      _ ≤ r * m t := mul_le_mul_of_nonneg_left ih hr.le
-      _ ≤ m (t + 1) := (key t).2
-
-variable {ι : Type*} [Fintype ι]
-
-/-- The real bilinear form `(X, Y) ↦ re tr(X† L(Y))`. -/
-def hsForm (L : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) : LinearMap.BilinForm ℝ (Matrix ι ι ℂ) :=
-  LinearMap.mk₂ ℝ (fun X Y => (Xᴴ * L Y).trace.re)
-    (fun X X' Y => by simp [conjTranspose_add, Matrix.add_mul])
-    (fun c X Y => by simp [conjTranspose_smul])
-    (fun X Y Y' => by simp [Matrix.mul_add])
-    (fun c X Y => by simp [LinearMap.map_smul_of_tower])
-
-theorem hsForm_apply (L : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) (X Y : Matrix ι ι ℂ) :
-    hsForm L X Y = (Xᴴ * L Y).trace.re := rfl
-
-theorem hsForm_id_self_nonneg (X : Matrix ι ι ℂ) : 0 ≤ hsForm LinearMap.id X X := by
-  rw [hsForm_apply]
-  exact (Complex.nonneg_iff.mp (posSemidef_conjTranspose_mul_self X).trace_nonneg).1
-
-theorem hsForm_id_comm (X Y : Matrix ι ι ℂ) : hsForm LinearMap.id X Y = hsForm LinearMap.id Y X := by
-  rw [hsForm_apply, hsForm_apply, LinearMap.id_apply, LinearMap.id_apply]
-  have h : (Yᴴ * X) = (Xᴴ * Y)ᴴ := by rw [conjTranspose_mul, conjTranspose_conjTranspose]
-  rw [h, trace_conjTranspose, Complex.star_def, Complex.conj_re]
-
-/-- Cauchy–Schwarz for a symmetric nonnegative form. -/
-theorem hsForm_sq_le {L : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h0 : ∀ X, 0 ≤ hsForm L X X)
-    (hs : ∀ X Y, hsForm L X Y = hsForm L Y X) (X Y : Matrix ι ι ℂ) :
-    hsForm L X Y ^ 2 ≤ hsForm L X X * hsForm L Y Y := by
-  have h := LinearMap.BilinForm.apply_mul_apply_le_of_forall_zero_le (hsForm L) h0 X Y
-  rwa [← hs X Y, ← sq] at h
-
-/-- **Moments of a positive self-adjoint map.** -/
-theorem pow_mul_le_moment {M : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h0 : ∀ X, 0 ≤ hsForm M X X)
-    (hs : ∀ X Y, hsForm M X Y = hsForm LinearMap.id (M X) Y) (d : Matrix ι ι ℂ) {r : ℝ} (hr : 0 ≤ r)
-    (h1 : r * hsForm LinearMap.id d d ≤ hsForm M d d) (t : ℕ) :
-    r ^ t * hsForm LinearMap.id d d ≤ hsForm LinearMap.id d ((M ^ t) d) := by
-  have hMs : ∀ X Y, hsForm M X Y = hsForm M Y X := fun X Y => by
-    rw [hs X Y, hsForm_id_comm]; rfl
-  have hshift : ∀ (a b : ℕ), hsForm LinearMap.id d ((M ^ (a + b)) d) =
-      hsForm LinearMap.id ((M ^ a) d) ((M ^ b) d) := by
-    intro a
-    induction a with
-    | zero => intro b; simp
-    | succ a ih =>
-      intro b
-      rw [show a + 1 + b = a + (b + 1) by ring, ih (b + 1), pow_succ' M b, pow_succ' M a, Module.End.mul_apply,
-        Module.End.mul_apply, ← hs]
-      rfl
-  have hodd : ∀ (a b : ℕ), hsForm LinearMap.id d ((M ^ (a + b + 1)) d) =
-      hsForm M ((M ^ a) d) ((M ^ b) d) := by
-    intro a b
-    rw [add_assoc, hshift, pow_succ' M b, Module.End.mul_apply]
-    rfl
-  have hev : ∀ s : ℕ, ∃ a, s = a + a ∨ s = a + a + 1 := fun s => ⟨s / 2, by omega⟩
-  have := pow_mul_le_of_logConvex (m := fun s => hsForm LinearMap.id d ((M ^ s) d)) hr ?_ ?_ ?_ t
-  · simpa using this
-  · intro s
-    obtain ⟨a, rfl | rfl⟩ := hev s
-    · rw [hshift]; exact hsForm_id_self_nonneg _
-    · rw [hodd]; exact h0 _
-  · simp only [pow_zero, pow_one, Module.End.one_apply]
-    exact h1
-  · intro s
-    obtain ⟨a, rfl | rfl⟩ := hev s
-    · rw [show a + a + 1 = a + (a + 1) by ring, show a + a + 2 = (a + 1) + (a + 1) by ring, hshift, hshift, hshift]
-      exact hsForm_sq_le hsForm_id_self_nonneg hsForm_id_comm _ _
-    · rw [show a + a + 1 + 1 = a + (a + 1) + 1 by ring, show a + a + 1 + 2 = (a + 1) + (a + 1) + 1 by ring, hodd,
-        hodd, hodd]
-      exact hsForm_sq_le h0 hMs _ _
-
-end Moments
 
 /-! ## The domain wall operator -/
 
@@ -351,84 +242,6 @@ theorem haarCE_two_mem_span (hq : 2 ≤ q) (hn : 1 ≤ n) (X : Matrix (Two n q) 
   ext a b
   have h := congrFun (congrFun hxy ((pairE n q).symm a)) ((pairE n q).symm b)
   simpa [Matrix.one_apply] using h
-
-private theorem wall_arith {A B D x y : ℝ} (hA : 2 ≤ A) (hB : 2 ≤ B) (hD : A * B = D)
-    (h1 : x * (D * D) + y * D = D * A) (h2 : x * D + y * (D * D) = D * B) :
-    x * (D * A) + y * (D * B) ≤ 2 / 5 * (D * D) := by
-  have hD4 : 4 ≤ D := by rw [← hD]; nlinarith
-  have hD0 : 0 < D := by linarith
-  have e1 : x * D + y = A := by
-    have : D * (x * D + y) = D * A := by linarith
-    exact mul_left_cancel₀ hD0.ne' this
-  have e2 : x + y * D = B := by
-    have : D * (x + y * D) = D * B := by linarith
-    exact mul_left_cancel₀ hD0.ne' this
-  have hs : 0 < D ^ 2 - 1 := by nlinarith
-  have ex : x * (D ^ 2 - 1) = D * A - B := by rw [← e1, ← e2]; ring
-  have ey : y * (D ^ 2 - 1) = D * B - A := by rw [← e1, ← e2]; ring
-  have e3 : (x * A + y * B) * (D ^ 2 - 1) = D * (A ^ 2 + B ^ 2 - 2) := by
-    calc (x * A + y * B) * (D ^ 2 - 1) = (x * (D ^ 2 - 1)) * A + (y * (D ^ 2 - 1)) * B := by ring
-      _ = D * (A ^ 2 + B ^ 2) - 2 * (A * B) := by rw [ex, ey]; ring
-      _ = _ := by rw [hD]; ring
-  have hA2 : 4 ≤ A ^ 2 := by nlinarith
-  have hB2 : 4 ≤ B ^ 2 := by nlinarith
-  have e4 : 5 * (A ^ 2 + B ^ 2 - 2) ≤ 2 * (D ^ 2 - 1) := by
-    rw [← hD]
-    nlinarith [mul_nonneg (sub_nonneg.2 hA2) (sub_nonneg.2 hB2)]
-  have e5 : x * A + y * B ≤ 2 / 5 * D := by
-    refine le_of_mul_le_mul_right ?_ hs
-    rw [e3]
-    nlinarith [mul_le_mul_of_nonneg_left e4 hD0.le]
-  nlinarith [mul_le_mul_of_nonneg_left e5 hD0.le]
-
-/-- **Projection norm of the domain wall**: `tr (w Π(w)) ≤ (2/5) q^{2n}`. -/
-theorem wall_proj_le (hq : 2 ≤ q) {S : Finset (Fin n)} (hS : S.Nonempty) (hS' : S ≠ Finset.univ) :
-    (wallOp (q := q) S * haarCE 2 0 Unit (wallOp S)).trace.re ≤ 2 / 5 * ((q : ℝ) ^ n * (q : ℝ) ^ n) := by
-  have hcS : 1 ≤ S.card := hS.card_pos
-  have hcS' : S.card < n := by simpa using (Finset.card_lt_iff_ne_univ S).2 hS'
-  have hcc : Sᶜ.card = n - S.card := by rw [Finset.card_compl, Fintype.card_fin]
-  obtain ⟨x, y, hxy⟩ := haarCE_two_mem_span hq (by omega) (wallOp (q := q) S)
-  have hE := isCondExp_haarCE (n := n) (q := q) 2 0 Unit
-  have hF : haarCE 2 0 Unit (wallOp (q := q) (∅ : Finset (Fin n))) = wallOp ∅ := by
-    refine Rqc.groupTwirl_of_inRepCommutant _ fun U => ?_
-    ext a b
-    rw [wallOp_mul_apply, mul_wallOp_apply, parRepA_two_apply, parRepA_two_apply]
-    simp [wallPerm, mul_comm]
-  -- the two trace identities
-  have t1 := hE.trace (wallOp (q := q) S)
-  have t2 := hE.trace_mul_of_fixed hF (wallOp (q := q) S)
-  have t3 : (wallOp (q := q) S * haarCE 2 0 Unit (wallOp S)).trace =
-      x * ((q : ℂ) ^ n * (q : ℂ) ^ S.card) + y * ((q : ℂ) ^ n * (q : ℂ) ^ (n - S.card)) := by
-    rw [hxy, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, wallOp_mul_empty, trace_add, trace_smul,
-      trace_smul, trace_wallOp, trace_wallOp, hcc, smul_eq_mul, smul_eq_mul]
-  rw [hxy, trace_add, trace_smul, trace_smul, trace_one_two, trace_wallOp, trace_wallOp, Finset.card_empty, pow_zero,
-    mul_one, smul_eq_mul, smul_eq_mul] at t1
-  rw [hxy, Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, wallOp_mul_self, wallOp_mul_empty,
-    trace_add, trace_smul, trace_smul, trace_one_two, trace_wallOp, trace_wallOp, hcc, Finset.card_empty, pow_zero,
-    mul_one, smul_eq_mul, smul_eq_mul] at t2
-  have re : ∀ (z : ℂ) (r : ℝ), (z * (r : ℂ)).re = z.re * r := fun z r => Complex.re_mul_ofReal z r
-  have r1 : x.re * ((q : ℝ) ^ n * (q : ℝ) ^ n) + y.re * (q : ℝ) ^ n = (q : ℝ) ^ n * (q : ℝ) ^ S.card := by
-    have := congrArg Complex.re t1
-    rw [Complex.add_re] at this
-    rw [← re, ← re, ← Complex.ofReal_re ((q : ℝ) ^ n * (q : ℝ) ^ S.card)]
-    push_cast
-    exact this
-  have r2 : x.re * (q : ℝ) ^ n + y.re * ((q : ℝ) ^ n * (q : ℝ) ^ n) = (q : ℝ) ^ n * (q : ℝ) ^ (n - S.card) := by
-    have := congrArg Complex.re t2
-    rw [Complex.add_re] at this
-    rw [← re, ← re, ← Complex.ofReal_re ((q : ℝ) ^ n * (q : ℝ) ^ (n - S.card))]
-    push_cast
-    exact this
-  have r3 : (wallOp (q := q) S * haarCE 2 0 Unit (wallOp S)).trace.re =
-      x.re * ((q : ℝ) ^ n * (q : ℝ) ^ S.card) + y.re * ((q : ℝ) ^ n * (q : ℝ) ^ (n - S.card)) := by
-    rw [t3, Complex.add_re, ← re, ← re]
-    push_cast
-    rfl
-  rw [r3]
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hge : ∀ m : ℕ, 1 ≤ m → (2 : ℝ) ≤ (q : ℝ) ^ m := fun m hm =>
-    hqr.trans (le_self_pow₀ (by linarith) (by omega))
-  exact wall_arith (hge _ hcS) (hge _ (by omega)) (by rw [← pow_add]; congr 1; omega) r1 r2
 
 end StrongKDesign
 

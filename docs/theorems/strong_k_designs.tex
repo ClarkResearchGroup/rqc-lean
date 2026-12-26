@@ -327,9 +327,9 @@ gates. If the schedule is random, the expected number of gates at every site is 
 
 \begin{theorem}[Random edges, growth in $n$]
 Let $k\ge2$, $n\ge3$ and $\varepsilon\le\tfrac14$, and let $T$ independent, uniformly random edges of a graph with $E$ edges form a weak
-$k$-design with error $\varepsilon$. Then $T\ge\frac{E}{24c}\log\frac1\varepsilon$ if $c$ edges join some nonempty proper set of sites to its
+$k$-design with error $\varepsilon$. Then $T\ge\frac{E}{4c}\log\frac1\varepsilon$ if $c$ edges join some nonempty proper set of sites to its
 complement, and $T\ge\frac{E}{4d}(\log m-9)$ if $m$ sites have degree at most $d$. If the design is strong and the graph is connected with
-maximum degree at most $D$, then also $T\ge\frac{\log2}{8}\,\frac ED\,\mathrm{diam}$.
+maximum degree at most $D$, then also $T\ge\frac{\log2}{4}\,\frac ED\,\mathrm{diam}$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{randomEdgeLower}; rows \lean{randomEdgeLowerComplete}, \lean{randomEdgeLowerStar},
 \lean{randomEdgeLowerPath} (\lean{Results/LowerBounds/Geometry.lean}).\par}
@@ -339,7 +339,7 @@ Let $f$ assign an integer level to every site of a graph with $E$ edges and chan
 edges join the levels $i$ and $i+1$. If $T$ independent, uniformly random edges form a strong $k$-design, $k\ge2$, with error at most
 $\tfrac14$, then for all sites $x$, $y$
 \[
-T\ \ge\ \frac{E}{10}\sum_{f(x)\le i<f(y)}\frac1{B_i} .
+T\ \ge\ \frac{\log2}{3}\,E\sum_{f(x)\le i<f(y)}\frac1{B_i} .
 \]
 \end{theorem}
 {\raggedright\noindent Lean: \lean{nestedCuts_design} (\lean{Results/LowerBounds/Geometry.lean}).\par}
