@@ -109,7 +109,7 @@ acts on `Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ`; `Weingarten/Degree2` t
 
 ## 3. Module map
 
-Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `Poly`, ...) are not core modules; see section 1.
+Single-paper tools (`ChebSplit`, `DetFloor`, `Poly`, ...) are not core modules; see section 1.
 
 ### Analysis (Mathlib and other Analysis modules only; scalar real analysis)
 | Module | Provides |
@@ -618,8 +618,8 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/HalfMoment` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
-  The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); `Rqc.poincareU` is used in
-  `ThetaFree/StepVar.lean` and discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
+  The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); the entropy variance bounds use
+  `Rqc.Poincare.var_le_of_pathGrad` (`ThetaFree/EntropyPath.lean`); `Rqc.poincareU` discharges the Statement-layer hypothesis `PoincareU'` in `Misc/ExactEntropy/PoincareBridge.lean`.
 - **`Monitored/Noisy/`** (Kraus-family chain `X_s = Φ*(U_s† X_{s-1} U_s)`: Theorems P, P′, N, Born transfer, and Theorem A in
   `Monitored/Noisy/TheoremA/`): 17 of its 30 files import the core; its only import from `ExactEntropy` is the Mathlib-only `Monitored/ExactEntropy/Statement.lean`. The step, the chain and `Ek` of `Monitored/Noisy/Statement.lean` are
   `Rqc.krausAdj`, `Rqc.Chain.chain` and `Rqc.Chain.markovOpPow` (`effStep_eq_krausAdj`, `chain_eq_chain`, `Ek_eq_markovOpPow` in
