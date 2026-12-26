@@ -1,16 +1,22 @@
-import RqcLean.Entropy.Pinching.Family
 import Designs.CutBounds.OneCut
-import Designs.CutBounds.SwapOperators
+import Designs.CutBounds.SiteTest
 import Designs.Graphs.CutClasses
 
 /-!
 # Lower bound for `k = 2` designs from many disjoint cuts
 
-Input `|0…0⟩` on two copies of the register, measurement of
-the swaps of the two copies of every single site, outcome a set `D` of sites with sign `−1`. The statistic is
-`∑ᵢ chiB (B i) D` for disjoint sets `B i` with few boundary edges. Its variance is `O(r)` for `r` sets, under the
-circuit for every number of gates (`ScaleChain.signOp_variance_le`) and under Haar, while its means differ by at least
-`r (1 − λ) min (1 − |∂B i|/E)^T`.
+Input `|0…0⟩` on two copies of the register, measurement of the swaps of the two copies of every single site, outcome a
+set `D` of sites with sign `−1` (`SiteTest.lean`). The statistic is `X = ∑ᵢ chiB (B i) D` for `r` disjoint nonempty
+proper sets `B i`; accept if `X ≥ H + 4√r`, where `H` is the mean of `X` under Haar.
+
+* Under Haar the variance of `X` is at most `5r`, so the test accepts with probability at most `5/16`.
+* Condition on the gates, and let `N` be the number of sets `B i` that no gate crosses. No gate changes the swap on such
+  a set, so its mean is `1`, while the Haar mean is at most `4/5`; the means of the other sets are at least the Haar
+  means. Hence `𝔼X ≥ H + N/5`. If `N ≥ 50√r`, then `𝔼X ≥ H + 10√r`, and by the exponential tail bound for a fixed list
+  of gates the test rejects with probability at most `e^{−9/5} ≤ 5/14`.
+* So an error of at most `1/4` forces `P(N ≥ 50√r) ≤ 7/8` (`sum_prob_uncrossed_le`, for every random schedule).
+* For independent random edges `𝔼N = ∑ᵢ (1 − |∂B i|/E)^T`, and the variance of `N` is at most `2r`, because an edge
+  crosses at most two of the sets (`sum_prob_few_le`). So `𝔼N ≤ 60√r`.
 
 ## Main results
 
@@ -33,123 +39,7 @@ open ScaleChain SetChain
 
 variable {n q : ℕ}
 
-/-! ## The site swap test -/
-
-theorem wallOp_mul_wallOp (S T : Finset (Fin n)) :
-    wallOp (q := q) Sᶜ * wallOp Tᶜ = wallOp (symmDiff S T)ᶜ := by
-  ext x y
-  rw [wallOp_mul_apply, wallOp, Matrix.of_apply, wallOp, Matrix.of_apply]
-  have : wallPerm Tᶜ (wallPerm Sᶜ x) = wallPerm (symmDiff S T)ᶜ x := by
-    refine Prod.ext (Prod.ext ?_ rfl) rfl
-    funext i k
-    by_cases h : k ∈ S <;> by_cases h' : k ∈ T <;> simp [wallPerm, h, h']
-  rw [this]
-
-theorem wallOp_univ : wallOp (q := q) (Finset.univ : Finset (Fin n)) = 1 := by
-  have h := wallOp_mul_wallOp (q := q) (∅ : Finset (Fin n)) ∅
-  rw [symmDiff_self, Finset.bot_eq_empty, Finset.compl_empty, wallOp_mul_self] at h
-  exact h.symm
-
-/-- The projection onto the antisymmetric subspace of the two copies of the site `x`. -/
-def siteAnti (q : ℕ) (x : Fin n) : Matrix (Two n q) (Two n q) ℂ := (1 / 2 : ℂ) • (1 - wallOp {x}ᶜ)
-
-theorem isProjFamily_siteAnti : Rqc.IsProjFamily (siteAnti (n := n) q) where
-  herm x := by
-    rw [siteAnti, conjTranspose_smul, conjTranspose_sub, conjTranspose_one, wallOp_conjTranspose]
-    simp
-  idem x := by
-    rw [siteAnti, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
-      wallOp_mul_self, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one,
-      show (1 - wallOp {x}ᶜ - (wallOp {x}ᶜ - 1) : Matrix (Two n q) (Two n q) ℂ) = (2 : ℂ) • (1 - wallOp {x}ᶜ) by
-        rw [two_smul]; abel, smul_smul]
-    norm_num
-  comm x y := by
-    have h : Commute (wallOp (q := q) {x}ᶜ) (wallOp {y}ᶜ) := by
-      rw [commute_iff_eq, wallOp_mul_wallOp, wallOp_mul_wallOp, symmDiff_comm]
-    exact ((((Commute.one_left _).sub_left (((Commute.one_right _).sub_right h))).smul_left _).smul_right _)
-
-/-- The sites with sign `−1` in the pattern `s`. -/
-def patSet (s : Fin n → Bool) : Finset (Fin n) := Finset.univ.filter fun x => s x = true
-
-theorem wallOp_singleton_mul_patProj (x : Fin n) (s : Fin n → Bool) :
-    wallOp {x}ᶜ * Rqc.patProj (siteAnti q) s = ((sgn (patSet s) x : ℝ) : ℂ) • Rqc.patProj (siteAnti q) s := by
-  have h1 : wallOp {x}ᶜ = 1 - (2 : ℂ) • siteAnti q x := by
-    rw [siteAnti, smul_smul]
-    norm_num
-  have h2 := (isProjFamily_siteAnti (n := n) (q := q)).projSel_mul_patProj x s
-  rw [h1, Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul]
-  by_cases hs : s x = true
-  · rw [hs, Rqc.projSel_true] at h2
-    rw [h2, sgn, ite_eq_left (by simp [patSet, hs])]
-    push_cast
-    module
-  · rw [Bool.eq_false_iff.2 hs, Rqc.projSel_false, Matrix.sub_mul, Matrix.one_mul, sub_eq_self] at h2
-    rw [h2, sgn, ite_eq_right (by simp [patSet, hs])]
-    simp
-
-/-- The swap on `B` acts on the pattern projector as the product of the signs over `B`. -/
-theorem wallOp_mul_patProj (B : Finset (Fin n)) (s : Fin n → Bool) :
-    wallOp Bᶜ * Rqc.patProj (siteAnti q) s = ((chiB B (patSet s) : ℝ) : ℂ) • Rqc.patProj (siteAnti q) s := by
-  induction B using Finset.induction_on with
-  | empty => rw [Finset.compl_empty, wallOp_univ, Matrix.one_mul]; simp [chiB]
-  | insert x B hx ih =>
-    have h1 : symmDiff {x} B = insert x B := by
-      rw [Finset.insert_eq]
-      exact (Finset.disjoint_singleton_left.2 hx).symmDiff_eq_sup
-    rw [← h1, ← wallOp_mul_wallOp, Matrix.mul_assoc, ih, Matrix.mul_smul, wallOp_singleton_mul_patProj, smul_smul, h1,
-      chiB_insert hx]
-    push_cast
-    rw [mul_comm]
-
-theorem posSemidef_patProj (s : Fin n → Bool) : (Rqc.patProj (siteAnti (n := n) q) s).PosSemidef := by
-  have h := posSemidef_conjTranspose_mul_self (Rqc.patProj (siteAnti (n := n) q) s)
-  rwa [isProjFamily_siteAnti.conjTranspose_patProj, isProjFamily_siteAnti.patProj_mul_self] at h
-
-/-- The outcome law of the site swap test on the state `ρ`. -/
-def signLaw (ρ : Matrix (Two n q) (Two n q) ℂ) (s : Fin n → Bool) : ℝ :=
-  (Rqc.patProj (siteAnti q) s * ρ).trace.re
-
-theorem sum_chiB_signLaw (B : Finset (Fin n)) (ρ : Matrix (Two n q) (Two n q) ℂ) :
-    ∑ s, chiB B (patSet s) * signLaw ρ s = (wallOp Bᶜ * ρ).trace.re := by
-  have h : ∀ s : Fin n → Bool, chiB B (patSet s) * signLaw ρ s =
-      (wallOp Bᶜ * Rqc.patProj (siteAnti q) s * ρ).trace.re := by
-    intro s
-    rw [wallOp_mul_patProj, Matrix.smul_mul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul, signLaw]
-  rw [Finset.sum_congr rfl fun s _ => h s, ← Complex.re_sum, ← trace_sum, ← Matrix.sum_mul, ← Matrix.mul_sum,
-    Rqc.sum_patProj, Matrix.mul_one]
-
-theorem signLaw_nonneg {ρ : Matrix (Two n q) (Two n q) ℂ} (hρ : ρ.PosSemidef) (s : Fin n → Bool) :
-    0 ≤ signLaw ρ s := by
-  have h1 : (Rqc.patProj (siteAnti q) s * ρ).trace =
-      (Rqc.patProj (siteAnti q) s * ρ * (Rqc.patProj (siteAnti q) s)ᴴ).trace := by
-    rw [Matrix.trace_mul_comm _ (Rqc.patProj (siteAnti q) s)ᴴ, isProjFamily_siteAnti.conjTranspose_patProj,
-      ← Matrix.mul_assoc, isProjFamily_siteAnti.patProj_mul_self]
-  rw [signLaw, h1]
-  exact (Complex.nonneg_iff.mp (hρ.mul_mul_conjTranspose_same _).trace_nonneg).1
-
-theorem sum_signLaw {ρ : Matrix (Two n q) (Two n q) ℂ} (hρ : ρ.trace = 1) : ∑ s, signLaw ρ s = 1 := by
-  have h := sum_chiB_signLaw ∅ ρ
-  rw [Finset.compl_empty, wallOp_univ, Matrix.one_mul, hρ, Complex.one_re] at h
-  simpa [chiB] using h
-
-/-! ### The input state -/
-
-section Input
-
-variable [NeZero q]
-
-/-- The site swap test. -/
-def siteTest (n q : ℕ) [NeZero q] : ParTest n q 2 0 Unit (Fin n → Bool) where
-  ρ := pure (zeroTwo n q)
-  ρ_psd := posSemidef_pure _
-  ρ_trace := trace_pure _
-  M := Rqc.patProj (siteAnti q)
-  M_psd := posSemidef_patProj
-  M_sum := Rqc.sum_patProj _
-
-end Input
-
-/-! ## The two outcome laws -/
+/-! ## The variance under Haar -/
 
 theorem chiB_mul_chiB (A B D : Finset (Fin n)) : chiB A D * chiB B D = chiB (symmDiff A B) D := by
   have h : ∀ A : Finset (Fin n), chiB A D = ∏ x, if x ∈ A then sgn D x else 1 := fun A => by
@@ -164,44 +54,6 @@ theorem sq_sum_chiB {ι : Type*} [Fintype ι] (B : ι → Finset (Fin n)) (D : F
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => chiB_mul_chiB _ _ _
 
 variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-
-section Laws
-
-variable [NeZero q]
-
-/-- Means of sums of characters under the circuit. -/
-theorem circuit_mean {ι : Type*} [Fintype ι] (hq : 2 ≤ q) (hE : 0 < reE G) (B : ι → Finset (Fin n)) (T : ℕ) :
-    ∑ s, (∑ i, chiB (B i) (patSet s)) * signLaw (annChanW 2 0 Unit (reW G) T (pure (zeroTwo n q))) s =
-      ((signOp G (2 * q / ((q : ℝ) ^ 2 + 1)) (reE G))^[T] fun D => ∑ i, chiB (B i) D) ∅ := by
-  rw [iterate_signOp_sum_chiB]
-  simp only [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [sum_chiB_signLaw, trace_wallOp_annChanW hq hE _ _ _ fun S => by rw [trace_wallOp_zero, Complex.one_re]]
-  simp only [chiB_empty_right]
-
-/-- The variance under the circuit. -/
-theorem circuit_variance {ι : Type*} [Fintype ι] (hq : 2 ≤ q) (hE : 0 < reE G) {B : ι → Finset (Fin n)}
-    (hB : ∀ i j, i ≠ j → Disjoint (B i) (B j)) (T : ℕ) :
-    ∑ s, (∑ i, chiB (B i) (patSet s)) ^ 2 * signLaw (annChanW 2 0 Unit (reW G) T (pure (zeroTwo n q))) s -
-      (∑ s, (∑ i, chiB (B i) (patSet s)) * signLaw (annChanW 2 0 Unit (reW G) T (pure (zeroTwo n q))) s) ^ 2 ≤
-      8 * Fintype.card ι / (1 - 2 * q / ((q : ℝ) ^ 2 + 1)) := by
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have h := signOp_variance_le (G := G) (lam := 2 * q / ((q : ℝ) ^ 2 + 1)) (E := reE G) (by positivity)
-    (by rw [div_lt_one (by positivity)]; nlinarith only [hqr]) (by exact_mod_cast hE)
-    (by rw [reE_eq_card_edgeFinset]) hB T
-  simp only [sq_sum_chiB] at h ⊢
-  rw [circuit_mean hq hE, circuit_mean hq hE]
-  exact h
-
-/-- Means of characters under Haar. -/
-theorem haar_mean (hq : 2 ≤ q) (hn : 1 ≤ n) (B : Finset (Fin n)) :
-    ∑ s, chiB B (patSet s) * signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s = haarSwap n q B.card := by
-  rw [sum_chiB_signLaw, trace_wallOp_haarCE hq hn B _ (trace_pure _) (trace_wallOp_zero _)]
-
-end Laws
-
-/-! ### The variance under Haar -/
 
 theorem haarSwap_zero : haarSwap n q 0 = 1 := by
   have : (q : ℝ) ^ n + 1 ≠ 0 := by positivity
@@ -316,215 +168,348 @@ theorem haar_variance_aux {ι : Type*} [Fintype ι] (hq : 2 ≤ q) {B : ι → F
     linarith
   linarith
 
-/-! ### The difference of the means -/
+/-! ## The sets that no gate crosses -/
 
-/-- `Qe` keeps at least the fraction `1 − |∂A|/E` of the value at `A`. -/
-theorem pow_mul_le_iterate_Qe {lam E : ℝ} (hlam0 : 0 ≤ lam) (hE : 0 < E) (hEG : (G.edgeFinset.card : ℝ) = E)
-    {f : Finset (Fin n) → ℝ} (hf : ∀ A, 0 ≤ f A) (T : ℕ) (A : Finset (Fin n)) :
-    (1 - ((bd G A).card : ℝ) / E) ^ T * f A ≤ (Qe G lam E)^[T] f A := by
-  have hB : ((bd G A).card : ℝ) / E ≤ 1 := by
-    rw [div_le_one hE, ← hEG]
-    exact_mod_cast card_bd_le G A
+section Uncrossed
+
+open Finset GateCount
+
+/-- `1` if the edge `e` crosses the set `A`, else `0`. -/
+def crossI (A : Finset (Fin n)) (e : Edge n) : ℝ := if IsConflict A e then 1 else 0
+
+theorem crossI_nonneg (A : Finset (Fin n)) (e : Edge n) : 0 ≤ crossI A e := by
+  unfold crossI
+  split_ifs <;> norm_num
+
+theorem crossI_le_one (A : Finset (Fin n)) (e : Edge n) : crossI A e ≤ 1 := by
+  unfold crossI
+  split_ifs <;> norm_num
+
+/-- An edge crosses at most two of the disjoint sets. -/
+theorem sum_crossI_le {ι : Type*} [Fintype ι] {B : ι → Finset (Fin n)}
+    (hB : ∀ i j, i ≠ j → Disjoint (B i) (B j)) (e : Edge n) : ∑ i, crossI (B i) e ≤ 2 := by
+  have h : ∀ i, crossI (B i) e ≤ (if e.1.1 ∈ B i then (1 : ℝ) else 0) + (if e.1.2 ∈ B i then (1 : ℝ) else 0) := by
+    intro i
+    unfold crossI IsConflict
+    by_cases h1 : e.1.1 ∈ B i <;> by_cases h2 : e.1.2 ∈ B i <;> norm_num [h1, h2]
+  refine (sum_le_sum fun i _ => h i).trans ?_
+  rw [sum_add_distrib]
+  linarith only [sum_ite_mem_le_one hB e.1.1, sum_ite_mem_le_one hB e.1.2]
+
+/-- `1` if no gate of `l` crosses the set `A`, else `0`. -/
+def uncrossed (l : List (Edge n)) (A : Finset (Fin n)) : ℝ := (l.map fun e => 1 - crossI A e).prod
+
+theorem uncrossed_ofFn {T : ℕ} (S : Fin T → Edge n) (A : Finset (Fin n)) :
+    uncrossed (List.ofFn S) A = ∏ t, (1 - crossI A (S t)) := by
+  rw [uncrossed, List.map_ofFn, List.prod_ofFn]
+  rfl
+
+theorem uncrossed_reverse (l : List (Edge n)) (A : Finset (Fin n)) : uncrossed l.reverse A = uncrossed l A := by
+  unfold uncrossed
+  induction l with
+  | nil => rfl
+  | cons e l ih =>
+    simp only [List.reverse_cons, List.map_append, List.prod_append, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one, ih]
+    exact mul_comm _ _
+
+/-- For every list of gates the mean of the swap on `A` exceeds the Haar mean by at least `1 − 2a`, `a = q/(q²+1)`, if
+no gate crosses `A`, and by at least `0` otherwise. -/
+theorem uncrossed_mul_le (hq : 2 ≤ q) (hn : 1 ≤ n) {A : Finset (Fin n)} (hA : A.Nonempty) (hA' : A ≠ univ)
+    (r : List (Edge n)) : (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1))) * uncrossed r A ≤
+      pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r A - haarSwap n q A.card := by
+  induction r with
+  | nil =>
+    have hAn : A.card < n := by simpa using (Finset.card_lt_iff_ne_univ A).2 hA'
+    have h := haarSwap_le hq hA.card_pos hAn
+    rw [mul_div_assoc] at h
+    have h1 : uncrossed ([] : List (Edge n)) A = 1 := by simp [uncrossed]
+    rw [h1]
+    show _ ≤ 1 - haarSwap n q A.card
+    linarith only [h]
+  | cons e r ih =>
+    have h1 : uncrossed (e :: r) A = (1 - crossI A e) * uncrossed r A := by
+      simp only [uncrossed, List.map_cons, List.prod_cons]
+    have h2 : ∀ C : Finset (Fin n), 0 ≤ pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) r C - haarSwap n q C.card :=
+      fun C => sub_nonneg.2 (haarSwap_le_pull hq hn r C)
+    rw [h1, pull_cons_sub hq hn, gateOp, crossI]
+    by_cases hc : IsConflict A e
+    · rw [ite_eq_left hc, ite_eq_left hc, sub_self, zero_mul, mul_zero]
+      exact mul_nonneg (by positivity) (add_nonneg (h2 _) (h2 _))
+    · rw [ite_eq_right hc, ite_eq_right hc, sub_zero, one_mul]
+      exact ih
+
+/-! ## The number of uncrossed sets for independent edges -/
+
+theorem sum_prod_mul_prod {E : Type*} [Fintype E] (w f : E → ℝ) (T : ℕ) :
+    ∑ S : Fin T → E, (∏ t, f (S t)) * ∏ t, w (S t) = (∑ e, f e * w e) ^ T := by
+  rw [Fintype.sum_pow]
+  exact sum_congr rfl fun S _ => prod_mul_distrib.symm
+
+theorem pow_sub_pow_le_geom {a b M z : ℝ} (ha : 0 ≤ a) (hb0 : 0 ≤ b) (haM : a ≤ M) (hb : b ≤ 1) (hz : 0 ≤ z)
+    (hab : a - b ≤ z) (T : ℕ) : a ^ T - b ^ T ≤ z * ∑ s ∈ range T, M ^ s := by
   induction T with
   | zero => simp
   | succ T ih =>
-    rw [Function.iterate_succ_apply', Qe, pow_succ', mul_assoc]
-    have h1 := mul_le_mul_of_nonneg_left ih (sub_nonneg.2 hB)
-    have h2 : 0 ≤ lam / (2 * E) * ∑ p ∈ bd G A, ((Qe G lam E)^[T] f (A.erase p.1) +
-        (Qe G lam E)^[T] f (insert p.2 A)) :=
-      mul_nonneg (by positivity) (Finset.sum_nonneg fun p _ =>
-        add_nonneg (iterate_Qe_nonneg hlam0 hE hEG T hf _) (iterate_Qe_nonneg hlam0 hE hEG T hf _))
-    linarith
-
-theorem haarSwap_le_one (hq : 2 ≤ q) {b : ℕ} (hb : b ≤ n) : haarSwap n q b ≤ 1 := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hu : (1 : ℝ) ≤ (q : ℝ) ^ b := one_le_pow₀ hq1
-  have huN : (q : ℝ) ^ b ≤ (q : ℝ) ^ n := pow_le_pow_right₀ hq1 hb
-  rw [haarSwap, div_le_one (by positivity)]
-  have h : (q : ℝ) ^ n / (q : ℝ) ^ b ≤ (q : ℝ) ^ n + 1 - (q : ℝ) ^ b := by
-    rw [div_le_iff₀ (by positivity)]
-    nlinarith only [mul_nonneg (sub_nonneg.2 hu) (sub_nonneg.2 huN)]
-  linarith
-
-/-- The Haar mean of the swap on a nonempty proper set is at most `2q/(q²+1)`. -/
-theorem haarSwap_le (hq : 2 ≤ q) {b : ℕ} (hb : 1 ≤ b) (hbn : b < n) :
-    haarSwap n q b ≤ 2 * q / ((q : ℝ) ^ 2 + 1) := by
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq1 : (1 : ℝ) ≤ q := by linarith
-  have hu : (q : ℝ) ≤ (q : ℝ) ^ b := le_self_pow₀ hq1 (by omega)
-  have huN : (q : ℝ) ^ b * q ≤ (q : ℝ) ^ n := by
-    rw [← pow_succ]
-    exact pow_le_pow_right₀ hq1 (by omega)
-  rw [haarSwap]
-  generalize (q : ℝ) ^ b = u at *
-  generalize (q : ℝ) ^ n = N at *
-  generalize (q : ℝ) = Q at *
-  have hQ0 : 0 < Q := by linarith
-  have hu0 : 0 < u := by linarith
-  have hQN : Q ^ 2 ≤ N := by nlinarith only [mul_le_mul_of_nonneg_right hu hQ0.le, huN]
-  have hN0 : 0 < N := lt_of_lt_of_le (by positivity) hQN
-  have h1 : u + N / u ≤ Q + N / Q := by
-    have h2 : Q + N / Q - (u + N / u) = (u - Q) * (N - u * Q) / (u * Q) := by
-      field_simp
+    have h1 : z * ∑ s ∈ range (T + 1), M ^ s = M * (z * ∑ s ∈ range T, M ^ s) + z := by
+      rw [sum_range_succ', sum_congr rfl fun s _ => pow_succ M s, ← sum_mul, pow_zero]
       ring
-    have h3 : 0 ≤ (u - Q) * (N - u * Q) / (u * Q) :=
-      div_nonneg (mul_nonneg (sub_nonneg.2 hu) (sub_nonneg.2 huN)) (by positivity)
-    linarith
-  refine (div_le_div_of_nonneg_right h1 (by positivity)).trans ?_
-  have h4 : (Q + N / Q) / (N + 1) = (Q ^ 2 + N) / (Q * (N + 1)) := by field_simp
-  rw [h4, div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith only [mul_nonneg (sub_nonneg.2 hQN) (show 0 ≤ Q ^ 2 - 1 by nlinarith only [hqr])]
+    have h2 : a ^ (T + 1) - b ^ (T + 1) = a * (a ^ T - b ^ T) + b ^ T * (a - b) := by ring
+    have hG : 0 ≤ z * ∑ s ∈ range T, M ^ s :=
+      mul_nonneg hz (sum_nonneg fun s _ => pow_nonneg (ha.trans haM) s)
+    have h3 := (mul_le_mul_of_nonneg_left ih ha).trans (mul_le_mul_of_nonneg_right haM hG)
+    have h4 := (mul_le_mul_of_nonneg_left hab (pow_nonneg hb0 T)).trans
+      (mul_le_of_le_one_left hz (pow_le_one₀ hb0 hb))
+    rw [h1, h2]
+    linarith only [h3, h4]
 
-/-- The Haar means are invariant under `Qe`. -/
-theorem iterate_Qe_haarSwap (hq : 2 ≤ q) (hn : 1 ≤ n) (hE : 0 < reE G) (T : ℕ) :
-    (Qe G (2 * q / ((q : ℝ) ^ 2 + 1)) (reE G))^[T] (fun A => haarSwap n q A.card) =
-      fun A => haarSwap n q A.card := by
-  have : NeZero q := ⟨by omega⟩
-  refine Function.iterate_fixed ?_ T
-  funext A
-  have h : ∀ B : Finset (Fin n), (wallOp Bᶜ * haarCE 2 0 Unit (pure (zeroTwo n q))).trace.re = haarSwap n q B.card :=
-    fun B => trace_wallOp_haarCE hq hn B _ (trace_pure _) (trace_wallOp_zero _)
-  have h1 := trace_wallOp_avgGateCEw hq hE A (haarCE 2 0 Unit (pure (zeroTwo n q)))
-  have h2 := annChanW_haarCE 2 0 Unit (reW G) (sum_reW hE) 1 (pure (zeroTwo n q))
-  rw [annChanW_succ, annChanW_zero] at h2
-  rw [h2] at h1
-  simp only [h] at h1
-  exact h1.symm
+/-- **The number of uncrossed sets is close to its mean.** Take `T` independent samples from the law `w` on `E`;
+`k i e ∈ [0, 1]` says whether the sample `e` hits `i`, and `∑ᵢ k i e ≤ 2`. The number of indices without a hit has mean
+`∑ᵢ (1 − x i)^T`, `x i` the probability of a hit of `i`, and variance at most `2 |ι|`. So it is at most its mean minus
+`u` with probability at most `2 |ι|/u²`. -/
+theorem sum_prob_few_le {E ι : Type*} [Fintype E] [Fintype ι] {w : E → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1)
+    {k : ι → E → ℝ} (hk0 : ∀ i e, 0 ≤ k i e) (hk1 : ∀ i e, k i e ≤ 1) (hk2 : ∀ e, ∑ i, k i e ≤ 2) {x : ι → ℝ}
+    (hx : ∀ i, ∑ e, k i e * w e = x i) {T : ℕ} {u : ℝ} (hu : 0 < u) (A : Finset (Fin T → E))
+    (hA : ∀ S ∈ A, ∑ i, ∏ t, (1 - k i (S t)) ≤ ∑ i, (1 - x i) ^ T - u) :
+    ∑ S ∈ A, ∏ t, w (S t) ≤ 2 * Fintype.card ι / u ^ 2 := by
+  have h1 : ∀ i, ∑ e, (1 - k i e) * w e = 1 - x i := by
+    intro i
+    simp only [sub_mul, one_mul]
+    rw [sum_sub_distrib, hw1, hx i]
+  have h2 : ∀ i j, ∑ e, (1 - k i e) * (1 - k j e) * w e = 1 - x i - x j + ∑ e, k i e * k j e * w e := by
+    intro i j
+    have h : ∀ e, (1 - k i e) * (1 - k j e) * w e = w e - k i e * w e - k j e * w e + k i e * k j e * w e :=
+      fun e => by ring
+    rw [sum_congr rfl fun e _ => h e, sum_add_distrib, sum_sub_distrib, sum_sub_distrib, hw1, hx i, hx j]
+  have hx0 : ∀ i, 0 ≤ x i := fun i => (sum_nonneg fun e _ => mul_nonneg (hk0 i e) (hw0 e)).trans_eq (hx i)
+  have hx1 : ∀ i, x i ≤ 1 := by
+    intro i
+    have h : ∑ e, k i e * w e ≤ ∑ e, w e := sum_le_sum fun e _ => mul_le_of_le_one_left (hw0 e) (hk1 i e)
+    rwa [hx i, hw1] at h
+  -- the probability that one sample hits both `i` and `j`
+  have hz0 : ∀ i j, 0 ≤ ∑ e, k i e * k j e * w e := fun i j =>
+    sum_nonneg fun e _ => mul_nonneg (mul_nonneg (hk0 i e) (hk0 j e)) (hw0 e)
+  have hz1 : ∀ i j, ∑ e, k i e * k j e * w e ≤ x j := by
+    intro i j
+    rw [← hx j]
+    exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hk0 j e) (hk1 i e)) (hw0 e)
+  have hz2 : ∀ i, ∑ j, ∑ e, k i e * k j e * w e ≤ 2 * x i := by
+    intro i
+    rw [← hx i, mul_sum, sum_comm]
+    refine sum_le_sum fun e _ => ?_
+    have h : ∑ j, k i e * k j e * w e = k i e * w e * ∑ j, k j e := by
+      rw [mul_sum]
+      exact sum_congr rfl fun j _ => by ring
+    have h' := mul_le_mul_of_nonneg_left (hk2 e) (mul_nonneg (hk0 i e) (hw0 e))
+    rw [h]
+    linarith only [h']
+  -- one row of the covariance matrix
+  have hrow : ∀ i, ∑ j, (∑ e, (1 - k i e) * (1 - k j e) * w e) ^ T - ∑ j, (1 - x i) ^ T * (1 - x j) ^ T ≤ 2 := by
+    intro i
+    have hi := sub_nonneg.2 (hx1 i)
+    have hg0 : 0 ≤ ∑ s ∈ range T, (1 - x i) ^ s := sum_nonneg fun s _ => pow_nonneg hi s
+    have hg1 : x i * ∑ s ∈ range T, (1 - x i) ^ s ≤ 1 := by
+      have h := geom_sum_mul_neg (1 - x i) T
+      rw [sub_sub_cancel] at h
+      have h' := pow_nonneg hi T
+      linarith only [h, h']
+    have h3 : ∀ j, (∑ e, (1 - k i e) * (1 - k j e) * w e) ^ T - (1 - x i) ^ T * (1 - x j) ^ T ≤
+        (∑ e, k i e * k j e * w e) * ∑ s ∈ range T, (1 - x i) ^ s := by
+      intro j
+      have hj := sub_nonneg.2 (hx1 j)
+      rw [← mul_pow]
+      refine pow_sub_pow_le_geom (sum_nonneg fun e _ => mul_nonneg (mul_nonneg (sub_nonneg.2 (hk1 i e))
+        (sub_nonneg.2 (hk1 j e))) (hw0 e)) (mul_nonneg hi hj) ?_ ?_ (hz0 i j) ?_ T
+      · rw [h2]
+        linarith only [hz1 i j]
+      · exact (mul_le_of_le_one_left hj (sub_le_self 1 (hx0 i))).trans (sub_le_self 1 (hx0 j))
+      · rw [h2]
+        linarith only [mul_nonneg (hx0 i) (hx0 j)]
+    rw [← sum_sub_distrib]
+    refine (sum_le_sum fun j _ => h3 j).trans ?_
+    rw [← sum_mul]
+    linarith only [mul_le_mul_of_nonneg_right (hz2 i) hg0, hg1]
+  -- mean and variance
+  have hm : ∑ S : Fin T → E, (∑ i, ∏ t, (1 - k i (S t))) * ∏ t, w (S t) = ∑ i, (1 - x i) ^ T := by
+    simp only [sum_mul]
+    rw [sum_comm]
+    exact sum_congr rfl fun i _ => (sum_prod_mul_prod w (fun e => 1 - k i e) T).trans (congrArg (· ^ T) (h1 i))
+  have hsq : ∑ S : Fin T → E, (∑ i, ∏ t, (1 - k i (S t))) ^ 2 * ∏ t, w (S t) =
+      ∑ i, ∑ j, (∑ e, (1 - k i e) * (1 - k j e) * w e) ^ T := by
+    have h : ∀ S : Fin T → E, (∑ i, ∏ t, (1 - k i (S t))) ^ 2 * ∏ t, w (S t) =
+        ∑ i, ∑ j, (∏ t, (1 - k i (S t)) * (1 - k j (S t))) * ∏ t, w (S t) := by
+      intro S
+      rw [sq, sum_mul_sum, sum_mul]
+      refine sum_congr rfl fun i _ => ?_
+      rw [sum_mul]
+      exact sum_congr rfl fun j _ => by rw [prod_mul_distrib]
+    rw [sum_congr rfl fun S _ => h S, sum_comm]
+    refine sum_congr rfl fun i _ => ?_
+    rw [sum_comm]
+    exact sum_congr rfl fun j _ => sum_prod_mul_prod w (fun e => (1 - k i e) * (1 - k j e)) T
+  have hV : ∑ S : Fin T → E, (∑ i, ∏ t, (1 - k i (S t))) ^ 2 * ∏ t, w (S t) - (∑ i, (1 - x i) ^ T) ^ 2 ≤
+      2 * Fintype.card ι := by
+    rw [hsq, sq, sum_mul_sum, ← sum_sub_distrib]
+    refine (sum_le_sum fun i _ => hrow i).trans (le_of_eq ?_)
+    rw [sum_const, card_univ, nsmul_eq_mul, mul_comm]
+  have hP1 : ∑ S : Fin T → E, ∏ t, w (S t) = 1 := (Fintype.sum_pow w T).symm.trans (by rw [hw1, one_pow])
+  refine sum_filter_le_of_variance (fun S => prod_nonneg fun t _ => hw0 (S t)) hP1
+    (fun S => ∑ i, ∏ t, (1 - k i (S t))) hm hV hu A fun S hS => ?_
+  show u ≤ |∑ i, ∏ t, (1 - k i (S t)) - ∑ i, (1 - x i) ^ T|
+  linarith only [hA S hS, neg_le_abs (∑ i, ∏ t, (1 - k i (S t)) - ∑ i, (1 - x i) ^ T)]
 
-/-- The circuit mean of the swap on `B` exceeds the Haar mean by at least `(1 − λ)(1 − |∂B|/E)^T`. -/
-theorem mean_diff_ge (hq : 2 ≤ q) (hE : 0 < reE G) {B : Finset (Fin n)} (hne : B.Nonempty) (hnu : B ≠ Finset.univ)
-    (T : ℕ) : (1 - 2 * q / ((q : ℝ) ^ 2 + 1)) * (1 - ((bd G B).card : ℝ) / reE G) ^ T ≤
-      ((Qe G (2 * q / ((q : ℝ) ^ 2 + 1)) (reE G))^[T] fun _ => 1) B - haarSwap n q B.card := by
-  have hB1 := hne.card_pos
-  have hBn : B.card < n := by simpa using (Finset.card_lt_iff_ne_univ B).2 hnu
-  have hEr : (0 : ℝ) < reE G := by exact_mod_cast hE
-  have hEG : (G.edgeFinset.card : ℝ) = reE G := by rw [reE_eq_card_edgeFinset]
-  have h1 := pow_mul_le_iterate_Qe (G := G) (lam := 2 * q / ((q : ℝ) ^ 2 + 1)) (by positivity) hEr hEG
-    (f := (fun _ => 1) - fun A => haarSwap n q A.card)
-    (fun A => sub_nonneg.2 (haarSwap_le_one hq (by simpa using Finset.card_le_univ A))) T B
-  rw [← QeL_pow_apply, map_sub, QeL_pow_apply, QeL_pow_apply, iterate_Qe_haarSwap hq (by omega) hE] at h1
-  have h2 : ((bd G B).card : ℝ) / reE G ≤ 1 := by
-    rw [div_le_one hEr, ← hEG]
-    exact_mod_cast card_bd_le G B
-  have h3 := haarSwap_le hq hB1 hBn
-  rw [mul_comm]
-  refine (mul_le_mul_of_nonneg_left ?_ (pow_nonneg (sub_nonneg.2 h2) T)).trans h1
-  simp only [Pi.sub_apply]
-  linarith
+/-! ## The test -/
 
-/-! ## The second-moment comparison -/
+/-- **Many uncrossed sets are unlikely.** If a random circuit has sector-`(2, 0)` error at most `1/4`, then for every
+family of `r = d²` disjoint nonempty proper sets the probability that no gate crosses `50 d` or more of them is at most
+`7/8`. -/
+theorem sum_prob_uncrossed_le [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) {ι : Type*} [Fintype ι] {B : ι → Finset (Fin n)}
+    (hne : ∀ i, (B i).Nonempty) (hnu : ∀ i, B i ≠ univ) (hdis : ∀ i j, i ≠ j → Disjoint (B i) (B j)) {d : ℝ}
+    (hd0 : 0 < d) (hd : d ^ 2 = Fintype.card ι) (X : RandomSchedule n) (h : ParErrLe (randLaw q X) 2 0 (1 / 4))
+    (A : Finset X.Ω) (hA : ∀ ω ∈ A, 50 * d ≤ ∑ i, uncrossed (X.sched ω) (B i)) : ∑ ω ∈ A, X.prob ω ≤ 7 / 8 := by
+  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have ha : 1 / 5 ≤ 1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) := by
+    have h1 : (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 2 / 5 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith only [hqr]
+    linarith only [h1]
+  obtain ⟨H, hH⟩ : ∃ H : ℝ, H = ∑ i, haarSwap n q (B i).card := ⟨_, rfl⟩
+  have hH0 : 0 ≤ H := by
+    rw [hH]
+    refine sum_nonneg fun i _ => ?_
+    unfold haarSwap
+    positivity
+  -- the accepted outcomes
+  obtain ⟨C, hC⟩ : ∃ C : Finset (Fin n → Bool), ∀ s, s ∈ C ↔ H + 4 * d ≤ ∑ i, chiB (B i) (patSet s) :=
+    ⟨univ.filter fun s => H + 4 * d ≤ ∑ i, chiB (B i) (patSet s), fun s =>
+      mem_filter.trans (and_iff_right (mem_univ s))⟩
+  -- the test accepts under Haar with probability at most `5/16`
+  have hQ : ∑ s ∈ C, signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s ≤ 5 / 16 := by
+    have hm : ∑ s, (∑ i, chiB (B i) (patSet s)) * signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s = H := by
+      simp only [sum_mul]
+      rw [sum_comm, hH]
+      exact sum_congr rfl fun i _ => haar_mean hq hn (B i)
+    have hsq : ∑ s, (∑ i, chiB (B i) (patSet s)) ^ 2 * signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s =
+        ∑ p : ι × ι, haarSwap n q (symmDiff (B p.1) (B p.2)).card := by
+      simp only [sq_sum_chiB, sum_mul]
+      rw [sum_comm]
+      exact sum_congr rfl fun p _ => haar_mean hq hn _
+    have hV : ∑ s, (∑ i, chiB (B i) (patSet s)) ^ 2 * signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) s - H ^ 2 ≤
+        5 * d ^ 2 := by
+      rw [hsq, hd, hH]
+      exact haar_variance_aux hq hne hdis
+    have h1 := sum_filter_le_of_variance
+      (signLaw_nonneg ((isCondExp_haarCE 2 0 Unit).posSemidef _ (posSemidef_pure (zeroTwo n q))))
+      (sum_signLaw (by rw [(isCondExp_haarCE 2 0 Unit).trace, trace_pure]))
+      (fun s => ∑ i, chiB (B i) (patSet s)) hm hV (show 0 < 4 * d by positivity) C fun s hs => by
+        show 4 * d ≤ |∑ i, chiB (B i) (patSet s) - H|
+        linarith only [(hC s).1 hs, le_abs_self (∑ i, chiB (B i) (patSet s) - H)]
+    refine h1.trans (le_of_eq ?_)
+    rw [mul_pow, mul_div_mul_right _ _ (pow_ne_zero 2 hd0.ne')]
+    norm_num
+  -- it accepts after a list of gates with many uncrossed sets with probability at least `9/14`
+  have hP : ∀ l : List (Edge n), 50 * d ≤ ∑ i, uncrossed l (B i) →
+      9 / 14 ≤ ∑ s ∈ C, signLaw (listState q l) s := by
+    intro l hl
+    have hmean : H + 10 * d ≤
+        evL ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse (fun D => ∑ i, chiB (B i) D) := by
+      have h1 : ∀ i, (1 - 2 * ((q : ℝ) / ((q : ℝ) ^ 2 + 1))) * uncrossed l (B i) ≤
+          pull ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) l.reverse (B i) - haarSwap n q (B i).card := fun i => by
+        have h2 := uncrossed_mul_le hq hn (hne i) (hnu i) l.reverse
+        rwa [uncrossed_reverse] at h2
+      have h2 := sum_le_sum fun i (_ : i ∈ univ) => h1 i
+      rw [← mul_sum, sum_sub_distrib, ← hH] at h2
+      have h3 := mul_le_mul ha hl (by positivity) ((by norm_num : (0 : ℝ) ≤ 1 / 5).trans ha)
+      rw [evL_sum_chiB]
+      linarith only [h2, h3]
+    have hrej : ∑ s ∈ Cᶜ, signLaw (listState q l) s ≤ Real.exp (-((6 * d) ^ 2 / (4 * (5 * d ^ 2)))) := by
+      refine sum_signLaw_le_exp hq hdis l (by positivity) (by positivity) ?_ _ fun s hs => ?_
+      · have h4 := mul_le_mul_of_nonneg_left ha (show 0 ≤ 5 * d ^ 2 by positivity)
+        rw [← hd]
+        linarith only [h4, hmean, hH0, hd0]
+      · have h5 : ∑ i, chiB (B i) (patSet s) < H + 4 * d := not_le.1 fun h6 => mem_compl.1 hs ((hC s).2 h6)
+        linarith only [h5, hmean]
+    have h6 : (6 * d) ^ 2 / (4 * (5 * d ^ 2)) = 9 / 5 := by
+      rw [mul_pow, ← mul_assoc (4 : ℝ) 5, mul_div_mul_right _ _ (pow_ne_zero 2 hd0.ne')]
+      norm_num
+    have h7 : Real.exp (-(9 / 5)) ≤ 5 / 14 := by
+      have h8 : (14 / 5 : ℝ) ≤ Real.exp (9 / 5) := by linarith only [Real.add_one_le_exp (9 / 5 : ℝ)]
+      rw [Real.exp_neg]
+      exact (inv_anti₀ (by norm_num) h8).trans (by norm_num)
+    rw [h6] at hrej
+    have h9 := sum_add_sum_compl C (signLaw (listState q l))
+    rw [sum_signLaw (trace_listState l)] at h9
+    linarith only [hrej, h7, h9]
+  have hPA : 9 / 14 * ∑ ω ∈ A, X.prob ω ≤ X.mean fun l => ∑ s ∈ C, signLaw (listState q l) s := by
+    show _ ≤ ∑ ω, X.prob ω * ∑ s ∈ C, signLaw (listState q (X.sched ω)) s
+    rw [mul_sum]
+    exact (sum_le_sum fun ω hω => (mul_comm _ _).trans_le
+        (mul_le_mul_of_nonneg_left (hP _ (hA ω hω)) (X.prob_nonneg ω))).trans
+      (sum_le_sum_of_subset_of_nonneg (subset_univ A) fun ω _ _ => mul_nonneg (X.prob_nonneg ω)
+        (sum_nonneg fun s _ => signLaw_nonneg (posSemidef_listState _) s))
+  linarith only [hPA, mean_accept_sub_le X h C, hQ]
 
-/-- Two laws at distance at most `1/4` for which `f` has variance at most `V` have means of `f` at distance at most
-`√(4V/3)`. -/
-theorem mean_diff_sq_le {Ω : Type*} [Fintype Ω] {P Q : Ω → ℝ} (hP : ∀ x, 0 ≤ P x) (hQ : ∀ x, 0 ≤ Q x)
-    (hP1 : ∑ x, P x = 1) (hQ1 : ∑ x, Q x = 1) (htv : 1 / 2 * ∑ x, |P x - Q x| ≤ 1 / 4) (f : Ω → ℝ) {V : ℝ}
-    (hVP : ∑ x, f x ^ 2 * P x - (∑ x, f x * P x) ^ 2 ≤ V) (hVQ : ∑ x, f x ^ 2 * Q x - (∑ x, f x * Q x) ^ 2 ≤ V) :
-    3 * (∑ x, f x * P x - ∑ x, f x * Q x) ^ 2 ≤ 4 * V := by
-  set a := ∑ x, f x * P x with ha
-  set b := ∑ x, f x * Q x with hb
-  set c := (a + b) / 2 with hc
-  have hsec : ∀ R : Ω → ℝ, ∑ x, R x = 1 →
-      ∑ x, (f x - c) ^ 2 * R x = ∑ x, f x ^ 2 * R x - 2 * c * ∑ x, f x * R x + c ^ 2 := by
-    intro R hR
-    have h : ∀ x, (f x - c) ^ 2 * R x = f x ^ 2 * R x - 2 * c * (f x * R x) + c ^ 2 * R x := fun x => by ring
-    rw [Finset.sum_congr rfl fun x _ => h x, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      ← Finset.mul_sum, hR, mul_one]
-  have hcs : (∑ x, (f x - c) * (P x - Q x)) ^ 2 ≤ (∑ x, |P x - Q x|) * ∑ x, |P x - Q x| * (f x - c) ^ 2 := by
-    refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun x _ => abs_nonneg _)
-      (fun x _ => mul_nonneg (abs_nonneg _) (sq_nonneg _)) fun x _ => le_of_eq ?_
-    rw [mul_pow, ← sq_abs (P x - Q x)]
-    ring
-  have hdiff : ∑ x, (f x - c) * (P x - Q x) = a - b := by
-    have h : ∀ x, (f x - c) * (P x - Q x) = f x * P x - f x * Q x - c * (P x - Q x) := fun x => by ring
-    rw [Finset.sum_congr rfl fun x _ => h x, Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      Finset.sum_sub_distrib, hP1, hQ1]
-    ring
-  have hsum : ∑ x, |P x - Q x| * (f x - c) ^ 2 ≤ ∑ x, (f x - c) ^ 2 * P x + ∑ x, (f x - c) ^ 2 * Q x := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun x _ => ?_
-    have h1 : |P x - Q x| ≤ P x + Q x := abs_le.2 ⟨by linarith [hP x, hQ x], by linarith [hP x, hQ x]⟩
-    have h2 := mul_le_mul_of_nonneg_right h1 (sq_nonneg (f x - c))
-    linarith
-  rw [hsec P hP1, hsec Q hQ1, ← ha, ← hb] at hsum
-  have hX : 0 ≤ ∑ x, |P x - Q x| * (f x - c) ^ 2 :=
-    Finset.sum_nonneg fun x _ => mul_nonneg (abs_nonneg _) (sq_nonneg _)
-  have h1 : (a - b) ^ 2 ≤ 1 / 2 * ∑ x, |P x - Q x| * (f x - c) ^ 2 := by
-    rw [← hdiff]
-    exact hcs.trans (mul_le_mul_of_nonneg_right (by linarith) hX)
-  have h2 : ∑ x, |P x - Q x| * (f x - c) ^ 2 ≤ 2 * V + (a - b) ^ 2 / 2 := by
-    refine hsum.trans ?_
-    have h3 : a ^ 2 + b ^ 2 - 2 * c * a - 2 * c * b + 2 * c ^ 2 = (a - b) ^ 2 / 2 := by rw [hc]; ring
-    linarith
-  linarith
-
-/-- The number of sets, if every set has at most half of the edges on its boundary. -/
+/-- The number of sets, if no gate crosses a given one of them with probability at least `ρ`. -/
 theorem card_le_of_parErrLe {ι : Type*} [Fintype ι] (hq : 2 ≤ q) (hn : 1 ≤ n) (hE : 0 < reE G) {T : ℕ}
     {B : ι → Finset (Fin n)} (hne : ∀ i, (B i).Nonempty) (hnu : ∀ i, B i ≠ Finset.univ)
     (hdis : ∀ i j, i ≠ j → Disjoint (B i) (B j)) {ρ : ℝ} (hρ0 : 0 < ρ)
     (hρ : ∀ i, ρ ≤ (1 - ((bd G (B i)).card : ℝ) / reE G) ^ T)
-    (h : ParErrLe (iidLawW n q (reW G) T) 2 0 (1 / 4)) : (Fintype.card ι : ℝ) * ρ ^ 2 ≤ 4000 / 3 := by
+    (h : ParErrLe (iidLawW n q (reW G) T) 2 0 (1 / 4)) : (Fintype.card ι : ℝ) * ρ ^ 2 ≤ 3600 := by
   have : NeZero q := ⟨by omega⟩
-  have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  set lam : ℝ := 2 * q / ((q : ℝ) ^ 2 + 1) with hlam
-  have hκ : 1 / 5 ≤ 1 - lam := by
-    have : lam ≤ 4 / 5 := by
-      rw [hlam, div_le_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith only [hqr]
-    linarith
-  have hlam0 : 0 ≤ lam := by positivity
-  set r : ℝ := ((Fintype.card ι : ℕ) : ℝ) with hr
-  have hr0 : 0 ≤ r := Nat.cast_nonneg _
-  set P := signLaw (annChanW 2 0 Unit (reW G) T (pure (zeroTwo n q))) with hP
-  set Q := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) with hQ
-  set f : (Fin n → Bool) → ℝ := fun s => ∑ i, chiB (B i) (patSet s) with hf
-  have hw1 := sum_reW hE
-  have htv : 1 / 2 * ∑ s, |P s - Q s| ≤ 1 / 4 := by
-    have h1 := h Unit (Fin n → Bool) (siteTest n q)
-    unfold parErr tv at h1
-    simp only [iidLawW_parProb, haarLaw_parProb] at h1
-    exact h1
-  have hmP : ∑ s, f s * P s = ∑ i, ((Qe G lam (reE G))^[T] fun _ => 1) (B i) := by
-    rw [hf, hP, circuit_mean hq hE, iterate_signOp_sum_chiB]
-    simp only [chiB_empty_right]
-    rfl
-  have hmQ : ∑ s, f s * Q s = ∑ i, haarSwap n q (B i).card := by
-    simp only [hf, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ => haar_mean hq hn (B i)
-  have hsQ : ∑ s, f s ^ 2 * Q s = ∑ p : ι × ι, haarSwap n q (symmDiff (B p.1) (B p.2)).card := by
-    simp only [hf, sq_sum_chiB, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun p _ => haar_mean hq hn _
-  have hκ0 : 0 < 1 - lam := by linarith
-  have hVQ : ∑ s, f s ^ 2 * Q s - (∑ s, f s * Q s) ^ 2 ≤ 8 * r / (1 - lam) := by
-    rw [hsQ, hmQ]
-    refine (haar_variance_aux hq hne hdis).trans ?_
-    rw [← hr, le_div_iff₀ hκ0]
-    nlinarith only [mul_nonneg hr0 hlam0, hr0]
-  have h1 := mean_diff_sq_le
-    (signLaw_nonneg (posSemidef_annChanW 2 0 Unit _ (reW_nonneg G) T (posSemidef_pure (zeroTwo n q))))
-    (signLaw_nonneg ((isCondExp_haarCE 2 0 Unit).posSemidef _ (posSemidef_pure (zeroTwo n q))))
-    (sum_signLaw (by rw [trace_annChanW 2 0 Unit _ hw1, trace_pure]))
-    (sum_signLaw (by rw [(isCondExp_haarCE 2 0 Unit).trace, trace_pure])) htv f
-    (circuit_variance hq hE hdis T) hVQ
-  have h2 : r * ((1 - lam) * ρ) ≤ ∑ s, f s * P s - ∑ s, f s * Q s := by
-    rw [hmP, hmQ, ← Finset.sum_sub_distrib]
-    calc r * ((1 - lam) * ρ) = ∑ _i : ι, (1 - lam) * ρ := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      _ ≤ _ := Finset.sum_le_sum fun i _ =>
-          (mul_le_mul_of_nonneg_left (hρ i) hκ0.le).trans (mean_diff_ge hq hE (hne i) (hnu i) T)
-  have h3 := (pow_le_pow_left₀ (by positivity) h2 2).trans (show _ ≤ 4 / 3 * (8 * r / (1 - lam)) by linarith)
-  rcases hr0.eq_or_lt with h0 | h0
-  · rw [← h0, zero_mul]; norm_num
-  have h4 : r * ρ ^ 2 * (1 - lam) ^ 3 ≤ 32 / 3 := by
-    rw [mul_div_assoc', le_div_iff₀ hκ0] at h3
-    refine le_of_mul_le_mul_left ?_ h0
-    linarith
-  have h5 : (1 / 5 : ℝ) ^ 3 ≤ (1 - lam) ^ 3 := pow_le_pow_left₀ (by norm_num) hκ 3
-  have h6 := mul_le_mul_of_nonneg_left h5 (show 0 ≤ r * ρ ^ 2 by positivity)
-  linarith
+  refine not_lt.1 fun hcon => ?_
+  obtain h0 | h0 := (Nat.cast_nonneg (α := ℝ) (Fintype.card ι)).eq_or_lt
+  · rw [← h0, zero_mul] at hcon
+    norm_num at hcon
+  obtain ⟨d, hd0, hd⟩ : ∃ d : ℝ, 0 < d ∧ d ^ 2 = Fintype.card ι :=
+    ⟨Real.sqrt (Fintype.card ι), Real.sqrt_pos.2 h0, Real.sq_sqrt h0.le⟩
+  have h1 : 60 * d < Fintype.card ι * ρ := by
+    refine lt_of_pow_lt_pow_left₀ 2 (by positivity) ?_
+    rw [mul_pow, mul_pow, hd]
+    linarith only [mul_lt_mul_of_pos_left hcon h0]
+  have hx : ∀ i, ∑ e, crossI (B i) e * reW G e = ((bd G (B i)).card : ℝ) / reE G := by
+    intro i
+    refine Eq.trans ?_ (cutW_reW_eq_bd (G := G) (B i))
+    rw [cutW, sum_filter]
+    exact sum_congr rfl fun e _ => by by_cases hc : IsConflict (B i) e <;> simp [crossI, hc]
+  -- the schedules with at least `50 d` uncrossed sets
+  obtain ⟨A, hA⟩ : ∃ A : Finset (Fin T → Edge n), ∀ S, S ∈ A ↔ 50 * d ≤ ∑ i, uncrossed (List.ofFn S) (B i) :=
+    ⟨univ.filter fun S => 50 * d ≤ ∑ i, uncrossed (List.ofFn S) (B i), fun S =>
+      mem_filter.trans (and_iff_right (mem_univ S))⟩
+  have h2 : ∑ S ∈ A, ∏ t, reW G (S t) ≤ 7 / 8 :=
+    sum_prob_uncrossed_le hq hn hne hnu hdis hd0 hd (iidSchedule (reW G) (reW_nonneg G) (sum_reW hE) T)
+      (by rw [randLaw_iidSchedule]; exact h) A fun S hS => (hA S).1 hS
+  have h3 : ∑ S ∈ Aᶜ, ∏ t, reW G (S t) ≤ 2 * Fintype.card ι / (10 * d) ^ 2 := by
+    refine sum_prob_few_le (reW_nonneg G) (sum_reW hE) (k := fun i => crossI (B i)) (fun i => crossI_nonneg (B i))
+      (fun i => crossI_le_one (B i)) (sum_crossI_le hdis) hx (by positivity) Aᶜ fun S hS => ?_
+    have h4 : ∑ i, uncrossed (List.ofFn S) (B i) < 50 * d := not_le.1 fun h5 => mem_compl.1 hS ((hA S).2 h5)
+    simp only [uncrossed_ofFn] at h4
+    have h5 : Fintype.card ι * ρ ≤ ∑ i, (1 - ((bd G (B i)).card : ℝ) / reE G) ^ T := by
+      refine le_trans (le_of_eq ?_) (sum_le_sum fun i _ => hρ i)
+      rw [sum_const, card_univ, nsmul_eq_mul]
+    show ∑ i, ∏ t, (1 - crossI (B i) (S t)) ≤ ∑ i, (1 - ((bd G (B i)).card : ℝ) / reE G) ^ T - 10 * d
+    linarith only [h1, h4, h5]
+  have h4 : 2 * (Fintype.card ι : ℝ) / (10 * d) ^ 2 = 1 / 50 := by
+    rw [mul_pow, ← hd, mul_div_mul_right _ _ (pow_ne_zero 2 hd0.ne')]
+    norm_num
+  have h5 := sum_add_sum_compl A fun S : Fin T → Edge n => ∏ t, reW G (S t)
+  have h6 : ∑ S : Fin T → Edge n, ∏ t, reW G (S t) = 1 := sum_schedWeight (reW G) T (sum_reW hE)
+  rw [h6] at h5
+  linarith only [h2, h3, h4, h5]
+
+end Uncrossed
 
 /-! ## The lower bound from disjoint sets -/
+
+/-- The sum of the degrees is twice the number of edges. -/
+theorem sum_deg_eq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    ∑ x, (deg G x : ℝ) = 2 * G.edgeFinset.card := by
+  have h : ∀ x, deg G x = G.degree x := fun x => by
+    rw [deg, ← SimpleGraph.card_neighborFinset_eq_degree]
+    congr 1
+    ext y
+    simp [mem_nbr]
+  simp only [h]
+  exact_mod_cast G.sum_degrees_eq_twice_card_edges
 
 /-- Disjoint sets have at most `2E` boundary edges together. -/
 theorem sum_card_bd_le {ι : Type*} [Fintype ι] {B : ι → Finset (Fin n)}
@@ -601,8 +586,8 @@ theorem manyCuts_lower (hq : 2 ≤ q) (hn : 2 ≤ n) (hE : 0 < reE G) {r b T : �
       rw [hy]
       linarith) h
   rw [Fintype.card_coe] at h1
-  -- `r ≤ 1337 e^{2y}`
-  have h2 : (r : ℝ) ≤ 1337 * Real.exp (2 * y) := by
+  -- `r ≤ 3603 e^{2y}`
+  have h2 : (r : ℝ) ≤ 3603 * Real.exp (2 * y) := by
     have h3 : Real.exp (-y) ^ 2 * Real.exp (2 * y) = 1 := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]
       norm_num
@@ -616,7 +601,7 @@ theorem manyCuts_lower (hq : 2 ≤ q) (hn : 2 ≤ n) (hE : 0 < reE G) {r b T : �
     · subst h0
       simp only [Nat.cast_zero, Real.log_zero]
       positivity
-    have h4 : (1337 : ℝ) ≤ Real.exp 9 := by
+    have h4 : (3603 : ℝ) ≤ Real.exp 9 := by
       have h5 : Real.exp 9 = Real.exp 1 ^ 9 := by rw [← Real.exp_nat_mul]; norm_num
       rw [h5]
       refine le_trans (by norm_num) (pow_le_pow_left₀ (show (0 : ℝ) ≤ 5 / 2 by norm_num) ?_ 9)

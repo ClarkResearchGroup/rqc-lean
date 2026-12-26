@@ -19,6 +19,7 @@ import Designs.CutBounds.LightCone
 import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
 import Designs.CutBounds.SignChain
+import Designs.CutBounds.SiteTest
 import Designs.CutBounds.SwapOperators
 import Designs.CutBounds.WallOperator
 import Designs.Graphs.BfsTree
