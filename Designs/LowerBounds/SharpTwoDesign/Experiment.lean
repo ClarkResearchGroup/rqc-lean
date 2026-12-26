@@ -9,16 +9,16 @@ import Designs.TwoCopies.VoterReduction.SupportChain
 # A test for strong designs: the size of the support of an evolved one-site operator
 
 Take a Pauli string `s₀` with support `{u}`. For every set of strings some experiment with the queries `U` and `U†`
-accepts with the weight of `Uᴴ P_{s₀} U` on this set. Averaged over the circuit, the support of the evolved string follows
-the support chain; under Haar the string is uniform on the nonzero strings. So for a strong design the two probabilities of
-every event for the support differ by at most `ε`.
+accepts with the weight of `Uᴴ P_{s₀} U` on this set. Averaged over the circuit, the support of the evolved string
+follows the support chain; under Haar the string is uniform on the nonzero strings. So for a strong design the two
+probabilities of every event for the support differ by at most `ε`.
 
 ## Main results
 
 * `mean_support_le`: for a strong design, the probability of an event for the support is at most `ε` plus its
   probability for a uniform nonzero string.
-* `card_small_supp_le`: for a uniform nonzero string, the support has size at most `meanSize n q - θ` with probability at
-  most `2 exp (-θ² / (8 n))`, where `meanSize n q = 1 + (1 - 1/q²) (n - 1)`.
+* `card_small_supp_le`: for a uniform nonzero string, the support has size at most `meanSize n q - θ` with probability
+  at most `2 exp (-θ² / (8 n))`, where `meanSize n q = 1 + (1 - 1/q²) (n - 1)`.
 -/
 
 open Matrix MeasureTheory Finset
@@ -34,7 +34,7 @@ variable {n q : ℕ}
 /-! ## The experiment -/
 
 /-- **The test.** For a strong design, the probability that the support chain started from `{u}` ends in a set with the
-property `φ` is at most `ε` plus the fraction of strings with this property (relative to the number of nonzero strings). -/
+property `φ` is at most `ε` plus the number of strings with this property divided by the number of nonzero strings. -/
 theorem mean_support_le [NeZero q] (hq : 2 ≤ q) {k : ℕ} (hk : 2 ≤ k) {ε : ℝ} (X : RandomSchedule n)
     (h : ApproxDesign.IsStrongDesign (ApproxDesign.scheduleLaw q X) k ε) (u : Fin n) (φ : Finset (Fin n) → Prop)
     [DecidablePred φ] :
@@ -117,8 +117,8 @@ theorem mean_support_le [NeZero q] (hq : 2 ≤ q) {k : ℕ} (hk : 2 ≤ k) {ε :
 
 /-! ## A uniform string -/
 
-/-- The mean size of the support of a uniform nonzero string, up to an exponentially small error: `1 + (1 - 1/q²)(n - 1)`.
-It is also the fixed point of the mean size under a gate on a random pair and under a random perfect matching. -/
+/-- The mean size of the support of a uniform nonzero string, up to an exponentially small error:
+`1 + (1 - 1/q²)(n - 1)`. It is also the fixed point of the mean size under a gate on a random pair and under a random perfect matching. -/
 def meanSize (n q : ℕ) : ℝ := 1 + (1 - 1 / (q : ℝ) ^ 2) * ((n : ℝ) - 1)
 
 theorem exp_neg_le {l : ℝ} (hl : 0 ≤ l) : Real.exp (-l) ≤ 1 - l + l ^ 2 := by

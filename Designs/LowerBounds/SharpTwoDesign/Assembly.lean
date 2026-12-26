@@ -4,8 +4,8 @@ import Designs.LowerBounds.SharpTwoDesign.Experiment
 /-!
 # From the chain of set sizes to a lower bound on the number of steps
 
-`depth_lower_of_chain`: suppose that the support chain of a random circuit makes one step of an averaging operator `K` per
-layer, that the size of the support stays at `1` with probability at least `κ`, grows in the mean at most by `μ`, and
+`depth_lower_of_chain`: suppose that the support chain of a random circuit makes one step of an averaging operator `K`
+per layer, that the size of the support stays at `1` with probability at least `κ`, grows in the mean at most by `μ`, and
 approaches `meanSize n q` in the mean at most by the factor `ρ`, with variance at most `(1 - ρ²) B n` per layer. If `T`
 layers are a strong `k`-design with additive error `ε`, `k ≥ 2`, then
 

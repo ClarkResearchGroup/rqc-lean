@@ -11,8 +11,8 @@ least `2`. Suppose that for every state
 * the variance of `w` after one step is at most `v`.
 
 Started at `w = 1`, the chain then stays at `1` for `g` steps with probability at least `κ^g`, is still below `ws - y0`
-after `s` more steps with probability at least `1/2` if `μ^s` is small enough, and is still below `ws - θ` after `r` more
-steps with probability at least `3/4` if `ρ^r y0 ≥ 2 θ` and `θ²` is large compared with `v / (1 - ρ²)`.
+after `s` more steps with probability at least `1/2` if `μ^s` is small enough, and is still below `ws - θ` after `r`
+more steps with probability at least `3/4` if `ρ^r y0 ≥ 2 θ` and `θ²` is large compared with `v / (1 - ρ²)`.
 
 ## Main definitions
 
