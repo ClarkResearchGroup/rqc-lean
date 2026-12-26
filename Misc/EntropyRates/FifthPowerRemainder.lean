@@ -281,7 +281,7 @@ theorem R4_le_Rcoef (τ : ℝ) (hτ : 0 ≤ τ) : AllTau.R4 τ + EulerMaclaurin.
   unfold AllTau.R4 Rcoef Rm ellT
   rw [e1, e2, ← hy, ← hr]
   rw [hr2] at h1
-  linarith only [h1, h2, h3, h4, h5, h6, h7, h8, hτT, hT3]
+  linarith only [h1, h2, h3, h4, h5, h6, h7, h8, hτT, hT3, mul_nonneg hτ hy0, mul_nonneg hτ (sq_nonneg y)]
 
 end Coefficient
 
