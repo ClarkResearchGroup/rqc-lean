@@ -82,8 +82,8 @@ theorem annVoter_level_step_le (q : ℕ) {w : Edge n → ℝ} (hw0 : ∀ e, 0 �
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, hw1, one_mul]
   rfl
 
-/-- The expectation of `F` of the largest level after `T` gates is at least `F (f y) / 2` if the `(1, 1)` error is at most
-`1/4`. -/
+/-- The expectation of `F` of the largest level after `T` gates is at least `F (f y) / 2` if the `(1, 1)` error is at
+most `1/4`. -/
 theorem half_mul_le_level (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {T : ℕ} {ε : ℝ}
     (hε4 : ε ≤ 1 / 4) (hε : ParErrLe (iidLawW n q w T) 1 1 ε) {f : Fin n → ℕ} {F : ℕ → ℝ} (hF : Monotone F)
     (hF0 : ∀ m, 0 ≤ F m) (x y : Fin n) :

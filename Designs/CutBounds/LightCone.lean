@@ -32,9 +32,9 @@ So `Pr[y ∈ D_T] ≥ 1 - 1/q² - ε ≥ 1/2` (`one_sub_le_hit`, `half_le_hit`).
 ## Growth of the chain
 
 One gate turns `D` into a subset of `lcStep e D`, which adds both sites of `e` if one of them is in `D`. Let `λ ≥ 1` and
-`φ(D) = ∑_{z ∈ D} λ^{dist(x, z)}`. If the total weight of the ordered pairs at every site is at most `r`, one random gate
-multiplies the expectation of `φ` by at most `1 + r λ`. Hence `Pr[y ∈ D_T] λ^{dist(x, y)} ≤ exp(r λ T)`. For uniformly
-random edges of a graph with `E` edges and maximum degree `d`, `r = d/E`.
+`φ(D) = ∑_{z ∈ D} λ^{dist(x, z)}`. If the total weight of the ordered pairs at every site is at most `r`, one random
+gate multiplies the expectation of `φ` by at most `1 + r λ`. Hence `Pr[y ∈ D_T] λ^{dist(x, y)} ≤ exp(r λ T)`. For
+uniformly random edges of a graph with `E` edges and maximum degree `d`, `r = d/E`.
 
 ## Main results
 
@@ -42,8 +42,8 @@ random edges of a graph with `E` edges and maximum degree `d`, `r = d/E`.
 * `cone_lower_general`: `(1 - 1/q² - ε) λ^{dist(x, y)} ≤ exp(d λ T / E)`, for every `λ ≥ 1` and every `ε`.
 * `cone_lower_dist`: `ε ≤ 1/4` implies `T ≥ (log 2 / 4) (E/d) dist(x, y)`, with no additive constant.
 * `cone_lower_dist_exp`: `ε ≤ 1/4` implies `T ≥ (E/(e d)) (dist(x, y) - log 2)`.
-* `cone_lower_diam_quarter`, `cone_lower_diam_exp`: the same with the diameter of `G`; `cone_lower_diam` has the constant
-  `log 2 / 8`.
+* `cone_lower_diam_quarter`, `cone_lower_diam_exp`: the same with the diameter of `G`; `cone_lower_diam` has the
+  constant `log 2 / 8`.
 * `diam_add_log_le`: together with the one-site cut, `E (diam G + log (1/θ)) ≤ 10 d T₂` on at least three sites, if `T₂`
   gates have parallel error at most `θ ≤ 1/4` in all sectors of order at most 2; `mc_lower` has the constant `36`.
 -/

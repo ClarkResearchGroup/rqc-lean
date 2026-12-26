@@ -105,8 +105,8 @@ def RandomEdgeLowerPath : Prop :=
 /-- **Random edges of a graph with several small cuts in a row.** Assign to every site a level `f`, a natural number
 that changes by at most `1` along every edge of `G`, and let at most `B i > 0` edges join the levels `i` and `i + 1`.
 If `T` uniformly random edges of `G` form a strong `k`-design with additive error `ε ≤ 1/4`, `k ≥ 2`, then
-`T ≥ (log 2 / 3) E ∑_{f x ≤ i < f y} 1 / B i` for any two sites `x` and `y`, where `E` is the number of edges. The sum is
-empty if `f y ≤ f x`. -/
+`T ≥ (log 2 / 3) E ∑_{f x ≤ i < f y} 1 / B i` for any two sites `x` and `y`, where `E` is the number of edges. The sum
+is empty if `f y ≤ f x`. -/
 def NestedCutsDesign : Prop :=
   ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (f : Fin n → ℕ) (B : ℕ → ℝ) (ε : ℝ) (x y : Fin n),
     2 ≤ q → 2 ≤ k → (∀ u v, G.Adj u v → f u ≤ f v + 1) → (∀ i ∈ Finset.Ico (f x) (f y), 0 < B i) →
