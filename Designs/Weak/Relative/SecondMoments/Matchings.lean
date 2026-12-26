@@ -4,14 +4,15 @@ import Designs.Weak.Relative.SecondMoments.Architectures
 /-!
 # Weak 2-designs with relative error from random matchings
 
-Proof of `RelativeDesignMatchings` (`ArchitecturesStatement.lean`): `20 log (16 q n²/ε)` independent random matchings
-form a weak 2-design with relative error `ε`.
+Proof of `RelativeDesignMatchings` (`ArchitecturesStatement.lean`): `20 log (16 q n²/ε)` independent
+random matchings form a weak 2-design with relative error `ε`.
 
 ## Main results
 
-* `half_le_crossingRate_matchingBlock`: the crossing rate of one random matching is at least `1/2`. For `j` disjoint
-  nonempty sets that do not cover all sites, the sets and the remaining sites are the `j + 1` parts of a partition. If no
-  gate crosses the boundary of one of the sets, then no gate joins two parts, which has probability at most `2⁻ʲ`.
+* `half_le_crossingRate_matchingBlock`: the crossing rate of one random matching is at least `1/2`.
+  For `j` disjoint nonempty sets that do not cover all sites, the sets and the remaining sites are
+  the `j + 1` parts of a partition. If no gate crosses the boundary of one of the sets, then no gate
+  joins two parts, which has probability at most `2⁻ʲ`.
 * **`relativeDesignMatchings`**.
 -/
 
@@ -87,7 +88,8 @@ theorem half_le_crossingRate_matchingBlock (n : ℕ) : 1 / 2 ≤ (matchingBlock 
       · exact hne A h
     obtain ⟨i, hi⟩ := hAne
     exact mem_image.2 ⟨i, mem_univ i, huniq A hA i hi⟩
-  refine (mean_matchingBlock_le (x := 0) l himg le_rfl zero_le_one _ fun σ => ?_).trans (le_of_eq ?_)
+  refine (mean_matchingBlock_le (x := 0) l himg le_rfl zero_le_one _
+    fun σ => ?_).trans (le_of_eq ?_)
   · by_cases hc : ∃ A ∈ 𝒜, ∃ e ∈ matchLayer σ, IsConflict A e
     · exact le_trans (le_of_eq (ite_eq_left hc)) (pow_nonneg le_rfl _)
     · -- no gate joins two parts
@@ -110,7 +112,9 @@ theorem half_le_crossingRate_matchingBlock (n : ℕ) : 1 / 2 ≤ (matchingBlock 
 theorem relativeDesignMatchings : RelativeDesignMatchings := by
   intro n q T _ ε hq hn hε hε1 hT
   have h10 : (10 : ℝ) / (1 / 2) = 20 := by norm_num
-  have h := relativeDesignBlocks n q hq hn (1 / 2) ε (List.replicate T (matchingBlock n)) T (by norm_num) hε hε1
+  have h :=
+      relativeDesignBlocks n q hq hn (1 / 2) ε (List.replicate T (matchingBlock n)) T
+      (by norm_num) hε hε1
     (countBlocks_replicate (half_le_crossingRate_matchingBlock n) T).ge (by rw [h10]; exact hT)
   have h2 := (isRelativeDesign_scheduleLaw_iff (q := q) (by omega) _ 2 ε).1 h
   rw [randLaw_concat_matchingBlock] at h2
