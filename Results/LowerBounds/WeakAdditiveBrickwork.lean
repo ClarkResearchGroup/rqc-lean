@@ -26,8 +26,8 @@ open StrongDesign
 open ApproxDesign (IsWeakDesign circuitLaw)
 
 /-- **Depth of weak designs on the open chain, additive error.** If a circuit of `T` layers of disjoint
-nearest-neighbour gates, with a fixed or random schedule, is within `ε < 1` of Haar measure for `k ≥ 2` parallel queries,
-then `T ≥ (log n − log (112/(1 − ε))) / (2 log ((q² + 1)/(2q)))`. -/
+nearest-neighbour gates, with a fixed or random schedule, is within `ε < 1` of Haar measure for `k ≥ 2` parallel
+queries, then `T ≥ (log n − log (112/(1 − ε))) / (2 log ((q² + 1)/(2q)))`. -/
 def ChainWeakDepthLower : Prop :=
   ∀ (n q k T : ℕ) (X : RandomSchedule n) (ε : ℝ), 2 ≤ q → 2 ≤ k → ε < 1 →
     (∀ ω, IsLayered (X.sched ω).get T ∧ OnChain (X.sched ω)) →
