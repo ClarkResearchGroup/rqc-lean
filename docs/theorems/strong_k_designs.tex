@@ -79,7 +79,7 @@ construction, with $k-1$ strong $2$-designs and $k-2$ middle parts between them,
 \section{Strong $k$-designs: random edges}
 
 In this section each gate acts on an independent, uniformly random edge of a graph $G$ with $E$ edges, $q\ge2$, and the constants are
-explicit unless stated otherwise: $C(q)=10^{12}(1+\log q)^3$ and $C'(q)=2(1+q^2)(c(q)+C(q))$, where
+explicit unless stated otherwise: $C(q)=2\cdot10^9(1+\log q)^2$ and $C'(q)=2(1+q^2)(c(q)+C(q))$, where
 $c(q)$ is the constant \lean{mcS} of a 2-design count. The \emph{edge expansion} of $G$ is at least $h$ if every set $A$ of at most $n/2$ sites has at
 least $h|A|$ edges leaving it.
 
@@ -124,7 +124,7 @@ Let $k\ge2$ and $0<\varepsilon\le\frac14$, and let $G$ be connected.
 \item[(a)] If $T_2$ gates have parallel $2$-error at most $\varepsilon$, then $C(q)\,k\log^2(2k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates
 form a strong $k$-design with error $\varepsilon$, where $C(q)=10^{15}(1+\log q)^4$.
 \item[(b)] If $T_2$ gates have parallel $2$-error at most $\varepsilon/n$, then $C'(q)\,k\log^2(2k)\,T_2$ gates form a strong $k$-design
-with error $\varepsilon/n$, where $C'(q)=625\cdot10^{12}(1+\log q)^3$.
+with error $\varepsilon/n$, where $C'(q)=1.25\cdot10^{12}(1+\log q)^2$.
 \end{enumerate}
 \end{theorem}
 {\raggedright\noindent Lean: (a) \lean{randomEdgeMatchedLogLog} (\lean{Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean});

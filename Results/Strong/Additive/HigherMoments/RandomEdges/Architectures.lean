@@ -9,8 +9,8 @@ import Results.Definitions.Laws
 # Strong `k`-designs from random edges: specific graphs
 
 * `RandomEdgeAllToAllConstCasc`: every gate on a uniformly random pair of sites,
-  `2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates.
-* `RandomEdgeStarConstCasc`: random edges of a star, `2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates.
+  `4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates.
+* `RandomEdgeStarConstCasc`: random edges of a star, `4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates.
 -/
 
 noncomputable section
@@ -19,7 +19,7 @@ namespace StrongKDesign
 
 open ApproxDesign (IsStrongDesign randomEdgeLaw)
 
-/-- **All-to-all random circuits**: `T ≥ 2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates on uniformly random pairs of
+/-- **All-to-all random circuits**: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates on uniformly random pairs of
 sites form a strong `ε`-approximate `k`-design. -/
 def RandomEdgeAllToAllConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →
@@ -27,7 +27,7 @@ def RandomEdgeAllToAllConstCasc : Prop :=
       2 * randomEdgePolyC q * (n * rowA k n ε) ≤ T →
       IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε
 
-/-- **Random edges of a star**: `T ≥ 2 · 10¹² (1 + log q)³ · n k log(2k) log(2nk/ε)` gates form a strong
+/-- **Random edges of a star**: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates form a strong
 `ε`-approximate `k`-design. -/
 def RandomEdgeStarConstCasc : Prop :=
   ∀ (q k : ℕ), 2 ≤ q → 2 ≤ k →

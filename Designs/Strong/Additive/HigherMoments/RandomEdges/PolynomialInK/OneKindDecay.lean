@@ -136,28 +136,19 @@ theorem oneKind_start_le (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n) (Δ : ℝ)
     2 * (n : ℝ) * k * Real.log q ≤ 2 * pkZ n q k Δ := by
   have ha := oneKind_five_le_pkA (q := q) (k := k) (by omega) hk Δ
   have hlq := rs_log_q_nonneg hq
-  have hC : 0 ≤ rsC7k q k (rsM q k Δ) := by unfold rsC7k; positivity
-  have hB := (rsBk_pos hq k).le
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) ≤ n := zero_le_one.trans hn1
   have hn4 : (n : ℝ) ≤ (n : ℝ) ^ 4 := le_self_pow₀ hn1 (by norm_num)
   have hkl : 0 ≤ (k : ℝ) * Real.log q := mul_nonneg (Nat.cast_nonneg k) hlq
-  have h1 : (k : ℝ) * Real.log q ≤
-      2 * pkA q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k := by
-    have h2 : 1 * ((k : ℝ) * Real.log q) ≤ 2 * pkA q k Δ * ((k : ℝ) * Real.log q) :=
-      mul_le_mul_of_nonneg_right (by linarith only [ha]) hkl
-    have h3 : 0 ≤ 14 * rsC7k q k (rsM q k Δ) * rsBk q k := mul_nonneg (mul_nonneg (by norm_num) hC) hB
-    calc (k : ℝ) * Real.log q = 1 * ((k : ℝ) * Real.log q) := (one_mul _).symm
-      _ ≤ 2 * pkA q k Δ * ((k : ℝ) * Real.log q) := h2
-      _ = 2 * pkA q k Δ * k * Real.log q := by ring
-      _ ≤ _ := le_add_of_nonneg_right h3
-  have h4 := mul_le_mul hn4 h1 hkl (by positivity)
-  have h5 := (mul_nonneg (zero_le_one.trans hn1) hkl).trans h4
+  have h1 : (k : ℝ) * Real.log q ≤ pkA q k Δ * ((k : ℝ) * Real.log q) :=
+    le_mul_of_one_le_left hkl (by linarith only [ha])
+  have h2 : (n : ℝ) * (k * Real.log q) ≤ (n : ℝ) ^ 4 * (pkA q k Δ * ((k : ℝ) * Real.log q)) :=
+    mul_le_mul hn4 h1 hkl (pow_nonneg hn0 4)
+  have h3 : 0 ≤ (n : ℝ) * (k * Real.log q) := mul_nonneg hn0 hkl
   unfold pkZ
-  calc 2 * (n : ℝ) * k * Real.log q = 2 * ((n : ℝ) * ((k : ℝ) * Real.log q)) := by ring
-    _ ≤ 8 * ((n : ℝ) ^ 4 *
-        (2 * pkA q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k)) := by
-        linarith only [h4, h5]
-    _ = _ := by ring
+  calc 2 * (n : ℝ) * k * Real.log q = 2 * ((n : ℝ) * (k * Real.log q)) := by ring
+    _ ≤ 24 * ((n : ℝ) ^ 4 * (pkA q k Δ * ((k : ℝ) * Real.log q))) := by linarith only [h2, h3]
+    _ = 2 * (12 * (n : ℝ) ^ 4 * (pkA q k Δ * k * Real.log q)) := by ring
 
 /-- `pkDecay` gates are enough for the recursion `x_{s+1} ≤ 2 a Es (x_s − x_{s+1})` from `2 n k log q` down to `t`. -/
 theorem oneKind_count_le {E c s : ℕ} {t : ℝ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 1 ≤ n) (ht : 0 < t)
@@ -172,16 +163,16 @@ theorem oneKind_count_le {E c s : ℕ} {t : ℝ} (hq : 2 ≤ q) (hk : 1 ≤ k) (
     Real.log_le_log (div_pos hX ht) (div_le_div_of_nonneg_right (oneKind_start_le hq hk hn Δ) ht.le)
   have haE : 5 * 1 ≤ pkA q k Δ * ((E : ℝ) / rcSigma c) :=
     mul_le_mul ha hEs zero_le_one (by linarith only [ha])
-  have h1 : 16 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t) ≤ s := by
+  have h1 : 41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t) ≤ s := by
     have hs' : ((pkDecay n q k E c Δ t : ℕ) : ℝ) ≤ s := by exact_mod_cast hs
     unfold pkDecay at hs'
     exact (Nat.le_ceil _).trans hs'
   rcases le_total (Real.log (2 * n * k * Real.log q / t)) 0 with h | h
   · have hc0 : 0 ≤ 1 + 2 * pkA q k Δ * ((E : ℝ) / rcSigma c) := by linarith only [haE]
     exact (mul_nonpos_of_nonneg_of_nonpos hc0 h).trans (Nat.cast_nonneg s)
-  · have h2 : 1 + 2 * pkA q k Δ * ((E : ℝ) / rcSigma c) ≤ 16 * pkA q k Δ * ((E : ℝ) / rcSigma c) := by
+  · have h2 : 1 + 2 * pkA q k Δ * ((E : ℝ) / rcSigma c) ≤ 41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) := by
       linarith only [haE]
-    have h3 : 0 ≤ 16 * pkA q k Δ * ((E : ℝ) / rcSigma c) := by linarith only [haE]
+    have h3 : 0 ≤ 41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) := by linarith only [haE]
     exact (mul_le_mul_of_nonneg_right h2 h).trans ((mul_le_mul_of_nonneg_left hlog h3).trans h1)
 
 /-! ## The decay -/

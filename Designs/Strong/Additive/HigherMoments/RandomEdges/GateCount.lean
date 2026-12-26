@@ -51,7 +51,7 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
     (le_refl (reT2 n q (reE G) h (min ε (1 / 4) ^ 4 / (160000 * (k : ℝ) ^ 6))))).2
   refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k ε).2
     (sErrLe_mono (sErrLe_of_seed_polyK hq hk hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _))
-  exact ex_count_le (ten_pow_le_randomEdgePolyC hq) (mul_nonneg hW0 (ex_rowA_nonneg hk hn hε hε1))
+  exact ex_count_le (le_trans (by norm_num) (le_randomEdgePolyC hq)) (mul_nonneg hW0 (ex_rowA_nonneg hk hn hε hε1))
     (ex_two_mul_reT2_le hk hn hE hh hhE hθ0 hθ4)
     (mul_le_mul_of_nonneg_right hW (ex_rowA_nonneg hk hn hθ0 (by linarith)))
     (by linarith only [mul_le_mul_of_nonneg_left (ex_rowA_min_le hk hn hε hε1) hW0])

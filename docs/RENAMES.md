@@ -3104,3 +3104,10 @@ Moved. Below, `RandomEdges/` is `Designs/Strong/Additive/HigherMoments/RandomEdg
 | `RandomEdges/Middle` | `MatchedLog/BlockAccuracy` |
 
 Deleted: `aFwdLe_allToAll_small`, `middleAllToAll`, `staticLe_lcC`, `mqC_fifth`, and the proof of the earlier count (`RandomEdges/AllToAll/Design`).
+
+## Constant for random edges, polynomial in `k` (26 December 2026)
+
+| name | new | old |
+|---|---|---|
+| `randomEdgePolyC q` (`Results/Constants`) | `2·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
+| the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `2·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |

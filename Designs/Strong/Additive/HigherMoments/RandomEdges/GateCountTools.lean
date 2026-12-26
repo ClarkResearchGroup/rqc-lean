@@ -190,8 +190,8 @@ theorem ex_rowA_min_le {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (
   unfold rowA
   linarith only [h3]
 
-/-- The sum of the counts for edge expansion: `476 X + P a ≤ 2 P Y` if `a ≤ X ≤ (5/3) Y` and `P ≥ 10¹²`. -/
-theorem ex_count_le {P t a X Y : ℝ} (hP : 10 ^ 12 ≤ P) (hY : 0 ≤ Y) (h1 : t ≤ 476 * X) (h2 : a ≤ X)
+/-- The sum of the counts for edge expansion: `476 X + P a ≤ 2 P Y` if `a ≤ X ≤ (5/3) Y` and `P ≥ 2380`. -/
+theorem ex_count_le {P t a X Y : ℝ} (hP : 2380 ≤ P) (hY : 0 ≤ Y) (h1 : t ≤ 476 * X) (h2 : a ≤ X)
     (h3 : X ≤ 5 / 3 * Y) : t + P * a ≤ 2 * P * Y := by
   have hP0 : 0 ≤ P := le_trans (by norm_num) hP
   have c1 : P * a ≤ P * (5 / 3 * Y) := mul_le_mul_of_nonneg_left (h2.trans h3) hP0

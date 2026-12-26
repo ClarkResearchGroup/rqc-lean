@@ -14,6 +14,7 @@ sites is compared with the blocks at constant `2` (`haarCE_le_family_mix_sharp`)
 ## Main results
 
 * `pkMix_static`, `pkMix_decay_of_family_cap`: the static bound and the decay for an abstract weighted family of blocks;
+* `pkMix_tail_le`: the seed enters the start value of the decaying quantity with the small factor `C₇ B / q^(2M)`;
 * `pkMix_term1`, `pkMix_term2`: each of the two remainder terms is at most `t/2`;
 * **`Drel_mixed_le_of_cap`**: a positive definite state whose Bell weights on at most `pkL` sites stay below `3 u_S` is
   within relative entropy `t` of Haar after `pkDecay` random edges.
@@ -223,53 +224,156 @@ theorem pkMix_five_le (hq : 2 ≤ q) (hk : 2 ≤ k) (Δ : ℝ) : 5 ≤ pkA q k �
 /-- The start value of the decaying quantity is positive. -/
 theorem pkMix_pkZ_pos (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) (Δ : ℝ) : 0 < pkZ n q k Δ := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hlog := rs_log_q_nonneg hq
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hlog := rs_log_q_pos hq
   have hA : 0 < pkA q k Δ := by linarith [pkMix_five_le hq hk Δ]
-  have h7 := rsC7k_pos hq hk (rsM q k Δ)
-  have hB := rsBk_pos hq k
-  have h1 : 0 ≤ 2 * pkA q k Δ * k * Real.log q := by positivity
-  have h2 : 0 < 14 * rsC7k q k (rsM q k Δ) * rsBk q k := by positivity
-  have h3 : 0 < 2 * pkA q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k := by linarith
   unfold pkZ
-  positivity
+  exact mul_pos (mul_pos (by norm_num) (pow_pos hn0 4)) (mul_pos (mul_pos hA hk0) hlog)
 
-/-- A quantity `Z` that decays by the factor `1 + 1/(m Es)` per step is at most `t/2` after `2 Es m log (2 Z / t)`
-steps. -/
-theorem pkMix_decay_steps {Z t m Es : ℝ} {T : ℕ} (hZ : 0 < Z) (ht : 0 < t) (hm : 1 ≤ m) (hEs : 1 ≤ Es)
-    (hT : 2 * Es * m * Real.log (2 * Z / t) ≤ T) : Z / (1 + 1 / m / Es) ^ T ≤ t / 2 := by
-  have hm0 : 0 < m := by linarith
-  have hE0 : 0 < Es := by linarith
-  have hu0 : 0 < 1 / m / Es := by positivity
-  have hu1 : 1 / m / Es ≤ 1 := by
-    rw [div_le_one hE0]
-    have h : 1 / m ≤ 1 := by
-      rw [div_le_one hm0]
-      exact hm
-    linarith
-  have hX : 0 < 2 * Z / t := by positivity
-  have e : 2 / (1 / m / Es) = 2 * Es * m := by
-    rw [div_div 1 m Es, div_div_eq_mul_div, div_one]
+/-- `B ≤ rsCSk`: the bound of the boundary values after the seed is at most the constant of one gate. -/
+theorem pkMix_rsBk_le_rsCSk (hq : 2 ≤ q) (hk : 2 ≤ k) : rsBk q k ≤ rsCSk q k := by
+  have hK : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hx := rs_log_q_nonneg hq
+  have h1 := mul_le_mul_of_nonneg_right hK hx
+  have h2 : 0 ≤ (k : ℝ) * Real.log q := mul_nonneg (by linarith only [hK]) hx
+  have e1 : (2 : ℝ) ^ 97 = 158456325028528675187087900672 := by norm_num
+  unfold rsBk rsCSk rsR rsB0
+  rw [e1]
+  linarith only [h1, h2]
+
+/-- `lcF ≥ 1`. -/
+theorem pkMix_one_le_lcF (hq : 2 ≤ q) (k : ℕ) (hΔ : 0 < Δ) : 1 ≤ lcF q k Δ := by
+  have h1 := arbK4_ge_four (k := k) (show 1 ≤ q by omega) hΔ
+  have h2 := lcC_ge_four (show 1 ≤ q by omega) k hΔ (32 * pfW q k)
+  have h3 : 1 ≤ pfGamma := by
+    unfold pfGamma
+    exact Real.one_le_exp (by norm_num)
+  have h4 : 2 * 4 * 4 ≤ 2 * arbK4 q k Δ * lcC q k Δ (32 * pfW q k) :=
+    mul_le_mul (by linarith only [h1]) h2 (by norm_num) (by linarith only [h1])
+  have h5 : 2 * 1 * (2 * 4 * 4) ≤ 2 * pfGamma * (2 * arbK4 q k Δ * lcC q k Δ (32 * pfW q k)) :=
+    mul_le_mul (by linarith only [h3]) h4 (by norm_num) (by linarith only [h3])
+  unfold lcF lcE
+  linarith only [h5]
+
+/-- `14 C₇ B ≤ q^(2M)`, for a block scale `M` with `rsP1 ≤ 2^M`: `C₇ · rsCSk · lcF · 1.62·10⁹ ≤ rsP1 · M⁴ ≤ 4^M`. -/
+theorem pkMix_tail_aux (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) {M : ℕ} (hM : 16 ≤ M) (hP : rsP1 q k Δ ≤ 2 ^ M) :
+    14 * (rsC7k q k M * (1 / (q : ℝ) ^ (2 * M))) * rsBk q k ≤ 1 := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hQ : (0 : ℝ) < (q : ℝ) ^ (2 * M) := pow_pos hq0 _
+  have hC7 := rsC7k_pos hq hk M
+  have hS := rsCSk_pos hq k
+  have hF := pkMix_one_le_lcF hq k hΔ
+  have hF0 := lcF_pos' hq k hΔ
+  have hm4 : (M : ℝ) ^ 4 ≤ 2 ^ M := by exact_mod_cast pow_four_le_two_pow hM
+  have h2 : rsP1 q k Δ * (M : ℝ) ^ 4 ≤ (q : ℝ) ^ (2 * M) := by
+    calc rsP1 q k Δ * (M : ℝ) ^ 4 ≤ 2 ^ M * 2 ^ M :=
+          mul_le_mul hP hm4 (by positivity) (by positivity)
+      _ ≤ (q : ℝ) ^ (2 * M) := two_pow_mul_two_pow_le hq M
+  have h3 : rsC7k q k M ≤ 13200 * (k : ℝ) ^ 3 * Real.log q * (M : ℝ) ^ 4 := by
+    have hN : (1 : ℝ) ≤ ((9 * M + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ 9 * M + 1)
+    have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
+    calc rsC7k q k M ≤ rsC7k q k M * ((9 * M + 1 : ℕ) : ℝ) := le_mul_of_one_le_right hC7.le hN
+      _ ≤ rsC7k q k M * ((9 * M + 1 : ℕ) : ℝ) * (M : ℝ) ^ 2 :=
+          le_mul_of_one_le_right (mul_nonneg hC7.le (Nat.cast_nonneg _)) (one_le_pow₀ hM1)
+      _ ≤ 13200 * (k : ℝ) ^ 3 * Real.log q * (M : ℝ) ^ 4 := rsC7k_mul_le hq hk hM
+  have h4 : rsC7k q k M * (rsCSk q k * lcF q k Δ * 2700000 * 600) ≤ (q : ℝ) ^ (2 * M) := by
+    have h0 : 0 ≤ rsCSk q k * lcF q k Δ * 2700000 * 600 := by positivity
+    refine (mul_le_mul_of_nonneg_right h3 h0).trans (le_trans (le_of_eq ?_) h2)
+    unfold rsP1
     ring
-  have hT' : 2 / (1 / m / Es) * Real.log (2 * Z / t) ≤ T := by
-    rw [e]
-    exact hT
-  have hmain := le_one_add_pow hu0 hu1 hX hT'
-  have hpow : 0 < (1 + 1 / m / Es) ^ T := by positivity
+  have h5 : 14 * rsC7k q k M * rsBk q k ≤ (q : ℝ) ^ (2 * M) := by
+    have h6 : rsC7k q k M * rsBk q k ≤ rsC7k q k M * (rsCSk q k * lcF q k Δ) :=
+      mul_le_mul_of_nonneg_left ((pkMix_rsBk_le_rsCSk hq hk).trans (le_mul_of_one_le_right hS.le hF)) hC7.le
+    have h7 : 0 ≤ rsC7k q k M * (rsCSk q k * lcF q k Δ) := mul_nonneg hC7.le (mul_nonneg hS.le hF0.le)
+    linarith only [h4, h6, h7]
+  calc 14 * (rsC7k q k M * (1 / (q : ℝ) ^ (2 * M))) * rsBk q k = 14 * rsC7k q k M * rsBk q k / (q : ℝ) ^ (2 * M) := by
+        ring
+    _ ≤ 1 := (div_le_one hQ).2 h5
+
+/-- The contribution of the seed to the start value of the decaying quantity is at most `a k log q`. -/
+theorem pkMix_tail_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) :
+    14 * (rsC7k q k (rsM q k Δ) * (1 / (q : ℝ) ^ (2 * rsM q k Δ))) * rsBk q k ≤ pkA q k Δ * k * Real.log q := by
+  have hK : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hA := pkMix_five_le hq hk Δ
+  have h1 : 5 * 2 ≤ pkA q k Δ * k := mul_le_mul hA hK (by norm_num) (by linarith only [hA])
+  have h2 : 5 * 2 * (69 / 100) ≤ pkA q k Δ * k * Real.log q :=
+    mul_le_mul h1 (rs_log_q_ge hq) (by norm_num) (by linarith only [h1])
+  have h3 := pkMix_tail_aux hq hk hΔ (sixteen_le_rsM q k Δ) (rsP1_le_two_pow hq hk hΔ)
+  linarith only [h2, h3]
+
+/-- The first term of `pkMix_decay_of_family_cap` before the division by `(1 + μ/E)^T`: `rs_first_le` with the factor
+`qf = 1/q^(2M)` kept. -/
+theorem pkMix_first_le {aS E x0 c7 c7k qf W b bk D nn kk lq : ℝ} (haS : 0 ≤ aS) (hE0 : 0 ≤ E) (hEn : E ≤ nn ^ 2)
+    (hn1 : 1 ≤ nn) (hk0 : 0 ≤ kk) (hl0 : 0 ≤ lq) (hx : x0 ≤ 2 * nn * kk * lq) (hc70 : 0 ≤ c7) (hc7 : c7 ≤ c7k)
+    (hq0 : 0 ≤ qf) (hW0 : 0 ≤ W) (hW : W ≤ nn ^ 2) (hb0 : 0 ≤ b) (hb : b ≤ bk) (hD : 0 < D) (hD14 : 1 / D ≤ 14)
+    (hsm : 14 * (c7k * qf) * bk ≤ aS * kk * lq) :
+    2 * 2 * (aS * E * x0 + c7 * (qf * (W * (b * E / D)))) ≤ 12 * nn ^ 4 * (aS * kk * lq) := by
+  have h := rs_first_le (by norm_num : (0 : ℝ) ≤ 2) haS hE0 hEn hn1 hk0 hl0 hx (mul_nonneg hc70 hq0)
+    (mul_le_mul_of_nonneg_right hc7 hq0) zero_le_one le_rfl hW0 hW hb0 hb hD hD14
+  have h0 : 0 ≤ 2 * 2 * nn ^ 4 := mul_nonneg (by norm_num) (pow_nonneg (by linarith only [hn1]) 4)
+  have h2 : 2 * 2 * nn ^ 4 * (2 * aS * kk * lq + 14 * (c7k * qf) * bk) ≤
+      2 * 2 * nn ^ 4 * (2 * aS * kk * lq + aS * kk * lq) :=
+    mul_le_mul_of_nonneg_left (add_le_add le_rfl hsm) h0
+  calc 2 * 2 * (aS * E * x0 + c7 * (qf * (W * (b * E / D)))) =
+        2 * 2 * (aS * E * x0 + c7 * qf * (1 * (W * (b * E / D)))) := by ring
+    _ ≤ 2 * 2 * nn ^ 4 * (2 * aS * kk * lq + aS * kk * lq) := h.trans h2
+    _ = 12 * nn ^ 4 * (aS * kk * lq) := by ring
+
+/-- `log (1 + u) ≥ (40/41) u` for `0 < u ≤ 1/40`. -/
+theorem pkMix_log_one_add_ge {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 40) : 40 / 41 * u ≤ Real.log (1 + u) := by
+  have h1 : 0 < 1 + u := by linarith only [hu0]
+  have h := Real.one_sub_inv_le_log_of_pos h1
+  have e : 1 - (1 + u)⁻¹ = u / (1 + u) := by
+    rw [eq_div_iff h1.ne', sub_mul, inv_mul_cancel₀ h1.ne']
+    ring
+  have h2 : 40 / 41 * u ≤ u / (1 + u) := by
+    rw [le_div_iff₀ h1]
+    have h3 : 0 ≤ u * (1 / 40 - u) := mul_nonneg hu0.le (by linarith only [hu])
+    linarith only [h3]
+  rw [e] at h
+  exact h2.trans h
+
+/-- A quantity `Z` that decays by the factor `1 + 1/w` per step, `w ≥ 40`, is at most `t/2` after
+`(41/40) w log (2 Z / t)` steps. -/
+theorem pkMix_decay_steps {Z t w : ℝ} {T : ℕ} (hZ : 0 < Z) (ht : 0 < t) (hw : 40 ≤ w)
+    (hT : 41 / 40 * w * Real.log (2 * Z / t) ≤ T) : Z / (1 + 1 / w) ^ T ≤ t / 2 := by
+  have hw0 : 0 < w := by linarith only [hw]
+  have hu0 : 0 < 1 / w := one_div_pos.2 hw0
+  have hu : 1 / w ≤ 1 / 40 := one_div_le_one_div_of_le (by norm_num) hw
+  have hu1 : 0 < 1 + 1 / w := by linarith only [hu0]
+  have hX : 0 < 2 * Z / t := div_pos (mul_pos two_pos hZ) ht
+  have hmain : 2 * Z / t ≤ (1 + 1 / w) ^ T := by
+    rw [← Real.log_le_log_iff hX (pow_pos hu1 T), Real.log_pow]
+    have h1 := mul_le_mul_of_nonneg_left (pkMix_log_one_add_ge hu0 hu) (Nat.cast_nonneg (α := ℝ) T)
+    have h2 := mul_le_mul_of_nonneg_right hT (mul_nonneg (by norm_num : (0 : ℝ) ≤ 40 / 41) hu0.le)
+    have h3 : 41 / 40 * w * Real.log (2 * Z / t) * (40 / 41 * (1 / w)) = Real.log (2 * Z / t) := by
+      have h4 : w * (1 / w) = 1 := mul_one_div_cancel hw0.ne'
+      calc 41 / 40 * w * Real.log (2 * Z / t) * (40 / 41 * (1 / w)) = w * (1 / w) * Real.log (2 * Z / t) := by ring
+        _ = Real.log (2 * Z / t) := by rw [h4, one_mul]
+    rw [h3] at h2
+    exact h2.trans h1
+  have hpow : 0 < (1 + 1 / w) ^ T := pow_pos hu1 T
   rw [div_le_iff₀ hpow]
   have h := (div_le_iff₀ ht).mp hmain
-  generalize (1 + 1 / m / Es) ^ T = p at h ⊢
-  linarith
+  generalize (1 + 1 / w) ^ T = p at h ⊢
+  linarith only [h]
 
 /-- The first remainder term after `pkDecay` gates. -/
 theorem pkMix_term1 {E c T : ℕ} {t : ℝ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hk : 2 ≤ k) (ht : 0 < t)
     (hEs : 1 ≤ (E : ℝ) / rcSigma c) (hT : pkDecay n q k E c Δ t ≤ T) :
     pkZ n q k Δ / (1 + 1 / (8 * pkA q k Δ) / ((E : ℝ) / rcSigma c)) ^ T ≤ t / 2 := by
-  refine pkMix_decay_steps (pkMix_pkZ_pos hn hq hk Δ) ht (by linarith [pkMix_five_le hq hk Δ]) hEs ?_
-  have h1 := Nat.le_ceil (16 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t))
+  have hA := pkMix_five_le hq hk Δ
+  have hw : 40 * 1 ≤ 8 * pkA q k Δ * ((E : ℝ) / rcSigma c) :=
+    mul_le_mul (by linarith only [hA]) hEs zero_le_one (by linarith only [hA])
+  have e1 : 1 / (8 * pkA q k Δ) / ((E : ℝ) / rcSigma c) = 1 / (8 * pkA q k Δ * ((E : ℝ) / rcSigma c)) :=
+    div_div _ _ _
+  rw [e1]
+  refine pkMix_decay_steps (pkMix_pkZ_pos hn hq hk Δ) ht (by linarith only [hw]) ?_
+  have h1 := Nat.le_ceil (41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t))
   have h2 : ((pkDecay n q k E c Δ t : ℕ) : ℝ) ≤ T := by exact_mod_cast hT
   unfold pkDecay at h2
-  have e : 2 * ((E : ℝ) / rcSigma c) * (8 * pkA q k Δ) * Real.log (2 * pkZ n q k Δ / t) =
-      16 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t) := by ring
+  have e : 41 / 40 * (8 * pkA q k Δ * ((E : ℝ) / rcSigma c)) * Real.log (2 * pkZ n q k Δ / t) =
+      41 / 5 * pkA q k Δ * ((E : ℝ) / rcSigma c) * Real.log (2 * pkZ n q k Δ / t) := by ring
   rw [e]
   exact h1.trans h2
 
@@ -278,7 +382,7 @@ theorem pkMix_pkL_div_le {t : ℝ} (hq : 2 ≤ q) (hY : 0 < pkY n q k Δ t) :
     ((pkL n q k Δ t : ℝ) + 1) / (q : ℝ) ^ pkL n q k Δ t ≤ 2 / pkY n q k Δ t := by
   have h2 : 2 * ⌈Real.logb q (pkY n q k Δ t)⌉₊ ≤ pkL n q k Δ t := by
     unfold pkL
-    have := le_max_left ⌈Real.logb q (pkY n q k Δ t)⌉₊ (5 * rsM q k Δ + 1)
+    have := le_max_left ⌈Real.logb q (pkY n q k Δ t)⌉₊ (1000 * (5 * rsM q k Δ + 1))
     omega
   have h1 := succ_div_pow_le hq h2
   have h3 : pkY n q k Δ t ≤ (q : ℝ) ^ ⌈Real.logb q (pkY n q k Δ t)⌉₊ := pow_le_of_logb_le hq hY le_rfl
@@ -454,13 +558,10 @@ theorem Drel_mixed_le_of_cap (hq : 2 ≤ q) (hk : 2 ≤ k) (hΔ : 0 < Δ) (hgap 
         mul_le_mul_of_nonneg_right (by linarith) hlog
       _ = _ := by ring
   -- the first term
-  have hT1 := rs_first_le (by norm_num : (0 : ℝ) ≤ 2) hA0.le hEs0.le hEsn hn1
-    (Nat.cast_nonneg k) hlog hx' hc70 hc7 hqf0 hqf1 hW0 hWn hb0 hb hD hD14
+  have hT1 := pkMix_first_le hA0.le hEs0.le hEsn hn1 (Nat.cast_nonneg k) hlog hx' hc70 hc7 hqf0 hW0 hWn hb0 hb hD hD14
+    (pkMix_tail_le hq hk hΔ)
   have hpow : 0 < (1 + 1 / (8 * pkA q k Δ) / Es) ^ s := by positivity
-  have hZe : 2 * 2 * (n : ℝ) ^ 4 *
-      (2 * pkA q k Δ * k * Real.log q + 14 * rsC7k q k (rsM q k Δ) * rsBk q k) = pkZ n q k Δ := by
-    unfold pkZ
-    ring
+  have hZe : 12 * (n : ℝ) ^ 4 * (pkA q k Δ * k * Real.log q) = pkZ n q k Δ := rfl
   have hZ : pkZ n q k Δ / (1 + 1 / (8 * pkA q k Δ) / Es) ^ s ≤ t / 2 :=
     pkMix_term1 (E := reE G) (c := c) hn2 hq hk ht hEs1 hs
   have hT1' := (div_le_div_of_nonneg_right (hT1.trans hZe.le) hpow.le).trans hZ

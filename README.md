@@ -88,7 +88,7 @@ Counts are for fixed q, k and ε unless ε appears. In the table below the const
 | Random edges of any connected graph | 625 C(q) k log²(2k) T₂ gates, T₂ the 2-design count at error ε/n, ε ≤ 1/4 (the k-design error is also ε/n) | `randomEdgeMatchedErrDivNConst` |
 | Any fixed circuit that contains enough disjoint connected blocks, possibly on different graphs, in which every gate shares a site with at most g earlier and at most g later gates of its block | 2 ⌈R₂⌉ + O(log² n) blocks; the constant depends on g; R₂ is the 2-design count in blocks at a smaller error that depends on n, q, k and ε | `windowsKDesign` |
 
-In the rows for random edges C(q) = 10¹² (1 + log q)³, up to a numerical factor in the rows with T₂. In the two rows with log log n it is of order (1 + log q)⁴ instead (`randomEdgeLogLogC`). In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the middle part of `randomEdgeSharpDesign`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
+In the rows for random edges C(q) = 2 · 10⁹ (1 + log q)², up to a numerical factor in the rows with T₂. In the two rows with log log n it is of order (1 + log q)⁴ instead (`randomEdgeLogLogC`). In the rows with T₂, the proofs use the 2-design only through two copies applied in parallel; the proof files have versions with this weaker hypothesis (names ending in `_of_aFwdLe`). The rows for expansion, star and diameter combine a known 2-design count with the middle part of `randomEdgeSharpDesign`. Fixed sweeps, brickwork among them, are in the next subsection. An older construction with k − 1 strong 2-designs is in `Misc/`.
 
 ### Total cost k log(2k)
 
@@ -106,7 +106,7 @@ Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in th
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
-| Gates on uniformly random pairs of sites | 2·10¹² (1 + log q)³ n A gates | explicit | `randomEdgeAllToAllConstCasc` |
+| Gates on uniformly random pairs of sites | 4·10⁹ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
 | Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
 
 Lower bounds:
