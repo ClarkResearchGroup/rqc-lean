@@ -109,7 +109,7 @@ File names in a row are relative to the folder above the table.
 | Files | Content |
 |---|---|
 | `WeightOneGate`, `VolumeFromDegree` | facts about the weights `λ^{−dist(o, z)}` and the constants; sphere sizes and the volume bound |
-| `MovingWeights` | the bound behind all results that depend on the diameter: for the best centre `o`, the expected weight of the inactive vertices decreases by the factor `1 − (Q − λ)/((Q + λ) Ω)` when every edge of a graph is updated once (`window_le`), and by `w_min` times this for one random edge (`edge_le`). The vertices are sites or tiles |
+| `MovingWeights` | the bound behind all results that depend on the diameter: for the best centre `o`, the expected weight of the inactive sites decreases by the factor `1 − κ`, `κ = (q² − λ)/((q² + λ) Ω)`, when a gate acts on every edge of a graph (`window_le`), and by `1 − κ w_min` for one random edge (`edge_le`) |
 | `WeightWindows` | Theorem W: windows of a fixed schedule |
 | `WeightRandomEdges`, `CutConstants` | the same for i.i.d. edges (`randomEdge_inactive`); `wmin_le_cutW` |
 | `WindowDesigns` | the strong-design theorems of `Designs/Model/TwoQueries/DesignStatement.lean`, through the two criteria |
@@ -143,6 +143,7 @@ Other folders:
 |---|---|
 | `Designs/TwoCopies/MeasurableError/Proof` | the dilated experiment `dilExp` of a comb (unitary dilation `RqcLean/Channel/Dilation`), subset sums of a total variation, the measurable-error theorems |
 | `Designs/Graphs/BfsTree` | breadth-first tree, subtree weights |
+| `Designs/Graphs/FamilyWeights`, `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/{Block, Families, Proof}` | a schedule chosen for the graph (`twoDesignChosen`): weights on a rooted tree; one block of gates on a few sites; consensus in rounds of blocks; the schedule and its depth. The construction is described below |
 | `Designs/Graphs/{GridDAdj, GridDBrick}` | adjacency and windows of the `D`-dimensional grid; brickwork layers and their windows (the grid proofs and the isoperimetry are in `Designs/Strong/Additive/SecondMoments/Sweeps/Grid/`) |
 | `Designs/Strong/Additive/SecondMoments/RandomEdges/{CutBoundary, HittingBound, Volume}` | random edges: same directions, from a lower bound on every cut; from a hitting bound at a fixed number of gates (`annAdvantage_le_of_hit`); the two theorems of `VolumeStatement.lean`, through the two criteria |
 | `Designs/Weak/Relative/SecondMoments/{CriterionProof, Merges, CrossingRate, SignChain/JointBlocks, ChannelComparison, Converse}` | the relative-error criterion for two copies: merging of parts along a gate list; the crossing rate and the one-block potential estimate; the sign chain as a process on signed partitions; the comparison of the two-copy channel with Haar in the completely positive order; the converse |
@@ -151,6 +152,22 @@ Other folders:
 Core additions: `RqcLean/Pauli/Weyl.lean` (Weyl/Pauli basis), `RqcLean/Haar/PauliTwirl.lean` (Haar twirl in an
 orthogonal unitary basis, lift to an extra tensor factor), `RqcLean/Channel/Dilation.lean` (unitary dilation of a Kraus
 family on a system with an ancilla).
+
+### The schedule chosen for a graph (`twoDesignChosen`)
+
+Take a breadth-first spanning tree of the graph. The family of a site is the site with its children in the tree, so a
+family has at most `Δ + 1` sites, and the graph connects them. A block repeats sweeps of the edges inside one family, a
+number of times that depends only on `q` and `Δ`. A block that starts with at least one active site ends with all of its
+sites active, except with a probability that decreases as `q^{-2r}` in the number `r` of active sites at the start.
+Families of sites at even depth are disjoint, and so are those of sites at odd depth. One round runs all blocks of even
+depth in parallel, then all blocks of odd depth.
+
+To count the rounds, fix a centre `o` and give each site a weight that depends on its tree path to `o`: in every family,
+all members except the one closest to `o` have the same weight, and together half of the weight of that one. The total
+weight is at most 3. For the centre with the smallest relative weight of inactive sites, a fixed fraction of this weight
+lies in families that have active and inactive sites, and one round activates a fixed fraction of it. So each round
+multiplies the smallest relative weight by at most `31/32` in expectation. It is at least `(2Δ)^{-2 diam G}/3` before
+consensus, which gives a depth of order `diam G + log (n/ε)`.
 
 ## Deviations from the notes
 

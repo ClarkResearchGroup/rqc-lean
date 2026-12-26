@@ -1,5 +1,5 @@
-import Designs.Graphs.ConnectedTilesDefs
 import Designs.Graphs.EdgeColouring
+import Misc.Designs.Architectures.Expander.TileDefs
 import Misc.Designs.StrongKDesign.Graph.Expander.Coloring
 import Misc.Designs.StrongKDesign.BlockMiddle.TileTree
 import Designs.KCopies.HilbertSchmidt.BlockSweeps

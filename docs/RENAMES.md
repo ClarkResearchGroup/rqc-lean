@@ -2756,3 +2756,30 @@ variance_sites_le, sum_siteSum_signLaw, sum_siteSum_sq_signLaw, haarSum, haarSum
 `Designs/LowerBounds/WeakDepth/Chain` with the lightcones (`cone*`, `layersCone`, `exists_packing`) and the weights of diagonal Pauli strings
 (`dmass*`, `suppIn*`, `kappa`, `rho`); in `Designs/LowerBounds/WeakDepth/Proof` the law of the measured strings (`ket0`, `lawAvg_zsq`,
 `haarLaw_zsq`, `pLaw`, `moment_pLaw`, `collStat`, `circuit_moment`, `gam`, `weakLowerExp_le` and their lemmas).
+## The chosen schedule for 2-designs from a spanning tree (26 Dec 2026)
+
+The statement `TwoDesignChosen` is unchanged. Its proof uses the families (a site and its children) of a breadth-first tree in place of connected
+tiles: new modules `Designs/Graphs/FamilyWeights` and `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Families`.
+
+| old module | new module |
+|---|---|
+| `Designs/Graphs/ConnectedTiles` | `Misc/Designs/Architectures/Expander/Tiles` |
+| `Designs/Graphs/ConnectedTilesDefs` | `Misc/Designs/Architectures/Expander/TileDefs` |
+| `Designs/Graphs/TileQuotient` | added to `Misc/Designs/Architectures/Expander/Quotient` |
+| `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Tiles` | deleted |
+
+| old name | new name |
+|---|---|
+| `Chosen.spans_blockEdges` | `Chosen.spans_fam` |
+| `Chosen.exists_params` | `Chosen.exists_repetitions` |
+| `Chosen.TileRound.round_contract`, `Chosen.TileRound.tile_tail` | `Families.Phi_contract`, `Families.families_tail` |
+| `Moving.Fires`, `Moving.Fires.out_le`, `Moving.fires_gate` | `Moving.gate_out_le` |
+
+`Chosen.GoodRound` has the factor 3 in place of 2, asks for a connected gate list (`IsWindow`) in place of `CoversG`, and says nothing about the
+reversed round. In `Designs/TwoCopies/WeightFunction/MovingWeights`, `flow_le`, `list_le`, `window_le`, `below`, `pot` and `pot_contract` are about gates
+on sites; the arguments `st`, `W`, `p` and `Q` of the general form are gone. `ex_finset_sum` (private in
+`Designs/TwoCopies/Criteria/InfluenceDecay`) is now in `Designs/TwoCopies/VoterReduction/Coins`.
+
+Deleted: the structure `Chosen.TileRound` with its lemmas, the structure `Chosen.Params` with its lemmas, `Chosen.tileRho`, `Chosen.tileRho_bounds`,
+`Chosen.connIn_pair`, `Chosen.exists_colouring`, `Chosen.shuf_flatMap`, `Chosen.round_small`, `Chosen.round_large`, `Chosen.blockGates_reverse`,
+`Chosen.Shuf.reverse`.

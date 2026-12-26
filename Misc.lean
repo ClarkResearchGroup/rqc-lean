@@ -60,7 +60,9 @@ import Misc.Designs.Architectures.Expander.RandomEdgeExp.Assembly
 import Misc.Designs.Architectures.Expander.RandomEdgeExp.Middle
 import Misc.Designs.Architectures.Expander.RandomEdgeExp.QSectorW
 import Misc.Designs.Architectures.Expander.RandomEdgeExpanderStatement
+import Misc.Designs.Architectures.Expander.TileDefs
 import Misc.Designs.Architectures.Expander.TileTree
+import Misc.Designs.Architectures.Expander.Tiles
 import Misc.Designs.Architectures.Expander.WinStatement
 import Misc.Designs.Architectures.Grid.GridDBrickworkProof
 import Misc.Designs.Architectures.Grid.GridDBrickworkStatement

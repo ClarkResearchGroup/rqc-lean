@@ -27,13 +27,12 @@ import Designs.Graphs.Brickwork
 import Designs.Graphs.CompleteTree
 import Designs.Graphs.CompleteTreeStatement
 import Designs.Graphs.ConnectedEdgeSets
-import Designs.Graphs.ConnectedTiles
-import Designs.Graphs.ConnectedTilesDefs
 import Designs.Graphs.CutClassDefs
 import Designs.Graphs.CutClasses
 import Designs.Graphs.EdgeColouring
 import Designs.Graphs.EdgeWeight
 import Designs.Graphs.ExpansionStatement
+import Designs.Graphs.FamilyWeights
 import Designs.Graphs.GraphPacking
 import Designs.Graphs.GraphWindow
 import Designs.Graphs.GridDAdj
@@ -49,7 +48,6 @@ import Designs.Graphs.Staircase
 import Designs.Graphs.StaircaseStatement
 import Designs.Graphs.SubListing
 import Designs.Graphs.SweepIndex
-import Designs.Graphs.TileQuotient
 import Designs.Graphs.TiledSweeps
 import Designs.Graphs.Tiles
 import Designs.Graphs.TreePacking
@@ -398,8 +396,8 @@ import Designs.Strong.Additive.SecondMoments.RandomEdges.Volume
 import Designs.Strong.Additive.SecondMoments.RandomEdges.VolumeStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.BrickworkErrorForm
 import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Block
+import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Families
 import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Proof
-import Designs.Strong.Additive.SecondMoments.Sweeps.Chosen.Tiles
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamMass
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPath
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathProof
