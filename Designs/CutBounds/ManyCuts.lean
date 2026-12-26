@@ -1,4 +1,5 @@
 import RqcLean.Entropy.Pinching.Family
+import Designs.CutBounds.OneCut
 import Designs.CutBounds.SwapOperators
 import Designs.Graphs.CutClasses
 
@@ -136,25 +137,6 @@ theorem sum_signLaw {ρ : Matrix (Two n q) (Two n q) ℂ} (hρ : ρ.trace = 1) :
 section Input
 
 variable [NeZero q]
-
-/-- `|0…0⟩` on both copies. -/
-def zeroTwo (n q : ℕ) [NeZero q] : Two n q := siteE n q fun _ => (0, 0)
-
-theorem wallPerm_zeroTwo (S : Finset (Fin n)) : wallPerm S (zeroTwo n q) = zeroTwo n q := by
-  refine Prod.ext (Prod.ext ?_ rfl) rfl
-  funext i k
-  by_cases h : k ∈ S <;> fin_cases i <;> simp [wallPerm, h, zeroTwo, siteE] <;> rfl
-
-theorem trace_wallOp_zero (S : Finset (Fin n)) : (wallOp S * pure (zeroTwo n q)).trace = 1 := by
-  rw [Matrix.trace, Finset.sum_eq_single (zeroTwo n q)]
-  · rw [Matrix.diag_apply, wallOp_mul_apply, wallPerm_zeroTwo]
-    simp [pure]
-  · intro x _ hx
-    rw [Matrix.diag_apply, wallOp_mul_apply]
-    have h : wallPerm S x ≠ zeroTwo n q := fun h => hx (by
-      rw [← wallPerm_wallPerm S x, h, wallPerm_zeroTwo])
-    simp [pure, Matrix.diagonal_apply, h]
-  · simp
 
 /-- The site swap test. -/
 def siteTest (n q : ℕ) [NeZero q] : ParTest n q 2 0 Unit (Fin n → Bool) where

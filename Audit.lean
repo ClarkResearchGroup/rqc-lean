@@ -1097,6 +1097,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.parErrLe_iidLawW_add_mul
 #print axioms StrongKDesign.aFwdLe_of_sErrLe
 #print axioms StrongKDesign.cut_lower_of_parErrLe
+#print axioms StrongKDesign.graph_log_lower_quarter
 #print axioms StrongKDesign.graph_log_lower_of_parErrLe
 #print axioms StrongKDesign.ConeLower.cone_lower_diam
 

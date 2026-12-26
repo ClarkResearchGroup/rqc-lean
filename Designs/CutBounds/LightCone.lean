@@ -965,12 +965,13 @@ theorem mc_lower {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (
   have h4 := log_le_of_parErrLe hq hn (reW_nonneg G) (sum_reW (reE_pos (by omega) hconn))
     (Finset.singleton_nonempty x) hne hθ4 (h 2 0 (by norm_num))
   rw [cutW_reW_eq_bd] at h4
-  have hcut : (reE G : ℝ) * Real.log (1 / θ) ≤ 24 * d * T₂ := by
+  have hcut : (reE G : ℝ) * Real.log (1 / θ) ≤ 4 * d * T₂ := by
     have hbd' : ((SetChain.bd G {x}).card : ℝ) ≤ d := by exact_mod_cast hbd
     calc (reE G : ℝ) * Real.log (1 / θ)
-        ≤ reE G * (24 * (((SetChain.bd G {x}).card : ℝ) / reE G) * T₂) := mul_le_mul_of_nonneg_left h4 hE.le
-      _ = 24 * ((SetChain.bd G {x}).card : ℝ) * T₂ := by field_simp
+        ≤ reE G * (4 * (((SetChain.bd G {x}).card : ℝ) / reE G) * T₂) := mul_le_mul_of_nonneg_left h4 hE.le
+      _ = 4 * ((SetChain.bd G {x}).card : ℝ) * T₂ := by field_simp
       _ ≤ _ := by gcongr
+  have h0 : 0 ≤ (d : ℝ) * T₂ := mul_nonneg hd0.le hT
   linarith
 
 end CountLower
