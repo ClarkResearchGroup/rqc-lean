@@ -253,21 +253,6 @@ theorem mul_le_div_log {N x : ℝ} (hN : 0 ≤ N) (hx0 : 0 < x) : N * (1 / x) �
   rw [mul_one_div]
   exact div_le_div_of_nonneg_left hN h1 h2
 
-/-- The last step: `R` is the number of gates per unit of logarithm and `W` the sum of the logarithms. -/
-theorem pairs_arith {R W N T δ C : ℝ} (hδ1 : δ ≤ 1) (hR0 : 0 < R) (hR : 12 ≤ δ * R) (hW : 1 ≤ W)
-    (hC : 4 * C ≤ δ * W) (hN : (1 - δ / 4) * W - C ≤ N) (hT : (R - 3) * N - 3 ≤ T) : (1 - δ) * (R * W) ≤ T := by
-  have h1 : (1 - δ / 2) * W ≤ N := by linarith only [hC, hN]
-  have h2 : 0 ≤ (1 - δ / 2) * W := mul_nonneg (by linarith only [hδ1]) (by linarith only [hW])
-  have h3 : (1 - δ / 4) * R ≤ R - 3 := by linarith only [hR]
-  have h4 : 0 ≤ R - 3 := by
-    have h5 := mul_nonneg (sub_nonneg.2 hδ1) hR0.le
-    linarith only [h5, hR]
-  have h5 : (R - 3) * ((1 - δ / 2) * W) ≤ (R - 3) * N := mul_le_mul_of_nonneg_left h1 h4
-  have h6 : (1 - δ / 4) * R * ((1 - δ / 2) * W) ≤ (R - 3) * ((1 - δ / 2) * W) := mul_le_mul_of_nonneg_right h3 h2
-  have h7 : 12 * W ≤ δ * R * W := mul_le_mul_of_nonneg_right hR (by linarith only [hW])
-  have h8 : 0 ≤ δ ^ 2 * (R * W) := mul_nonneg (sq_nonneg δ) (mul_nonneg hR0.le (by linarith only [hW]))
-  linarith only [h5, h6, h7, h8, hT, hW]
-
 /-- `r = (G n + p) / (n (n - 1))` is at most `1 / (R - 2)`, where `R = n / G`. -/
 theorem sub_two_le_one_div {R G n p r : ℝ} (hn : 10 ≤ n) (hp0 : 0 < p) (hp : p ≤ 2 / 5) (hG : G = 2 - 2 * p)
     (hRG : R * G = n) (hr0 : 0 < r) (hr : r * (n * (n - 1)) = G * n + p) : R - 2 ≤ 1 / r := by
@@ -285,19 +270,15 @@ theorem sub_two_le_one_div {R G n p r : ℝ} (hn : 10 ≤ n) (hp0 : 0 < p) (hp :
   rw [e]
   linarith only [g2, g3]
 
-/-- `log L ≤ t L - 1 - log t`. -/
-theorem log_le_mul_sub {L t : ℝ} (hL : 0 < L) (ht : 0 < t) : Real.log L ≤ t * L - 1 - Real.log t := by
-  have h1 := Real.log_le_sub_one_of_pos (mul_pos ht hL)
-  rw [Real.log_mul ht.ne' hL.ne'] at h1
-  linarith only [h1]
-
 end SharpLower
 
 open SharpLower StrongKDesign RandomSchedule
 
-/-- **Random pairs of sites: the sharp lower bound for strong 2-designs.** -/
+/-- **Random pairs of sites: the sharp lower bound for strong 2-designs.** With `R` the number of gates per unit of
+logarithm, `depth_lower_of_chain` gives `T ≥ (R - 3) N - 3` for `N = 3/2 log n + log (1/ε) - ½ log log (2/ε) - C₀`,
+`C₀ = log 8 + log 6 + log (6 √12) < 7.28`, and `3 N + 3 ≤ 0.72 R`. -/
 theorem twoDesignPairsLower : TwoDesignPairsLower := by
-  intro q δ hq hδ
+  intro q n k T ε h0 h1 hq hk hε hε8 hL hdes
   have : NeZero q := ⟨by omega⟩
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = (q : ℝ) ^ 2 := ⟨_, rfl⟩
@@ -317,36 +298,26 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
   obtain ⟨G, hG⟩ : ∃ G, G = 2 - 2 * p := ⟨_, rfl⟩
   have hG0 : 0 < G := by linarith only [hG, hp]
   have hG2 : G < 2 := by linarith only [hG, hp0]
-  -- the constants
-  obtain ⟨b, hb⟩ : ∃ b, b = Real.log (6 * √(8 + 4 * 1)) := ⟨_, rfl⟩
-  obtain ⟨C, hC⟩ : ∃ C, C = Real.log 8 + Real.log 6 + b + δ / 4 - Real.log (δ / 2) / 2 := ⟨_, rfl⟩
-  obtain ⟨M, hM⟩ : ∃ M, M = 24 / δ + Real.exp (4 * |C| / δ + 1) := ⟨_, rfl⟩
-  refine ⟨1 / 432, ⌈M⌉₊ + 10, by norm_num, ?_⟩
-  intro n k T ε h0 h1 hn hk hε hε8 hL hdes
-  have hn10 : 10 ≤ n := by omega
+  -- the size of `log (2/ε)` and `n`
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log (2 / ε) := ⟨_, rfl⟩
+  rw [← hLdef] at hL
+  have hL1 : 1 ≤ L := by
+    rw [hLdef, Real.le_log_iff_exp_le (div_pos two_pos hε), le_div_iff₀ hε]
+    have h2 := mul_le_mul_of_nonneg_left hε8 (Real.exp_pos 1).le
+    linarith only [Real.exp_one_lt_d9, h2]
+  have hL0 : 0 < L := by linarith only [hL1]
+  have hn432 : (432 : ℝ) ≤ n := by linarith only [hL, hL1]
+  have hn10 : 10 ≤ n := by
+    have h2 : 432 ≤ n := by exact_mod_cast hn432
+    omega
   have hn10' : (10 : ℝ) ≤ n := by exact_mod_cast hn10
   have hn0 : (0 : ℝ) < n := by linarith only [hn10']
-  have hnM : M ≤ n := (Nat.le_ceil M).trans (by exact_mod_cast (by omega : ⌈M⌉₊ ≤ n))
-  have hexp0 := Real.exp_pos (4 * |C| / δ + 1)
-  have hδn : 24 ≤ δ * n := by
-    have h2 : 24 / δ ≤ n := by linarith only [hnM, hM, hexp0]
-    have h3 := (div_le_iff₀ hδ).1 h2
-    linarith only [h3]
-  have hlogn : 4 * |C| / δ + 1 ≤ Real.log n := by
-    rw [Real.le_log_iff_exp_le hn0]
-    have h2 : 0 < 24 / δ := div_pos (by norm_num) hδ
-    linarith only [hnM, hM, h2]
-  have hC0 : 0 ≤ 4 * |C| / δ := div_nonneg (mul_nonneg (by norm_num) (abs_nonneg C)) hδ.le
-  have hlogn1 : 1 ≤ Real.log n := by linarith only [hlogn, hC0]
   have hlogε : 0 ≤ Real.log (1 / ε) - Real.log 8 := by
     have h2 : (8 : ℝ) ≤ 1 / ε := by
       rw [le_div_iff₀ hε]
       linarith only [hε8]
     have h3 := Real.log_le_log (by norm_num) h2
     linarith only [h3]
-  have hlog8 : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
-  obtain ⟨W, hW⟩ : ∃ W, W = 3 / 2 * Real.log n + Real.log (1 / ε) := ⟨_, rfl⟩
-  have hW1 : 1 ≤ W := by linarith only [hW, hlogn1, hlogε, hlog8]
   -- the number of gates per unit of logarithm
   obtain ⟨R, hR⟩ : ∃ R, R = (Q + 1) / (2 * (Q - 1)) * n := ⟨_, rfl⟩
   have hRG : R * G = n := by
@@ -361,18 +332,10 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
   have hR0 : 0 < R := by
     rw [hR]
     exact mul_pos (div_pos (by linarith only [hQ4]) (by linarith only [hQ4])) hn0
-  have hgoal : (1 - δ) * ((Q + 1) / (2 * (Q - 1))) * n * W = (1 - δ) * (R * W) := by
-    rw [hR]
-    ring
-  rw [← hQ, ← hW, hgoal]
-  rcases le_total 1 δ with hδ1 | hδ1
-  · have h2 := mul_nonneg (sub_nonneg.2 hδ1) (mul_nonneg hR0.le (by linarith only [hW1] : 0 ≤ W))
-    have h3 : (0 : ℝ) ≤ T := Nat.cast_nonneg T
-    linarith only [h2, h3]
-  have hδR : 12 ≤ δ * R := by
-    have h2 : δ * R * G ≤ δ * R * 2 := mul_le_mul_of_nonneg_left hG2.le (mul_pos hδ hR0).le
-    have h3 : δ * R * G = δ * n := by rw [mul_assoc, hRG]
-    linarith only [h2, h3, hδn]
+  have hRn : (n : ℝ) ≤ 2 * R := by
+    have h2 := mul_le_mul_of_nonneg_left hG2.le hR0.le
+    linarith only [h2, hRG]
+  rw [← hQ, ← hR]
   -- the parameters of the chain
   have hD : (0 : ℝ) < n * (n - 1) := mul_pos hn0 (by linarith only [hn10'])
   obtain ⟨r, hr⟩ : ∃ r, r = (G * n + p) / ((n : ℝ) * (n - 1)) := ⟨_, rfl⟩
@@ -455,29 +418,25 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
       rw [hx]
       exact div_mul_cancel₀ _ hn0.ne'
     linarith only [h3, h4, h5, hG, hp]
-  have hlog : 36 * (8 + 4 * 1) * Real.log (2 / ε) ≤ (n : ℝ) := by linarith only [hL]
+  have hlog : 36 * (8 + 4 * 1) * Real.log (2 / ε) ≤ (n : ℝ) := by linarith only [hL, hLdef]
   have hdepth := depth_lower_of_chain (κ := 1 - x) (μ := 1 + r) (ρ := 1 - r) (B := 1) (T := T) hq hk (by omega) hε hε8
     (sub_pos.2 hx1) (by linarith only [hx0]) (by linarith only [hr0]) (sub_pos.2 hr1) (by linarith only [hr0])
     zero_le_one hK hdrift (fun V _ => pairOp_var_le hq h0 h1 V) hgrow hstay hv (randomEdges (unifW n) h0 h1 T)
     ⟨0, by omega⟩ (fun F => mean_suppEx_eq_iterate (unifW n) h0 h1 T F _) hdes hlog
   -- the three numerators
-  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log (2 / ε) := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = Real.log (6 * √(8 + 4 * 1)) := ⟨_, rfl⟩
   rw [← hLdef, ← hb] at hdepth
-  rw [← hLdef] at hlog
-  have hL1 : 1 ≤ L := by
-    rw [hLdef, Real.le_log_iff_exp_le (div_pos two_pos hε), le_div_iff₀ hε]
-    have h2 := mul_le_mul_of_nonneg_left hε8 (Real.exp_pos 1).le
-    linarith only [Real.exp_one_lt_d9, h2]
-  have hL0 : 0 < L := by linarith only [hL1]
+  rw [← hLdef] at hlog ⊢
   have hN2 : 0 ≤ Real.log n - Real.log 6 :=
     sub_nonneg.2 (Real.log_le_log (by norm_num) (by linarith only [hn10']))
-  have hN3 : 0 ≤ Real.log n / 2 - Real.log L / 2 - b := by
-    have h2 : Real.log (36 * (8 + 4 * 1) * L) ≤ Real.log n := Real.log_le_log (mul_pos (by norm_num) hL0) hlog
+  have hb2 : Real.log (36 * (8 + 4 * 1)) = 2 * b := by
     have h3 : (36 : ℝ) * (8 + 4 * 1) = (6 * √(8 + 4 * 1)) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (by norm_num)]
       norm_num
-    have h4 : Real.log (36 * (8 + 4 * 1)) = 2 * b := by rw [h3, Real.log_pow, hb, Nat.cast_ofNat]
-    rw [Real.log_mul (by norm_num) hL0.ne', h4] at h2
+    rw [h3, Real.log_pow, hb, Nat.cast_ofNat]
+  have hN3 : 0 ≤ Real.log n / 2 - Real.log L / 2 - b := by
+    have h2 : Real.log (36 * (8 + 4 * 1) * L) ≤ Real.log n := Real.log_le_log (mul_pos (by norm_num) hL0) hlog
+    rw [Real.log_mul (by norm_num) hL0.ne', hb2] at h2
     linarith only [h2]
   have g1 := mul_le_div_neg_log hlogε hx0 hx1
   have g2 := mul_le_div_log hN2 hr0
@@ -485,26 +444,38 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
   rw [hxR] at g1
   have g4 := mul_le_mul_of_nonneg_left hrR hN2
   have g5 := mul_le_mul_of_nonneg_left hrR hN3
-  -- the logarithm of `log (2/ε)`
-  have hLW : L ≤ 1 + W := by
-    have h2 : Real.log (2 / ε) = Real.log 2 + Real.log (1 / ε) := by
-      rw [← Real.log_mul two_ne_zero (one_div_pos.2 hε).ne', mul_one_div]
-    have h3 := Real.log_le_sub_one_of_pos (two_pos : (0 : ℝ) < 2)
-    linarith only [hLdef, h2, h3, hW, hlogn1]
-  have hloglog := log_le_mul_sub hL0 (half_pos hδ)
-  have hLW' := mul_le_mul_of_nonneg_left hLW hδ.le
-  have hCW : 4 * C ≤ δ * W := by
-    have h2 := mul_le_mul_of_nonneg_left hlogn hδ.le
-    have h3 : δ * (4 * |C| / δ + 1) = 4 * |C| + δ := by
-      have h5 : 4 * |C| / δ * δ = 4 * |C| := div_mul_cancel₀ _ hδ.ne'
-      linear_combination h5
-    have h4 : δ * Real.log n ≤ δ * W :=
-      mul_le_mul_of_nonneg_left (by linarith only [hW, hlogn1, hlogε, hlog8]) hδ.le
-    linarith only [h2, h3, h4, le_abs_self C, hδ]
-  refine pairs_arith (N := (Real.log (1 / ε) - Real.log 8) + (Real.log n - Real.log 6) +
-    (Real.log n / 2 - Real.log L / 2 - b)) hδ1 hR0 hδR hW1 hCW ?_ ?_
-  · linarith only [hC, hW, hloglog, hLW']
-  · linarith only [hdepth, g1, g2, g3, g4, g5, hlogε, hN2, hN3]
+  -- the numerical constants, as multiples of `log 2`
+  have hpow : ∀ m : ℕ, Real.log ((2 : ℝ) ^ m) = m * Real.log 2 := fun m => Real.log_pow m 2
+  have c8 : Real.log 8 ≤ 2.08 := by
+    have h2 := hpow 3
+    rw [show (2 : ℝ) ^ 3 = 8 by norm_num, Nat.cast_ofNat] at h2
+    linarith only [h2, Real.log_two_lt_d9]
+  have c6 : Real.log 6 ≤ 2.08 := (Real.log_le_log (by norm_num) (by norm_num)).trans c8
+  have cb : 2 * b ≤ 6.24 := by
+    have h2 := hpow 9
+    rw [show (2 : ℝ) ^ 9 = 512 by norm_num, Nat.cast_ofNat] at h2
+    have h3 : Real.log (36 * (8 + 4 * 1)) ≤ Real.log 512 := Real.log_le_log (by norm_num) (by norm_num)
+    linarith only [h2, h3, hb2, Real.log_two_lt_d9]
+  -- the lower-order terms cost at most `0.72 R`
+  have hlogn : Real.log n ≤ n / 16 + 1.8 := by
+    have h2 := hpow 4
+    rw [show (2 : ℝ) ^ 4 = 16 by norm_num, Nat.cast_ofNat] at h2
+    have h3 := Real.log_le_sub_one_of_pos (div_pos hn0 (show (0 : ℝ) < 16 by norm_num))
+    rw [Real.log_div hn0.ne' (by norm_num)] at h3
+    linarith only [h2, h3, Real.log_two_lt_d9]
+  have hlogε' : Real.log (1 / ε) ≤ L := by
+    rw [hLdef]
+    exact Real.log_le_log (one_div_pos.2 hε) (div_le_div_of_nonneg_right one_le_two hε.le)
+  have hlogL : 0 ≤ Real.log L := Real.log_nonneg hL1
+  have hlog8 : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
+  have hlog6 : 0 ≤ Real.log 6 := Real.log_nonneg (by norm_num)
+  have hb0 : 0 ≤ b := by
+    have h2 : 0 ≤ Real.log (36 * (8 + 4 * 1)) := Real.log_nonneg (by norm_num)
+    linarith only [h2, hb2]
+  have g6 := mul_le_mul_of_nonneg_left
+    (show 0.72 ≤ 8 - Real.log 8 - Real.log 6 - b by linarith only [c8, c6, cb]) hR0.le
+  linarith only [hdepth, g1, g2, g3, g4, g5, g6, hlogε, hN2, hN3, hlogn, hlogε', hL, hRn, hn432, hlogL, hlog8, hlog6,
+    hb0]
 
 end StrongDesign
 

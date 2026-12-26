@@ -267,7 +267,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `TwoDesignPerfectMatchingsLower` | Random perfect matchings, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Matchings.lean` |
-| `TwoDesignPairsLower` | Random pairs of sites, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Pairs.lean` |
+| `TwoDesignPairsLower` | Random pairs of sites, lower bound. For `q, k ≥ 2`, `ε ≤ 1/8` and `log (2/ε) ≤ n/432`, a strong `k`-design with additive error `ε` needs `(q² + 1) / (2 (q² − 1)) · n (3/2 log n + log (1/ε) − ½ log log (2/ε) − 8)` gates. | `Designs/LowerBounds/SharpTwoDesign/Pairs.lean` |
 
 ### `LowerBounds/WeakRelativeError.lean`
 
