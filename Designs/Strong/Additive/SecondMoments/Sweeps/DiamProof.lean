@@ -1,21 +1,26 @@
-import Designs.Model.LayeredSweep
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamSweep
-import Designs.Strong.Additive.SecondMoments.Sweeps.DiamRestart
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
 import Designs.TwoCopies.MeasurableError.Proof
 import Designs.TwoCopies.ConflictCounts.WindowTools
 import Designs.Model.TwoCopies
 
 /-!
-# Two-copy count for a fixed sweep from the diameter
+# Two-copy count from the diameter for sweeps with every edge once
 
-Proof of `DiameterSweeps` (`DiamStatement.lean`).
+Consensus of the biased voter model behind `DiameterSweeps` (`DiamStatement.lean`). The circuit is a sequence of sweeps
+`β 0, β 1, …`; each fires every edge of `G` once, in its own order (`FiresOnce`).
+
+One sweep lowers the mass of zeros by a multiple of its favourable weight and raises it by a small multiple of its
+unfavourable weight. The unfavourable weight of one sweep is at most a constant times the favourable weight of that
+sweep and the next two (`witness_sum`). The potential `aheadMass` is the mass of zeros minus a multiple of the
+favourable weight expected in the next two sweeps; it contracts in every sweep.
 
 ## Main results
 
-* `block_contract`: over `B₀ ++ B₀` the mass of zeros of the walk tree contracts in expectation.
-* `sweep_tail`: from one site, `2 t` sweeps fail to reach consensus with probability at most `diamMass · a^D ρ^t`.
-* `alpha_le`: from one site, consensus fails with probability at most `ε / n` after enough repetitions;
+* `look_ahead`: the favourable weight expected in the next two sweeps is at most a constant times the mass of zeros.
+* `sweep_contract`: one sweep contracts `aheadMass` in expectation, unless almost all of it is lost.
+* `sweep_tail`: from one site, `t` sweeps fail to reach consensus with probability at most `2 · diamMass · a^D ρ^t`.
+* `alpha_le`: from one site, consensus fails with probability at most `ε / n` after enough sweeps;
   `diameterSweeps : DiameterSweeps` follows in `DiamUnified.lean`.
 -/
 
@@ -29,46 +34,40 @@ open StrongDesign StrongDesign.Coins
 
 variable {n q : ℕ}
 
-/-! ## Constants, depending on `q`, `Δ`, `χ` only -/
+/-! ## Constants, depending on `q` and `Δ` only -/
 
-/-- `(1 - p) ^ (5 Δ + 2)`, the probability of a witness. -/
-def rho0 (q Δ : ℕ) : ℝ := (1 - coefP q) ^ (5 * Δ + 2)
+/-- `(1 - p) ^ (18 Δ + 2)`, the probability of a witness. -/
+def rho0 (q Δ : ℕ) : ℝ := (1 - coefP q) ^ (2 * (9 * Δ) + 2)
 
-/-- Unfavourable weight of the first sweep over favourable weight of both sweeps. -/
+/-- Unfavourable weight of a sweep over favourable weight of that sweep and the next two. -/
 def cW (q Δ : ℕ) : ℝ := Δ * ((q : ℝ) ^ 2 + 1) / rho0 q Δ * (2 * Δ : ℕ)
 
 /-- Ratio of neighbouring gate weights times the number of neighbours. -/
 def cDK (q Δ : ℕ) : ℝ := (2 * Δ : ℕ) * ((q : ℝ) ^ 2 + 2)
 
-/-- Weight of the second sweep over the first. -/
-def cTwo (q Δ χ : ℕ) : ℝ := (1 + cDK q Δ) ^ χ
-
-/-- All unfavourable weight over all favourable weight. -/
-def cU (q Δ χ : ℕ) : ℝ := (1 + cTwo q Δ χ) * cW q Δ + cTwo q Δ χ
-
 /-- The slack `η` of the branching factor `a = q² + η`. -/
-def diamEta (q Δ χ : ℕ) : ℝ := 1 / (4 * (cU q Δ χ + 1))
+def diamEta (q Δ : ℕ) : ℝ := 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / (cW q Δ + 1))
 
 /-- The branching factor. -/
-def diamA (q Δ χ : ℕ) : ℝ := (q : ℝ) ^ 2 + diamEta q Δ χ
+def diamA (q Δ : ℕ) : ℝ := (q : ℝ) ^ 2 + diamEta q Δ
 
 /-- Bound on the total mass of the tree. -/
-def diamMass (q Δ χ : ℕ) : ℝ := 1 + 2 / (1 - (q : ℝ) ^ 2 / diamA q Δ χ)
+def diamMass (q Δ : ℕ) : ℝ := 1 + 2 / (1 - (q : ℝ) ^ 2 / diamA q Δ)
 
-/-- Mass of zeros over weight of the disagreeing tree edges. -/
-def cZ (q Δ χ : ℕ) : ℝ :=
-  1 / (1 - (q : ℝ) ^ 2 / diamA q Δ χ) +
-    (1 + 2 / (1 - (q : ℝ) ^ 2 / diamA q Δ χ)) / ((1 - (q : ℝ) ^ 2 / diamA q Δ χ) * (1 / diamMass q Δ χ))
+/-- Mass of zeros over weight of the disagreeing tree edges, if the ones have mass at least `1 / (2 diamMass)`. -/
+def cZ (q Δ : ℕ) : ℝ :=
+  1 / (1 - (q : ℝ) ^ 2 / diamA q Δ) +
+    (1 + 2 / (1 - (q : ℝ) ^ 2 / diamA q Δ)) / ((1 - (q : ℝ) ^ 2 / diamA q Δ) * (1 / (2 * diamMass q Δ)))
 
-/-- Mass of zeros over expected favourable weight of a block. -/
-def cL (q Δ χ : ℕ) : ℝ := cZ q Δ χ * (1 + cDK q Δ) * (cW q Δ + 1)
+/-- Mass of zeros over expected favourable weight of three sweeps. -/
+def cL (q Δ : ℕ) : ℝ := cZ q Δ * ((1 + cDK q Δ) * (cW q Δ + 1)) + 2 * diamMass q Δ
 
-/-- Contraction per block of two sweeps. -/
-def diamRho (q Δ χ : ℕ) : ℝ := 1 - 1 / ((q : ℝ) ^ 2 + 1) / (2 * cL q Δ χ)
+/-- Contraction per sweep. -/
+def diamRho (q Δ : ℕ) : ℝ := 1 - 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / cL q Δ)
 
 section Constants
 
-variable {Δ χ : ℕ} (hq : 2 ≤ q)
+variable {Δ : ℕ} (hq : 2 ≤ q)
 include hq
 
 theorem four_le_sq : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by
@@ -87,79 +86,80 @@ theorem cW_nonneg : 0 ≤ cW q Δ := by
 omit hq in
 theorem cDK_nonneg : 0 ≤ cDK q Δ := by unfold cDK; positivity
 
-omit hq in
-theorem one_le_cTwo : 1 ≤ cTwo q Δ χ := one_le_pow₀ (le_add_of_nonneg_right cDK_nonneg)
-
-theorem cU_nonneg : 0 ≤ cU q Δ χ := by
-  have h1 := cW_nonneg (Δ := Δ) hq
-  have h2 := one_le_cTwo (q := q) (Δ := Δ) (χ := χ)
-  unfold cU
-  exact add_nonneg (mul_nonneg (by linarith) h1) (by linarith)
-
-theorem diamEta_pos : 0 < diamEta q Δ χ := by
-  have := cU_nonneg (Δ := Δ) (χ := χ) hq
+theorem diamEta_pos : 0 < diamEta q Δ := by
+  have := cW_nonneg (Δ := Δ) hq
   unfold diamEta; positivity
 
-theorem diamEta_le : diamEta q Δ χ ≤ 1 / 4 := by
-  have := cU_nonneg (Δ := Δ) (χ := χ) hq
+theorem diamEta_le : diamEta q Δ ≤ 1 := by
+  have h1 := cW_nonneg (Δ := Δ) hq
+  have h2 := four_le_sq hq
+  have h3 : 1 / ((q : ℝ) ^ 2 + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+  have h4 : 1 / (cW q Δ + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+  have h5 := mul_le_of_le_one_right (show 0 ≤ 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) by positivity) h4
   unfold diamEta
-  exact one_div_le_one_div_of_le (by norm_num) (by linarith)
+  linarith
 
-theorem diamA_bounds : (q : ℝ) ^ 2 < diamA q Δ χ ∧ diamA q Δ χ ≤ (q : ℝ) ^ 2 + 1 := by
-  have h1 := diamEta_pos (Δ := Δ) (χ := χ) hq
-  have h2 := diamEta_le (Δ := Δ) (χ := χ) hq
+theorem diamA_bounds : (q : ℝ) ^ 2 < diamA q Δ ∧ diamA q Δ ≤ (q : ℝ) ^ 2 + 1 := by
+  have h1 := diamEta_pos (Δ := Δ) hq
+  have h2 := diamEta_le (Δ := Δ) hq
   unfold diamA; constructor <;> linarith
 
-theorem gap_pos : 0 < 1 - (q : ℝ) ^ 2 / diamA q Δ χ := by
-  have h := (diamA_bounds (Δ := Δ) (χ := χ) hq).1
+/-- The slack is small against the witness constant, which does not depend on it. -/
+theorem slack_le : (diamA q Δ - (q : ℝ) ^ 2) / diamA q Δ * cW q Δ ≤ 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) := by
+  have hW := cW_nonneg (Δ := Δ) hq
+  have h4 := four_le_sq hq
+  have hη := diamEta_pos (Δ := Δ) hq
+  have hA := (diamA_bounds (Δ := Δ) hq).1
+  have e : diamA q Δ - (q : ℝ) ^ 2 = diamEta q Δ := by unfold diamA; ring
+  rw [e]
+  refine (mul_le_mul_of_nonneg_right (div_le_self hη.le (by linarith)) hW).trans ?_
+  have h2 : 0 < cW q Δ + 1 := by linarith
+  have e2 : diamEta q Δ * (cW q Δ + 1) = 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) := by
+    unfold diamEta
+    rw [mul_assoc, one_div_mul_cancel h2.ne', mul_one]
+  rw [← e2]
+  exact mul_le_mul_of_nonneg_left (by linarith) hη.le
+
+theorem gap_pos : 0 < 1 - (q : ℝ) ^ 2 / diamA q Δ := by
+  have h := (diamA_bounds (Δ := Δ) hq).1
   have h4 := four_le_sq hq
   rw [sub_pos, div_lt_one (by linarith)]
   exact h
 
-theorem one_le_diamMass : 1 ≤ diamMass q Δ χ := by
-  have := gap_pos (Δ := Δ) (χ := χ) hq
+theorem one_le_diamMass : 1 ≤ diamMass q Δ := by
+  have := gap_pos (Δ := Δ) hq
   unfold diamMass
   exact le_add_of_nonneg_right (by positivity)
 
-theorem one_le_cL : 1 ≤ cL q Δ χ := by
-  have hg := gap_pos (Δ := Δ) (χ := χ) hq
-  have h4 := four_le_sq hq
-  have ha := (diamA_bounds (Δ := Δ) (χ := χ) hq).1
-  have hM := one_le_diamMass (Δ := Δ) (χ := χ) hq
-  have h1 : 1 ≤ cZ q Δ χ := by
-    have h2 : 1 ≤ 1 / (1 - (q : ℝ) ^ 2 / diamA q Δ χ) := by
-      rw [le_div_iff₀ hg]
-      have : 0 ≤ (q : ℝ) ^ 2 / diamA q Δ χ := div_nonneg (by linarith) (by linarith)
-      linarith
-    unfold cZ
-    exact h2.trans (le_add_of_nonneg_right (by positivity))
-  have h2 := cDK_nonneg (q := q) (Δ := Δ)
-  have h3 := cW_nonneg (Δ := Δ) hq
-  unfold cL
-  exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h1 (by linarith)) (by linarith)
+theorem cZ_nonneg : 0 ≤ cZ q Δ := by
+  have hg := gap_pos (Δ := Δ) hq
+  have hM : 0 < diamMass q Δ := lt_of_lt_of_le one_pos (one_le_diamMass hq)
+  unfold cZ
+  positivity
 
-theorem diamRho_bounds : 0 ≤ diamRho q Δ χ ∧ diamRho q Δ χ < 1 := by
+theorem one_le_cL : 1 ≤ cL q Δ := by
+  have hM := one_le_diamMass (Δ := Δ) hq
+  have h := mul_nonneg (cZ_nonneg (Δ := Δ) hq) (mul_nonneg
+    (show 0 ≤ 1 + cDK q Δ by linarith [cDK_nonneg (q := q) (Δ := Δ)])
+    (show 0 ≤ cW q Δ + 1 by linarith [cW_nonneg (Δ := Δ) hq]))
+  unfold cL
+  linarith
+
+theorem diamRho_bounds : 0 ≤ diamRho q Δ ∧ diamRho q Δ < 1 := by
   have h4 := four_le_sq hq
-  have hL := one_le_cL (Δ := Δ) (χ := χ) hq
-  have h1 : 1 / ((q : ℝ) ^ 2 + 1) ≤ 1 := by
-    rw [div_le_one (by positivity)]; linarith
-  have h2 : 1 / ((q : ℝ) ^ 2 + 1) / (2 * cL q Δ χ) ≤ 1 := by
-    rw [div_le_one (by linarith)]; linarith
-  have h3 : 0 < 1 / ((q : ℝ) ^ 2 + 1) / (2 * cL q Δ χ) := by
-    have : 0 < cL q Δ χ := by linarith
-    positivity
+  have hL := one_le_cL (Δ := Δ) hq
+  have key : ∀ c l : ℝ, 0 < c → c ≤ 1 → 0 < l → l ≤ 1 → 0 ≤ 1 - 1 / 20 * c * l ∧ 1 - 1 / 20 * c * l < 1 := by
+    intro c l h1 h2 h3 h4
+    have h5 := mul_pos h1 h3
+    have h6 := mul_le_of_le_one_right h1.le h4
+    constructor <;> linarith
   unfold diamRho
-  constructor <;> linarith
+  exact key _ _ (div_pos one_pos (by linarith)) ((div_le_one (by linarith)).2 (by linarith))
+    (div_pos one_pos (by linarith)) ((div_le_one (by linarith)).2 hL)
 
 end Constants
 
-/-! ## The two sweeps as sums over positions -/
-
-theorem ex_sum {ι : Type*} (s : Finset ι) (B : List (Edge n)) (V : Finset (Fin n)) (F : ι → Finset (Fin n) → ℝ) :
-    ex q B V (fun D => ∑ i ∈ s, F i D) = ∑ i ∈ s, ex q B V (F i) := by
-  induction B generalizing V with
-  | nil => rfl
-  | cons e B ih => simp only [ex_cons, ih, mul_sum, sum_add_distrib]
+/-! ## A sweep as a sum over positions -/
 
 theorem cost_take (f : Finset (Fin n) → Edge n → ℝ) (B : List (Edge n)) (m : ℕ) (V : Finset (Fin n)) :
     cost q f (B.take m) V =
@@ -181,123 +181,6 @@ theorem cost_take (f : Finset (Fin n) → Edge n → ℝ) (B : List (Edge n)) (m
       · rfl
       · simp
 
-/-- Layers of a layered list, as a function of the position. -/
-theorem exists_layers (Ls : List (List (Edge n))) (h : ∀ L ∈ Ls, L.Pairwise GateDisjoint) :
-    ∃ lay : ℕ → ℕ, (∀ k < Ls.flatten.length, lay k < Ls.length) ∧
-      ∀ k j (hkj : k < j) (hj : j < Ls.flatten.length),
-        Touch (Ls.flatten[k]'(hkj.trans hj)) (Ls.flatten[j]) → lay k < lay j := by
-  induction Ls with
-  | nil => exact ⟨fun _ => 0, fun k hk => by simp at hk, fun k j _ hj => by simp at hj⟩
-  | cons L Ls ih =>
-    obtain ⟨lay, h1, h2⟩ := ih fun L' hL' => h L' (List.mem_cons_of_mem _ hL')
-    have hL := List.pairwise_iff_getElem.1 (h L List.mem_cons_self)
-    have hlen : (L :: Ls).flatten.length = L.length + Ls.flatten.length := by simp
-    refine ⟨fun k => if k < L.length then 0 else lay (k - L.length) + 1, fun k hk => ?_,
-      fun k j hkj hj ht => ?_⟩
-    · dsimp only
-      split_ifs with hkL
-      · simp
-      · have := h1 (k - L.length) (by omega)
-        simp only [List.length_cons]; omega
-    · dsimp only
-      simp only [List.flatten_cons] at ht
-      by_cases hjL : j < L.length
-      · rw [List.getElem_append_left (hkj.trans hjL), List.getElem_append_left hjL] at ht
-        exact absurd (hL k j (hkj.trans hjL) hjL hkj) ht
-      · rw [ite_eq_right hjL]
-        split_ifs with hkL
-        · omega
-        · rw [List.getElem_append_right (not_lt.1 hkL), List.getElem_append_right (not_lt.1 hjL)] at ht
-          have := h2 (k - L.length) (j - L.length) (by omega) (by omega) ht
-          omega
-
-/-- **Tracing back.** `X₁ j`, `X₂ j` are the probabilities of a disagreement at position `j` in the two sweeps. -/
-theorem second_le_first {P : ℕ} (adj : Fin P → Fin P → Prop) [DecidableRel adj]
-    (lay : Fin P → ℕ) {χ D : ℕ} {K : ℝ} (hK : 0 ≤ K) (hlay : ∀ j, lay j < χ)
-    (hstep : ∀ k j, k < j → adj k j → lay k < lay j) (hD : ∀ k, (univ.filter fun j => adj k j).card ≤ D)
-    (w X1 X2 : Fin P → ℝ) (hw : ∀ k, 0 ≤ w k) (hX1 : ∀ k, 0 ≤ X1 k) (hX2 : ∀ k, 0 ≤ X2 k)
-    (hwK : ∀ j k, adj k j → w j ≤ K * w k)
-    (htr : ∀ j, X2 j ≤ (∑ k, if j < k then (if adj k j then X1 k else 0) else 0) +
-      ∑ k, if k < j then (if adj k j then X2 k else 0) else 0) :
-    ∑ k, w k * X2 k ≤ (1 + D * K) ^ χ * ∑ k, w k * X1 k := by
-  set T := ∑ k, w k * X1 k with hT
-  set A : ℕ → ℝ := fun m => ∑ k, if lay k < m then w k * X2 k else 0 with hA
-  have hT0 : 0 ≤ T := sum_nonneg fun k _ => mul_nonneg (hw k) (hX1 k)
-  have hA0 : ∀ m, 0 ≤ A m := fun m => sum_nonneg fun k _ => by
-    split_ifs
-    exacts [mul_nonneg (hw k) (hX2 k), le_rfl]
-  have hrec : ∀ m, A (m + 1) ≤ A m + D * K * (T + A m) := by
-    intro m
-    set g : Fin P → ℝ := fun k => w k * X1 k + if lay k < m then w k * X2 k else 0 with hg
-    have hg0 : ∀ k, 0 ≤ g k := fun k => by
-      refine add_nonneg (mul_nonneg (hw k) (hX1 k)) ?_
-      split_ifs
-      exacts [mul_nonneg (hw k) (hX2 k), le_rfl]
-    have hsumg : ∑ k, g k = T + A m := sum_add_distrib
-    have hsplit : A (m + 1) = A m + ∑ j, if lay j = m then w j * X2 j else 0 := by
-      simp only [hA, ← sum_add_distrib]
-      refine sum_congr rfl fun j _ => ?_
-      rcases lt_trichotomy (lay j) m with h | h | h
-      · rw [ite_eq_left (by omega), ite_eq_left h, ite_eq_right h.ne, add_zero]
-      · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left h, zero_add]
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right h.ne', add_zero]
-    have hone : ∀ j, (if lay j = m then w j * X2 j else 0) ≤ ∑ k, if adj k j then K * g k else 0 := by
-      intro j
-      have hnn : 0 ≤ ∑ k, if adj k j then K * g k else 0 := sum_nonneg fun k _ => by
-        split_ifs
-        exacts [mul_nonneg hK (hg0 k), le_rfl]
-      split_ifs with hj
-      swap
-      · exact hnn
-      refine (mul_le_mul_of_nonneg_left (htr j) (hw j)).trans ?_
-      rw [← sum_add_distrib, mul_sum]
-      refine sum_le_sum fun k _ => ?_
-      by_cases hadj : adj k j
-      swap
-      · simp [hadj]
-      simp only [ite_eq_left hadj]
-      have h1 := hwK j k hadj
-      have h2 : w j * X1 k ≤ K * g k := by
-        refine (mul_le_mul_of_nonneg_right h1 (hX1 k)).trans ?_
-        rw [mul_assoc]
-        refine mul_le_mul_of_nonneg_left (le_add_of_nonneg_right ?_) hK
-        split_ifs
-        exacts [mul_nonneg (hw k) (hX2 k), le_rfl]
-      rcases lt_trichotomy k j with h | h | h
-      · rw [ite_eq_right (not_lt.2 h.le), ite_eq_left h, zero_add]
-        have hk : lay k < m := hj ▸ hstep k j h hadj
-        refine (mul_le_mul_of_nonneg_right h1 (hX2 k)).trans ?_
-        rw [mul_assoc]
-        refine mul_le_mul_of_nonneg_left ?_ hK
-        rw [hg]
-        simp only [ite_eq_left hk]
-        exact le_add_of_nonneg_left (mul_nonneg (hw k) (hX1 k))
-      · subst h
-        simp only [lt_irrefl, ite_false, add_zero, mul_zero]
-        exact mul_nonneg hK (hg0 k)
-      · rw [ite_eq_left h, ite_eq_right (not_lt.2 h.le), add_zero]
-        exact h2
-    have hbound : ∑ j, (if lay j = m then w j * X2 j else 0) ≤ D * K * (T + A m) := by
-      refine (sum_le_sum fun j _ => hone j).trans ?_
-      rw [sum_comm, ← hsumg, mul_sum]
-      refine sum_le_sum fun k _ => ?_
-      rw [← sum_filter, sum_const, nsmul_eq_mul, mul_assoc]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hD k) (mul_nonneg hK (hg0 k))
-    rw [hsplit]; linarith
-  have hgeo : ∀ m, A m + T ≤ (1 + D * K) ^ m * T := by
-    intro m
-    induction m with
-    | zero => simp [hA]
-    | succ m ih =>
-      have h1 := hrec m
-      have h2 := mul_le_mul_of_nonneg_left ih (show (0 : ℝ) ≤ 1 + D * K by positivity)
-      rw [pow_succ', mul_assoc]
-      linarith
-  have hχ : A χ = ∑ k, w k * X2 k := sum_congr rfl fun k _ => ite_eq_left (hlay k)
-  have := hgeo χ
-  rw [hχ] at this
-  linarith
-
 theorem ex_near (h : Edge n) (B₀ l : List (Edge n)) (k : Fin B₀.length) (V : Finset (Fin n)) :
     ex q l V (fun D => near h D B₀[k]) = if Touch B₀[k] h then ex q l V (fun D => ind D B₀[k]) else 0 := by
   unfold near
@@ -305,59 +188,7 @@ theorem ex_near (h : Edge n) (B₀ l : List (Edge n)) (k : Fin B₀.length) (V :
   · rfl
   · exact ex_const _ _ _ _
 
-/-- A disagreement at position `j` in the second sweep comes from a neighbouring disagreement since the first firing. -/
-theorem trace_le (B₀ : List (Edge n)) (V : Finset (Fin n)) (j : Fin B₀.length) :
-    ex q (B₀ ++ B₀.take j) V (fun D => ind D B₀[j]) ≤
-      (∑ k : Fin B₀.length, if j < k then
-        (if Touch B₀[k] B₀[j] then ex q (B₀.take k) V (fun D => ind D B₀[k]) else 0) else 0) +
-      ∑ k : Fin B₀.length, if k < j then
-        (if Touch B₀[k] B₀[j] then ex q (B₀ ++ B₀.take k) V (fun D => ind D B₀[k]) else 0) else 0 := by
-  have hj : (j : ℕ) < B₀.length := j.2
-  set M := B₀.drop (j + 1) ++ B₀.take j with hM
-  have hsplit : B₀ ++ B₀.take j = B₀.take j ++ (B₀[j] :: M) := by
-    have : B₀.take j ++ B₀[j] :: B₀.drop (j + 1) = B₀ := by
-      rw [Fin.getElem_fin, ← List.drop_eq_getElem_cons hj, List.take_append_drop]
-    rw [hM, ← List.cons_append, ← List.append_assoc, this]
-  have htake : B₀.take j ++ [B₀[j]] = B₀.take (j + 1) := List.take_append_getElem hj
-  have h1 : ex q (B₀ ++ B₀.take j) V (fun D => ind D B₀[j]) ≤
-      ex q (B₀.take (j + 1)) V (cost q (near B₀[j]) M) := by
-    rw [hsplit, ex_append, ← htake, ex_append]
-    exact ex_mono _ _ _ fun D => ex_ind_after _ _ _
-  have h2 : ex q (B₀.take (j + 1)) V (cost q (near B₀[j]) M) =
-      ex q (B₀.take (j + 1)) V (cost q (near B₀[j]) (B₀.drop (j + 1))) +
-        ex q B₀ V (cost q (near B₀[j]) (B₀.take j)) := by
-    have e1 : cost q (near B₀[j]) M = fun D => cost q (near B₀[j]) (B₀.drop (j + 1)) D +
-        ex q (B₀.drop (j + 1)) D (cost q (near B₀[j]) (B₀.take j)) := by
-      funext D; rw [hM, cost_append]
-    rw [e1, ex_add, ← ex_append q (B₀.take (j + 1)), List.take_append_drop]
-  have h3 : ex q (B₀.take (j + 1)) V (cost q (near B₀[j]) (B₀.drop (j + 1))) =
-      ∑ k : Fin B₀.length, if j < k then
-        (if Touch B₀[k] B₀[j] then ex q (B₀.take k) V (fun D => ind D B₀[k]) else 0) else 0 := by
-    have h5 := cost_append (q := q) (near B₀[j]) (B₀.take (j + 1)) (B₀.drop (j + 1)) V
-    rw [List.take_append_drop, cost_eq_sum, cost_take] at h5
-    rw [← sub_eq_iff_eq_add'.2 h5, ← sum_sub_distrib]
-    refine sum_congr rfl fun k _ => ?_
-    by_cases h : j < k
-    · rw [ite_eq_right (by rw [Fin.lt_def] at h; omega), ite_eq_left h, sub_zero, ex_near]
-    · rw [ite_eq_left (by rw [Fin.lt_def] at h; omega), ite_eq_right h, sub_self]
-  have h4' : ex q B₀ V (cost q (near B₀[j]) (B₀.take j)) =
-      ∑ k : Fin B₀.length, if k < j then
-        (if Touch B₀[k] B₀[j] then ex q (B₀ ++ B₀.take k) V (fun D => ind D B₀[k]) else 0) else 0 := by
-    have e1 : cost q (near B₀[j]) (B₀.take j) = fun D => ∑ k : Fin B₀.length,
-        if (k : ℕ) < j then ex q (B₀.take k) D (fun E => near B₀[j] E B₀[k]) else 0 := by
-      funext D; exact cost_take _ _ _ _
-    rw [e1, ex_sum]
-    refine sum_congr rfl fun k _ => ?_
-    by_cases h : k < j
-    · have h' : (k : ℕ) < j := h
-      simp only [ite_eq_left h, ite_eq_left h']
-      rw [← ex_append, ex_near]
-    · have h' : ¬ (k : ℕ) < j := h
-      simp only [ite_eq_right h, ite_eq_right h']
-      exact ex_const _ _ _ _
-  linarith
-
-/-! ## The block -/
+/-! ## Weights and drift -/
 
 section Block
 
@@ -593,63 +424,60 @@ theorem sum_par_le (ha : 2 ≤ a) {B : List (Edge n)} (hcov : ∀ u v, G.Adj u v
 
 end Block
 
+theorem _root_.StrongKDesign.FiresOnce.simple {G : SimpleGraph (Fin n)} {B : List (Edge n)} (h : FiresOnce G B) :
+    Simple G B := ⟨h.1, h.2.2⟩
+
+/-- **The unfavourable weight of a sweep is paid for by the favourable weight of this sweep and the next two.** -/
 theorem witness_sum {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {Δ : ℕ} {a : ℝ} (hq : 2 ≤ q) (ha : 2 ≤ a)
     (haQ : a ≤ (q : ℝ) ^ 2 + 1) (hQ : (Δ : ℝ) - 1 ≤ (q : ℝ) ^ 2) (hQa : (q : ℝ) ^ 2 < a)
-    (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)} (hsimple : Simple G B₀)
-    (hcov : ∀ u v, G.Adj u v → s(u, v) ∈ B₀.map edgeSym) (o : Fin n) (V : Finset (Fin n)) :
-    cost q (gm G a o) B₀ V ≤ cW q Δ * cost q (gp G a o) (B₀ ++ B₀) V := by
-  have hadj := hsimple.1
-  have hnd := hsimple.2
+    (hdeg : ∀ v, G.degree v ≤ Δ) {B₁ B₂ B₃ : List (Edge n)} (h₁ : FiresOnce G B₁) (h₂ : FiresOnce G B₂)
+    (h₃ : FiresOnce G B₃) (o : Fin n) (V : Finset (Fin n)) :
+    cost q (gm G a o) B₁ V ≤ cW q Δ * cost q (gp G a o) (B₁ ++ (B₂ ++ B₃)) V := by
   have hQ2 : (2 : ℝ) ≤ (q : ℝ) ^ 2 := by linarith [four_le_sq hq]
   have haQ2 : a ≤ (q : ℝ) ^ 2 + 2 := by linarith
   have hr := rho0_pos (Δ := Δ) hq
-  have hone : ∀ j : Fin B₀.length, ex q (B₀.take j) V (fun D => gm G a o D B₀[j]) ≤
-      Δ * ((q : ℝ) ^ 2 + 1) / rho0 q Δ * cost q (gpn G a o B₀[j]) (B₀ ++ B₀) V := by
+  have hone : ∀ j : Fin B₁.length, ex q (B₁.take j) V (fun D => gm G a o D B₁[j]) ≤
+      Δ * ((q : ℝ) ^ 2 + 1) / rho0 q Δ * cost q (gpn G a o B₁[j]) (B₁ ++ (B₂ ++ B₃)) V := by
     intro j
-    have hj : (j : ℕ) < B₀.length := j.2
-    set e := B₀[j] with he
-    set R := B₀.drop (j + 1) ++ B₀.take j with hR
-    have hdrop : B₀.drop j = e :: B₀.drop (j + 1) := List.drop_eq_getElem_cons hj
-    have hperm : (e :: R).Perm B₀ := by
-      rw [hR, ← List.cons_append, ← hdrop]
-      exact List.perm_append_comm.trans (by rw [List.take_append_drop])
-    have hs : Simple G (e :: R) :=
-      ⟨fun f hf => hadj f (hperm.mem_iff.1 hf), (hperm.map edgeSym).nodup_iff.2 hnd⟩
-    have hc : ∀ u v, G.Adj u v → s(u, v) ∈ (e :: R).map edgeSym := fun u v h =>
-      (hperm.map edgeSym).mem_iff.2 (hcov u v h)
+    have hj : (j : ℕ) < B₁.length := j.2
+    have hadj : G.Adj (B₁[j]).1.1 (B₁[j]).1.2 := h₁.1 _ (List.getElem_mem _)
+    have hdrop : B₁.drop j = B₁[j] :: B₁.drop (j + 1) := List.drop_eq_getElem_cons hj
+    generalize B₁[j] = e at hadj hdrop ⊢
+    have hm : ∀ T : Finset (Fin n), T.card ≤ 3 → meets T (B₁.drop (j + 1) ++ B₂ ++ B₃) ≤ 9 * Δ := by
+      intro T hT
+      have a1 := (meets_mono T (List.drop_sublist (j + 1) B₁)).trans (meets_le hdeg h₁.simple T)
+      have a2 := meets_le hdeg h₂.simple T
+      have a3 := meets_le hdeg h₃.simple T
+      have a4 := Nat.mul_le_mul_right Δ hT
+      rw [meets_append, meets_append]
+      generalize T.card * Δ = w at a1 a2 a3 a4
+      omega
+    have hl : e :: (B₁.drop (j + 1) ++ B₂ ++ B₃) = B₁.drop j ++ (B₂ ++ B₃) := by rw [hdrop]; simp
     have hb : ∀ D, gm G a o D e ≤ Δ * ((q : ℝ) ^ 2 + 1) / rho0 q Δ *
-        cost q (gpn G a o e) (e :: (R ++ [e])) D := by
+        cost q (gpn G a o e) (B₁.drop j ++ (B₂ ++ B₃)) D := by
       intro D
-      have h := bran_le_cost (o := o) ha hQ hQ2 hQa hdeg haQ2 hq hs hc D
-      have hC := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (e :: (R ++ [e])) D
+      have h := bran_le_cost (o := o) ha hQ hQ2 hQa hdeg haQ2 hq hadj hm
+        (fun u v huv => by rw [List.map_append]; exact List.mem_append_right _ (h₂.2.1 u v huv)) h₃.2.1 D
+      rw [hl] at h
+      have hC := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (B₁.drop j ++ (B₂ ++ B₃)) D
       rw [div_mul_eq_mul_div, le_div_iff₀ hr, mul_comm]
       exact h.trans (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left haQ (Nat.cast_nonneg _)) hC)
     refine (ex_mono _ _ _ hb).trans ?_
     rw [ex_smul]
     refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (by positivity) hr.le)
-    have hpre : B₀.drop j ++ B₀ = (e :: (R ++ [e])) ++ B₀.drop (j + 1) := by
-      have h1 : B₀.take j ++ e :: B₀.drop (j + 1) = B₀ := by rw [← hdrop, List.take_append_drop]
-      conv_lhs => arg 2; rw [← h1]
-      rw [hdrop, hR]
-      simp
-    have h1 : ∀ D, cost q (gpn G a o e) (e :: (R ++ [e])) D ≤ cost q (gpn G a o e) (B₀.drop j ++ B₀) D := by
-      intro D
-      rw [hpre, cost_append]
-      exact le_add_of_nonneg_right (ex_nonneg _ _ _ fun E => cost_nonneg (gpn_nonneg ha e) _ _)
-    refine (ex_mono _ _ _ h1).trans ?_
-    have h2 := cost_append (q := q) (gpn G a o e) (B₀.take j) (B₀.drop j ++ B₀) V
-    rw [← List.append_assoc, List.take_append_drop] at h2
+    have h2 := cost_append (q := q) (gpn G a o e) (B₁.take j) (B₁.drop j ++ (B₂ ++ B₃)) V
+    rw [← List.append_assoc (B₁.take j), List.take_append_drop] at h2
     rw [h2]
     exact le_add_of_nonneg_left (cost_nonneg (gpn_nonneg ha e) _ _)
-  have hsum : ∑ j : Fin B₀.length, cost q (gpn G a o B₀[j]) (B₀ ++ B₀) V ≤ (2 * Δ : ℕ) * cost q (gp G a o) (B₀ ++ B₀) V := by
+  have hsum : ∑ j : Fin B₁.length, cost q (gpn G a o B₁[j]) (B₁ ++ (B₂ ++ B₃)) V ≤
+      (2 * Δ : ℕ) * cost q (gp G a o) (B₁ ++ (B₂ ++ B₃)) V := by
     rw [← cost_sum, ← cost_smul]
-    refine cost_mono (fun D h hh => ?_) V
-    have hh' : h ∈ B₀ := by simpa using hh
+    refine cost_mono (fun D h _ => ?_) V
     unfold gpn
     rw [← sum_filter, sum_const, nsmul_eq_mul]
     refine mul_le_mul_of_nonneg_right ?_ (gp_nonneg ha _ _)
-    exact_mod_cast card_touch_le hdeg hsimple h
+    exact_mod_cast card_touch_le hdeg h₁.simple h
   rw [cost_eq_sum]
   refine (sum_le_sum fun j _ => hone j).trans ?_
   rw [← mul_sum, cW, mul_assoc (Δ * ((q : ℝ) ^ 2 + 1) / rho0 q Δ)]
@@ -668,7 +496,8 @@ theorem card_touched_le {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {Δ : ℕ
   exact ⟨mem_univ _, touch_symm _ _ hj.2⟩
 
 /-- Weight of the disagreements of one sweep, by position. -/
-theorem cost_weight (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a : ℝ) (o : Fin n) (B : List (Edge n)) (V : Finset (Fin n)) :
+theorem cost_weight (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a : ℝ) (o : Fin n)
+    (B : List (Edge n)) (V : Finset (Fin n)) :
     cost q (gp G a o) B V + cost q (gm G a o) B V =
       ∑ k : Fin B.length, wt2 G a o B[k] * ex q (B.take k) V (fun D => ind D B[k]) := by
   have h : (fun D e => gp G a o D e + gm G a o D e) = fun D e => wt2 G a o e * ind D e := by
@@ -676,37 +505,33 @@ theorem cost_weight (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a : ℝ) (o 
   rw [← cost_add, h, cost_eq_sum]
   exact sum_congr rfl fun k _ => ex_smul _ _ _ _ _
 
+/-- The favourable weight of a sweep is bounded by a number that does not depend on the sweep. -/
+theorem cost_gp_le {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {a : ℝ} {o : Fin n} (ha : 2 ≤ a)
+    {B : List (Edge n)} (hB : Simple G B) (V : Finset (Fin n)) :
+    cost q (gp G a o) B V ≤ ∑ e : Edge n, wt2 G a o e := by
+  have h1 := cost_weight (q := q) G a o B V
+  have h2 := cost_nonneg (q := q) (gm_nonneg (G := G) (o := o) ha) B V
+  have h3 : ∑ k : Fin B.length, wt2 G a o B[k] * ex q (B.take k) V (fun D => ind D B[k]) ≤
+      ∑ k : Fin B.length, wt2 G a o B[k] := sum_le_sum fun k _ =>
+    mul_le_of_le_one_right (wt2_nonneg ha _) (ex_le_of_le _ _ _ fun D => ind_le_one _ _)
+  have hnd : B.Nodup := List.Nodup.of_map _ hB.2
+  have hinj : ∀ i j : Fin B.length, B[i] = B[j] → i = j := fun i j hij => by
+    have h : B[(i : ℕ)] = B[(j : ℕ)] := hij
+    exact Fin.ext (hnd.getElem_inj_iff.1 h)
+  have h4 : ∑ k : Fin B.length, wt2 G a o B[k] ≤ ∑ e : Edge n, wt2 G a o e :=
+    calc ∑ k : Fin B.length, wt2 G a o B[k]
+        = ∑ e ∈ univ.image (fun k : Fin B.length => B[k]), wt2 G a o e :=
+          (sum_image fun i _ j _ h => hinj i j h).symm
+      _ ≤ _ := sum_le_univ_sum_of_nonneg fun e => wt2_nonneg ha e
+  linarith
+
 section Sweeps
 
-variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {a : ℝ} {o : Fin n} {Δ χ : ℕ} (hq : 2 ≤ q)
+variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {a : ℝ} {o : Fin n} {Δ : ℕ} (hq : 2 ≤ q)
   (hQa : (q : ℝ) ^ 2 < a) (haQ : a ≤ (q : ℝ) ^ 2 + 1) (hΔ : Δ ≤ q ^ 2 + 1) (hdeg : ∀ v, G.degree v ≤ Δ)
   {B₀ : List (Edge n)} (hs : Simple G B₀)
 
 include hq hQa haQ hΔ hdeg hs
-
-/-- **The second sweep costs at most a constant times the first.** -/
-theorem sweep_two_le {Ls : List (List (Edge n))} (hLs : Ls.length ≤ χ) (hflat : B₀ = Ls.flatten)
-    (hpair : ∀ L ∈ Ls, L.Pairwise GateDisjoint) (V : Finset (Fin n)) :
-    ex q B₀ V (cost q (gp G a o) B₀) + ex q B₀ V (cost q (gm G a o) B₀) ≤
-      cTwo q Δ χ * (cost q (gp G a o) B₀ V + cost q (gm G a o) B₀ V) := by
-  have ha : (2 : ℝ) ≤ a := by linarith [four_le_sq hq]
-  have hadj := hs.1
-  have hT2 : ex q B₀ V (cost q (gp G a o) B₀) + ex q B₀ V (cost q (gm G a o) B₀) =
-      ∑ k : Fin B₀.length, wt2 G a o B₀[k] * ex q (B₀ ++ B₀.take k) V (fun D => ind D B₀[k]) := by
-    rw [← ex_add, ex_congr q B₀ V (fun D => cost_weight (q := q) G a o B₀ D), ex_sum]
-    exact sum_congr rfl fun k _ => by rw [ex_smul, ← ex_append]
-  have hlay : ∃ lay : Fin B₀.length → ℕ, (∀ j, lay j < χ) ∧
-      ∀ k j : Fin B₀.length, k < j → Touch B₀[k] B₀[j] → lay k < lay j := by
-    subst hflat
-    obtain ⟨lay, h1, h2⟩ := exists_layers Ls hpair
-    exact ⟨fun k => lay k, fun j => (h1 j j.2).trans_le hLs, fun k j hkj ht => h2 k j hkj j.2 ht⟩
-  obtain ⟨lay, hlay1, hlay2⟩ := hlay
-  rw [hT2, cost_weight]
-  exact second_le_first (fun k j : Fin B₀.length => Touch B₀[k] B₀[j]) lay (K := (q : ℝ) ^ 2 + 2)
-    (by positivity) hlay1 hlay2 (card_touched_le hdeg hs) _ _ _ (fun k => wt2_nonneg ha _)
-    (fun k => ex_nonneg _ _ _ fun D => ind_nonneg _ _) (fun k => ex_nonneg _ _ _ fun D => ind_nonneg _ _)
-    (fun j k h => wt2_le_of_touch hq hQa haQ hΔ hdeg (hadj _ (List.getElem_mem _))
-      (hadj _ (List.getElem_mem _)) (touch_symm _ _ h)) (trace_le B₀ V)
 
 /-- **The initial disagreements are paid for by the first sweep.** -/
 theorem initial_le (V : Finset (Fin n)) :
@@ -755,120 +580,262 @@ theorem initial_le (V : Finset (Fin n)) :
 
 end Sweeps
 
-/-- **One block of two sweeps contracts the mass of zeros**, when the ones carry mass at least `1 / diamMass`. -/
-theorem block_contract {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)} (hB : LayeredSweep G χ B₀) (o : Fin n) (V : Finset (Fin n))
-    (hones : 1 / diamMass q Δ χ ≤ ∑ x ∈ V, mass G (diamA q Δ χ) o x) :
-    ex q (B₀ ++ B₀) V (zmass G (diamA q Δ χ) o) ≤ diamRho q Δ χ * zmass G (diamA q Δ χ) o V := by
-  obtain ⟨hadj, hcov, hnd, Ls, hLs, hflat, hpair⟩ := hB
+/-! ## The mass of zeros, corrected by the next two sweeps -/
+
+/-- Mass of zeros minus a multiple of the favourable weight expected in the next two sweeps `B₁` and `B₂`. -/
+def aheadMass (q : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a : ℝ) (o : Fin n) (B₁ B₂ : List (Edge n))
+    (V : Finset (Fin n)) : ℝ :=
+  zmass G a o V - 1 / ((q : ℝ) ^ 2 + 1) *
+    (1 / 5 * cost q (gp G a o) B₁ V + 1 / 10 * ex q B₁ V (cost q (gp G a o) B₂))
+
+theorem cost_three (f : Finset (Fin n) → Edge n → ℝ) (B₁ B₂ B₃ : List (Edge n)) (V : Finset (Fin n)) :
+    cost q f (B₁ ++ (B₂ ++ B₃)) V =
+      cost q f B₁ V + (ex q B₁ V (cost q f B₂) + ex q B₁ V (fun D => ex q B₂ D (cost q f B₃))) := by
+  have h : ex q B₁ V (cost q f (B₂ ++ B₃)) =
+      ex q B₁ V (cost q f B₂) + ex q B₁ V (fun D => ex q B₂ D (cost q f B₃)) :=
+    (ex_congr q B₁ V fun D => cost_append f B₂ B₃ D).trans (ex_add q B₁ V _ _)
+  rw [cost_append, h]
+
+section Ahead
+
+variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {a : ℝ} {o : Fin n} {Δ : ℕ} (hq : 2 ≤ q)
+  (hQa : (q : ℝ) ^ 2 < a) (haQ : a ≤ (q : ℝ) ^ 2 + 1) (hΔ : Δ ≤ q ^ 2 + 1) (hdeg : ∀ v, G.degree v ≤ Δ)
+  (hslack : (a - (q : ℝ) ^ 2) / a * cW q Δ ≤ 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)))
+
+include hq hQa haQ hΔ hdeg hslack
+
+/-- **Drift of one sweep.** The favourable weight of three sweeps absorbs the unfavourable weight of the first. -/
+theorem sweep_drift {B₁ B₂ B₃ : List (Edge n)} (h₁ : FiresOnce G B₁) (h₂ : FiresOnce G B₂) (h₃ : FiresOnce G B₃)
+    (V : Finset (Fin n)) :
+    ex q B₁ V (zmass G a o) ≤ zmass G a o V - 1 / ((q : ℝ) ^ 2 + 1) *
+      (cost q (gp G a o) B₁ V - 1 / 20 * cost q (gp G a o) (B₁ ++ (B₂ ++ B₃)) V) := by
   have h4 := four_le_sq hq
-  obtain ⟨hQa, haQ⟩ := diamA_bounds (Δ := Δ) (χ := χ) hq
-  have e1 : diamA q Δ χ - (q : ℝ) ^ 2 = diamEta q Δ χ := by unfold diamA; ring
-  generalize diamA q Δ χ = a at hQa haQ e1 hones ⊢
   have ha : (2 : ℝ) ≤ a := by linarith
-  have ha0 : (0 : ℝ) < a := by linarith
+  have hstep := ex_zmass_le (o := o) hq hQa haQ hΔ hdeg h₁.1 V
+  rw [cost_add, cost_smul, cost_smul] at hstep
+  have hwit := witness_sum hq ha haQ (degree_sub_one_le hΔ) hQa hdeg h₁ h₂ h₃ o V
+  have hσ : 0 ≤ (a - (q : ℝ) ^ 2) / a := div_nonneg (by linarith) (by linarith)
+  have hF := cost_nonneg (q := q) (gp_nonneg (G := G) (o := o) ha) (B₁ ++ (B₂ ++ B₃)) V
+  have h1 := mul_le_mul_of_nonneg_left hwit hσ
+  have h2 := mul_le_mul_of_nonneg_right hslack hF
+  generalize 1 / ((q : ℝ) ^ 2 + 1) = c at hstep h2 ⊢
+  generalize (a - (q : ℝ) ^ 2) / a = σ at hstep h1 h2
+  rw [← mul_assoc] at h1
+  linarith
+
+/-- **Looking ahead.** The favourable weight expected in the next two sweeps is at most a constant times the mass of
+zeros. With an error term `T / 2^J` this follows by induction on `J`, from the bound for the sequence that starts one
+sweep later. -/
+theorem look_ahead {β : ℕ → List (Edge n)} (hβ : ∀ i, FiresOnce G (β i)) (V : Finset (Fin n)) :
+    1 / ((q : ℝ) ^ 2 + 1) *
+      (1 / 2 * cost q (gp G a o) (β 0) V + 1 / 5 * ex q (β 0) V (cost q (gp G a o) (β 1))) ≤ zmass G a o V := by
+  have h4 := four_le_sq hq
+  have ha : (2 : ℝ) ≤ a := by linarith
+  have hdrift := fun (γ : ℕ → List (Edge n)) (hγ : ∀ i, FiresOnce G (γ i)) =>
+    sweep_drift (o := o) hq hQa haQ hΔ hdeg hslack (hγ 0) (hγ 1) (hγ 2)
+  have hc0 : 0 ≤ 1 / ((q : ℝ) ^ 2 + 1) := by positivity
+  have hc1 : 1 / ((q : ℝ) ^ 2 + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+  generalize 1 / ((q : ℝ) ^ 2 + 1) = c at hdrift hc0 hc1 ⊢
+  obtain ⟨T, hT, hT0⟩ : ∃ T : ℝ, (∀ B, FiresOnce G B → ∀ D, cost q (gp G a o) B D ≤ T) ∧ 0 ≤ T :=
+    ⟨∑ e : Edge n, wt2 G a o e, fun B hB D => cost_gp_le ha hB.simple D, sum_nonneg fun e _ => wt2_nonneg ha e⟩
+  have hgp : ∀ B D, 0 ≤ cost q (gp G a o) B D := fun B D => cost_nonneg (gp_nonneg ha) B D
+  have key : ∀ J : ℕ, ∀ γ : ℕ → List (Edge n), (∀ i, FiresOnce G (γ i)) → ∀ V : Finset (Fin n),
+      c * (1 / 2 * cost q (gp G a o) (γ 0) V + 1 / 5 * ex q (γ 0) V (cost q (gp G a o) (γ 1))) ≤
+        zmass G a o V + T * (1 / 2) ^ J := by
+    intro J
+    induction J with
+    | zero =>
+      intro γ hγ V
+      have h1 := hT _ (hγ 0) V
+      have h2 : ex q (γ 0) V (cost q (gp G a o) (γ 1)) ≤ T := ex_le_of_le _ _ _ (hT _ (hγ 1))
+      have h3 := zmass_nonneg (G := G) (o := o) ha V
+      have h5 : 1 / 2 * cost q (gp G a o) (γ 0) V + 1 / 5 * ex q (γ 0) V (cost q (gp G a o) (γ 1)) ≤ T := by
+        linarith
+      have h6 := (mul_le_mul_of_nonneg_left h5 hc0).trans (mul_le_of_le_one_left hT0 hc1)
+      rw [pow_zero, mul_one]
+      linarith
+    | succ J ih =>
+      intro γ hγ V
+      have h1 : ex q (γ 0) V (fun D => c * (1 / 2 * cost q (gp G a o) (γ 1) D +
+            1 / 5 * ex q (γ 1) D (cost q (gp G a o) (γ 2)))) ≤
+          ex q (γ 0) V (fun D => zmass G a o D + T * (1 / 2) ^ J) :=
+        ex_mono q (γ 0) V (ih (fun i => γ (i + 1)) fun i => hγ (i + 1))
+      have e1 : ex q (γ 0) V (fun D => c * (1 / 2 * cost q (gp G a o) (γ 1) D +
+            1 / 5 * ex q (γ 1) D (cost q (gp G a o) (γ 2)))) =
+          c * (1 / 2 * ex q (γ 0) V (cost q (gp G a o) (γ 1)) +
+            1 / 5 * ex q (γ 0) V (fun D => ex q (γ 1) D (cost q (gp G a o) (γ 2)))) := by
+        rw [ex_smul, ex_add, ex_smul, ex_smul]
+      have e2 : ex q (γ 0) V (fun D => zmass G a o D + T * (1 / 2) ^ J) =
+          ex q (γ 0) V (zmass G a o) + T * (1 / 2) ^ J := by
+        rw [ex_add, ex_const]
+      rw [e1, e2] at h1
+      have h2 := hdrift γ hγ V
+      rw [cost_three] at h2
+      have h3 : 0 ≤ ex q (γ 0) V (zmass G a o) := ex_nonneg _ _ _ (zmass_nonneg ha)
+      have n0 := mul_nonneg hc0 (hgp (γ 0) V)
+      have n2 : 0 ≤ c * ex q (γ 0) V (fun D => ex q (γ 1) D (cost q (gp G a o) (γ 2))) :=
+        mul_nonneg hc0 (ex_nonneg _ _ _ fun D => ex_nonneg _ _ _ (hgp (γ 2)))
+      have e3 : T * (1 / 2 : ℝ) ^ (J + 1) = 1 / 2 * (T * (1 / 2) ^ J) := by ring
+      rw [e3]
+      generalize T * (1 / 2 : ℝ) ^ J = τ at h1 ⊢
+      linarith
+  have hlim : Filter.Tendsto (fun J : ℕ => zmass G a o V + T * (1 / 2 : ℝ) ^ J) Filter.atTop
+      (nhds (zmass G a o V + T * 0)) :=
+    ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).const_mul T).const_add _
+  rw [mul_zero, add_zero] at hlim
+  exact ge_of_tendsto' hlim fun J => key J β hβ V
+
+theorem aheadMass_bounds {β : ℕ → List (Edge n)} (hβ : ∀ i, FiresOnce G (β i)) (V : Finset (Fin n)) :
+    1 / 2 * zmass G a o V ≤ aheadMass q G a o (β 0) (β 1) V ∧ aheadMass q G a o (β 0) (β 1) V ≤ zmass G a o V := by
+  have ha : (2 : ℝ) ≤ a := by linarith [four_le_sq hq]
+  have h := look_ahead (o := o) hq hQa haQ hΔ hdeg hslack hβ V
+  have hc0 : 0 ≤ 1 / ((q : ℝ) ^ 2 + 1) := by positivity
+  have n0 := mul_nonneg hc0 (cost_nonneg (q := q) (gp_nonneg (G := G) (o := o) ha) (β 0) V)
+  have n1 := mul_nonneg hc0 (ex_nonneg q (β 0) V (cost_nonneg (q := q) (gp_nonneg (G := G) (o := o) ha) (β 1)))
+  unfold aheadMass
+  generalize 1 / ((q : ℝ) ^ 2 + 1) = c at h n0 n1 ⊢
+  constructor <;> linarith
+
+/-- One sweep lowers `aheadMass` by a multiple of the favourable weight of three sweeps. -/
+theorem aheadMass_drift {β : ℕ → List (Edge n)} (hβ : ∀ i, FiresOnce G (β i)) (V : Finset (Fin n)) :
+    ex q (β 0) V (aheadMass q G a o (β 1) (β 2)) ≤ aheadMass q G a o (β 0) (β 1) V -
+      1 / 20 * (1 / ((q : ℝ) ^ 2 + 1) * cost q (gp G a o) (β 0 ++ (β 1 ++ β 2)) V) := by
+  have ha : (2 : ℝ) ≤ a := by linarith [four_le_sq hq]
+  have h := sweep_drift (o := o) hq hQa haQ hΔ hdeg hslack (hβ 0) (hβ 1) (hβ 2) V
+  have hc0 : 0 ≤ 1 / ((q : ℝ) ^ 2 + 1) := by positivity
+  have n0 := mul_nonneg hc0 (cost_nonneg (q := q) (gp_nonneg (G := G) (o := o) ha) (β 0) V)
+  have e : ex q (β 0) V (zmass G a o) = ex q (β 0) V (aheadMass q G a o (β 1) (β 2)) +
+      1 / ((q : ℝ) ^ 2 + 1) * (1 / 5 * ex q (β 0) V (cost q (gp G a o) (β 1)) +
+        1 / 10 * ex q (β 0) V (fun D => ex q (β 1) D (cost q (gp G a o) (β 2)))) := by
+    have h1 : ex q (β 0) V (zmass G a o) = ex q (β 0) V (fun D => aheadMass q G a o (β 1) (β 2) D +
+        1 / ((q : ℝ) ^ 2 + 1) * (1 / 5 * cost q (gp G a o) (β 1) D +
+          1 / 10 * ex q (β 1) D (cost q (gp G a o) (β 2)))) :=
+      ex_congr q (β 0) V fun D => by unfold aheadMass; ring
+    rw [h1, ex_add, ex_smul, ex_add, ex_smul, ex_smul]
+  rw [e] at h
+  rw [cost_three] at h ⊢
+  have e0 : aheadMass q G a o (β 0) (β 1) V = zmass G a o V - 1 / ((q : ℝ) ^ 2 + 1) *
+      (1 / 5 * cost q (gp G a o) (β 0) V + 1 / 10 * ex q (β 0) V (cost q (gp G a o) (β 1))) := rfl
+  rw [e0]
+  generalize 1 / ((q : ℝ) ^ 2 + 1) = c at h n0 ⊢
+  linarith
+
+end Ahead
+
+/-- **One sweep contracts `aheadMass`**, unless it is close to the total mass of the tree. If the ones have mass at
+least `1 / (2 diamMass)`, the favourable weight of three sweeps is comparable to the mass of zeros because some edges
+disagree; otherwise it is large because `aheadMass` is much smaller than the mass of zeros. -/
+theorem sweep_contract {Δ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hdeg : ∀ v, G.degree v ≤ Δ) {a : ℝ} (hadef : a = diamA q Δ) {β : ℕ → List (Edge n)}
+    (hβ : ∀ i, FiresOnce G (β i)) (o : Fin n) (V : Finset (Fin n)) (hm : 1 ≤ ∑ x, mass G a o x)
+    (hP : aheadMass q G a o (β 0) (β 1) V ≤ (1 - 1 / diamMass q Δ) * ∑ x, mass G a o x) :
+    ex q (β 0) V (aheadMass q G a o (β 1) (β 2)) ≤ diamRho q Δ * aheadMass q G a o (β 0) (β 1) V := by
+  have h4 := four_le_sq hq
+  have hQa := (diamA_bounds (Δ := Δ) hq).1
+  have haQ := (diamA_bounds (Δ := Δ) hq).2
+  have hslack := slack_le (Δ := Δ) hq
+  rw [← hadef] at hQa haQ hslack
+  have ha : (2 : ℝ) ≤ a := by linarith
   have hQ := degree_sub_one_le hΔ
   have hQ2 : (2 : ℝ) ≤ (q : ℝ) ^ 2 := by linarith
   have haQ2 : a ≤ (q : ℝ) ^ 2 + 2 := by linarith
-  have hsimple : Simple G B₀ := ⟨hadj, hnd⟩
-  have hstep := ex_zmass_le (o := o) hq hQa haQ hΔ hdeg (l := B₀ ++ B₀)
-    (fun e he => hadj e (by simpa using he)) V
-  rw [cost_add, cost_smul, cost_smul, cost_append, cost_append, e1] at hstep
-  have hwit := witness_sum hq ha haQ hQ hQa hdeg hsimple hcov o V
-  rw [cost_append] at hwit
-  have hsecond := sweep_two_le (o := o) hq hQa haQ hΔ hdeg hsimple hLs hflat hpair V
-  have hinit := initial_le (o := o) hq hQa haQ hΔ hdeg hsimple V
-  have hP1n : 0 ≤ cost q (gp G a o) B₀ V := cost_nonneg (gp_nonneg ha) _ _
-  have hP2n : 0 ≤ ex q B₀ V (cost q (gp G a o) B₀) := ex_nonneg _ _ _ fun D => cost_nonneg (gp_nonneg ha) _ _
-  have hU1n : 0 ≤ cost q (gm G a o) B₀ V := cost_nonneg (gm_nonneg ha) _ _
-  generalize cost q (gp G a o) B₀ V = P1 at hstep hwit hsecond hinit hP1n
-  generalize ex q B₀ V (cost q (gp G a o) B₀) = P2 at hstep hwit hsecond hP2n
-  generalize cost q (gm G a o) B₀ V = U1 at hstep hwit hsecond hinit hU1n
-  generalize ex q B₀ V (cost q (gm G a o) B₀) = U2 at hstep hsecond
-  have hPtn : 0 ≤ P1 + P2 := by linarith
-  have hC2 := one_le_cTwo (q := q) (Δ := Δ) (χ := χ)
-  have hCW := cW_nonneg (Δ := Δ) hq
-  -- all unfavourable weight
-  have hUt : U1 + U2 ≤ cU q Δ χ * (P1 + P2) := by
-    have h1 : U2 ≤ cTwo q Δ χ * (P1 + U1) := by linarith
-    have h2 : (1 + cTwo q Δ χ) * U1 ≤ (1 + cTwo q Δ χ) * (cW q Δ * (P1 + P2)) :=
-      mul_le_mul_of_nonneg_left hwit (by linarith)
-    have h3 : cTwo q Δ χ * P1 ≤ cTwo q Δ χ * (P1 + P2) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    unfold cU
-    linarith
-  -- the mass of zeros is at most `cL` times the favourable weight
-  have hZ : zmass G a o V ≤ cZ q Δ χ * ((1 + cDK q Δ) * ((cW q Δ + 1) * (P1 + P2))) →
-      zmass G a o V ≤ cL q Δ χ * (P1 + P2) := by
-    intro h
-    refine h.trans_eq ?_
-    unfold cL; ring
-  have hgap : 0 < 1 - (q : ℝ) ^ 2 / a := by
-    rw [sub_pos, div_lt_one ha0]; exact hQa
-  have hA : diamA q Δ χ = a := by unfold diamA; linarith
-  have hM : diamMass q Δ χ = 1 + 2 / (1 - (q : ℝ) ^ 2 / a) := by unfold diamMass; rw [hA]
-  have hz : zmass G a o V ≤ cZ q Δ χ * ∑ k : Fin B₀.length, wt2 G a o B₀[k] * ind V B₀[k] := by
-    have hM1 := one_le_diamMass (Δ := Δ) (χ := χ) hq
-    have hβ : (0 : ℝ) < 1 / diamMass q Δ χ := div_pos one_pos (by linarith)
-    unfold cZ
-    rw [hA]
-    refine zeroMass_le ha hQ hQ2 hQa hdeg haQ2 V hβ hones ?_ ?_
-    · exact sum_par_le (q := q) (Δ := Δ) ha hcov V _ fun u v _ => le_add_of_nonneg_right (par_nonneg ha _ _)
-    · rw [sum_comm]
-      have := sum_par_le (q := q) (Δ := Δ) (o := o) ha hcov V (fun u v => par G a o v u)
-        (fun u v _ => le_add_of_nonneg_left (par_nonneg ha _ _))
-      refine le_trans (le_of_eq (sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_)) this
-      simp only [SimpleGraph.adj_comm]
-  have hZ' : zmass G a o V ≤ cL q Δ χ * (P1 + P2) := by
-    refine hZ (hz.trans (mul_le_mul_of_nonneg_left ?_ ?_))
-    · have h1 : P1 + U1 ≤ (cW q Δ + 1) * (P1 + P2) := by linarith
-      exact hinit.trans (mul_le_mul_of_nonneg_left h1
-        (by have := cDK_nonneg (q := q) (Δ := Δ); linarith))
-    · have hM1 := one_le_diamMass (Δ := Δ) (χ := χ) hq
-      have : 0 ≤ 1 / diamMass q Δ χ := div_nonneg one_pos.le (by linarith)
-      unfold cZ
-      rw [hA]
-      positivity
-  have hsmall : diamEta q Δ χ / a * (U1 + U2) ≤ 1 / ((q : ℝ) ^ 2 + 1) / 2 * (P1 + P2) := by
-    have hη := diamEta_pos (Δ := Δ) (χ := χ) hq
-    have hcU := cU_nonneg (Δ := Δ) (χ := χ) hq
-    have h1 : diamEta q Δ χ * cU q Δ χ ≤ 1 / 4 := by
-      unfold diamEta
-      rw [one_div_mul_eq_div, div_le_iff₀ (by positivity)]; linarith
-    have h2 : diamEta q Δ χ / a * cU q Δ χ ≤ 1 / ((q : ℝ) ^ 2 + 1) / 2 := by
-      rw [div_mul_eq_mul_div, div_div, div_le_div_iff₀ ha0 (by positivity)]
-      have := mul_le_mul_of_nonneg_right h1 (show (0 : ℝ) ≤ ((q : ℝ) ^ 2 + 1) * 2 by positivity)
+  have hM1 := one_le_diamMass (Δ := Δ) hq
+  have hM0 : 0 < diamMass q Δ := lt_of_lt_of_le one_pos hM1
+  have hcov := (hβ 0).2.1
+  have hPZ := (aheadMass_bounds (o := o) hq hQa haQ hΔ hdeg hslack hβ V).2
+  have hdrift := aheadMass_drift (o := o) hq hQa haQ hΔ hdeg hslack hβ V
+  have hinit := initial_le (o := o) hq hQa haQ hΔ hdeg (hβ 0).simple V
+  have hwit := witness_sum hq ha haQ hQ hQa hdeg (hβ 0) (hβ 1) (hβ 2) o V
+  have hthree := cost_three (q := q) (gp G a o) (β 0) (β 1) (β 2) V
+  have n0 : 0 ≤ cost q (gp G a o) (β 0) V := cost_nonneg (gp_nonneg ha) _ _
+  have n1 : 0 ≤ ex q (β 0) V (cost q (gp G a o) (β 1)) := ex_nonneg _ _ _ (cost_nonneg (gp_nonneg ha) _)
+  have n2 : 0 ≤ ex q (β 0) V (fun D => ex q (β 1) D (cost q (gp G a o) (β 2))) :=
+    ex_nonneg _ _ _ fun D => ex_nonneg _ _ _ (cost_nonneg (gp_nonneg ha) _)
+  have hF0 : 0 ≤ cost q (gp G a o) (β 0 ++ (β 1 ++ β 2)) V := cost_nonneg (gp_nonneg ha) _ _
+  have e0 : aheadMass q G a o (β 0) (β 1) V = zmass G a o V - 1 / ((q : ℝ) ^ 2 + 1) *
+      (1 / 5 * cost q (gp G a o) (β 0) V + 1 / 10 * ex q (β 0) V (cost q (gp G a o) (β 1))) := rfl
+  generalize cost q (gp G a o) (β 0 ++ (β 1 ++ β 2)) V = F at hdrift hwit hthree hF0
+  -- the mass of zeros is at most `cL` times the favourable weight of three sweeps
+  have hZ : zmass G a o V ≤ cL q Δ * F := by
+    have hDK := cDK_nonneg (q := q) (Δ := Δ)
+    have hW := cW_nonneg (Δ := Δ) hq
+    have hcZ := cZ_nonneg (Δ := Δ) hq
+    have hL : cL q Δ * F = cZ q Δ * ((1 + cDK q Δ) * ((cW q Δ + 1) * F)) + 2 * diamMass q Δ * F := by
+      unfold cL; ring
+    rcases le_or_gt (1 / (2 * diamMass q Δ)) (∑ x ∈ V, mass G a o x) with h | h
+    · have hz : zmass G a o V ≤ cZ q Δ * ∑ k : Fin (β 0).length, wt2 G a o (β 0)[k] * ind V (β 0)[k] := by
+        unfold cZ
+        rw [← hadef]
+        refine zeroMass_le ha hQ hQ2 hQa hdeg haQ2 V (div_pos one_pos (by linarith)) h ?_ ?_
+        · exact sum_par_le (q := q) (Δ := Δ) ha hcov V _ fun u v _ => le_add_of_nonneg_right (par_nonneg ha _ _)
+        · rw [sum_comm]
+          have := sum_par_le (q := q) (Δ := Δ) (o := o) ha hcov V (fun u v => par G a o v u)
+            (fun u v _ => le_add_of_nonneg_left (par_nonneg ha _ _))
+          refine le_trans (le_of_eq (sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_)) this
+          simp only [SimpleGraph.adj_comm]
+      have h5 : cost q (gp G a o) (β 0) V + cost q (gm G a o) (β 0) V ≤ (cW q Δ + 1) * F := by linarith
+      have h6 := hz.trans (mul_le_mul_of_nonneg_left
+        (hinit.trans (mul_le_mul_of_nonneg_left h5 (by linarith))) hcZ)
+      have h7 : 0 ≤ 2 * diamMass q Δ * F := mul_nonneg (by linarith) hF0
       linarith
-    calc diamEta q Δ χ / a * (U1 + U2) ≤ diamEta q Δ χ / a * (cU q Δ χ * (P1 + P2)) :=
-          mul_le_mul_of_nonneg_left hUt (div_nonneg hη.le ha0.le)
-      _ = diamEta q Δ χ / a * cU q Δ χ * (P1 + P2) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right h2 hPtn
-  have hL := one_le_cL (Δ := Δ) (χ := χ) hq
-  have hfin : 1 / ((q : ℝ) ^ 2 + 1) / (2 * cL q Δ χ) * zmass G a o V ≤
-      1 / ((q : ℝ) ^ 2 + 1) / 2 * (P1 + P2) := by
-    have h1 := mul_le_mul_of_nonneg_left hZ'
-      (show 0 ≤ 1 / ((q : ℝ) ^ 2 + 1) / (2 * cL q Δ χ) from div_nonneg (by positivity) (by linarith))
-    refine h1.trans_eq ?_
-    have : cL q Δ χ ≠ 0 := by linarith
-    field_simp
-  unfold diamRho
-  linarith
+    · have hsplit : zmass G a o V + ∑ x ∈ V, mass G a o x = ∑ x, mass G a o x := sum_compl_add_sum V _
+      have hV0 : 0 ≤ ∑ x ∈ V, mass G a o x := sum_nonneg fun x _ => mass_nonneg ha x
+      have hc1 : 1 / ((q : ℝ) ^ 2 + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+      have h5 : 1 / ((q : ℝ) ^ 2 + 1) *
+          (1 / 5 * cost q (gp G a o) (β 0) V + 1 / 10 * ex q (β 0) V (cost q (gp G a o) (β 1))) ≤ F :=
+        (mul_le_of_le_one_left (by linarith) hc1).trans (by linarith)
+      have h6 : 1 / (2 * diamMass q Δ) = 1 / 2 * (1 / diamMass q Δ) := by ring
+      have h7 : 1 / diamMass q Δ * diamMass q Δ = 1 := one_div_mul_cancel hM0.ne'
+      have hμ : 0 < 1 / diamMass q Δ := div_pos one_pos hM0
+      rw [e0] at hP
+      rw [h6] at h
+      generalize 1 / ((q : ℝ) ^ 2 + 1) *
+        (1 / 5 * cost q (gp G a o) (β 0) V + 1 / 10 * ex q (β 0) V (cost q (gp G a o) (β 1))) = w at hP h5
+      generalize 1 / diamMass q Δ = μ at hP h h7 hμ
+      generalize ∑ x, mass G a o x = m at hm hP hsplit
+      have h8 : 1 / 2 * (μ * m) ≤ F := by
+        have h9 := mul_le_mul_of_nonneg_left hm hμ.le
+        linarith
+      have h9 := mul_le_mul_of_nonneg_left h8 (show 0 ≤ 2 * diamMass q Δ by linarith)
+      have h10 : 2 * diamMass q Δ * (1 / 2 * (μ * m)) = m := by
+        calc 2 * diamMass q Δ * (1 / 2 * (μ * m)) = μ * diamMass q Δ * m := by ring
+          _ = m := by rw [h7, one_mul]
+      have h11 : 0 ≤ cZ q Δ * ((1 + cDK q Δ) * ((cW q Δ + 1) * F)) :=
+        mul_nonneg hcZ (mul_nonneg (by linarith) (mul_nonneg (by linarith) hF0))
+      linarith
+  have hL1 := one_le_cL (Δ := Δ) hq
+  have hr0 : 0 ≤ 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / cL q Δ) :=
+    mul_nonneg (by positivity) (div_nonneg one_pos.le (by linarith))
+  have hfin : 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / cL q Δ) * aheadMass q G a o (β 0) (β 1) V ≤
+      1 / 20 * (1 / ((q : ℝ) ^ 2 + 1) * F) := by
+    refine (mul_le_mul_of_nonneg_left (hPZ.trans hZ) hr0).trans_eq ?_
+    have hL : 1 / cL q Δ * cL q Δ = 1 := one_div_mul_cancel (lt_of_lt_of_le one_pos hL1).ne'
+    calc 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / cL q Δ) * (cL q Δ * F)
+        = 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1) * F) * (1 / cL q Δ * cL q Δ) := by ring
+      _ = 1 / 20 * (1 / ((q : ℝ) ^ 2 + 1) * F) := by rw [hL, mul_one]
+  have e : diamRho q Δ * aheadMass q G a o (β 0) (β 1) V = aheadMass q G a o (β 0) (β 1) V -
+      1 / 20 * (1 / ((q : ℝ) ^ 2 + 1)) * (1 / cL q Δ) * aheadMass q G a o (β 0) (β 1) V := by
+    unfold diamRho; ring
+  rw [e]
+  exact hdrift.trans (sub_le_sub_left hfin _)
 
 /-! ## Consensus -/
 
-/-- **Consensus of the biased voter model in `2 t` sweeps**, from one site. -/
-theorem sweep_tail {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)} (hB : LayeredSweep G χ B₀)
-    (t : ℕ) (y : Fin n) :
-    ex q (List.replicate t (B₀ ++ B₀)).flatten {y} notAbs ≤
-      diamMass q Δ χ * diamA q Δ χ ^ G.diam * diamRho q Δ χ ^ t := by
+/-- **Consensus of the biased voter model in `t` sweeps**, from one site. The sweeps after the first `t` do not matter;
+they only enter the potential. -/
+theorem sweep_tail {Δ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {β : ℕ → List (Edge n)}
+    (hβ : ∀ i, FiresOnce G (β i)) (t : ℕ) (y : Fin n) :
+    ex q (List.ofFn fun i : Fin t => β i).flatten {y} notAbs ≤
+      2 * diamMass q Δ * diamA q Δ ^ G.diam * diamRho q Δ ^ t := by
   have h4 := four_le_sq hq
-  obtain ⟨hQa, haQ⟩ := diamA_bounds (Δ := Δ) (χ := χ) hq
-  obtain ⟨hρ0, hρ1⟩ := diamRho_bounds (Δ := Δ) (χ := χ) hq
-  have hM1 := one_le_diamMass (Δ := Δ) (χ := χ) hq
-  set a := diamA q Δ χ with hadef
-  set M := diamMass q Δ χ with hMdef
-  set ρ := diamRho q Δ χ
+  obtain ⟨hQa, haQ⟩ := diamA_bounds (Δ := Δ) hq
+  obtain ⟨hρ0, hρ1⟩ := diamRho_bounds (Δ := Δ) hq
+  have hslack := slack_le (Δ := Δ) hq
+  have hM1 := one_le_diamMass (Δ := Δ) hq
+  set a := diamA q Δ with hadef
+  set M := diamMass q Δ with hMdef
+  set ρ := diamRho q Δ
   have ha : (2 : ℝ) ≤ a := by linarith
   have ha0 : (0 : ℝ) < a := by linarith
   have hQ := degree_sub_one_le hΔ
@@ -880,67 +847,64 @@ theorem sweep_tail {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : Si
   have hmM : ∀ o, m o ≤ M := fun o => by
     rw [hMdef, diamMass, ← hadef]
     exact sum_mass_le ha hQ hQ2 hQa hdeg haQ2
-  have hm1 : ∀ o, 1 ≤ m o := fun o => by
+  have hself : ∀ o, 1 ≤ mass G a o o := fun o => by
     have h := inv_pow_dist_le_mass (o := o) ha hQ hQ2 hQa hdeg haQ2 hG o
-    rw [SimpleGraph.dist_self, pow_zero] at h
-    exact h.trans (single_le_sum (f := fun x => mass G a o x) (fun x _ => mass_nonneg ha _) (mem_univ o))
+    rwa [SimpleGraph.dist_self, pow_zero] at h
+  have hm1 : ∀ o, 1 ≤ m o := fun o =>
+    (hself o).trans (single_le_sum (f := fun x => mass G a o x) (fun x _ => mass_nonneg ha _) (mem_univ o))
   have hm0 : ∀ o, 0 < m o := fun o => lt_of_lt_of_le one_pos (hm1 o)
-  set Φ : Fin n → Finset (Fin n) → ℝ := fun o V => (m o)⁻¹ * zmass G a o V with hΦ
-  have hΦ0 : ∀ o V, 0 ≤ Φ o V := fun o V => mul_nonneg (inv_nonneg.2 (hm0 o).le) (zmass_nonneg ha V)
-  set Ψ : Finset (Fin n) → ℝ := fun V => if Absorbed V then 0 else univ.inf' univ_nonempty fun o => Φ o V
-    with hΨ
-  have hΨ0 : ∀ V, 0 ≤ Ψ V := fun V => by
+  have hb := fun (γ : ℕ → List (Edge n)) (hγ : ∀ i, FiresOnce G (γ i)) (o : Fin n) (V : Finset (Fin n)) =>
+    aheadMass_bounds (o := o) hq hQa haQ hΔ hdeg hslack hγ V
+  set Φ : (ℕ → List (Edge n)) → Fin n → Finset (Fin n) → ℝ :=
+    fun γ o V => (m o)⁻¹ * aheadMass q G a o (γ 0) (γ 1) V with hΦ
+  have hΦ0 : ∀ γ, (∀ i, FiresOnce G (γ i)) → ∀ o V, 0 ≤ Φ γ o V := fun γ hγ o V =>
+    mul_nonneg (inv_nonneg.2 (hm0 o).le)
+      ((mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (zmass_nonneg (G := G) (o := o) ha V)).trans (hb γ hγ o V).1)
+  set Ψ : (ℕ → List (Edge n)) → Finset (Fin n) → ℝ := fun γ V =>
+    if Absorbed V then 0 else univ.inf' univ_nonempty fun o => Φ γ o V with hΨ
+  have hΨ0 : ∀ γ, (∀ i, FiresOnce G (γ i)) → ∀ V, 0 ≤ Ψ γ V := fun γ hγ V => by
     simp only [hΨ]
     split_ifs
-    exacts [le_rfl, le_inf' _ _ fun o _ => hΦ0 o V]
-  have hΨΦ : ∀ o V, Ψ V ≤ Φ o V := fun o V => by
+    exacts [le_rfl, le_inf' _ _ fun o _ => hΦ0 γ hγ o V]
+  have hΨΦ : ∀ γ, (∀ i, FiresOnce G (γ i)) → ∀ o V, Ψ γ V ≤ Φ γ o V := fun γ hγ o V => by
     simp only [hΨ]
     split_ifs
-    exacts [hΦ0 o V, inf'_le _ (mem_univ o)]
-  -- one block
-  have hblock : ∀ V, ex q (B₀ ++ B₀) V Ψ ≤ ρ * Ψ V := by
-    intro V
+    exacts [hΦ0 γ hγ o V, inf'_le _ (mem_univ o)]
+  -- one sweep
+  have hsweep : ∀ γ, (∀ i, FiresOnce G (γ i)) → ∀ V, ex q (γ 0) V (Ψ fun i => γ (i + 1)) ≤ ρ * Ψ γ V := by
+    intro γ hγ V
     by_cases hV : Absorbed V
     · rw [ex_of_absorbed q _ hV]; simp [hΨ, hV]
-    obtain ⟨o, -, ho⟩ := exists_mem_eq_inf' univ_nonempty fun o => Φ o V
-    have hΨV : Ψ V = Φ o V := by simp only [hΨ, ite_eq_right hV]; exact ho
-    have hsplit : zmass G a o V + ∑ x ∈ V, mass G a o x = m o := sum_compl_add_sum V _
-    have hones : 1 / M ≤ ∑ x ∈ V, mass G a o x := by
+    obtain ⟨o, -, ho⟩ := exists_mem_eq_inf' univ_nonempty fun o => Φ γ o V
+    have hΨV : Ψ γ V = Φ γ o V := by simp only [hΨ, ite_eq_right hV]; exact ho
+    have hP : aheadMass q G a o (γ 0) (γ 1) V ≤ (1 - 1 / M) * m o := by
       obtain ⟨u, hu⟩ : V.Nonempty := by
         rw [nonempty_iff_ne_empty]; exact fun h => hV (Or.inl h)
-      have h1 : Φ o V ≤ Φ u V := ho ▸ inf'_le _ (mem_univ u)
-      have h2 : 1 ≤ ∑ x ∈ V, mass G a u x := by
-        have h := inv_pow_dist_le_mass (o := u) ha hQ hQ2 hQa hdeg haQ2 hG u
-        rw [SimpleGraph.dist_self, pow_zero] at h
-        exact h.trans (single_le_sum (f := fun x => mass G a u x) (fun x _ => mass_nonneg ha _) hu)
+      have h1 : Φ γ o V ≤ Φ γ u V := ho ▸ inf'_le _ (mem_univ u)
+      have h2 : 1 ≤ ∑ x ∈ V, mass G a u x :=
+        (hself u).trans (single_le_sum (f := fun x => mass G a u x) (fun x _ => mass_nonneg ha _) hu)
       have h3 : zmass G a u V + ∑ x ∈ V, mass G a u x = m u := sum_compl_add_sum V _
-      have h5 : Φ u V ≤ 1 - 1 / M := by
-        have e1 : Φ u V = 1 - (∑ x ∈ V, mass G a u x) / m u := by
-          have h6 : zmass G a u V = m u - ∑ x ∈ V, mass G a u x := by linarith
-          have := (hm0 u).ne'
-          simp only [hΦ, h6]
-          field_simp
-        rw [e1]
-        refine sub_le_sub_left ?_ 1
-        exact (one_div_le_one_div_of_le (hm0 u) (hmM u)).trans (div_le_div_of_nonneg_right h2 (hm0 u).le)
-      have h6 : zmass G a o V = Φ o V * m o := by
+      have h5 : Φ γ u V ≤ 1 - 1 / M := by
+        have h6 : aheadMass q G a u (γ 0) (γ 1) V ≤ m u - 1 := (hb γ hγ u V).2.trans (by linarith)
+        have h7 : (m u)⁻¹ * (m u - 1) = 1 - 1 / m u := by
+          rw [mul_sub, inv_mul_cancel₀ (hm0 u).ne', mul_one, one_div]
+        exact ((mul_le_mul_of_nonneg_left h6 (inv_nonneg.2 (hm0 u).le)).trans_eq h7).trans
+          (sub_le_sub_left (one_div_le_one_div_of_le (hm0 u) (hmM u)) 1)
+      have h6 : aheadMass q G a o (γ 0) (γ 1) V = Φ γ o V * m o := by
         have := (hm0 o).ne'
         simp only [hΦ]; field_simp
-      have h7 : zmass G a o V ≤ (1 - 1 / M) * m o :=
-        h6 ▸ mul_le_mul_of_nonneg_right (h1.trans h5) (hm0 o).le
-      have h8 : 1 / M ≤ m o / M := div_le_div_of_nonneg_right (hm1 o) (by linarith)
-      have e2 : (1 - 1 / M) * m o = m o - m o / M := by ring
-      linarith
-    refine (ex_mono _ _ _ fun D => hΨΦ o D).trans ?_
+      rw [h6]
+      exact mul_le_mul_of_nonneg_right (h1.trans h5) (hm0 o).le
+    refine (ex_mono _ _ _ fun D => hΨΦ _ (fun i => hγ (i + 1)) o D).trans ?_
     rw [hΨV]
     simp only [hΦ]
     rw [ex_smul, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left (block_contract hq hΔ hdeg hB o V hones) (inv_nonneg.2 (hm0 o).le)
+    exact mul_le_mul_of_nonneg_left (sweep_contract hq hΔ hdeg hadef hγ o V (hm1 o) hP) (inv_nonneg.2 (hm0 o).le)
   -- non-consensus costs `Ψ`
-  have hbad : ∀ V, (M * a ^ G.diam)⁻¹ * notAbs V ≤ Ψ V := by
-    intro V
+  have hbad : ∀ γ, (∀ i, FiresOnce G (γ i)) → ∀ V, (2 * M * a ^ G.diam)⁻¹ * notAbs V ≤ Ψ γ V := by
+    intro γ hγ V
     by_cases hV : Absorbed V
-    · simp [notAbs, hV, hΨ0 V]
+    · simp [notAbs, hV, hΨ0 γ hγ V]
     simp only [notAbs, ite_eq_right hV, mul_one, hΨ]
     refine le_inf' _ _ fun o _ => ?_
     obtain ⟨v, hv⟩ : ∃ v, v ∉ V := by
@@ -954,88 +918,98 @@ theorem sweep_tail {Δ χ : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : Si
       · rw [div_le_one ha0]; linarith
       · exact single_le_sum (f := fun x => mass G a o x) (fun x _ => mass_nonneg ha _) (by simpa using hv)
     have h2 : M⁻¹ ≤ (m o)⁻¹ := inv_anti₀ (hm0 o) (hmM o)
-    rw [mul_inv, ← inv_pow, ← one_div a]
-    exact mul_le_mul h2 h1 (pow_nonneg (by positivity) _) (inv_nonneg.2 (hm0 o).le)
+    have h3 : 1 / 2 * (1 / a) ^ G.diam ≤ aheadMass q G a o (γ 0) (γ 1) V :=
+      (mul_le_mul_of_nonneg_left h1 (by norm_num)).trans (hb γ hγ o V).1
+    have e : (2 * M * a ^ G.diam)⁻¹ = M⁻¹ * (1 / 2 * (1 / a) ^ G.diam) := by
+      rw [mul_inv, mul_inv, ← inv_pow, ← one_div a]; ring
+    rw [e]
+    exact mul_le_mul h2 h3 (mul_nonneg (by norm_num) (pow_nonneg (by positivity) _)) (inv_nonneg.2 (hm0 o).le)
   -- iterate
-  have hkernel : ∀ t, voterKernelL q (List.replicate t (B₀ ++ B₀)).flatten =
-      voterKernelL q (B₀ ++ B₀) ^ t := by
+  have hiter : ∀ t : ℕ, ∀ γ : ℕ → List (Edge n), (∀ i, FiresOnce G (γ i)) → ∀ V,
+      (2 * M * a ^ G.diam)⁻¹ * ex q (List.ofFn fun i : Fin t => γ i).flatten V notAbs ≤ ρ ^ t * Ψ γ V := by
     intro t
     induction t with
-    | zero => simp [voterKernelL]
+    | zero =>
+      intro γ hγ V
+      rw [List.ofFn_zero, List.flatten_nil, ex_nil, pow_zero, one_mul]
+      exact hbad γ hγ V
     | succ t ih =>
-      rw [List.replicate_succ, List.flatten_cons, pow_succ', ← ih]
-      unfold voterKernelL
-      rw [List.map_append, List.prod_append]
-  have hKnn : ∀ V D, 0 ≤ voterKernelL q (B₀ ++ B₀) V D := by
-    intro V D
-    have h := ex_eq_sum_kernel q (B₀ ++ B₀) V (fun E => if E = D then 1 else 0)
-    simp only [mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, ite_true] at h
-    rw [← h]
-    exact ex_nonneg _ _ _ fun E => by split_ifs <;> norm_num
-  have htail := lyapunov_tail (voterKernelL q (B₀ ++ B₀)) hKnn Ψ notAbs (β := (M * a ^ G.diam)⁻¹) hρ0
-    (fun V => (ex_eq_sum_kernel q _ V Ψ) ▸ hblock V) hbad t {y}
-  rw [← hkernel, ← ex_eq_sum_kernel] at htail
-  have hΨ1 : Ψ {y} ≤ 1 := by
-    refine (hΨΦ y _).trans ?_
-    have h1 : zmass G a y {y} ≤ m y :=
-      sum_le_univ_sum_of_nonneg fun x => mass_nonneg ha x
+      intro γ hγ V
+      have e : (List.ofFn fun i : Fin (t + 1) => γ i).flatten =
+          γ 0 ++ (List.ofFn fun i : Fin t => γ (i + 1)).flatten := by
+        simp [List.ofFn_succ]
+      rw [e, ex_append, ← ex_smul]
+      refine (ex_mono _ _ _ fun D => ih (fun i => γ (i + 1)) (fun i => hγ (i + 1)) D).trans ?_
+      rw [ex_smul, pow_succ, mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hsweep γ hγ V) (pow_nonneg hρ0 t)
+  have hΨ1 : Ψ β {y} ≤ 1 := by
+    refine (hΨΦ β hβ y _).trans ?_
+    have h1 : aheadMass q G a y (β 0) (β 1) {y} ≤ m y :=
+      (hb β hβ y {y}).2.trans (sum_le_univ_sum_of_nonneg fun x => mass_nonneg ha x)
     have := mul_le_mul_of_nonneg_left h1 (inv_nonneg.2 (hm0 y).le)
     rwa [inv_mul_cancel₀ (hm0 y).ne'] at this
-  have hpos : 0 < M * a ^ G.diam := mul_pos (by linarith) (pow_pos ha0 _)
-  have h := htail.trans (mul_le_of_le_one_right (pow_nonneg hρ0 t) hΨ1)
+  have hpos : 0 < 2 * M * a ^ G.diam := mul_pos (by linarith) (pow_pos ha0 _)
+  have h := (hiter t β hβ {y}).trans (mul_le_of_le_one_right (pow_nonneg hρ0 t) hΨ1)
   rwa [inv_mul_eq_div, div_le_iff₀ hpos, mul_comm (ρ ^ t)] at h
 
 /-- The constant of the depth. -/
-def diamC (q Δ χ : ℕ) : ℝ :=
-  2 * (Real.log ((q : ℝ) ^ 2 + 1) + Real.log (diamMass q Δ χ) / Real.log 2 + 1) / (1 - diamRho q Δ χ) +
-    1 / Real.log 2 + 18
+def diamC (q Δ : ℕ) : ℝ :=
+  (Real.log ((q : ℝ) ^ 2 + 1) + Real.log (2 * diamMass q Δ) / Real.log 2 + 1) / (1 - diamRho q Δ) + 18
+
+theorem diamC_bound (hq : 2 ≤ q) (Δ : ℕ) : 18 ≤ diamC q Δ := by
+  have h4 := four_le_sq hq
+  have hρ := (diamRho_bounds (Δ := Δ) hq).2
+  have hM := one_le_diamMass (Δ := Δ) hq
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have h1 : 0 ≤ Real.log ((q : ℝ) ^ 2 + 1) := Real.log_nonneg (by linarith)
+  have h2 : 0 ≤ Real.log (2 * diamMass q Δ) / Real.log 2 :=
+    div_nonneg (Real.log_nonneg (by linarith)) hlog2.le
+  have h3 : 0 ≤ (Real.log ((q : ℝ) ^ 2 + 1) + Real.log (2 * diamMass q Δ) / Real.log 2 + 1) /
+      (1 - diamRho q Δ) := div_nonneg (by linarith) (by linarith)
+  unfold diamC
+  linarith
 
 /-- The voter model started from one site, after `R` sweeps. -/
-theorem alpha_le {Δ χ R : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {B₀ : List (Edge n)} (hB : LayeredSweep G χ B₀)
-    {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hR : diamC q Δ χ * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R)
-    (y : Fin n) : ex q (List.replicate R B₀).flatten {y} notAbs ≤ ε / n := by
+theorem alpha_le {Δ R : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hn : 2 ≤ n) (hG : G.Connected) (hdeg : ∀ v, G.degree v ≤ Δ) {Bw : Fin R → List (Edge n)}
+    (hB : ∀ i, FiresOnce G (Bw i)) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hR : diamC q Δ * ((G.diam : ℝ) + Real.log ((n : ℝ) / ε)) ≤ R) (y : Fin n) :
+    ex q (List.ofFn Bw).flatten {y} notAbs ≤ ε / n := by
   have h4 := four_le_sq hq
-  obtain ⟨hQa, haQ⟩ := diamA_bounds (Δ := Δ) (χ := χ) hq
-  obtain ⟨hρ0, hρ1⟩ := diamRho_bounds (Δ := Δ) (χ := χ) hq
-  have hM1 := one_le_diamMass (Δ := Δ) (χ := χ) hq
-  set t := R / 2 with ht
-  have hsplit : (List.replicate R B₀).flatten =
-      (List.replicate t (B₀ ++ B₀)).flatten ++ (List.replicate (R % 2) B₀).flatten := by
-    have e1 : ∀ t, (List.replicate t (B₀ ++ B₀)).flatten = (List.replicate (2 * t) B₀).flatten := by
-      intro t
-      induction t with
-      | zero => simp
-      | succ t ih =>
-        rw [Nat.mul_succ, List.replicate_succ, List.flatten_cons, ih, List.replicate_succ, List.replicate_succ]
-        simp
-    rw [e1, ← List.flatten_append, List.replicate_append_replicate, ht, Nat.div_add_mod]
-  have hmono : ex q (List.replicate R B₀).flatten {y} notAbs ≤
-      ex q (List.replicate t (B₀ ++ B₀)).flatten {y} notAbs := by
-    rw [hsplit, ex_append]
-    refine ex_mono _ _ _ fun D => ?_
-    by_cases hD : Absorbed D
-    · rw [ex_of_absorbed q _ hD]
-    · exact ex_le_of_le _ _ _ fun E => by
-        simp only [notAbs, ite_eq_right hD]; split_ifs <;> norm_num
-  refine hmono.trans ((sweep_tail hq hΔ hn hG hdeg hB t y).trans ?_)
-  set a := diamA q Δ χ with hadef
-  set M := diamMass q Δ χ with hMdef
-  set ρ := diamRho q Δ χ with hρdef
-  set D := G.diam with hD
-  set L := Real.log ((n : ℝ) / ε) with hL
+  obtain ⟨hQa, haQ⟩ := diamA_bounds (Δ := Δ) hq
+  obtain ⟨hρ0, hρ1⟩ := diamRho_bounds (Δ := Δ) hq
+  have hM1 := one_le_diamMass (Δ := Δ) hq
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hnε : (2 : ℝ) ≤ n / ε := by
     rw [le_div_iff₀ hε]; linarith
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hL2 : Real.log 2 ≤ L := Real.log_le_log (by norm_num) hnε
+  have hL2 : Real.log 2 ≤ Real.log ((n : ℝ) / ε) := Real.log_le_log (by norm_num) hnε
+  have hD0 : (0 : ℝ) ≤ G.diam := Nat.cast_nonneg _
+  -- after the last sweep the sequence is repeated
+  have hR0 : 0 < R := by
+    have h : (0 : ℝ) < R := lt_of_lt_of_le
+      (mul_pos (by linarith [diamC_bound hq Δ]) (by linarith)) hR
+    exact_mod_cast h
+  have hBw : (List.ofFn fun i : Fin R => Bw ⟨(i : ℕ) % R, Nat.mod_lt i hR0⟩) = List.ofFn Bw :=
+    congrArg List.ofFn (funext fun i => congrArg Bw (Fin.ext (Nat.mod_eq_of_lt i.2)))
+  have htail : ex q (List.ofFn Bw).flatten {y} notAbs ≤
+      2 * diamMass q Δ * diamA q Δ ^ G.diam * diamRho q Δ ^ R := by
+    rw [← hBw]
+    exact sweep_tail hq hΔ hn hG hdeg (β := fun i => Bw ⟨i % R, Nat.mod_lt i hR0⟩) (fun i => hB _) R y
+  refine htail.trans ?_
+  have hM2 : 1 ≤ 2 * diamMass q Δ := by linarith
+  set a := diamA q Δ
+  set M := 2 * diamMass q Δ
+  set ρ := diamRho q Δ
+  set D := G.diam
+  set L := Real.log ((n : ℝ) / ε) with hL
   have hL0 : 0 < L := lt_of_lt_of_le hlog2 hL2
   have hgap : 0 < 1 - ρ := by linarith
   have ha0 : 0 < a := by linarith
   have hla : Real.log a ≤ Real.log ((q : ℝ) ^ 2 + 1) := Real.log_le_log ha0 haQ
   have hla0 : 0 ≤ Real.log a := Real.log_nonneg (by linarith)
-  have hlM : 0 ≤ Real.log M := Real.log_nonneg hM1
-  set c1 := Real.log ((q : ℝ) ^ 2 + 1) with hc1
+  have hlM : 0 ≤ Real.log M := Real.log_nonneg (by linarith)
+  set c1 := Real.log ((q : ℝ) ^ 2 + 1)
   set c2 := Real.log M / Real.log 2 with hc2
   have hc10 : 0 ≤ c1 := hla0.trans hla
   have hc20 : 0 ≤ c2 := div_nonneg hlM hlog2.le
@@ -1043,55 +1017,32 @@ theorem alpha_le {Δ χ R : ℕ} (hq : 2 ≤ q) (hΔ : Δ ≤ q ^ 2 + 1) {G : Si
     have e1 : c2 * Real.log 2 = Real.log M := by
       rw [hc2]; field_simp
     exact e1 ▸ mul_le_mul_of_nonneg_left hL2 hc20
-  have h1L : 1 ≤ 1 / Real.log 2 * L := by
-    rw [one_div_mul_eq_div, le_div_iff₀ hlog2]; linarith
-  have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg _
-  have hRt : (R : ℝ) ≤ 2 * t + 1 := by
-    have : R ≤ 2 * t + 1 := by omega
-    exact_mod_cast this
-  have hkey : D * Real.log a + Real.log M + L ≤ (1 - ρ) * t := by
-    have h1 : 2 * (c1 + c2 + 1) / (1 - ρ) * (D + L) + 1 / Real.log 2 * L ≤ R := by
+  have hkey : D * Real.log a + Real.log M + L ≤ (1 - ρ) * R := by
+    have h1 : (c1 + c2 + 1) / (1 - ρ) * (D + L) ≤ R := by
       refine le_trans ?_ hR
       unfold diamC
-      rw [← hMdef, ← hρdef, ← hc1, ← hc2, add_mul, add_mul]
-      have h2 : 1 / Real.log 2 * L ≤ 1 / Real.log 2 * (D + L) :=
-        mul_le_mul_of_nonneg_left (by linarith) (div_nonneg one_pos.le hlog2.le)
-      linarith
-    have h2 : 2 * (c1 + c2 + 1) / (1 - ρ) * (D + L) ≤ 2 * t := by linarith
-    rw [div_mul_eq_mul_div, div_le_iff₀ hgap] at h2
+      exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by norm_num)) (by linarith)
+    rw [div_mul_eq_mul_div, div_le_iff₀ hgap] at h1
     have h3 : (D : ℝ) * Real.log a ≤ D * c1 := mul_le_mul_of_nonneg_left hla hD0
     have h5 := mul_nonneg hD0 (show 0 ≤ c2 + 1 by linarith)
     have h6 := mul_nonneg hL0.le hc10
     linarith
-  have hρt : ρ ^ t ≤ Real.exp (-((1 - ρ) * t)) := by
+  have hρt : ρ ^ R ≤ Real.exp (-((1 - ρ) * R)) := by
     have h : ρ ≤ Real.exp (-(1 - ρ)) := by
       have := Real.add_one_le_exp (-(1 - ρ))
       linarith
-    refine (pow_le_pow_left₀ hρ0 h t).trans_eq ?_
+    refine (pow_le_pow_left₀ hρ0 h R).trans_eq ?_
     rw [← Real.exp_nat_mul]; congr 1; ring
   have hMa : M * a ^ D = Real.exp (Real.log M + D * Real.log a) := by
     rw [Real.exp_add, Real.exp_log (by linarith), Real.exp_nat_mul, Real.exp_log ha0]
   have hεn : ε / n = Real.exp (-L) := by
     rw [Real.exp_neg, hL, Real.exp_log (by positivity), inv_div]
-  calc M * a ^ D * ρ ^ t ≤ M * a ^ D * Real.exp (-((1 - ρ) * t)) :=
+  calc M * a ^ D * ρ ^ R ≤ M * a ^ D * Real.exp (-((1 - ρ) * R)) :=
         mul_le_mul_of_nonneg_left hρt (mul_nonneg (by linarith) (pow_nonneg ha0.le _))
-    _ = Real.exp (Real.log M + D * Real.log a + -((1 - ρ) * t)) := by
+    _ = Real.exp (Real.log M + D * Real.log a + -((1 - ρ) * R)) := by
         rw [hMa, ← Real.exp_add]
     _ ≤ ε / n := by
         rw [hεn]; exact Real.exp_le_exp.2 (by linarith)
-
-theorem diamC_bound (hq : 2 ≤ q) (Δ χ : ℕ) : 18 ≤ diamC q Δ χ := by
-  have h4 := four_le_sq hq
-  have hρ := (diamRho_bounds (Δ := Δ) (χ := χ) hq).2
-  have hM := one_le_diamMass (Δ := Δ) (χ := χ) hq
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have h1 : 0 ≤ Real.log ((q : ℝ) ^ 2 + 1) := Real.log_nonneg (by linarith)
-  have h2 : 0 ≤ Real.log (diamMass q Δ χ) / Real.log 2 := div_nonneg (Real.log_nonneg hM) hlog2.le
-  have h3 : 0 ≤ 2 * (Real.log ((q : ℝ) ^ 2 + 1) + Real.log (diamMass q Δ χ) / Real.log 2 + 1) /
-      (1 - diamRho q Δ χ) := div_nonneg (by linarith) (by linarith)
-  have h5 : 0 ≤ 1 / Real.log 2 := div_nonneg one_pos.le hlog2.le
-  unfold diamC
-  linarith
 
 end StrongKDesign.Diam
 

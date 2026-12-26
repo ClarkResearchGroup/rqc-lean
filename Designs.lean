@@ -408,7 +408,6 @@ import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathProof
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathWeight
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamProof
-import Designs.Strong.Additive.SecondMoments.Sweeps.DiamRestart
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamSweep
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamUnified

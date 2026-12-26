@@ -60,7 +60,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `DiameterDesign` | Sweeps of a graph, count from the diameter. | `Designs/Strong/Additive/SecondMoments/Sweeps/DiamUnified.lean` |
-| `RepeatedSweepDesign` | One fixed sweep repeated, count from the diameter (corollary of `DiameterDesign`). | `Designs/Strong/Additive/SecondMoments/Sweeps/DiamUnified.lean` |
+| `RepeatedSweepDesign` | Sweeps with every edge once, count from the diameter (corollary of `DiameterDesign`). | `Designs/Strong/Additive/SecondMoments/Sweeps/DiamUnified.lean` |
 | `ProfileK2` | Sweeps of a graph, count from the edge boundaries. In a connected graph of maximum degree at most `Δ`, `boundaryR₂ Δ G ε = 24 Δ ∑_{s ≤ n/2} 1/b(s) + 26 log (2n/ε)` windows that each have every edge of `G` at least once give a strong `ε`-approximate 2-design; `b(s)` is the least number of edges between a set and its complement when both have at least `s` sites (`edgeProfile`). | `Designs/Strong/Additive/SecondMoments/Sweeps/Profile.lean` |
 | `TwoDesignChosen` | A schedule chosen for the graph. For every connected graph of maximum degree at most `Δ` and every `ε` there is a schedule of depth at most `C (diam G + log (n/ε))` on the edges of the graph that gives a strong `ε`-approximate 2-design. | `Designs/Strong/Additive/SecondMoments/Sweeps/Chosen/Proof.lean` |
 

@@ -3,17 +3,20 @@ import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
 import Designs.TwoCopies.VoterReduction.Coins
 
 /-!
-# One two-sweep block of the biased voter model
+# Unfavourable disagreements are followed by favourable ones
 
-`B₀` fires every edge of `G` once, in `χ` layers. Over `B₀ ++ B₀` the weighted mass of zeros of the walk tree rooted
-at `o` (`DiamMass.lean`) contracts in expectation by a factor that depends only on `q`, `Δ`, `χ`.
+The weights are those of the walk tree rooted at `o` (`DiamMass.lean`). A gate whose ends disagree lowers the expected
+mass of zeros by a multiple of its favourable weight `gp`, and raises it by a small multiple of its unfavourable weight
+`gm`. An unfavourable disagreement on `e = s(y, x)` is followed, with probability bounded below, by a favourable one
+on a neighbouring edge. For this it is enough that every edge of `G` fires after `e`, and then every edge fires once
+more; the order of the gates does not matter.
 
 ## Main results
 
 * `ex_protect`: keeping the values of a set of sites through a gate list costs one coin per gate that meets the set.
-* `bran_le_cost`: a disagreement under a parent with several children has, before the edge fires again, a proportional
-  expected weight of disagreements with a favourable sign on neighbouring edges.
-* `block_contract`: `E[Z after B₀ ++ B₀] ≤ ρ Z` whenever the ones have mass at least `β`.
+* `witness_one`: the favourable disagreement for one choice of a third site `z` next to `y`.
+* `bran_le_cost`: the unfavourable weight at `e` is at most a constant times the expected favourable weight on the edges
+  next to `e` in the gates that follow.
 -/
 
 open Finset
@@ -93,6 +96,13 @@ theorem cost_eq_sum (f : Finset (Fin n) → Edge n → ℝ) (B : List (Edge n)) 
 /-- The number of gates of `l` with an end in `T`. -/
 def meets (T : Finset (Fin n)) (l : List (Edge n)) : ℕ :=
   (l.filter fun h => decide (h.1.1 ∈ T ∨ h.1.2 ∈ T)).length
+
+theorem meets_append (T : Finset (Fin n)) (l l' : List (Edge n)) : meets T (l ++ l') = meets T l + meets T l' := by
+  unfold meets
+  rw [List.filter_append, List.length_append]
+
+theorem meets_mono (T : Finset (Fin n)) {l l' : List (Edge n)} (h : l.Sublist l') : meets T l ≤ meets T l' :=
+  (h.filter _).length_le
 
 theorem one_sub_le_coefP (hq : 2 ≤ q) : 1 - coefP q ≤ coefP q := by
   have h : (2 : ℝ) ≤ q := by exact_mod_cast hq
@@ -253,37 +263,25 @@ theorem near_nonneg (h : Edge n) (V : Finset (Fin n)) (e : Edge n) : 0 ≤ near 
   unfold near; split_ifs
   exacts [ind_nonneg _ _, le_rfl]
 
-/-- One gate changes the disagreement of `h` only if it is a disagreeing gate next to `h`. -/
+/-- One gate removes the disagreement of `h` only if it is a disagreeing gate next to `h`. -/
 theorem ind_step (h : Edge n) (V : Finset (Fin n)) (e : Edge n) (β : Bool) :
-    ind (step V e β) h ≤ ind V h + near h V e ∧ ind V h ≤ ind (step V e β) h + near h V e := by
+    ind V h ≤ ind (step V e β) h + near h V e := by
   have h0 := near_nonneg h V e
   by_cases hc : IsConflict V e
   swap
-  · rw [step_of_not_conflict hc]; constructor <;> linarith
+  · rw [step_of_not_conflict hc]; linarith
   by_cases ht : Touch e h
   · have h1 : near h V e = 1 := by
       obtain ⟨w, z, hs, hw, hz⟩ := conflict_ends hc
       rw [near, ite_eq_left ht, ind, conf_eq _ hs hw hz]
     have := ind_le_one V h
-    have := ind_le_one (step V e β) h
-    have := ind_nonneg V h
     have := ind_nonneg (step V e β) h
-    constructor <;> linarith
+    linarith
   · rw [Touch, not_not] at ht
     obtain ⟨h1, h2, h3, h4⟩ := ht
     have e1 : ind (step V e β) h = ind V h :=
       ind_congr (mem_step_iff _ (Or.inr ⟨h1.symm, h3.symm⟩)) (mem_step_iff _ (Or.inr ⟨h2.symm, h4.symm⟩))
-    rw [e1]; constructor <;> linarith
-
-theorem ex_ind_le (h : Edge n) (M : List (Edge n)) (V : Finset (Fin n)) :
-    ex q M V (fun D => ind D h) ≤ ind V h + cost q (near h) M V := by
-  induction M generalizing V with
-  | nil => simp [cost]
-  | cons e M ih =>
-    have h1 := avg_le_avg (q := q) ((ih (step V e true)).trans (add_le_add (ind_step h V e true).1 le_rfl))
-      ((ih (step V e false)).trans (add_le_add (ind_step h V e false).1 le_rfl))
-    rw [ex_cons]; simp only [cost]
-    linarith
+    rw [e1]; linarith
 
 theorem ind_le_ex (h : Edge n) (M : List (Edge n)) (V : Finset (Fin n)) :
     ind V h ≤ ex q M V (fun D => ind D h) + cost q (near h) M V := by
@@ -291,29 +289,10 @@ theorem ind_le_ex (h : Edge n) (M : List (Edge n)) (V : Finset (Fin n)) :
   | nil => simp [cost]
   | cons e M ih =>
     have h1 := avg_le_avg (q := q)
-      ((ind_step h V e true).2.trans (add_le_add (ih (step V e true)) le_rfl))
-      ((ind_step h V e false).2.trans (add_le_add (ih (step V e false)) le_rfl))
+      ((ind_step h V e true).trans (add_le_add (ih (step V e true)) le_rfl))
+      ((ind_step h V e false).trans (add_le_add (ih (step V e false)) le_rfl))
     rw [ex_cons]; simp only [cost]
     linarith
-
-/-- After `h` has fired its ends agree. -/
-theorem ind_step_self (h : Edge n) (V : Finset (Fin n)) (β : Bool) : ind (step V h β) h = 0 := by
-  by_cases hc : IsConflict V h
-  swap
-  · rw [step_of_not_conflict hc]; exact conf_of_not_conflict _ hc
-  refine conf_of_not_conflict _ ?_
-  unfold IsConflict
-  cases β
-  · rw [step_false hc]; simp [mem_erase]
-  · rw [step_true hc]; simp
-
-/-- A disagreement of `h` after it has fired comes from a later disagreement on a neighbouring gate. -/
-theorem ex_ind_after (h : Edge n) (M : List (Edge n)) (V : Finset (Fin n)) :
-    ex q (h :: M) V (fun D => ind D h) ≤ ex q [h] V (cost q (near h) M) := by
-  have h1 := avg_le_avg (q := q) (ex_ind_le (q := q) h M (step V h true))
-    (ex_ind_le (q := q) h M (step V h false))
-  rw [ind_step_self, ind_step_self, zero_add, zero_add] at h1
-  rwa [ex_cons, ex_cons]
 
 /-! ## Gate lists without repeated edges -/
 
@@ -324,10 +303,6 @@ variable {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {Δ : ℕ}
 /-- Every gate is an edge of `G`, and no edge is used twice. -/
 def Simple (G : SimpleGraph (Fin n)) (l : List (Edge n)) : Prop :=
   (∀ e ∈ l, G.Adj e.1.1 e.1.2) ∧ (l.map edgeSym).Nodup
-
-omit [DecidableRel G.Adj] in
-theorem Simple.sublist {l l' : List (Edge n)} (h : Simple G l') (hl : l.Sublist l') : Simple G l :=
-  ⟨fun e he => h.1 e (hl.subset he), h.2.sublist (hl.map _)⟩
 
 theorem meets_le (hdeg : ∀ v, G.degree v ≤ Δ) {l : List (Edge n)} (h : Simple G l) (T : Finset (Fin n)) :
     meets T l ≤ T.card * Δ := by
@@ -437,20 +412,46 @@ theorem ex_le_cost_split (ha : 2 ≤ a) (e : Edge n) (l₁ l₂ : List (Edge n))
   exact le_add_of_nonneg_left (cost_nonneg (gpn_nonneg ha e) _ _)
 
 /-- Protect `T` through `l₁`, then collect at the gates `l₂`. -/
-theorem protect_cost (hq : 2 ≤ q) (ha : 2 ≤ a) (hdeg : ∀ v, G.degree v ≤ Δ) (e : Edge n)
-    {l₁ l₂ : List (Edge n)} (hs : Simple G l₁) (T : Finset (Fin n)) {m : ℕ} (hm : T.card ≤ m)
-    (V : Finset (Fin n)) {c : ℝ} (hc : 0 ≤ c)
+theorem protect_cost (hq : 2 ≤ q) (ha : 2 ≤ a) (e : Edge n) {l₁ l₂ : List (Edge n)} (T : Finset (Fin n)) {m : ℕ}
+    (hm : meets T l₁ ≤ m) (V : Finset (Fin n)) {c : ℝ} (hc : 0 ≤ c)
     (hl : ∀ h ∈ l₁, h.1.1 ∈ T → h.1.2 ∈ T → (h.1.1 ∈ V ↔ h.1.2 ∈ V))
     (hgood : ∀ D, (∀ x ∈ T, x ∈ D ↔ x ∈ V) → c ≤ cost q (gpn G a o e) l₂ D) :
-    (1 - coefP q) ^ (m * Δ) * c ≤ cost q (gpn G a o e) (l₁ ++ l₂) V := by
+    (1 - coefP q) ^ m * c ≤ cost q (gpn G a o e) (l₁ ++ l₂) V := by
   refine le_trans ?_ (ex_le_cost_split ha e l₁ l₂ V)
   refine le_trans ?_ (ex_protect hq T l₁ V (fun D => cost_nonneg (gpn_nonneg ha e) _ _) hl hgood)
-  refine mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (one_sub_coefP_nonneg q)
-    (sub_le_self _ (coefP_nonneg q)) ?_) hc
-  exact (meets_le hdeg hs T).trans (Nat.mul_le_mul_right _ hm)
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (one_sub_coefP_nonneg q)
+    (sub_le_self _ (coefP_nonneg q)) hm) hc
 
-/-- In a list without repeated edges, the gates of a part that avoids the edge `s(u, v)` never have both ends in a set
-all of whose internal pairs are agreeing or excluded. -/
+/-- The first gate of a list on a given edge. -/
+theorem exists_first {s : Sym2 (Fin n)} {l : List (Edge n)} (h : s ∈ l.map edgeSym) :
+    ∃ l₁ f l₂, l = l₁ ++ f :: l₂ ∧ edgeSym f = s ∧ s ∉ l₁.map edgeSym := by
+  induction l with
+  | nil => simp at h
+  | cons e l ih =>
+    by_cases he : edgeSym e = s
+    · exact ⟨[], e, l, rfl, he, by simp⟩
+    · rw [List.map_cons, List.mem_cons] at h
+      obtain ⟨l₁, f, l₂, h1, hf, hn⟩ := ih (h.resolve_left fun k => he k.symm)
+      refine ⟨e :: l₁, f, l₂, by rw [h1, List.cons_append], hf, ?_⟩
+      rw [List.map_cons, List.mem_cons]
+      exact fun k => k.elim (fun k => he k.symm) hn
+
+theorem ne_of_notMem_map {s : Sym2 (Fin n)} {l : List (Edge n)} (hs : s ∉ l.map edgeSym) {g : Edge n} (hg : g ∈ l) :
+    edgeSym g ≠ s := by
+  rintro rfl
+  exact hs (List.mem_map_of_mem hg)
+
+theorem edgeSym_of_mem_two {h : Edge n} {y z : Fin n} (h1 : h.1.1 ∈ ({y, z} : Finset (Fin n)))
+    (h2 : h.1.2 ∈ ({y, z} : Finset (Fin n))) : edgeSym h = s(y, z) := by
+  have hne := h.2
+  simp only [mem_insert, mem_singleton] at h1 h2
+  unfold edgeSym
+  rcases h1 with m1 | m1 <;> rcases h2 with m2 | m2 <;> rw [m1, m2] at hne ⊢ <;>
+    first
+    | exact absurd rfl hne
+    | simp [Sym2.eq_swap]
+
+/-- A gate with both ends in a set of three sites is on one of the three pairs. -/
 theorem edgeSym_of_mem_pair {h : Edge n} {T : Finset (Fin n)} (h1 : h.1.1 ∈ T) (h2 : h.1.2 ∈ T) {x y z : Fin n}
     (hT : T ⊆ {x, y, z}) : edgeSym h = s(x, y) ∨ edgeSym h = s(y, z) ∨ edgeSym h = s(x, z) := by
   have hne := h.2
@@ -463,133 +464,114 @@ theorem edgeSym_of_mem_pair {h : Edge n} {T : Finset (Fin n)} (h1 : h.1.1 ∈ T)
     | exact absurd rfl hne
     | simp [Sym2.eq_swap]
 
-variable (ha : 2 ≤ a) {Q : ℝ} (hQ : (Δ : ℝ) - 1 ≤ Q) (hQ2 : 2 ≤ Q) (hQa : Q < a)
-  (hdeg : ∀ v, G.degree v ≤ Δ) (haQ : a ≤ Q + 2)
-include ha hQ hQ2 hQa hdeg haQ
-
-omit hQ haQ in
-/-- One choice of the third site `z`: the parents at `y` whose children include `x` and `z`. -/
-theorem witness_one (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simple G (e :: R))
-    (hcov : ∀ u v, G.Adj u v → s(u, v) ∈ (e :: R).map edgeSym) {V : Finset (Fin n)} {y x z : Fin n}
-    (hxy : edgeSym e = s(y, x)) (hy : y ∈ V) (hx : x ∉ V) (hyz : G.Adj y z) (hzx : z ≠ x) {N : ℝ} (hN0 : 0 ≤ N)
-    (hN1 : N ≤ par G a o y z) (hN2 : N ≤ par G a o y x) (hN3 : N ≤ a * par G a o z x) :
-    (1 - coefP q) ^ (5 * Δ + 2) * N ≤ a * cost q (gpn G a o e) (e :: (R ++ [e])) V := by
+/-- One choice of the third site `z`: the parents at `y` whose children include `x` and `z`. The gates after `e` are
+`L₁ ++ L₂`; the edge `yz` fires in `L₁` and the edge `xy` fires in `L₂`. If `z` is one, let `e` clear `x` and `y`
+and wait for `yz`. If `z` is zero, let `e` fill `x` and `y` and wait for `yz` or `xz`; if `yz` comes first, let it
+clear `y` and `z`, and wait for `xy`. -/
+theorem witness_one (hq : 2 ≤ q) (ha : 2 ≤ a) {e : Edge n} {L₁ L₂ : List (Edge n)} {m : ℕ}
+    (hm : ∀ T : Finset (Fin n), T.card ≤ 3 → meets T (L₁ ++ L₂) ≤ m) {V : Finset (Fin n)} {y x z : Fin n}
+    (hxy : edgeSym e = s(y, x)) (hy : y ∈ V) (hx : x ∉ V) (hzx : z ≠ x) (h₁ : s(y, z) ∈ L₁.map edgeSym)
+    (h₂ : s(y, x) ∈ L₂.map edgeSym) {N : ℝ} (hN0 : 0 ≤ N) (hN1 : N ≤ par G a o y z) (hN2 : N ≤ par G a o y x)
+    (hN3 : N ≤ a * par G a o z x) :
+    (1 - coefP q) ^ (2 * m + 2) * N ≤ a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V := by
   have hr0 := one_sub_coefP_nonneg q
   have hr1 : 1 - coefP q ≤ 1 := sub_le_self _ (coefP_nonneg q)
   have ha1 : (1 : ℝ) ≤ a := by linarith
   have hyx : y ≠ x := by rintro rfl; exact hx hy
-  have hzy : z ≠ y := hyz.ne'
-  have hsR : Simple G R := hs.sublist (List.sublist_cons_self _ _)
-  have heR : s(y, x) ∉ R.map edgeSym := by
-    have := hs.2
-    rw [List.map_cons, List.nodup_cons, hxy] at this
-    exact this.1
-  -- the gate on `yz`
-  have hyzR : s(y, z) ∈ R.map edgeSym := by
-    have h := hcov y z hyz
-    rw [List.map_cons, List.mem_cons, hxy] at h
-    refine h.resolve_left fun h => ?_
-    rcases Sym2.eq_iff.1 h with ⟨_, h⟩ | ⟨h, _⟩
-    exacts [hzx h, hyx h]
-  obtain ⟨f, hfR, hf⟩ := List.mem_map.1 hyzR
-  obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hfR
-  have hf1 : s(y, z) ∉ l₁.map edgeSym := by
-    have := hsR.2
-    rw [List.map_append, List.map_cons, hf] at this
-    exact fun h => (List.nodup_append.1 this).2.2 _ h _ List.mem_cons_self rfl
-  have hs1 : Simple G l₁ := hsR.sublist (List.sublist_append_left _ _)
-  have hxl1 : s(y, x) ∉ l₁.map edgeSym := fun h => heR (by
-    rw [List.map_append]; exact List.mem_append_left _ h)
+  -- the first gate `f` on `yz`, and the first gate `g` on `xy` after it
+  obtain ⟨l₁, f, l₂, rfl, hf, hf1⟩ := exists_first h₁
+  obtain ⟨l₃, g, l₄, hl, hg, hg1⟩ := exists_first (s := s(y, x)) (l := l₂ ++ L₂) (by
+    rw [List.map_append]; exact List.mem_append_right _ h₂)
+  have assoc : l₁ ++ f :: l₂ ++ L₂ = l₁ ++ (f :: (l₃ ++ g :: l₄)) := by rw [← hl]; simp
+  rw [assoc] at hm ⊢
+  have hm1 : ∀ T : Finset (Fin n), T.card ≤ 3 → meets T l₁ ≤ m := fun T hT =>
+    (meets_mono T (List.sublist_append_left _ _)).trans (hm T hT)
+  have hm3 : ∀ T : Finset (Fin n), T.card ≤ 3 → meets T l₃ ≤ m := fun T hT =>
+    (meets_mono T ((List.sublist_append_left _ _).trans ((List.sublist_cons_self _ _).trans
+      (List.sublist_append_right _ _)))).trans (hm T hT)
   have htf : Touch e f := touch_of_mem (w := y) (by rw [hxy]; exact Sym2.mem_mk_left _ _)
     (by rw [hf]; exact Sym2.mem_mk_left _ _)
+  have htg : Touch e g := touch_of_mem (w := y) (by rw [hxy]; exact Sym2.mem_mk_left _ _)
+    (by rw [hg]; exact Sym2.mem_mk_left _ _)
   have hstep := mem_step_of_ends hxy hy hx
   -- it suffices to collect after the gate `e`, with one of its two outputs
-  have first : ∀ β, (1 - coefP q) ^ (5 * Δ + 1) * N ≤
-        a * cost q (gpn G a o e) (l₁ ++ f :: l₂ ++ [e]) (step V e β) →
-      (1 - coefP q) ^ (5 * Δ + 2) * N ≤ a * cost q (gpn G a o e) (e :: (l₁ ++ f :: l₂ ++ [e])) V := by
+  have first : ∀ β, (1 - coefP q) ^ (2 * m + 1) * N ≤
+        a * cost q (gpn G a o e) (l₁ ++ (f :: (l₃ ++ g :: l₄))) (step V e β) →
+      (1 - coefP q) ^ (2 * m + 2) * N ≤ a * cost q (gpn G a o e) (e :: (l₁ ++ (f :: (l₃ ++ g :: l₄)))) V := by
     intro β h
-    have hnn := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (l₁ ++ f :: l₂ ++ [e])
-    have h1 : (1 - coefP q) * cost q (gpn G a o e) (l₁ ++ f :: l₂ ++ [e]) (step V e β) ≤
-        cost q (gpn G a o e) (e :: (l₁ ++ f :: l₂ ++ [e])) V := by
+    have hnn := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (l₁ ++ (f :: (l₃ ++ g :: l₄)))
+    have h1 : (1 - coefP q) * cost q (gpn G a o e) (l₁ ++ (f :: (l₃ ++ g :: l₄))) (step V e β) ≤
+        cost q (gpn G a o e) (e :: (l₁ ++ (f :: (l₃ ++ g :: l₄)))) V := by
       have h2 := gpn_nonneg (G := G) (o := o) ha e V e
       have h3 := mul_le_mul_of_nonneg_right (one_sub_le_coefP hq) (hnn (step V e true))
       have h4 := mul_nonneg hr0 (hnn (step V e false))
       have h5 := mul_nonneg (coefP_nonneg q) (hnn (step V e true))
       rw [cost]
       cases β <;> linarith
-    calc (1 - coefP q) ^ (5 * Δ + 2) * N = (1 - coefP q) * ((1 - coefP q) ^ (5 * Δ + 1) * N) := by ring
-      _ ≤ (1 - coefP q) * (a * cost q (gpn G a o e) (l₁ ++ f :: l₂ ++ [e]) (step V e β)) :=
+    calc (1 - coefP q) ^ (2 * m + 2) * N = (1 - coefP q) * ((1 - coefP q) ^ (2 * m + 1) * N) := by ring
+      _ ≤ (1 - coefP q) * (a * cost q (gpn G a o e) (l₁ ++ (f :: (l₃ ++ g :: l₄))) (step V e β)) :=
           mul_le_mul_of_nonneg_left h hr0
-      _ = a * ((1 - coefP q) * cost q (gpn G a o e) (l₁ ++ f :: l₂ ++ [e]) (step V e β)) := by ring
+      _ = a * ((1 - coefP q) * cost q (gpn G a o e) (l₁ ++ (f :: (l₃ ++ g :: l₄))) (step V e β)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h1 (by linarith)
-  have weaken : ∀ k, k ≤ 5 * Δ + 1 → ∀ C : ℝ, (1 - coefP q) ^ k * N ≤ C →
-      (1 - coefP q) ^ (5 * Δ + 1) * N ≤ C := fun k hk C h =>
+  have weaken : ∀ k, k ≤ 2 * m + 1 → ∀ C : ℝ, (1 - coefP q) ^ k * N ≤ C →
+      (1 - coefP q) ^ (2 * m + 1) * N ≤ C := fun k hk C h =>
     le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hr0 hr1 hk) hN0) h
   have scale : ∀ C : ℝ, 0 ≤ C → C ≤ a * C := fun C hC => le_mul_of_one_le_left hC ha1
-  have assoc : l₁ ++ f :: l₂ ++ [e] = l₁ ++ (f :: (l₂ ++ [e])) := by simp
   by_cases hz : z ∈ V
   · -- `z` is one: clear `xy` and wait for the gate on `yz`
     refine first false ?_
+    have hzy : z ≠ y := by
+      rintro rfl
+      exact f.2 (by rcases ends_of_edgeSym hf with ⟨u, v⟩ | ⟨u, v⟩ <;> rw [u, v])
     have hy' : y ∉ step V e false := by rw [hstep]; simp
     have hz' : z ∈ step V e false := by rw [hstep, ite_eq_right (by tauto)]; exact hz
-    have hf' : edgeSym f = s(z, y) := hf.trans Sym2.eq_swap
-    have h := protect_cost (q := q) (o := o) hq ha hdeg e (l₁ := l₁) (l₂ := f :: (l₂ ++ [e])) hs1 {y, z}
-      (m := 2) card_le_two (step V e false) hN0
-      (fun h hh h1 h2 => by
-        refine absurd (List.mem_map_of_mem (f := edgeSym) hh) ?_
-        have : edgeSym h = s(y, z) := by
-          have hne := h.2
-          simp only [mem_insert, mem_singleton] at h1 h2
-          unfold edgeSym
-          rcases h1 with m1 | m1 <;> rcases h2 with m2 | m2 <;> rw [m1, m2] at hne ⊢ <;>
-            first
-            | exact absurd rfl hne
-            | simp [Sym2.eq_swap]
-        rw [this]; exact hf1)
+    have h := protect_cost (q := q) (G := G) (o := o) hq ha e (l₁ := l₁) (l₂ := f :: (l₃ ++ g :: l₄)) {y, z}
+      (hm1 _ (card_le_two.trans (by norm_num))) (step V e false) hN0
+      (fun h hh h1 h2 => absurd (edgeSym_of_mem_two h1 h2) (ne_of_notMem_map hf1 hh))
       (fun D hD => by
         have h1 : z ∈ D := (hD z (by simp)).2 hz'
         have h2 : y ∉ D := fun h => hy' ((hD y (by simp)).1 h)
-        exact hN1.trans (par_le_cost ha (l₂ ++ [e]) hf' h1 h2 htf).1)
-    rw [← assoc] at h
-    exact (weaken _ (by omega) _ h).trans (scale _ (cost_nonneg (gpn_nonneg ha e) _ _))
+        exact hN1.trans (par_le_cost ha (l₃ ++ g :: l₄) (hf.trans Sym2.eq_swap) h1 h2 htf).1)
+    exact (weaken m (by omega) _ h).trans (scale _ (cost_nonneg (gpn_nonneg ha e) _ _))
   refine first true ?_
+  have hzy : z ≠ y := by rintro rfl; exact hz hy
   have hy' : y ∈ step V e true := by rw [hstep]; simp
   have hx' : x ∈ step V e true := by rw [hstep]; simp
   have hz' : z ∉ step V e true := by rw [hstep, ite_eq_right (by tauto)]; exact hz
   have hcard : ({x, y, z} : Finset (Fin n)).card ≤ 3 := card_le_three
+  -- until `yz` or `xz` fires, the only gates inside `{x, y, z}` are on `xy`, whose ends agree
+  have agree : ∀ h : Edge n, edgeSym h ≠ s(y, z) → edgeSym h ≠ s(x, z) → h.1.1 ∈ ({x, y, z} : Finset (Fin n)) →
+      h.1.2 ∈ ({x, y, z} : Finset (Fin n)) → (h.1.1 ∈ step V e true ↔ h.1.2 ∈ step V e true) := by
+    intro h k1 k2 h1 h2
+    rcases edgeSym_of_mem_pair h1 h2 (Finset.Subset.refl _) with k | k | k
+    · rcases ends_of_edgeSym k with ⟨u, v⟩ | ⟨u, v⟩
+      · rw [u, v]; exact iff_of_true hx' hy'
+      · rw [u, v]; exact iff_of_true hy' hx'
+    · exact absurd k k1
+    · exact absurd k k2
   by_cases hxz : s(x, z) ∈ l₁.map edgeSym
   · -- the edge `xz` fires first: collect there, from the copy of `z` below `y`
-    obtain ⟨h, hh1, hh⟩ := List.mem_map.1 hxz
-    obtain ⟨m₁, m₂, rfl⟩ := List.append_of_mem hh1
-    have hm : s(x, z) ∉ m₁.map edgeSym := by
-      have := hs1.2
-      rw [List.map_append, List.map_cons, hh] at this
-      exact fun h => (List.nodup_append.1 this).2.2 _ h _ List.mem_cons_self rfl
+    obtain ⟨m₁, h, m₂, rfl, hh, hxz1⟩ := exists_first hxz
     have hth : Touch e h := touch_of_mem (w := x) (by rw [hxy]; exact Sym2.mem_mk_right _ _)
       (by rw [hh]; exact Sym2.mem_mk_left _ _)
-    have hp := protect_cost (q := q) (o := o) hq ha hdeg e (l₁ := m₁) (l₂ := h :: (m₂ ++ f :: (l₂ ++ [e])))
-      (hs1.sublist (List.sublist_append_left _ _)) {x, y, z} (m := 3) hcard (step V e true)
+    have hp := protect_cost (q := q) (G := G) (o := o) hq ha e (l₁ := m₁)
+      (l₂ := h :: (m₂ ++ (f :: (l₃ ++ g :: l₄)))) {x, y, z}
+      ((meets_mono _ (List.sublist_append_left _ _)).trans (hm1 _ hcard)) (step V e true)
       (c := par G a o z x) (par_nonneg ha _ _)
-      (fun g hg h1 h2 => by
-        refine absurd (List.mem_map_of_mem (f := edgeSym) hg) ?_
-        rcases edgeSym_of_mem_pair h1 h2 (Finset.Subset.refl _) with k | k | k <;> rw [k]
-        · rw [Sym2.eq_swap]
-          exact fun h => hxl1 (by rw [List.map_append]; exact List.mem_append_left _ h)
-        · exact fun h => hf1 (by rw [List.map_append]; exact List.mem_append_left _ h)
-        · exact hm)
+      (fun k hk => agree k (ne_of_notMem_map hf1 (List.mem_append_left _ hk)) (ne_of_notMem_map hxz1 hk))
       (fun D hD => by
         have h1 : x ∈ D := (hD x (by simp)).2 hx'
         have h2 : z ∉ D := fun h => hz' ((hD z (by simp)).1 h)
         exact (par_le_cost ha _ hh h1 h2 hth).1)
-    have e2 : m₁ ++ h :: m₂ ++ f :: l₂ ++ [e] = m₁ ++ (h :: (m₂ ++ f :: (l₂ ++ [e]))) := by simp
+    have e2 : m₁ ++ h :: m₂ ++ (f :: (l₃ ++ g :: l₄)) = m₁ ++ (h :: (m₂ ++ (f :: (l₃ ++ g :: l₄)))) := by simp
     rw [← e2] at hp
     have h3 := mul_le_mul_of_nonneg_left hp (show (0 : ℝ) ≤ a by linarith)
-    refine weaken (3 * Δ) (by omega) _ (le_trans ?_ h3)
+    refine weaken m (by omega) _ (le_trans ?_ h3)
     rw [mul_left_comm]
     exact mul_le_mul_of_nonneg_left hN3 (pow_nonneg hr0 _)
   · -- wait for `yz`, clear it, and collect when `xy` fires again
     have hp2 : ∀ D, (∀ v ∈ ({x, y, z} : Finset (Fin n)), v ∈ D ↔ v ∈ step V e true) →
-        (1 - coefP q) ^ (2 * Δ + 1) * N ≤ cost q (gpn G a o e) (f :: (l₂ ++ [e])) D := by
+        (1 - coefP q) ^ (m + 1) * N ≤ cost q (gpn G a o e) (f :: (l₃ ++ g :: l₄)) D := by
       intro D hD
       have h1 : x ∈ D := (hD x (by simp)).2 hx'
       have h2 : y ∈ D := (hD y (by simp)).2 hy'
@@ -598,61 +580,46 @@ theorem witness_one (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simple
       have hx2 : x ∈ step D f false := by
         rw [hstep2, ite_eq_right (by rintro (h | h); exacts [hyx h.symm, hzx h.symm])]; exact h1
       have hy2 : y ∉ step D f false := by rw [hstep2]; simp
-      have hs2 : Simple G l₂ := hsR.sublist ((List.sublist_cons_self _ _).trans (List.sublist_append_right _ _))
-      have hl2 : s(y, x) ∉ l₂.map edgeSym := fun h => heR (by
-        rw [List.map_append, List.map_cons]
-        exact List.mem_append_right _ (List.mem_cons_of_mem _ h))
-      have h := protect_cost (q := q) (o := o) hq ha hdeg e (l₁ := l₂) (l₂ := [e]) hs2 {y, x}
-        (m := 2) card_le_two (step D f false) hN0
-        (fun g hg k1 k2 => by
-          refine absurd (List.mem_map_of_mem (f := edgeSym) hg) ?_
-          have : edgeSym g = s(y, x) := by
-            have hne := g.2
-            simp only [mem_insert, mem_singleton] at k1 k2
-            unfold edgeSym
-            rcases k1 with m1 | m1 <;> rcases k2 with m2 | m2 <;> rw [m1, m2] at hne ⊢ <;>
-              first
-              | exact absurd rfl hne
-              | simp [Sym2.eq_swap]
-          rw [this]; exact hl2)
+      have h := protect_cost (q := q) (G := G) (o := o) hq ha e (l₁ := l₃) (l₂ := g :: l₄) {y, x}
+        (hm3 _ (card_le_two.trans (by norm_num))) (step D f false) hN0
+        (fun k hk k1 k2 => absurd (edgeSym_of_mem_two k1 k2) (ne_of_notMem_map hg1 hk))
         (fun E hE => by
           have k1 : x ∈ E := (hE x (by simp)).2 hx2
           have k2 : y ∉ E := fun h => hy2 ((hE y (by simp)).1 h)
-          have ht : Touch e e := touch_of_mem (w := y) (by rw [hxy]; exact Sym2.mem_mk_left _ _)
-            (by rw [hxy]; exact Sym2.mem_mk_left _ _)
-          exact hN2.trans (par_le_cost ha [] (hxy.trans Sym2.eq_swap) k1 k2 ht).1)
-      have hnn := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (l₂ ++ [e])
-      have h4 : (1 - coefP q) * cost q (gpn G a o e) (l₂ ++ [e]) (step D f false) ≤
-          cost q (gpn G a o e) (f :: (l₂ ++ [e])) D := by
+          exact hN2.trans (par_le_cost ha l₄ (hg.trans Sym2.eq_swap) k1 k2 htg).1)
+      have hnn := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (l₃ ++ g :: l₄)
+      have h4 : (1 - coefP q) * cost q (gpn G a o e) (l₃ ++ g :: l₄) (step D f false) ≤
+          cost q (gpn G a o e) (f :: (l₃ ++ g :: l₄)) D := by
         have h5 := gpn_nonneg (G := G) (o := o) ha e D f
         have h6 := mul_nonneg (coefP_nonneg q) (hnn (step D f true))
         rw [cost]; linarith
-      calc (1 - coefP q) ^ (2 * Δ + 1) * N = (1 - coefP q) * ((1 - coefP q) ^ (2 * Δ) * N) := by ring
-        _ ≤ (1 - coefP q) * cost q (gpn G a o e) (l₂ ++ [e]) (step D f false) :=
+      calc (1 - coefP q) ^ (m + 1) * N = (1 - coefP q) * ((1 - coefP q) ^ m * N) := by ring
+        _ ≤ (1 - coefP q) * cost q (gpn G a o e) (l₃ ++ g :: l₄) (step D f false) :=
             mul_le_mul_of_nonneg_left h hr0
         _ ≤ _ := h4
-    have h := protect_cost (q := q) (o := o) hq ha hdeg e (l₁ := l₁) (l₂ := f :: (l₂ ++ [e])) hs1 {x, y, z}
-      (m := 3) hcard (step V e true) (mul_nonneg (pow_nonneg hr0 _) hN0)
-      (fun g hg h1 h2 => by
-        refine absurd (List.mem_map_of_mem (f := edgeSym) hg) ?_
-        rcases edgeSym_of_mem_pair h1 h2 (Finset.Subset.refl _) with k | k | k <;> rw [k]
-        · rw [Sym2.eq_swap]; exact hxl1
-        · exact hf1
-        · exact hxz)
-      hp2
-    rw [← assoc, ← mul_assoc, ← pow_add] at h
-    have e3 : 3 * Δ + (2 * Δ + 1) = 5 * Δ + 1 := by ring
+    have h := protect_cost (q := q) (G := G) (o := o) hq ha e (l₁ := l₁) (l₂ := f :: (l₃ ++ g :: l₄)) {x, y, z}
+      (hm1 _ hcard) (step V e true) (mul_nonneg (pow_nonneg hr0 _) hN0)
+      (fun k hk => agree k (ne_of_notMem_map hf1 hk) (ne_of_notMem_map hxz hk)) hp2
+    rw [← mul_assoc, ← pow_add] at h
+    have e3 : m + (m + 1) = 2 * m + 1 := by omega
     rw [e3] at h
     exact h.trans (scale _ (cost_nonneg (gpn_nonneg ha e) _ _))
 
-/-- **Unfavourable disagreements are followed by favourable ones** before the edge fires again. -/
-theorem bran_le_cost (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simple G (e :: R))
-    (hcov : ∀ u v, G.Adj u v → s(u, v) ∈ (e :: R).map edgeSym) (V : Finset (Fin n)) :
-    (1 - coefP q) ^ (5 * Δ + 2) * gm G a o V e ≤ Δ * a * cost q (gpn G a o e) (e :: (R ++ [e])) V := by
+variable (ha : 2 ≤ a) {Q : ℝ} (hQ : (Δ : ℝ) - 1 ≤ Q) (hQ2 : 2 ≤ Q) (hQa : Q < a)
+  (hdeg : ∀ v, G.degree v ≤ Δ) (haQ : a ≤ Q + 2)
+include ha hQ hQ2 hQa hdeg haQ
+
+/-- **Unfavourable disagreements are followed by favourable ones**, if every edge fires in `L₁` and again in
+`L₂`. -/
+theorem bran_le_cost (hq : 2 ≤ q) {e : Edge n} (he : G.Adj e.1.1 e.1.2) {L₁ L₂ : List (Edge n)} {m : ℕ}
+    (hm : ∀ T : Finset (Fin n), T.card ≤ 3 → meets T (L₁ ++ L₂) ≤ m)
+    (h₁ : ∀ u v, G.Adj u v → s(u, v) ∈ L₁.map edgeSym) (h₂ : ∀ u v, G.Adj u v → s(u, v) ∈ L₂.map edgeSym)
+    (V : Finset (Fin n)) :
+    (1 - coefP q) ^ (2 * m + 2) * gm G a o V e ≤ Δ * a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V := by
   have hr0 := one_sub_coefP_nonneg q
   have ha0 : (0 : ℝ) ≤ a := by linarith
-  have hC := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (e :: (R ++ [e])) V
-  have hrhs : (0 : ℝ) ≤ Δ * a * cost q (gpn G a o e) (e :: (R ++ [e])) V :=
+  have hC := cost_nonneg (q := q) (gpn_nonneg (G := G) (o := o) ha e) (e :: (L₁ ++ L₂)) V
+  have hrhs : (0 : ℝ) ≤ Δ * a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V :=
     mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ha0) hC
   by_cases hcf : IsConflict V e
   swap
@@ -660,15 +627,14 @@ theorem bran_le_cost (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simpl
   obtain ⟨y, x, hxy, hy, hx⟩ := conflict_ends hcf
   rw [gm, conf_eq _ hxy hy hx]
   have hyx : G.Adj y x := by
-    have h := hs.1 e List.mem_cons_self
     rcases ends_of_edgeSym hxy with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rwa [h1, h2] at h
-    · rw [h1, h2] at h; exact h.symm
+    · rwa [h1, h2] at he
+    · rw [h1, h2] at he; exact he.symm
   have hμ := fun p => mu_nonneg (G := G) (o := o) ha p
   set S := (G.neighborFinset y).erase x with hS
   set N : Fin n → ℝ := fun z => (if y = o then 1 else 0) + ∑ t ∈ S.erase z, mu G a o (t, y) with hN
   have hN0 : ∀ z, 0 ≤ N z := fun z => add_nonneg (by split_ifs <;> norm_num) (sum_nonneg fun t _ => hμ _)
-  have hone : ∀ z ∈ S, (1 - coefP q) ^ (5 * Δ + 2) * N z ≤ a * cost q (gpn G a o e) (e :: (R ++ [e])) V := by
+  have hone : ∀ z ∈ S, (1 - coefP q) ^ (2 * m + 2) * N z ≤ a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V := by
     intro z hz
     rw [hS, mem_erase, SimpleGraph.mem_neighborFinset] at hz
     have hsub : ∀ w, w = z ∨ w = x → ∑ t ∈ S.erase z, mu G a o (t, y) ≤
@@ -688,7 +654,7 @@ theorem bran_le_cost (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simpl
         rw [mem_erase, SimpleGraph.mem_neighborFinset]; exact ⟨hyx.ne, hz.2.symm⟩
       exact (single_le_sum (f := fun t => mu G a o (t, z)) (fun t _ => hμ _) hm).trans
         (le_add_of_nonneg_left (by split_ifs <;> norm_num))
-    exact witness_one ha hQ2 hQa hdeg hq hs hcov hxy hy hx hz.2 hz.1 (hN0 z) hN1 hN2 hN3
+    exact witness_one hq ha hm hxy hy hx hz.1 (h₁ y z hz.2) (h₂ y x hyx) (hN0 z) hN1 hN2 hN3
   have hb : bran G a o y x ≤ ∑ z ∈ S, N z := by
     have hsum : ∑ z ∈ S, N z = (S.card : ℝ) * (if y = o then 1 else 0) +
         ((S.card : ℝ) - 1) * ∑ t ∈ S, mu G a o (t, y) := by
@@ -733,12 +699,12 @@ theorem bran_le_cost (hq : 2 ≤ q) {e : Edge n} {R : List (Edge n)} (hs : Simpl
       refine (card_erase_le).trans ?_
       rw [SimpleGraph.card_neighborFinset_eq_degree]; exact hdeg y
     exact_mod_cast this
-  calc (1 - coefP q) ^ (5 * Δ + 2) * bran G a o y x ≤ (1 - coefP q) ^ (5 * Δ + 2) * ∑ z ∈ S, N z :=
+  calc (1 - coefP q) ^ (2 * m + 2) * bran G a o y x ≤ (1 - coefP q) ^ (2 * m + 2) * ∑ z ∈ S, N z :=
         mul_le_mul_of_nonneg_left hb (pow_nonneg hr0 _)
-    _ = ∑ z ∈ S, (1 - coefP q) ^ (5 * Δ + 2) * N z := mul_sum _ _ _
-    _ ≤ ∑ _z ∈ S, a * cost q (gpn G a o e) (e :: (R ++ [e])) V := sum_le_sum hone
-    _ = (S.card : ℝ) * (a * cost q (gpn G a o e) (e :: (R ++ [e])) V) := by rw [sum_const, nsmul_eq_mul]
-    _ ≤ Δ * (a * cost q (gpn G a o e) (e :: (R ++ [e])) V) :=
+    _ = ∑ z ∈ S, (1 - coefP q) ^ (2 * m + 2) * N z := mul_sum _ _ _
+    _ ≤ ∑ _z ∈ S, a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V := sum_le_sum hone
+    _ = (S.card : ℝ) * (a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ Δ * (a * cost q (gpn G a o e) (e :: (L₁ ++ L₂)) V) :=
         mul_le_mul_of_nonneg_right hcardS (mul_nonneg ha0 hC)
     _ = _ := by ring
 
