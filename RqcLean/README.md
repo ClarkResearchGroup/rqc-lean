@@ -615,7 +615,7 @@ For a finite family `K : ι → M_d(ℂ)` (no trace preservation assumed): `krau
   `Rqc.Chain.markovOpPow`/`markovOp`/`cvar` (by `rfl`), as is the one-operator step `Rqc.HaarStep.Ex` (`RqcLean/Channel/HaarStep.lean`, used by the `Variance/`, `ThetaFree/` and `LogFree/` gradient files, `Walk/Chain`, `Monitored/EntropyRates/Covariance/ZStep` and `Noisy`), the single variance telescope `Variance.var_telescope`
   (`Variance/Telescope.lean`) is derived from `Rqc.Chain.var_telescope_sub`, and `Walk.mult` peels paths with
   `Rqc.integral_pi_cons`. The three concentration proofs use `Rqc.tail_le_of_mean_var`; `Haar/Twirl2Real` serves `Covariance/ZStep`,
-  `LogFree/StepM2` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM2`, `LogFree/HalfMoment` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
+  `LogFree/StepM3` and `Monitored/ExactEntropy/Tools/IncrementTraces.lean` (the entropy-increment traces, used by `LogFree/StepM3`, `LogFree/HalfMoment` and `ThetaFree/IncrTwirl`); `Probability/{CauchySchwarz,Minkowski}` serve `Coefficient/Decomposition`, `AllTau/Holder`
   and `ThetaFree`. Walk-specific material (the walk, the one-step pivot algebra, the Covariance/Coefficient/FirstOrderTerm/AllTau rate notes, the Variance/ThetaFree/LogFree towers) stays in the
   projects. Its Statement files (`Statement.lean`, `*Statement*.lean`) are Mathlib-only and are bridged to the core as in section 2.
   The main theorems use the H-free consequences of `Rqc.HC.harishChandra` (no classical hypotheses); the entropy variance bounds use

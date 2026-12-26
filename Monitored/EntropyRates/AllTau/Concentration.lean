@@ -269,13 +269,13 @@ theorem VS3_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d
     refine (exp_le_exp.2 ?_).trans exp_665_le
     rw [div_le_div_iff₀ hd0 (by norm_num)]
     linarith only [hτd]
-  have h2 : (1 + 2.04 * ε) ^ 2 ≤ 1.1275 := by
-    have : 1 + 2.04 * ε ≤ 1.06182 := by linarith only [hε]
+  have h2 : (1 + 2.12 * ε) ^ 2 ≤ 1.1327 := by
+    have : 1 + 2.12 * ε ≤ 1.06425 := by linarith only [hε]
     exact (pow_le_pow_left₀ (by positivity) this 2).trans (by norm_num)
   unfold LogFree.VS3 LogFree.Gam3
-  have h3 : exp (6.65 * τ / d) * (1 + 2.04 * ε) ^ 2 ≤ 2.3 * 1.1275 :=
+  have h3 : exp (6.65 * τ / d) * (1 + 2.12 * ε) ^ 2 ≤ 2.3 * 1.1327 :=
     mul_le_mul h1 h2 (sq_nonneg _) (by norm_num)
-  have h4 : 0 ≤ 56.44 * (τ * (1 + τ)) := by positivity
+  have h4 : 0 ≤ 48 * (τ * (1 + τ)) := by positivity
   have h5 := mul_le_mul_of_nonneg_left h3 h4
   apply div_le_div_of_nonneg_right _ (sq_nonneg d)
   nlinarith only [h5, h4]

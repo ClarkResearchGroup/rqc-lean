@@ -6,7 +6,7 @@ import ExactEntropy.VarianceLogFreeStatement
 
 Imports only `ExactEntropy/Statement.lean` and `ExactEntropy/VarianceLogFreeStatement.lean` (for
 `VS3`; that file imports only `Statement.lean`).  `od_note.tex`, Theorem mean (with the Lean
-ε-constant `2.04` inside `VS3`): for `16 ≤ d`, `ε ≤ 1/33`, `p₂ > 0`, `t ≥ 1` and `τ = κ t`, with no
+constants `48` and `2.12` inside `VS3`): for `16 ≤ d`, `ε ≤ 1/33`, `p₂ > 0`, `t ≥ 1` and `τ = κ t`, with no
 restriction on `τ`,
 
   `|E S_t − (log d − D(τ))| ≤ betaOd d ε τ`,

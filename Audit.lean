@@ -121,12 +121,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.WinReg_m3n
 #print axioms LogFree.m2n_step
 #print axioms LogFree.m3n_step
-#print axioms LogFree.m2n_step_centred
 #print axioms LogFree.m3n_step_centred
 #print axioms LogFree.re_trace_GGMGM_nonneg
 #print axioms LogFree.P1_frame
 #print axioms LogFree.m3n_frame
-#print axioms LogFree.re_trace_GMGM_nonneg
 #print axioms LogFree.one_le_m2n
 #print axioms LogFree.m3n_le
 
@@ -139,18 +137,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms LogFree.kappa0_le
 #print axioms LogFree.b1_le
 
--- ExactEntropy/LogFree/StepM2.lean
-#print axioms LogFree.m2n_path_le
-#print axioms LogFree.P1_m2n_le
-#print axioms LogFree.Em2n_le_prod
-#print axioms LogFree.Em2n_le
-
 -- ExactEntropy/LogFree/StepM3.lean
 #print axioms LogFree.cubic_pathwise
 #print axioms LogFree.m3n_path_le
 #print axioms LogFree.P1_m3n_le
 #print axioms LogFree.Em3n_le_prod
 #print axioms LogFree.Em3n_le
+#print axioms LogFree.Em2n_le
 
 -- ExactEntropy/LogFree/VarianceBound.lean
 #print axioms LogFree.var_S_logFree

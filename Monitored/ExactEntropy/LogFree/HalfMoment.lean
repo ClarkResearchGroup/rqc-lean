@@ -1,4 +1,4 @@
-import ExactEntropy.LogFree.StepM2
+import ExactEntropy.LogFree.StepTools
 import ExactEntropy.OneStep.Rel
 import RqcLean.Spectral.Alternant
 import RqcLean.Spectral.Master
@@ -465,7 +465,7 @@ theorem P1_invZSq_le {B C : Mat} {ε : ℝ} (hd : 2 ≤ d) (hBB : B * Bᴴ = 1 +
   have hB : IsUnit B.det := Variance.isUnit_det_of_BB (by linarith) hBB hlo
   obtain ⟨F, hF, rfl⟩ := exists_frame hY
   have hT : 0 < Tr F := Tr_pos hd0 hF
-  obtain ⟨-, hq1, -⟩ := frame_facts hd0 hF hY
+  have hq1 := re_trace_Gam_sq_le_one hd0 hF hY
   have hint := integrable_frame WinReg_invZSq invZSq_spectral hBB hB (C := C) hY
   rw [P1_frame invZSq_spectral hBB F, invZSq_spectral.swap F]
   set N := invZSq (Fᴴ * F)
