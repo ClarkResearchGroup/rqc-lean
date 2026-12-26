@@ -15,8 +15,9 @@ Start from a Pauli string supported on the last site. The hypothesis bounds the 
 supported on this one site after the circuit by `C (q² − 1)/(q^(2n) − 1)` (`mean_inside_le`). By duality this is the
 probability that the voter model started from all sites except the last does not contain the last site at the end
 (`sum_circuitKernel_inside`), that is, that the domain wall has not reached the end of the chain. The weight
-`q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly `2q/(q² + 1) cos (π/N)` when the wall moves,
-which bounds this probability from below (`le_ex_notLast`). For large `n` a fixed `N` that depends on `q` and `δ` is enough.
+`q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly `2q/(q² + 1) cos (π/N)` when the wall
+moves, which bounds this probability from below (`le_ex_notLast`). For large `n` a fixed `N` that depends on `q` and `δ`
+is enough.
 
 ## Main results
 
@@ -138,7 +139,8 @@ theorem sum_circuitKernel_inside (hq : 2 ≤ q) {last : Fin n} (hlast : last.1 +
     have hiff := suppMap_eq_singleton_iff S.get m hlast
     rw [hsupp]
     by_cases h : last ∈ Graphical.voterMap S.get m (leftSites n (n - 1))
-    · rw [ite_eq_left h, ite_eq_right fun h' => hiff.1 h' h]
+    · have h' : ¬ Graphical.suppMap S.get m {last} = {last} := fun h' => hiff.1 h' h
+      rw [ite_eq_left h, ite_eq_right h']
     · rw [ite_eq_right h, ite_eq_left (hiff.2 h)]
   exact h1.trans (h2.trans (h3.trans ((congrArg (Graphical.markEx q S.length) h6).trans (h4.symm.trans h5.symm))))
 
@@ -173,7 +175,7 @@ theorem sineWeight_zero (q N : ℕ) : sineWeight q N 0 = 0 := by
 
 theorem sineWeight_eq_zero {N j : ℕ} (hN : 1 ≤ N) (h : N ≤ j) : sineWeight q N j = 0 := by
   rcases Nat.eq_or_lt_of_le h with h1 | h1
-  · subst h1
+  · rw [← h1]
     have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
     have h2 : (N : ℝ) * (Real.pi / N) = Real.pi := mul_div_cancel₀ _ hN0
     rw [sineWeight_of_le le_rfl, h2, Real.sin_pi, mul_zero]
@@ -192,8 +194,7 @@ theorem sineWeight_nonneg {N : ℕ} (hN : 1 ≤ N) (j : ℕ) : 0 ≤ sineWeight 
     rw [sineWeight_of_le h]
     exact mul_nonneg (pow_nonneg (Nat.cast_nonneg q) j)
       (Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg (Nat.cast_nonneg j) hθ) h1)
-  · unfold sineWeight
-    rw [ite_eq_right h]
+  · exact (sineWeight_eq_zero hN (by omega)).ge
 
 theorem sineWeight_le (hq : 1 ≤ q) {N : ℕ} (hN : 1 ≤ N) (j : ℕ) : sineWeight q N j ≤ (q : ℝ) ^ (N - 1) := by
   have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
@@ -269,8 +270,8 @@ theorem sineWeight_step {N : ℕ} (hN : 2 ≤ N) (i : ℕ) :
     exact add_nonneg (mul_nonneg (Coins.coefP_nonneg q) (sineWeight_nonneg (by omega) i))
       (mul_nonneg (Coins.one_sub_coefP_nonneg q) (sineWeight_nonneg (by omega) (i + 2)))
 
-/-- **Survival of the wall.** The probability that the wall started at the last bond has not reached the end of the chain
-after `T` layers, times `q^(N-1)`, is at least `sineFactor q N ^ T * (q sin (π/N))`. -/
+/-- **Survival of the wall.** The probability that the wall started at the last bond has not reached the end of the
+chain after `T` layers, times `q^(N-1)`, is at least `sineFactor q N ^ T * (q sin (π/N))`. -/
 theorem le_ex_notLast (hq : 1 ≤ q) {N : ℕ} (hN : 2 ≤ N) {S : List (Edge n)} {T : ℕ} (hS : IsLayered S.get T)
     (hch : OnChain S) {last : Fin n} (hlast : last.1 + 1 = n) :
     sineFactor q N ^ T * ((q : ℝ) * Real.sin (Real.pi / N)) ≤
@@ -329,7 +330,6 @@ theorem finite_form_arith {x : ℝ} (hx : 1 < x) {n N : ℕ} (hn : 1 ≤ n) (hN 
   have hR : x ^ (2 * n) = (x ^ 2) ^ n := pow_mul x 2 n
   have hxM : 0 ≤ x ^ M := (pow_pos hx0 M).le
   have hN' : x ^ (M + 1) = x ^ M * x := pow_succ x M
-  have hQ : x ^ 2 = x * x := sq x
   rw [hR, hN']
   generalize (x ^ 2) ^ n = R at h2 hR1 hQR ⊢
   generalize x ^ M = y at h1 hxM ⊢
@@ -444,7 +444,7 @@ theorem chainRelDepthLower : ChainRelDepthLower := by
   refine ⟨n₁ + 1, fun n k T X ε hn hk hε0 hε1 hX hdes => ?_⟩
   rw [← hℓ]
   have hrel : SecRelUpper (randLaw q X) 1 1 (1 + ε) :=
-    ((isStrongRelativeDesign_scheduleLaw_iff (by omega) X k ε).1 hdes 1 1 hk).2
+    ((isStrongRelativeDesign_scheduleLaw_iff (by omega) X k ε).1 hdes 1 1 (by omega)).2
   have h := chainRelLower n q T N X (1 + ε) (by omega) hq hN (by linarith only [hε0]) hX hrel
   -- replace the factor of one layer by `exp (-(1 + η) ℓ)`
   have hfac : Real.exp (-((1 + η) * ℓ)) ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) * Real.cos (Real.pi / N) := by

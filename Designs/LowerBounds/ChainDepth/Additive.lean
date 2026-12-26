@@ -177,12 +177,12 @@ theorem le_of_forall_exponent {N v l T r : ℝ} (hN : 0 < N) (hv : 0 < v) (hl : 
 
 /-- The influence of the first site on the last one, for every exponent `s ≥ 0`. -/
 theorem voterInfluence_le (hq : 1 ≤ q) {X : RandomSchedule n} {T : ℕ}
-    (hX : ∀ ω, IsLayered (X.sched ω).get T ∧ OnChain (X.sched ω)) {first last : Fin n} (hfirst : first.1 = 0)
+    (hX : ∀ ω, IsLayered (X.sched ω).get T ∧ OnChain (X.sched ω)) {y₀ last : Fin n} (hfirst : y₀.1 = 0)
     (hlast : last.1 + 1 = n) {s : ℝ} (hs : 0 ≤ s) :
-    X.voterInfluence q last first ≤
+    X.voterInfluence q last y₀ ≤
       Real.exp (T * (((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) * s + s ^ 2 / 2) + (1 - (n : ℝ)) * s) := by
-  have h1 : X.voterInfluence q last first ≤ expFactor q s ^ T * expWeight n s 1 := by
-    refine mean_le_of_forall X (f := fun S => Coins.ex q S {first} fun D => if last ∈ D then (1 : ℝ) else 0)
+  have h1 : X.voterInfluence q last y₀ ≤ expFactor q s ^ T * expWeight n s 1 := by
+    refine mean_le_of_forall X (f := fun S => Coins.ex q S {y₀} fun D => if last ∈ D then (1 : ℝ) else 0)
       fun ω => ?_
     have h := ex_last_le hq (hX ω).1 (hX ω).2 hs hlast
     rw [leftSites_one hfirst] at h
@@ -207,14 +207,14 @@ theorem chainDepthLower : ChainDepthLower := by
   have hq1 : 1 ≤ q := by omega
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨first, hfirst⟩ : ∃ x : Fin n, x.1 = 0 := ⟨⟨0, by omega⟩, rfl⟩
+  obtain ⟨y₀, hfirst⟩ : ∃ x : Fin n, x.1 = 0 := ⟨⟨0, by omega⟩, rfl⟩
   obtain ⟨last, hlast⟩ : ∃ x : Fin n, x.1 + 1 = n := ⟨⟨n - 1, by omega⟩, Nat.sub_add_cancel (by omega)⟩
   -- the influence of the first site on the last one
-  have hP : 3 / 4 - ε ≤ X.voterInfluence q last first := by
+  have hP : 3 / 4 - ε ≤ X.voterInfluence q last y₀ := by
     have hS : SErrLe (randLaw q X) k ε := (ApproxDesign.isStrongDesign_scheduleLaw_iff X k ε).1 hdes
     have hS2 : SErrLe (randLaw q X) 2 ε := fun r hr w => hS r (hr.trans hk) w
     obtain ⟨a, ha⟩ := exists_notScalar hq
-    obtain ⟨x, hx⟩ := influenceLower n q hq hn X a ha Query.fwd Query.adj (by decide) last first
+    obtain ⟨x, hx⟩ := influenceLower n q hq hn X a ha Query.fwd Query.adj (by decide) last y₀
     have h1 := hx.trans (sErrLe_randLaw_two_iff.1 hS2 Query.fwd Query.adj _ x)
     rw [X.influence_eq_voterInfluence hq ha] at h1
     have h2 := haar_ge hq hn
