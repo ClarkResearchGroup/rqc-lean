@@ -1038,3 +1038,14 @@ import RqcLean
 #print axioms StrongKDesign.SetChain.sum_nbr_sub_eq_bd
 #print axioms StrongKDesign.SetChain.helm_res
 #print axioms StrongKDesign.SetChain.sum_deg_mul_res
+-- Matrix/NearJointEigenvector.lean, Matrix/Projections/{AlmostOrthogonal, DeleteGates}.lean, Haar/{DegreeFiltration,
+-- NegativeMoment}.lean, Haar/Weingarten/{LieAction, CasimirBound}.lean
+#print axioms Rqc.exists_near_joint_eigenvector
+#print axioms Rqc.norm_commutator_cfc_rpow_neg_le
+#print axioms Rqc.exists_hsProj_threeBlock
+#print axioms Rqc.hs_eigenvector_sum_blocks_le
+#print axioms Rqc.abs_integral_sub_haar_le
+#print axioms Rqc.lintegral_gateXi_rpow_neg_le
+#print axioms Rqc.lintegral_add_mul_gateXi_rpow_neg_512
+#print axioms Rqc.Weingarten.LieAction.norm_commutator_quadQ_le
+#print axioms Rqc.Weingarten.casimir_ge_card_mul_of_isTraceless
