@@ -11,8 +11,8 @@ The statements are in `Results/LowerBounds/ChainDepth.lean`.
 
 Apply `RelativeMixed.mean_avoid_le` (`Designs/LowerBounds/RelativeMixed/Proof.lean`) with both sets equal to the last
 site. The hypothesis then bounds by `C (q² − 1)/(q^(2n) − 1)` the probability that the voter model started from all
-sites except the last does not contain the last site at the end, that is, that the domain wall has not reached the end of the
-chain. The weight `q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly
+sites except the last does not contain the last site at the end, that is, that the domain wall has not reached the end
+of the chain. The weight `q^j sin (j π / N)` at distance `j ≤ N` from the end is multiplied by exactly
 `2q/(q² + 1) cos (π/N)` when the wall moves, which bounds this probability from below (`le_ex_notLast`). For large `n` a
 fixed `N` that depends on `q` and `δ` is enough.
 
