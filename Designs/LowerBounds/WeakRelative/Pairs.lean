@@ -20,7 +20,7 @@ show that `x_T ≤ 2q/(q² + 1)`, then for the bound itself.
 
 ## Main results
 
-* `pow_pairVal_le`: `x_T^|A| ≤ H_T(A)`.
+* `pow_randVal_le`: `x_T^|A| ≤ H_T(A)`.
 * `relativeDesignPairsLower`, `relativeDesignPairsLowerCount`.
 -/
 
@@ -188,9 +188,9 @@ theorem pow_pairStep_le {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (h1 : ∑ e, Stron
 /-! ## The recursion -/
 
 /-- `x_T`: the number after `T` random pairs, from `x_0 = 1`. -/
-def pairVal (q : ℝ) (n : ℕ) : ℕ → ℝ
+def randVal (q : ℝ) (n : ℕ) : ℕ → ℝ
   | 0 => 1
-  | T + 1 => pairStep q n (pairVal q n T)
+  | T + 1 => pairStep q n (randVal q n T)
 
 /-- The recursion for `q x − 1`. -/
 theorem mul_pairStep_sub (q : ℝ) (n : ℕ) (x : ℝ) :
@@ -209,8 +209,8 @@ theorem rate_nonneg {q : ℝ} (hn : 2 ≤ n) : 0 ≤ 1 - 2 * (q ^ 2 - 1) / ((q ^
   have h := mul_le_mul_of_nonneg_left hn' hD.le
   linarith only [h]
 
-theorem pairVal_bounds {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (T : ℕ) :
-    (q - 1) * (1 - 2 * (q ^ 2 - 1) / ((q ^ 2 + 1) * n)) ^ T ≤ q * pairVal q n T - 1 ∧ pairVal q n T ≤ 1 := by
+theorem randVal_bounds {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (T : ℕ) :
+    (q - 1) * (1 - 2 * (q ^ 2 - 1) / ((q ^ 2 + 1) * n)) ^ T ≤ q * randVal q n T - 1 ∧ randVal q n T ≤ 1 := by
   have hr : 0 ≤ 1 - 2 * (q ^ 2 - 1) / ((q ^ 2 + 1) * n) := rate_nonneg hn
   induction T with
   | zero =>
@@ -219,24 +219,24 @@ theorem pairVal_bounds {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (T : ℕ) :
     exact ⟨le_rfl, le_rfl⟩
   | succ T ih =>
     obtain ⟨h1, h2⟩ := ih
-    have hx : 1 ≤ q * pairVal q n T := by
+    have hx : 1 ≤ q * randVal q n T := by
       have h3 := mul_nonneg (show 0 ≤ q - 1 by linarith only [hq]) (pow_nonneg hr T)
       linarith only [h1, h3]
     constructor
-    · change _ ≤ q * pairStep q n (pairVal q n T) - 1
+    · change _ ≤ q * pairStep q n (randVal q n T) - 1
       have h7 : ∀ r : ℝ, (q - 1) * r ^ (T + 1) = r * ((q - 1) * r ^ T) := fun r => by ring
       rw [mul_pairStep_sub, h7]
       have h4 := mul_le_mul_of_nonneg_left h1 hr
-      have h5 : 0 ≤ 2 * (q * pairVal q n T - 1) ^ 2 / ((q ^ 2 + 1) * n) := by positivity
+      have h5 : 0 ≤ 2 * (q * randVal q n T - 1) ^ 2 / ((q ^ 2 + 1) * n) := by positivity
       exact h4.trans (le_add_of_nonneg_right h5)
-    · change pairStep q n (pairVal q n T) ≤ 1
-      have h6 : 0 ≤ 2 / (n : ℝ) * (pairVal q n T - eta q / 2 * (1 + pairVal q n T ^ 2)) :=
+    · change pairStep q n (randVal q n T) ≤ 1
+      have h6 : 0 ≤ 2 / (n : ℝ) * (randVal q n T - eta q / 2 * (1 + randVal q n T ^ 2)) :=
         mul_nonneg (by positivity) (sub_nonneg.2 (half_eta_le hq hx h2))
       unfold pairStep
       linarith only [h2, h6]
 
-theorem one_le_mul_pairVal {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (T : ℕ) : 1 ≤ q * pairVal q n T := by
-  have h1 := (pairVal_bounds hq hn T).1
+theorem one_le_mul_randVal {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (T : ℕ) : 1 ≤ q * randVal q n T := by
+  have h1 := (randVal_bounds hq hn T).1
   have h2 := mul_nonneg (show 0 ≤ q - 1 by linarith only [hq]) (pow_nonneg (rate_nonneg (q := q) hn) T)
   linarith only [h1, h2]
 
@@ -256,14 +256,14 @@ theorem mean_gateAct (X : RandomSchedule n) (q : ℝ) (e : Edge n) (Φ : List (E
     _ = _ := by ring
 
 /-- **The mean action of `T` random pairs** is at least `x_T^|A|`. -/
-theorem pow_pairVal_le {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (h0 : ∀ e, 0 ≤ StrongKDesign.unifW n e)
+theorem pow_randVal_le {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (h0 : ∀ e, 0 ≤ StrongKDesign.unifW n e)
     (h1 : ∑ e, StrongKDesign.unifW n e = 1) (T : ℕ) (A : Finset (Fin n)) :
-    pairVal q n T ^ A.card ≤
+    randVal q n T ^ A.card ≤
       (randomEdges (StrongKDesign.unifW n) h0 h1 T).mean fun S => schedAct q S (fun _ => 1) A := by
   induction T generalizing A with
   | zero =>
     refine le_of_eq ?_
-    calc pairVal q n 0 ^ A.card = 1 := one_pow _
+    calc randVal q n 0 ^ A.card = 1 := one_pow _
       _ = _ := (RandomSchedule.mean_concat_nil fun S => schedAct q S (fun _ => 1) A).symm
   | succ T ih =>
     have hlin : (randomEdges (StrongKDesign.unifW n) h0 h1 (T + 1)).mean (fun S => schedAct q S (fun _ => 1) A) =
@@ -281,8 +281,8 @@ theorem pow_pairVal_le {q : ℝ} (hq : 1 < q) (hn : 2 ≤ n) (h0 : ∀ e, 0 ≤ 
               (List.replicate T (edgeBlock (StrongKDesign.unifW n) h0 h1)) fun S => schedAct q S (fun _ => 1) A
         _ = _ := Finset.sum_congr rfl fun e _ => congrArg (fun t => StrongKDesign.unifW n e * t) (hstep e)
     rw [hlin]
-    change pairStep q n (pairVal q n T) ^ A.card ≤ _
-    refine (pow_pairStep_le hq hn h1 (one_le_mul_pairVal hq hn T) (pairVal_bounds hq hn T).2 A).trans ?_
+    change pairStep q n (randVal q n T) ^ A.card ≤ _
+    refine (pow_pairStep_le hq hn h1 (one_le_mul_randVal hq hn T) (randVal_bounds hq hn T).2 A).trans ?_
     exact Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (gateAct_mono hq e ih A) (h0 e)
 
 /-! ## The bound -/
@@ -299,8 +299,8 @@ theorem le_eta_of_mul_le {q x : ℝ} (hq : 2 ≤ q) (h : 8 * q * (q * x - 1) ≤
   linarith only [h1, h2]
 
 /-- **The sum over the sets, for one number `x`.** -/
-theorem mul_sub_one_div_le {q : ℝ} (hq : 2 ≤ q) (hn : 8 * q ≤ n) {x ε : ℝ} (hx : 1 ≤ q * x) (hx1 : x ≤ 1)
-    (hε1 : ε ≤ 1) (hρ : Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ^ n ≤ ε) {H : Finset (Fin n) → ℝ}
+theorem mul_sub_one_div_le {q : ℝ} (hq : 2 ≤ q) (hn : 8 * q ≤ n) {x ε : ℝ} (hx : 1 ≤ q * x) (hε1 : ε ≤ 1)
+    (hρ : Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ^ n ≤ ε) {H : Finset (Fin n) → ℝ}
     (hH1 : ∀ A, x ^ A.card ≤ H A) (hH2 : ∀ A, H Aᶜ = H A)
     (hH : ∑ A, H A ≤ (1 + ε) * (2 * ((q + 1) / q) ^ n)) : n * (q * x - 1) / (q + 1) ≤ 3 * ε := by
   have hq' : 1 < q := by linarith only [hq]
@@ -308,7 +308,7 @@ theorem mul_sub_one_div_le {q : ℝ} (hq : 2 ≤ q) (hn : 8 * q ≤ n) {x ε : �
   have hB : 0 < ((q + 1) / q) ^ n := pow_pos (div_pos hq1 (by linarith only [hq])) n
   have hx0 : 0 ≤ x := nonneg_of_one_le_mul hq' hx
   have hw : 0 ≤ q * x - 1 := by linarith only [hx]
-  obtain ⟨hρ0, hρ1, hρ2⟩ := rho_spec hq'
+  obtain ⟨hρ0, -, hρ2⟩ := rho_spec hq'
   have hH1' : ∀ A : Finset (Fin n), ∏ _i ∈ A, x ≤ H A := fun A => (Finset.prod_const x).trans_le (hH1 A)
   have hP : ((q + 1) / q) ^ n * (1 + n * (q * x - 1) / (q + 1)) ≤ ∏ _i : Fin n, (1 + x) :=
     le_prod_one_add hq' (y := fun _ => x) (fun _ => hx) (le_of_eq (by
@@ -374,17 +374,16 @@ theorem relativeDesignPairsLower : RelativeDesignPairsLower := by
   have hq1 : (0 : ℝ) < q + 1 := by linarith only [hq2]
   have hn2 : 2 ≤ n := by omega
   have hn' : 8 * (q : ℝ) ≤ n := by exact_mod_cast hn
-  have hε0 : 0 < ε := eps_pos hq' hρ
+  have hε0 : 0 < ε := relEps_pos hq' hρ
   have hH := mean_sum_schedAct_le (by omega) hq hk hε0.le h
   rw [RandomSchedule.mean_sum] at hH
-  have h3 := mul_sub_one_div_le hq2 hn' (one_le_mul_pairVal hq' hn2 T) (pairVal_bounds hq' hn2 T).2 hε1 hρ
-    (pow_pairVal_le hq' hn2 h0 h1 T)
+  have h3 := mul_sub_one_div_le hq2 hn' (one_le_mul_randVal hq' hn2 T) hε1 hρ (pow_randVal_le hq' hn2 h0 h1 T)
     (fun A => congrArg (randomEdges (unifW n) h0 h1 T).mean (funext fun S => schedAct_compl (q : ℝ) S A)) hH
-  have h4 := (pairVal_bounds hq' hn2 T).1
+  have h4 := (randVal_bounds hq' hn2 T).1
   obtain ⟨p, hp⟩ : ∃ p, p = (1 - 2 * ((q : ℝ) ^ 2 - 1) / (((q : ℝ) ^ 2 + 1) * n)) ^ T := ⟨_, rfl⟩
   rw [← hp] at h4 ⊢
   calc ((q : ℝ) - 1) / (q + 1) * n * p = n * (((q : ℝ) - 1) * p) / (q + 1) := by ring
-    _ ≤ n * ((q : ℝ) * pairVal q n T - 1) / (q + 1) :=
+    _ ≤ n * ((q : ℝ) * randVal q n T - 1) / (q + 1) :=
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg n)) hq1.le
     _ ≤ 3 * ε := h3
 
@@ -410,7 +409,7 @@ theorem relativeDesignPairsLowerCount : RelativeDesignPairsLowerCount := by
   obtain ⟨hM, hM1⟩ := mul_log_inv_le (M := ((q : ℝ) ^ 2 + 1) / (2 * ((q : ℝ) ^ 2 - 1)) * n - 1) ha0 ha1
     (by linear_combination hinv)
   have hv : 0 < ((1 - a)⁻¹) ^ T := pow_pos (inv_pos.2 (sub_pos.2 ha1)) T
-  have h4 := log_sub_log_le hq' hn0 (eps_pos hq' hρ) hv (by
+  have h4 := log_sub_log_le hq' hn0 (relEps_pos hq' hρ) hv (by
     rw [inv_pow, inv_inv]
     exact h2)
   rw [Real.log_pow] at h4

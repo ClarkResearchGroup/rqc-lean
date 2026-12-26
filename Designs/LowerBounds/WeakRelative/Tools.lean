@@ -209,7 +209,8 @@ theorem rho_spec {q : ℝ} (hq : 1 < q) :
 theorem four_mul_le {q t : ℝ} (hq : 1 < q) (ht0 : 0 ≤ t) (ht : t ≤ eta q) :
     4 * t ≤ (1 - ((q - 1) / (q + 1)) ^ 4) * (1 + t) ^ 2 := by
   have hD : q ^ 2 + 1 ≠ 0 := by positivity
-  have h4 : (q + 1) ^ 4 ≠ 0 := pow_ne_zero 4 (by linarith only [hq])
+  have hq1 : 0 < q + 1 := by linarith only [hq]
+  have h4 : (q + 1) ^ 4 ≠ 0 := pow_ne_zero 4 hq1.ne'
   have e1 : 1 + eta q = (q + 1) ^ 2 / (q ^ 2 + 1) := by
     rw [eta, eq_div_iff hD, add_mul, one_mul, div_mul_cancel₀ _ hD]
     ring
@@ -234,7 +235,7 @@ theorem four_mul_le {q t : ℝ} (hq : 1 < q) (ht0 : 0 ≤ t) (ht : t ≤ eta q) 
 /-! ## The last steps -/
 
 /-- `ε` is positive if it is at least `ρ^n`. -/
-theorem eps_pos {q ε : ℝ} (hq : 1 < q) (h : Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ^ n ≤ ε) : 0 < ε :=
+theorem relEps_pos {q ε : ℝ} (hq : 1 < q) (h : Real.sqrt (1 - ((q - 1) / (q + 1)) ^ 4) ^ n ≤ ε) : 0 < ε :=
   (pow_pos (rho_spec hq).1 n).trans_le h
 
 /-- `(2 − a) (1 + w) ≤ 2 (1 + ε)` and `0 ≤ a ≤ ε ≤ 1` give `w ≤ 3 ε`. -/

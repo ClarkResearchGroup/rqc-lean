@@ -71,7 +71,7 @@ theorem relativeGatesLowerSharp : RelativeGatesLowerSharp := by
   intro n q k X ε hq hn hk hT hε1 hρ h
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hε0 : 0 < ε := eps_pos hq' hρ
+  have hε0 : 0 < ε := relEps_pos hq' hρ
   obtain ⟨hρ0, hρ1, hρ2⟩ := rho_spec hq'
   set ρ := Real.sqrt (1 - (((q : ℝ) - 1) / (q + 1)) ^ 4)
   have hb0 : 0 < ((q : ℝ) ^ 2 + 1) / 2 := by positivity
@@ -120,7 +120,7 @@ theorem relativeDepthLowerSharp : RelativeDepthLowerSharp := by
   intro n q k T X ε hq hn hk hT hε1 hρ h
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hε0 : 0 < ε := eps_pos hq' hρ
+  have hε0 : 0 < ε := relEps_pos hq' hρ
   have h1 := relativeGatesLowerSharp n q k X ε hq hn hk (fun ω h0 => (hT ω h0).1) hε1 hρ h
   have hc : 0 ≤ ((q : ℝ) - 1) / (q + 1) * n :=
     mul_nonneg (div_nonneg (by linarith only [hq']) (by linarith only [hq'])) hn'.le
