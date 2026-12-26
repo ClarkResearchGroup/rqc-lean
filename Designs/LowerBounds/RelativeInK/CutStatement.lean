@@ -20,6 +20,8 @@ polynomials of degree `k` in the entries of one gate (`Designs/LowerBounds/Addit
 * `RelCutBound`: `𝔼 orderRank(q, k)^(−cutGates A) ≤ C · cutAccept k q^|A| q^(n−|A|)` for every random schedule. No
   condition on `k` or `A`.
 * `RelCutMean`: for `1 ≤ k ≤ min(q^|A|, q^(n−|A|))`, `k log (k/(4e)) − log C ≤ (q⁴ − 1) log (k + 1) 𝔼 cutGates A`.
+* `RelCutGeomMean`: for every nonempty proper `A` and `1 ≤ k ≤ q^n`,
+  `(k − 1) log (16/15) − log C ≤ (q⁴ − 1) log (k + 1) 𝔼 cutGates A`. The proof is in `SiteProof.lean`.
 
 A fixed schedule is a random schedule with one value. The statements for designs are `RelCutOrderLower`
 (`Results/LowerBounds/RelativeError.lean`) and `RelBrickworkOrderLower`
@@ -46,6 +48,14 @@ def RelCutMean : Prop :=
   ∀ (n q k : ℕ) (X : RandomSchedule n) (A : Finset (Fin n)) (C : ℝ), 1 ≤ q → 1 ≤ k → k ≤ q ^ A.card →
     k ≤ q ^ (n - A.card) → SecRelUpper (randLaw q X) k 0 C →
       k * Real.log (k / (4 * Real.exp 1)) - Real.log C ≤
+        ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * X.mean fun S => (cutGates A S : ℝ)
+
+/-- **Small sides of the cut.** For every nonempty proper set `A` of sites and `1 ≤ k ≤ q^n`,
+`(k − 1) log (16/15) − log C ≤ (q⁴ − 1) log (k + 1) 𝔼_X t_A`. -/
+def RelCutGeomMean : Prop :=
+  ∀ (n q k : ℕ) (X : RandomSchedule n) (A : Finset (Fin n)) (C : ℝ), 2 ≤ q → 1 ≤ k → k ≤ q ^ n →
+    A.Nonempty → A ≠ Finset.univ → SecRelUpper (randLaw q X) k 0 C →
+      ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log C ≤
         ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * X.mean fun S => (cutGates A S : ℝ)
 
 end StrongKDesign

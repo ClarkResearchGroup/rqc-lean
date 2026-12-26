@@ -1,5 +1,6 @@
 import Designs.Model.ErrorStatement
 import Designs.Model.GraphWeightStatement
+import Designs.Model.MatchingStatement
 import Designs.Model.RandomEdgeStatement
 import Designs.Model.RandomScheduleStatement
 import Designs.Model.RelativeErrorStatement
@@ -7,6 +8,7 @@ import Designs.Model.TwoQueries.CriteriaStatement
 import Designs.Model.TwoQueries.Statement
 import Results.Definitions.DesignVariants
 import Results.Definitions.Laws
+import Results.Definitions.ScheduleLaw
 
 /-!
 # Lower bounds for relative error
@@ -25,6 +27,8 @@ positive order. This is the upper one of the two inequalities that define relati
 * `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut
   grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for one-dimensional
   brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
+* `RelSiteOrderLower`, `RelMatchingOrderLower`: in a weak `k`-design with relative error every site has order
+  `k / log k` gates, on average if the schedule is random. Random matchings therefore need order `k / log k` layers.
 -/
 
 noncomputable section
@@ -32,7 +36,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (IsRelativeDesign circuitLaw)
+open ApproxDesign (IsRelativeDesign circuitLaw scheduleLaw)
 
 variable {n : ℕ}
 
@@ -85,6 +89,25 @@ def RelCutOrderLower : Prop :=
         ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * (Finset.univ.filter fun t => IsConflict A (S t)).card) ∧
       (120 ≤ k → ε ≤ 1 →
         ((k : ℝ) - 1) / (2 * ((q : ℝ) ^ 4 - 1)) ≤ (Finset.univ.filter fun t => IsConflict A (S t)).card)
+
+/-- **Gates at every site: growth with `k`**, order `k / log k` for fixed `q`, for every fixed or random schedule. Let
+the circuit with random schedule `X` on `n ≥ 2` sites be a weak `k`-design, `1 ≤ k ≤ q^n`, with relative error `ε`. Then
+the number `t_v` of gates at the site `v` satisfies `(k − 1) log(16/15) − log(1 + ε) ≤ (q⁴ − 1) log(k + 1) 𝔼 t_v`, for
+every `v`. -/
+def RelSiteOrderLower : Prop :=
+  ∀ (n q k : ℕ) (X : RandomSchedule n) (ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → k ≤ q ^ n →
+    IsRelativeDesign (scheduleLaw q X) k ε → ∀ v : Fin n,
+      ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤
+        ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * X.mean fun S => (siteGates v S : ℝ)
+
+/-- **Random matchings: growth with `k`**, order `k / log k` layers for fixed `q`. If `T` independent uniformly random
+maximum matchings of the complete graph on `n ≥ 2` sites form a weak `k`-design, `1 ≤ k ≤ q^n`, with relative error `ε`,
+then `(k − 1) log(16/15) − log(1 + ε) ≤ (q⁴ − 1) log(k + 1) T`. -/
+def RelMatchingOrderLower : Prop :=
+  ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → k ≤ q ^ n →
+    IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε →
+      ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤
+        ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * T
 
 end StrongKDesign
 
