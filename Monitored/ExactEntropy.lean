@@ -38,7 +38,6 @@ import ExactEntropy.Fluct.VarZ
 import ExactEntropy.Statement
 import ExactEntropy.Bridge
 import ExactEntropy.OneStep.Pivots
-import ExactEntropy.OneStep.Zeta3
 import ExactEntropy.Fluct.EntropyBounds
 import ExactEntropy.Analysis.DBounds
 import ExactEntropy.Variance.Telescope

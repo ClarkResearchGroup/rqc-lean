@@ -5,10 +5,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Rate note 4, Corollary 1.1 and Proposition 7.1 (Lean forms, **no computer-assisted cells**)
 
-* `Rc_le`, `brackets_le`, `R4_le` (Corollary 1.1, Lean form): `R₄(τ) ≤ 150(1+τ)³log(2+τ)` for `τ ≥ 0`, termwise:
-  `√τ ≤ (1+τ)/2` so `s_τ ≤ 3.4365(1+τ)`; `1 + 1.19τ ≤ 1.19(1+τ)`; `y ≤ 4.0895(1+τ)²`, `y√y ≤ 8.271(1+τ)³`;
-  `21.6 + 1.74τ ≤ 10.8(2+τ)`, `Λ ≤ 5.27 + log(2+τ) ≤ (5.27/log 2 + 1)log(2+τ)`; so `R_c ≤ 125.3 H`;
-  `ℓ_τ ≤ 1.134 + log(2+τ)`, brackets `≤ (5.644/log 2 + 0.635)H ≤ 8.79 H`. (Numerically `sup R₄/H = 38.3`.) **Deviation**: 150 in place of the note's computer-checked 33.
+* `R4_le` (Corollary 1.1, Lean form): `R₄(τ) ≤ 150(1+τ)³log(2+τ)` for `τ ≥ 0`, termwise: `y ≤ 4.0895(1+τ)²`,
+  `1.66τ + 17.7√(τ(1+τ)) ≤ 19.36(1+τ)`. (Numerically `sup R₄/((1+τ)³log(2+τ)) < 34`.)
 * `d4_coeff_le`: `(P(τ)(1+L) + τ/2)²/2 + K̃(τ) ≤ 9(1+τ)⁴(1+L)²` for `L ≥ 0` (`τ(16 + 0.51τ) ≤ 4.2(1+τ)²`,
   `K̃ ≤ τ⁴/1440 + τ³/540 ≤ 0.0026(1+τ)⁴`).
 * `alltau_scalar` (Prop. 7.1, the case `τ > d/8`, Lean form): for `d ≥ 16`, `d < 8τ`,
@@ -23,100 +21,31 @@ noncomputable section
 
 namespace AllTau
 
-theorem Rc_le (τ : ℝ) (hτ : 0 ≤ τ) : Rc τ ≤ 126 * (1 + τ) ^ 3 * Real.log (2 + τ) := by
-  have hsqrt_τ_le : √τ ≤ (1 + τ) / 2 := by nlinarith [sq_nonneg (√τ - 1), Real.sq_sqrt hτ]
-  have hsT_le : Coefficient.sT τ ≤ 3.4365 * (1 + τ) := by
-    unfold Coefficient.sT; nlinarith [hsqrt_τ_le]
-  have h1_19_nonneg : (0:ℝ) ≤ 1 + 1.19 * τ := by linarith
-  have h1_19_le : 1 + 1.19 * τ ≤ 1.19 * (1 + τ) := by linarith
-  have hyT_le : AllTau.yT τ ≤ 4.0895 * (1 + τ) ^ 2 := by
-    unfold AllTau.yT
-    have h := mul_le_mul hsT_le h1_19_le h1_19_nonneg (by positivity : (0:ℝ) ≤ 3.4365 * (1 + τ))
-    nlinarith [h, sq_nonneg (1 + τ)]
-  have hsqrt_yT_le : √(AllTau.yT τ) ≤ 2.0223 * (1 + τ) := by
-    have h1 : √(AllTau.yT τ) ≤ √(4.0895 * (1 + τ) ^ 2) := Real.sqrt_le_sqrt hyT_le
-    have h2 : √(4.0895 * (1 + τ) ^ 2) = √(4.0895:ℝ) * (1 + τ) := by
-      rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by linarith)]
-    have h3 : √(4.0895:ℝ) ≤ 2.0223 := by
-      rw [Real.sqrt_le_left (by norm_num)]; norm_num
-    calc √(AllTau.yT τ) ≤ √(4.0895 * (1 + τ) ^ 2) := h1
-      _ = √(4.0895:ℝ) * (1 + τ) := h2
-      _ ≤ 2.0223 * (1 + τ) := by nlinarith [h3]
-  have hyTsqrt_le : AllTau.yT τ * √(AllTau.yT τ) ≤ 8.271 * (1 + τ) ^ 3 := by
-    have h := mul_le_mul hyT_le hsqrt_yT_le (Real.sqrt_nonneg _)
-      (by positivity : (0:ℝ) ≤ 4.0895 * (1 + τ) ^ 2)
-    nlinarith [h, sq_nonneg (1 + τ), hτ]
-  have h216_le : (21.6:ℝ) + 1.74 * τ ≤ 10.8 * (2 + τ) := by nlinarith
-  have hpos1 : (0:ℝ) < 21.6 + 1.74 * τ := by positivity
-  have hlog216_le : Real.log (21.6 + 1.74 * τ) ≤ Real.log (10.8 * (2 + τ)) :=
-    Real.log_le_log hpos1 h216_le
-  have hlogmul : Real.log (10.8 * (2 + τ)) = Real.log 10.8 + Real.log (2 + τ) :=
-    Real.log_mul (by norm_num) (by positivity)
-  have hlog108_le : Real.log (10.8:ℝ) ≤ 2.4 := by
-    have he1 : (2.7182818283:ℝ) < Real.exp 1 := Real.exp_one_gt_d9
-    have he04 : (2797/1875:ℝ) ≤ Real.exp 0.4 := by
-      have h := Real.sum_le_exp_of_nonneg (x := (0.4:ℝ)) (by norm_num) 5
-      norm_num [Finset.sum_range_succ, Nat.factorial] at h
-      linarith
-    have hexp24eq : Real.exp (2.4:ℝ) = Real.exp 1 * Real.exp 1 * Real.exp 0.4 := by
-      rw [← Real.exp_add, ← Real.exp_add]; congr 1; norm_num
-    have hexp24_gt : (10.8:ℝ) < Real.exp 2.4 := by
-      rw [hexp24eq]
-      nlinarith [he1, he04, Real.exp_pos (1:ℝ)]
-    calc Real.log (10.8:ℝ) ≤ Real.log (Real.exp 2.4) :=
-          Real.log_le_log (by norm_num) hexp24_gt.le
-      _ = 2.4 := Real.log_exp 2.4
-  have hLam_le : AllTau.Lam τ ≤ 5.29 + Real.log (2 + τ) := by
-    unfold AllTau.Lam
-    have h := hlog216_le.trans_eq hlogmul
-    linarith [h, hlog108_le]
-  have hlog2_ge : Real.log 2 ≤ Real.log (2 + τ) := Real.log_le_log (by norm_num) (by linarith)
-  have hlam_ge : (0.693147:ℝ) ≤ Real.log (2 + τ) := by
-    linarith [Real.log_two_gt_d9, hlog2_ge]
-  have hLam_le2 : AllTau.Lam τ ≤ 8.65 * Real.log (2 + τ) := by linarith [hLam_le, hlam_ge]
-  have hLam_nonneg : (0:ℝ) ≤ AllTau.Lam τ := by
-    unfold AllTau.Lam
-    have : (0:ℝ) ≤ Real.log (21.6 + 1.74 * τ) :=
-      Real.log_nonneg (by linarith)
-    linarith
-  unfold AllTau.Rc
-  have hRcstep := mul_le_mul hyTsqrt_le hLam_le2 hLam_nonneg
-    (by positivity : (0:ℝ) ≤ 8.271 * (1 + τ) ^ 3)
-  have hAnn : (0:ℝ) ≤ (1 + τ) ^ 3 * Real.log (2 + τ) := by
-    have hcube_nonneg : (0:ℝ) ≤ (1 + τ) ^ 3 := by positivity
-    exact mul_nonneg hcube_nonneg (by linarith [hlam_ge])
-  nlinarith [hRcstep, hAnn]
-
-theorem brackets_le (τ : ℝ) (hτ : 0 ≤ τ) :
-    0.084 * (1 + τ) ^ 3 + ((0.635 * Coefficient.ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3)
-      ≤ 9 * (1 + τ) ^ 3 * Real.log (2 + τ) := by
-  have hellT_le : Coefficient.ellT τ ≤ 1.134 + Real.log (2 + τ) := by
-    unfold Coefficient.ellT
-    have h1 : Real.log (1 + τ) ≤ Real.log (2 + τ) := Real.log_le_log (by linarith) (by linarith)
-    linarith
-  have hτ3_le : τ ^ 3 ≤ (1 + τ) ^ 3 := by nlinarith [sq_nonneg τ, hτ]
-  have hlog2_ge : Real.log 2 ≤ Real.log (2 + τ) := Real.log_le_log (by norm_num) (by linarith)
-  have hlam_ge : (0.693147:ℝ) ≤ Real.log (2 + τ) := by
-    linarith [Real.log_two_gt_d9, hlog2_ge]
-  have hcube_nonneg : (0:ℝ) ≤ (1 + τ) ^ 3 := by positivity
-  have hbil : (0.693147:ℝ) * (1 + τ) ^ 3 ≤ Real.log (2 + τ) * (1 + τ) ^ 3 :=
-    mul_le_mul_of_nonneg_right hlam_ge hcube_nonneg
-  have hell_bil : 0.635 * Coefficient.ellT τ * (1 + τ) ^ 3
-      ≤ 0.635 * (1.134 + Real.log (2 + τ)) * (1 + τ) ^ 3 :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hellT_le (by norm_num : (0:ℝ) ≤ 0.635)) hcube_nonneg
-  nlinarith [hbil, hell_bil, hτ3_le, hcube_nonneg]
-
 /-- **Corollary 1.1** (Lean form): `R₄(τ) ≤ 150(1+τ)³ log(2+τ)` -/
 theorem R4_le (τ : ℝ) (hτ : 0 ≤ τ) : R4 τ ≤ 150 * (1 + τ) ^ 3 * Real.log (2 + τ) := by
+  have hT : 0 ≤ 1 + τ := by linarith only [hτ]
+  have hs : √τ ≤ (1 + τ) / 2 := by nlinarith only [sq_nonneg (√τ - 1), Real.sq_sqrt hτ]
+  have hsT : Coefficient.sT τ ≤ 3.4365 * (1 + τ) := by
+    unfold Coefficient.sT; nlinarith only [hs, hτ]
+  have hsT0 : 0 ≤ Coefficient.sT τ := by unfold Coefficient.sT; positivity
+  have hy : yT τ ≤ 4.0895 * (1 + τ) ^ 2 := by
+    unfold yT
+    have h := mul_le_mul hsT (show 1 + 1.19 * τ ≤ 1.19 * (1 + τ) by linarith only []) (by positivity)
+      (by positivity : (0 : ℝ) ≤ 3.4365 * (1 + τ))
+    nlinarith only [h, sq_nonneg (1 + τ)]
+  have hr : √(τ * (1 + τ)) ≤ 1 + τ := by
+    rw [Real.sqrt_le_left hT]; nlinarith only [hτ]
+  have hb : 1.66 * τ + 17.7 * √(τ * (1 + τ)) ≤ 19.36 * (1 + τ) := by linarith only [hr]
+  have h2 := mul_le_mul hy hb (by positivity) (by positivity : (0 : ℝ) ≤ 4.0895 * (1 + τ) ^ 2)
+  have hl : Real.log (1 + τ) ≤ Real.log (2 + τ) := Real.log_le_log (by linarith only [hτ]) (by linarith only [])
+  have hl2 : 0.693 ≤ Real.log (2 + τ) := by
+    have := Real.log_le_log (by norm_num : (0 : ℝ) < 2) (show (2 : ℝ) ≤ 2 + τ by linarith only [hτ])
+    linarith only [this, Real.log_two_gt_d9]
+  have hc : 0 ≤ (1 + τ) ^ 3 := by positivity
+  have h3 := mul_le_mul_of_nonneg_right hl hc
+  have h4 := mul_le_mul_of_nonneg_right hl2 hc
   unfold R4
-  have h1 := brackets_le τ hτ
-  have h2 := Rc_le τ hτ
-  have hlog2_ge : Real.log 2 ≤ Real.log (2 + τ) := Real.log_le_log (by norm_num) (by linarith)
-  have hlog2_pos : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
-  have hlam_pos : (0:ℝ) < Real.log (2 + τ) := lt_of_lt_of_le hlog2_pos hlog2_ge
-  have hcube_nonneg : (0:ℝ) ≤ (1 + τ) ^ 3 := by positivity
-  nlinarith [h1, h2, mul_nonneg hcube_nonneg hlam_pos.le]
+  nlinarith only [h2, h3, h4, hc]
 
 theorem d4_coeff_le (τ L : ℝ) (hτ : 0 ≤ τ) (hL : 0 ≤ L) :
     (FirstOrderTerm.Pt τ * (1 + L) + τ / 2) ^ 2 / 2 + EulerMaclaurin.Ktilde τ ≤ 9 * (1 + τ) ^ 4 * (1 + L) ^ 2 := by

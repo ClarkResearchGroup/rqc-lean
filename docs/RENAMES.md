@@ -2555,3 +2555,27 @@ These three and `exists_startConst`, `hsN_chanList_le`, `annK_singlesP_le`, `hsN
 in place of existential constants. Deleted: `exists_matchingRelDesign_moment` (now part of `matchingRelDesignMoment`).
 Other new theorems are in the folders `LayerMoment`, `Merge`, `Sharp1D`, `PairsLargeK`, `GridSpeed`, `PairsRelative` and `MatchingsHoles` and the file
 `BurnInProduct` of `Misc/Designs/Sharpenings/`.
+
+## The second-order mean entropy without the third moment (26 Dec 2026)
+
+`Main.main_eps4` is proved from the concentration of the entropy (`AllTau.entropy_split`, new file `EntropyRates/AllTau/Concentration`).
+`Main.main_eps4`, `main_eps4_phi`, `main_eps4_envelope`, `main_eps4_all` have `9.5ε²` in place of `15.4ε²` and a smaller `AllTau.R4`; `Theorem4` is unchanged.
+
+| old place | new place |
+|---|---|
+| `Main.main_eps2`, `main_eps2_envelope`, `fluct_eps2`; `FirstOrderTerm.{Rprime, Rprime_le, log_sq_bound}`; `Coefficient.{Rm, Rcoef, Rcoef_le, EDEM_bound}`; `Covariance.K_le_rate` | `Misc/EntropyRates/FifthPowerRemainder` (same names; now derived from `Main.main_eps4`) |
+| `ExactEntropy/OneStep/Zeta3` | `Misc/ExactEntropy/OneStep/Zeta3` |
+| `Coefficient.Mb_le_MT` (`Coefficient/Decomposition`) | `AllTau.Mb_le_MT` (`AllTau/Concentration`) |
+| `Coefficient.tau3` (`Coefficient/BrownianComparisonBulk`) | `Coefficient/Defs` |
+
+Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(Z−1)³]`: `AllTau/{Cubic, Holder, LogZ, LogZStep, Pointwise, Renyi, XiBound}`,
+`Coefficient/{BrownianComparison, BrownianComparisonBulk, Bulk, BulkLabels, Decomposition, Deriv3, Deriv3Haar, Deriv3Scalar, ExactT2, Master2, Weights2}`,
+`Covariance/{KBound, LogRatioBound}`, `FirstOrderTerm/{BoundaryG, BoundaryGAux, BulkInst, BulkInstScalar, Main, Theta}`. `FirstOrderTerm.bulk_gamma` is now in
+`FirstOrderTerm/Bulk`, proved directly; the generic `bulk_comparison` is deleted.
+
+## One-step fluctuations of the noisy chain (26 Dec 2026)
+
+`NoisyA.Fluct.fluct_sq` keeps the first-order noise term in the remainder (`pathwise_first`), since `Δ₂` contains `η²`. Statements unchanged.
+
+Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`, `pathwise_monC`, `monC_core`;
+from `Noisy/TheoremA/Fluct`: `LNf`, `continuous_LNf`, `pow4_le`; `sq_add4_le` is replaced by the three-term `sq_add3_le`.

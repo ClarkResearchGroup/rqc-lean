@@ -25,18 +25,10 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms Main.main_eps4_envelope
 #print axioms Main.main_eps4_all
 
--- EntropyRates/Coefficient/Master2.lean
-#print axioms Coefficient.hasDerivAt_E_master2
-
 -- EntropyRates/Covariance/Master1.lean
 #print axioms Covariance.hasDerivAt_E_master1
 #print axioms Covariance.hasDerivAt_psi_labL
 #print axioms Covariance.hasDerivAt_psi_labL_zero
-
--- EntropyRates/FirstOrderTerm/Main.lean
-#print axioms Main.main_eps2
-#print axioms Main.main_eps2_envelope
-#print axioms Main.fluct_eps2
 
 -- EntropyRates/Proof.lean
 #print axioms ExactEntropyStatement.theorem4
@@ -519,9 +511,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms NoisyA.pathwise_step1
 #print axioms NoisyA.pathwise_zeroth
 #print axioms NoisyA.pathwise_first
-#print axioms NoisyA.pathwise_monC
-#print axioms NoisyA.pathwise_first_full
-#print axioms NoisyA.noiseL_bounds
 
 -- Noisy/TheoremA/ProductHierarchy.lean
 #print axioms NoisyA.mem_PW

@@ -1,5 +1,5 @@
 import Misc.ExactEntropy.Main
-import EntropyRates.FirstOrderTerm.Main
+import Misc.EntropyRates.FifthPowerRemainder
 import ExactEntropy.Fluct.EntropyBounds
 import ExactEntropy.Analysis.DBounds
 import EntropyRates.Profiles.PhiGap
