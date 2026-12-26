@@ -7,8 +7,8 @@ import Misc.Designs.Sharpenings.MatchingsRelative.SetChain
 
 Let one part of a signed partition contain all but `r` sites. After `t` layers of random perfect matchings, started at a
 sign configuration `σ` of the same sector, the function `g` of the partition has almost its stationary mean `h`. The
-proof expands the other parts in characters. The kernel of the circuit acts on a character `χ_A` by the set chain `setRun`, and
-all signs are removed by domination (`Dom`).
+proof expands the other parts in characters. The kernel of the circuit acts on a character `χ_A` by the set chain
+`setRun`, and all signs are removed by domination (`Dom`).
 
 ## Main results
 
