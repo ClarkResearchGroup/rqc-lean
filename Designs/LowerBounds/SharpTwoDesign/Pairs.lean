@@ -445,7 +445,7 @@ theorem twoDesignPairsLower : TwoDesignPairsLower := by
   have g4 := mul_le_mul_of_nonneg_left hrR hN2
   have g5 := mul_le_mul_of_nonneg_left hrR hN3
   -- the numerical constants, as multiples of `log 2`
-  have hpow : ∀ m : ℕ, Real.log ((2 : ℝ) ^ m) = m * Real.log 2 := fun m => Real.log_pow m 2
+  have hpow : ∀ m : ℕ, Real.log ((2 : ℝ) ^ m) = m * Real.log 2 := fun m => Real.log_pow 2 m
   have c8 : Real.log 8 ≤ 2.08 := by
     have h2 := hpow 3
     rw [show (2 : ℝ) ^ 3 = 8 by norm_num, Nat.cast_ofNat] at h2

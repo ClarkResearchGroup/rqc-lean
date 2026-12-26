@@ -89,7 +89,7 @@ theorem half_mul_le_level (hq : 2 ≤ q) {w : Edge n → ℝ} (hw0 : ∀ e, 0 �
     (hF0 : ∀ m, 0 ≤ F m) (x y : Fin n) :
     1 / 2 * F (f y) ≤ ∑ D, (annVoter q w ^ T) {x} D * F (D.sup f) :=
   (mul_le_mul_of_nonneg_right (half_le_hit hq hw0 hw1 hε4 hε x y) (hF0 _)).trans
-    (hit_mul_le hw0 (Ψ := fun D => F (D.sup f)) (fun D => hF0 _) (fun _ hy => hF (Finset.le_sup hy)) T {x})
+    (hit_mul_le hw0 (Ψ := fun D => F (D.sup f)) (fun _ => hF0 _) (fun _ hy => hF (Finset.le_sup hy)) T {x})
 
 /-! ## The product potential -/
 
