@@ -306,8 +306,8 @@ theorem strongRelRandomPairsOrder : StrongRelRandomPairsOrder := by
   let v : Fin n := ⟨0, by omega⟩
   have h := strongRelIidOrder n q k T (unifW n) v (1 + ε) hq hk hw0 (sum_unifW hn) hC
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (n : ℝ) ≠ 0 := by linarith only [hnR]
-  have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith only [hnR]
+  have hn0 : (n : ℝ) ≠ 0 := (by linarith only [hnR] : (0 : ℝ) < n).ne'
+  have hn1 : (n : ℝ) - 1 ≠ 0 := (by linarith only [hnR] : (0 : ℝ) < (n : ℝ) - 1).ne'
   have hc : cutW (unifW n) {v} = 2 / n := by
     rw [cutW_unifW hn, Finset.card_singleton, Nat.cast_one, div_eq_div_iff (mul_ne_zero hn0 hn1) hn0]
     ring
