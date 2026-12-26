@@ -19,6 +19,7 @@ ensemble with probability at most `1/5`.
 
 ## Main results
 
+* `tv_siteTest_le`: the error against parallel queries bounds the distance of the outcome laws of the site swap test.
 * `gateCount_of_weakErrLe`, `matchingDepth_of_weakErrLe`: the bounds from the error against parallel queries.
 * `gateCountLower : GateCountLower`.
 * `matchingDepthLower : MatchingDepthLower`.
@@ -122,6 +123,27 @@ theorem sum_siteSum_sq_signLaw (hq : 2 ≤ q) (r : List (Edge n)) :
   rw [sum_comm]
   refine sum_congr rfl fun p _ => ?_
   rw [sum_chiB_signLaw, trace_wallOp_listState hq, evL_chiB]
+
+/-- **The site swap test.** If the two-copy error of the circuit with random schedule `X` against parallel queries is at
+most `ε`, then the outcome law of the test, averaged over the schedule, is within `ε` of its law under Haar in total
+variation distance. -/
+theorem tv_siteTest_le (X : RandomSchedule n) {ε : ℝ} (herr : ParErrLe (randLaw q X) 2 0 ε) :
+    tv (fun s => X.mean fun l => signLaw (listState q l) s)
+      (signLaw (haarCE 2 0 Unit (pure (zeroTwo n q)))) ≤ ε := by
+  have hlaw : ∀ s, randLaw q X (fun U => parProb (siteTest n q) U s) =
+      X.mean fun l => signLaw (listState q l) s := by
+    intro s
+    have h : ∀ l : List (Edge n), lawAvg (q := q) l.get (fun U => parProb (siteTest n q) U s) =
+        signLaw (listState q l) s := by
+      intro l
+      rw [lawAvg_parProb, circChan_eq_chanList, List.ofFn_get]
+      rfl
+    unfold randLaw
+    simp only [h]
+  have h := herr Unit (Fin n → Bool) (siteTest n q)
+  unfold parErr at h
+  simp only [hlaw, haarLaw_parProb] at h
+  exact h
 
 /-! ## The two acceptance probabilities -/
 
@@ -340,20 +362,7 @@ theorem gateCount_of_weakErrLe (n q k L : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (X 
   rw [not_le] at hcon
   set P : (Fin n → Bool) → ℝ := fun s => X.mean fun l => signLaw (listState q l) s with hP
   set Q := signLaw (haarCE 2 0 Unit (pure (zeroTwo n q))) with hQ
-  have hlaw : ∀ s, randLaw q X (fun U => parProb (siteTest n q) U s) = P s := by
-    intro s
-    have h : ∀ l : List (Edge n), lawAvg (q := q) l.get (fun U => parProb (siteTest n q) U s) =
-        signLaw (listState q l) s := by
-      intro l
-      rw [lawAvg_parProb, circChan_eq_chanList, List.ofFn_get]
-      rfl
-    unfold randLaw
-    simp only [h, hP]
-  have htv : tv P Q ≤ 1 / 4 := by
-    have h := hweak 2 hk Unit (Fin n → Bool) (siteTest n q)
-    unfold parErr at h
-    simp only [hlaw, haarLaw_parProb] at h
-    exact h
+  have htv : tv P Q ≤ 1 / 4 := tv_siteTest_le X (hweak 2 hk)
   have hsumP : ∀ A : Finset (Fin n → Bool), ∑ s ∈ A, P s = X.mean fun l => ∑ s ∈ A, signLaw (listState q l) s := by
     intro A
     simp only [hP, StrongDesign.RandomSchedule.mean, mul_sum]
