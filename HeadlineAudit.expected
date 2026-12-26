@@ -135,6 +135,8 @@
 'StrongKDesign.strongRelRandomPairsOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignPerfectMatchingsLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignPairsLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.chainWeakDepthLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.brickworkWeakDepthLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.relativeGatesLowerSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.relativeDepthLowerSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.relativeDepthLowerCircuit' depends on axioms: [propext, Classical.choice, Quot.sound]

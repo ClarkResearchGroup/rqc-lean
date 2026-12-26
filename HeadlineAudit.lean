@@ -232,6 +232,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.twoDesignPerfectMatchingsLower
 #print axioms StrongDesign.twoDesignPairsLower
 
+/-! ### `Results/LowerBounds/WeakAdditiveBrickwork.lean` -/
+
+#print axioms StrongKDesign.chainWeakDepthLower
+#print axioms StrongKDesign.brickworkWeakDepthLower
+
 /-! ### `Results/LowerBounds/WeakRelativeError.lean` -/
 
 #print axioms StrongKDesign.relativeGatesLowerSharp
@@ -347,6 +352,8 @@ example : StrongKDesign.StrongRelDepthOrder := StrongKDesign.strongRelDepthOrder
 example : StrongKDesign.StrongRelRandomPairsOrder := StrongKDesign.strongRelRandomPairsOrder
 example : StrongDesign.TwoDesignPerfectMatchingsLower := StrongDesign.twoDesignPerfectMatchingsLower
 example : StrongDesign.TwoDesignPairsLower := StrongDesign.twoDesignPairsLower
+example : StrongKDesign.ChainWeakDepthLower := StrongKDesign.chainWeakDepthLower
+example : StrongKDesign.BrickworkWeakDepthLower := StrongKDesign.brickworkWeakDepthLower
 example : StrongKDesign.RelativeGatesLowerSharp := StrongKDesign.relativeGatesLowerSharp
 example : StrongKDesign.RelativeDepthLowerSharp := StrongKDesign.relativeDepthLowerSharp
 example : StrongKDesign.RelativeDepthLowerCircuit := StrongKDesign.relativeDepthLowerCircuit

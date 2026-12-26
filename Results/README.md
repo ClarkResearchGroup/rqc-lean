@@ -24,7 +24,7 @@ edges of a graph still apply to it.
 | criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign`; strong: `weakToStrongRelative`, `strongRelKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`, `siteGatesErrorLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`, `relSiteOrderLower`, `relativeGatesLowerSharp`, `relativeDepthLowerSharp`; strong relative: `mixedFixedBound`, `mixedRandomBound`, `strongRelFixedOrder`, `strongRelDepthOrder` |
 | sweeps of a graph | `diameterDesign`, `repeatedSweepDesign`, `profileK2` | `sweepSharpDesign`, `periodicDesign`, `rowDiam`, `periodicProfileDesign` | weak: `weakRelSweep` | every fixed schedule: `weakDepthNecessary`, `orderDepthLower` |
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
-| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1), `gridBrickworkRelDesign` (every D) | additive: `gridDBrickworkDepthLower` (k = 2), `brickworkDepthLower` (D = 1); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder`, `brickworkRelDepthLower` (D = 1), `strongRelDepthOrder` (every D) |
+| brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1), `gridBrickworkRelDesign` (every D) | additive: `gridDBrickworkDepthLower` (k = 2), `brickworkDepthLower` (D = 1), `brickworkWeakDepthLower` (D = 1, weak designs); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder`, `brickworkRelDepthLower` (D = 1), `strongRelDepthOrder` (every D) |
 | path, cycle, tree, expander: sweeps | - | `rowPathCycle`, `rowTree`, `rowDaryTree`, `rowExpander` | - | additive: `treeSlowDesign` (trees of qubits of large degree) |
 | random edges of a graph | `twoDesignRandomEdges`, `twoDesignDiam` | `randomEdgeMatchedLogLog`, `randomEdgeMatchedLogConstCasc`, `randomEdgeMatchedDegAnyConstCasc`, `randomEdgeMatchedErrDivNConst`, `randomEdgeExpansionConstCasc`, `randomEdgeExpansionDegConstCasc`, `randomEdgeDiamConstCasc` | weak: `relativeDesignEdges` (k = 2), `relRandomEdge`, `relRandomEdgeMatchedAdd`, `relRandomEdgeMatched`; strong: `strongRelRandomEdge`, `strongRelRandomEdgeGraph` | additive: `randomEdgeLower`, `orderGraphLower`, `nestedCuts_design`; weak relative: `relRandomEdgeOrderLower` |
 | random pairs of sites | `twoDesignAllToAll` | `randomEdgeAllToAllConstCasc` | strong: `randomPairsRelDesign`, `strongRelRandomPairs` (every n) | additive: `randomEdgeLowerComplete`, `twoDesignPairsLower` (strong); weak relative: `relativeDesignPairsLowerCount`; strong relative: `strongRelRandomPairsOrder` |
@@ -33,7 +33,8 @@ edges of a graph still apply to it.
 | hypercube, one layer per dimension | `twoDesignHypercube` | - | - | - |
 | layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`; strong: `matchingRelDesign`, `matchingRelOrder` | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
 
-Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean`, and
+Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean` and
+`LowerBounds/WeakAdditiveBrickwork.lean`, and
 `randomEdgeLower`, `randomEdgeLowerComplete` and `randomEdgeLowerStar` in `LowerBounds/Geometry.lean`, hold already for weak designs with
 additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_design`, the diameter bound in `randomEdgeLower`, and
 `LowerBounds/ChainDepth.lean`, `LowerBounds/StrongRelativeOrder.lean` and `LowerBounds/TwoDesignsSharp.lean` need strong designs.
@@ -267,6 +268,13 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `TwoDesignPerfectMatchingsLower` | Random perfect matchings, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Matchings.lean` |
 | `TwoDesignPairsLower` | Random pairs of sites, lower bound. | `Designs/LowerBounds/SharpTwoDesign/Pairs.lean` |
+
+### `LowerBounds/WeakAdditiveBrickwork.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `ChainWeakDepthLower` | Depth of weak designs on the open chain, additive error `ε < 1`, `k ≥ 2`. `T` layers of disjoint nearest-neighbour gates, with a fixed or random schedule, need `T ≥ (log n − log (112/(1 − ε))) / (2 log ((q² + 1)/(2q)))`; for qubits this is `2.24 log n − O(1)`. | `Designs/LowerBounds/WeakAdditiveBrickwork/Proof.lean` |
+| `BrickworkWeakDepthLower` | One-dimensional brickwork: the case of `ChainWeakDepthLower` for this circuit. | `Designs/LowerBounds/WeakAdditiveBrickwork/Proof.lean` |
 
 ### `LowerBounds/WeakRelativeError.lean`
 

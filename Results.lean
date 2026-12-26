@@ -12,6 +12,7 @@ import Results.LowerBounds.RelativeError
 import Results.LowerBounds.RelativeErrorBrickwork
 import Results.LowerBounds.StrongRelativeOrder
 import Results.LowerBounds.TwoDesignsSharp
+import Results.LowerBounds.WeakAdditiveBrickwork
 import Results.LowerBounds.WeakRelativeError
 import Results.Strong.Additive.HigherMoments.Criteria
 import Results.Strong.Additive.HigherMoments.Matchings

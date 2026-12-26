@@ -434,6 +434,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.relativeDepthLower
 #print axioms StrongDesign.relativeDesignPairsSharp
 #print axioms StrongDesign.twoDesignPerfectMatchingsLarge
+#print axioms StrongDesign.twoDesignPairsSharp
+#print axioms StrongDesign.relativeDesignMatchingsSharp
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_osc
 
 -- Random-edge profile, complete graph with a designed schedule, two cliques
@@ -852,3 +854,10 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 -- (Misc/Designs/StrongKDesign/RandomEdge/Matched/UntouchedSites.lean)
 #print axioms StrongDesign.crossing_seed_hit
 #print axioms StrongKDesign.Coupon.couponLower
+
+-- exact strong 2-designs from one-dimensional circuits (Misc/Designs/ExactTwoDesigns/)
+#print axioms StrongKDesign.exactBrickwork
+#print axioms StrongKDesign.perfectTensorOdd
+#print axioms StrongKDesign.perfectTensorFour
+#print axioms StrongKDesign.exactBrickworkLower
+#print axioms StrongKDesign.exactQubitChain
