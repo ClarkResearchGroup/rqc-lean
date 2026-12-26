@@ -9,9 +9,10 @@ Two label strings differ at two sites. If the two labels are different (type S) 
 sites; if they are equal (type P) it is `boundP = √n · boundS²`. One gate on a uniformly random pair of sites reduces
 both by the factor `pairSameRate n q = 1 - G/n + 8/(n √n)`, `G = 2 (1 - u) = 2 (q² - 1)/(q² + 1)`, `u = oneSiteProb q`.
 
-With `y = (q - 1) N + 2 k` and `x = 4/y`, a flip of two of the other labels changes `y` by `± 4`. To first order in `x`
-the change of the mean of the potential is exactly `- G N` (`drift_le`), and the remaining terms are bounded by a
-constant. The type S strings that a difference of type P can turn into cost `O(N/√n)`, because `boundS ≤ boundP/√n`.
+With `y = (q - 1) N + 2 k` and `x = 4/y`, a flip of two of the other labels changes `y` by `± 4`. To first order in
+`x` the change of the mean of the potential is `- G N` for type P and at most that for type S (`drift_le`), and the
+remaining terms are bounded by a constant. The type S strings that a difference of type P can turn into cost
+`O(N/√n)`, because `boundS ≤ boundP/√n`.
 
 ## Main results
 
@@ -54,13 +55,8 @@ private theorem coin_eq (q : ℕ) : upCoin q = ((q : ℝ) + 1) ^ 2 * (oneSitePro
 
 private theorem coin_mem (q : ℕ) : 0 ≤ upCoin q ∧ 0 ≤ dnCoin q ∧ upCoin q + dnCoin q = 1 := by
   obtain ⟨hA, hB, hu⟩ := coin_eq q
-  have h0 : 0 ≤ oneSiteProb q / 4 := by linarith only [oneSiteProb_pos q]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hA]
-    exact mul_nonneg (sq_nonneg _) h0
-  · rw [hB]
-    exact mul_nonneg (sq_nonneg _) h0
-  · linear_combination hA + hB + 1 / 2 * hu
+  have h0 := oneSiteProb_pos q
+  exact ⟨by rw [hA]; positivity, by rw [hB]; positivity, by linear_combination hA + hB + 1 / 2 * hu⟩
 
 /-- The change of the potentials, relative to their values, for the gates away from the difference (first two terms) and
 on one of its sites. Here `p`, `k` are the numbers of labels `true` and `false`, and `A`, `B` are `upCoin`, `dnCoin`.
@@ -74,12 +70,8 @@ private theorem drift_le {r u A B p k x : ℝ} (hr : 2 ≤ r) (hu0 : 0 ≤ u) (h
         -(2 * (1 - u) * (p + k)) + 30 := by
   have hu4 : 0 ≤ u / 4 := by linarith only [hu0]
   -- the two coins
-  have hA0 : 0 ≤ A := by
-    rw [hA]
-    exact mul_nonneg (sq_nonneg _) hu4
-  have hB0 : 0 ≤ B := by
-    rw [hB]
-    exact mul_nonneg (sq_nonneg _) hu4
+  have hA0 : 0 ≤ A := by rw [hA]; positivity
+  have hB0 : 0 ≤ B := by rw [hB]; positivity
   have hAB : A + B = 1 := by linear_combination hA + hB + 1 / 2 * hu
   have hBA : B ≤ A := by
     have h1 : 0 ≤ r * u := mul_nonneg (by linarith only [hr]) hu0
@@ -221,31 +213,12 @@ private theorem div_sub_four_le {c y x : ℝ} (hc : 0 ≤ c) (hy : 4 < y) (hx1 :
   rw [← hS, div_le_iff₀ (by linarith only [hy]), e]
   linarith only [h1, hcS]
 
-private theorem sq_up_le {s S S' x : ℝ} (hs : 0 ≤ s) (hS' : 0 ≤ S') (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 1000)
-    (h : S' ≤ S * (1 - x + x ^ 2)) : s * S' ^ 2 ≤ s * S ^ 2 * (1 - 2 * x + 3 * x ^ 2) := by
+private theorem mul_sq_le {s S S' a c : ℝ} (hs : 0 ≤ s) (hS' : 0 ≤ S') (h : S' ≤ S * a) (ha : a ^ 2 ≤ c) :
+    s * S' ^ 2 ≤ s * S ^ 2 * c := by
   have h1 := pow_le_pow_left₀ hS' h 2
-  have h2 : 0 ≤ S ^ 2 * (x ^ 3 * (2 - x)) :=
-    mul_nonneg (sq_nonneg S) (mul_nonneg (pow_nonneg hx0 3) (by linarith only [hx1]))
-  have h3 : (S * (1 - x + x ^ 2)) ^ 2 + S ^ 2 * (x ^ 3 * (2 - x)) = S ^ 2 * (1 - 2 * x + 3 * x ^ 2) := by ring
-  have h4 : S' ^ 2 ≤ S ^ 2 * (1 - 2 * x + 3 * x ^ 2) := by
-    rw [← h3]
-    exact h1.trans (le_add_of_nonneg_right h2)
+  rw [mul_pow] at h1
   rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left h4 hs
-
-private theorem sq_down_le {s S S' x : ℝ} (hs : 0 ≤ s) (hS' : 0 ≤ S') (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 1000)
-    (h : S' ≤ S * (1 + x + 2 * x ^ 2)) : s * S' ^ 2 ≤ s * S ^ 2 * (1 + 2 * x + 6 * x ^ 2) := by
-  have h1 := pow_le_pow_left₀ hS' h 2
-  have h0 : x ^ 2 ≤ (1 / 1000) ^ 2 := pow_le_pow_left₀ hx0 hx1 2
-  have h2 : 0 ≤ S ^ 2 * (x ^ 2 * (1 - 4 * x - 4 * x ^ 2)) :=
-    mul_nonneg (sq_nonneg S) (mul_nonneg (sq_nonneg x) (by linarith only [hx1, h0]))
-  have h3 : (S * (1 + x + 2 * x ^ 2)) ^ 2 + S ^ 2 * (x ^ 2 * (1 - 4 * x - 4 * x ^ 2)) =
-      S ^ 2 * (1 + 2 * x + 6 * x ^ 2) := by ring
-  have h4 : S' ^ 2 ≤ S ^ 2 * (1 + 2 * x + 6 * x ^ 2) := by
-    rw [← h3]
-    exact h1.trans (le_add_of_nonneg_right h2)
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left h4 hs
+  exact mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left ha (sq_nonneg S))) hs
 
 /-- The values of `boundS` around `k`, in terms of the value at `k` and `x = 4/((q - 1) (n - 2) + 2 k)`. -/
 private theorem boundS_near (hq : 2 ≤ q) (hn : 10000 ≤ n) {k : ℕ} (hk : k + 2 ≤ n) :
@@ -370,10 +343,16 @@ theorem stepP_le (hq : 2 ≤ q) (hn : 10000 ≤ n) {k : ℕ} (hk : k + 2 ≤ n) 
     have h1 := mul_le_mul_of_nonneg_right (sqrt_sites_mem hn).2 hZ
     unfold boundP
     linarith only [h1]
+  have hx3 := pow_nonneg hx0 3
+  have hup : (1 - x + x ^ 2) ^ 2 ≤ 1 - 2 * x + 3 * x ^ 2 := by
+    linarith only [mul_nonneg hx3 (show 0 ≤ 2 - x by linarith only [hx1])]
+  have hdn : (1 + x + 2 * x ^ 2) ^ 2 ≤ 1 + 2 * x + 6 * x ^ 2 := by
+    have h1 : x ^ 2 ≤ (1 / 1000) ^ 2 := pow_le_pow_left₀ hx0 hx1 2
+    linarith only [mul_nonneg (sq_nonneg x) (show 0 ≤ 1 - 4 * x - 4 * x ^ 2 by linarith only [hx1, h1])]
   have key := stepP_real (W := boundP q n k) (Pp := boundP q n (k + 2)) (Pm := boundP q n (k - 2))
     (Sp := boundS q n (k + 1)) (Sm := boundS q n (k - 1)) hA0 hB0 hAB (oneSiteProb_pos q).le hp (Nat.cast_nonneg k) hpp
-    (mul_nonneg hs hZ : 0 ≤ boundP q n k) hZ hWZ hdr (sq_up_le hs (boundS_nonneg hq hn _) hx0 hx1 hu2)
-    (cast_mul_pred_mul_le k fun h => sq_down_le hs (boundS_nonneg hq hn _) hx0 hx1 (hd2 h)) (hu1.trans hSZ)
+    (mul_nonneg hs hZ : 0 ≤ boundP q n k) hZ hWZ hdr (mul_sq_le hs (boundS_nonneg hq hn _) hu2 hup)
+    (cast_mul_pred_mul_le k fun h => mul_sq_le hs (boundS_nonneg hq hn _) (hd2 h) hdn) (hu1.trans hSZ)
     (cast_mul_le k fun h => (hd1 h).trans (by linarith only [hSZ]))
   refine (le_of_eq ?_).trans (key.trans (le_of_eq ?_))
   · unfold stepP
@@ -411,7 +390,7 @@ theorem stepS_le (hq : 2 ≤ q) (hn : 10000 ≤ n) {k : ℕ} (hk : k + 2 ≤ n) 
 
 /-! ## `T` gates -/
 
-private theorem pairSameRate_nonneg (hn : 10000 ≤ n) : 0 ≤ pairSameRate n q := by
+theorem pairSameRate_nonneg (hn : 10000 ≤ n) : 0 ≤ pairSameRate n q := by
   have hn' : (10000 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith only [hn']
   have h1 : 2 * (1 - oneSiteProb q) / n ≤ 1 := by
@@ -454,9 +433,8 @@ theorem edgeLe_iterate (hq : 2 ≤ q) (hn : 10000 ≤ n) (h0 : ∀ e, 0 ≤ unif
       have h7 : 1 ≤ √(n : ℝ) := by linarith only [(sqrt_sites_mem hn).1]
       unfold boundP
       exact one_le_mul_of_one_le_of_one_le h7 (one_le_pow₀ hS1)
-    obtain ⟨h2, h3⟩ := hf z
-    obtain ⟨h4, h5⟩ := hf (e.flip z)
-    have h6 : |f z - f (e.flip z)| ≤ 1 := abs_le.2 ⟨by linarith only [h2, h5], by linarith only [h3, h4]⟩
+    have h6 : |f z - f (e.flip z)| ≤ 1 :=
+      abs_sub_le_of_nonneg_of_le (hf z).1 (hf z).2 (hf (e.flip z)).1 (hf (e.flip z)).2
     simp only [pow_zero, Matrix.one_mulVec, one_mul]
     split_ifs
     · exact h6.trans hP1
@@ -495,46 +473,28 @@ private theorem boundS_le_three (hq : 2 ≤ q) (hn : 10000 ≤ n) (k : ℕ) : bo
 
 /-! ## The advantage -/
 
-theorem labelKernel_randomEdges (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ) :
-    labelKernel q (randomEdges w h0 h1 T) = labelKernel q (edgeBlock w h0 h1) ^ T :=
-  labelKernel_concat_replicate q (edgeBlock w h0 h1) T
-
-private theorem labelKernel_edgeBlock_rev (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) :
-    labelKernel q (edgeBlock w h0 h1).rev = labelKernel q (edgeBlock w h0 h1) := by
-  ext x y
-  rw [labelKernel_apply, labelKernel_apply, RandomSchedule.mean_rev]
-  refine Finset.sum_congr rfl fun (d : Edge n) _ => ?_
-  change w d * schedKernel (q : ℝ) ([d].reverse.map toGate) x y = w d * schedKernel (q : ℝ) ([d].map toGate) x y
-  rw [List.reverse_singleton]
-
-theorem labelKernel_randomEdges_rev (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ) :
-    labelKernel q (randomEdges w h0 h1 T).rev = labelKernel q (edgeBlock w h0 h1) ^ T := by
-  rw [← labelKernel_edgeBlock_rev w h0 h1, ← labelKernel_concat_replicate]
-  ext x y
-  rw [labelKernel_apply, labelKernel_apply]
-  have h := RandomSchedule.mean_rev_concat (List.replicate T (edgeBlock w h0 h1))
-    fun S => schedKernel (q : ℝ) (S.map toGate) x y
-  rw [List.map_replicate, List.reverse_replicate] at h
-  exact h
+/-- Independent random gates in the opposite order have the same law. -/
+theorem mean_randomEdges_rev (w : Edge n → ℝ) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (T : ℕ)
+    (f : List (Edge n) → ℝ) : (randomEdges w h0 h1 T).rev.mean f = (randomEdges w h0 h1 T).mean f := by
+  refine (RandomSchedule.mean_rev_concat (List.replicate T (edgeBlock w h0 h1)) f).trans ?_
+  rw [List.map_replicate, List.reverse_replicate]
+  rfl
 
 /-- The total variation distance to the sector projection after `T` gates. -/
 theorem sum_pos_sector_sub_pairs_le (hq : 2 ≤ q) (hn : 10000 ≤ n) (h0 : ∀ e, 0 ≤ unifW n e)
     (h1 : ∑ e, unifW n e = 1) (T : ℕ) (σ : Config n) :
-    ∑ τ, max (sectorKernel (q : ℝ) σ τ - (labelKernel q (edgeBlock (unifW n) h0 h1) ^ T) σ τ) 0 ≤
+    ∑ τ, max (sectorKernel (q : ℝ) σ τ - labelKernel q (randomEdges (unifW n) h0 h1 T) σ τ) 0 ≤
       9 / 2 * (n * √n) * pairSameRate n q ^ T := by
   have hq1 : (1 : ℝ) < q := by exact_mod_cast hq
   have hr : 0 ≤ pairSameRate n q ^ T := pow_nonneg (pairSameRate_nonneg hn) T
   have hs := (sqrt_sites_mem hn).1
-  refine sum_pos_sector_sub_le_of_osc hq1 _ ?_ ?_ (fun f hf x y hxy => ?_) σ
-  · rw [← labelKernel_concat_replicate]
-    exact labelKernel_stationary hq _
-  · rw [← labelKernel_concat_replicate]
-    exact fun _ _ => labelKernel_parity hq _
+  refine sum_pos_sector_sub_le_of_osc hq1 _ (labelKernel_stationary hq _) (fun _ _ => labelKernel_parity hq _)
+    (fun f hf x y hxy => ?_) σ
   have hB : 0 ≤ pairSameRate n q ^ T * (√(n : ℝ) * 3 ^ 2) :=
     mul_nonneg hr (mul_nonneg (Real.sqrt_nonneg _) (by norm_num))
-  have hedge : ∀ (e : Gate n) (z : Config n), |(labelKernel q (edgeBlock (unifW n) h0 h1) ^ T *ᵥ f) z -
-      (labelKernel q (edgeBlock (unifW n) h0 h1) ^ T *ᵥ f) (e.flip z)| ≤
-        pairSameRate n q ^ T * (√(n : ℝ) * 3 ^ 2) := by
+  have hedge : ∀ (e : Gate n) (z : Config n), |(labelKernel q (randomEdges (unifW n) h0 h1 T) *ᵥ f) z -
+      (labelKernel q (randomEdges (unifW n) h0 h1 T) *ᵥ f) (e.flip z)| ≤ pairSameRate n q ^ T * (√(n : ℝ) * 3 ^ 2) := by
+    rw [randomEdges, labelKernel_concat_replicate]
     intro e z
     have hS := boundS_le_three hq hn (falseOut z e)
     refine (edgeLe_iterate hq hn h0 h1 hf T e z).trans ?_
@@ -551,15 +511,12 @@ theorem pairSameDirection [NeZero q] (hq : 2 ≤ q) (hn : 10000 ≤ n) (h0 : ∀
     (h1 : ∑ e, unifW n e = 1) (T : ℕ) {Q₁ Q₂ : Query} (hQ : Q₁.forward = Q₂.forward) {α : Type} [Fintype α]
     [DecidableEq α] (x : Experiment n q α) :
     (randomEdges (unifW n) h0 h1 T).advantage Q₁ Q₂ x ≤
-      9 / 2 * (n * √n) * pairSameRate n q ^ T + (randomEdges (unifW n) h0 h1 T).mean untouchedInd :=
-  advantage_same_le_labelKernel hq (by omega) (randomEdges (unifW n) h0 h1 T) Q₁ Q₂ hQ x
-    (δ := 9 / 2 * (n * √n) * pairSameRate n q ^ T)
-    (by
-      rw [labelKernel_randomEdges]
-      exact sum_pos_sector_sub_pairs_le hq hn h0 h1 T)
-    (by
-      rw [labelKernel_randomEdges_rev]
-      exact sum_pos_sector_sub_pairs_le hq hn h0 h1 T)
+      9 / 2 * (n * √n) * pairSameRate n q ^ T + (randomEdges (unifW n) h0 h1 T).mean untouchedInd := by
+  have h := sum_pos_sector_sub_pairs_le hq hn h0 h1 T
+  refine advantage_same_le_labelKernel hq (by omega) (randomEdges (unifW n) h0 h1 T) Q₁ Q₂ hQ x h ?_
+  rwa [show labelKernel q (randomEdges (unifW n) h0 h1 T).rev = labelKernel q (randomEdges (unifW n) h0 h1 T) by
+    ext x y
+    rw [labelKernel_apply, labelKernel_apply, mean_randomEdges_rev]]
 
 end StrongDesign
 

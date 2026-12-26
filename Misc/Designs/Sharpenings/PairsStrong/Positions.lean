@@ -42,14 +42,9 @@ theorem card_filter_decide_mem (V : Finset (Fin n)) (b : Bool) :
   · have h : (univ.filter fun i => decide (i ∈ V) = false) = Vᶜ := by
       ext i
       simp
-    have h2 : V.card ≤ n := (card_le_univ V).trans_eq (Fintype.card_fin n)
     refine (congrArg (fun A : Finset (Fin n) => (A.card : ℝ)) h).trans ?_
-    rw [card_compl, Fintype.card_fin, Nat.cast_sub h2, ite_eq_right (by decide : ¬ false = true)]
-  · have h : (univ.filter fun i => decide (i ∈ V) = true) = V := by
-      ext i
-      simp
-    refine (congrArg (fun A : Finset (Fin n) => (A.card : ℝ)) h).trans ?_
-    rw [ite_eq_left (rfl : true = true)]
+    simp [card_compl, Nat.cast_sub (card_finset_fin_le V)]
+  · simp
 
 /-- The mean of `h` at the size after a gate on two sites, given which of them are in the set of size `w`. -/
 def sizeRow (u : ℝ) (h : ℕ → ℝ) (w : ℕ) (a b : Bool) : ℝ :=
@@ -92,13 +87,9 @@ theorem pairOp_card_fun (hn : 2 ≤ n) (h : ℕ → ℝ) :
   linear_combination h V.card * hD
 
 theorem pairOp_iterate_card_fun (hn : 2 ≤ n) (h : ℕ → ℝ) (T : ℕ) :
-    (pairOp (unifW n) q)^[T] (fun A => h A.card) = fun A => (PairSize.sizeOp (oneSiteProb q) n)^[T] h A.card := by
-  induction T with
-  | zero => rfl
-  | succ T ih =>
-    rw [Function.iterate_succ_apply', ih, pairOp_card_fun hn ((PairSize.sizeOp (oneSiteProb q) n)^[T] h)]
-    funext A
-    exact (congrFun (Function.iterate_succ_apply' _ T h) A.card).symm
+    (pairOp (unifW n) q)^[T] (fun A => h A.card) = fun A => (PairSize.sizeOp (oneSiteProb q) n)^[T] h A.card :=
+  (Function.Semiconj.iterate_right (f := fun (h : ℕ → ℝ) (A : Finset (Fin n)) => h A.card)
+    (fun h => (pairOp_card_fun hn h).symm) T h).symm
 
 /-! ## Relabelling -/
 
@@ -126,10 +117,8 @@ theorem pairOp_relabelMean (F : Finset (Fin n) → ℝ) :
 
 /-- The mean over all relabellings of the sites commutes with the gates. -/
 theorem iterate_pairOp_relabelMean (F : Finset (Fin n) → ℝ) (T : ℕ) :
-    (pairOp (unifW n) q)^[T] (relabelMean F) = relabelMean ((pairOp (unifW n) q)^[T] F) := by
-  induction T with
-  | zero => rfl
-  | succ T ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, pairOp_relabelMean]
+    (pairOp (unifW n) q)^[T] (relabelMean F) = relabelMean ((pairOp (unifW n) q)^[T] F) :=
+  Function.Commute.iterate_left (g := relabelMean) pairOp_relabelMean T F
 
 /-! ## One exchange: the potential -/
 
@@ -157,31 +146,22 @@ theorem swap_real {u s M N : ℝ} (hs : 0 < s) (hu : u * (1 + s) = 2 * s) (hu1 :
     by_contra h
     have h1 : u ≤ 0 := not_lt.1 h
     nlinarith only [h1, hs, hu]
-  obtain ⟨c, hc⟩ : ∃ c, c = 1 / (M + s) := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, b = 1 / (M + 1 + s) := ⟨_, rfl⟩
+  have inv : ∀ {a : ℝ}, 0 < a → ∃ c, c = 1 / a ∧ 0 < c ∧ c * a = 1 := fun h =>
+    ⟨_, rfl, one_div_pos.2 h, one_div_mul_cancel h.ne'⟩
+  obtain ⟨c, hc, hc0, pc⟩ := inv (show 0 < M + s by linarith only [hM0, hs])
+  obtain ⟨b, hb, hb0, pb⟩ := inv (show 0 < M + 1 + s by linarith only [hM0, hs])
   obtain ⟨a, ha⟩ : ∃ a, a = 1 / (M - 1 + s) := ⟨_, rfl⟩
-  have hc0 : 0 < c := by
-    rw [hc]
-    exact one_div_pos.2 (by linarith only [hM0, hs])
-  have hb0 : 0 < b := by
-    rw [hb]
-    exact one_div_pos.2 (by linarith only [hM0, hs])
-  have pc : c * (M + s) = 1 := by
-    rw [hc]
-    exact one_div_mul_cancel (show (0 : ℝ) < M + s by linarith only [hM0, hs]).ne'
-  have pb : b * (M + 1 + s) = 1 := by
-    rw [hb]
-    exact one_div_mul_cancel (show (0 : ℝ) < M + 1 + s by linarith only [hM0, hs]).ne'
-  have pa : 1 ≤ M → a * (M - 1 + s) = 1 := fun h => by
+  have pa : 1 ≤ M → 0 < a ∧ a * (M - 1 + s) = 1 := fun h => by
+    have h1 : 0 < M - 1 + s := by linarith only [h, hs]
     rw [ha]
-    exact one_div_mul_cancel (show (0 : ℝ) < M - 1 + s by linarith only [h, hs]).ne'
+    exact ⟨one_div_pos.2 h1, one_div_mul_cancel h1.ne'⟩
   rw [← hc, ← hb, ← ha]
   -- the value for `M - 1` enters only with a factor `M`
   have pm : M * (a * (M - 1 + s) - 1) = 0 := by
     rcases hM with h | h | h
     · rw [h, zero_mul]
-    · rw [pa (by linarith only [h]), sub_self, mul_zero]
-    · rw [pa (by linarith only [h]), sub_self, mul_zero]
+    · rw [(pa (by linarith only [h])).2, sub_self, mul_zero]
+    · rw [(pa (by linarith only [h])).2, sub_self, mul_zero]
   have e1 : b = c * (1 - b) := by linear_combination c * pb - b * pc
   have e2 : M * a = M * (c * (1 + a)) := by linear_combination c * pm - M * a * pc
   have e3 : (M + 1) * b = 1 - s * b := by linear_combination pb
@@ -198,10 +178,7 @@ theorem swap_real {u s M N : ℝ} (hs : 0 < s) (hu : u * (1 + s) = 2 * s) (hu1 :
         linear_combination a * hu - (u - 2) * pm
       have z2 : u * M = u := by rw [h, mul_one]
       linarith only [z, z2, hu0]
-    · have p := pa (by linarith only [h])
-      have ha0 : 0 < a := by
-        rw [ha]
-        exact one_div_pos.2 (by linarith only [h, hs])
+    · obtain ⟨ha0, p⟩ := pa (by linarith only [h])
       have k1 : 0 ≤ s * (M + 2) := mul_nonneg hs.le (by linarith only [h])
       have t : 0 ≤ u * (a * (M - 2 + s * (M + 2))) :=
         mul_nonneg hu0.le (mul_nonneg ha0.le (by linarith only [h, k1]))
@@ -278,34 +255,21 @@ theorem gate_exch {e : Edge n} {V : Finset (Fin n)} {x y : Fin n} (h : ℕ → �
     refine (gate_sum_setPair e V (exch x y h)).trans ?_
     rw [hA, hB, key, key, key]
 
-theorem decide_mem_setPair_fst {e : Edge n} {x : Fin n} (h : e.1.1 = x) (V : Finset (Fin n)) (s t : Bool) :
-    decide (x ∈ setPair e s t V) = s := by
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, ← h]
-  exact mem_setPair_fst e s t V
-
-theorem decide_mem_setPair_snd {e : Edge n} {x : Fin n} (h : e.1.2 = x) (V : Finset (Fin n)) (s t : Bool) :
-    decide (x ∈ setPair e s t V) = t := by
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, ← h]
-  exact mem_setPair_snd e s t V
-
-theorem decide_mem_setPair_of_ne {e : Edge n} {x : Fin n} (h1 : e.1.1 ≠ x) (h2 : e.1.2 ≠ x) (V : Finset (Fin n))
-    (s t : Bool) : decide (x ∈ setPair e s t V) = decide (x ∈ V) :=
-  decide_eq_decide.2 (mem_setPair_of_ne e s t V h1.symm h2.symm)
-
-theorem siteClass_of_mem {e : Gate n} {z : Config n} {i : Fin n} {b : Bool} (h : i = e.fst ∨ i = e.snd) (hb : z i = b) :
-    siteClass e z i = (true, b) := by
-  unfold siteClass
-  rw [hb, decide_eq_true h]
-
-theorem siteClass_of_ne {e : Gate n} {z : Config n} {i : Fin n} {b : Bool} (h1 : i ≠ e.fst) (h2 : i ≠ e.snd)
-    (hb : z i = b) : siteClass e z i = (false, b) := by
-  unfold siteClass
-  rw [hb, decide_eq_false (not_or.2 ⟨h1, h2⟩)]
+/-- Whether the site `x` is occupied after a gate that leaves its two sites with the bits `s`, `t`. -/
+theorem decide_mem_setPair (e : Edge n) (V : Finset (Fin n)) (x : Fin n) (s t : Bool) :
+    decide (x ∈ setPair e s t V) = if e.1.1 = x then s else if e.1.2 = x then t else decide (x ∈ V) := by
+  split_ifs with h1 h2
+  · subst h1
+    simp [mem_setPair_fst]
+  · subst h2
+    simp [mem_setPair_snd]
+  · exact decide_eq_decide.2 (mem_setPair_of_ne e s t V (Ne.symm h1) (Ne.symm h2))
 
 /-- Unfolds the tables for given classes and compares the two sides. -/
 local macro "table" : tactic => `(tactic| (
-  simp only [exchRow, sharedRow, sizeRow, Bool.or_true, Bool.true_or, Bool.or_false, Bool.false_or, Bool.toNat_true,
-    Bool.toNat_false, ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false, add_zero, Nat.add_sub_cancel]
+  simp only [*, or_true, true_or, or_false, false_or, or_self, decide_true, decide_false, exchRow, sharedRow, sizeRow,
+    Bool.or_true, Bool.true_or, Bool.or_false, Bool.false_or, Bool.or_self, Bool.toNat_true, Bool.toNat_false,
+    ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false, add_zero, Nat.add_sub_cancel]
   ring))
 
 /-- One gate on a fixed pair, for the event that exactly one of the two exchanged sites is occupied. -/
@@ -315,83 +279,41 @@ theorem gate_exchRow {V : Finset (Fin n)} {x y : Fin n} (hxy : x ≠ y) (hx : x 
       (siteClass ⟨x, y, hxy⟩ (fun i => decide (i ∈ V)) e.1.2) := by
   have hxt : decide (x ∈ V) = true := decide_eq_true hx
   have hyf : decide (y ∈ V) = false := decide_eq_false hy
-  have hne : e.1.1 ≠ e.1.2 := e.2
-  obtain ⟨z, hz⟩ : ∃ z : Config n, z = fun i => decide (i ∈ V) := ⟨_, rfl⟩
-  have hz' : ∀ i, z i = decide (i ∈ V) := fun i => by rw [hz]
   obtain ⟨A, hA⟩ : ∃ A, decide (e.1.1 ∈ V) = A := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B, decide (e.1.2 ∈ V) = B := ⟨_, rfl⟩
-  have zA : z e.1.1 = A := (hz' _).trans hA
-  have zB : z e.1.2 = B := (hz' _).trans hB
-  rw [← hz]
-  by_cases a1 : e.1.1 = x
-  · have a2 : e.1.1 ≠ y := fun h' => hxy (a1.symm.trans h')
-    have b1 : e.1.2 ≠ x := fun h' => hne (a1.trans h'.symm)
-    have A1 : A = true := by rw [← hA, a1, hxt]
-    have c1 : siteClass ⟨x, y, hxy⟩ z e.1.1 = (true, A) := siteClass_of_mem (Or.inl a1) zA
-    by_cases b2 : e.1.2 = y
-    · have B1 : B = false := by rw [← hB, b2, hyf]
-      have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (true, B) := siteClass_of_mem (Or.inr b2) zB
-      obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun s _ => s) (fun _ t => t) (decide_mem_setPair_fst a1 V)
-        (decide_mem_setPair_snd b2 V) hA hB
-      rw [hs, c1, c2, hk, A1, B1]
+  obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h _ _ (decide_mem_setPair e V x) (decide_mem_setPair e V y) hA hB
+  rw [hs, hk]
+  simp only [siteClass, hA, hB, hxt, hyf]
+  -- what the position of a site of the gate says about its bit and about the other site
+  have hAx : e.1.1 = x → A = true ∧ e.1.1 ≠ y ∧ e.1.2 ≠ x := fun a =>
+    ⟨by rw [← hA, a, hxt], fun h => hxy (a.symm.trans h), fun h => e.2 (a.trans h.symm)⟩
+  have hAy : e.1.1 = y → A = false ∧ e.1.2 ≠ y := fun a => ⟨by rw [← hA, a, hyf], fun h => e.2 (a.trans h.symm)⟩
+  have hBx : e.1.2 = x → B = true ∧ e.1.2 ≠ y := fun b => ⟨by rw [← hB, b, hxt], fun h => hxy (b.symm.trans h)⟩
+  have hBy : e.1.2 = y → B = false := fun b => by rw [← hB, b, hyf]
+  have hyx := hxy.symm
+  clear hk hs hA hB hxt hyf hx hy
+  generalize e.1.1 = i at *
+  generalize e.1.2 = j at *
+  by_cases a1 : i = x
+  · obtain ⟨rfl, a2, b1⟩ := hAx a1
+    clear hAx hAy hBx
+    by_cases b2 : j = y
+    · obtain rfl := hBy b2
       table
-    · have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (false, B) := siteClass_of_ne b1 b2 zB
-      obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun s _ => s) (fun _ _ => false) (decide_mem_setPair_fst a1 V)
-        (fun s t => (decide_mem_setPair_of_ne a2 b2 V s t).trans hyf) hA hB
-      rw [hs, c1, c2, hk, A1]
-      cases B
-      · table
-      · table
-  · by_cases a2 : e.1.1 = y
-    · have b2 : e.1.2 ≠ y := fun h' => hne (a2.trans h'.symm)
-      have A1 : A = false := by rw [← hA, a2, hyf]
-      have c1 : siteClass ⟨x, y, hxy⟩ z e.1.1 = (true, A) := siteClass_of_mem (Or.inr a2) zA
-      by_cases b1 : e.1.2 = x
-      · have B1 : B = true := by rw [← hB, b1, hxt]
-        have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (true, B) := siteClass_of_mem (Or.inl b1) zB
-        obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun _ t => t) (fun s _ => s) (decide_mem_setPair_snd b1 V)
-          (decide_mem_setPair_fst a2 V) hA hB
-        rw [hs, c1, c2, hk, A1, B1]
-        table
-      · have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (false, B) := siteClass_of_ne b1 b2 zB
-        obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun _ _ => true) (fun s _ => s)
-          (fun s t => (decide_mem_setPair_of_ne a1 b1 V s t).trans hxt) (decide_mem_setPair_fst a2 V) hA hB
-        rw [hs, c1, c2, hk, A1]
-        cases B
-        · table
-        · table
-    · have c1 : siteClass ⟨x, y, hxy⟩ z e.1.1 = (false, A) := siteClass_of_ne a1 a2 zA
-      by_cases b1 : e.1.2 = x
-      · have b2 : e.1.2 ≠ y := fun h' => hxy (b1.symm.trans h')
-        have B1 : B = true := by rw [← hB, b1, hxt]
-        have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (true, B) := siteClass_of_mem (Or.inl b1) zB
-        obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun _ t => t) (fun _ _ => false) (decide_mem_setPair_snd b1 V)
-          (fun s t => (decide_mem_setPair_of_ne a2 b2 V s t).trans hyf) hA hB
-        rw [hs, c1, c2, hk, B1]
-        cases A
-        · table
-        · table
-      · by_cases b2 : e.1.2 = y
-        · have B1 : B = false := by rw [← hB, b2, hyf]
-          have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (true, B) := siteClass_of_mem (Or.inr b2) zB
-          obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun _ _ => true) (fun _ t => t)
-            (fun s t => (decide_mem_setPair_of_ne a1 b1 V s t).trans hxt) (decide_mem_setPair_snd b2 V) hA hB
-          rw [hs, c1, c2, hk, B1]
-          cases A
-          · table
-          · table
-        · have c2 : siteClass ⟨x, y, hxy⟩ z e.1.2 = (false, B) := siteClass_of_ne b1 b2 zB
-          obtain ⟨k, hk, hs⟩ := gate_exch (q := q) h (fun _ _ => true) (fun _ _ => false)
-            (fun s t => (decide_mem_setPair_of_ne a1 b1 V s t).trans hxt)
-            (fun s t => (decide_mem_setPair_of_ne a2 b2 V s t).trans hyf) hA hB
-          rw [hs, c1, c2, hk]
-          cases A
-          · cases B
-            · table
-            · table
-          · cases B
-            · table
-            · table
+    · cases B <;> table
+  by_cases a2 : i = y
+  · obtain ⟨rfl, b2⟩ := hAy a2
+    by_cases b1 : j = x
+    · obtain ⟨rfl, -⟩ := hBx b1
+      table
+    · cases B <;> table
+  by_cases b1 : j = x
+  · obtain ⟨rfl, b2⟩ := hBx b1
+    cases A <;> table
+  by_cases b2 : j = y
+  · obtain rfl := hBy b2
+    cases A <;> table
+  · cases A <;> cases B <;> table
 
 /-- The sum of the table over all pairs, in the form used by `swap_real`. -/
 theorem sum_exchRow {M N : ℝ} (u : ℝ) (h : ℕ → ℝ) (w : ℕ) (hM : M = (w : ℝ) - 1) (hN : N = (n : ℝ) - 2) (e : Gate n)
@@ -409,20 +331,11 @@ theorem sum_exchRow {M N : ℝ} (u : ℝ) (h : ℕ → ℝ) (w : ℕ) (hM : M = 
     have h3 : ((falseOut z e + 1 : ℕ) : ℝ) = n - w := by rw [h1, hz]
     rw [Nat.cast_add, Nat.cast_one] at h3
     linarith only [h3, hM, hN]
-  have c1 : ((univ.filter fun i => siteClass e z i = (true, true)).card : ℝ) = 1 := by
-    rw [card_class_in, ha, hb]
-    simp
-  have c2 : ((univ.filter fun i => siteClass e z i = (true, false)).card : ℝ) = 1 := by
-    rw [card_class_in, ha, hb]
-    simp
-  have c3 : ((univ.filter fun i => siteClass e z i = (false, true)).card : ℝ) = M := by
-    rw [card_class_out_true, h2, hN]
-    ring
-  have c4 : ((univ.filter fun i => siteClass e z i = (false, false)).card : ℝ) = N - M := by
-    rw [card_class_out_false, h2]
+  subst hN
   rw [sum_edge_class (siteClass e z) (exchRow u h w)]
-  simp only [Fintype.sum_prod_type, Fintype.sum_bool, c1, c2, c3, c4, exchRow, sharedRow, sizeRow, ↓reduceIte,
-    Bool.false_eq_true]
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, card_class_in, card_class_out_true, card_class_out_false, ha,
+    hb, h2, exchRow, sharedRow, sizeRow, ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false, zero_add,
+    add_zero, Nat.cast_one]
   ring
 
 /-- **One gate lowers the effect of an exchange of two sites.** -/
@@ -547,9 +460,8 @@ theorem swapLe_iterate (hq : 2 ≤ q) (hn : 3 ≤ n) {g : Finset (Fin n) → ℝ
   induction T with
   | zero =>
     intro V x y hx _
-    have h1 : |g V - g (V.map (Equiv.swap x y).toEmbedding)| ≤ 1 := abs_le.2
-      ⟨by linarith only [(hg V).1, (hg (V.map (Equiv.swap x y).toEmbedding)).2],
-        by linarith only [(hg V).2, (hg (V.map (Equiv.swap x y).toEmbedding)).1]⟩
+    have h1 : |g V - g (V.map (Equiv.swap x y).toEmbedding)| ≤ 1 :=
+      abs_sub_le_of_nonneg_of_le (hg _).1 (hg _).2 (hg _).1 (hg _).2
     have hv1 : 1 ≤ V.card := card_pos.2 ⟨x, hx⟩
     have hv : (1 : ℝ) ≤ V.card := by exact_mod_cast hv1
     have hvn : (V.card : ℝ) ≤ n := by exact_mod_cast (card_le_univ V).trans_eq (Fintype.card_fin n)

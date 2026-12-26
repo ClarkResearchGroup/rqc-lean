@@ -53,15 +53,19 @@ def rowS (q : ℕ) (bS : ℕ → ℝ) (k : ℕ) (s t : Bool × Bool) : ℝ :=
   else if t.1 then coin (q : ℝ) s.2 t.2 * bS k
   else coin (q : ℝ) s.2 t.2 * bS k + coin (q : ℝ) (!s.2) (!t.2) * bS (outK k s.2 t.2)
 
-/-- `coin` for two equal labels `true`, and for two labels `false`. -/
+/-- `coin` for two labels `true`. -/
 def upCoin (q : ℕ) : ℝ := (1 + eta (q : ℝ)) / 2
+/-- `coin` for two labels `false`. -/
 def dnCoin (q : ℕ) : ℝ := (1 - eta (q : ℝ)) / 2
 
+/-- The sum of `rowP` over all `n (n - 1)` ordered pairs: `n (n - 1)` times the bound after one gate, for type P. -/
 def stepP (q n : ℕ) (bP bS : ℕ → ℝ) (k : ℕ) : ℝ :=
   ((n : ℝ) - 2 - k) * ((n : ℝ) - 2 - k - 1) * (upCoin q * bP k + dnCoin q * bP (k + 2)) +
     k * ((k : ℝ) - 1) * (dnCoin q * bP k + upCoin q * bP (k - 2)) + 2 * ((n : ℝ) - 2 - k) * k * bP k +
     4 * ((n : ℝ) - 2 - k) * (upCoin q * bP k + dnCoin q * bS (k + 1)) +
     4 * k * (dnCoin q * bP k + upCoin q * bS (k - 1))
+
+/-- The sum of `rowS` over all `n (n - 1)` ordered pairs: `n (n - 1)` times the bound after one gate, for type S. -/
 def stepS (q n : ℕ) (bS : ℕ → ℝ) (k : ℕ) : ℝ :=
   ((n : ℝ) - 2 - k) * ((n : ℝ) - 2 - k - 1) * (upCoin q * bS k + dnCoin q * bS (k + 2)) +
     k * ((k : ℝ) - 1) * (dnCoin q * bS k + upCoin q * bS (k - 2)) + 2 * ((n : ℝ) - 2 - k) * k * bS k +
@@ -70,7 +74,6 @@ def stepS (q n : ℕ) (bS : ℕ → ℝ) (k : ℕ) : ℝ :=
 /-- The hypothesis on `g`: bounds for all pairs of strings that differ at two sites. -/
 def EdgeLe (bP bS : ℕ → ℝ) (g : Config n → ℝ) : Prop := ∀ (e : Gate n) (z : Config n),
   |g z - g (e.flip z)| ≤ if z e.fst = z e.snd then bP (falseOut z e) else bS (falseOut z e)
-
 
 /-! ## Counting labels -/
 
@@ -115,6 +118,35 @@ theorem falseCount_flip (z : Config n) (e : Gate n) :
   rw [falseOut_flip, flip_fst, flip_snd, Bool.not_not, Bool.not_not] at h2
   omega
 
+/-- A gate away from the two sites of `e`. -/
+theorem flip_of_avoids {e : Gate n} {d : Edge n} (hi : ¬(d.1.1 = e.fst ∨ d.1.1 = e.snd))
+    (hj : ¬(d.1.2 = e.fst ∨ d.1.2 = e.snd)) (z : Config n) : (toGate d).flip z e.fst = z e.fst ∧
+      (toGate d).flip z e.snd = z e.snd ∧
+        falseOut ((toGate d).flip z) e = outK (falseOut z e) (z d.1.1) (z d.1.2) := by
+  rw [not_or] at hi hj
+  have h1 : (toGate d).flip z e.fst = z e.fst := Gate.Avoids.flip_apply ⟨Ne.symm hi.1, Ne.symm hj.1⟩ z
+  have h2 : (toGate d).flip z e.snd = z e.snd := Gate.Avoids.flip_apply ⟨Ne.symm hi.2, Ne.symm hj.2⟩ z
+  refine ⟨h1, h2, ?_⟩
+  have c1 := falseOut_add z e
+  have c2 := falseOut_add ((toGate d).flip z) e
+  have c3 : _ + (!z d.1.1).toNat + (!z d.1.2).toNat = _ + (z d.1.1).toNat + (z d.1.2).toNat :=
+    falseCount_flip z (toGate d)
+  rw [h1, h2] at c2
+  unfold outK
+  cases h5 : z d.1.1 <;> cases h6 : z d.1.2 <;> simp [h5, h6] at c3 ⊢ <;> omega
+
+/-- A gate on both sites of `e`. -/
+theorem flip_eq_of_mem {e : Gate n} {d : Edge n} (hi : d.1.1 = e.fst ∨ d.1.1 = e.snd)
+    (hj : d.1.2 = e.fst ∨ d.1.2 = e.snd) (z : Config n) : (toGate d).flip z = e.flip z := by
+  funext l
+  have h : (l = d.1.1 ∨ l = d.1.2) ↔ (l = e.fst ∨ l = e.snd) := by
+    rcases hi with hi | hi <;> rcases hj with hj | hj
+    · exact absurd (hi.trans hj.symm) d.2
+    · rw [hi, hj]
+    · rw [hi, hj, or_comm]
+    · exact absurd (hi.trans hj.symm) d.2
+  simp only [Gate.flip, toGate, h]
+
 /-! ## One gate -/
 
 private theorem one_lt_cast (hq : 2 ≤ q) : (1 : ℝ) < q := by exact_mod_cast hq
@@ -140,13 +172,13 @@ theorem labelKernel_edgeBlock_mulVec (hq : 2 ≤ q) (w : Edge n → ℝ) (h0 : �
 /-- The pair in the other order. -/
 private def swapE (d : Edge n) : Edge n := ⟨(d.1.2, d.1.1), d.2.symm⟩
 
+private theorem flip_swapE (d : Edge n) (z : Config n) : (toGate (swapE d)).flip z = (toGate d).flip z :=
+  funext fun _ => if_congr or_comm rfl rfl
+
 private theorem labelGate_swapE (g : Config n → ℝ) (d : Edge n) (z : Config n) :
     labelGate q g (swapE d) z = labelGate q g d z := by
-  have h : (toGate (swapE d)).flip z = (toGate d).flip z := by
-    funext i
-    exact if_congr or_comm rfl rfl
   unfold labelGate
-  rw [h]
+  rw [flip_swapE]
   simp only [swapE, coin]
   ring
 
@@ -240,27 +272,13 @@ theorem abs_labelGate_sub_le_typeP (hq : 2 ≤ q) {bP bS : ℕ → ℝ} {g : Con
     rcases hi with rfl | rfl
     · exact typeP_shared hq hg hab hic (Ne.symm hc.2) z ha hb
     · have h2 := typeP_shared hq hg hab.symm hic (Ne.symm hc.1) z hb ha
-      have h3 : Gate.flip ⟨i, a, hab.symm⟩ z = Gate.flip ⟨a, i, hab⟩ z := by
-        funext l
-        simp only [Gate.flip, or_comm]
       have h4 : falseOut z ⟨i, a, hab.symm⟩ = falseOut z ⟨a, i, hab⟩ := by
-        have h5 := falseOut_add z ⟨i, a, hab.symm⟩
-        have h6 := falseOut_add z ⟨a, i, hab⟩
-        simp only at h5 h6
-        omega
-      rwa [h3, h4] at h2
+        unfold falseOut
+        exact congrArg card (filter_congr fun _ _ => by tauto)
+      rwa [h4, show Gate.flip ⟨i, a, hab.symm⟩ z = Gate.flip ⟨a, i, hab⟩ z from flip_swapE ⟨(a, i), hab⟩ z] at h2
   by_cases hi : d.1.1 = e.fst ∨ d.1.1 = e.snd <;> by_cases hj : d.1.2 = e.fst ∨ d.1.2 = e.snd
-  · have h2 : (toGate d).flip z = e.flip z ∧ (toGate d).flip (e.flip z) = z := by
-      have h3 : ∀ y : Config n, (toGate d).flip y = e.flip y := fun y => by
-        funext l
-        have h4 : (l = d.1.1 ∨ l = d.1.2) ↔ (l = e.fst ∨ l = e.snd) := by
-          rcases hi with hi | hi <;> rcases hj with hj | hj
-          · exact absurd (hi.trans hj.symm) d.2
-          · rw [hi, hj]
-          · rw [hi, hj, or_comm]
-          · exact absurd (hi.trans hj.symm) d.2
-        simp only [Gate.flip, toGate, h4]
-      exact ⟨h3 z, by rw [h3, BlockEquilibration.flip_flip]⟩
+  · have h2 : (toGate d).flip z = e.flip z ∧ (toGate d).flip (e.flip z) = z :=
+      ⟨flip_eq_of_mem hi hj z, by rw [flip_eq_of_mem hi hj, BlockEquilibration.flip_flip]⟩
     have h5 : ∀ i, (i = e.fst ∨ i = e.snd) → z i = true ∧ e.flip z i = false := by
       rintro i (rfl | rfl)
       · exact ⟨ha, by rw [flip_fst, ha]; rfl⟩
@@ -273,29 +291,15 @@ theorem abs_labelGate_sub_le_typeP (hq : 2 ≤ q) {bP bS : ℕ → ℝ} {g : Con
     refine this.trans_eq ?_
     simp only [rowP, siteClass, hi, hj, decide_true, decide_false, ite_true, ite_false, Bool.false_eq_true]
     rfl
-  · have h3 : ∀ i, ¬(i = e.fst ∨ i = e.snd) → e.flip z i = z i := fun i h => by simp only [Gate.flip, h, ite_false]
-    have g1 := hg e z
+  · have g1 := hg e z
     have g2 := hg e ((toGate d).flip z)
-    have h4 : (toGate d).flip z e.fst = true ∧ (toGate d).flip z e.snd = true := by
-      rw [not_or] at hi hj
-      constructor
-      · rw [Gate.Avoids.flip_apply ⟨Ne.symm hi.1, Ne.symm hj.1⟩, ha]
-      · rw [Gate.Avoids.flip_apply ⟨Ne.symm hi.2, Ne.symm hj.2⟩, hb]
-    have c1 := falseOut_add z e
-    have c2 := falseOut_add ((toGate d).flip z) e
-    have c3 := falseCount_flip z (toGate d)
-    have c4 := falseOut_add z (toGate d)
-    have k1 : falseOut ((toGate d).flip z) e = outK (falseOut z e) (z d.1.1) (z d.1.2) := by
-      have t1 : (toGate d).fst = d.1.1 := rfl
-      have t2 : (toGate d).snd = d.1.2 := rfl
-      simp only [ha, hb, h4, t1, t2] at c1 c2 c3 c4
-      unfold outK
-      cases h5 : z d.1.1 <;> cases h6 : z d.1.2 <;> simp [h5, h6] at c1 c2 c3 c4 ⊢ <;> omega
-    rw [ite_eq_left (by rw [ha, hb])] at g1
-    rw [ite_eq_left (by rw [h4.1, h4.2]), k1] at g2
+    obtain ⟨f1, f2, k1⟩ := flip_of_avoids hi hj z
+    rw [f1, f2, k1] at g2
+    rw [ite_eq_left (ha.trans hb.symm)] at g1 g2
     have e1 : labelGate q g d z - labelGate q g d (e.flip z) = coin (q : ℝ) (z d.1.1) (z d.1.2) * (g z - g (e.flip z)) +
         coin (q : ℝ) (!z d.1.1) (!z d.1.2) * (g ((toGate d).flip z) - g (e.flip ((toGate d).flip z))) := by
-      simp only [labelGate, h3 _ hi, h3 _ hj, flip_comm (toGate d) e]
+      simp only [labelGate, Gate.Avoids.flip_apply (not_or.1 hi) z, Gate.Avoids.flip_apply (not_or.1 hj) z,
+        flip_comm (toGate d) e]
       ring
     rw [e1]
     refine (abs_add_le _ _).trans ?_
@@ -349,57 +353,30 @@ theorem abs_labelGate_sub_le_typeS (hq : 2 ≤ q) {bP bS : ℕ → ℝ} {g : Con
   have g1 := hx z
   have g2 := hx ((toGate d).flip z)
   rw [ite_eq_right hz] at g1
-  have c1 := falseOut_add z e
-  have c2 := falseOut_add ((toGate d).flip z) e
-  have c3 := falseCount_flip z (toGate d)
-  have c4 := falseOut_add z (toGate d)
-  have t1 : (toGate d).fst = d.1.1 := rfl
-  have t2 : (toGate d).snd = d.1.2 := rfl
-  have hfl : ∀ i, (toGate d).flip z i = if i = d.1.1 ∨ i = d.1.2 then !z i else z i := fun i => rfl
-  simp only [t1, t2] at c3 c4
   have k0 := coin_nonneg hr (z d.1.1) (z d.1.2)
   have k1 := coin_nonneg hr (!z d.1.1) (!z d.1.2)
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_mul, abs_of_nonneg k0, abs_of_nonneg k1]
   refine (add_le_add (mul_le_mul_of_nonneg_left g1 k0) (mul_le_mul_of_nonneg_left g2 k1)).trans_eq ?_
+  -- a gate on exactly one of the two sites makes the labels equal
+  have h4 : ∀ d : Edge n, (d.1.1 = e.fst ∨ d.1.1 = e.snd) → ¬(d.1.2 = e.fst ∨ d.1.2 = e.snd) →
+      (toGate d).flip z e.fst = (toGate d).flip z e.snd := by
+    intro d hi hj
+    rw [not_or] at hj
+    simp only [Gate.flip, toGate]
+    rcases hi with hi | hi <;> simp [hi, Ne.symm hj.1, Ne.symm hj.2, e.ne, e.ne.symm] <;>
+      revert hz <;> cases z e.fst <;> cases z e.snd <;> simp
   by_cases hi : d.1.1 = e.fst ∨ d.1.1 = e.snd <;> by_cases hj : d.1.2 = e.fst ∨ d.1.2 = e.snd
   · -- the gate on the two sites themselves
-    have h3 : (toGate d).flip z = e.flip z := by
-      funext l
-      have h4 : (l = d.1.1 ∨ l = d.1.2) ↔ (l = e.fst ∨ l = e.snd) := by
-        rcases hi with hi | hi <;> rcases hj with hj | hj
-        · exact absurd (hi.trans hj.symm) d.2
-        · rw [hi, hj]
-        · rw [hi, hj, or_comm]
-        · exact absurd (hi.trans hj.symm) d.2
-      simp only [Gate.flip, toGate, h4]
-    rw [h3, falseOut_flip, flip_fst, flip_snd, ite_eq_right (fun h => hz (Bool.not_inj h)), ← add_mul, coin_add_not]
+    rw [flip_eq_of_mem hi hj, falseOut_flip, flip_fst, flip_snd, ite_eq_right (fun h => hz (Bool.not_inj h)), ← add_mul,
+      coin_add_not]
     simp [rowS, siteClass, hi, hj]
-  · have h4 : (toGate d).flip z e.fst = (toGate d).flip z e.snd := by
-      rw [not_or] at hj
-      have h5 := e.ne
-      rw [hfl, hfl]
-      rcases hi with hi | hi <;> simp [hi, Ne.symm hj.1, Ne.symm hj.2, h5, h5.symm] <;>
-        revert hz <;> cases z e.fst <;> cases z e.snd <;> simp
-    rw [ite_eq_left h4]
+  · rw [ite_eq_left (h4 d hi hj)]
     simp [rowS, siteClass, hi, hj]
-  · have h4 : (toGate d).flip z e.fst = (toGate d).flip z e.snd := by
-      rw [not_or] at hi
-      have h5 := e.ne
-      rw [hfl, hfl]
-      rcases hj with hj | hj <;> simp [hj, Ne.symm hi.1, Ne.symm hi.2, h5, h5.symm] <;>
-        revert hz <;> cases z e.fst <;> cases z e.snd <;> simp
-    rw [ite_eq_left h4]
+  · rw [← flip_swapE, ite_eq_left (h4 (swapE d) hj hi)]
     simp [rowS, siteClass, hi, hj]
-  · have h4 : (toGate d).flip z e.fst = z e.fst ∧ (toGate d).flip z e.snd = z e.snd := by
-      rw [not_or] at hi hj
-      exact ⟨Gate.Avoids.flip_apply ⟨Ne.symm hi.1, Ne.symm hj.1⟩ z,
-        Gate.Avoids.flip_apply ⟨Ne.symm hi.2, Ne.symm hj.2⟩ z⟩
-    have k1 : falseOut ((toGate d).flip z) e = outK (falseOut z e) (z d.1.1) (z d.1.2) := by
-      rw [h4.1, h4.2] at c2
-      unfold outK
-      cases h5 : z d.1.1 <;> cases h6 : z d.1.2 <;> simp [h5, h6] at c3 c4 ⊢ <;> omega
-    rw [h4.1, h4.2, ite_eq_right hz, k1]
+  · obtain ⟨f1, f2, k1⟩ := flip_of_avoids hi hj z
+    rw [f1, f2, ite_eq_right hz, k1]
     simp [rowS, siteClass, hi, hj]
 
 /-! ## The sum over the gates -/

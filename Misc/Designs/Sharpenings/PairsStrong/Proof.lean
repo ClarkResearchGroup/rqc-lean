@@ -65,16 +65,10 @@ theorem RandomSchedule.abs_mean_patch_sub_le (X : RandomSchedule n) {f : List (E
   have h : ∀ S : List (Edge n), |f (orAllPairs S) - f S| ≤ untouchedInd S := by
     intro S
     by_cases hS : EveryTouched S.get
-    · have e : orAllPairs S = S := by
-        unfold orAllPairs
-        rw [ite_eq_left hS]
-      rw [e, sub_self, abs_zero]
+    · rw [show orAllPairs S = S from ite_eq_left hS, sub_self, abs_zero]
       exact untouchedInd_nonneg S
-    · have e : untouchedInd S = 1 := by
-        unfold untouchedInd
-        rw [ite_eq_right hS]
-      rw [e, abs_le]
-      constructor <;> linarith only [(hf S).1, (hf S).2, (hf (orAllPairs S)).1, (hf (orAllPairs S)).2]
+    · rw [show untouchedInd S = 1 from ite_eq_right hS]
+      exact abs_sub_le_of_nonneg_of_le (hf _).1 (hf _).2 (hf _).1 (hf _).2
   have e : X.patch.mean f - X.mean f = X.mean fun S => f (orAllPairs S) - f S :=
     (X.mean_sub (fun S => f (orAllPairs S)) f).symm
   rw [e]
@@ -142,23 +136,15 @@ theorem mean_untouchedInd_le (hn : 2 ≤ n) (h0 : ∀ e, 0 ≤ unifW n e) (h1 : 
     refine sum_congr rfl fun S _ => ?_
     have h : EveryTouched (List.ofFn S).get = EveryTouched S :=
       Boundary.apply_get_ofFn S fun _ R => EveryTouched R
-    by_cases hS : EveryTouched S
-    · have e : untouchedInd (List.ofFn S) = 0 := by
-        unfold untouchedInd
-        rw [ite_eq_left (h.mpr hS)]
-      rw [e, mul_zero, ite_eq_right (not_not.2 hS)]
-    · have e : untouchedInd (List.ofFn S) = 1 := by
-        unfold untouchedInd
-        rw [ite_eq_right fun h' => hS (h.mp h')]
-      rw [e, mul_one, ite_eq_left hS]
+    simp only [untouchedInd, h]
+    by_cases hS : EveryTouched S <;> simp [hS]
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℝ) ≠ 0 := (show (0 : ℝ) < n by linarith only [hn']).ne'
   have hn1 : (n : ℝ) - 1 ≠ 0 := (show (0 : ℝ) < n - 1 by linarith only [hn']).ne'
   have h2 : ∀ v : Fin n, cutW (unifW n) {v} = 2 / n := by
     intro v
-    rw [TwoDesign.cutW_unifW hn, card_singleton, Nat.cast_one, mul_one,
-      div_eq_div_iff (mul_ne_zero hn0 hn1) hn0]
-    ring
+    rw [TwoDesign.cutW_unifW hn, card_singleton, Nat.cast_one]
+    field_simp
   rw [e1]
   refine (sum_untouched_le (unifW n) h0 h1 T).trans (le_of_eq ?_)
   simp only [h2, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -169,13 +155,7 @@ theorem mean_orient_suppEx (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e 
     ((randomEdges (unifW n) h0 h1 T).orient Q).mean (fun S => suppEx q S fun φ => g (φ V)) =
       (pairOp (unifW n) q)^[T] g V := by
   have hf := mean_suppEx_eq_iterate (q := q) (unifW n) h0 h1 T g V
-  have hB : (edgeBlock (unifW n) h0 h1).rev = edgeBlock (unifW n) h0 h1 := rfl
-  have hr : (randomEdges (unifW n) h0 h1 T).rev.mean (fun S => suppEx q S fun φ => g (φ V)) =
-      (pairOp (unifW n) q)^[T] g V := by
-    refine (RandomSchedule.mean_rev_concat (List.replicate T (edgeBlock (unifW n) h0 h1))
-      fun S => suppEx q S fun φ => g (φ V)).trans ?_
-    rw [List.map_replicate, List.reverse_replicate, hB]
-    exact hf
+  have hr := (mean_randomEdges_rev (unifW n) h0 h1 T fun S => suppEx q S fun φ => g (φ V)).trans hf
   cases Q
   · exact hr
   · exact hf
@@ -211,75 +191,49 @@ In the lemmas on real numbers, `N` is the number of sites, `r = √N`, `y = 8/�
 theorem rate_pow_le {ρ a B : ℝ} (hn : 0 < n) (hρ : 0 ≤ ρ) {T : ℕ} (h : ρ ≤ 1 - a / n) (hB : n * B ≤ a * T) :
     ρ ^ T ≤ Real.exp (-B) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 : ρ ≤ Real.exp (-(a / n)) := h.trans (Real.one_sub_le_exp_neg _)
-  refine (pow_le_pow_left₀ hρ h1 T).trans ?_
-  have h2 : B ≤ a * T / n := (le_div_iff₀ hn').2 (by linarith only [hB])
-  have h3 : (T : ℝ) * -(a / n) = -(a * T / n) := by ring
-  rw [← Real.exp_nat_mul, h3]
-  exact Real.exp_le_exp.2 (neg_le_neg h2)
+  refine (pow_le_pow_left₀ hρ (h.trans (Real.one_sub_le_exp_neg _)) T).trans ?_
+  rw [← Real.exp_nat_mul, show (T : ℝ) * -(a / n) = -(a * T / n) by ring]
+  exact Real.exp_le_exp.2 (neg_le_neg ((le_div_iff₀ hn').2 (by linarith only [hB])))
 
 private theorem swap_arith {N r y u : ℝ} (hr : 100 ≤ r) (hN : r * r = N) (hy0 : 0 ≤ y) (hy : y * r = 8) (hu0 : 0 < u) :
-    0 ≤ 1 - 2 * (1 - u) * (N - 2) / (N * (N - 1)) ∧
-      1 - 2 * (1 - u) * (N - 2) / (N * (N - 1)) ≤ 1 - (2 * (1 - u) - y) / N := by
+    1 - 2 * (1 - u) * (N - 2) / (N * (N - 1)) ≤ 1 - (2 * (1 - u) - y) / N := by
   have hr0 : 0 ≤ r := by linarith only [hr]
   have hNr : r ≤ N - 1 := by linarith only [hN, hr, mul_nonneg (sub_nonneg.2 hr) hr0]
   have hN0 : 0 < N := by linarith only [hNr, hr]
   have hN1 : 0 < N - 1 := by linarith only [hNr, hr]
   have h1 : y * r ≤ y * (N - 1) := mul_le_mul_of_nonneg_left hNr hy0
-  constructor
-  · rw [sub_nonneg, div_le_one (mul_pos hN0 hN1)]
-    exact mul_le_mul (by linarith only [hNr, hr, hu0]) (by linarith only) (by linarith only [hNr, hr]) hN0.le
-  · have h2 : (2 * (1 - u) - y) * (N - 1) ≤ 2 * (1 - u) * (N - 2) := by linarith only [h1, hy, hu0]
-    have h3 : (2 * (1 - u) - y) / N ≤ 2 * (1 - u) * (N - 2) / (N * (N - 1)) := by
-      rw [div_le_div_iff₀ hN0 (mul_pos hN0 hN1)]
-      linarith only [mul_le_mul_of_nonneg_right h2 hN0.le]
-    linarith only [h3]
+  have h2 : (2 * (1 - u) - y) * (N - 1) ≤ 2 * (1 - u) * (N - 2) := by linarith only [h1, hy, hu0]
+  have h3 : (2 * (1 - u) - y) / N ≤ 2 * (1 - u) * (N - 2) / (N * (N - 1)) := by
+    rw [div_le_div_iff₀ hN0 (mul_pos hN0 hN1)]
+    linarith only [mul_le_mul_of_nonneg_right h2 hN0.le]
+  linarith only [h3]
 
 private theorem size_arith {N r y u κ A : ℝ} (hr : 100 ≤ r) (hN : r * r = N) (hy0 : 0 ≤ y) (hy : y * r = 8)
     (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hκ : 2 ≤ κ) (hκr : κ ≤ r) (hκA : 1 / κ ≤ 1 / A + y / 8) :
-    0 ≤ 1 - 2 * (1 - u) / N + 2 * (1 - u) / (N * κ) + 4 * u * κ / (N * (N - 1)) ∧
-      1 - 2 * (1 - u) / N + 2 * (1 - u) / (N * κ) + 4 * u * κ / (N * (N - 1)) ≤
-        1 - (2 * (1 - u) - y - 2 * (1 - u) / A) / N := by
+    1 - 2 * (1 - u) / N + 2 * (1 - u) / (N * κ) + 4 * u * κ / (N * (N - 1)) ≤
+      1 - (2 * (1 - u) - y - 2 * (1 - u) / A) / N := by
   have hr0 : 0 ≤ r := by linarith only [hr]
   have hNr : r ≤ N - 1 := by linarith only [hN, hr, mul_nonneg (sub_nonneg.2 hr) hr0]
   have hN0 : 0 < N := by linarith only [hNr, hr]
   have hN1 : 0 < N - 1 := by linarith only [hNr, hr]
   have hκ0 : 0 < κ := by linarith only [hκ]
   have hG0 : 0 ≤ 2 * (1 - u) := by linarith only [hu]
-  constructor
-  · have t1 : 2 * (1 - u) / N ≤ 1 := (div_le_one hN0).2 (by linarith only [hNr, hr, hu0])
-    have t2 : 0 ≤ 2 * (1 - u) / (N * κ) := div_nonneg hG0 (mul_pos hN0 hκ0).le
-    have t3 : 0 ≤ 4 * u * κ / (N * (N - 1)) :=
-      div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hu0.le) hκ0.le) (mul_pos hN0 hN1).le
-    linarith only [t1, t2, t3]
-  · have hy1 : y * 100 ≤ y * r := mul_le_mul_of_nonneg_left hr hy0
-    have hyN : y * N = 8 * r := by
-      rw [← hN]
-      linear_combination r * hy
-    have huκ : u * κ ≤ 2 / 5 * κ := mul_le_mul_of_nonneg_right hu hκ0.le
-    have h1 : 4 * u * κ / (N - 1) ≤ y / 4 := by
-      rw [div_le_iff₀ hN1]
-      linarith only [hy1, hy, hyN, huκ, hκr, hr]
-    have h2 : 2 * (1 - u) * (1 / κ) ≤ 2 * (1 - u) * (1 / A + y / 8) := mul_le_mul_of_nonneg_left hκA hG0
-    have e0 : 2 * (1 - u) * (1 / A + y / 8) = 2 * (1 - u) * (1 / A) + y / 4 - u * y / 4 := by ring
-    rw [e0] at h2
-    have h3 : 0 ≤ u * y := mul_nonneg hu0.le hy0
-    have e1 : 4 * u * κ / (N * (N - 1)) = 4 * u * κ / (N - 1) / N := by
-      rw [mul_comm N (N - 1)]
-      exact (div_div _ _ _).symm
-    have e2 : 2 * (1 - u) / (N * κ) = 2 * (1 - u) * (1 / κ) / N := by
-      rw [mul_comm N κ, mul_one_div]
-      exact (div_div _ _ _).symm
-    have e3 : 2 * (1 - u) / A = 2 * (1 - u) * (1 / A) := (mul_one_div _ _).symm
-    have h4 : 2 * (1 - u) - y - 2 * (1 - u) / A ≤ 2 * (1 - u) - 2 * (1 - u) * (1 / κ) - 4 * u * κ / (N - 1) := by
-      rw [e3]
-      linarith only [h1, h2, h3, hy0]
-    have h5 := div_le_div_of_nonneg_right h4 hN0.le
-    have e4 : (2 * (1 - u) - 2 * (1 - u) * (1 / κ) - 4 * u * κ / (N - 1)) / N =
-        2 * (1 - u) / N - 2 * (1 - u) * (1 / κ) / N - 4 * u * κ / (N - 1) / N := by rw [sub_div, sub_div]
-    rw [e4] at h5
-    rw [e1, e2]
-    linarith only [h5]
+  have hy1 : y * 100 ≤ y * r := mul_le_mul_of_nonneg_left hr hy0
+  have hyN : y * N = 8 * r := by
+    rw [← hN]
+    linear_combination r * hy
+  have huκ : u * κ ≤ 2 / 5 * κ := mul_le_mul_of_nonneg_right hu hκ0.le
+  have h1 : 4 * u * κ / (N - 1) ≤ y / 4 := by
+    rw [div_le_iff₀ hN1]
+    linarith only [hy1, hy, hyN, huκ, hκr, hr]
+  have h2 : 2 * (1 - u) * (1 / κ) ≤ 2 * (1 - u) * (1 / A + y / 8) := mul_le_mul_of_nonneg_left hκA hG0
+  have h3 : 0 ≤ u * y := mul_nonneg hu0.le hy0
+  have h4 : 2 * (1 - u) - y - 2 * (1 - u) / A ≤ 2 * (1 - u) - 2 * (1 - u) * (1 / κ) - 4 * u * κ / (N - 1) := by
+    rw [← mul_one_div _ A]
+    linarith only [h1, h2, h3, hy0]
+  refine sub_nonneg.1 ((div_nonneg (sub_nonneg.2 h4) hN0.le).trans_eq ?_)
+  rw [mul_comm N (N - 1), ← div_div _ (N - 1)]
+  ring
 
 /-- The exponent of the last phase: the `s` gates of the first phase and the term `G/A` in the rate cost at most `3`. -/
 private theorem exponent_arith {N A L g G s t : ℝ} (hN : 10000 ≤ N) (hA : 2 ≤ A) (hL : L ≤ A) (hg0 : 0 ≤ g)
@@ -346,28 +300,12 @@ theorem exp_neg_pairsLog (hn : 0 < n) (hq : 0 < q) {ε : ℝ} (hε : 0 < ε) :
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   have hr : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn'
-  have hK : 0 < (n : ℝ) * √(n : ℝ) := mul_pos hn' hr
-  have hε' : 0 < 1 / ε := one_div_pos.2 hε
-  have h7 : (0 : ℝ) < 700 * q := mul_pos (by norm_num) hq'
-  have e1 : Real.log ((n : ℝ) * √(n : ℝ) * (1 / ε) * (700 * q)) =
-      Real.log ((n : ℝ) * √(n : ℝ) * (1 / ε)) + Real.log (700 * q) :=
-    Real.log_mul (mul_pos hK hε').ne' h7.ne'
-  have e2 : Real.log ((n : ℝ) * √(n : ℝ) * (1 / ε)) = Real.log ((n : ℝ) * √(n : ℝ)) + Real.log (1 / ε) :=
-    Real.log_mul hK.ne' hε'.ne'
-  have e3 : Real.log ((n : ℝ) * √(n : ℝ)) = Real.log n + Real.log n / 2 := by
+  have e : 3 / 2 * Real.log n = Real.log (n * √(n : ℝ)) := by
     rw [Real.log_mul hn'.ne' hr.ne', Real.log_sqrt hn'.le]
-  have e4 : pairsLog n q ε = Real.log ((n : ℝ) * √(n : ℝ) * (1 / ε) * (700 * q)) := by
-    rw [e1, e2, e3]
-    unfold pairsLog
     ring
-  have h1 : Real.exp (pairsLog n q ε) = (n : ℝ) * √(n : ℝ) * (1 / ε) * (700 * q) := by
-    rw [e4]
-    exact Real.exp_log (mul_pos (mul_pos hK hε') h7)
-  have h2 : Real.exp (-pairsLog n q ε) * Real.exp (pairsLog n q ε) = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  have h3 : 1 / ε * ε = 1 := one_div_mul_cancel hε.ne'
-  rw [h1] at h2
-  linear_combination ε * h2 - Real.exp (-pairsLog n q ε) * ((n : ℝ) * √(n : ℝ) * (700 * q)) * h3
+  rw [pairsLog, e, ← Real.log_mul (by positivity) (by positivity), ← Real.log_mul (by positivity) (by positivity),
+    Real.exp_neg, Real.exp_log (by positivity)]
+  field_simp
 
 theorem two_le_pairsLog (hn : 10000 ≤ n) (hq : 1 ≤ q) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) : 2 ≤ pairsLog n q ε := by
   have hn' : (10000 : ℝ) ≤ n := by exact_mod_cast hn
@@ -385,12 +323,9 @@ theorem two_le_pairsLog (hn : 10000 ≤ n) (hq : 1 ≤ q) {ε : ℝ} (hε : 0 < 
 /-- `G = 2 (q² - 1)/(q² + 1)` in terms of `oneSiteProb q`. -/
 theorem two_mul_one_sub_oneSiteProb (q : ℕ) :
     2 * ((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) = 2 * (1 - oneSiteProb q) := by
-  have hQ : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
-  have h : oneSiteProb q * ((q : ℝ) ^ 2 + 1) = 2 := by
-    unfold oneSiteProb
-    exact div_mul_cancel₀ _ hQ
-  rw [div_eq_iff hQ]
-  linear_combination 2 * h
+  unfold oneSiteProb
+  field_simp
+  ring
 
 /-- **Uniformly random pairs of sites, strong additive error.** -/
 theorem twoDesignPairsSharp : TwoDesignPairsSharp := by
@@ -455,10 +390,7 @@ theorem twoDesignPairsSharp : TwoDesignPairsSharp := by
       unfold pairSameRate
       rw [hy, sub_div, div_div, mul_comm (√(n : ℝ)) (n : ℝ)]
       ring
-    have h2 : 0 ≤ pairSameRate n q := by
-      rw [e]
-      exact sub_nonneg.2 ((div_le_one hn0).2 (by linarith only [hg2, hn']))
-    have h3 := mul_le_mul_of_nonneg_left (hrate _ h2 e.le)
+    have h3 := mul_le_mul_of_nonneg_left (hrate _ (pairSameRate_nonneg hn) e.le)
       (mul_nonneg (by norm_num) (mul_pos hn0 hr0).le : (0 : ℝ) ≤ 9 / 2 * (n * √(n : ℝ)))
     have h4 := mean_untouchedInd_le (by omega) h0 h1 T
     have h5 := same_arith hq' hn0.le hr hA2 hE0.le
@@ -476,32 +408,16 @@ theorem twoDesignPairsSharp : TwoDesignPairsSharp := by
       exact_mod_cast a3
     obtain ⟨t, rfl⟩ : ∃ t, T = t + s := ⟨T - s, by omega⟩
     push_cast at hT
-    obtain ⟨κ, hκ⟩ : ∃ κ, κ = min A √(n : ℝ) := ⟨_, rfl⟩
-    have hκ2 : 2 ≤ κ := by
-      rw [hκ]
-      exact le_min hA2 (by linarith only [hr])
-    have hκA : κ ≤ A := by
-      rw [hκ]
-      exact min_le_left _ _
-    have hκr : κ ≤ √(n : ℝ) := by
-      rw [hκ]
-      exact min_le_right _ _
-    have hκi : 1 / κ ≤ 1 / A + y / 8 := by
-      have e : y / 8 = 1 / √(n : ℝ) := by
-        rw [hy]
-        ring
+    obtain ⟨κ, hκ2, hκA, hκr, hκi⟩ : ∃ κ, 2 ≤ κ ∧ κ ≤ A ∧ κ ≤ √(n : ℝ) ∧ 1 / κ ≤ 1 / A + y / 8 := by
       have b1 : 0 ≤ 1 / A := (one_div_pos.2 hA0).le
       have b2 : 0 ≤ 1 / √(n : ℝ) := (one_div_pos.2 hr0).le
-      rw [e, hκ]
+      rw [show y / 8 = 1 / √(n : ℝ) by rw [hy]; ring]
       rcases le_total A √(n : ℝ) with h | h
-      · rw [min_eq_left h]
-        linarith only [b2]
-      · rw [min_eq_right h]
-        linarith only [b1]
+      · exact ⟨A, hA2, le_rfl, h, by linarith only [b2]⟩
+      · exact ⟨√(n : ℝ), by linarith only [hr], h, le_rfl, by linarith only [b1]⟩
     -- moving one site
-    have hswap : swapRate n q ^ (t + s) ≤ E := by
-      have h := swap_arith hr hrr hy0 hyr hu0
-      exact hrate _ h.1 h.2
+    have hswap : swapRate n q ^ (t + s) ≤ E :=
+      hrate _ (swapRate_nonneg (by omega)) (swap_arith hr hrr hy0 hyr hu0)
     -- the size
     have hsize : PairSize.sizeRate (oneSiteProb q) n κ ^ t ≤ 21 * E := by
       have h := size_arith hr hrr hy0 hyr hu0 hu hκ2 hκr hκi
@@ -510,7 +426,8 @@ theorem twoDesignPairsSharp : TwoDesignPairsSharp := by
           (2 * (1 - oneSiteProb q) - y - 2 * (1 - oneSiteProb q) / A) * t :=
         exponent_arith hn' hA2 hLA hg0.le hg2 (by linarith only [hu, hy1]) (Nat.cast_nonneg s) hs2'
           (Nat.cast_nonneg t) (by linarith only [hT])
-      refine (rate_pow_le (ρ := PairSize.sizeRate (oneSiteProb q) n κ) (by omega) h.1 h.2 h2).trans ?_
+      refine (rate_pow_le (ρ := PairSize.sizeRate (oneSiteProb q) n κ) (by omega)
+        (PairSize.sizeRate_nonneg hu0 hu (by omega) (by linarith only [hκ2])) h h2).trans ?_
       have e : -(A + Real.log A - 3) = -(A + Real.log A) + 3 := by ring
       rw [e, Real.exp_add, ← hE]
       linarith only [mul_le_mul_of_nonneg_left exp_three_le hE0.le]

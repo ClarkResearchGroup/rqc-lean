@@ -27,10 +27,7 @@ theorem sum_edge_class {ι : Type*} [Fintype ι] [DecidableEq ι] (c : Fin n →
       ∑ a, ∑ b, ((univ.filter fun i => c i = a).card : ℝ) * (univ.filter fun i => c i = b).card * f a b -
         ∑ a, ((univ.filter fun i => c i = a).card : ℝ) * f a a := by
   have h : ∀ F : ι → ℝ, ∑ i, F (c i) = ∑ a, ((univ.filter fun i => c i = a).card : ℝ) * F a := fun F => by
-    rw [← sum_fiberwise univ c]
-    refine sum_congr rfl fun a _ => ?_
-    rw [sum_congr rfl (fun i hi => by rw [(mem_filter.1 hi).2] :
-      ∀ i ∈ univ.filter (fun i => c i = a), F (c i) = F a), sum_const, nsmul_eq_mul]
+    simp only [← sum_fiberwise' univ c F, sum_const, nsmul_eq_mul]
   rw [sum_edge fun i j => f (c i) (c j), h fun a => f a a]
   simp only [fun a => h (f a)]
   rw [h fun a => ∑ b, ((univ.filter fun i => c i = b).card : ℝ) * f a b]
