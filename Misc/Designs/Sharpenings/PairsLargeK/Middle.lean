@@ -14,7 +14,7 @@ The gates are split into three parts: a two-copy seed; a part after which every 
 ## Main results
 
 * `parErrLe_iidLawW_of_harm`: harmonic sectors and a contraction give the parallel error, for any edge weights;
-* `allToAll_contr`, `allToAll_seed`: the contracting gates and the seed;
+* `le_mlGap_top`, `allToAll_contr`, `allToAll_seed`: the gap of the complete graph, the contracting gates and the seed;
 * **`aFwdLe_allToAll_of_static`**: the parallel error in every sector `p + p' ≤ k`, for every constant `c` with
   `StaticLe n q k B c`; the leading term is `(11/5) c n log n` gates.
 -/
@@ -72,6 +72,17 @@ theorem parErrLe_iidLawW_of_harm {k A T₂ : ℕ} {c θ : ℝ} (hq : 1 ≤ q) {w
 
 /-! ## The complete graph -/
 
+/-- The Hilbert–Schmidt gap of the complete graph is at least `γ²/(2n)`. -/
+theorem le_mlGap_top (hn : 2 ≤ n) (γ : ℝ) : γ ^ 2 / (2 * n) ≤ mlGap γ (reE (⊤ : SimpleGraph (Fin n))) (n - 1) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  refine le_trans (le_of_eq ?_) (le_mlGap γ _ _)
+  have hE : (0 : ℝ) < reE (⊤ : SimpleGraph (Fin n)) := by exact_mod_cast reE_top_pos hn
+  have hn1 : (0 : ℝ) < (n - 1 : ℕ) := by exact_mod_cast (by omega : 0 < n - 1)
+  have h := reE_top_div hn
+  rw [div_eq_div_iff hn1.ne' two_ne_zero] at h
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination 2 * γ ^ 2 * h
+
 /-- `T ≥ (2n/γ²) log(k/θ²)` gates contract by `c` with `c k ≤ θ²`. -/
 theorem allToAll_contr {k T : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ)
     (h1 : mlGap γ (reE (⊤ : SimpleGraph (Fin n))) (n - 1) ≤ 1)
@@ -80,14 +91,7 @@ theorem allToAll_contr {k T : ℕ} {γ θ : ℝ} (hγ : 0 < γ) (hk : 1 ≤ k) (
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   set g := mlGap γ (reE (⊤ : SimpleGraph (Fin n))) (n - 1) with hg
-  have hg2 : γ ^ 2 / (2 * n) ≤ g := by
-    refine le_trans (le_of_eq ?_) (le_mlGap γ _ _)
-    have hE : (0 : ℝ) < reE (⊤ : SimpleGraph (Fin n)) := by exact_mod_cast reE_top_pos hn
-    have hn1 : (0 : ℝ) < (n - 1 : ℕ) := by exact_mod_cast (by omega : 0 < n - 1)
-    have h := reE_top_div hn
-    rw [div_eq_div_iff hn1.ne' two_ne_zero] at h
-    rw [div_eq_div_iff (by positivity) (by positivity)]
-    linear_combination 2 * γ ^ 2 * h
+  have hg2 : γ ^ 2 / (2 * n) ≤ g := le_mlGap_top hn γ
   have h2 : Real.log (k / θ ^ 2) ≤ g * T := by
     have h3 := mul_le_mul_of_nonneg_left hT (show 0 ≤ γ ^ 2 / (2 * n) by positivity)
     have e : γ ^ 2 / (2 * n) * (2 * n / γ ^ 2 * Real.log (k / θ ^ 2)) = Real.log (k / θ ^ 2) := by

@@ -13,7 +13,7 @@ and `staticZ(ρ_s)` is bounded by the count `pairCount_bound`, whose weighted su
 `O(n b) + O(C k²) Σ (1 + μ/n)^t (B/n) y_t`. As `x_s` does not increase, `close_mono` with rate `μ/n`, `μ` slightly below
 `1/(2c)`, gives the decay.
 
-The block length `mqB` and the cutoff `mqL` are those of the matchings (`Matchings/Constants.lean`).
+The block length `mqB` and the cutoff `mqL` are those of the matchings (`Designs/Strong/Additive/HigherMoments/Matchings/Constants.lean`).
 
 ## Main results
 

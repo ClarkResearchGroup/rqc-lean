@@ -6,7 +6,7 @@ import Designs.Strong.Additive.HigherMoments.Matchings.OneState
 
 `Φ = avgGateCEw p p' α (reW ⊤)` is the averaged channel of one gate on a uniformly random pair of the `n` sites, and
 `y = staticY p p' α B ρ = (n / B) · avg_{|A| = 3B} D(ρ‖F_A ρ)`, `z = staticZ`, `staticYH` are the static quantities of
-`Matchings/OneStateDefs.lean`.
+`Designs/Strong/Additive/HigherMoments/Matchings/OneStateDefs.lean`.
 
 ## Main results
 

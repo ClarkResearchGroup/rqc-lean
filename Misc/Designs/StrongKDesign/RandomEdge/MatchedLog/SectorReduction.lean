@@ -9,7 +9,8 @@ import Designs.KCopies.Step3RegionsToAll.IndependentBisection
 /-!
 # Sector reduction for mixtures of circuits
 
-Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`. The theorem on two cliques joined by few edges, for which these tools were written, is in
+Notation of `Designs/Strong/Additive/HigherMoments/RandomEdges/Step8PairsBack/Mixtures.lean`.
+The theorem on two cliques joined by few edges, for which these tools were written, is in
 `Misc/Designs/StrongKDesign/RandomEdge/Window/`.
 
 ## Main results

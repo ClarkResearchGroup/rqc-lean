@@ -10,7 +10,7 @@ import Misc.Designs.Sharpenings.PairsLargeK.Middle
 The circuit is split into two halves. If each half has parallel error at most `β = θ²/(2 (4k + 2)²)`, `θ = min ε (1/4)`, in every
 sector `p + p' ≤ k`, the cascade lift (`randomEdgeStrongOfParallel`) gives strong error `ε`. There are two bounds for one half:
 
-* every `n`: Hilbert–Schmidt contraction alone (`aFwdLe_smallN`);
+* every `n`: Hilbert–Schmidt contraction alone (`aFwdLe_of_mlGap`);
 * `n ≥ 100 Λ`: entropy decay, `aFwdLe_allToAll_of_static` with the path estimate of `PathBlock.lean`.
 
 The rest of the file is the arithmetic of the constants.
@@ -132,53 +132,35 @@ theorem pairsKLog_eq {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) :
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   rw [pairsKLog, ← mul_one_div, Real.log_mul (by positivity) (by positivity), Real.log_mul hk0.ne' hq0.ne']
 
+theorem log_div_eq_add {ε : ℝ} (hk : 2 ≤ k) (hε : 0 < ε) : Real.log (k / ε) = Real.log k + Real.log (1 / ε) := by
+  rw [div_eq_mul_one_div, Real.log_mul (by exact_mod_cast (by omega : k ≠ 0)) (one_div_pos.2 hε).ne']
+
 /-! ## Every number of sites -/
 
-/-- **Any number of sites**: `600 n k log q (n + Λ)` gates, by Hilbert–Schmidt contraction alone. -/
+/-- **Any number of sites**: `400 n (n k log q + log (k/ε) + 4)` gates, by Hilbert–Schmidt contraction alone. -/
 theorem isStrongDesign_pairs_all {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (hT : 600 * n * k * Real.log q * (n + pairsKLog q k n ε) ≤ T) :
+    (hT : 400 * n * (n * k * Real.log q + Real.log (k / ε) + 4) ≤ T) :
     IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hl2 := Real.log_two_gt_d9
-  have hl2' := Real.log_two_lt_d9
-  have hlk : Real.log 2 ≤ Real.log k := Real.log_le_log (by norm_num) hk'
-  have hlq : Real.log 2 ≤ Real.log q := Real.log_le_log (by norm_num) (by exact_mod_cast hq)
-  have hy0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (one_le_one_div hε hε1)
-  have ha0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hn0 : (0 : ℝ) < n := by linarith only [hn1]
   have hw := log_inv_half_error_le hk hε hε1
-  obtain ⟨hβ0, hβθ, -, -⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
-  have hβ1 := hβθ.trans ((min_le_right ε (1 / 4)).trans (by norm_num : (1 / 4 : ℝ) ≤ 1))
+  obtain ⟨hβ0, -, -, -⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
   have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
-  refine isStrongDesign_pairs_of_half hn hε (aFwdLe_smallN hq (by omega) (by norm_num) hgap hn (connected_top hn)
-    (isEdgeConnected_top hn) (by omega) hβ0 hβ1 ?_)
-  rw [reE_top_div hn]
+  refine isStrongDesign_pairs_of_half hn hε (aFwdLe_of_mlGap hq (by omega) (by norm_num) hgap hn (connected_top hn)
+    (isEdgeConnected_top hn) hβ0 ?_)
   generalize Real.log (1 / (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) = w at hw ⊢
-  have hS : (n : ℝ) + w ≤ n + pairsKLog q k n ε := by
-    rw [pairsKLog_eq hq hk hε]
-    linarith only [hw, hl2, hl2', hlk, hlq, hy0, ha0]
-  have hS1 : 1 ≤ (n : ℝ) + pairsKLog q k n ε := by
-    rw [pairsKLog_eq hq hk hε]
-    linarith only [hl2, hlk, hlq, hy0, ha0, hn']
-  generalize (n : ℝ) + pairsKLog q k n ε = S at hS hS1 hT
-  have e1 : mlSmallC q k (1 / 5) = 100 * (4 * (k * Real.log q) + 2) := by
-    unfold mlSmallC
-    ring
-  set x := Real.log q
-  have hK : 1.38 ≤ (k : ℝ) * x := by
-    have h := mul_le_mul hk' (show 0.69 ≤ x by linarith only [hl2, hlq]) (by norm_num) (by linarith only [hk'])
-    linarith only [h]
-  have hU : 1 ≤ (n : ℝ) * S := one_le_mul_of_one_le_of_one_le (by linarith only [hn']) hS1
-  have hKU := mul_le_mul_of_nonneg_right hK (show 0 ≤ (n : ℝ) * S by linarith only [hU])
+  rw [log_div_eq_add hk hε] at hT
+  have h1 := mul_le_mul_of_nonneg_left hw hn0.le
+  have h2 := mul_le_mul_of_nonneg_left Real.log_two_lt_d9.le hn0.le
   have hTT : (T : ℝ) ≤ 2 * ((T / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : T ≤ 2 * (T / 2) + 1)
-  have h1 : mlSmallC q k (1 / 5) * ((n : ℝ) / 2 * (n + w)) ≤ 100 * (4 * (k * x) + 2) * (n / 2 * S) := by
-    rw [e1]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hS (by linarith only [hn'])) (by linarith only [hK])
-  have e2 : 100 * (4 * (k * x) + 2) * (n / 2 * S) = 200 * (k * x * (n * S)) + 100 * (n * S) := by ring
-  have e3 : 600 * n * k * x * S = 600 * (k * x * (n * S)) := by ring
-  rw [e2] at h1
-  rw [e3] at hT
-  linarith only [h1, hT, hTT, hKU, hU]
+  have h3 : 50 * n * (4 * (n * k * Real.log q) + 2 * w) ≤ ((T / 2 : ℕ) : ℝ) := by linarith only [hT, h1, h2, hTT, hn1]
+  have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ (1 / 5 : ℝ) ^ 2 / (2 * n) by positivity)
+  have e : (1 / 5 : ℝ) ^ 2 / (2 * n) * (50 * n * (4 * (n * k * Real.log q) + 2 * w)) =
+      4 * (n * k * Real.log q) + 2 * w := by
+    rw [div_mul_eq_mul_div, div_eq_iff (mul_pos two_pos hn0).ne']
+    ring
+  rw [e] at h4
+  exact h4.trans (mul_le_mul_of_nonneg_right (le_mlGap_top hn (1 / 5)) (Nat.cast_nonneg _))
 
 /-! ## Many sites -/
 
@@ -311,25 +293,37 @@ theorem kDesignPairsSharp : KDesignPairsSharp := by
     · exact isStrongDesign_pairs_all hq hk hn hε hε1 h1
   · exact isStrongDesign_pairs_all hq hk hn hε hε1 hT
 
-/-- One closed form for every number of sites: the count is at most `14000 n k (log(2k) + 4.4 log q) Λ`. -/
+/-- One closed form for every number of sites: the count is at most `14000 n k (log(2k) + 3 log q) Λ`. -/
 theorem pairsKCount_le {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    pairsKCount q k n ε ≤ 14000 * n * k * (Real.log (2 * k) + 22 / 5 * Real.log q) * pairsKLog q k n ε := by
+    pairsKCount q k n ε ≤ 14000 * n * k * (Real.log (2 * k) + 3 * Real.log q) * pairsKLog q k n ε := by
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (0 : ℝ) < k := by linarith only [hk']
   have hx := log_nonneg_of_two_le hq
-  have hL : 0 ≤ Real.log (2 * k) := Real.log_nonneg (by
-    have : (2 : ℝ) ≤ k := by exact_mod_cast hk
-    linarith only [this])
+  have hy := Real.log_nonneg (one_le_one_div hε hε1)
+  have hlk := Real.log_natCast_nonneg k
+  have hln := Real.log_natCast_nonneg n
+  have hL : 1 / 2 ≤ Real.log (2 * k) := by
+    rw [Real.log_mul two_ne_zero hk0.ne']
+    linarith only [Real.log_two_gt_d9, hlk]
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  have hm : Real.log (k / ε) + 4 ≤ pairsKLog q k n ε := by
+    rw [pairsKLog_eq hq hk hε, log_div_eq_add hk hε]
+    linarith only [hx, hy, hlk, hln]
   have hΛ : 0 ≤ pairsKLog q k n ε := by
     rw [pairsKLog_eq hq hk hε]
-    linarith only [hx, Real.log_natCast_nonneg n, Real.log_natCast_nonneg k, Real.log_nonneg (one_le_one_div hε hε1)]
-  have hnk : 0 ≤ (n : ℝ) * k := by positivity
-  have h1 := mul_nonneg (mul_nonneg hnk hx) hΛ
-  have h2 := mul_nonneg (mul_nonneg hnk hL) hΛ
+    linarith only [hx, hy, hlk, hln]
+  have hnkx : 0 ≤ (n : ℝ) * k * Real.log q := mul_nonneg (mul_nonneg hn0 hk0.le) hx
+  have h1 := mul_nonneg hnkx hΛ
   unfold pairsKCount
   split_ifs with h
   · refine (min_le_left _ _).trans ?_
     linarith only [h1]
-  · have h3 := mul_le_mul_of_nonneg_left (not_le.1 h).le (mul_nonneg hnk hx)
-    linarith only [h1, h2, h3]
+  · have hkL : 1 ≤ (k : ℝ) * Real.log (2 * k) := by
+      linarith only [mul_le_mul hk' hL (by norm_num) hk0.le]
+    have h2 := mul_le_mul_of_nonneg_left (not_le.1 h).le hnkx
+    have h3 := mul_le_mul_of_nonneg_left hm hn0
+    have h4 := mul_le_mul_of_nonneg_left hkL (mul_nonneg hn0 hΛ)
+    linarith only [h1, h2, h3, h4]
 
 end StrongKDesign
 
