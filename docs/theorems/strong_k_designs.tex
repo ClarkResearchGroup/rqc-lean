@@ -79,17 +79,18 @@ construction, with $k-1$ strong $2$-designs and $k-2$ middle parts between them,
 \section{Strong $k$-designs: random edges}
 
 In this section each gate acts on an independent, uniformly random edge of a graph $G$ with $E$ edges, $q\ge2$, and the constants are
-explicit unless stated otherwise. The \emph{edge expansion} of $G$ is at least $h$ if every set $A$ of at most $n/2$ sites has at
+explicit unless stated otherwise: $C(q)=10^{12}(1+\log q)^3$ and $C'(q)=2(1+q^2)(c(q)+C(q))$, where
+$c(q)$ is the constant \lean{mcS} of a 2-design count. The \emph{edge expansion} of $G$ is at least $h$ if every set $A$ of at most $n/2$ sites has at
 least $h|A|$ edges leaving it.
 
 \begin{theorem}[Gate counts]\label{t:random}
 Let $k\ge2$ and $0<\varepsilon\le1$. The circuit is a strong $k$-design with error $\varepsilon$ after
 \begin{enumerate}
-\item[(a)] $C(q,k)\,\frac Eh\log\frac n\varepsilon$ gates, if $G$ has edge expansion at least $h>0$;
-\item[(b)] $C(q,k)\,\frac dh\,n\log\frac n\varepsilon$ gates, if moreover $G$ has maximum degree at most $d$;
+\item[(a)] $2C(q)\,\frac Eh\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if $G$ has edge expansion at least $h>0$;
+\item[(b)] $C(q)\,\frac dh\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if moreover $G$ has maximum degree at most $d$;
 \item[(c)] $3\cdot10^7(1+\log q)^2\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates on uniformly random pairs of the $n$ sites;
-\item[(d)] $C(q,k)\,n\log\frac n\varepsilon$ gates, if $G$ is a star;
-\item[(e)] $C(q,k)\,E\bigl(\operatorname{diam}G+\log\frac1\varepsilon\bigr)$ gates, if $G$ is connected with maximum degree at most
+\item[(d)] $2C(q)\,n\,k\log(2k)\log\frac{2nk}\varepsilon$ gates, if $G$ is a star;
+\item[(e)] $C'(q)\,k\log(2k)\,E\bigl(\operatorname{diam}G+\log\frac{2k}\varepsilon\bigr)$ gates, if $G$ is connected with maximum degree at most
 $q^2$.
 \end{enumerate}
 \end{theorem}
@@ -103,8 +104,8 @@ Let $k\ge2$, let $G$ be connected, and suppose that $T_2$ gates have parallel $2
 in particular if they form a strong $2$-design with error $\varepsilon$. Then the circuit is a strong $k$-design with the same error
 $\varepsilon$ after
 \begin{enumerate}
-\item[(a)] $C(q,k)\bigl(T_2+\frac Ec\log n\bigr)$ gates, where $c$ is the size of the smallest cut of $G$;
-\item[(b)] $C(q,k,D)\,T_2$ gates, if $G$ has maximum degree at most $D$.
+\item[(a)] $25\,C(q)\,k\log^2(2k)\bigl(T_2+\frac Ec\log n\bigr)$ gates, where $c$ is the size of the smallest cut of $G$;
+\item[(b)] $25\,(16D+226)\,C(q)\,k\log^2(2k)\,T_2$ gates, if $G$ has maximum degree at most $D$.
 \end{enumerate}
 If $G$ has edge expansion at least $h>0$ and maximum degree at most $d\le Ah$, and $T_2$ gates have parallel $2$-error at most
 $\frac14$, then
@@ -113,16 +114,16 @@ $\frac14$, then
 $0<\varepsilon\le\frac14$. The same holds for random pairs, with $C(q,k)$.
 \end{enumerate}
 \end{theorem}
-{\raggedright\noindent Lean: \lean{randomEdgeMatchedLogConstCasc}, \lean{randomEdgeMatchedDegAnyConstCasc}
+{\raggedright\noindent Lean: \lean{randomEdgeMatchedLogPoly}, \lean{randomEdgeMatchedDegAnyPoly}
 (\lean{Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean}); \lean{randomEdgeMatchedExpanderExConstCasc},
-\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Designs/Strong/Additive/HigherMoments/RandomEdges/ExpanderStatement.lean}).\par}
+\lean{randomEdgeMatchedAllToAllExConstCasc} (\lean{Misc/Designs/Architectures/RandomEdges/MatchedExpanderCascStatement.lean}).\par}
 
 \begin{theorem}[From $2$ to $k$ on every connected graph]\label{t:matched2}
 Let $k\ge2$ and $0<\varepsilon\le\frac14$, and let $G$ be connected.
 \begin{enumerate}
 \item[(a)] If $T_2$ gates have parallel $2$-error at most $\varepsilon$, then $C(q,k)\bigl(1+\log(1+\log n)\bigr)T_2$ gates form
 a strong $k$-design with error $\varepsilon$. The constant is existential.
-\item[(b)] If $T_2$ gates have parallel $2$-error at most $\varepsilon/n$, then $C(q,k)\,T_2$ gates form a strong $k$-design
+\item[(b)] If $T_2$ gates have parallel $2$-error at most $\varepsilon/n$, then $625\,C(q)\,k\log^2(2k)\,T_2$ gates form a strong $k$-design
 with error $\varepsilon/n$.
 \end{enumerate}
 \end{theorem}
