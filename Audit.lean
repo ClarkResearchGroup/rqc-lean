@@ -1106,11 +1106,13 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.lowDegree_lower
 #print axioms StrongKDesign.classes_log_le
 #print axioms StrongKDesign.decayData_mixed
-#print axioms StrongKDesign.ScaleChain.exists_weightHyp
-#print axioms StrongKDesign.ScaleChain.potential_step
-#print axioms StrongKDesign.ScaleChain.change_of_scale
-#print axioms StrongKDesign.ScaleChain.engine_decay
-#print axioms StrongKDesign.matchedLogLog_middle
+#print axioms StrongKDesign.ScaleChain.exists_weightHyp_explicit
+#print axioms StrongKDesign.ScaleChain.exists_levelBlocks
+#print axioms StrongKDesign.ScaleChain.level_step
+#print axioms StrongKDesign.ScaleChain.level_change
+#print axioms StrongKDesign.ScaleChain.engine_decay_explicit
+#print axioms StrongKDesign.aFwdLe_of_seed_logLog
+#print axioms StrongKDesign.randomEdgeSharpLogLog
 #print axioms StrongKDesign.randomEdgeMatchedLogLog
 
 -- StrongKDesign matched reduction from k to 2 at 2-design error θ/n with a constant factor (statement in
@@ -1335,7 +1337,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.siteGatesError_of_weakErrLe
 #print axioms StrongKDesign.depthError_of_weakErrLe
 #print axioms StrongKDesign.gateCountError_of_weakErrLe
-#print axioms StrongKDesign.matchedLogLog_of_aFwdLe
+#print axioms StrongKDesign.matchedLogLogSum_of_aFwdLe
 #print axioms StrongKDesign.matchedLog_of_aFwdLe
 #print axioms StrongKDesign.matchedDegAny_of_aFwdLe
 #print axioms StrongKDesign.matchedExpander_of_aFwdLe

@@ -25,10 +25,9 @@ Mathematics
    proved in `Misc/Designs/StrongKDesign/LargeQProof.lean`) assume `LargeQSandwich`, which is not proved. No `k`-design
    statement on the main line has an unproved hypothesis.
 8. **Matched reduction from `k` to 2 with a constant factor.** `randomEdgeMatchedLogLog` gives a strong `k`-design from
-   `C(q, k) (1 + log(1 + log n)) T₂` random edges of any connected graph, `T₂` the 2-design count at the same
+   `C(q) k log²(2k) (1 + log(1 + log n)) T₂` random edges of any connected graph, `T₂` the 2-design count at the same
    additive error. A constant factor on every connected graph is open; it is proved at bounded degree
-   (`randomEdgeMatchedDegAnyPoly`, with a factor `k log²(2k)` and a constant that depends on the degree). The constant of `randomEdgeMatchedLogLog` is existential; no
-   explicit version (`Const`) is written. The weak relative version `relRandomEdgeMatched` has the same factor times `k log(2k)`, and
+   (`randomEdgeMatchedDegAnyPoly`, with a factor `k log²(2k)` and a constant that depends on the degree). The weak relative version `relRandomEdgeMatched` has the same factor times `k log(2k)`, and
    there too a constant factor is open. Both are for uniformly random edges of a graph, not for general laws of the
    pairs of sites.
 9. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `c ε⁴/k⁶`; error `c ε/k⁴` would need a two-block lift

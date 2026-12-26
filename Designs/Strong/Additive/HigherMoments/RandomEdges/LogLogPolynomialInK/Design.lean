@@ -20,7 +20,8 @@ The theorems of `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean
 
 ## Main results
 
-* **`randomEdgeSharpLogLog`** (separate terms), **`randomEdgeMatchedLogLogSum`**, **`randomEdgeMatchedLogLogPoly`**.
+* `matchedLogLogSum_of_aFwdLe`: `50 randomEdgeLogLogC q · k log(2k) (1 + log (1 + log n) + log(2k)) T₂` gates.
+* **`randomEdgeSharpLogLog`** (separate terms), **`randomEdgeMatchedLogLog`**.
 -/
 
 noncomputable section
@@ -67,9 +68,8 @@ theorem sErrLe_of_seed_logLog (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ 
   rcases hn.eq_or_lt with h2n | h3
   · -- two sites: one gate is Haar
     subst h2n
-    have h6 : (1 : ℝ) ≤ (1 + Real.log (1 + Real.log (2 : ℕ))) * T₂ + (reE G : ℝ) / c * Real.log (2 * k / θ) := by
-      have := one_le_mul_of_one_le_of_one_le hLL hT₂
-      linarith only [this, mul_nonneg he hLθ]
+    have h6 : (1 : ℝ) ≤ (1 + Real.log (1 + Real.log (2 : ℕ))) * T₂ + (reE G : ℝ) / c * Real.log (2 * k / θ) :=
+      le_add_of_le_of_nonneg (one_le_mul_of_one_le_of_one_le hLL hT₂) (mul_nonneg he hLθ)
     have h7 : (1 : ℝ) ≤ T := by
       have h8 := one_le_mul_of_one_le_of_one_le (by linarith only [hC] : (1 : ℝ) ≤ randomEdgeLogLogC q)
         (one_le_mul_of_one_le_of_one_le hkL h6)
@@ -187,17 +187,12 @@ theorem randomEdgeSharpLogLog : RandomEdgeSharpLogLog := by
       (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₁ 1 1 (by omega))
       (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₂ 2 0 (by omega)) hT)
 
-/-- **From a 2-design to a `k`-design of the same error**, with `log log n` and `log (2k)` added. -/
-theorem randomEdgeMatchedLogLogSum : RandomEdgeMatchedLogLogSum := by
-  intro q k hq hk n θ G _ T₂ T hn hθ hθ4 hconn hS hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLogLogSum_of_aFwdLe hq hk hn hθ hθ4 hconn
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
-
 /-- **From a 2-design to a `k`-design of the same error**: `T_k ≤ C(q) k log²(2k) (1 + log (1 + log n)) T₂`. -/
-theorem randomEdgeMatchedLogLogPoly : RandomEdgeMatchedLogLogPoly := by
+theorem randomEdgeMatchedLogLog : RandomEdgeMatchedLogLog := by
   intro q k hq hk n θ G _ T₂ T hn hθ hθ4 hconn hS hT
-  refine randomEdgeMatchedLogLogSum q k hq hk n θ G T₂ T hn hθ hθ4 hconn hS (le_trans ?_ hT)
+  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
+    (matchedLogLogSum_of_aFwdLe hq hk hn hθ hθ4 hconn
+      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) (le_trans ?_ hT))
   have hC := le_randomEdgeLogLogC hq
   have hL := one_le_log_two_mul hk
   have hLL := one_le_logLog n

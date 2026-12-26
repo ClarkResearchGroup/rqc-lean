@@ -11,7 +11,7 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.NoGlobalPair
 
 This is `ml_qblk` (`Designs/Strong/Additive/HigherMoments/RandomEdges/NoGlobalPair.lean`) with the growth step and the
 entropy decay replaced by the hypothesis `hdec`. In the proof of `RandomEdgeMatchedLogLog` the hypothesis comes from
-`engine_decay`.
+`engine_decay_explicit`.
 -/
 
 open Matrix
