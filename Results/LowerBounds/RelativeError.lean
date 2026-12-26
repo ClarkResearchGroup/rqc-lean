@@ -5,6 +5,8 @@ import Designs.Model.RandomScheduleStatement
 import Designs.Model.RelativeErrorStatement
 import Designs.Model.TwoQueries.CriteriaStatement
 import Designs.Model.TwoQueries.Statement
+import Results.Definitions.DesignVariants
+import Results.Definitions.Laws
 
 /-!
 # Lower bounds for relative error
@@ -20,6 +22,9 @@ positive order. This is the upper one of the two inequalities that define relati
   exist in depth of order `log n`.
 * `RelRandomEdgeOrderLower`: `k` copies of `U`, uniformly random edges of a graph. The number of gates grows linearly
   in `k`. The hypothesis holds for weak and for strong `k`-designs with relative error.
+* `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut grows
+  linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for one-dimensional
+  brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
 -/
 
 noncomputable section
@@ -27,6 +32,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsRelativeDesign circuitLaw)
 
 variable {n : ℕ}
 
@@ -66,6 +72,19 @@ def RelRandomEdgeOrderLower : Prop :=
   ∀ (n q k T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) (C : ℝ), 2 ≤ q → 1 ≤ k →
     k ≤ q ^ n → A.Nonempty → A ≠ Finset.univ → 1 ≤ reE G → SecRelUpper (iidLawW n q (reW G) T) k 0 C →
       ((reE G : ℝ) - cutEdges G A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log C) ≤ cutEdges G A * T
+
+/-- **Fixed circuits: the number of gates across a cut grows linearly in `k`.** Let the circuit with the fixed schedule
+`S` be a weak `k`-design with relative error `ε`, and let `A` be a set of sites with `1 ≤ k ≤ q^|A|` and
+`k ≤ q^(n−|A|)`. Then the number `m` of gates with exactly one end in `A` satisfies
+`k log (k/(4e)) − log (1 + ε) ≤ (q⁴ − 1) log (k + 1) m`. If moreover `k ≥ 120` and `ε ≤ 1`, then
+`m ≥ (k − 1) / (2 (q⁴ − 1))`. -/
+def RelCutOrderLower : Prop :=
+  ∀ (n q k L : ℕ) (S : Fin L → Edge n) (A : Finset (Fin n)) (ε : ℝ), 2 ≤ q → 1 ≤ k → k ≤ q ^ A.card →
+    k ≤ q ^ (n - A.card) → IsRelativeDesign (circuitLaw q S) k ε →
+      (k * Real.log (k / (4 * Real.exp 1)) - Real.log (1 + ε) ≤
+        ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * (Finset.univ.filter fun t => IsConflict A (S t)).card) ∧
+      (120 ≤ k → ε ≤ 1 →
+        ((k : ℝ) - 1) / (2 * ((q : ℝ) ^ 4 - 1)) ≤ (Finset.univ.filter fun t => IsConflict A (S t)).card)
 
 end StrongKDesign
 

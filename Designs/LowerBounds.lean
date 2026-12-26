@@ -6,6 +6,8 @@ import Designs.LowerBounds.NestedCuts.Proof
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.LowerBounds.RandomEdge.Proof
 import Designs.LowerBounds.RelativeDepth.Proof
+import Designs.LowerBounds.RelativeInK.CutProof
+import Designs.LowerBounds.RelativeInK.CutStatement
 import Designs.LowerBounds.RelativeInK.Haar
 import Designs.LowerBounds.RelativeInK.Proof
 import Designs.LowerBounds.RelativeInK.Statement

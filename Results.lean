@@ -8,6 +8,7 @@ import Results.Definitions.ScheduleLaw
 import Results.LowerBounds.GateCount
 import Results.LowerBounds.Geometry
 import Results.LowerBounds.RelativeError
+import Results.LowerBounds.RelativeErrorBrickwork
 import Results.Strong.Additive.HigherMoments.Criteria
 import Results.Strong.Additive.HigherMoments.Matchings
 import Results.Strong.Additive.HigherMoments.RandomEdges.AnyGraph
