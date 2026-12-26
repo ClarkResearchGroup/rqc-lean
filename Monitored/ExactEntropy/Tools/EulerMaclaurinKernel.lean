@@ -21,10 +21,9 @@ import RqcLean.Analysis.Harmonic
 import RqcLean.Analysis.Monotone
 
 /-!
-# The exponential kernel of the entropy-walk Euler–Maclaurin argument
+# The exponential kernel of the comparison of `EDEM(τ,d)` with its limit
 
-The real-variable objects behind `EulerMaclaurin.EDbound` (`ExactEntropy/EulerMaclaurin.lean`),
-built on the generic Euler–Maclaurin formula `Rqc.EulerMaclaurin.euler_maclaurin_eq/bound`:
+The real-variable objects behind `EulerMaclaurin.EDbound_tilde` (`ExactEntropy/EulerMaclaurinJ.lean`):
 
 * `H d = Σ_{i=1}^d 1/i` (harmonic number), with `H_succ`, `H_one`, `H_two`, `H_three`, `H_le_one_add_log`, `H_mono`, `H_add_le`,
   `sum_inv_add` (`Σ_{p<K} 1/(p+a+1) = H (K+a) − H a`) and `sum_inv_add_two` (`a = 1`); the proofs are the generic
@@ -33,8 +32,7 @@ built on the generic Euler–Maclaurin formula `Rqc.EulerMaclaurin.euler_maclaur
   for the kernel `g(τ,u) = (e^{−τu} − 1)/u` and `φ(x) = x/(1 − e^{−x})`;
 * `phi_tail`: `|φ(x) − 1 − x/2 − x²/12| ≤ (4/3)x⁴/720` for all `x > 0`
   (elementary monotonicity argument, no Bernoulli numbers);
-* `contDiff_g`, `iteratedDeriv_g_zero`, `iteratedDeriv_four_g_bound`, `integral_abs_g4_le`: `g` is entire,
-  `g^{(k)}(0) = (−τ)^{k+1}/(k+1)`, and `|g⁗(u)| ≤ τ⁵/5` for `u > 0`.
+* `contDiff_g`: `g` is entire in `u`; `g1`, `hasDerivAt_g0`: its derivative for `u ≠ 0`.
 -/
 
 open Real Finset MeasureTheory
@@ -128,7 +126,7 @@ lemma Γ_eq (τ : ℝ) (d : ℕ) (hτ : 0 < τ) (hd : 1 ≤ d) :
   field_simp
   ring
 
-/-! ## Stage 3: the tail of the Bernoulli series of `φ(x) = x/(1 − e^{−x})` (step (5))
+/-! ## The tail of the Bernoulli series of `φ(x) = x/(1 − e^{−x})` (step (5))
 
 Elementary route (no Bernoulli numbers): with `t = x/2`, `S(t) = e^t − e^{−t}`, `C(t) = e^t + e^{−t}`,
 `φ(x) − 1 − x/2 − x²/12 = −F(t)/S(t)` where `F(t) = (1 + t²/3) S(t) − t C(t)`, and
@@ -248,11 +246,9 @@ theorem phi_tail (x : ℝ) (hx : 0 < x) :
   unfold G at this
   nlinarith
 
-/-! ## Stage 2: `g` is entire, its first four derivatives, and `|g⁗(u)| ≤ τ⁵/5` for `u > 0`
+/-! ## Smoothness of `g`
 
-`g(u) = Σ_{n≥0} (−τ)^{n+1} u^n/(n+1)!`; this power series gives `ContDiff ℝ ω g` and the values
-`g^{(k)}(0) = (−τ)^{k+1}/(k+1)`.  Away from `0`,
-`g^{(k)}(u) = (−1)^k k! [e^{−τu} Σ_{m≤k} (τu)^m/m! − 1] / u^{k+1}`. -/
+`g(u) = Σ_{n≥0} (−τ)^{n+1} u^n/(n+1)!`; this power series gives `ContDiff ℝ ω g`. -/
 
 /-- Taylor coefficients of `g` at `0`. -/
 def gcoef (τ : ℝ) (n : ℕ) : ℝ := (-τ) ^ (n + 1) / (n + 1).factorial
@@ -308,35 +304,8 @@ lemma contDiff_g (τ : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (g τ) := by
   rw [Metric.eball_top] at h
   exact h.contDiff
 
-lemma hasDerivAt_iteratedDeriv_g (τ : ℝ) (k : ℕ) (u : ℝ) :
-    HasDerivAt (iteratedDeriv k (g τ)) (iteratedDeriv (k + 1) (g τ) u) u := by
-  have h := ((contDiff_g τ (n := ((k + 1 : ℕ) : WithTop ℕ∞))).differentiable_iteratedDeriv' k) u
-  rw [iteratedDeriv_succ]
-  exact h.hasDerivAt
-
-lemma continuous_iteratedDeriv_g (τ : ℝ) (k : ℕ) : Continuous (iteratedDeriv k (g τ)) :=
-  (contDiff_g τ (n := (k : WithTop ℕ∞))).continuous_iteratedDeriv' k
-
-/-- `g^{(k)}(0) = (−τ)^{k+1}/(k+1)`. -/
-lemma iteratedDeriv_g_zero (τ : ℝ) (k : ℕ) :
-    iteratedDeriv k (g τ) 0 = (-τ) ^ (k + 1) / (k + 1) := by
-  have h := (hasFPowerSeries_g τ).factorial_smul 1 k
-  rw [iteratedDeriv_eq_iteratedFDeriv, ← h, FormalMultilinearSeries.ofScalars_apply_eq, one_pow,
-    smul_eq_mul, mul_one, nsmul_eq_mul, gcoef, Nat.factorial_succ]
-  push_cast
-  field_simp
-
 /-- `g'(u)` for `u ≠ 0`. -/
 def g1 (τ u : ℝ) : ℝ := (1 - exp (-τ * u) * (1 + τ * u)) / u ^ 2
-/-- `g''(u)` for `u ≠ 0`. -/
-def g2 (τ u : ℝ) : ℝ := 2 * (exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2) - 1) / u ^ 3
-/-- `g'''(u)` for `u ≠ 0`. -/
-def g3 (τ u : ℝ) : ℝ :=
-  -6 * (exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2 + (τ * u) ^ 3 / 6) - 1) / u ^ 4
-/-- `g⁗(u)` for `u ≠ 0`. -/
-def g4 (τ u : ℝ) : ℝ :=
-  24 * (exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2 + (τ * u) ^ 3 / 6 + (τ * u) ^ 4 / 24) - 1)
-    / u ^ 5
 
 lemma hasDerivAt_E (τ u : ℝ) : HasDerivAt (fun u => exp (-τ * u)) (-τ * exp (-τ * u)) u := by
   have := ((hasDerivAt_id u).const_mul (-τ)).exp
@@ -349,135 +318,6 @@ lemma hasDerivAt_g0 (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : HasDerivAt (g τ) (g1 
     field_simp
     ring
   exact h.congr_of_eventuallyEq ((eventually_ne_nhds hu).mono (fun v hv => g_of_ne hv))
-
-lemma hasDerivAt_g1 (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : HasDerivAt (g1 τ) (g2 τ u) u := by
-  unfold g1 g2
-  have hN : HasDerivAt (fun u => 1 - exp (-τ * u) * (1 + τ * u))
-      (-(-τ * exp (-τ * u) * (1 + τ * u) + exp (-τ * u) * τ)) u := by
-    have := ((hasDerivAt_E τ u).mul ((hasDerivAt_id u).const_mul τ |>.const_add 1)).const_sub 1
-    exact this.congr_deriv (by simp only [id]; ring)
-  refine (hN.div (hasDerivAt_pow 2 u) (pow_ne_zero 2 hu)).congr_deriv ?_
-  simp only [Nat.cast_ofNat]
-  field_simp
-  ring
-
-lemma hasDerivAt_g2 (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : HasDerivAt (g2 τ) (g3 τ u) u := by
-  unfold g2 g3
-  have hP : HasDerivAt (fun u => 1 + τ * u + (τ * u) ^ 2 / 2) (τ + 2 * (τ * u) * τ / 2) u := by
-    have := (((hasDerivAt_id u).const_mul τ).const_add 1).add
-      ((((hasDerivAt_id u).const_mul τ).pow 2).div_const 2)
-    exact this.congr_deriv (by simp only [id, Nat.cast_ofNat]; ring)
-  have hN : HasDerivAt (fun u => 2 * (exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2) - 1))
-      (2 * (-τ * exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2)
-        + exp (-τ * u) * (τ + 2 * (τ * u) * τ / 2))) u :=
-    (((hasDerivAt_E τ u).mul hP).sub_const 1).const_mul 2
-  refine (hN.div (hasDerivAt_pow 3 u) (pow_ne_zero 3 hu)).congr_deriv ?_
-  simp only [Nat.cast_ofNat]
-  field_simp
-  ring
-
-lemma hasDerivAt_g3 (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : HasDerivAt (g3 τ) (g4 τ u) u := by
-  unfold g3 g4
-  have hP : HasDerivAt (fun u => 1 + τ * u + (τ * u) ^ 2 / 2 + (τ * u) ^ 3 / 6)
-      (τ + 2 * (τ * u) * τ / 2 + 3 * (τ * u) ^ 2 * τ / 6) u := by
-    have := ((((hasDerivAt_id u).const_mul τ).const_add 1).add
-      ((((hasDerivAt_id u).const_mul τ).pow 2).div_const 2)).add
-      ((((hasDerivAt_id u).const_mul τ).pow 3).div_const 6)
-    exact this.congr_deriv (by simp only [id, Nat.cast_ofNat]; ring)
-  have hN : HasDerivAt
-      (fun u => -6 * (exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2 + (τ * u) ^ 3 / 6) - 1))
-      (-6 * (-τ * exp (-τ * u) * (1 + τ * u + (τ * u) ^ 2 / 2 + (τ * u) ^ 3 / 6)
-        + exp (-τ * u) * (τ + 2 * (τ * u) * τ / 2 + 3 * (τ * u) ^ 2 * τ / 6))) u :=
-    (((hasDerivAt_E τ u).mul hP).sub_const 1).const_mul (-6)
-  refine (hN.div (hasDerivAt_pow 4 u) (pow_ne_zero 4 hu)).congr_deriv ?_
-  simp only [Nat.cast_ofNat]
-  field_simp
-  ring
-
-lemma iteratedDeriv_one_g (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : iteratedDeriv 1 (g τ) u = g1 τ u := by
-  rw [iteratedDeriv_one]; exact (hasDerivAt_g0 τ hu).deriv
-
-lemma iteratedDeriv_two_g (τ : ℝ) {u : ℝ} (hu : u ≠ 0) : iteratedDeriv 2 (g τ) u = g2 τ u := by
-  rw [iteratedDeriv_succ]
-  have : iteratedDeriv 1 (g τ) =ᶠ[nhds u] g1 τ :=
-    (eventually_ne_nhds hu).mono (fun v hv => iteratedDeriv_one_g τ hv)
-  rw [this.deriv_eq]; exact (hasDerivAt_g1 τ hu).deriv
-
-lemma iteratedDeriv_three_g (τ : ℝ) {u : ℝ} (hu : u ≠ 0) :
-    iteratedDeriv 3 (g τ) u = g3 τ u := by
-  rw [iteratedDeriv_succ]
-  have : iteratedDeriv 2 (g τ) =ᶠ[nhds u] g2 τ :=
-    (eventually_ne_nhds hu).mono (fun v hv => iteratedDeriv_two_g τ hv)
-  rw [this.deriv_eq]; exact (hasDerivAt_g2 τ hu).deriv
-
-lemma iteratedDeriv_four_g (τ : ℝ) {u : ℝ} (hu : u ≠ 0) :
-    iteratedDeriv 4 (g τ) u = g4 τ u := by
-  rw [iteratedDeriv_succ]
-  have : iteratedDeriv 3 (g τ) =ᶠ[nhds u] g3 τ :=
-    (eventually_ne_nhds hu).mono (fun v hv => iteratedDeriv_three_g τ hv)
-  rw [this.deriv_eq]; exact (hasDerivAt_g3 τ hu).deriv
-
-/-- `R(s) = 1 − e^{−s}(1 + s + s²/2 + s³/6 + s⁴/24)`; `R'(s) = e^{−s} s⁴/24`. -/
-def R (s : ℝ) : ℝ := 1 - exp (-s) * (1 + s + s ^ 2 / 2 + s ^ 3 / 6 + s ^ 4 / 24)
-
-lemma hasDerivAt_R (s : ℝ) : HasDerivAt R (exp (-s) * s ^ 4 / 24) s := by
-  unfold R
-  have hP : HasDerivAt (fun s : ℝ => 1 + s + s ^ 2 / 2 + s ^ 3 / 6 + s ^ 4 / 24)
-      (1 + s + s ^ 2 / 2 + s ^ 3 / 6) s := by
-    have := ((((hasDerivAt_id s).const_add 1).add ((hasDerivAt_pow 2 s).div_const 2)).add
-      ((hasDerivAt_pow 3 s).div_const 6)).add ((hasDerivAt_pow 4 s).div_const 24)
-    refine this.congr_deriv ?_
-    simp only [Nat.cast_ofNat]
-    ring
-  refine (((hasDerivAt_expneg s).mul hP).const_sub 1).congr_deriv ?_
-  ring
-
-lemma R_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ R s :=
-  Rqc.nonneg_of_deriv_nonneg hasDerivAt_R (by simp [R]) (fun x _ => by positivity) hs
-
-lemma R_le {s : ℝ} (hs : 0 ≤ s) : R s ≤ s ^ 5 / 120 := by
-  have h : ∀ x, HasDerivAt (fun s : ℝ => s ^ 5 / 120 - R s)
-      (x ^ 4 / 24 * (1 - exp (-x))) x := fun x => by
-    refine (((hasDerivAt_pow 5 x).div_const 120).sub (hasDerivAt_R x)).congr_deriv ?_
-    simp only [Nat.cast_ofNat]
-    ring
-  have := Rqc.nonneg_of_deriv_nonneg h (by simp [R]) (fun x hx => by
-    have : exp (-x) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-    have : 0 ≤ x ^ 4 / 24 := by positivity
-    nlinarith) hs
-  linarith
-
-/-- Step (6) of the proof of Theorem EDbound: `|g⁗(u)| ≤ τ⁵/5` (here for every `u > 0`, `τ > 0`). -/
-theorem g4_bound (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 < u) : |g4 τ u| ≤ τ ^ 5 / 5 := by
-  have hR : g4 τ u = -24 * R (τ * u) / u ^ 5 := by unfold g4 R; ring_nf
-  have hu5 : 0 < u ^ 5 := by positivity
-  rw [hR, abs_div, abs_of_pos hu5, abs_mul, abs_of_nonneg (R_nonneg (by positivity)),
-    div_le_iff₀ hu5]
-  have h1 := R_le (s := τ * u) (by positivity)
-  have h2 : |(-24 : ℝ)| = 24 := by norm_num
-  rw [h2]
-  nlinarith
-
-/-- The bound on the fourth derivative of `g` itself, on `(0, 1]` (in fact on `(0,∞)`). -/
-theorem iteratedDeriv_four_g_bound (τ : ℝ) (hτ : 0 < τ) {u : ℝ} (hu : 0 < u) :
-    |iteratedDeriv 4 (g τ) u| ≤ τ ^ 5 / 5 := by
-  rw [iteratedDeriv_four_g τ hu.ne']
-  exact g4_bound τ hτ hu
-lemma g_one (τ : ℝ) : g τ 1 = exp (-τ) - 1 := by rw [g_of_ne one_ne_zero]; simp
-
-/-- `∫_0^1 |g⁗| ≤ τ⁵/5`. -/
-lemma integral_abs_g4_le (τ : ℝ) (hτ : 0 < τ) :
-    ∫ x in (0 : ℝ)..1, |iteratedDeriv 4 (g τ) x| ≤ τ ^ 5 / 5 := by
-  have hb : ∀ x ∈ Set.Icc (0 : ℝ) 1, |iteratedDeriv 4 (g τ) x| ≤ τ ^ 5 / 5 := by
-    intro x hx
-    rcases eq_or_lt_of_le hx.1 with h0 | h0
-    · rw [← h0, iteratedDeriv_g_zero, abs_div, abs_pow, abs_neg, abs_of_pos hτ]
-      norm_num
-    · exact iteratedDeriv_four_g_bound τ hτ h0
-  have := intervalIntegral.integral_mono_on zero_le_one
-    ((continuous_iteratedDeriv_g τ 4).intervalIntegrable 0 1).abs
-    (intervalIntegrable_const (μ := volume) (c := τ ^ 5 / 5)) hb
-  simpa using this
 
 /-- The harmonic numbers satisfy `H (n+1) = H n + 1/(n+1)`. -/
 theorem H_succ (n : ℕ) : H (n + 1) = H n + 1 / ((n : ℝ) + 1) := by

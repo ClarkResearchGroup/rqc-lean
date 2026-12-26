@@ -94,7 +94,7 @@ The elementary bounds on `D(τ)` and `0 ≤ S_t ≤ log d`, shared with `Main.ma
 
 Many `ExactEntropy` modules are imported directly (the count was not redone after the move of files to `Misc/`). The most used are the analysis `Tools/EulerMaclaurinKernel` (17 files) and
 `Tools/PowerSumBounds` (10), `EulerMaclaurin`, the pivot lemmas `OneStep/Pivots`, and the
-process: `Setting`, `Walk/{Process, Chain, Moments, GramSchmidt}`, `Fluct/{Process, VarZ}`, `MeanChannel/Process`, `Brownian/Model`, `Bridge`. The concentration proofs in `Misc/EntropyRates/` also import the
+process: `Setting`, `Walk/{Process, Chain, Moments, GramSchmidt}`, `Fluct/{Process, VarZ}`, `MeanChannel/Process`, `Bridge`. The concentration proofs in `Misc/EntropyRates/` also import the
 variance proofs `VarianceConditionalProof`, `VarianceUnconditionalProof`, `VarianceThetaFreeProof` (all three are in `Misc/ExactEntropy/`). The modules that `ExactEntropy` itself needs (`OneStep/Pivots`,
 `Fluct/EntropyBounds`, `Analysis/DBounds`) live in `ExactEntropy`, so the dependency runs one way only.
 

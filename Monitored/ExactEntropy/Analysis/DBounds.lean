@@ -1,6 +1,5 @@
 import ExactEntropy.EulerMaclaurin
 import ExactEntropy.Analysis.DClosedForm
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import RqcLean.Analysis.Monotone
@@ -23,47 +22,6 @@ open Real
 
 namespace DBounds
 
-/-! ## Derivative of `EulerMaclaurin.g` in `τ` -/
-
-/-- `∂/∂τ (EulerMaclaurin.g τ u) = -exp(-τ*u)`, for every fixed `u` (including `u = 0`). -/
-private lemma DBounds_hasDerivAt_g (u x : ℝ) :
-    HasDerivAt (fun τ : ℝ => EulerMaclaurin.g τ u) (-Real.exp (-x * u)) x := by
-  rcases eq_or_ne u 0 with rfl | hu
-  · have h : HasDerivAt (fun τ : ℝ => -τ) (-1 : ℝ) x := (hasDerivAt_id x).neg
-    simpa [EulerMaclaurin.g_zero] using h
-  · have h1 : HasDerivAt (fun τ : ℝ => -τ * u) (-u) x := by
-      have := (hasDerivAt_id x).neg.mul_const u
-      simpa using this
-    have h2 : HasDerivAt (fun τ : ℝ => Real.exp (-τ * u)) (Real.exp (-x * u) * (-u)) x := h1.exp
-    have h3 : HasDerivAt (fun τ : ℝ => Real.exp (-τ * u) - 1) (Real.exp (-x * u) * (-u)) x :=
-      h2.sub_const 1
-    have h4 : HasDerivAt (fun τ : ℝ => (Real.exp (-τ * u) - 1) / u)
-        (Real.exp (-x * u) * (-u) / u) x := h3.div_const u
-    have h5 : HasDerivAt (fun τ : ℝ => (Real.exp (-τ * u) - 1) / u) (-Real.exp (-x * u)) x :=
-      h4.congr_deriv (by field_simp)
-    simpa [EulerMaclaurin.g_of_ne hu] using h5
-
-/-! ## FTC: `∫₀¹ e^{-τ u} du = (1 - e^{-τ})/τ` -/
-
-private lemma DBounds_integral_expNeg {τ : ℝ} (hτ : τ ≠ 0) :
-    (∫ u in (0 : ℝ)..1, Real.exp (-τ * u)) = (1 - Real.exp (-τ)) / τ := by
-  have hderiv : ∀ u ∈ Set.uIcc (0:ℝ) 1,
-      HasDerivAt (fun u : ℝ => -Real.exp (-τ * u) / τ) (Real.exp (-τ * u)) u := by
-    intro u _
-    have h1 : HasDerivAt (fun u : ℝ => -τ * u) (-τ) u := by
-      have := (hasDerivAt_id u).const_mul (-τ)
-      simpa using this
-    have h2 : HasDerivAt (fun u : ℝ => Real.exp (-τ * u)) (Real.exp (-τ * u) * (-τ)) u := h1.exp
-    have h3 := h2.neg
-    have h4 := h3.div_const τ
-    refine h4.congr_deriv ?_
-    field_simp
-  have hint : IntervalIntegrable (fun u => Real.exp (-τ * u)) MeasureTheory.volume 0 1 :=
-    (Real.continuous_exp.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 1
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  simp only [mul_one, mul_zero, Real.exp_zero]
-  ring
-
 /-! ## `D(τ)` as the integral of a smooth, everywhere-nonnegative integrand -/
 
 /-- `D(τ) = ∫₀¹ [-g(τ,u) - 1 + e^{-τu}] du`, an everywhere-continuous integrand
@@ -83,7 +41,7 @@ private lemma DBounds_D_eq_integral {τ : ℝ} (hτ : τ ≠ 0) :
   simp only [sub_eq_add_neg]
   rw [intervalIntegral.integral_add hsum1 hexp_int,
     intervalIntegral.integral_add hg_int' hconst_int, intervalIntegral.integral_neg,
-    intervalIntegral.integral_const, DBounds_integral_expNeg hτ]
+    intervalIntegral.integral_const, EulerMaclaurin.integral_exp_neg_mul hτ]
   simp only [sub_zero, smul_eq_mul, one_mul]
   unfold EulerMaclaurin.D
   ring
@@ -159,32 +117,13 @@ private lemma DBounds_D_le_half {τ : ℝ} (hτ : 0 < τ) : EulerMaclaurin.D τ 
 
 /-! ## Derivative of `D` (needed only for `D ≤ log(1+τ)`) -/
 
-/-- `∂/∂x [-(∫₀¹ g x u du)]|_{x=τ} = (1 - e^{-τ})/τ`, via differentiation under the integral. -/
+/-- `∂/∂x [-(∫₀¹ g x u du)]|_{x=τ} = (1 - e^{-τ})/τ`, from `EulerMaclaurin.hasDerivAt_integral_g`. -/
 private lemma DBounds_hasDerivAt_negIntegral {τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt (fun x : ℝ => -(∫ u in (0 : ℝ)..1, EulerMaclaurin.g x u))
       ((1 - Real.exp (-τ)) / τ) τ := by
-  have hs : Set.Ioi (0 : ℝ) ∈ nhds τ := isOpen_Ioi.mem_nhds hτ
-  have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun x u => EulerMaclaurin.g x u) (F' := fun x u => -Real.exp (-x * u)) (x₀ := τ)
-    (bound := fun _ : ℝ => (1 : ℝ)) hs
-    (Filter.Eventually.of_forall fun x =>
-      (EulerMaclaurin.contDiff_g x (n := (0 : WithTop ℕ∞))).continuous.aestronglyMeasurable)
-    ((EulerMaclaurin.contDiff_g τ (n := (0 : WithTop ℕ∞))).continuous.intervalIntegrable 0 1)
-    (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).neg).aestronglyMeasurable)
-    (Filter.Eventually.of_forall fun u hu x hx => by
-      have hu' : u ∈ Set.Ioc (0 : ℝ) 1 := by
-        rwa [Set.uIoc_of_le (zero_le_one)] at hu
-      have hx0 : (0:ℝ) < x := hx
-      have hu0 : (0:ℝ) < u := hu'.1
-      rw [Real.norm_eq_abs, abs_neg, abs_of_pos (Real.exp_pos _)]
-      have h0 : -x * u ≤ 0 := by nlinarith [mul_nonneg hx0.le hu0.le]
-      have hle := Real.exp_le_exp.mpr h0
-      simpa using hle)
-    (intervalIntegrable_const : IntervalIntegrable (fun _ : ℝ => (1:ℝ)) MeasureTheory.volume 0 1)
-    (Filter.Eventually.of_forall fun u _ x _ => DBounds_hasDerivAt_g u x)
-  have hderiv := key.2
+  have hderiv := EulerMaclaurin.hasDerivAt_integral_g τ
   have heq : (∫ u in (0 : ℝ)..1, -Real.exp (-τ * u)) = -((1 - Real.exp (-τ)) / τ) := by
-    rw [intervalIntegral.integral_neg, DBounds_integral_expNeg hτ.ne']
+    rw [intervalIntegral.integral_neg, EulerMaclaurin.integral_exp_neg_mul hτ.ne']
   rw [heq] at hderiv
   exact (hderiv.neg).congr_deriv (by ring)
 

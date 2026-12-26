@@ -2956,3 +2956,24 @@ Deleted with the old proof: from `CutBounds/SignChain` the lemmas on `Qe` (`sum_
 Deleted: `Cu` and `cj_eq_Cu` (use `Rqc.cj u C`), `Nst`, `hR`, `RR`, `GammaR`, `hs_pb` and the lemmas about them; from `Gradient`: `gradPk`,
 `continuous_gradPk_integrand`, `continuousOn_gradPk`, `trace_mul_gradPk`, `Nw_gradPk_le`, `jensen_N`; from `StepVar`: `mint_conjTranspose`,
 `gradPk_herm`, `Zbar_herm`, `trace_Zbar`, `trace_Zbar_sq_le`, `int_ellR_sq`, `push_Nst`, `Phi`, `Phi_eq`, `Phi_nonneg`, `hsp_sq`, `continuous_hsp`.
+
+## The mean entropy against its limit by a derivative in τ (26 Dec 2026)
+
+`EulerMaclaurin.EDbound_tilde` and `EulerMaclaurin.EDbound` are unchanged. The proof compares derivatives in `τ`
+(`EDgap`, `phiRem` in `ExactEntropy/EulerMaclaurin`) and does not use the Euler-Maclaurin formula. The core file
+`RqcLean/Analysis/EulerMaclaurin` is unchanged and has no user.
+
+| statement | now | earlier version |
+|---|---|---|
+| `MeanChannel.gap`, `MeanChannel.comparison` | `E D̂_t − EulerMaclaurin.EDEM τ d` | `E D̂_t − Brownian.EDhatB d τ` (equal, by `Brownian.ED_brownian`) |
+
+| old place | new place |
+|---|---|
+| `EulerMaclaurin.EDbound` (`ExactEntropy/EulerMaclaurin`) | `ExactEntropy/EulerMaclaurinJ` (same name) |
+| `DBounds.DBounds_hasDerivAt_g`, `DBounds_integral_expNeg` (private) | `EulerMaclaurin.hasDerivAt_g_tau`, `integral_exp_neg_mul` (`ExactEntropy/EulerMaclaurin`) |
+| `ExactEntropy/Brownian/Model` (namespace `Brownian`) | deleted |
+
+Deleted from the namespace `EulerMaclaurin`: `EDbound_of_integral_bound`, `iteratedDeriv_four_g_nonpos`, `integral_abs_g4_eq`,
+`integral_abs_g4_le`, `iteratedDeriv_four_g_bound`, `g4_bound`, `g_one`, `iteratedDeriv_g_zero`, `iteratedDeriv_{one, two, three, four}_g`,
+`hasDerivAt_iteratedDeriv_g`, `continuous_iteratedDeriv_g`, `g2`, `g3`, `g4`, `hasDerivAt_g1`, `hasDerivAt_g2`, `hasDerivAt_g3`, `R`,
+`hasDerivAt_R`, `R_nonneg`, `R_le`.

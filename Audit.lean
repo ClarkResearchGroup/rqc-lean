@@ -36,11 +36,6 @@ carry a `#print axioms` line in its own file. Every report should read
 -- ExactEntropy/Analysis/DClosedForm.lean
 #print axioms DClosedForm.D_eq
 
--- ExactEntropy/Brownian/Model.lean
-#print axioms Brownian.Lambda_single_one
-#print axioms Brownian.hasDerivAt_Lambda_single_zero
-#print axioms Brownian.ED_brownian
-
 -- ExactEntropy/CleanFromExplicit.lean
 #print axioms CleanFromExplicit.cPivot_le
 #print axioms CleanFromExplicit.clean_pivot
@@ -55,11 +50,10 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/EulerMaclaurin.lean
 #print axioms EulerMaclaurin.EDEM_exact
-#print axioms EulerMaclaurin.EDbound_of_integral_bound
-#print axioms EulerMaclaurin.EDbound
 
 -- ExactEntropy/EulerMaclaurinJ.lean
 #print axioms EulerMaclaurin.EDbound_tilde
+#print axioms EulerMaclaurin.EDbound
 
 -- ExactEntropy/Fluct/EntropyBounds.lean
 #print axioms EntropyBounds.S_nonneg
@@ -248,8 +242,6 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- ExactEntropy/Tools/EulerMaclaurinKernel.lean
 #print axioms EulerMaclaurin.phi_tail
-#print axioms EulerMaclaurin.iteratedDeriv_four_g_bound
-#print axioms EulerMaclaurin.integral_abs_g4_le
 #print axioms EulerMaclaurin.H_succ
 #print axioms EulerMaclaurin.sum_inv_add_two
 

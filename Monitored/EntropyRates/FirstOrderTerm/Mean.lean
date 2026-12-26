@@ -8,8 +8,8 @@ import RqcLean.Spectral.PowerSums
 # Rate note 3, §4: the mean channel with its exact first-order term (`prop:mean`, l. 178–190)
 
 `E D̂_t − EDEM = q_sΦ(τ,d) + r₀`, `|r₀| ≤ c(ε) + η̄²/(2(1−η̄)²) + ξε²/(12(1−ε)³) ≤ 2.72ε²`.
-Proof of `mean3_raw`: `MeanChannel.gap` (`E D̂ − EDhatB = t(g₁ − κ(d−1)/(2d²)) − (1/d)Σ_j ((d−j)/j)(ζ_{j+1}^t − e^{−τj/d})`,
-note `(1/d)(d−j)/j = W_{j+1}`), `Brownian.ED_brownian`, `g1_exact` (the `q_s` part is `Φ`'s first term),
+Proof of `mean3_raw`: `MeanChannel.gap` (`E D̂ − EDEM = t(g₁ − κ(d−1)/(2d²)) − (1/d)Σ_j ((d−j)/j)(ζ_{j+1}^t − e^{−τj/d})`,
+note `(1/d)(d−j)/j = W_{j+1}`), `g1_exact` (the `q_s` part is `Φ`'s first term),
 `drift` (the `q_s x_mσ_m` part is `Φ`'s bulk term by `Phi_q_identity`), and for the remainders `W_m x_m ≤ ξ`,
 `W_m x_m² ≤ ξ²(m−1)`, (S1), (S2) with `λ = 1 − η̄` (helper `mean3_rem_sum`). All proved
 (`#print axioms`: standard axioms only).
@@ -100,9 +100,8 @@ theorem mean3_raw (hB : IsUnit B.det) (htr : (Setting.stepMat B).trace.re = d) (
           / (12 * (1 - Rqc.PowerSums.ε (Setting.stepC B)) ^ 3) := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
   have hd3 : 3 ≤ k + 1 := by omega
-  -- the gap formula, `E_ν D̂ = EDEM`
+  -- the gap formula
   have hg := MeanChannel.gap B hB htr t (OneStep.g1_hasDerivAt B hB)
-  rw [Brownian.ED_brownian (by omega)] at hg
   have hg1r : (∫ U, (1 + OneStep.pm1u (Setting.stepC B) U)
       * Real.log (1 + OneStep.pm1u (Setting.stepC B) U) ∂Rqc.haarU) = Covariance.g1 B := rfl
   rw [hg1r] at hg

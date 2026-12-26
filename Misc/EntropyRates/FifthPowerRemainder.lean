@@ -20,8 +20,7 @@ noncomputable section
 
 namespace Covariance
 
-/-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`
-(analogous to `EulerMaclaurin.R`, one Taylor order lower). -/
+/-- the Poisson-tail remainder `1 - e^{-s}(1+s+s²/2+s³/6)`, used for `K_le_rate`. -/
 private def rate_Q (s : ℝ) : ℝ := 1 - Real.exp (-s) * (1 + s + s ^ 2 / 2 + s ^ 3 / 6)
 
 private theorem hasDerivAt_rate_Q (s : ℝ) : HasDerivAt rate_Q (Real.exp (-s) * s ^ 3 / 6) s := by
@@ -88,7 +87,7 @@ def Rcoef (τ : ℝ) : ℝ :=
   0.084 * (1 + τ) ^ 3 + ((0.635 * ellT τ + 3.840) * (1 + τ) ^ 3 + τ ^ 3) + EulerMaclaurin.K τ / 16
     + Rm τ
 
-/-- the Euler–Maclaurin error in the form `K(τ)/(16d³)`, `d ≥ 16` -/
+/-- the error of `EDEM` against its limit in the form `K(τ)/(16d³)`, `d ≥ 16` -/
 theorem EDEM_bound (d : ℕ) (hd : 16 ≤ d) (τ : ℝ) (hτ : 0 < τ) :
     |EulerMaclaurin.EDEM τ d - EulerMaclaurin.D τ - EulerMaclaurin.δD τ / (d : ℝ) ^ 2|
       ≤ EulerMaclaurin.K τ / (16 * (d : ℝ) ^ 3) := by
