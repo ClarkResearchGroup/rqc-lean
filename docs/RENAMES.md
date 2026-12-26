@@ -2572,3 +2572,10 @@ Deleted with everything that served only `E[D̂Z²]`, `E log Z` or `E[D̂Z^{-1}(
 `Coefficient/{BrownianComparison, BrownianComparisonBulk, Bulk, BulkLabels, Decomposition, Deriv3, Deriv3Haar, Deriv3Scalar, ExactT2, Master2, Weights2}`,
 `Covariance/{KBound, LogRatioBound}`, `FirstOrderTerm/{BoundaryG, BoundaryGAux, BulkInst, BulkInstScalar, Main, Theta}`. `FirstOrderTerm.bulk_gamma` is now in
 `FirstOrderTerm/Bulk`, proved directly; the generic `bulk_comparison` is deleted.
+
+## One-step fluctuations of the noisy chain (26 Dec 2026)
+
+`NoisyA.Fluct.fluct_sq` keeps the first-order noise term in the remainder (`pathwise_first`), since `Δ₂` contains `η²`. Statements unchanged.
+
+Deleted from `Noisy/TheoremA/Pathwise`: `pathwise_first_full`, `noiseL_bounds`, `noise_first_core`;
+from `Noisy/TheoremA/Fluct`: `LNf`, `continuous_LNf`, `pow4_le`; `sq_add4_le` is replaced by the three-term `sq_add3_le`.

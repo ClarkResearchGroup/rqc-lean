@@ -31,10 +31,8 @@ instantiates `σ = u† X u` (PSD by `PosSemidef.conjTranspose_mul_mul_same`, an
 `Y = BσB + 𝒩(σ)`, `n ≥ 1`):
 * `pathwise_step1` (eq:step1 in `C_B` form): `|T − d^{n−1}(tr σⁿ + c₁ + c₂ + noiseL)| ≤ C(ε³ + εη + η²) T₀`;
 * `pathwise_zeroth` (eq:T2/eq:Tbd): `|T − T₀| ≤ C(ε + η) T₀`;
-* `pathwise_first`: `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C(ε² + η) T₀` (used in Step 3b, multiplied by `|ξ|`);
-* `pathwise_first_full`: `|T − d^{n−1}(tr σⁿ + c₁ + noiseL)| ≤ C(ε² + εη + η²) T₀` (Lemma 6, `R'`);
-* `pathwise_monC1`, `pathwise_monC2`: `d^{n−1}|c₁| ≤ C ε T₀`, `d^{n−1}|c₂| ≤ C ε² T₀`;
-* `noiseL_bounds` (Lemma 6 `L_N`, no smallness needed): `0 ≤ d^{n−1} noiseL ≤ n η T₀`.
+* `pathwise_first`: `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C(ε² + η) T₀` (Lemma 5 Step 3b, multiplied by `|ξ|`, and Lemma 6);
+* `pathwise_monC`: `d^{n−1}|c₁| ≤ C ε T₀`, `d^{n−1}|c₂| ≤ C ε² T₀`.
 
 Proof: three applications of `coeff_bound` (via `IsPolyMat` tails) to `s ↦ tr(Γ + sM)ⁿ` (`fam1_tail`, bound `2ⁿ tr σⁿ`
 on `[0, 1/(3ε)]` by `trace_pow_mono`), `s ↦ tr(BσB + s𝒩(σ))ⁿ` (`fam2_tail`, bound `5ⁿ tr σⁿ` on `[0, 1/η]` by
@@ -463,22 +461,6 @@ theorem monC_core {σ B : 𝕄} {ε : ℝ} (hσ : σ.PosSemidef) (hB : B.IsHermi
       _ ≤ K * (3 * ε) ^ 2 + K * (3 * ε) ^ 3 := add_le_add e2 e3
       _ ≤ _ := by simp only [K] at this ⊢; nlinarith
 
-/-- `0 ≤ tr(σⁿ⁻¹𝒩(σ)) ≤ η tr σⁿ` (no smallness) -/
-theorem noise_first_core {σ : 𝕄} {K : ι → 𝕄} {η : ℝ} (hσ : σ.PosSemidef) (hη0 : 0 ≤ η)
-    (h₁ : (η • (1 : 𝕄) - ∑ i, (K i)ᴴ * K i).PosSemidef)
-    (h₂ : (η • (1 : 𝕄) - ∑ i, K i * (K i)ᴴ).PosSemidef) {n : ℕ} (hn : 1 ≤ n) :
-    0 ≤ (σ ^ (n - 1) * krausAdj K σ).trace.re ∧
-      (σ ^ (n - 1) * krausAdj K σ).trace.re ≤ η * (σ ^ n).trace.re := by
-  have h1 : ((1 : ℝ) • (1 : 𝕄) - 1 * (1 : 𝕄)ᴴ).PosSemidef := by
-    rw [conjTranspose_one, Matrix.mul_one, one_smul, sub_self]; exact PosSemidef.zero
-  have h1' : ((1 : ℝ) • (1 : 𝕄) - (1 : 𝕄)ᴴ * 1).PosSemidef := by
-    rw [conjTranspose_one, Matrix.mul_one, one_smul, sub_self]; exact PosSemidef.zero
-  have h := noise_cross_le (fun i => (K i)ᴴ) 1 hσ hη0 zero_le_one (eta_swap₁ h₁) (eta_swap₂ h₂)
-    h1 h1' hn
-  rw [← krausAdj_eq_sum] at h
-  simp only [Matrix.one_mul, conjTranspose_one, Matrix.mul_one, one_pow] at h
-  exact ⟨h.1, by linarith [h.2]⟩
-
 /-! ## Main statements (with the factor `d^{n−1}`) -/
 
 /-- **(eq:step1), `C_B` form.** `T = d^{n−1}[tr σⁿ + c₁ + c₂ + n tr(σⁿ⁻¹𝒩(σ))] + R`,
@@ -510,7 +492,7 @@ theorem pathwise_zeroth (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     have h := scale_d (D := (d : ℝ) ^ (n - 1)) (by positivity) (zeroth_core hP hσ hε0 hε hη0 hη1 hn)
     simpa only [mul_assoc] using h
 
-/-- **First order, pathwise** (Step 3b). `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C_n(ε² + η) d^{n−1} tr σⁿ`. -/
+/-- **First order, pathwise** (Lemma 5 Step 3b and Lemma 6). `|T − d^{n−1}(tr σⁿ + c₁)| ≤ C_n(ε² + η) d^{n−1} tr σⁿ`. -/
 theorem pathwise_first (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
       PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
@@ -546,59 +528,6 @@ theorem pathwise_monC (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
       _ = _ := by ring
   · calc _ ≤ (d : ℝ) ^ (n - 1) * (polyTailConst n * 2 ^ n * 18 * ε ^ 2 * (σ ^ n).trace.re) :=
           mul_le_mul_of_nonneg_left h2 hD
-      _ = _ := by ring
-
-/-- **First order with noise, pathwise** (Lemma 6, `R'`).
-`|T − d^{n−1}(tr σⁿ + c₁ + n tr(σⁿ⁻¹𝒩(σ)))| ≤ C_n(ε² + εη + η²) d^{n−1} tr σⁿ`. -/
-theorem pathwise_first_full (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧
-    ∀ {d : ℕ} {ι : Type*} [Fintype ι] (B : Mat d) (K : ι → Mat d) (σ : Mat d) {ε η : ℝ},
-      PWh B K ε η → σ.PosSemidef → 0 ≤ ε → ε ≤ 1 / 3 → 0 ≤ η → η ≤ 1 →
-      |(d : ℝ) ^ (n - 1) * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
-          (d : ℝ) ^ (n - 1) * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + noiseL n K σ)|
-        ≤ C * (ε ^ 2 + ε * η + η ^ 2) * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
-  obtain ⟨C₁, hC₁, h₁⟩ := pathwise_step1 n hn
-  obtain ⟨C₂, hC₂, h₂⟩ := pathwise_monC n hn
-  refine ⟨C₁ + C₂, by positivity, ?_⟩
-  intro d ι _ B K σ ε η hP hσ hε0 hε hη0 hη1
-  have a := h₁ B K σ hP hσ hε0 hε hη0 hη1
-  have b := (h₂ B K σ hP hσ hε0 hε).2
-  set D := (d : ℝ) ^ (n - 1)
-  set T₀ := D * (σ ^ n).trace.re
-  have hT0 : 0 ≤ T₀ := mul_nonneg (by positivity) (trace_pow_nonneg hσ n)
-  have hD : 0 ≤ D := by positivity
-  have hε3 : ε ^ 3 ≤ ε ^ 2 := by nlinarith [pow_nonneg hε0 2]
-  have e : D * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
-      D * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + noiseL n K σ) =
-      (D * ((B * σ * B + krausAdj K σ) ^ n).trace.re -
-        D * ((σ ^ n).trace.re + monC1 n σ (B * B - 1) + monC2 n σ (B * B - 1) + noiseL n K σ)) +
-      D * monC2 n σ (B * B - 1) := by ring
-  rw [e]
-  have hb : |D * monC2 n σ (B * B - 1)| ≤ C₂ * ε ^ 2 * T₀ := by
-    rw [abs_mul, abs_of_nonneg hD]; exact b
-  have h1 : C₁ * (ε ^ 3 + ε * η + η ^ 2) * T₀ ≤ C₁ * (ε ^ 2 + ε * η + η ^ 2) * T₀ := by
-    apply mul_le_mul_of_nonneg_right _ hT0
-    exact mul_le_mul_of_nonneg_left (by linarith) hC₁
-  have h2 : C₂ * ε ^ 2 * T₀ ≤ C₂ * (ε ^ 2 + ε * η + η ^ 2) * T₀ := by
-    apply mul_le_mul_of_nonneg_right _ hT0
-    exact mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg hε0 hη0]) hC₂
-  calc _ ≤ _ := abs_add_le _ _
-    _ ≤ C₁ * (ε ^ 3 + ε * η + η ^ 2) * T₀ + C₂ * ε ^ 2 * T₀ := add_le_add a hb
-    _ ≤ _ := by nlinarith
-
-/-- **`L_N`, pathwise** (Lemma 6). `0 ≤ d^{n−1} noiseL ≤ n η d^{n−1} tr σⁿ`, hence `|L_N| ≤ nη m̃_n`. -/
-theorem noiseL_bounds {B : Mat d} {K : ι → Mat d} {ε η : ℝ} (hP : PWh B K ε η) {σ : Mat d}
-    (hσ : σ.PosSemidef) (hη0 : 0 ≤ η) {n : ℕ} (hn : 1 ≤ n) :
-    0 ≤ (d : ℝ) ^ (n - 1) * noiseL n K σ ∧
-      (d : ℝ) ^ (n - 1) * noiseL n K σ ≤ n * η * ((d : ℝ) ^ (n - 1) * (σ ^ n).trace.re) := by
-  obtain ⟨h1, h2⟩ := noise_first_core hσ hη0 hP.eta₁ hP.eta₂ hn
-  have hD : (0 : ℝ) ≤ (d : ℝ) ^ (n - 1) := by positivity
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  unfold noiseL
-  constructor
-  · positivity
-  · calc (d : ℝ) ^ (n - 1) * (n * (σ ^ (n - 1) * krausAdj K σ).trace.re)
-        ≤ (d : ℝ) ^ (n - 1) * (n * (η * (σ ^ n).trace.re)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hn0) hD
       _ = _ := by ring
 
 end NoisyA
