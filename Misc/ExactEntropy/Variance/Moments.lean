@@ -1,5 +1,5 @@
 import ExactEntropy.Fluct.Process
-import ExactEntropy.OneStep.Zeta3
+import Misc.ExactEntropy.OneStep.Zeta3
 import Misc.ExactEntropy.Variance.MomentsScalar
 import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Spectral.Alternant

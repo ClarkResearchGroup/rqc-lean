@@ -5,18 +5,13 @@ import ExactEntropy.FluctSimple
 import ExactEntropy.Tools.EulerMaclaurinKernel
 
 /-!
-# Rate note 2: scalar definitions
+# The coefficient `g(τ)` of the second-order mean: scalar definitions
 
-The second-order expansion `E S_t = log d − D(τ) + g(τ)/d² + O(q + ε² + R(τ)/d³)`.
-Everything here is a definition (no lemmas), so that the other `Coefficient/*` files can state their
-results without importing each other. Namespace `Coefficient` (the namespace `Covariance` of rate note 1 is reused, not changed).
+`E S_t = log d − D(τ) + g(τ)/d² + …`. Everything here is a definition (namespace `Coefficient`).
 
-* §1 (l. 83–103): `Ein`, `cfun` (`c(τ)`), `ffun` (`f(τ)`), `g` (`g(τ)`), `ellT` (`ℓ_τ`), `sT` (`s_τ`),
+* `Ein`, `cfun` (`c(τ)`, the limit of `d² Cov(D̂,Z)`), `ffun` (`f(τ)`), `g` (`g(τ)`), `ellT` (`ℓ_τ`), `sT` (`s_τ`),
   `MT` (`M_τ`);
-* §3 (l. 198–203, 279–283): Weyl dimensions `nW2 … nW111`, bulk weights `w2`, `w11` (1-indexed `m`),
-  Brownian exponents `Lam3 … LamE` (`Λ` at the partition labels and at `e₁+2e₂`) and derivatives
-  `ellA … ellD` (`ℓ_a … ℓ_d`);
-* §5 (l. 456–466): `epsP` (`ε' = ε²/(1−ε)`), `qq` (`q = |p₃|/p₂`); the degree-3 Haar moments
+* `epsP` (`ε' = ε²/(1−ε)`), `qq` (`q = |p₃|/p₂`), `tau3` (`τ = κt` for `d = k + 3`); the degree-3 Haar moments
   `h3, k3, g3, l3, f3, k111` (as functions of `d` and `p₃`) and `omg` (`ω = κ/d`) are in
   `RqcLean/Haar/DiagMoments.lean` (`Rqc.DiagMoments`).
 -/
@@ -50,50 +45,15 @@ def sT (τ : ℝ) : ℝ := 3.25 * τ + 0.373 * √τ
 /-- `M_τ = e^{3/4}(1 + 1.19τ)²` (upper bound for `ℳ = FluctSimple.Mb d τ ε`) -/
 def MT (τ : ℝ) : ℝ := exp (3 / 4) * (1 + 1.19 * τ) ^ 2
 
-/-! ## §3: Weyl dimensions, bulk weights, Brownian exponents -/
-
-/-- `n_{(2)} = d(d+1)/2` -/
-def nW2 (D : ℝ) : ℝ := D * (D + 1) / 2
-/-- `n_{(1,1)} = d(d−1)/2` -/
-def nW11 (D : ℝ) : ℝ := D * (D - 1) / 2
-/-- `n_{(3)} = d(d+1)(d+2)/6` -/
-def nW3 (D : ℝ) : ℝ := D * (D + 1) * (D + 2) / 6
-/-- `n_{(2,1)} = d(d²−1)/3` -/
-def nW21 (D : ℝ) : ℝ := D * (D ^ 2 - 1) / 3
-/-- `n_{(1³)} = d(d−1)(d−2)/6` -/
-def nW111 (D : ℝ) : ℝ := D * (D - 1) * (D - 2) / 6
-
-/-- Lemma 3.2, `μ = (2)`, `m ≥ 3` (note's 1-indexed `m`): `c^{(2)′}_m = −n_{(2)} m(d−m+1)/((m+1)(m−2))` -/
-def w2 (d m : ℕ) : ℝ :=
-  -(nW2 d * ((m : ℝ) * ((d : ℝ) - m + 1)) / (((m : ℝ) + 1) * ((m : ℝ) - 2)))
-
-/-- Lemma 3.2, `μ = (1,1)`, `m ≥ 4`: `c^{(11)′}_m = −n_{(1,1)} (m−2)(d−m+1)/(m(m−3))` -/
-def w11 (d m : ℕ) : ℝ :=
-  -(nW11 d * (((m : ℝ) - 2) * ((d : ℝ) - m + 1)) / ((m : ℝ) * ((m : ℝ) - 3)))
-
-/-- `Λ((3)) = 3(d−1)/d²` -/
-def Lam3 (D : ℝ) : ℝ := 3 * (D - 1) / D ^ 2
-/-- `Λ((2,1)) = −3/d²` -/
-def Lam21 (D : ℝ) : ℝ := -3 / D ^ 2
-/-- `Λ((1³)) = −3(d+1)/d²` -/
-def Lam111 (D : ℝ) : ℝ := -(3 * (D + 1)) / D ^ 2
-/-- `Λ(e₁ + 2e₂) = −(d+3)/d²` -/
-def LamE (D : ℝ) : ℝ := -(D + 3) / D ^ 2
-
-/-- `ℓ_a = 5(d−1)/(2d²)` (label `δ + (n+2)e₁`) -/
-def ellA (D : ℝ) : ℝ := 5 * (D - 1) / (2 * D ^ 2)
-/-- `ℓ_b = −(1/d)(1/2 + 5/(2d))` (label `δ + 2e₁ + ne₂`) -/
-def ellB (D : ℝ) : ℝ := -(1 / D) * (1 / 2 + 5 / (2 * D))
-/-- `ℓ_c = (1/d)(3/2 − 5/(2d))` (label `δ + (n+1)e₁ + e₂`) -/
-def ellC (D : ℝ) : ℝ := (1 / D) * (3 / 2 - 5 / (2 * D))
-/-- `ℓ_d = −(1/d)(3/2 + 5/(2d))` (label `δ + e₁ + e₂ + ne₃`) -/
-def ellD (D : ℝ) : ℝ := -(1 / D) * (3 / 2 + 5 / (2 * D))
-
 /-! ## §5: error terms (the degree-three moment constants are in `RqcLean/Haar/DiagMoments.lean`) -/
 
 /-- `ε' = ε²/(1−ε)` -/
 def epsP {d : ℕ} (c : Fin d → ℝ) : ℝ := Rqc.PowerSums.ε c ^ 2 / (1 - Rqc.PowerSums.ε c)
 /-- `q = |p₃|/p₂` -/
 def qq {d : ℕ} (c : Fin d → ℝ) : ℝ := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2
+
+/-- `τ = κt` for the step matrix, `d = k + 3` -/
+abbrev tau3 {k : ℕ} (B : Matrix (Fin (k + 3)) (Fin (k + 3)) ℂ) (t : ℕ) : ℝ :=
+  Rqc.PowerSums.κ (k + 3) (Setting.stepC B) * t
 
 end Coefficient

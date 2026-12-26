@@ -200,6 +200,46 @@ theorem Vb_le (d τ : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8
     _ = 0.56665 * (τ / d) ^ 2 := by field_simp; ring
     _ ≤ 0.567 * (τ / d) ^ 2 := by nlinarith only [sq_nonneg (τ / d)]
 
+/-- the algebraic bracket bound `(1+τ)² + 8τ³/(3d) + 4τ⁴/d² + (33/5)τε e^{13τε/d²} ≤ (1+1.19τ)²` -/
+private theorem cub_bracket_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8)
+    (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
+    (1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2
+        + 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2)
+      ≤ (1 + 1.19 * τ) ^ 2 := by
+  have hd2 : 0 < d ^ 2 := by positivity
+  have hexp2 : Real.exp (13 * τ * ε / d ^ 2) ≤ 1.02 := by
+    refine le_trans (Real.exp_le_exp.mpr ?_) FluctSimple.exp_small
+    rw [div_le_iff₀ hd2]
+    nlinarith
+  have hA : 8 * τ ^ 3 / (3 * d) ≤ τ ^ 2 / 3 := by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [sq_nonneg τ, mul_nonneg hτ (sq_nonneg τ)]
+  have hB : 4 * τ ^ 4 / d ^ 2 ≤ τ ^ 2 / 16 := by
+    rw [div_le_div_iff₀ hd2 (by norm_num)]
+    have : τ ^ 2 ≤ d ^ 2 / 64 := by nlinarith
+    nlinarith [sq_nonneg τ]
+  have hC : 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) ≤ 0.21 * τ := by
+    have h1 : 33 / 5 * τ * ε ≤ 0.2 * τ := by nlinarith
+    calc 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) ≤ 33 / 5 * τ * ε * 1.02 := by gcongr
+      _ ≤ 0.2 * τ * 1.02 := by gcongr
+      _ ≤ 0.21 * τ := by linarith
+  nlinarith [sq_nonneg τ, hA, hB, hC]
+
+/-- `ℳ ≤ M_τ`: `e^{6τ/d} ≤ e^{3/4}` and the bracket `≤ (1+1.19τ)²`
+(`cub_bracket_le`) -/
+theorem Mb_le_MT (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8) (hε0 : 0 ≤ ε)
+    (hε : ε ≤ 1 / 33) : FluctSimple.Mb d τ ε ≤ Coefficient.MT τ := by
+  have hd0 : 0 < d := by linarith
+  have hexp : Real.exp (6 * τ / d) ≤ Real.exp (3 / 4) := by
+    apply Real.exp_le_exp.mpr
+    rw [div_le_iff₀ hd0]
+    nlinarith
+  unfold FluctSimple.Mb Coefficient.MT
+  have hbr := cub_bracket_le d τ ε hd hτ hτd hε0 hε
+  have hbr0 : 0 ≤ (1 + τ) ^ 2 + 8 * τ ^ 3 / (3 * d) + 4 * τ ^ 4 / d ^ 2
+      + 33 / 5 * τ * ε * Real.exp (13 * τ * ε / d ^ 2) := by positivity
+  exact mul_le_mul hexp hbr hbr0 (exp_pos _).le
+
 /-- `E ζ⁴ ≤ (1.455 y(τ)/d²)²` for `τ ≤ d/8` -/
 theorem Ub_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d / 8) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 33) :
     Covariance.Ub d τ ε ≤ (1.455 * yT τ / d ^ 2) ^ 2 := by
@@ -210,7 +250,7 @@ theorem Ub_le (d τ ε : ℝ) (hd : 16 ≤ d) (hτ : 0 ≤ τ) (hτd : τ ≤ d 
   have hs0 : 0 ≤ Coefficient.sT τ := by unfold Coefficient.sT; positivity
   have hM0 : 0 ≤ FluctSimple.Mb d τ ε := by unfold FluctSimple.Mb; positivity
   have hMT : FluctSimple.Mb d τ ε ≤ (1.455 * (1 + 1.19 * τ)) ^ 2 := by
-    refine (Coefficient.Mb_le_MT d τ ε hd hτ hτd hε0 hε).trans ?_
+    refine (Mb_le_MT d τ ε hd hτ hτd hε0 hε).trans ?_
     unfold Coefficient.MT
     rw [show (3 : ℝ) / 4 = 3 / 8 + 3 / 8 by norm_num, exp_add, mul_pow]
     have := mul_le_mul exp38_le exp38_le (exp_pos _).le (by norm_num)

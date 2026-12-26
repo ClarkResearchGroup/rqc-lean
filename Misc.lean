@@ -539,6 +539,7 @@ import Misc.Designs.Trees.CrossingBound
 import Misc.Designs.Trees.Star.Est
 import Misc.EntropyRates.ConcProof
 import Misc.EntropyRates.ConcThetaFreeProof
+import Misc.EntropyRates.FifthPowerRemainder
 import Misc.EntropyRates.Profiles.Main
 import Misc.EntropyRates.Theorem3Proof
 import Misc.ExactEntropy.ConcStatement
@@ -546,6 +547,7 @@ import Misc.ExactEntropy.ConcThetaFreeStatement
 import Misc.ExactEntropy.Main
 import Misc.ExactEntropy.MainCleanAll
 import Misc.ExactEntropy.PoincareBridge
+import Misc.ExactEntropy.OneStep.Zeta3
 import Misc.ExactEntropy.Proof
 import Misc.ExactEntropy.Statement
 import Misc.ExactEntropy.ThetaFree.VarianceBound

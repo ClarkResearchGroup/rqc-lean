@@ -939,45 +939,4 @@ theorem P3_theta (B : Matrix (Fin d) (Fin d) ℂ)
 
 /-! ## The `m = 1` term in `q`-form -/
 
-/-- `τ(d−1)ρ₁/(2d²) ≤ τq/(3d²) + τε²/(10d)` (`ρ₁ = OneStep.ρ₁P`; `ε ≤ 1/33`) -/
-theorem ρ₁P_term_q (hd : 1 ≤ d) (c : Fin d → ℝ) (hε : Rqc.PowerSums.ε c ≤ 1 / 33)
-    (hp2 : 0 < Rqc.PowerSums.p c 2) {τ : ℝ} (hτ : 0 ≤ τ) :
-    τ * ((d : ℝ) - 1) * OneStep.ρ₁P d c / (2 * (d : ℝ) ^ 2)
-      ≤ τ * (|Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2) / (3 * (d : ℝ) ^ 2)
-        + τ * Rqc.PowerSums.ε c ^ 2 / (10 * d) := by
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  set e := Rqc.PowerSums.ε c with he
-  set q : ℝ := |Rqc.PowerSums.p c 3| / Rqc.PowerSums.p c 2 with hq
-  have hq0 : 0 ≤ q := div_nonneg (abs_nonneg _) hp2.le
-  set a : ℝ := 2 * q / (3 * (d + 2)) with ha
-  set X : ℝ := e ^ 2 / (6 * (1 - e) ^ 3) with hX
-  have hρ : OneStep.ρ₁P d c = a + X := rfl
-  have hX5 : X ≤ e ^ 2 / 5 := by
-    rw [hX]
-    apply div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num)
-    nlinarith
-  have hX0 : 0 ≤ X := by
-    rw [hX]; have : 0 < 1 - e := by linarith
-    positivity
-  rw [hρ]
-  have hd0 : (0 : ℝ) < d := by linarith
-  have e1 : τ * ((d : ℝ) - 1) * (a + X) / (2 * (d : ℝ) ^ 2)
-      = τ * (((d : ℝ) - 1) * a) / (2 * (d : ℝ) ^ 2) + τ * (((d : ℝ) - 1) * X) / (2 * (d : ℝ) ^ 2) := by
-    ring
-  rw [e1]
-  have hda : ((d : ℝ) - 1) * a ≤ 2 * q / 3 := by
-    rw [ha, mul_div_assoc', div_le_iff₀ (by positivity)]
-    nlinarith
-  have t1 : τ * (((d : ℝ) - 1) * a) / (2 * (d : ℝ) ^ 2) ≤ τ * q / (3 * (d : ℝ) ^ 2) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    have := mul_le_mul_of_nonneg_left hda hτ
-    nlinarith [sq_nonneg (d : ℝ)]
-  have t2 : τ * (((d : ℝ) - 1) * X) / (2 * (d : ℝ) ^ 2) ≤ τ * e ^ 2 / (10 * d) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    have h1 : ((d : ℝ) - 1) * X ≤ d * (e ^ 2 / 5) :=
-      mul_le_mul (by linarith) hX5 hX0 hd0.le
-    have h2 := mul_le_mul_of_nonneg_left h1 hτ
-    nlinarith
-  linarith
-
 end Covariance

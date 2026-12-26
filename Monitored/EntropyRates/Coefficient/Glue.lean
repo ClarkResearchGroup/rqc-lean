@@ -1,8 +1,7 @@
-import EntropyRates.Coefficient.BrownianComparison
 import RqcLean.Spectral.Master
 import EntropyRates.Coefficient.BrownianExpansions
-import EntropyRates.Coefficient.Decomposition
-import EntropyRates.Covariance.KBound
+import EntropyRates.Covariance.CovCompScalar
+import ExactEntropy.Fluct.VarZ
 import RqcLean.Spectral.PowerSums
 
 /-!

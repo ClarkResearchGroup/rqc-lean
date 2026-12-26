@@ -8,6 +8,9 @@ and `Designs/TwoCopies/ConnectedBlocksAudit.lean`). `lake build MiscAudit`. -/
 -- from Audit.lean
 #print axioms ExactEntropyStatement.theoremConc
 #print axioms ExactEntropyStatement.theoremConc2
+#print axioms Main.main_eps2
+#print axioms Main.main_eps2_envelope
+#print axioms Main.fluct_eps2
 #print axioms Main.main_eps2_phi
 #print axioms Main.main_eps2_all
 #print axioms ExactEntropyStatement.theorem3
