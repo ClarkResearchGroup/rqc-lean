@@ -322,8 +322,9 @@ theorem pairsKCount_le {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) (
       linarith only [mul_le_mul hk' hL (by norm_num) hk0.le]
     have h2 := mul_le_mul_of_nonneg_left (not_le.1 h).le hnkx
     have h3 := mul_le_mul_of_nonneg_left hm hn0
-    have h4 := mul_le_mul_of_nonneg_left hkL (mul_nonneg hn0 hΛ)
-    linarith only [h1, h2, h3, h4]
+    have h5 := mul_nonneg hn0 hΛ
+    have h4 := mul_le_mul_of_nonneg_left hkL h5
+    linarith only [h1, h2, h3, h4, h5]
 
 end StrongKDesign
 
