@@ -106,7 +106,7 @@ theorem linJ_spec (q : ℕ) : 2 * dropC q ≤ gainK * linJ q := by
 
 /-- **A start of the recursion.** There are `E` and `L ≤ J (k + 2 log n) + 16 k log q / κ + 1` that satisfy the hypotheses
 of `hsN_partCE_matchOut_le_of_profile`. -/
-theorem exists_profile (q k J : ℕ) (hn : 4 ≤ n) :
+theorem exists_linProfile (q k J : ℕ) (hn : 4 ≤ n) :
     ∃ E L : ℕ, 4 * 2 ^ E ≤ n ∧ 2 * n * k * Real.log q ≤ profH k J E L ∧
       (L : ℝ) ≤ J * (k + 2 * Real.log n) + 16 * k * Real.log q / gainK + 1 := by
   obtain ⟨E, hE⟩ : ∃ E, E = Nat.log 2 (n / 4) := ⟨_, rfl⟩
@@ -171,7 +171,7 @@ theorem exists_hsN_matchOut_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ n k :
     have h := Real.log_le_sub_one_of_pos (three_pos : (0 : ℝ) < 3)
     linarith only [h]
   have h30 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
-  obtain ⟨E, L, hE, hL, hLle⟩ := exists_profile q k (linJ q) hn
+  obtain ⟨E, L, hE, hL, hLle⟩ := exists_linProfile q k (linJ q) hn
   -- the four phases
   obtain ⟨s, hs⟩ : ∃ s : ℕ, s = L + linJ q * k := ⟨_, rfl⟩
   obtain ⟨i, hi⟩ : ∃ i : ℕ, i = ⌈40000 * Real.log n⌉₊ := ⟨_, rfl⟩

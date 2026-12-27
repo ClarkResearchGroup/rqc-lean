@@ -346,7 +346,6 @@ theorem exp_sub_le_of_mem_unit {u v : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) (hv : 
     have hu2 : u ^ 2 ≤ u := by nlinarith only [hu, hu1]
     linarith only [h, hu2]
   have h2 := Rqc.exp_neg_le_one_sub_half hv hv1
-  have h0 : 0 ≤ 1 - v / 2 := by linarith only [hv1]
   rw [sub_eq_add_neg, Real.exp_add]
   refine (mul_le_mul h1 h2 (Real.exp_pos _).le (by linarith only [hu])).trans ?_
   have h3 := mul_nonneg hu hv
@@ -362,9 +361,6 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
         a / 1000 * D (π 0) (π 1)) ≤
       (m + 2).factorial * Real.exp (-(2 * s * ∑ i, ∑ j, D i j)) := by
   obtain ⟨X, hX⟩ : ∃ X, X = ∑ i, ∑ j, D i j := ⟨_, rfl⟩
-  have hX0 : 0 ≤ X := by
-    rw [hX]
-    exact sum_nonneg fun i _ => sum_nonneg fun j _ => h0 i j
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hmn : (m : ℝ) + 2 ≤ n := by exact_mod_cast hm
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -375,10 +371,7 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
   have hf0 : (0 : ℝ) ≤ (m + 2).factorial := Nat.cast_nonneg _
   have hdle : ∀ i, ∑ j, D i j ≤ n := fun i => by
     calc ∑ j, D i j ≤ ∑ _j : Fin (m + 2), (1 : ℝ) := sum_le_sum fun j _ => h1 i j
-      _ = m + 2 := by
-          rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-          push_cast
-          ring
+      _ = m + 2 := by simp
       _ ≤ n := hmn
   have hd0 : ∀ i, 0 ≤ ∑ j, D i j := fun i => sum_nonneg fun j _ => h0 i j
   -- the linear bound for one order
@@ -517,8 +510,8 @@ theorem sum_gate_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : 
     have h1 := mul_le_mul_of_nonneg_left (sepSum_le_split (R := R) h₁ h₂ c) hsm0
     have h2 := mul_le_mul_of_nonneg_left (sepSum_split_univ_le e A B R) (by positivity : 0 ≤ a / 4000 / n)
     have h3 : a / 4000 / n * (4 * n) = a / 1000 := by
-      field_simp
-      ring
+      calc a / 4000 / n * (4 * n) = a / 1000 * ((n : ℝ) / n) := by ring
+        _ = a / 1000 := by rw [div_self hn0.ne', mul_one]
     rw [mul_add, h3] at h2
     rw [hG]
     linarith only [h1, h2]
@@ -569,8 +562,8 @@ theorem sepSum_tail_ge {P : List (Finset (Fin n))} {m : ℕ} (c : Fin (m + 2) �
   rw [hrow, hrow, htot, htail, split fun i => ∑ j, g i j]
   have h1 : ∑ i : Fin m, ∑ j, g i.succ.succ j = ∑ i : Fin m, g 0 i.succ.succ + (∑ i : Fin m, g 1 i.succ.succ +
       ∑ i : Fin m, ∑ j : Fin m, g i.succ.succ j.succ.succ) := by
-    rw [sum_congr rfl fun i _ => split fun j => g i.succ.succ j, sum_add_distrib, sum_add_distrib,
-      sum_congr rfl fun i _ => hsymm i.succ.succ 0, sum_congr rfl fun i _ => hsymm i.succ.succ 1]
+    rw [sum_congr rfl fun (i : Fin m) _ => split fun j => g i.succ.succ j, sum_add_distrib, sum_add_distrib,
+      sum_congr rfl fun (i : Fin m) _ => hsymm i.succ.succ 0, sum_congr rfl fun (i : Fin m) _ => hsymm i.succ.succ 1]
   rw [h1, split fun j => g 0 j, split fun j => g 1 j]
   linarith only [hnn 0 0, hnn 0 1, hnn 1 0, hnn 1 1]
 

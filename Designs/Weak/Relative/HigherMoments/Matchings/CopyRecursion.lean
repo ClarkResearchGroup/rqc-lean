@@ -1,3 +1,4 @@
+import Designs.Strong.Relative.MatchingDesign
 import Designs.Weak.Relative.HigherMoments.Matchings.CrossingGain
 import Designs.Weak.Relative.HigherMoments.Merging.LowerCopies
 
@@ -410,7 +411,7 @@ theorem hsN_partCE_matchOut_le_of_profile {k J E L : ℕ} (hq : 2 ≤ q) (hn : 2
         have h2 := IH t (by omega) (by omega) ((Fin h → Reg n q) × α) (dropCopies h t α Y)
           (posSemidef_dropCopies h t α hY) (l + 1) P hP
         have h3 := hsN_haarCE_dropCopies_le h t α Y
-        have h4 := removal_cost_le (q := q) (by omega) hh1 (one_le_pow₀ one_le_two : (1 : ℝ) ≤ 2 ^ profLev k J E s)
+        have h4 := removal_cost_le (q := q) (h := h) (t := t) (by omega) hh1 (one_le_pow₀ one_le_two : (1 : ℝ) ≤ 2 ^ profLev k J E s)
           (by exact_mod_cast hdh) hBτ
         have h5 := profH_removal hC.le hJ hhk
         have e1 : L + J * t - (l + 1) = s - J * h := by

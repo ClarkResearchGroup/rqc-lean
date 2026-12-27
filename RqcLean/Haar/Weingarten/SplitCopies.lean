@@ -370,7 +370,7 @@ theorem regionTwirl_cpLe_approxMap_const (h : 2 * k ^ 2 ≤ Fintype.card κ) (e 
     CPLe (regionTwirl κ k e) (((3 / 2 : ℝ) : ℂ) • approxMap κ k e) := by
   obtain ⟨h1, h2⟩ := glueGamma_le_third Fintype.card_pos h
   refine (regionTwirl_cpLe_approxMap h2 (by linarith only [h1]) e).trans (cpLe_real_smul_of_le (isCP_approxMap h2 e) ?_)
-  rw [inv_le_comm₀ (by linarith only [h1]) (by norm_num)]
+  rw [inv_le_comm₀ (by linarith only [h1]) (by norm_num), show (3 / 2 : ℝ)⁻¹ = 2 / 3 by norm_num]
   linarith only [h1]
 
 /-- The approximate twirl is at most `4/3` times the twirl. -/
@@ -459,7 +459,7 @@ theorem orbitSum_partialTrace (w : (Fin h → κ × ρ) × (Fin h → κ × ρ) 
     orbitSum (fun σ : Perm (Fin h) => pairAct κ σ) (fun v => ∑ c, w (zipC v c)) u =
       ∑ c, orbitSum (fun σ : Perm (Fin h) => pairAct (κ × ρ) σ) w (zipC u c) := by
   unfold orbitSum
-  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun σ _ => ?_
   refine Eq.symm (Fintype.sum_equiv (Equiv.arrowCongr σ.symm (Equiv.refl ρ)) _ _ fun c => ?_)
   refine congrArg w (Prod.ext (funext fun m => ?_) (funext fun m => ?_)) <;> rfl
@@ -493,12 +493,14 @@ theorem orbitForm_partialTrace_le (w : (Fin h → κ × ρ) × (Fin h → κ × 
     calc _ ≤ ∑ u : (Fin h → κ) × (Fin h → κ), (Fintype.card ρ : ℝ) ^ h *
           ∑ c, ‖orbitSum (fun σ : Perm (Fin h) => pairAct (κ × ρ) σ) w (zipC u c)‖ ^ 2 := by
           refine Finset.sum_le_sum fun u _ => ?_
-          rw [orbitSum_partialTrace]
+          rw [orbitSum_partialTrace w u]
           refine (norm_sum_sq_le_card _).trans (le_of_eq ?_)
           rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
       _ ≤ _ := by
           rw [← Finset.mul_sum]
-          exact mul_le_mul_of_nonneg_left (sum_zipC_le _ fun v => sq_nonneg _) (by positivity)
+          exact mul_le_mul_of_nonneg_left
+            (sum_zipC_le (fun v => ‖orbitSum (fun σ : Perm (Fin h) => pairAct (κ × ρ) σ) w v‖ ^ 2) fun v => sq_nonneg _)
+            (by positivity)
   rw [e1, e2, mul_left_comm] at h1
   exact le_of_mul_le_mul_left h1 hG
 
