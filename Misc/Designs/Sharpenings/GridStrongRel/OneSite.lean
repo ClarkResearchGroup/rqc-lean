@@ -50,6 +50,17 @@ abbrev periods (L D : ℕ) (σ : ℕ → Fin D × Fin 2) (t : ℕ) : List (Edge 
 private theorem siteProb_eq_iSup (q : ℕ) (σ : ℕ → Fin D × Fin 2) (t : ℕ) :
     siteProb q D σ L t = ⨆ x, siteRow q (periods L D σ t) x := rfl
 
+theorem suppKernel_nonneg {q : ℕ} (hq : 1 ≤ q) {l : ℕ} (S : Fin l → Edge n) (T T' : Finset (Fin n)) :
+    0 ≤ suppKernel q S T T' := by
+  have h : ∀ m : Fin l → Graphical.Mark, (0 : ℝ) ≤ if Graphical.suppMap S m T = T' then 1 else 0 := fun m => by
+    split_ifs <;> norm_num
+  rw [Graphical.suppKernel_apply]
+  exact Finset.sum_nonneg fun m _ => mul_nonneg (Graphical.wtSeq_nonneg hq m) (h m)
+
+theorem siteProb_nonneg {q : ℕ} (hq : 1 ≤ q) (σ : ℕ → Fin D × Fin 2) (L t : ℕ) :
+    0 ≤ siteProb q D σ L t :=
+  Real.iSup_nonneg fun _ => Finset.sum_nonneg fun _ _ => suppKernel_nonneg hq _ _ _
+
 /-! ## Whole periods -/
 
 private theorem brickwork_add_of_order {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (s T : ℕ) :

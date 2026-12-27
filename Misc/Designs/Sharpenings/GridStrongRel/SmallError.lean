@@ -39,21 +39,12 @@ variable {n L D : ℕ}
 
 /-! ## The support chain under a design -/
 
-private theorem one_lt_cast {q : ℕ} (hq : 2 ≤ q) : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
-
 private theorem four_le_sq {q : ℕ} (hq : 2 ≤ q) : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by
   have h : (2 : ℝ) ≤ q := by exact_mod_cast hq
   nlinarith only [h]
 
 private theorem one_lt_sq_pow {q : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n) : (1 : ℝ) < ((q : ℝ) ^ 2) ^ n :=
   one_lt_pow₀ (by linarith only [four_le_sq hq]) (by omega)
-
-private theorem kernel_nonneg {q : ℕ} (hq : 1 ≤ q) (S : List (Edge n)) (A B : Finset (Fin n)) :
-    0 ≤ suppKernel q S.get A B := by
-  have h : ∀ m : Fin S.length → Graphical.Mark,
-      (0 : ℝ) ≤ if Graphical.suppMap S.get m A = B then 1 else 0 := fun m => by split_ifs <;> norm_num
-  rw [Graphical.suppKernel_apply]
-  exact sum_nonneg fun m _ => mul_nonneg (Graphical.wtSeq_nonneg hq m) (h m)
 
 private theorem kernel_reverse {q : ℕ} (hq : 2 ≤ q) (S : List (Edge n)) (x y : Fin n) :
     suppKernel q S.reverse.get {x} {y} = suppKernel q S.get {y} {x} := by
@@ -340,7 +331,7 @@ private theorem siteRow_le_schedAct {q : ℕ} (hq : 2 ≤ q) (S : List (Edge n))
   refine Finset.sum_le_sum fun y _ => ?_
   rw [← suppKernel_low hq1 S {y} A, kernel_reverse hq S a y, ← lowWeight_of (Finset.singleton_subset_iff.2 ha)]
   exact Finset.single_le_sum (f := fun T => suppKernel q S.get {y} T * lowWeight (q : ℝ) T A)
-    (fun T _ => mul_nonneg (kernel_nonneg hq1 S _ _) (lowWeight_nonneg (Nat.cast_nonneg q) T A))
+    (fun T _ => mul_nonneg (suppKernel_nonneg hq1 _ _ _) (lowWeight_nonneg (Nat.cast_nonneg q) T A))
     (Finset.mem_univ ({a} : Finset (Fin n)))
 
 /-- `|C| q^(-|C|)` is at most `n` times the weight, up to an invariant function that takes care of the full set. -/
@@ -447,9 +438,9 @@ private theorem reach_append {q : ℕ} (hq : 1 ≤ q) (S S' : List (Edge n)) {A 
     (((q : ℝ) ^ 2 + 1) ^ (a + b))⁻¹ ≤ suppKernel q (S ++ S').get A C := by
   have hb : (0 : ℝ) ≤ (((q : ℝ) ^ 2 + 1) ^ b)⁻¹ := by positivity
   rw [suppKernel_append, Matrix.mul_apply, pow_add, mul_inv]
-  exact (mul_le_mul h1 h2 hb (kernel_nonneg hq S' A B)).trans
+  exact (mul_le_mul h1 h2 hb (suppKernel_nonneg hq _ A B)).trans
     (Finset.single_le_sum (f := fun U => suppKernel q S'.get A U * suppKernel q S.get U C)
-      (fun U _ => mul_nonneg (kernel_nonneg hq S' _ _) (kernel_nonneg hq S _ _)) (Finset.mem_univ B))
+      (fun U _ => mul_nonneg (suppKernel_nonneg hq _ _ _) (suppKernel_nonneg hq _ _ _)) (Finset.mem_univ B))
 
 private theorem reach_weaken {q a b : ℕ} (hab : a ≤ b) {x : ℝ} (h : (((q : ℝ) ^ 2 + 1) ^ a)⁻¹ ≤ x) :
     (((q : ℝ) ^ 2 + 1) ^ b)⁻¹ ≤ x := by
@@ -638,10 +629,10 @@ private theorem siteProb_le_siteRow {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ 
         suppKernel q (periods L D σ t).reverse.get U {y} := by
     rw [periods_add hσ, List.reverse_append, suppKernel_append, Matrix.mul_apply]
   rw [h2]
-  exact (mul_le_mul_of_nonneg_right hk (kernel_nonneg hq1 _ _ _)).trans
+  exact (mul_le_mul_of_nonneg_right hk (suppKernel_nonneg hq1 _ _ _)).trans
     (Finset.single_le_sum (f := fun U => suppKernel q (periods L D σ (D * L)).reverse.get {a} U *
         suppKernel q (periods L D σ t).reverse.get U {y})
-      (fun U _ => mul_nonneg (kernel_nonneg hq1 _ _ _) (kernel_nonneg hq1 _ _ _))
+      (fun U _ => mul_nonneg (suppKernel_nonneg hq1 _ _ _) (suppKernel_nonneg hq1 _ _ _))
       (Finset.mem_univ ({x₀} : Finset (Fin (L ^ D)))))
 
 /-! ## The iteration over blocks -/

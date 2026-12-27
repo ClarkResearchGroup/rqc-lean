@@ -146,17 +146,6 @@ private theorem exists_limit {m : ℕ → ℝ} {c η : ℝ} (hc : 0 < c) (hη0 :
 
 /-! ## Elementary facts on `siteProb` -/
 
-private theorem rate_suppKernel_nonneg {q : ℕ} (hq : 1 ≤ q) {l : ℕ} (S : Fin l → Edge n) (T T' : Finset (Fin n)) :
-    0 ≤ suppKernel q S T T' := by
-  have h : ∀ m : Fin l → Graphical.Mark, (0 : ℝ) ≤ if Graphical.suppMap S m T = T' then 1 else 0 := fun m => by
-    split_ifs <;> norm_num
-  rw [Graphical.suppKernel_apply]
-  exact Finset.sum_nonneg fun m _ => mul_nonneg (Graphical.wtSeq_nonneg hq m) (h m)
-
-private theorem rate_siteProb_nonneg {q : ℕ} (hq : 1 ≤ q) (σ : ℕ → Fin D × Fin 2) (L t : ℕ) :
-    0 ≤ siteProb q D σ L t :=
-  Real.iSup_nonneg fun _ => Finset.sum_nonneg fun _ _ => rate_suppKernel_nonneg hq _ _ _
-
 private theorem rate_suppKernel_zero (q : ℕ) (S : Fin 0 → Edge n) : suppKernel q S = 1 := by simp [suppKernel]
 
 private theorem rate_suppKernel_nil (q : ℕ) {S : List (Edge n)} (hS : S = []) : suppKernel q S.get = 1 := by
@@ -177,7 +166,7 @@ private theorem rate_one_le_siteProb_zero {q : ℕ} (hq : 1 ≤ q) (hL : 1 ≤ L
       ∑ y, suppKernel q (periods L D σ 0).reverse.get {(⟨0, hn⟩ : Fin (L ^ D))} {y} :=
     Finset.single_le_sum
       (f := fun y => suppKernel q (periods L D σ 0).reverse.get {(⟨0, hn⟩ : Fin (L ^ D))} {y})
-      (fun _ _ => rate_suppKernel_nonneg hq _ _ _) (Finset.mem_univ _)
+      (fun _ _ => suppKernel_nonneg hq _ _ _) (Finset.mem_univ _)
   exact (h1.ge.trans h2).trans
     (le_ciSup (f := fun x : Fin (L ^ D) => ∑ y, suppKernel q (periods L D σ 0).reverse.get {x} {y})
       (Set.finite_range _).bddAbove ⟨0, hn⟩)
@@ -416,7 +405,7 @@ private theorem exists_rowLe_of_siteSeq {q D b : ℕ} (hq : 2 ≤ q) (hD : 2 ≤
       (2 ^ β * (q : ℝ) ^ (3 * β) * ((q : ℝ) ^ 2 + 1) ^ (4 * D * a) * siteProb q D σ L s) ≤
         ((s : ℝ) + 2) * (c * Q) * x₁ ^ s := by
     rw [pow_mul ((q : ℝ) ^ 2 + 1) (4 * D) a, ← hQ, ← hc, ← hyx]
-    exact rate_good hQ1 hy1.le hQM hc0 (rate_siteProb_nonneg (by omega) σ L s) hp ha
+    exact rate_good hQ1 hy1.le hQM hc0 (siteProb_nonneg (by omega) σ L s) hp ha
   have b2' : 4 * (((s : ℝ) + 2) * (c * Q) * x₁ ^ s) ≤ μ ^ s := by
     calc 4 * (((s : ℝ) + 2) * (c * Q) * x₁ ^ s) = ((s : ℝ) + 2) * (4 * (c * Q)) * x₁ ^ s := by ring
       _ ≤ μ ^ s := hT₂ s hs2
@@ -466,7 +455,7 @@ theorem le_siteProb_of_rate {q D b : ℕ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hb : b 
   refine ⟨max T 1, fun t L ht hL hLb => ?_⟩
   have ht1 : 1 ≤ t := (le_max_right T 1).trans ht
   have h1 : ν < siteSeq q D σ b t ^ ((t : ℝ)⁻¹) := hT t ((le_max_left T 1).trans ht)
-  have h2 : 0 ≤ siteSeq q D σ b t := rate_siteProb_nonneg (by omega) σ _ t
+  have h2 : 0 ≤ siteSeq q D σ b t := siteProb_nonneg (by omega) σ _ t
   obtain ⟨hNb, -, -, hN⟩ := rate_side (b := b) (by omega : 1 ≤ D) hb t
   calc ν ^ t ≤ (siteSeq q D σ b t ^ ((t : ℝ)⁻¹)) ^ t := pow_le_pow_left₀ hν0.le h1.le t
     _ = siteSeq q D σ b t := Real.rpow_inv_natCast_pow h2 (by omega)

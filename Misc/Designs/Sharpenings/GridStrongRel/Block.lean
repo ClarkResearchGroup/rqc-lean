@@ -34,35 +34,6 @@ variable {n L D : ℕ}
 
 /-! ## Preliminaries -/
 
-private theorem one_lt_cast_aux {q : ℕ} (hq : 2 ≤ q) : (1 : ℝ) < q := by
-  exact_mod_cast (show 1 < q by omega)
-
-private theorem nontriv_nonneg_aux (A : Finset (Fin n)) : 0 ≤ nontriv A := by
-  unfold nontriv
-  split_ifs
-  · exact le_rfl
-  · exact zero_le_one
-
-private theorem nontriv_le_one_aux (A : Finset (Fin n)) : nontriv A ≤ 1 := by
-  unfold nontriv
-  split_ifs
-  · exact zero_le_one
-  · exact le_rfl
-
-private theorem schedAct_nontriv_le_one_aux {q : ℝ} (hq : 1 < q) (S : List (Edge n)) (A : Finset (Fin n)) :
-    schedAct q S nontriv A ≤ 1 := by
-  have h := schedAct_le_minConf (F := nontriv) (c := 1) hq S zero_le_one nontriv_le_one_aux A
-  rw [mul_one] at h
-  exact h.trans (pow_le_one₀ (zero_lt_eta hq).le (eta_lt_one' hq).le)
-
-private theorem schedAct_nontriv_trivial_aux (q : ℝ) (S : List (Edge n)) {A : Finset (Fin n)}
-    (h : A = ∅ ∨ A = univ) : schedAct q S nontriv A = 0 := by
-  rcases h with rfl | rfl
-  · rw [schedAct_empty]
-    simp [nontriv]
-  · rw [schedAct_univ]
-    simp [nontriv]
-
 private theorem schedAct_comb_aux (q c : ℝ) (S : List (Edge n)) (F G : Finset (Fin n) → ℝ) (A : Finset (Fin n)) :
     schedAct q S (fun B => F B + c * G B) A = schedAct q S F A + c * schedAct q S G A := by
   induction S generalizing A with
@@ -119,7 +90,7 @@ theorem schedAct_period_le_of_large {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) (hL 
     (hσ : IsBrickOrder D σ) {β m : ℕ} (hm : (m : ℝ) ≤ GridD.fD D (β + 1)) {A : Finset (Fin (L ^ D))} (hA : β < A.card)
     (hA' : β < L ^ D - A.card) {F : Finset (Fin (L ^ D)) → ℝ} {c : ℝ} (hc : 0 ≤ c) (hF : ∀ B, F B ≤ c) :
     schedAct (q : ℝ) (periods L D σ 1) F A ≤ eta q ^ m * c := by
-  have hq1 := one_lt_cast_aux hq
+  have hq1 := one_lt_cast hq
   refine (schedAct_le_minConf hq1 (periods L D σ 1) hc hF A).trans (mul_le_mul_of_nonneg_right ?_ hc)
   exact pow_le_pow_of_le_one (zero_lt_eta hq1).le (eta_lt_one' hq1).le (le_minConf_aux hD hL hσ hm hA hA')
 
@@ -132,15 +103,15 @@ theorem rowLe_period {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) (hL : 2 ≤ L) {σ 
     rw [Nat.cast_one]
     exact le_max_left _ _
   rcases trichotomy_aux 0 A with h | h | h
-  · rw [schedAct_nontriv_trivial_aux _ _ h]
-    exact (zero_lt_eta (one_lt_cast_aux hq)).le
+  · rw [schedAct_nontriv_of_trivial _ _ h]
+    exact (zero_lt_eta (one_lt_cast hq)).le
   · rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · have := Finset.card_pos.2 h1
       omega
     · have := Finset.card_pos.2 h1
       omega
   · have h3 := schedAct_period_le_of_large (F := nontriv) (c := 1) hq hD hL hσ hm h.2.1 h.2.2 zero_le_one
-      nontriv_le_one_aux
+      nontriv_le_one
     rwa [pow_one, mul_one] at h3
 
 /-- In dimension at least two the boundary of large sets is large. -/
@@ -193,7 +164,7 @@ private theorem smallWeight_compl (β : ℕ) (A : Finset (Fin n)) : smallWeight 
 private theorem smallWeight_le {q : ℕ} (hq : 2 ≤ q) (β : ℕ) (E : Finset (Fin n)) :
     smallWeight β E ≤ (if E.Nonempty ∧ E.card ≤ β then (1 : ℝ) else 0) +
       (q : ℝ) ^ β / (q : ℝ) ^ n * (q : ℝ) ^ E.card := by
-  have hq1 := one_lt_cast_aux hq
+  have hq1 := one_lt_cast hq
   have hq0 : (0 : ℝ) < q := zero_lt_one.trans hq1
   have hc : 0 ≤ (q : ℝ) ^ β / (q : ℝ) ^ n * (q : ℝ) ^ E.card :=
     mul_nonneg (div_nonneg (pow_pos hq0 _).le (pow_pos hq0 _).le) (pow_pos hq0 _).le
@@ -221,7 +192,7 @@ private theorem schedAct_smallWeight_le {q : ℕ} (hq : 2 ≤ q) (S : List (Edge
     (hB : (B.Nonempty ∧ B.card ≤ β) ∨ (Bᶜ.Nonempty ∧ Bᶜ.card ≤ β)) :
     schedAct (q : ℝ) S (smallWeight β) B ≤
       2 ^ β * (q : ℝ) ^ (3 * β) * m + (q : ℝ) ^ (2 * β) / (q : ℝ) ^ n := by
-  have hq1 := one_lt_cast_aux hq
+  have hq1 := one_lt_cast hq
   have hq0 : (0 : ℝ) < q := zero_lt_one.trans hq1
   have hn : 1 ≤ n := by
     rcases hB with ⟨⟨x, _⟩, _⟩ | ⟨⟨x, _⟩, _⟩ <;> exact (Nat.zero_le _).trans_lt x.2
@@ -245,21 +216,6 @@ private theorem schedAct_smallWeight_le {q : ℕ} (hq : 2 ≤ q) (S : List (Edge
 
 /-! ## The one-site probability -/
 
-private theorem suppKernel_nonneg_aux {q M : ℕ} (hq : 1 ≤ q) (S : Fin M → Edge n) (T T' : Finset (Fin n)) :
-    0 ≤ suppKernel q S T T' := by
-  have h := Graphical.markEx_mono (L := M) (F := fun _ => 0)
-    (G := fun m => if Graphical.suppMap S m T = T' then (1 : ℝ) else 0) hq fun m => by
-      show (0 : ℝ) ≤ if Graphical.suppMap S m T = T' then (1 : ℝ) else 0
-      split_ifs
-      · exact zero_le_one
-      · exact le_rfl
-  rwa [Graphical.markEx_const, ← Graphical.suppKernel_apply] at h
-
-private theorem siteProb_nonneg_aux {q : ℕ} (hq : 1 ≤ q) (σ : ℕ → Fin D × Fin 2) (t : ℕ) :
-    0 ≤ siteProb q D σ L t := by
-  unfold StrongKDesign.siteProb
-  exact Real.iSup_nonneg fun _ => Finset.sum_nonneg fun _ _ => suppKernel_nonneg_aux hq _ _ _
-
 private theorem siteRow_le_siteProb_aux (q : ℕ) (σ : ℕ → Fin D × Fin 2) (t : ℕ) (x : Fin (L ^ D)) :
     siteRow q (periods L D σ t) x ≤ siteProb q D σ L t := by
   show siteRow q (periods L D σ t) x ≤ ⨆ x, siteRow q (periods L D σ t) x
@@ -274,19 +230,19 @@ private theorem schedAct_period_nontriv_le {q : ℝ} (hq : 1 < q) {σ : ℕ → 
     (A : Finset (Fin (L ^ D))) :
     schedAct q (periods L D σ 1) nontriv A ≤ smallWeight β A + θ * nontriv A := by
   rcases trichotomy_aux β A with h | h | h
-  · rw [schedAct_nontriv_trivial_aux _ _ h]
-    exact add_nonneg (smallWeight_nonneg β A) (mul_nonneg hθ0 (nontriv_nonneg_aux A))
+  · rw [schedAct_nontriv_of_trivial _ _ h]
+    exact add_nonneg (smallWeight_nonneg β A) (mul_nonneg hθ0 (nontriv_nonneg A))
   · have h1 : smallWeight β A = 1 := by
       unfold smallWeight
       exact ite_eq_left h
     rw [h1]
-    exact (schedAct_nontriv_le_one_aux hq _ A).trans
-      (le_add_of_nonneg_right (mul_nonneg hθ0 (nontriv_nonneg_aux A)))
+    exact ((schedAct_nontriv_le hq _ A).trans (nontriv_le_one A)).trans
+      (le_add_of_nonneg_right (mul_nonneg hθ0 (nontriv_nonneg A)))
   · have h1 : nontriv A = 1 := by
       unfold nontriv
       exact ite_eq_right h.1
     rw [h1]
-    exact (hbad A h.2.1 h.2.2 nontriv 1 zero_le_one nontriv_le_one_aux).trans
+    exact (hbad A h.2.1 h.2.2 nontriv 1 zero_le_one nontriv_le_one).trans
       (le_add_of_nonneg_left (smallWeight_nonneg β A))
 
 /-- The end of the block: `r` further periods after `u` periods. -/
@@ -300,7 +256,7 @@ private theorem schedAct_nontriv_end {q : ℝ} (hq : 1 < q) {σ : ℕ → Fin D 
   induction r with
   | zero =>
     rw [Nat.cast_zero, zero_mul, zero_add, pow_zero]
-    exact schedAct_nontriv_le_one_aux hq _ B
+    exact (schedAct_nontriv_le hq _ B).trans (nontriv_le_one B)
   | succ r ih =>
     have h1 := ih fun j hj => h j (by omega)
     have h2 := h r (by omega)
@@ -333,10 +289,10 @@ private theorem schedAct_nontriv_start {q : ℝ} (hq : 1 < q) {σ : ℕ → Fin 
   induction r generalizing A with
   | zero =>
     rw [pow_zero]
-    exact (schedAct_nontriv_le_one_aux hq _ A).trans (le_add_of_nonneg_right hK)
+    exact ((schedAct_nontriv_le hq _ A).trans (nontriv_le_one A)).trans (le_add_of_nonneg_right hK)
   | succ r ih =>
     rcases trichotomy_aux β A with hA | hA | hA
-    · rw [schedAct_nontriv_trivial_aux _ _ hA]
+    · rw [schedAct_nontriv_of_trivial _ _ hA]
       exact add_nonneg (pow_nonneg hθ0 _) hK
     · exact (h (r + 1) (by omega) le_rfl A hA).trans (le_add_of_nonneg_left (pow_nonneg hθ0 _))
     · have h1 : ∀ B, schedAct q (periods L D σ (v + r)) nontriv B ≤ θ ^ r + K :=
@@ -356,7 +312,7 @@ theorem rowLe_block {q : ℕ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hL : 2 ≤ L) {σ :
     RowLe (q : ℝ) (periods L D σ s) (2 * eta q ^ (m * a) + (a + 1) *
       (2 ^ β * (q : ℝ) ^ (3 * β) * ((q : ℝ) ^ 2 + 1) ^ (4 * D * a) * siteProb q D σ L s +
         (q : ℝ) ^ (2 * β) / (q : ℝ) ^ (L ^ D))) := by
-  have hq1 := one_lt_cast_aux hq
+  have hq1 := one_lt_cast hq
   have hD1 : 1 ≤ D := by omega
   have hθ0 : 0 ≤ eta (q : ℝ) ^ m := pow_nonneg (zero_lt_eta hq1).le _
   have hθ1 : eta (q : ℝ) ^ m ≤ 1 := pow_le_one₀ (zero_lt_eta hq1).le (eta_lt_one' hq1).le
@@ -364,7 +320,7 @@ theorem rowLe_block {q : ℕ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hL : 2 ≤ L) {σ :
       ∀ (F : Finset (Fin (L ^ D)) → ℝ) (c : ℝ), 0 ≤ c → (∀ B, F B ≤ c) →
         schedAct (q : ℝ) (periods L D σ 1) F A ≤ eta (q : ℝ) ^ m * c :=
     fun A h1 h2 F c hc hF => schedAct_period_le_of_large hq hD1 hL hσ hm h1 h2 hc hF
-  have hP : 0 ≤ siteProb q D σ L s := siteProb_nonneg_aux (by omega) σ s
+  have hP : 0 ≤ siteProb q D σ L s := siteProb_nonneg (by omega) σ L s
   obtain ⟨X, hX⟩ : ∃ X : ℝ, X = 2 ^ β * (q : ℝ) ^ (3 * β) * ((q : ℝ) ^ 2 + 1) ^ (4 * D * a) * siteProb q D σ L s +
       (q : ℝ) ^ (2 * β) / (q : ℝ) ^ (L ^ D) := ⟨_, rfl⟩
   have hX0 : 0 ≤ X := by

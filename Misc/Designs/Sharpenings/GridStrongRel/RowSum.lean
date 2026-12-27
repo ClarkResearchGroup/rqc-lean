@@ -43,6 +43,8 @@ def nontriv (A : Finset (Fin n)) : ℝ := if A = ∅ ∨ A = univ then 0 else 1
 /-- The paths through `S` that end at a nontrivial set have total weight at most `w`, from every start set. -/
 def RowLe (q : ℝ) (S : List (Edge n)) (w : ℝ) : Prop := ∀ A : Finset (Fin n), schedAct q S nontriv A ≤ w
 
+theorem one_lt_cast {q : ℕ} (hq : 2 ≤ q) : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
+
 theorem nontriv_of_trivial {A : Finset (Fin n)} (h : A = ∅ ∨ A = univ) : nontriv A = 0 := ite_eq_left h
 
 theorem nontriv_of_not {A : Finset (Fin n)} (h : ¬ (A = ∅ ∨ A = univ)) : nontriv A = 1 := ite_eq_right h
