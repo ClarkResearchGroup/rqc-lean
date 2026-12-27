@@ -32,7 +32,6 @@ theorem gridSpeedKDesign : GridSpeedKDesign := by
   have hE0 : 0 < E := by positivity
   refine ⟨2 * D * (5 * 13 + (E + 3) + C), by positivity, fun k L T M ε σ S hk hL hε hε1 hσ hS hT => ?_⟩
   have hn : 2 ≤ L ^ D := GridD.two_le_pow hD hL
-  have hn' : (2 : ℝ) ≤ (L : ℝ) ^ D := by exact_mod_cast hn
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hB := period_isGSweep hL hσ 0
   obtain ⟨-, hl1, -⟩ := log_le_rowA hk hn hε hε1
