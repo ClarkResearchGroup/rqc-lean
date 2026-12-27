@@ -7,6 +7,7 @@ import Designs.Constants.AnyGraph
 import Designs.Constants.AnyGraphStatement
 import Designs.Constants.Basic
 import Designs.Constants.BasicStatement
+import Designs.Constants.GapBounds
 import Designs.Constants.GateStep
 import Designs.Constants.PairDefect
 import Designs.Constants.PairDefectArith
@@ -127,6 +128,7 @@ import Designs.KCopies.Step6DefectShrinks.SmallWeight
 import Designs.KCopies.Step6DefectShrinks.StartValue
 import Designs.KCopies.Step6DefectShrinks.Transfer
 import Designs.KCopies.Step7CloseRecursion.Close
+import Designs.KCopies.Step7CloseRecursion.ConstantBounds
 import Designs.KCopies.Step7CloseRecursion.Constants
 import Designs.KCopies.Step7CloseRecursion.Count
 import Designs.KCopies.Step7CloseRecursion.Decay
