@@ -158,7 +158,7 @@ theorem mean_setStep (X : RandomSchedule n) (e : Gate n) (h : List (Edge n) → 
     have e4 : X.mean (fun L => h L I + h L J) = X.mean (fun L => h L I) + X.mean (fun L => h L J) :=
       X.mean_add (fun L => h L I) fun L => h L J
     have e5 : moveRate q * X.mean (fun L => h L I + h L J) =
-        moveRate q * (X.mean (fun L => h L I) + X.mean (fun L => h L J)) := congrArg (fun z => moveRate q * z) e4
+        moveRate q * (X.mean (fun L => h L I) + X.mean (fun L => h L J)) := congrArg (fun z : ℝ => moveRate q * z) e4
     exact (congrArg X.mean e2).trans (e3.trans (e5.trans (e1 fun B => X.mean fun L => h L B).symm))
 
 section Means
@@ -188,7 +188,7 @@ theorem mean_setAct (s : ℕ) (c : Finset (Fin n) → ℝ) :
       have e5 : (iidSchedule w h0 h1 0).mean (fun G => setAct q ((L ++ e :: G).map toGate) c A) =
           setAct q ((L ++ [e]).map toGate) c A :=
         mean_iid_zero h0 h1 fun G => setAct q ((L ++ e :: G).map toGate) c A
-      exact congrArg (fun z => w e * z) (e5.trans e4)
+      exact congrArg (fun z : ℝ => w e * z) (e5.trans e4)
     have e3 : (iidSchedule w h0 h1 s).mean (fun L =>
           ∑ e, w e * setStep q (toGate e) (setAct q (L.map toGate) c) A) =
         ∑ e, w e * setStep q (toGate e) ((edgeStep q w)^[s] c) A := by
@@ -201,7 +201,7 @@ theorem mean_setAct (s : ℕ) (c : Finset (Fin n) → ℝ) :
           setStep q (toGate e) ((edgeStep q w)^[s] c) A :=
         (mean_setStep (iidSchedule w h0 h1 s) (toGate e) (fun L => setAct q (L.map toGate) c) A).trans
           (congrArg (fun g => setStep q (toGate e) g A) (funext ih))
-      exact congrArg (fun z => w e * z) e6
+      exact congrArg (fun z : ℝ => w e * z) e6
     have e4 : (edgeStep q w)^[s + 1] c A = edgeStep q w ((edgeStep q w)^[s] c) A :=
       congrFun (Function.iterate_succ_apply' (edgeStep q w) s c) A
     exact e1.trans ((congrArg (iidSchedule w h0 h1 s).mean (funext e2)).trans (e3.trans e4.symm))
@@ -219,7 +219,7 @@ theorem mean_plusValue (hq : 1 < q) (s : ℕ) (c : Finset (Fin n) → ℝ) (S : 
   refine Finset.sum_congr rfl fun B _ => ?_
   refine ((iidSchedule w h0 h1 s).mean_const_mul (plusValue q S B) fun L =>
     setAct q (L.map toGate) c B).trans ?_
-  exact (congrArg (fun z => plusValue q S B * z) (mean_setAct h0 h1 s c B)).trans (mul_comm _ _)
+  exact (congrArg (fun z : ℝ => plusValue q S B * z) (mean_setAct h0 h1 s c B)).trans (mul_comm _ _)
 
 /-- A schedule applied to an averaged density. -/
 theorem act_meanAct (t : ℕ) (R : List (Gate n)) (f : Config n → ℝ) (x : Config n) :
@@ -230,7 +230,7 @@ theorem act_meanAct (t : ℕ) (R : List (Gate n)) (f : Config n → ℝ) (x : Co
       (fun γ => act q ((List.ofFn γ).map toGate) f) x
   have e2 : ∑ γ : Fin t → Edge n, schedWeight w γ * act q R (act q ((List.ofFn γ).map toGate) f) x =
       ∑ γ : Fin t → Edge n, schedWeight w γ * act q ((List.ofFn γ).map toGate ++ R) f x :=
-    Finset.sum_congr rfl fun γ _ => congrArg (fun z => schedWeight w γ * z)
+    Finset.sum_congr rfl fun γ _ => congrArg (fun z : ℝ => schedWeight w γ * z)
       (congrFun (act_append ((List.ofFn γ).map toGate) R f) x).symm
   exact e1.trans e2
 
@@ -573,7 +573,7 @@ theorem abs_mean_relDev_le_of (hq : 2 ≤ q) (hn : 2 ≤ n) (G : SimpleGraph (Fi
       2 * kappaPow n q * ∑ D, (edgeStep q (reW G))^[m + k] H D * plusValue q S D :=
     ((iidSchedule (reW G) h0 h1 (m + k)).mean_const_mul (2 * kappaPow n q) fun B =>
       ∑ D, H D * plusValue q (B.map toGate ++ S) D).trans
-        (congrArg (fun z => 2 * kappaPow n q * z) (mean_plusValue h0 h1 hq1 (m + k) H S))
+        (congrArg (fun z : ℝ => 2 * kappaPow n q * z) (mean_plusValue h0 h1 hq1 (m + k) H S))
   have h4 : ∀ D, (edgeStep q (reW G))^[m + k] H D ≤ if Transient D then ρ * runCost q else 0 := by
     intro D
     have e3 : (edgeStep q (reW G))^[m + k] H D = (edgeStep q (reW G))^[m] ((edgeStep q (reW G))^[k] H) D :=

@@ -159,7 +159,7 @@ theorem meanCollision_randomEdgeLaw (hq : 2 ≤ q) {w : Edge n → ℝ} (hw : �
     fun S => ApproxDesign.integral_circuitLaw S hs
   rw [h1, Finset.sum_mul]
   refine Finset.sum_congr rfl fun S _ => ?_
-  rw [← h2 S, meanCollision_circuitLaw hq S x, mul_assoc]
+  rw [← h2 S, meanCollision_circuitLaw hq S x, mul_assoc (schedWeight w S)]
 
 end BlockEquilibration.Collision.RandomEdges
 

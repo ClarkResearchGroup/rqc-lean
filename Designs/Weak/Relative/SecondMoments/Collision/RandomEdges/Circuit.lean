@@ -67,7 +67,7 @@ theorem mean_iid_succ (j : ℕ) (f : List (Edge n) → ℝ) :
   change ∑ e : Edge n, w e * (RandomSchedule.concat (List.replicate j (edgeBlock w h0 h1))).mean
     (fun G => f ([e] ++ G)) = _
   refine Finset.sum_congr rfl fun e _ => ?_
-  exact congrArg (fun z => w e * z) (mean_iid_eq h0 h1 j fun G => f (e :: G)).symm
+  exact congrArg (fun z : ℝ => w e * z) (mean_iid_eq h0 h1 j fun G => f (e :: G)).symm
 
 /-- `a + b` independent gates are `a` gates and then `b` gates. -/
 theorem mean_iid_add (a b : ℕ) (f : List (Edge n) → ℝ) :
@@ -372,6 +372,8 @@ theorem middle_rate {C E L s : ℝ} (hC : 1 ≤ C) (hE : 1 ≤ E) (hs : C * E * 
 /-- The rate of the last block. -/
 theorem last_rate {A E L δ₀ : ℝ} {j : ℕ} (hE : 1 ≤ E) (hδ₀ : 0 ≤ δ₀) (hA : 0 ≤ A) (hj : 2 * E * (A + L) ≤ j) :
     δ₀ * A * (1 - 1 / E / 2) ^ j ≤ Real.exp (-L) * δ₀ := by
+  -- `A ≥ 0` holds in the application, but the proof does not need it
+  have _ := hA
   have hE0 : 0 < E := by linarith only [hE]
   have h1E : 1 / E ≤ 1 := (div_le_one hE0).2 hE
   have h1 : (1 - 1 / E / 2) ^ j ≤ Real.exp (-(1 / E / 2)) ^ j :=
