@@ -7,6 +7,7 @@ import Designs.Constants.AnyGraph
 import Designs.Constants.AnyGraphStatement
 import Designs.Constants.Basic
 import Designs.Constants.BasicStatement
+import Designs.Constants.GapBounds
 import Designs.Constants.GateStep
 import Designs.Constants.PairDefect
 import Designs.Constants.PairDefectArith
@@ -127,6 +128,7 @@ import Designs.KCopies.Step6DefectShrinks.SmallWeight
 import Designs.KCopies.Step6DefectShrinks.StartValue
 import Designs.KCopies.Step6DefectShrinks.Transfer
 import Designs.KCopies.Step7CloseRecursion.Close
+import Designs.KCopies.Step7CloseRecursion.ConstantBounds
 import Designs.KCopies.Step7CloseRecursion.Constants
 import Designs.KCopies.Step7CloseRecursion.Count
 import Designs.KCopies.Step7CloseRecursion.Decay
@@ -366,17 +368,13 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.Colouring
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringBurnIn
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringSites
 import Designs.Strong.Additive.HigherMoments.Sweeps.Design
-import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
 import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
-import Designs.Strong.Additive.HigherMoments.Sweeps.Middle
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeedStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.Ordinary
 import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweep
 import Designs.Strong.Additive.HigherMoments.Sweeps.SeedFilter
 import Designs.Strong.Additive.HigherMoments.Sweeps.SmallSystems
-import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 import Designs.Strong.Additive.SecondMoments.Architectures
 import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer

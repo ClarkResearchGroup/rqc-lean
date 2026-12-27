@@ -3,15 +3,20 @@ import Designs.Operational.RelativeForms
 import Designs.TwoCopies.Criteria.RandomEdgeSameTypes
 import Designs.Weak.Relative.HigherMoments.RandomEdges.UntouchedSites
 import Designs.Weak.Relative.SecondMoments.Brickwork.Proof
+import Misc.Designs.Sharpenings.GridWeak.Conflicts
 import Misc.Designs.Sharpenings.GridWeak.Site
 import Misc.Designs.Sharpenings.GridWeak.Statement
 
 /-!
 # Grid brickwork, two copies, weak relative error: proof
 
-`gridWeakRel` proves `GridWeakRel`. By `near_site` the flip of a grid edge changes the ratio of the kernel to its
-stationary law little; the flips along a spanning tree connect all labels of equal parity (`flips_tree`), and the row
-sums of the kernel are one (`ratio_of_compare_col`). `exists_params` chooses the depths of the phases.
+`isRelativeDesign_of_shells`: relative error of a circuit on any graph with boxes and connected shells (`ShellGeom`),
+from a bound on the weight, over the last layers, of the sets in a box. By `near_site` the flip of an edge changes the
+ratio of the kernel to its stationary law little; the flips along a spanning tree connect all labels of equal parity
+(`flips_tree`), and the row sums of the kernel are one (`ratio_of_compare_col`).
+
+`gridWeakRel` proves `GridWeakRel` from it: `wt_grid_le` bounds the weight, `exists_params` chooses the depths of the
+phases.
 -/
 
 open Finset Matrix
@@ -23,7 +28,7 @@ namespace StrongDesign.GridWeak
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
 
-variable {n L D : ℕ}
+variable {n L D R N : ℕ}
 
 /-- `ratio_of_compare` for a fixed starting label: the ratios of the kernel to the stationary law differ at most by the
 factor `c`. -/
@@ -300,37 +305,6 @@ theorem exists_params {q ε : ℝ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hε : 0 < ε) 
 
 /-! ## The theorem -/
 
-/-- A site other than `0` has a smaller neighbour. -/
-private theorem exists_par (x : Fin (L ^ D)) (hx : x.1 ≠ 0) : ∃ y : Fin (L ^ D), y.1 < x.1 ∧ gridDAdj L D x y := by
-  obtain ⟨i, hi⟩ : ∃ i, (finFunctionFinEquiv.symm x i).1 ≠ 0 := by
-    by_contra h
-    push Not at h
-    refine hx ?_
-    rw [← finFunctionFinEquiv.apply_symm_apply x, finFunctionFinEquiv_apply]
-    exact Finset.sum_eq_zero fun i _ => by rw [h i, zero_mul]
-  set f := finFunctionFinEquiv.symm x with hf
-  have hfi := (f i).2
-  set g := Function.update f i ⟨(f i).1 - 1, by omega⟩ with hg
-  have hgi : (finFunctionFinEquiv g).1 / L ^ i.1 % L = (f i).1 - 1 := by
-    rw [← finFunctionFinEquiv_symm_apply_val, Equiv.symm_apply_apply, hg, Function.update_self]
-  have hlt : (finFunctionFinEquiv g).1 / L ^ i.1 % L + 1 < L := by omega
-  have hxe : x = (brickGate L D i (finFunctionFinEquiv g) hlt).1.2 := by
-    apply finFunctionFinEquiv.symm.injective
-    rw [GridDBrick.symm_brickGate_snd, Equiv.symm_apply_apply, ← hf]
-    funext j
-    by_cases hji : j = i
-    · subst hji
-      rw [Function.update_self]
-      exact Fin.ext (by simp only [hgi]; omega)
-    · rw [Function.update_of_ne hji, hg, Function.update_of_ne hji]
-  refine ⟨finFunctionFinEquiv g, ?_, ?_⟩
-  · have : x.1 = (finFunctionFinEquiv g).1 + L ^ i.1 := congrArg Fin.val hxe
-    have : 0 < L ^ i.1 := pow_pos (by omega) _
-    omega
-  · have h := GridDBrick.gridDAdj_brickGate i (finFunctionFinEquiv g) hlt
-    rw [← hxe] at h
-    exact GridD.gridDAdj_symm h
-
 private theorem val_init {q : ℝ} (hq : 1 < q) (σ τ : Config n) (R : List (Edge n)) (d : Gate n) :
     val q σ R (SLab.init τ) / pairW q d (SLab.init τ) =
       2 ^ n * (∏ i ∈ (univ.erase d.fst).erase d.snd, siteW q (τ i)) *
@@ -372,6 +346,93 @@ private theorem flipLe_of_near {q lam : ℝ} (hq : 1 < q) (h0 : 0 ≤ lam) {σ :
   refine le_of_mul_le_mul_left (a := 1 + lam) ?_ (by linarith)
   nlinarith only [h1, mul_nonneg (mul_nonneg h0 h0) ha2, mul_nonneg h0 ha2]
 
+/-- **Relative error from a bound `θ x` on the weight, over the last `s` layers, of the sets in a box around `x`.** -/
+theorem isRelativeDesign_of_shells {q : ℕ} (G : ShellGeom n D R N) (hq : 2 ≤ q) (hn : 2 ≤ n) (hD : 1 ≤ D)
+    (hN : 1 ≤ N) {w₁ w₂ s m T₀ T : ℕ} {B ε : ℝ} (hT₀ : T₀ = N * (w₁ + w₂) + s) (hT : T₀ ≤ T)
+    (hB : 2 * (rad m T₀ : ℝ) + 3 ≤ B) (hBR : B ≤ R) (hw₁ : (1 - pPrime q) ^ w₁ * B ^ D ≤ 1 / 3)
+    (hw₂ : 3 * B ^ D * (1 - pPrime q / 2) ^ w₂ ≤ 1) (θ : Fin n → ℝ)
+    (hθ : ∀ x, ∀ A : Finset (Fin n), A.Nonempty → A ⊆ G.box x (rad m T₀ - s) →
+      wt q ((List.range' (N * (w₁ + w₂)) s).flatMap G.lay) A ≤ θ x)
+    (hθ1 : ∀ x, θ x ≤ 1 / 6) (hε : 0 < ε) (hε1 : ε ≤ 1) (hsum : ∑ x, (9 * θ x + (1 / 3) ^ m) ≤ ε / 4) :
+    ApproxDesign.IsRelativeDesign (ApproxDesign.circuitLaw q ((List.range T).flatMap G.lay).get) 2 ε := by
+  have _hN := hN
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq1 : (1 : ℝ) < q := by linarith
+  have hθ0 : ∀ z, 0 ≤ θ z := fun z => (wt_nonneg (n := n) hq1 _ {z}).trans
+    (hθ z {z} (singleton_nonempty z) (singleton_subset_iff.2 (G.mono z (Nat.zero_le _) (G.self_mem z))))
+  -- the errors of the single flips
+  obtain ⟨lam, hlam⟩ : ∃ lam : Fin n → ℝ, ∀ z, lam z = 9 * θ z + (1 / 3) ^ m :=
+    ⟨fun z => 9 * θ z + (1 / 3) ^ m, fun _ => rfl⟩
+  have hlam0 : ∀ z, 0 ≤ lam z := fun z => by
+    have := hθ0 z
+    rw [hlam]
+    positivity
+  have hlamsum : ∑ z, lam z ≤ ε / 4 := by simpa only [hlam] using hsum
+  have hlam1 : ∀ z, 2 * lam z ≤ 1 := fun z => by
+    linarith [(Finset.single_le_sum (fun i _ => hlam0 i) (mem_univ z)).trans hlamsum]
+  -- the gates in the order of the kernel
+  obtain ⟨S, hS⟩ : ∃ S, S = (List.range' 0 T₀).flatMap G.lay ++ (List.range' T₀ (T - T₀)).flatMap G.lay := ⟨_, rfl⟩
+  have hsplit : (List.range T).flatMap G.lay = S := by
+    have h := flatMap_range'_add G.lay 0 T₀ (T - T₀)
+    rw [Nat.zero_add, Nat.add_sub_cancel' hT] at h
+    rw [hS, List.range_eq_range']
+    exact h
+  have hgates : toGateList ((List.range T).flatMap G.lay).get = (S.map toGate).reverse := by
+    rw [toGateList_get, hsplit]
+  have hc : 1 - ε / 2 ≤ ∏ z, (1 - 2 * lam z) := by
+    refine le_trans ?_ (StrongKDesign.one_sub_sum_le_prod univ (fun z => by linarith [hlam0 z]) hlam1)
+    rw [← Finset.mul_sum]
+    linarith only [hlamsum]
+  have hcpos : 0 < 1 - ε / 2 := by linarith only [hε1]
+  -- the first period touches every site
+  have hw : w₂ ≠ 0 := by
+    intro h
+    have hB3 : 3 ≤ B := le_trans (by linarith [(Nat.cast_nonneg (rad m T₀) : (0 : ℝ) ≤ _)]) hB
+    have hBD : 1 ≤ B ^ D := one_le_pow₀ (by linarith)
+    rw [h, pow_zero, mul_one] at hw₂
+    linarith only [hw₂, hBD]
+  have hNT : N * 1 ≤ N * (w₁ + w₂) := Nat.mul_le_mul_left N (by omega)
+  have hcov : ∀ k, ∃ e ∈ toGateList ((List.range T).flatMap G.lay).get, k = e.fst ∨ k = e.snd := by
+    intro k
+    obtain ⟨y, hy⟩ : ∃ y, G.adj k y := by
+      by_cases h0 : k.1 = 0
+      · obtain ⟨i, hi⟩ : ∃ i : Fin n, i.1 = 1 := ⟨⟨1, by omega⟩, rfl⟩
+        have hi0 : i.1 ≠ 0 := by omega
+        have h1 := G.par_lt i hi0
+        have h2 := G.par_adj i hi0
+        have h3 : G.par i = k := Fin.ext (by omega)
+        rw [h3] at h2
+        exact ⟨i, G.adj_symm h2⟩
+      · exact ⟨G.par k, G.par_adj k h0⟩
+    obtain ⟨t, ht, e, he, hes⟩ := G.adj_gate 0 hy
+    refine ⟨toGate e, ?_, ?_⟩
+    · rw [toGateList_get, List.mem_reverse]
+      exact List.mem_map_of_mem (List.mem_flatMap.2 ⟨t, List.mem_range.2 (by omega), he⟩)
+    · rcases ends_of_edgeSym hes with ⟨h1, -⟩ | ⟨-, h1⟩
+      · exact Or.inl h1.symm
+      · exact Or.inr h1.symm
+  refine (StrongKDesign.isRelativeDesign_circuitLaw_iff (by omega) _ 2 ε).2
+    ((StrongKDesign.relErr_iff_weakRelLe (q := q) (by omega) _ ε).1 (relErr_of_momentBetween
+      (momentBetween_of_kernel_ratio (by omega) hq hcov fun ς τ hςτ => ?_)))
+  rw [hgates]
+  have h0 : ∀ y, 0 ≤ schedKernel q (S.map toGate).reverse ς y / piWeight q y := fun y =>
+    div_nonneg (schedKernel_nonneg hq1 _ _ _) (piWeight_pos hq1 y).le
+  have hcmp : ∀ τ τ', parity τ = parity ς → parity τ' = parity ς →
+      (1 - ε / 2) * (schedKernel q (S.map toGate).reverse ς τ / piWeight q τ) ≤
+        schedKernel q (S.map toGate).reverse ς τ' / piWeight q τ' := by
+    intro τ τ' h h'
+    refine (mul_le_mul_of_nonneg_right hc (h0 τ)).trans ?_
+    refine flips_tree h0 G.par G.par_lt (fun z => 1 - 2 * lam z) (fun z => by linarith [hlam1 z])
+      (fun z => by linarith [hlam0 z]) (fun x hx => ?_) (h.trans h'.symm)
+    have hnear : ∀ τ, Near (q : ℝ) ς ⟨x, G.par x, G.adj_ne (G.par_adj x hx)⟩ (lam x) S (SLab.init τ) := fun τ => by
+      rw [hlam x, hS]
+      exact near_append hq1 (near_site G hq2 hD hT₀ hB hBR hw₁ hw₂ (G.par_adj x hx) (hθ x) (hθ1 x) τ) _ ς
+    exact flipLe_of_near hq1 (hlam0 x) hnear
+  obtain ⟨h2, h3⟩ := ratio_of_compare_col hq1 hcpos hcmp τ hςτ
+  refine ⟨by linarith only [h2, hε], h3.trans ?_⟩
+  rw [div_le_iff₀ hcpos]
+  nlinarith only [hε, hε1]
+
 /-- Proof of `GridWeakRel`: weak 2-designs with relative error from brickwork on a `D`-dimensional grid. -/
 theorem gridWeakRel : StrongKDesign.GridWeakRel := by
   intro q D L T σ ε hq hD hε hε1 hσ hpair hL hT
@@ -380,11 +441,12 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
   obtain ⟨w₁, w₂, P, m, T₀, B, hT₀, hB, hBL, hw₁, hw₂, hP1, hP2, hm, hTT⟩ := exists_params hq2 hD hε hε1 hL
   have hTT' : T₀ ≤ T := by exact_mod_cast hTT.trans hT
   have hB3 : 3 ≤ B := le_trans (by linarith [(Nat.cast_nonneg (rad m T₀) : (0 : ℝ) ≤ _)]) hB
-  have hL3 : 3 ≤ L := by exact_mod_cast hB3.trans hBL
+  have hrL : 2 * rad m T₀ + 3 ≤ L := by exact_mod_cast hB.trans hBL
   have hn2 : 2 ≤ L ^ D := GridD.two_le_pow (by omega) (by omega)
   have hBD : 1 ≤ B ^ D := one_le_pow₀ (by linarith)
   have hr0 := eta_pos' hq2
-  -- the errors of the single flips
+  have hT₁ : T₀ = 2 * D * (w₁ + w₂) + 2 * D * (P + 1) := by rw [hT₀]; ring
+  -- the bound on the weights
   set θ : Fin (L ^ D) → ℝ := fun z => eta q ^
     (if (cuts z (rad m T₀)).card = D then D * P else 4 * (D - (cuts z (rad m T₀)).card) * P) with hθ
   have hθ0 : ∀ z, 0 ≤ θ z := fun z => pow_nonneg hr0.le _
@@ -395,59 +457,21 @@ theorem gridWeakRel : StrongKDesign.GridWeakRel := by
     · field_simp
   have hθ1 : ∀ z, θ z ≤ 1 / 6 := fun z =>
     (Finset.single_le_sum (fun i _ => hθ0 i) (mem_univ z)).trans (hsum.trans (by linarith))
-  set lam : Fin (L ^ D) → ℝ := fun z => 9 * θ z + (1 / 3) ^ m with hlam
-  have hlam0 : ∀ z, 0 ≤ lam z := fun z => by
-    have := hθ0 z
-    positivity
-  have hlamsum : ∑ z, lam z ≤ ε / 4 := by
-    simp only [hlam, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+  have hlamsum : ∑ z, (9 * θ z + (1 / 3) ^ m) ≤ ε / 4 := by
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     push_cast
     linarith only [hsum, hm]
-  have hlam1 : ∀ z, 2 * lam z ≤ 1 := fun z => by
-    linarith [(Finset.single_le_sum (fun i _ => hlam0 i) (mem_univ z)).trans hlamsum]
-  -- the gates in the order of the kernel
-  have hgates : toGateList (brickwork L D T σ).get =
-      ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse := by
-    rw [toGateList_get]
-    unfold slab
-    rw [← List.flatMap_append]
-    conv_rhs => rw [show List.range' T₀ (T - T₀) = List.range' (0 + T₀) (T - T₀) by rw [Nat.zero_add],
-      List.range'_append_1, Nat.add_sub_cancel' hTT', ← List.range_eq_range']
-    rfl
-  have hc : 1 - ε / 2 ≤ ∏ z, (1 - 2 * lam z) := by
-    refine le_trans ?_ (StrongKDesign.one_sub_sum_le_prod univ (fun z => by linarith [hlam0 z]) hlam1)
-    rw [← Finset.mul_sum]
-    linarith only [hlamsum]
-  have hcpos : 0 < 1 - ε / 2 := by linarith only [hε1]
-  choose par hpar hadj using exists_par (L := L) (D := D)
-  have hcov : ∀ k, ∃ e ∈ toGateList (brickwork L D T σ).get, k = e.fst ∨ k = e.snd := by
-    refine cover_toGateList (Grid.everyTouched_of (R := T / (2 * D)) hn2 _ ?_
-      (hasWindows_mono (fun B hB => GridD.isWindow_of_gridD (by omega) hB)
-        (GridDBrick.hasWindows_brickwork hσ (List.ofFn_get _))))
-    rw [Nat.le_div_iff_mul_le (by omega), one_mul]
-    exact le_trans (by rw [hT₀]; exact Nat.le_mul_of_pos_right _ (by omega)) hTT'
-  refine (StrongKDesign.isRelativeDesign_circuitLaw_iff (by omega) _ 2 ε).2
-    ((StrongKDesign.relErr_iff_weakRelLe (q := q) (by omega) _ ε).1 (relErr_of_momentBetween
-      (momentBetween_of_kernel_ratio (by omega) hq hcov fun ς τ hςτ => ?_)))
-  rw [hgates]
-  have h0 : ∀ y, 0 ≤ schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς y /
-      piWeight q y := fun y => div_nonneg (schedKernel_nonneg hq1 _ _ _) (piWeight_pos hq1 y).le
-  have hcmp : ∀ τ τ', parity τ = parity ς → parity τ' = parity ς → (1 - ε / 2) *
-      (schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς τ / piWeight q τ) ≤
-      schedKernel q ((slab L D σ 0 T₀ ++ slab L D σ T₀ (T - T₀)).map toGate).reverse ς τ' / piWeight q τ' := by
-    intro τ τ' h h'
-    refine (mul_le_mul_of_nonneg_right hc (h0 τ)).trans ?_
-    refine flips_tree h0 (fun x => if hx : x.1 ≠ 0 then par x hx else x)
-      (fun x hx => by rw [dite_eq_left hx]; exact hpar x hx) (fun z => 1 - 2 * lam z) (fun z => by linarith [hlam1 z])
-      (fun z => by linarith [hlam0 z]) (fun x hx => ?_) (h.trans h'.symm)
-    have hf := flipLe_of_near hq1 (hlam0 x) (fun τ => near_append hq1
-      (near_site hq2 hD hσ hpair hT₀ hB hBL hw₁ hw₂ (hadj x hx) (le_refl (θ x)) (hθ1 x) τ) (slab L D σ T₀ (T - T₀)) ς)
-    simpa only [dite_eq_left hx] using hf
-  obtain ⟨h2, h3⟩ := ratio_of_compare_col hq1 hcpos hcmp τ hςτ
-  refine ⟨by linarith only [h2, hε], h3.trans ?_⟩
-  rw [div_le_iff₀ hcpos]
-  nlinarith only [hε, hε1]
+  have hwt : ∀ (z : Fin (L ^ D)) (A : Finset (Fin (L ^ D))), A.Nonempty → A ⊆ box z (rad m T₀ - 2 * D * (P + 1)) →
+      wt q (slab L D σ (2 * D * (w₁ + w₂)) (2 * D * (P + 1))) A ≤ θ z := fun z A _ hA => by
+    have hr : rad m T₀ - 2 * D * (P + 1) + 2 * D * (P + 1) = rad m T₀ :=
+      Nat.sub_add_cancel (by unfold rad; omega)
+    have h := wt_grid_le (P := P) (a := w₁ + w₂) hq1 hD hσ hpair z (by omega) hA
+    rw [hr] at h
+    exact h
+  have h := isRelativeDesign_of_shells (gridGeom (L := L) hD hσ) hq hn2 (by omega) (by omega) hT₁ hTT' hB hBL hw₁ hw₂
+    θ hwt hθ1 hε hε1 hlamsum
+  exact h
 
 end StrongDesign.GridWeak
 

@@ -147,25 +147,30 @@ theorem aFwdLe_small_sweeps (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k 
       rw [hS]
       exact htv p p' hr hpk α ρ hρ
 
-/-- **The middle conclusion on a small system.** For all `q ≥ 2`, `g ≥ 1`, `γ > 0` there is `C > 0` such that for all
+/-- The constant of `middleWinAt_small_sweeps`. -/
+def smallSweepsC (q g : ℕ) (γ : ℝ) : ℝ :=
+  (3 * Real.log q + 2) / Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) + 1
+
+/-- **The middle conclusion on a small system.** Let `C = smallSweepsC q g γ`. For all
 `k ≥ 2`, `n ≥ 2`, `0 < θ ≤ 1` and every `G` with `PathGapGe q k γ`, blocks of `N ≥ N₀` consecutive sweeps of `G`, with
 `N₀ ≤ C (k n + log(1/θ))`, give `MiddleWinAt` with error `θ`, for any seed accuracy `η`. Connectedness of `G` is not
 assumed: every sweep of `G` is a window. -/
 theorem middleWinAt_small_sweeps (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g) (hγ : 0 < γ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 →
+    0 < smallSweepsC q g γ ∧ ∀ (k n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 →
       PathGapGe q k γ →
-      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ C * (k * n + Real.log (1 / θ)) ∧
+      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ smallSweepsC q g γ * (k * n + Real.log (1 / θ)) ∧
         ∀ N, N₀ ≤ N → ∀ η : ℝ, MiddleWinAt n q k (Tiled N (GraphSweep G g)) θ 1 η := by
   have hq1 : 1 ≤ q := by omega
   have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast (by omega : 1 < q))
   have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
+  unfold smallSweepsC
   set r : ℝ := Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) with hr
   have hr0 : 0 < r := Real.log_pos (by
     have : 0 < γ ^ 2 / (2 * (g : ℝ) ^ 2) := by positivity
     linarith)
   set D : ℝ := (3 * Real.log q + 2) / r + 1 with hD
   have hD0 : 0 < D := by positivity
-  refine ⟨D, hD0, fun k n θ G hk hn hθ hθ1 hgap => ?_⟩
+  refine ⟨hD0, fun k n θ G hk hn hθ hθ1 hgap => ?_⟩
   set Λ := Real.log (1 / θ) with hΛ
   have hΛ0 : 0 ≤ Λ := Real.log_nonneg (by rw [le_div_iff₀ hθ]; linarith)
   have hkn : (1 : ℝ) ≤ k * n := by

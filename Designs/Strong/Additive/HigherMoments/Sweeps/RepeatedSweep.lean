@@ -1,6 +1,6 @@
 import Designs.Model.LayeredSweep
 import Designs.Model.SweepStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
+import Designs.Strong.Additive.HigherMoments.Sweeps.Design
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamUnified
@@ -13,8 +13,7 @@ import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 # One fixed sweep repeated: strong `k`-designs
 
 Proofs of the statements of `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`: the two-copy counts
-`profileK2`, `diameterSweeps` and
-`pathPowerK2` are inserted into `SweepSharpDesignPoly`.
+`profileK2`, `diameterSweeps` and `pathPowerK2` are inserted into `SweepSharpDesign`.
 
 ## Main results
 
@@ -92,73 +91,90 @@ theorem K2Tiled.anti {n q : ℕ} {Pw Pw' : List (Edge n) → Prop} {R₂ : ℝ �
     (hP : ∀ B, Pw' B → Pw B) : K2Tiled n q Pw' R₂ :=
   fun ε' h0 h1 R M S hS hR => h ε' h0 h1 R M S (Tiled.mono hS hP) hR
 
-/-- The logarithm of a two-copy bound at seed accuracy `(ε / (2nk))^A`, in units of `k log(2k) log(2nk/ε)`. -/
-theorem headline_seed_log {n k : ℕ} {ε A : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1) (hA : 0 < A) :
-    0 ≤ Real.log (n / (ε / (2 * n * k)) ^ A) ∧
-      Real.log (n / (ε / (2 * n * k)) ^ A) ≤ (1 + A) * (k * Real.log (2 * k) * Real.log (2 * n * k / ε)) ∧
-      1 ≤ k * Real.log (2 * k) * Real.log (2 * n * k / ε) := by
+/-- `1 ≤ log (2nk/ε) ≤ rowA k n ε` and `log n ≤ log (2nk/ε)`. -/
+theorem log_le_rowA {k n : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log (2 * n * k / ε) ≤ rowA k n ε ∧ 1 ≤ Real.log (2 * n * k / ε) ∧ Real.log n ≤ Real.log (2 * n * k / ε) := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hk0 : (0 : ℝ) < k := by linarith
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   obtain ⟨h1, h2⟩ := headline_logs hk hn hε hε1
-  set L := Real.log (2 * n * k / ε) with hL
-  have hkl : 1 ≤ (k : ℝ) * Real.log (2 * k) := one_le_mul_of_one_le_of_one_le (by linarith) h1
-  have hLle : L ≤ k * Real.log (2 * k) * L := le_mul_of_one_le_left (by linarith) hkl
   have hnX : (n : ℝ) ≤ 2 * n * k / ε := by
     rw [le_div_iff₀ hε]
     have h := mul_le_mul_of_nonneg_left hε1 hn0.le
     have h' := le_mul_of_one_le_right (by positivity : (0 : ℝ) ≤ 2 * n) (show (1 : ℝ) ≤ k by linarith)
     linarith only [h, h', hn0]
-  have hln : Real.log n ≤ L := Real.log_le_log hn0 hnX
-  have hln0 : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
-  have e : Real.log (n / (ε / (2 * n * k)) ^ A) = Real.log n + A * L := by
-    have hbase : 0 < ε / (2 * n * k) := by positivity
-    rw [Real.log_div hn0.ne' (Real.rpow_pos_of_pos hbase _).ne', Real.log_rpow hbase,
-      show ε / (2 * n * k) = (2 * n * k / ε)⁻¹ by rw [inv_div], Real.log_inv, ← hL]
-    ring
-  have hAL : 0 ≤ A * L := mul_nonneg hA.le (by linarith)
-  have hmain := mul_le_mul_of_nonneg_left hLle (show 0 ≤ 1 + A by linarith)
-  rw [e]
-  exact ⟨by linarith only [hln0, hAL], by linear_combination hln + hmain, le_trans (by linarith only [h2]) hLle⟩
+  have hkl : 1 ≤ (k : ℝ) * Real.log (2 * k) := one_le_mul_of_one_le_of_one_le (by linarith) h1
+  refine ⟨le_mul_of_one_le_left (by linarith) hkl, by linarith, Real.log_le_log hn0 hnX⟩
 
-/-- **`PeriodicProfileDesign` holds.** -/
+/-- The logarithms of a two-copy count at the seed accuracy `ε' = ε⁴ / (160000 k⁶)` of `SweepSharpDesign`:
+`0 ≤ log (n/ε') ≤ log (2n/ε') ≤ 13 log (2nk/ε)`. -/
+theorem headline_seed_log {n k : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    0 ≤ Real.log (n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ∧
+      Real.log (n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ≤ Real.log (2 * n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ∧
+      Real.log (2 * n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ≤ 13 * Real.log (2 * n * k / ε) := by
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have h2 := (headline_logs hk hn hε hε1).2
+  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  have hε'0 : 0 < ε' := by positivity
+  refine ⟨?_, Real.log_le_log (by positivity) (div_le_div_of_nonneg_right (by linarith only [hn2]) hε'0.le), ?_⟩
+  · refine Real.log_nonneg ?_
+    rw [hε', le_div_iff₀ (by positivity), one_mul, div_le_iff₀ (by positivity)]
+    have h4 : ε ^ 4 ≤ 1 := pow_le_one₀ hε.le hε1
+    have h6 : (1 : ℝ) ≤ (k : ℝ) ^ 6 := one_le_pow₀ (by linarith only [hk2])
+    have h7 : 1 ≤ (n : ℝ) * (160000 * (k : ℝ) ^ 6) :=
+      one_le_mul_of_one_le_of_one_le (by linarith only [hn2]) (by linarith only [h6])
+    exact h4.trans h7
+  · have hX : 2 * (n : ℝ) / ε' ≤ 2 ^ 18 * (2 * n * k / ε) ^ 6 := by
+      have e : 2 * (n : ℝ) / ε' = 160000 * (2 * n * (k ^ 6 / ε ^ 4)) := by
+        rw [hε']
+        field_simp
+      have e' : (2 * n * k / ε) ^ 6 = (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by
+        rw [div_pow, mul_pow, mul_div_assoc]
+      have h3 : 2 * (n : ℝ) ≤ (2 * n) ^ 6 := le_self_pow₀ (by linarith only [hn2]) (by norm_num)
+      have h4 : (k : ℝ) ^ 6 / ε ^ 4 ≤ k ^ 6 / ε ^ 6 :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_of_le_one hε.le hε1 (by norm_num))
+      have h5 := mul_le_mul h3 h4 (by positivity) (by positivity)
+      rw [e, e']
+      have h6 : 0 ≤ (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by positivity
+      linarith only [h5, h6]
+    have h := Real.log_le_log (by positivity) hX
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h
+    push_cast at h
+    linarith only [h, h2, Real.log_two_lt_d9]
+
+/-- **`PeriodicProfileDesign` holds.** `SweepSharpDesign` is applied with `g = 2Δ`; the logarithm of the two-copy
+count at the seed accuracy `ε⁴ / (160000 k⁶)` is absorbed in the step from `sweepC q (2Δ)` to `sweepC q (2Δ + 1)`. -/
 theorem periodicProfileDesign : PeriodicProfileDesign := by
-  intro q Δ hq
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
-  refine ⟨C + 52 * (2 + A) + 2, by linarith, ?_⟩
-  intro k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
-  refine H k n ε G (fun B => B = B₀) (boundaryR₂ Δ G) R M S hk hn hε hε1 hconn
-    (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB)
+  intro q Δ hq k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
+  have hΔ : 1 ≤ Δ := by
+    have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+    exact (hconn.preconnected.degree_pos_of_nontrivial ⟨0, by omega⟩).trans_le (hdeg _)
+  refine sweepSharpDesign q (2 * Δ) hq (by omega) k n ε G (fun B => B = B₀) (boundaryR₂ Δ G) R M S hk hn hε hε1 hconn
+    (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg le_rfl hB)
     (K2Tiled.anti (K2Windows.tiled (profileK2 n q Δ G hn hq hconn hdeg))
       (fun B h => h ▸ coversG_of_layeredSweep hB)) hS ?_
-  obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
-  set ε' := (ε / (2 * n * k)) ^ A
+  obtain ⟨hA, h2, -⟩ := log_le_rowA hk hn hε hε1
+  obtain ⟨h0, h1, hlog⟩ := headline_seed_log hk hn hε hε1
+  have hlog0 := h0.trans h1
+  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6)
   have hW := boundarySum_nonneg G
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hε' : 0 < ε' := by
-    have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-    positivity
-  have hlog : Real.log (2 * n / ε') = Real.log 2 + Real.log (n / ε') := by
-    rw [mul_div_assoc, Real.log_mul two_ne_zero (div_pos hn0 hε').ne']
-  have hl2 := Real.log_two_lt_d9
-  norm_num at hl2
   have hR0 : 0 ≤ boundaryR₂ Δ G ε' := by
-    have : 0 ≤ Real.log (2 * n / ε') := by
-      rw [hlog]
-      exact add_nonneg (Real.log_nonneg one_le_two) h0
     unfold boundaryR₂
     positivity
   have hceil := (Nat.ceil_lt_add_one hR0).le
+  have hstep := mul_le_mul_of_nonneg_right (sweepC_add_le (q := q) (g := 2 * Δ) (by omega) (by omega))
+    (show 0 ≤ rowA k n ε by linarith only [hA, h2])
   unfold boundaryR₂ at hceil ⊢
-  rw [hlog] at hceil ⊢
-  linear_combination hR + 2 * hceil + 52 * h1 + 52 * h2 + 52 * hl2 + 2 * h2
+  linarith only [hR, hceil, hlog, hA, h2, hstep]
 
 /-- **`PeriodicDesign` holds.** -/
 theorem periodicDesign : PeriodicDesign := by
   intro q Δ χ hq
-  obtain ⟨Cp, hCp, Hp⟩ := periodicProfileDesign q Δ hq
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
+  have hCp : 0 < sweepC q (2 * Δ + 1) := sweepC_pos (by omega) (by omega)
+  have Hp := periodicProfileDesign q Δ hq
+  have H := sweepSharpDesign q (2 * Δ + 1) hq (by omega)
+  generalize sweepC q (2 * Δ + 1) = Cp at hCp Hp H
   -- the two-copy bound in terms of `sweepPhi`
   obtain ⟨Cd, hCd, Hd⟩ : ∃ Cd : ℝ, 0 < Cd ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
       (B₀ : List (Edge n)), 2 ≤ n → G.Connected → (∀ v, G.degree v ≤ Δ) → LayeredSweep G χ B₀ →
@@ -173,38 +189,37 @@ theorem periodicDesign : PeriodicDesign := by
       simp only [sweepPhi, ite_eq_right hΔ]
       exact K2Tiled.anti (Hd n G hn hconn hdeg) fun B h => h ▸ ⟨coversG_of_layeredSweep hB, hB.1⟩
   set C₁ := max (48 * (Δ : ℝ)) Cp with hC₁
-  set C₂ := max (2 * Cd) (C + 2 * Cd * (1 + A) + 2) with hC₂
+  set C₂ := max (2 * Cd) (Cp + 26 * Cd + 2) with hC₂
   refine ⟨max C₁ C₂, lt_max_of_lt_left (lt_max_of_lt_right hCp), ?_⟩
   intro k n ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
-  obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
-  set L := (k : ℝ) * Real.log (2 * k) * Real.log (2 * n * k / ε) with hL
-  have hL0 : 0 ≤ L := by linarith
-  have hassoc : ∀ a : ℝ, a * k * Real.log (2 * k) * Real.log (2 * n * k / ε) = a * L := fun a => by
-    rw [hL]
-    ring
+  obtain ⟨hA, h2, -⟩ := log_le_rowA hk hn hε hε1
+  obtain ⟨h0, h1, h1'⟩ := headline_seed_log hk hn hε hε1
+  change _ * (_ + rowA k n ε) ≤ _ at hR
+  set L := rowA k n ε
+  have hL0 : 0 ≤ L := by linarith only [hA, h2]
   have hW := boundarySum_nonneg G
   have hΦ : 0 ≤ sweepPhi q Δ G := by
     unfold sweepPhi
     split_ifs <;> positivity
   rcases _root_.le_total (boundarySum G) (sweepPhi q Δ G) with h | h
   · refine Hp k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS ?_
-    rw [hassoc]
     rw [min_eq_left h] at hR
     have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_left C₁ C₂) : 48 * (Δ : ℝ) ≤ _) hW
     have b := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_left C₁ C₂) : Cp ≤ max C₁ C₂) hL0
     linear_combination hR + a + b
   · refine H k n ε G (fun B => B = B₀) _ R M S hk hn hε hε1 hconn
       (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB) (Hd n G B₀ hn hconn hdeg hB) hS ?_
-    rw [hassoc]
     rw [min_eq_right h] at hR
-    set ε' := (ε / (2 * n * k)) ^ A
+    set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6)
+    change 2 * (⌈Cd * (sweepPhi q Δ G + Real.log ((n : ℝ) / ε'))⌉₊ : ℝ) + Cp * L ≤ R
     have hR0 : 0 ≤ Cd * (sweepPhi q Δ G + Real.log (n / ε')) := mul_nonneg hCd.le (by linarith)
     have hceil := (Nat.ceil_lt_add_one hR0).le
     have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right C₁ C₂) : 2 * Cd ≤ max C₁ C₂) hΦ
     have b := mul_le_mul_of_nonneg_right
-      ((le_max_right _ _).trans (le_max_right C₁ C₂) : C + 2 * Cd * (1 + A) + 2 ≤ max C₁ C₂) hL0
-    have d := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * Cd)
-    linear_combination hR + a + b + d + 2 * hceil + 2 * h2
+      ((le_max_right _ _).trans (le_max_right C₁ C₂) : Cp + 26 * Cd + 2 ≤ max C₁ C₂) hL0
+    have d := mul_le_mul_of_nonneg_left (show Real.log (n / ε') ≤ 13 * L by linarith only [h1, h1', hA])
+      (by positivity : (0 : ℝ) ≤ 2 * Cd)
+    linear_combination hR + a + b + d + 2 * hceil + 2 * hA + 2 * h2
 
 end StrongKDesign
 

@@ -3111,3 +3111,21 @@ Deleted: `aFwdLe_allToAll_small`, `middleAllToAll`, `staticLe_lcC`, `mqC_fifth`,
 |---|---|---|
 | `randomEdgePolyC q` (`Results/Constants`) | `2·10⁹ (1 + log q)²` | `10¹² (1 + log q)³` |
 | the lower bound of `randomEdgePolyC q` (`PolynomialInK/Design`) | `le_randomEdgePolyC`: `2·10⁹ ≤ randomEdgePolyC q` | `ten_pow_le_randomEdgePolyC`: `10¹² ≤ randomEdgePolyC q` |
+
+## Sweeps: one theorem for a general 2-design depth (27 December 2026)
+
+`S/` is `Designs/Strong/Additive/HigherMoments/Sweeps/`.
+
+Deleted, with the theorem that replaces each headline:
+
+| deleted | use instead |
+|---|---|
+| `SweepSharpDesignPoly`, `sweepSharpDesignPoly`, `sweepSharpDesignPoly_of` (`S/Statement`, `S/DesignPoly`): seed accuracy `(ε/(2nk))^A` | `SweepSharpDesign`, `sweepSharpDesign`: seed accuracy `ε⁴/(160000 k⁶)`, constant `sweepC q g` |
+| `MiddleSweepSharp`, `middleSweepSharp`, `middleSweepSharp_ge` (`S/MiddleStatement`, `S/Middle`) | `MiddleSweepSeed`, `middleSweepSeed` |
+| `qs_bounds`, `gsM_le_log` (`Designs/KCopies/Step7CloseRecursion/Constants`) | `qsL_le`, `qsN_le`, `gsM_le` (`ConstantBounds` there) |
+
+Also deleted: `qsec_sweep_sharp`, `qsecLe_sweep_sharp`, `one_le_qsN`, `polyBdd_gsP1`, `middleWinAt_sweeps_of_harm`, `pfW_le_log`,
+`pfW_le_sq`, `PolyBdd` and its lemmas.
+
+Changed: `headline_seed_log` (`S/RepeatedSweep`) is about the seed accuracy `ε⁴/(160000 k⁶)`; `log_le_rowA` moved from
+`S/Architectures` to `S/RepeatedSweep`; `secLe_ordinary_sweepSharp` no longer states `24 ≤ ordSweepsC q g γ`.

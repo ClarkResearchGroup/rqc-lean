@@ -2,6 +2,7 @@ import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Strong.Additive.HigherMoments.Sweeps.SeedFilter
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeedStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
+import Designs.KCopies.Step7CloseRecursion.ConstantBounds
 import Designs.KCopies.Step7CloseRecursion.Decay
 import Designs.Strong.Additive.HigherMoments.Sweeps.Ordinary
 
@@ -20,7 +21,7 @@ entropy `θ²/16` of Haar, and the blocks are reassembled. The move costs a dist
 * `drel_filtered_le`: entropy decay of one harmonic block with Bell weights at most `D₀ α^|A|`;
 * `sum_abs_le_of_filtered`: the bound for one mixed sector;
 * `middleWinAt_of_blockDecay`: the middle conclusion from the decay of the harmonic blocks;
-* **`middleSweepSeed`**: `MiddleSweepSeed` holds.
+* **`middleSweepSeed`**: `MiddleSweepSeed` holds, with the constant `sweepC q g / 10`.
 -/
 
 open Matrix
@@ -545,47 +546,96 @@ theorem seed_logs (hk : 2 ≤ k) (hn : 2 ≤ n) {θ t z : ℝ} (hθ : 0 < θ) (h
     linarith
   exact ⟨hlogt, hlogt0, hlogD⟩
 
+/-- The factor `l³ (g G)²` of `sweepC`, `l = 1 + log q` and `G = 1 + log g`, dominates the factors of the lower-order
+terms of the count. -/
+theorem sweepC_factors {l G x : ℝ} (hl : 1 ≤ l) (hG : 1 ≤ G) (hx : 1 ≤ x) :
+    1 ≤ l ^ 3 * (x * G) ^ 2 ∧ x ^ 2 ≤ l ^ 3 * (x * G) ^ 2 ∧ l ^ 2 * G ≤ l ^ 3 * (x * G) ^ 2 ∧
+      l ^ 2 * x ^ 2 ≤ l ^ 3 * (x * G) ^ 2 ∧ l ^ 2 * x ^ 2 * G ≤ l ^ 3 * (x * G) ^ 2 := by
+  have hl2 : 1 ≤ l ^ 2 := one_le_pow₀ hl
+  have hx2 : 1 ≤ x ^ 2 := one_le_pow₀ hx
+  have h : l ^ 2 * x ^ 2 * G ≤ l ^ 3 * (x * G) ^ 2 := by
+    have h1 := le_mul_of_one_le_right (show 0 ≤ l ^ 2 * x ^ 2 * G by positivity) (one_le_mul_of_one_le_of_one_le hl hG)
+    exact h1.trans_eq (by ring)
+  have h2 : l ^ 2 * x ^ 2 ≤ l ^ 2 * x ^ 2 * G := le_mul_of_one_le_right (by positivity) hG
+  have h3 : x ^ 2 ≤ l ^ 2 * x ^ 2 := le_mul_of_one_le_left (by positivity) hl2
+  have h4 : l ^ 2 * G ≤ l ^ 2 * x ^ 2 * G :=
+    mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity) hx2) (by positivity)
+  exact ⟨hx2.trans (h3.trans (h2.trans h)), h3.trans (h2.trans h), h4.trans h, h2.trans h, h⟩
+
+/-- `ordSweepsC ≤ 11059202 (1 + log q)² g²` for path gap at least `1/5`. -/
+theorem ordSweepsC_le (hq : 2 ≤ q) (hg : 1 ≤ g) {γ : ℝ} (hγ : 1 / 5 ≤ γ) :
+    ordSweepsC q g γ ≤ 11059202 * ((1 + Real.log q) ^ 2 * (g : ℝ) ^ 2) := by
+  have hl : 1 ≤ 1 + Real.log q := by linarith only [rs_log_q_nonneg hq]
+  have hg2 : (1 : ℝ) ≤ (g : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hg)
+  have h1 := mul_le_mul_of_nonneg_right (pk_locC_le hq hγ) (zero_le_one.trans hg2)
+  have h2 : 1 ≤ (1 + Real.log q) * (g : ℝ) ^ 2 := one_le_mul_of_one_le_of_one_le hl hg2
+  have h3 : 1 + 3456 * locC q γ * (g : ℝ) ^ 2 ≤ 11059201 * ((1 + Real.log q) * (g : ℝ) ^ 2) := by
+    linarith only [h1, h2]
+  have h4 := mul_le_mul_of_nonneg_right h3 (zero_le_one.trans hl)
+  have h5 : 1 ≤ (1 + Real.log q) ^ 2 * (g : ℝ) ^ 2 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hl) hg2
+  unfold ordSweepsC
+  linarith only [h4, h5]
+
+/-- `smallSweepsC ≤ 154 (1 + log q) g²` for path gap at least `1/5`. -/
+theorem smallSweepsC_le (hq : 2 ≤ q) (hg : 1 ≤ g) {γ : ℝ} (hγ : 1 / 5 ≤ γ) :
+    smallSweepsC q g γ ≤ 154 * ((1 + Real.log q) * (g : ℝ) ^ 2) := by
+  have hx := rs_log_q_nonneg hq
+  have hg2 : (1 : ℝ) ≤ (g : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hg)
+  have h1 := mul_le_mul_of_nonneg_left (sweep_log_inv_le hg hγ).2 (show 0 ≤ 3 * Real.log q + 2 by linarith only [hx])
+  have h2 : 1 ≤ (1 + Real.log q) * (g : ℝ) ^ 2 := one_le_mul_of_one_le_of_one_le (by linarith only [hx]) hg2
+  have h3 : (3 * Real.log q + 2) * (51 * (g : ℝ) ^ 2) ≤ 153 * ((1 + Real.log q) * (g : ℝ) ^ 2) := by
+    linarith only [hg2]
+  unfold smallSweepsC
+  rw [mul_one_div] at h1
+  linarith only [h1, h2, h3]
+
 /-- **`MiddleSweepSeed` holds**: seed error `θ² / (64 k²)`. -/
 theorem middleSweepSeed : MiddleSweepSeed := by
-  intro q g hq hg
-  obtain ⟨γ, hγ, hgap⟩ := exists_pathGapGe hq
-  obtain ⟨Cs, hCs, Hs⟩ := qsec_sweep_sharp q g γ hq hγ
-  obtain ⟨Co, hCo, Ho⟩ := secLe_ordinary_sweepSharp q g γ hq hg hγ
-  obtain ⟨Cb, hCb⟩ : ∃ v, v = 3 * Cs + Co := ⟨_, rfl⟩
-  obtain ⟨Csm, hCsm, Hsm⟩ := middleWinAt_smallN_sweeps q g γ Cb hq hg hγ (by rw [hCb]; positivity)
-  obtain ⟨Cm, hCm⟩ : ∃ v, v = 2 / Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) + 1 := ⟨_, rfl⟩
-  have hq1 : 1 ≤ q := by omega
-  have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq1)
-  have hCm0 : 0 ≤ Cm := by
-    have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
-    have : 0 < Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) :=
-      Real.log_pos (lt_add_of_pos_right _ (by positivity))
-    rw [hCm]
-    positivity
-  obtain ⟨CT, hCT⟩ : ∃ v, v = 13 + 18 * Cs * Real.log q := ⟨_, rfl⟩
-  obtain ⟨C, hC⟩ : ∃ v, v = max Csm (CT + 3 * (Cs + Co) + 1 + Cm) := ⟨_, rfl⟩
-  have hC1 : Csm ≤ C := hC ▸ le_max_left _ _
-  have hC2 : CT + 3 * (Cs + Co) + 1 + Cm ≤ C := hC ▸ le_max_right _ _
-  refine ⟨C, 1 / 64, lt_of_lt_of_le hCsm hC1, by norm_num,
-    fun k n θ G hk hn hθ hθ2 hconn => ?_⟩
-  replace hgap := hgap k
+  intro q g hq hg k n θ G hk hn hθ hθ2 hconn
   classical
+  have hgap := pathGapGe_value hq k
+  have hγ5 := one_fifth_le_pathGapGe_value hq
+  generalize ((q : ℝ) - 1) ^ 2 / ((q : ℝ) ^ 2 + 1) = γ at hgap hγ5
+  have hγ : 0 < γ := lt_of_lt_of_le (by norm_num) hγ5
+  have hx := rs_log_q_nonneg hq
+  have hG := one_le_one_add_log hg
+  have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast hg
+  obtain ⟨hY1, hY2, hY3, hY4, hY5⟩ := sweepC_factors (show 1 ≤ 1 + Real.log q by linarith only [hx]) hG hg1
   obtain ⟨hΛ1, hL1, hLΛ, -⟩ := mw_logs hk hn hθ hθ2
-  obtain ⟨Λ, hΛ⟩ : ∃ v, v = Real.log (2 * n * k / θ) := ⟨_, rfl⟩
-  rw [← hΛ] at hΛ1 hLΛ ⊢
-  obtain ⟨Lk, hLk⟩ : ∃ v, v = Real.log (2 * k) := ⟨_, rfl⟩
-  rw [← hLk] at hL1 hLΛ ⊢
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hkL : 1 ≤ (k : ℝ) * Lk := by nlinarith
-  have hbase : 0 ≤ (k : ℝ) * Lk * Λ := mul_nonneg (by linarith) (by linarith)
-  have hfin : ∀ A : ℝ, 0 ≤ A → A ≤ C → ∀ N : ℕ, (N : ℝ) ≤ A * ((k : ℝ) * Lk * Λ) →
-      (N : ℝ) ≤ C * k * Lk * Λ := fun A _ hA N hN => by
-    refine hN.trans ((mul_le_mul_of_nonneg_right hA hbase).trans_eq (by ring))
-  by_cases hsmall : (n : ℝ) ≤ Cb * Λ
-  · obtain ⟨N₀, hN₀, h⟩ := Hsm k n θ G hk hn hθ hθ2 hgap (by rw [← hΛ]; exact hsmall)
-    rw [← hΛ, ← hLk] at hN₀
-    exact ⟨N₀, hfin Csm hCsm.le hC1 N₀ (hN₀.trans_eq (by ring)), h N₀ le_rfl _⟩
+  have hsC : sweepC q g / 10 * rowA k n θ = 2000000000000 * ((1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2 *
+      (k * Real.log (2 * k) * Real.log (2 * n * k / θ))) := by
+    unfold sweepC rowA
+    ring
+  rw [hsC]
+  -- `P = k log(2k) log(2nk/θ)` and `Y`, the factor of `sweepC`
+  have hP1 : Real.log (2 * n * k / θ) ≤ k * Real.log (2 * k) * Real.log (2 * n * k / θ) :=
+    le_mul_of_one_le_left (by linarith only [hΛ1]) (one_le_mul_of_one_le_of_one_le (by linarith only [hk']) hL1)
+  have hP2 : k * Real.log (2 * n * k / θ) ≤ k * Real.log (2 * k) * Real.log (2 * n * k / θ) :=
+    mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by linarith only [hk']) hL1) (by linarith only [hΛ1])
+  have hl0 : 0 ≤ 1 + Real.log q := by linarith only [hx]
+  have hG0 : 0 ≤ 1 + Real.log g := by linarith only [hG]
+  have hΛ0 : 0 ≤ Real.log (2 * n * k / θ) := by linarith only [hΛ1]
+  have hL0 : 0 ≤ Real.log (2 * k) := by linarith only [hL1]
+  set Y : ℝ := (1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2 with hY
+  set P : ℝ := k * Real.log (2 * k) * Real.log (2 * n * k / θ) with hP
+  have hP0 : 0 ≤ P := by positivity
+  have hY0 : 0 ≤ Y := zero_le_one.trans hY1
+  have hW1 : 1 ≤ Y * P := one_le_mul_of_one_le_of_one_le hY1 (hΛ1.trans hP1)
+  by_cases hsmall : (n : ℝ) ≤ 12006 * ((1 + Real.log q) * (1 + Real.log g)) * Real.log (2 * n * k / θ)
+  · obtain ⟨N₀, hN₀, h⟩ := (middleWinAt_smallN_sweeps q g γ (12006 * ((1 + Real.log q) * (1 + Real.log g))) hq hg hγ
+      (by positivity)).2 k n θ G hk hn hθ hθ2 hgap hsmall
+    refine ⟨N₀, hN₀.trans ?_, h N₀ le_rfl _⟩
+    have h1 : 12006 * ((1 + Real.log q) * (1 + Real.log g)) + 1 ≤ 12007 * ((1 + Real.log q) * (1 + Real.log g)) := by
+      linarith only [one_le_mul_of_one_le_of_one_le (show 1 ≤ 1 + Real.log q by linarith only [hx]) hG]
+    have h2 := mul_le_mul (smallSweepsC_le hq hg hγ5) h1 (by positivity) (by positivity)
+    have h3 := mul_le_mul_of_nonneg_right h2 hP0
+    have h4 := mul_le_mul_of_nonneg_right hY5 hP0
+    have h5 : 0 ≤ Y * P := by linarith only [hW1]
+    calc _ = smallSweepsC q g γ * (12006 * ((1 + Real.log q) * (1 + Real.log g)) + 1) * P := by rw [hP]; ring
+      _ ≤ _ := h3
+      _ = 1849078 * ((1 + Real.log q) ^ 2 * (g : ℝ) ^ 2 * (1 + Real.log g) * P) := by ring
+      _ ≤ _ := by linarith only [h4, h5]
   push Not at hsmall
   obtain ⟨t, ht⟩ : ∃ v, v = θ ^ 2 / 16 := ⟨_, rfl⟩
   obtain ⟨z, hz⟩ : ∃ v, v = 1 / 64 * θ ^ 2 / (k : ℝ) ^ 2 := ⟨_, rfl⟩
@@ -593,84 +643,71 @@ theorem middleSweepSeed : MiddleSweepSeed := by
   have ht1 : t ≤ 1 := by
     have : θ ^ 2 ≤ (1 / 2) ^ 2 := pow_le_pow_left₀ hθ.le hθ2 2
     rw [ht]; linarith
-  have hz0 : 0 < z := by rw [hz]; positivity
   obtain ⟨hlogt, hlogt0, hlogD⟩ := seed_logs hk hn hθ hθ2 ht hz
-  rw [← hΛ] at hlogt hlogD
-  have hCsn : Cs * Real.log (2 * n * k / t) ≤ n := by
-    have h1 := mul_le_mul_of_nonneg_left hlogt hCs.le
-    have h2 : 0 ≤ Co * Λ := mul_nonneg hCo.le (by linarith)
-    have h3 : Cb * Λ = 3 * (Cs * Λ) + Co * Λ := by rw [hCb]; ring
-    have h4 : Cs * (3 * Λ) = 3 * (Cs * Λ) := by ring
-    linarith
-  have hCon : Co * Real.log (2 * k) ≤ n := by
-    rw [← hLk]
-    have h1 := mul_le_mul_of_nonneg_left hLΛ hCo.le
-    have h2 : 0 ≤ Cs * Λ := mul_nonneg hCs.le (by linarith)
-    have h3 : Cb * Λ = 3 * (Cs * Λ) + Co * Λ := by rw [hCb]; ring
-    linarith
-  obtain ⟨L, Nq, -, hLb, hNq, hQ, -⟩ := Hs k n t G hk ht0 ht1 hconn hgap hCsn
-  obtain ⟨No, hNo, hord⟩ := Ho k n t G hk hn ht0 ht1 hconn hgap hCon
-  rw [← hLk] at hNq hNo
-  obtain ⟨T₁, hT₁⟩ : ∃ v, v = ⌈3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * L * Real.log q)⌉₊ := ⟨_, rfl⟩
-  obtain ⟨E, hE⟩ : ∃ v, v = max (max Nq No) 1 := ⟨_, rfl⟩
-  obtain ⟨M, hM⟩ : ∃ v, v = mwN2 k g γ θ := ⟨_, rfl⟩
+  have hLb : (qsL n q k g γ t : ℝ) ≤
+      12006 * ((1 + Real.log q) * (1 + Real.log g)) * Real.log (2 * n * k / θ) := by
+    refine (qsL_le hq hk hg hγ5 (by omega) ht0 ht1).trans ?_
+    have h := mul_le_mul_of_nonneg_left hlogt (mul_nonneg hl0 hG0)
+    linarith only [h]
+  have hLn : qsL n q k g γ t ≤ n := by exact_mod_cast hLb.trans hsmall.le
+  have hpf : 2 * pfW q k ≤ n := by
+    have h1 : Real.log (2 * n * k / θ) ≤ (1 + Real.log q) * (1 + Real.log g) * Real.log (2 * n * k / θ) :=
+      le_mul_of_one_le_left hΛ0 (one_le_mul_of_one_le_of_one_le (by linarith only [hx]) hG)
+    have h2 : (2 : ℝ) * pfW q k ≤ n := by linarith only [pfW_le_twelve_log hq hk, hLΛ, h1, hsmall, hΛ0]
+    exact_mod_cast h2
+  obtain ⟨No, hNo, hord⟩ := secLe_ordinary_sweepSharp q g γ hq hγ k n t G hk hn ht0 ht1 hconn hgap hpf
+  obtain ⟨T₁, hT₁⟩ : ∃ v, v = ⌈3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * qsL n q k g γ t * Real.log q)⌉₊ := ⟨_, rfl⟩
+  obtain ⟨E, hE⟩ : ∃ v, v = max (max (qsN n q k g γ t) No) 1 := ⟨_, rfl⟩
   have hE1 : 1 ≤ E := hE ▸ le_max_right _ _
   have hlogD0 : 0 ≤ Real.log (max 4 z⁻¹) := Real.log_nonneg (le_trans (by norm_num) (le_max_left _ _))
   -- the number of sweeps
-  have hT₁b : (T₁ : ℝ) ≤ CT * ((k : ℝ) * Lk * Λ) := by
-    have h0 : 0 ≤ 3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * L * Real.log q) :=
-      mul_nonneg (by positivity) (add_nonneg hlogD0 (mul_nonneg (by positivity) hlq))
-    have h1 := (Nat.ceil_lt_add_one h0).le
-    rw [← hT₁] at h1
-    have h2 : (L : ℝ) ≤ Cs * (3 * Λ) := hLb.trans (mul_le_mul_of_nonneg_left hlogt hCs.le)
-    have h3 : Real.log (max 4 z⁻¹) + 2 * L * Real.log q ≤ (4 + 6 * Cs * Real.log q) * Λ := by
-      have h4 := mul_le_mul_of_nonneg_right h2 hlq
-      have e : (4 + 6 * Cs * Real.log q) * Λ = 4 * Λ + 2 * (Cs * (3 * Λ) * Real.log q) := by ring
-      rw [e, mul_assoc 2 (L : ℝ)]
-      linarith
-    have h5 : 3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * L * Real.log q) ≤
-        (12 + 18 * Cs * Real.log q) * (k * Λ) := by
-      refine (mul_le_mul_of_nonneg_left h3 (by positivity)).trans_eq (by ring)
-    have h6 : (k : ℝ) * Λ ≤ k * Lk * Λ := by
-      refine mul_le_mul_of_nonneg_right ?_ (by linarith)
-      exact le_mul_of_one_le_right (by linarith) hL1
-    have h7 : 1 ≤ (k : ℝ) * Lk * Λ := one_le_mul_of_one_le_of_one_le hkL hΛ1
-    have h8 := mul_le_mul_of_nonneg_left h6 (show 0 ≤ 12 + 18 * Cs * Real.log q from
-      add_nonneg (by norm_num) (mul_nonneg (by positivity) hlq))
-    have e : CT * ((k : ℝ) * Lk * Λ) =
-        (12 + 18 * Cs * Real.log q) * (k * Lk * Λ) + k * Lk * Λ := by rw [hCT]; ring
-    linarith
-  have hEb : (E : ℝ) ≤ (3 * (Cs + Co) + 1) * ((k : ℝ) * Lk * Λ) := by
-    have h7 : 1 ≤ (k : ℝ) * Lk * Λ := one_le_mul_of_one_le_of_one_le hkL hΛ1
-    have hA : ∀ A : ℝ, 0 ≤ A → A * k * Lk * Real.log (2 * n * k / t) ≤ 3 * A * ((k : ℝ) * Lk * Λ) := fun A hA => by
-      have h := mul_le_mul_of_nonneg_left hlogt (show 0 ≤ A * k * Lk from
-        mul_nonneg (mul_nonneg hA (by positivity)) (by linarith))
-      exact h.trans_eq (by ring)
-    have h1 : (Nq : ℝ) ≤ 3 * Cs * ((k : ℝ) * Lk * Λ) := hNq.trans (hA Cs hCs.le)
-    have h2 : (No : ℝ) ≤ 3 * Co * ((k : ℝ) * Lk * Λ) := hNo.trans (hA Co hCo.le)
-    have h3 : (E : ℝ) ≤ Nq + No + 1 := by
-      exact_mod_cast (show E ≤ Nq + No + 1 by omega)
-    have e : (3 * (Cs + Co) + 1) * ((k : ℝ) * Lk * Λ) =
-        3 * Cs * ((k : ℝ) * Lk * Λ) + 3 * Co * ((k : ℝ) * Lk * Λ) + (k : ℝ) * Lk * Λ := by ring
-    linarith
-  have hMb : (M : ℝ) ≤ Cm * ((k : ℝ) * Lk * Λ) := by
-    rw [hM]
-    have h := mwN2_le (k := k) (n := n) (g := g) (γ := γ) hg hγ hk hn hθ hθ2
-    rw [← hΛ, ← hCm] at h
-    refine h.trans (mul_le_mul_of_nonneg_left ?_ hCm0)
-    exact le_mul_of_one_le_left (by linarith) hkL
-  refine ⟨T₁ + E + M, hfin (CT + 3 * (Cs + Co) + 1 + Cm) ?_ hC2 _ ?_, ?_⟩
-  · have : 0 ≤ CT := by
-      rw [hCT]; exact add_nonneg (by norm_num) (mul_nonneg (by positivity) hlq)
-    linarith
+  have hlogtP : k * Real.log (2 * k) * Real.log (2 * n * k / t) ≤ 3 * P := by
+    have h := mul_le_mul_of_nonneg_left hlogt (show 0 ≤ k * Real.log (2 * k) by positivity)
+    rw [hP]
+    linarith only [h]
+  have hT₁b : (T₁ : ℝ) ≤ 72049 * (Y * P) := by
+    have h1 : 2 * (qsL n q k g γ t : ℝ) * Real.log q ≤
+        24012 * ((1 + Real.log q) ^ 2 * (1 + Real.log g) * Real.log (2 * n * k / θ)) := by
+      have h := mul_le_mul hLb (show Real.log q ≤ 1 + Real.log q by linarith only) hx (by positivity)
+      linarith only [h]
+    have h2 : Real.log (2 * n * k / θ) ≤ (1 + Real.log q) ^ 2 * (1 + Real.log g) * Real.log (2 * n * k / θ) :=
+      le_mul_of_one_le_left hΛ0 (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith only [hx])) hG)
+    have h3 : Real.log (max 4 z⁻¹) + 2 * qsL n q k g γ t * Real.log q ≤
+        24016 * ((1 + Real.log q) ^ 2 * (1 + Real.log g) * Real.log (2 * n * k / θ)) := by
+      linarith only [h1, h2, hlogD]
+    have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 3 * (k : ℝ) by positivity)
+    have h5 : (1 + Real.log q) ^ 2 * (1 + Real.log g) * (k * Real.log (2 * n * k / θ)) ≤ Y * P :=
+      mul_le_mul hY3 hP2 (by positivity) hY0
+    have h6 : 3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * qsL n q k g γ t * Real.log q) ≤ 72048 * (Y * P) := by
+      linarith only [h4, h5]
+    have h7 := ma_ceil_le h6 (by linarith only [hW1])
+    rw [← hT₁] at h7
+    linarith only [h7, hW1]
+  have hNq : (qsN n q k g γ t : ℝ) ≤ 1530000000000 * (Y * P) := by
+    have h := mul_le_mul_of_nonneg_left hlogtP hY0
+    have h' := qsN_le hq hk hg hγ5 (by omega : 1 ≤ n) ht0 ht1
+    linarith only [h, h']
+  have hNo' : (No : ℝ) ≤ 33177606 * (Y * P) := by
+    have h1 := mul_le_mul ((ordSweepsC_le hq hg hγ5).trans (mul_le_mul_of_nonneg_left hY4 (by norm_num))) hlogtP
+      (by positivity) (by positivity)
+    linarith only [h1, hNo]
+  have hEb : (E : ℝ) ≤ qsN n q k g γ t + No + 1 := by
+    exact_mod_cast (show E ≤ qsN n q k g γ t + No + 1 by omega)
+  have hMb : (mwN2 k g γ θ : ℝ) ≤ 103 * (Y * P) := by
+    have h1 := mwN2_le (k := k) (n := n) (g := g) (γ := γ) hg hγ hk hn hθ hθ2
+    have h2 : 2 / Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) + 1 ≤ 103 * Y := by
+      have h3 := (sweep_log_inv_le hg hγ5).2
+      rw [div_eq_mul_one_div 2]
+      linarith only [h3, hY1, hY2]
+    have h4 := mul_le_mul h2 hP1 hΛ0 (by positivity)
+    linarith only [h1, h4]
+  refine ⟨T₁ + E + mwN2 k g γ θ, ?_, ?_⟩
   · push_cast
-    have e : (CT + 3 * (Cs + Co) + 1 + Cm) * ((k : ℝ) * Lk * Λ) =
-        CT * ((k : ℝ) * Lk * Λ) + (3 * (Cs + Co) + 1) * ((k : ℝ) * Lk * Λ) + Cm * ((k : ℝ) * Lk * Λ) := by ring
-    linarith
-  rw [hM, ← hz]
-  exact middleWinAt_of_blockDecay hq hg hγ hk hn hθ hθ2 hconn hgap ht hz hE1 (show No ≤ T₁ + E by rw [hE]; omega)
-    (by rw [hT₁]; exact Nat.le_ceil _) (fun r r' hrk Bs' hBs' α _ _ ρ₀ hρ₀ htr hcap' => hQ r r' hrk Bs' hBs' α ρ₀ hρ₀ htr hcap' E
-      (by omega) hE1) hord
+    linarith only [hT₁b, hEb, hNq, hNo', hMb, hW1]
+  rw [show θ ^ 2 / (64 * (k : ℝ) ^ 2) = z by rw [hz]; ring]
+  exact middleWinAt_of_blockDecay hq hg hγ hk hn hθ hθ2 hconn hgap ht hz hE1 (show No ≤ T₁ + E by omega)
+    (by rw [hT₁]; exact Nat.le_ceil _) (fun r r' hrk Bs' hBs' α _ _ ρ₀ hρ₀ htr hcap' =>
+      qsec_sweep_sharp_of_cap hq hk hγ hgap ht0 hconn (by omega) hLn hBs' hρ₀ htr hcap' (by omega) hE1) hord
 
 end StrongKDesign
 
