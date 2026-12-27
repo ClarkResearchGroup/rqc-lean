@@ -153,7 +153,7 @@ private theorem weight_le {L T : ℕ} [NeZero L] (hq : 2 ≤ q) (hD : 2 ≤ D) (
     exists_translates (q := q) (σ := σ) (T := T) hL hA hne hdE (by omega : 2 * (R + T) + 2 ≤ d) hMd
   rw [← ha] at hB2
   rw [← ht] at hB3
-  have h1 := relative_test (Nat.succ_le_of_lt (pow_pos hL0 D)) hq hε.le hdes B hB1 hB2 hB3
+  have h1 := relative_test (n := L ^ D) (Nat.succ_le_of_lt (pow_pos hL0 D)) hq hε.le hdes B hB1 hB2 hB3
   have hcard : Fintype.card (Fin D → Fin M) = M ^ D := by rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   rw [hcard] at h1
   -- the remainder in the value of Haar

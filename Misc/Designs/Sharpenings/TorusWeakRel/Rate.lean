@@ -65,7 +65,7 @@ private theorem step_low {c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1) (p : V → V) 
     by_cases h : A ⊆ cf p A
     · obtain ⟨x, hx⟩ := hA
       have e1 : A \ cf p A = ∅ := sdiff_eq_empty_iff_subset.2 h
-      have e : (A \ cf p A) ∪ {x} ∪ ({x} : Finset V).image p = {x} ∪ {p x} := by
+      have e : (A \ cf p A) ∪ {x} ∪ ({x} : Finset V).image p = ({x} : Finset V) ∪ {p x} := by
         rw [e1, empty_union, image_singleton]
       have h3 : (({x} : Finset V) ∪ {p x}).card ≤ 2 :=
         (card_union_le ({x} : Finset V) {p x}).trans (by simp)
@@ -212,7 +212,7 @@ theorem rate_pow_le_sup (hq : 2 ≤ q) (hD : 2 ≤ D) (hσ : Paired D σ) (T : �
   have hb0 := (decayRate_pos hq hD hσ).le
   -- `N = 2 D (P + 1)` layers with `T ≤ N ≤ T + 2 D`
   obtain ⟨P, h1, h2⟩ : ∃ P, T ≤ 2 * D * (P + 1) ∧ 2 * D * P ≤ T :=
-    ⟨T / (2 * D), (Nat.lt_mul_div_succ T (by omega)).le, Nat.mul_div_le T (2 * D)⟩
+    ⟨T / (2 * D), (Nat.lt_mul_div_succ T (by omega : 0 < 2 * D)).le, Nat.mul_div_le T (2 * D)⟩
   have h3 : 2 * D * (P + 1) ≤ T + 2 * D := (Nat.mul_succ (2 * D) P).le.trans (Nat.add_le_add_right h2 _)
   calc decayRate q σ ^ (T + 2 * D) ≤ decayRate q σ ^ (2 * D * (P + 1)) :=
         pow_le_pow_of_le_one hb0 (decayRate_lt_one hq hD hσ).le h3

@@ -169,7 +169,7 @@ private theorem near_shells (G : ShellGeom n D R N) {q B : ℝ} (hq : 2 ≤ q) (
       Near q ς ⟨x, y, G.adj_ne hxy⟩ (9 * θ + (1 / 3) ^ i)
         ((List.range (N * w₁)).flatMap F ++ (List.range' (N * w₁) (N * w₂ + s)).flatMap G.lay) X := by
   have hq1 : 1 < q := by linarith
-  have hθ0 : 0 ≤ θ := (wt_nonneg hq1 _ {x}).trans
+  have hθ0 : 0 ≤ θ := (wt_nonneg (n := n) hq1 _ {x}).trans
     (hθ {x} (singleton_nonempty x) (singleton_subset_iff.2 (G.mono x (Nat.zero_le _) (G.self_mem x))))
   have hT' : T₀ = N * w₁ + N * w₂ + s := by rw [hT]; ring
   have hrR : 2 * r + 3 ≤ R := by exact_mod_cast hB.trans hBR

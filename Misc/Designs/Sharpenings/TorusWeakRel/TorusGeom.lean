@@ -223,14 +223,15 @@ private theorem eq_corner (hD : 2 ≤ D) (hab : a < b)
         exact hi
       refine (ih his.2).trans ((key i j his.1 (fun k => if k ∈ s then c k + (b : ℤ) else u k) (hw s) h1).trans ?_)
       refine congrArg g (funext fun k => ?_)
-      change Function.update (fun k => if k ∈ s then c k + (b : ℤ) else u k) j (c j + b) k =
+      change Function.update (fun k => if k ∈ s then c k + (b : ℤ) else u k : Fin D → ℤ) j (c j + b) k =
         if k ∈ insert j s then c k + (b : ℤ) else u k
       by_cases hk : k = j
       · rw [hk, Function.update_self, ite_eq_left (mem_insert_self j s)]
       · rw [Function.update_of_ne hk]
         change (if k ∈ s then c k + (b : ℤ) else u k) = if k ∈ insert j s then c k + (b : ℤ) else u k
         by_cases hks : k ∈ s
-        · rw [ite_eq_left hks, ite_eq_left (mem_insert_of_mem hks)]
+        · have h2 : k ∈ insert j s := mem_insert_of_mem hks
+          rw [ite_eq_left hks, ite_eq_left h2]
         · have h2 : k ∉ insert j s := fun h => (mem_insert.1 h).elim hk hks
           rw [ite_eq_right hks, ite_eq_right h2]
   -- then raise `i`
@@ -243,7 +244,8 @@ private theorem eq_corner (hD : 2 ≤ D) (hab : a < b)
   refine (hs (univ.erase i) (notMem_erase i univ)).trans
     ((key j i hji (fun k => if k ∈ univ.erase i then c k + (b : ℤ) else u k) (hw (univ.erase i)) h1).trans ?_)
   refine congrArg g (funext fun k => ?_)
-  change Function.update (fun k => if k ∈ univ.erase i then c k + (b : ℤ) else u k) i (c i + b) k = c k + (b : ℤ)
+  change Function.update (fun k => if k ∈ univ.erase i then c k + (b : ℤ) else u k : Fin D → ℤ) i (c i + b) k =
+    c k + (b : ℤ)
   by_cases hk : k = i
   · rw [hk, Function.update_self]
   · rw [Function.update_of_ne hk]

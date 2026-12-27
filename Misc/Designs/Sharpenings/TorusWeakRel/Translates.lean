@@ -130,7 +130,7 @@ private theorem run_shift [NeZero L] (hL : Even L) {d M R : ℕ} (hd : Even d) {
     have h1 : (l.map fun t => brickPartner (σ t).1 (σ t).2)[t]'ht = brickPartner (σ (l[t]'hl)).1 (σ (l[t]'hl)).2 :=
       List.getElem_map _
     have h2 : (l.map fun t => tpartner (L := L) (σ t).1 (σ t).2)[t]'ht' =
-        tpartner (σ (l[t]'hl)).1 (σ (l[t]'hl)).2 := List.getElem_map _
+        tpartner (L := L) (σ (l[t]'hl)).1 (σ (l[t]'hl)).2 := List.getElem_map _
     change proj L D (shift d k (((l.map fun t => brickPartner (σ t).1 (σ t).2)[t]'ht) x)) =
       ((l.map fun t => tpartner (L := L) (σ t).1 (σ t).2)[t]'ht') (proj L D (shift d k x))
     rw [h1, h2, shift_partner hd, proj_partner hL]
@@ -196,7 +196,8 @@ theorem exists_translates [NeZero L] (hL : Even L) {A : Finset (Fin D → ℤ)} 
           run (hop q) ((List.range' 0 T).map fun t => tpartner (L := L) (σ t).1 (σ t).2) (fun _ => 1) (B k) *
             run (hop q) ((List.range' 0 T).map fun t => tpartner (L := L) (σ t).1 (σ t).2) (fun _ => 1)
               (I.biUnion B) := by
-        refine run_union ((List.range' 0 T).map fun t => tpartner (L := L) (σ t).1 (σ t).2) _ _
+        refine run_union (f := fun _ => 1) (g := fun _ => 1) (h := fun _ => 1)
+          ((List.range' 0 T).map fun t => tpartner (L := L) (σ t).1 (σ t).2) _ _
           (reach_torus (σ := σ) hL (List.range' 0 T) {shift d k v} R)
           (reach_torus (σ := σ) hL (List.range' 0 T) (I.image fun k' => shift d k' v) R) ?_
           (fun _ _ _ _ => (one_mul (1 : ℝ)).symm) (coe_subset.2 (hsub k _ (mem_singleton_self _)))

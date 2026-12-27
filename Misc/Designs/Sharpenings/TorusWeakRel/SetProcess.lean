@@ -278,16 +278,12 @@ omit [DecidableEq V] in
 private theorem reach_tail {p : V → V} {ps : List (V → V)} {U : ℕ → Set V} (h : Reach (p :: ps) U) :
     Reach ps fun t => U (t + 1) := by
   intro t ht x hx
-  have h1 := h (t + 1) (Nat.succ_lt_succ ht) x hx
-  rw [List.getElem_cons_succ] at h1
-  exact h1
+  exact h (t + 1) (Nat.succ_lt_succ ht) x hx
 
 omit [DecidableEq V] in
 private theorem reach_head {p : V → V} {ps : List (V → V)} {U : ℕ → Set V} (h : Reach (p :: ps) U) {x : V}
-    (hx : x ∈ U 0) : x ∈ U (0 + 1) ∧ p x ∈ U (0 + 1) := by
-  have h1 := h 0 (Nat.zero_lt_succ ps.length) x hx
-  rw [List.getElem_cons_zero] at h1
-  exact h1
+    (hx : x ∈ U 0) : x ∈ U (0 + 1) ∧ p x ∈ U (0 + 1) :=
+  h 0 (Nat.zero_lt_succ ps.length) x hx
 
 omit [DecidableEq V] in
 private theorem reach_last : ∀ (ps : List (V → V)) (U : ℕ → Set V), Reach ps U → ∀ x ∈ U 0, x ∈ U ps.length
@@ -330,7 +326,23 @@ private theorem step_union (c : ℝ) {p : V → V} {A B : Finset V} (hA : ∀ x 
     have h1 := hA x
     have h2 := hB x
     simp only [mem_upd, image_union, mem_union]
-    tauto
+    constructor
+    · rintro (⟨ha | hb, ha' | hb'⟩ | (hs | hs) | (hi | hi))
+      · exact Or.inl (Or.inl ⟨ha, ha'⟩)
+      · exact absurd hb' (h1 ha).2
+      · exact absurd ha' (h2 hb).2
+      · exact Or.inr (Or.inl ⟨hb, hb'⟩)
+      · exact Or.inl (Or.inr (Or.inl hs))
+      · exact Or.inr (Or.inr (Or.inl hs))
+      · exact Or.inl (Or.inr (Or.inr hi))
+      · exact Or.inr (Or.inr (Or.inr hi))
+    · rintro ((⟨ha, ha'⟩ | hs | hi) | (⟨hb, hb'⟩ | hs | hi))
+      · exact Or.inl ⟨Or.inl ha, Or.inl ha'⟩
+      · exact Or.inr (Or.inl (Or.inl hs))
+      · exact Or.inr (Or.inr (Or.inl hi))
+      · exact Or.inl ⟨Or.inr hb, Or.inr hb'⟩
+      · exact Or.inr (Or.inl (Or.inr hs))
+      · exact Or.inr (Or.inr (Or.inr hi))
   have hs : ∑ S ∈ (cf p A).powerset, ∑ S' ∈ (cf p B).powerset, f (upd p (A ∪ B) (S ∪ S')) =
       (∑ S ∈ (cf p A).powerset, g (upd p A S)) * ∑ S' ∈ (cf p B).powerset, h (upd p B S') := by
     rw [sum_mul_sum]
@@ -466,15 +478,11 @@ private theorem run_image_aux {c : ℝ} (φ : V → W) (f : Finset W → ℝ) : 
       rw [List.length_cons, List.length_cons] at hl
       omega
     have hA1 : ∀ x ∈ A, x ∈ U (0 + 1) ∧ p x ∈ U (0 + 1) := fun x hx => reach_head hU (hA x hx)
-    have hφ0 : ∀ x ∈ A, φ (p x) = p' (φ x) := fun x hx => by
-      have h := hφ 0 (Nat.zero_lt_succ ps.length) (Nat.zero_lt_succ ps'.length) x (hA x hx)
-      rw [List.getElem_cons_zero, List.getElem_cons_zero] at h
-      exact h
+    have hφ0 : ∀ x ∈ A, φ (p x) = p' (φ x) := fun x hx =>
+      hφ 0 (Nat.zero_lt_succ ps.length) (Nat.zero_lt_succ ps'.length) x (hA x hx)
     have hφ1 : ∀ (t : ℕ) (ht : t < ps.length) (ht' : t < ps'.length), ∀ x ∈ U (t + 1),
-        φ (ps[t] x) = ps'[t] (φ x) := fun t ht ht' x hx => by
-      have h := hφ (t + 1) (Nat.succ_lt_succ ht) (Nat.succ_lt_succ ht') x hx
-      rw [List.getElem_cons_succ, List.getElem_cons_succ] at h
-      exact h
+        φ (ps[t] x) = ps'[t] (φ x) := fun t ht ht' x hx =>
+      hφ (t + 1) (Nat.succ_lt_succ ht) (Nat.succ_lt_succ ht') x hx
     have hinj1 : ∀ x y, x ∈ U (0 + 1) → y ∈ U (0 + 1) → φ x = φ y → x = y := fun x y hx hy =>
       hinj x y (reach_last ps (fun t => U (t + 1)) (reach_tail hU) x hx)
         (reach_last ps (fun t => U (t + 1)) (reach_tail hU) y hy)

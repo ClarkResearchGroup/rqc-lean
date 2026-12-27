@@ -358,7 +358,7 @@ theorem isRelativeDesign_of_shells {q : ℕ} (G : ShellGeom n D R N) (hq : 2 ≤
   have _hN := hN
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq1 : (1 : ℝ) < q := by linarith
-  have hθ0 : ∀ z, 0 ≤ θ z := fun z => (wt_nonneg hq1 _ {z}).trans
+  have hθ0 : ∀ z, 0 ≤ θ z := fun z => (wt_nonneg (n := n) hq1 _ {z}).trans
     (hθ z {z} (singleton_nonempty z) (singleton_subset_iff.2 (G.mono z (Nat.zero_le _) (G.self_mem z))))
   -- the errors of the single flips
   obtain ⟨lam, hlam⟩ : ∃ lam : Fin n → ℝ, ∀ z, lam z = 9 * θ z + (1 / 3) ^ m :=

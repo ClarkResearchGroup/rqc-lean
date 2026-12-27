@@ -149,7 +149,7 @@ theorem nextSite_eq [NeZero L] (i : Fin D) (x : Fin (L ^ D)) :
     rw [hj, h1] at h
     have h2 : dg (proj L D u) i = (dg x i + 1) % L := by exact_mod_cast h
     rw [hj, h2, nextSite, dg_equiv, Function.update_self]
-    exact congrArg (fun a => (a + 1) % L) (symm_val x i)
+    exact congrArg (fun a : ℕ => (a + 1) % L) (symm_val x i)
   · have h1 : u j = (dg x j : ℤ) := (congrFun hu j).trans (Function.update_of_ne hj _ _)
     rw [h1] at h
     have h2 : dg (proj L D u) j = dg x j % L := by exact_mod_cast h
@@ -302,7 +302,7 @@ theorem schedAct_torus [NeZero L] (hL : Even L) (a s : ℕ) {v : Fin D → ℤ} 
     have h2 : x ∈ cube v (ρ + (t + 1)) := cube_mono (by omega) h1
     have h3 : (dirs σ a s)[t] x ∈ cube v (ρ + (t + 1)) := by
       rw [hd t ht]
-      exact partner_mem_cube h1 _ _
+      exact cube_mono (by omega) (partner_mem_cube h1 _ _)
     exact ⟨mem_coe.2 h2, mem_coe.2 h3⟩
   · rw [length_dirs]
     exact proj_injOn v h
@@ -325,7 +325,10 @@ theorem wt_tslab_le [NeZero L] (hq : 2 ≤ q) (hL : Even L) (hσ : Paired D σ) 
     · intro hy
       have h1 : y ∈ (cube (lift x) ρ).image (proj L D) := hA hy
       obtain ⟨u, hu, hy'⟩ := mem_image.1 h1
-      exact ⟨u, mem_filter.2 ⟨hu, by rw [hy']; exact hy⟩, hy'⟩
+      have h2 : proj L D u ∈ A := by
+        rw [hy']
+        exact hy
+      exact ⟨u, mem_filter.2 ⟨hu, h2⟩, hy'⟩
     · rintro ⟨u, hu, rfl⟩
       exact (mem_filter.1 hu).2
   have hf : (fun B : Finset (Fin D → ℤ) => if B.image (proj L D) = ∅ then (0 : ℝ) else 1) = ne := by

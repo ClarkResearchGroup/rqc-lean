@@ -159,6 +159,11 @@ private theorem step_vals_le {D : ℕ} {c : ℝ} (hc : 0 ≤ c) (h2 : 2 * c ≤ 
     · exact Or.inl (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_sdiff.2 ⟨hx, hxC⟩)))
   exact Nat.sub_le_iff_le_add.2 h
 
+private theorem layer_mono {V : Type} [DecidableEq V] {c : ℝ} (hc : 0 ≤ c) (p : V → V) {f g : Finset V → ℝ}
+    (h : ∀ A, f A ≤ g A) (A : Finset V) : layerStep c p f A ≤ layerStep c p g A := by
+  rw [step_eq, step_eq]
+  exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun S _ => h _) (pow_nonneg hc _)
+
 private theorem run_vals_le {D : ℕ} {c : ℝ} (hc : 0 ≤ c) (h2 : 2 * c ≤ 1) (i : Fin D)
     (ps : List ((Fin D → ℤ) → Fin D → ℤ)) :
     ∀ A : Finset (Fin D → ℤ), run c ps (fun B => (2 * c) ^ vals i B) A ≤ (2 * c) ^ vals i A := by
@@ -166,9 +171,8 @@ private theorem run_vals_le {D : ℕ} {c : ℝ} (hc : 0 ≤ c) (h2 : 2 * c ≤ 1
   | nil => exact fun A => le_refl ((2 * c) ^ vals i A)
   | cons p ps ih =>
     intro A
-    have h0 := run_mono hc [p] ih A
     have h : layerStep c p (run c ps fun B => (2 * c) ^ vals i B) A ≤
-        layerStep c p (fun B => (2 * c) ^ vals i B) A := h0
+        layerStep c p (fun B => (2 * c) ^ vals i B) A := layer_mono hc p ih A
     exact h.trans (step_vals_le hc h2 p i A)
 
 /-- One block in the direction `j ≠ i`: each value of the coordinate `i` has a conflict in one of the two layers. Look
@@ -247,11 +251,11 @@ theorem mass_le {q D : ℕ} (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D ×
   · -- the second block has another direction
     have h3 : ∀ B, run (hop q) (dirs σ (0 + 2) (2 + S)) (fun _ => 1) B ≤ (2 * hop q) ^ vals i B := fun B => by
       rw [dirs_add σ (0 + 2) 2 S, run_append]
-      refine le_trans (run_mono hc _ (run_one_le hc h2 _) B) ?_
-      exact block_le hc h2 e2 p2 (fun h => hne (hi.symm.trans h)) B
+      refine le_trans (run_mono hc _ (g := fun _ => 1) (run_one_le hc h2 _) B) ?_
+      exact block_le (a := 0 + 2) hc h2 e2 p2 (fun h => hne (hi.symm.trans h)) B
     exact le_trans (run_mono hc _ h3 A) (run_vals_le hc h2 i _ A)
-  · refine le_trans (run_mono hc _ (run_one_le hc h2 _) A) ?_
-    exact block_le hc h2 e1 p1 hi A
+  · refine le_trans (run_mono hc _ (g := fun _ => 1) (run_one_le hc h2 _) A) ?_
+    exact block_le (a := 0) hc h2 e1 p1 hi A
 
 end StrongDesign.TorusWeak
 
