@@ -1211,6 +1211,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ApproxDesign.weakErrLe_of_isWeakDesign
 #print axioms ApproxDesign.relativeImpliesWeak
 
+-- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally invariant law
+#print axioms ApproxDesign.coherent_tv_le_of_measure
+#print axioms ApproxDesign.isCoherentDesign_append
+#print axioms ApproxDesign.isCoherentDesign_two_of_locallyInvariant
+
 -- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the hypothesis
 -- of the theorem in Results/, which includes adaptive queries.
 #print axioms StrongKDesign.siteGatesError_of_weakErrLe

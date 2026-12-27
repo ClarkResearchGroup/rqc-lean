@@ -10,7 +10,8 @@ A circuit of two-site Haar random gates acts on `n` sites of dimension `q`. *Str
 its transpose, its adjoint and its complex conjugate, *weak* that it queries only `U`. *Additive* error `ε` means that the experiment
 tells the circuit from a Haar random unitary with probability at most `1/2 + ε/2`; *relative* error says that every outcome of every
 experiment has the right probability up to a factor `1 ± ε`. The precise definitions are in `Definitions/Designs.lean` and
-`Definitions/DesignVariants.lean`.
+`Definitions/DesignVariants.lean`. In all of them the type of each query is fixed in advance; `Definitions/CoherentDesigns.lean` defines
+designs against queries whose type is chosen in superposition, and states how the two notions are related.
 
 `Constants.lean` has the constants that occur in the bounds; what they are made of is in `ConstantsInternal.lean`.
 
@@ -180,6 +181,13 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `RelativeImpliesWeak` | A design with relative error `ε` is a weak design with additive error `ε / 2`: if every outcome of every experiment that queries only `U` has the right probability up to a factor `1 ± ε`, then Bob is right with probability at most `1/2 + ε/4`. | `Designs/Operational/Strong.lean` |
+
+### `Definitions/CoherentDesigns.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `CoherentDoubling` | Coherent and strong designs agree up to a factor `2` in the depth. | `Designs/Operational/Coherent/Doubling.lean` |
+| `CoherentIffStrongTwo` | For two queries coherent and strong designs are the same, with the same error, for every random circuit in which each site is touched by at least one gate. | `Designs/Operational/Coherent/TwoQueries.lean` |
 
 ### `Weak/Relative/SecondMoments.lean`
 

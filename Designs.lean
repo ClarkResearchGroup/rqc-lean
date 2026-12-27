@@ -234,6 +234,15 @@ import Designs.Model.Windows
 import Designs.Model.WindowsStatement
 import Designs.Operational.AdaptiveExperiments
 import Designs.Operational.ChoiForms
+import Designs.Operational.Coherent.Basic
+import Designs.Operational.Coherent.Doubling
+import Designs.Operational.Coherent.Hybrid
+import Designs.Operational.Coherent.LocalInvariance
+import Designs.Operational.Coherent.PureState
+import Designs.Operational.Coherent.QuadraticForm
+import Designs.Operational.Coherent.SecondMoment
+import Designs.Operational.Coherent.SiteProjections
+import Designs.Operational.Coherent.TwoQueries
 import Designs.Operational.Graph
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
