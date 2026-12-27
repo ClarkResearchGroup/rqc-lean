@@ -487,6 +487,13 @@ import Designs.Strong.Relative.DegreeDecay.Arithmetic
 import Designs.Strong.Relative.DegreeDecay.BlockBound
 import Designs.Strong.Relative.DegreeDecay.BlockForm
 import Designs.Strong.Relative.DegreeDecay.Blocks
+import Designs.Strong.Relative.DegreeDecay.Matchings.Convolution
+import Designs.Strong.Relative.DegreeDecay.Matchings.Design
+import Designs.Strong.Relative.DegreeDecay.Matchings.DoubleCoset
+import Designs.Strong.Relative.DegreeDecay.Matchings.LayerNorm
+import Designs.Strong.Relative.DegreeDecay.Matchings.LayerTwirls
+import Designs.Strong.Relative.DegreeDecay.Matchings.PermSpaces
+import Designs.Strong.Relative.DegreeDecay.Matchings.PositionMatching
 import Designs.Strong.Relative.DegreeDecay.Proof
 import Designs.Strong.Relative.DegreeDecay.Regions
 import Designs.Strong.Relative.DegreeDecay.ShortChain

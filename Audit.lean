@@ -1102,6 +1102,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.theorem19
 #print axioms StrongKDesign.strongRelOfDegreeDecay
 #print axioms StrongKDesign.strongRelBrickworkQubits
+#print axioms StrongKDesign.strongRelMatchingQubits
 -- Strong relative error for uniformly random pairs, and the burn-in criterion behind the three designs
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.isStrongRelativeDesign_of_burnIn

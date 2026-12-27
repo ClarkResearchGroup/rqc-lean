@@ -27,6 +27,8 @@ depth can be larger, for example of order `n²` on a star.
 * `StrongRelBrickworkQubits`: for one-dimensional brickwork of qubits, depth of order `n k / log (1 + k) + log (1/ε)`. The
   constant is not explicit and is very large. `StrongRelDepthOrder` (`Results/LowerBounds/StrongRelativeOrder.lean`) is
   the lower bound of order `n k / log k`, for `log k` small compared with `n`.
+* `StrongRelMatchingQubits`: the same for random matchings of qubits, with depth of order
+  `n k / log (1 + min n k) + log (1/ε)`; for `k ≤ n` this is the order for brickwork.
 * `WeakToStrongRelative`: for every ensemble, weak relative error `δ` gives strong relative error `q^(2nk) δ`.
 * `StrongRelKDesign`, `StrongRelRandomEdge`: consequences for every architecture, with counts of order `n k + log (1/ε)`
   for fixed `q`: disjoint windows of a fixed schedule, respectively random gates in units of `1/c`, where `c` is the least
@@ -87,6 +89,15 @@ def StrongRelBrickworkQubits : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
     C * (n * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (circuitLaw 2 (chainBrickwork n s T).get) k ε
+
+/-- **Strong relative-error `k`-designs from random matchings of qubits in depth of order
+`n k / log (1 + min n k) + log (1/ε)`.** There is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1` and `0 < ε ≤ 1`,
+`T ≥ C (n k / log (1 + min n k) + log (1/ε))` independent uniformly random maximum matchings, with Haar gates on their
+edges, form a strong `k`-design with relative error `ε`. There is no restriction of `k` in terms of `n`. -/
+def StrongRelMatchingQubits : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ (n k T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
+    C * (n * k / Real.log (1 + ((min n k : ℕ) : ℝ)) + Real.log (1 / ε)) ≤ T →
+    IsStrongRelativeDesign (scheduleLaw 2 (matchingSchedule n T)) k ε
 
 /-- **Weak relative error implies strong relative error**, for every ensemble of unitaries on `n` sites: a weak `k`-design
 with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. -/
