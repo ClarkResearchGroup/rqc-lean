@@ -33,14 +33,6 @@ private theorem suppEx_affine₂ (q : ℕ) (S : List (Edge n)) (b c d : ℝ)
     suppEx q S (fun φ => b + (c * F φ + d * G φ)) = b + (c * suppEx q S F + d * suppEx q S G) := by
   rw [suppEx_add, suppEx_add, suppEx_const, suppEx_const_mul, suppEx_const_mul]
 
-private theorem near_of_cone {a m : ℕ} {φ : Finset (Fin (L ^ D)) → Finset (Fin (L ^ D))} (hc : InCone σ a m φ)
-    {u x : Fin (L ^ D)} (hx : x ∈ φ {u}) (i : Fin D) : dig x i ≤ dig u i + m ∧ dig u i ≤ dig x i + m := by
-  obtain ⟨y, hy, h⟩ := hc {u} x hx
-  rw [mem_singleton.1 hy] at h
-  have h1 := cnt_le σ a m i
-  have h2 := h i
-  omega
-
 private theorem abs_reach_cone (hD : 1 ≤ D) (ε : Fin D → ℤˣ) {a m : ℕ}
     {φ : Finset (Fin (L ^ D)) → Finset (Fin (L ^ D))} (hc : InCone σ a m φ) {u : Fin (L ^ D)}
     (hne : (φ {u}).Nonempty) : |reach ε u (φ {u})| ≤ m :=

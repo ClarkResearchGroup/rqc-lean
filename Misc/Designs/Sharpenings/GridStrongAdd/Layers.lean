@@ -39,7 +39,8 @@ theorem slab_add (L : ℕ) (σ : ℕ → Fin D × Fin 2) (a m n : ℕ) :
   unfold slab
   rw [← List.range'_append_1, List.flatMap_append]
 
-private theorem slab_succ (L : ℕ) (σ : ℕ → Fin D × Fin 2) (a m : ℕ) :
+/-- One more layer, which acts first. -/
+theorem slab_succ (L : ℕ) (σ : ℕ → Fin D × Fin 2) (a m : ℕ) :
     slab L D σ a (m + 1) = slab L D σ a m ++ brickLayer L D (σ (a + m)).1 (σ (a + m)).2 := by
   unfold slab
   rw [List.range'_1_concat, List.flatMap_append, List.flatMap_singleton]

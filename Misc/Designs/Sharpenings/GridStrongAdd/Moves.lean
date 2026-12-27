@@ -134,7 +134,8 @@ def EM (q : ℕ) (σ : ℕ → Fin D × Fin 2) (ε : Fin D → ℤˣ) (a m : ℕ
 
 /-! ## Many layers -/
 
-private theorem near_of_inCone {a m : ℕ} {φ : Finset (Fin (L ^ D)) → Finset (Fin (L ^ D))} (h : InCone σ a m φ)
+/-- In `m` layers a site moves by at most `m` in every direction. -/
+theorem near_of_cone {a m : ℕ} {φ : Finset (Fin (L ^ D)) → Finset (Fin (L ^ D))} (h : InCone σ a m φ)
     {x y : Fin (L ^ D)} (hy : y ∈ φ {x}) (i : Fin D) : dig y i ≤ dig x i + m ∧ dig x i ≤ dig y i + m := by
   obtain ⟨z, hz, h1⟩ := h {x} y hy
   rw [mem_singleton.1 hz] at h1
@@ -175,7 +176,7 @@ private theorem suppEx_slab_le {L' m₀ : ℕ} (hq : 1 ≤ q) (σ : ℕ → Fin 
       refine suppEx_layer_le hq (GridDBrick.brickLayer_pairwise (σ a).1 (σ a).2)
         (GridDBrick.brickLayer_pairwise (σ a).1 (σ a).2) f (A := φ' {x})
         (fun y hy => hf (σ a).1 (σ a).2 y fun i => ?_) (g := g) hg
-      have h2 := near_of_inCone hφ' hy i
+      have h2 := near_of_cone hφ' hy i
       exact ⟨by omega, by omega⟩
     have h2 := ih (a + 1) (by omega) _ hanti
     rw [slab_head L' σ a m, slab_head L σ a m, suppEx_append, suppEx_append]
@@ -274,7 +275,7 @@ private theorem EM_le (hq : 1 ≤ q) (hD : 1 ≤ D) (σ : ℕ → Fin D × Fin 2
       refine (le_reach_iff hD hn).2 ⟨x, hx, fun i => (hr i).trans_eq ?_⟩
       show (((ε i : ℤˣ) : ℤ) : ℝ) * ((dig (f x) i : ℝ) - dig u' i) =
         (((s i * ε i : ℤˣ) : ℤ) : ℝ) * ((dig x i : ℝ) - dig u i)
-      obtain ⟨h4, h5⟩ := near_of_inCone hφ hx i
+      obtain ⟨h4, h5⟩ := near_of_cone hφ hx i
       rw [hf x i, Units.val_mul, Int.cast_mul]
       rcases hc2 i with ⟨e1, e2⟩ | ⟨e1, e2⟩
       · have e3 : (c i (dig x i) : ℝ) + dig u i = dig u' i + dig x i := by exact_mod_cast e2 _ h4 h5

@@ -66,10 +66,6 @@ theorem near_target (hq : 2 ≤ q) (hσ : IsBrickOrder D σ) {h : ℕ} {c : Fin 
 
 /-! ## Composition of stages -/
 
-private theorem miss_le_one (hq : 1 ≤ q) (S : List (Edge n)) (T V : Finset (Fin n)) : miss q S T V ≤ 1 := by
-  rw [← suppEx_const q S 1]
-  exact suppEx_mono hq S fun φ => by split_ifs <;> norm_num
-
 /-- `S₁` acts first: it reaches `Q`, or not; from every site of `Q` the gates `S₂` reach `V` up to `δ`. -/
 private theorem miss_split (hq : 1 ≤ q) (S₂ S₁ : List (Edge n)) (u : Fin n) {Q V : Finset (Fin n)} {δ : ℝ}
     (hδ : 0 ≤ δ) (h : ∀ x ∈ Q, miss q S₂ {x} V ≤ δ) : miss q (S₂ ++ S₁) {u} V ≤ miss q S₁ {u} Q + δ := by

@@ -30,14 +30,6 @@ variable {n q L D : ℕ} {σ : ℕ → Fin D × Fin 2}
 
 /-! ## The mean reach of one start -/
 
-private theorem near_of_cone {a m : ℕ} {φ : Finset (Fin (L ^ D)) → Finset (Fin (L ^ D))} (h : InCone σ a m φ)
-    {u x : Fin (L ^ D)} (hx : x ∈ φ {u}) (i : Fin D) : dig x i ≤ dig u i + m ∧ dig u i ≤ dig x i + m := by
-  obtain ⟨y, hy, h1⟩ := h {u} x hx
-  rw [mem_singleton.1 hy] at h1
-  have h2 := h1 i
-  have h3 := cnt_le σ a m i
-  exact ⟨by omega, by omega⟩
-
 private theorem sign_cast (s : ℤˣ) : ((s : ℤ) : ℝ) = 1 ∨ ((s : ℤ) : ℝ) = -1 := by
   rcases Int.units_eq_one_or s with h | h
   · exact Or.inl (by simp [h])
@@ -237,18 +229,13 @@ theorem tendsto_lo (hq : 1 ≤ q) (hD : 1 ≤ D) (σ : ℕ → Fin D × Fin 2) :
 
 /-! ## A site with prescribed parities -/
 
-private theorem miss_le_one (hq : 1 ≤ q) (S : List (Edge n)) (T V : Finset (Fin n)) : miss q S T V ≤ 1 := by
+theorem miss_le_one (hq : 1 ≤ q) (S : List (Edge n)) (T V : Finset (Fin n)) : miss q S T V ≤ 1 := by
   have h : miss q S T V ≤ suppEx q S fun _ => (1 : ℝ) := by
     unfold miss
     refine suppEx_mono_nested hq S fun φ _ _ => ?_
     split_ifs <;> norm_num
   rw [suppEx_const] at h
   exact h
-
-private theorem slab_succ (L : ℕ) (σ : ℕ → Fin D × Fin 2) (a m : ℕ) :
-    slab L D σ a (m + 1) = slab L D σ a m ++ brickLayer L D (σ (a + m)).1 (σ (a + m)).2 := by
-  unfold slab
-  rw [List.range'_concat, one_mul, List.flatMap_append, List.flatMap_singleton]
 
 /-- Follow the end of each gate that has the prescribed parity. -/
 private theorem exists_parity (hq : 1 ≤ q) (σ : ℕ → Fin D × Fin 2) (π : Fin D → Fin 2) (a m : ℕ) (x : Fin (L ^ D))
