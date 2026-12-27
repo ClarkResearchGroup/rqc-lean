@@ -16,7 +16,8 @@ Bob queries only `U`, `k` times, and every outcome has the right probability up 
 (`ApproxDesign.IsRelativeDesign`).
 
 The constants of `RelKDesign`, `RelRandomEdge`, `RelMatching` and `RelMatchingRate` are explicit; the numerical factors in
-front of `log q` are far from optimal. `RelMatchingRate` holds for `n ≥ n₀(q, r)`, with `n₀` not explicit. In the two
+front of `log q` are far from optimal. `RelMatchingRate` holds for `n ≥ n₀(q, r)`, with `n₀` not explicit. The constant of
+`RelMatchingLinear` depends on `q` only and is not explicit. In the two
 matched statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and the
 number of layers `χ`. The dependence on `k` is explicit: through
 `relCount k n ε = k min(L, n) + L log n + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the factor
@@ -29,6 +30,7 @@ number of layers `χ`. The dependence on `k` is explicit: through
 * `RelMatching`: `3 · 10¹² log(q) relCount k n ε` independent random matchings of all sites.
 * `RelMatchingRate`: the same with the coefficient `1 / log (1/r)` of `log (1/ε)`, for every `r > 2 / (q² + 1)` and many
   sites.
+* `RelMatchingLinear`: for `k⁸ ≤ qⁿ`, of order `k + log n` random matchings, without the factor `log (2k)`.
 * `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched`: random edges of a connected graph, from a 2-design count for the
   same graph with a factor of order `log(2k) (k + log log n)`. The 2-design may have additive or relative error.
 * `WeakRelSweep`: a repeated sweep of a graph of bounded degree, a special case of `RelKDesign`.
@@ -78,6 +80,15 @@ def RelMatchingRate : Prop :=
   ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
     ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 → ∀ T : ℕ,
       4 * 10 ^ 12 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
+      IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
+
+/-- **Random matchings without the factor `log (2k)`.** For every `r > 2 / (q² + 1)` and all large `n`,
+`C (k + log n) + log(1/ε) / log(1/r)` layers form a weak `k`-design with relative error `ε ≤ 1`, if `k⁸ ≤ qⁿ`. `C` depends
+on `q` only, and how large `n` must be depends on `q` and `r` only. -/
+def RelMatchingLinear : Prop :=
+  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
+    ∃ n₀ : ℕ, ∀ (n k T : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 0 < ε → ε ≤ 1 →
+      C * (k + Real.log n) + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
       IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **From a weak 2-design with additive error to a weak `k`-design with relative error**, random edges of any

@@ -390,6 +390,11 @@ import RqcLean
 #print axioms Rqc.Weingarten.gram_k2_apply
 #print axioms Rqc.Weingarten.Wg_k2_apply
 
+-- comparison of `h + t` copies with `h` and `t` copies (Haar/Weingarten/SplitCopies)
+#print axioms Rqc.Weingarten.card_mul_orbitForm_le
+#print axioms Rqc.Weingarten.regionTwirl_cpLe_split
+#print axioms Rqc.Weingarten.regionTwirl_cpLe_extend
+
 -- general Weingarten calculus (Haar/Weingarten/Lie)
 #print axioms Rqc.Weingarten.lieAct_add
 #print axioms Rqc.Weingarten.lieAct_smul
