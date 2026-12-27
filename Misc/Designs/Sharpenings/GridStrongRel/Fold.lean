@@ -40,7 +40,7 @@ variable {n : ℕ}
 
 /-! ## One gate -/
 
-private theorem mem_gateS_ne (e : Edge n) (mk : Mark) (T : Finset (Fin n)) {x : Fin n} (h1 : x ≠ e.1.1)
+theorem mem_gateS_ne (e : Edge n) (mk : Mark) (T : Finset (Fin n)) {x : Fin n} (h1 : x ≠ e.1.1)
     (h2 : x ≠ e.1.2) : x ∈ gateS e mk T ↔ x ∈ T := mem_setPair_of_ne _ _ _ _ h1 h2
 
 private theorem mem_gateS_fst (e : Edge n) (mk : Mark) (T : Finset (Fin n)) :
@@ -74,7 +74,7 @@ private theorem gateS_union_off {e : Edge n} {E : Finset (Fin n)} (h1 : e.1.1 �
   · simp only [hy, mem_union, mem_gateS_snd, hb, h2, or_false]
   rw [mem_union, mem_gateS_ne e mk _ hx hy, mem_gateS_ne e mk _ hx hy, mem_union]
 
-private theorem gateS_comm {e f : Edge n} (h : GateDisjoint e f) (mk mk' : Mark) (T : Finset (Fin n)) :
+theorem gateS_comm {e f : Edge n} (h : GateDisjoint e f) (mk mk' : Mark) (T : Finset (Fin n)) :
     gateS e mk (gateS f mk' T) = gateS f mk' (gateS e mk T) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have b1 : bits e (gateS f mk' T) = bits e T := by
@@ -96,7 +96,7 @@ private theorem gateS_comm {e f : Edge n} (h : GateDisjoint e f) (mk mk' : Mark)
 /-! ## The maps of a gate list -/
 
 /-- Induction over the gates, the last one first, for the maps that occur in `suppEx`. -/
-private theorem suppMap_ind {P : List (Edge n) → (Finset (Fin n) → Finset (Fin n)) → Prop} (h0 : P [] id)
+theorem suppMap_ind {P : List (Edge n) → (Finset (Fin n) → Finset (Fin n)) → Prop} (h0 : P [] id)
     (h1 : ∀ e S φ mk, P S φ → P (e :: S) (gateS e mk ∘ φ)) :
     ∀ (S : List (Edge n)) (m : Fin S.length → Mark), P S (suppMap S.get m)
   | [], _ => h0
@@ -122,7 +122,7 @@ theorem suppMap_union_off {S : List (Edge n)} {E : Finset (Fin n)} (h : ∀ e �
   rw [ih fun g hg => hS g (List.mem_cons_of_mem _ hg)]
   exact gateS_union_off he.1 he.2 mk (φ B)
 
-private theorem suppEx_mono_marks {q : ℕ} (hq : 1 ≤ q) {S : List (Edge n)}
+theorem suppEx_mono_marks {q : ℕ} (hq : 1 ≤ q) {S : List (Edge n)}
     {F G : (Finset (Fin n) → Finset (Fin n)) → ℝ}
     (h : ∀ m : Fin S.length → Mark, F (suppMap S.get m) ≤ G (suppMap S.get m)) : suppEx q S F ≤ suppEx q S G :=
   markEx_mono hq h
@@ -442,7 +442,7 @@ theorem suppEx_layer_le {q n' n : ℕ} (hq : 1 ≤ q) {M : List (Edge n)} (hM : 
 /-! ## Folding a line -/
 
 /-- `d` and `d'` are the two ends of a gate on a line of length `L`; the lower end of a gate has parity `r`. -/
-private def LineMate (L r d d' : ℕ) : Prop :=
+def LineMate (L r d d' : ℕ) : Prop :=
   (d % 2 = r ∧ d + 1 < L ∧ d' = d + 1) ∨ (d' % 2 = r ∧ d' + 1 < L ∧ d = d' + 1)
 
 /-- The step of `c` from `d` to `d + 1`: `c` stays at one of the two sides, or it moves by one, and the lower of its two
@@ -453,7 +453,7 @@ private def LineStep (L : ℕ) (c : ℕ → ℕ) (d : ℕ) : Prop :=
     (c d = c (d + 1) + 1 ∧ c (d + 1) % 2 = d % 2 ∧ c d < L)
 
 /-- The fold that respects the lower side. -/
-private def foldDigit (L d : ℕ) : ℕ := if d % (2 * L) < L then d % (2 * L) else 2 * L - 1 - d % (2 * L)
+def foldDigit (L d : ℕ) : ℕ := if d % (2 * L) < L then d % (2 * L) else 2 * L - 1 - d % (2 * L)
 
 /-- The fold that respects the upper side of a line of length `L'`. -/
 private def foldTop (L L' d : ℕ) : ℕ := L - 1 - foldDigit L (L' - 1 - d)
@@ -470,7 +470,7 @@ private theorem foldDigit_zero (L : ℕ) : foldDigit L 0 = 0 := by
   rw [Nat.zero_mod]
   split <;> omega
 
-private theorem foldDigit_lt {L : ℕ} (hL : 1 ≤ L) (d : ℕ) : foldDigit L d < L := by
+theorem foldDigit_lt {L : ℕ} (hL : 1 ≤ L) (d : ℕ) : foldDigit L d < L := by
   unfold foldDigit
   have h := Nat.mod_lt d (show 0 < 2 * L by omega)
   split <;> omega
@@ -510,9 +510,9 @@ private theorem foldTop_step {L L' : ℕ} (hL : 1 ≤ L) (hpar : L' % 2 = L % 2)
   omega
 
 /-- The fold for a start with digit `a`: the box of radius `R` around it stays away from one of the two sides. -/
-private def foldMap (L L' R a d : ℕ) : ℕ := if a + R + 1 < L' then foldDigit L d else foldTop L L' d
+def foldMap (L L' R a d : ℕ) : ℕ := if a + R + 1 < L' then foldDigit L d else foldTop L L' d
 
-private theorem foldMap_low (L : ℕ) {L' R a : ℕ} (h : a + R + 1 < L') : foldMap L L' R a = foldDigit L :=
+theorem foldMap_low (L : ℕ) {L' R a : ℕ} (h : a + R + 1 < L') : foldMap L L' R a = foldDigit L :=
   funext fun _ => ite_eq_left h
 
 private theorem foldMap_top (L : ℕ) {L' R a : ℕ} (h : ¬a + R + 1 < L') : foldMap L L' R a = foldTop L L' :=
@@ -587,7 +587,7 @@ private theorem line_fits {L L' r : ℕ} {c : ℕ → ℕ} {d : ℕ} (hr : r < 2
 /-! ## Folding a grid -/
 
 /-- The mates of a layer of the brickwork, in coordinates. -/
-private theorem mate_brickLayer {L D : ℕ} {j : Fin D} {p : Fin 2} {u v : Fin (L ^ D)} :
+theorem mate_brickLayer {L D : ℕ} {j : Fin D} {p : Fin 2} {u v : Fin (L ^ D)} :
     Mate (brickLayer L D j p) u v ↔ (∀ i, i ≠ j → dg v i = dg u i) ∧ LineMate L p.1 (dg u j) (dg v j) := by
   constructor
   · rintro ⟨e, he, h⟩
@@ -614,7 +614,7 @@ private theorem mate_brickLayer {L D : ℕ} {j : Fin D} {p : Fin 2} {u v : Fin (
       · rw [dg_st_ne v hi, hne i hi]
 
 /-- A map that acts on the coordinates one by one fits a layer if it does so in the direction of the layer. -/
-private theorem fits_of_digits {L L' D : ℕ} {c : Fin D → ℕ → ℕ} {f : Fin (L' ^ D) → Fin (L ^ D)}
+theorem fits_of_digits {L L' D : ℕ} {c : Fin D → ℕ → ℕ} {f : Fin (L' ^ D) → Fin (L ^ D)}
     (hf : ∀ u i, dg (f u) i = c i (dg u i)) {j : Fin D} {p : Fin 2} {u : Fin (L' ^ D)}
     (h1 : ∀ d', LineMate L' p.1 (dg u j) d' → c j d' = c j (dg u j) ∨ LineMate L p.1 (c j (dg u j)) (c j d'))
     (h2 : ∀ w, LineMate L p.1 (c j (dg u j)) w → ∃ d', LineMate L' p.1 (dg u j) d' ∧ c j d' = w) :
@@ -647,12 +647,12 @@ private theorem fits_of_digits {L L' D : ℕ} {c : Fin D → ℕ → ℕ} {f : F
         exact hcd
       · rw [dg_st_ne u hi, hne i hi, hf u i]
 
-/-- **The fold** for the start site `x`. -/
+/-- **The fold** for the start site `x`; it acts on the coordinates by `foldMap`. -/
 theorem exists_fold {L L' D R : ℕ} (hL : 1 ≤ L) (hL' : 2 * R + 4 ≤ L') (hpar : L' % 2 = L % 2) (x : Fin (L' ^ D)) :
-    ∃ f : Fin (L' ^ D) → Fin (L ^ D), ∀ j p, ∀ u ∈ GridWeak.box x R,
-      Fits (brickLayer L' D j p) (brickLayer L D j p) f u := by
+    ∃ f : Fin (L' ^ D) → Fin (L ^ D), (∀ u i, dg (f u) i = foldMap L L' R (dg x i) (dg u i)) ∧
+      ∀ j p, ∀ u ∈ GridWeak.box x R, Fits (brickLayer L' D j p) (brickLayer L D j p) f u := by
   refine ⟨fun u => finFunctionFinEquiv fun i => ⟨foldMap L L' R (dg x i) (dg u i), foldMap_lt hL _ _ _ _⟩,
-    fun j p u hu => ?_⟩
+    fun u i => dg_equiv _ i, fun j p u hu => ?_⟩
   have hb := GridWeak.mem_box.1 hu j
   have h := line_fits (c := foldMap L L' R (dg x j)) p.2 hpar (fun d hd => foldMap_step hL hpar R _ hd)
     (foldMap_zero L hL' hb.2) (foldMap_last hL hb.1) (dg_lt u j)
@@ -762,7 +762,7 @@ theorem siteProb_le {q D L L' t : ℕ} (hq : 1 ≤ q) (σ : ℕ → Fin D × Fin
   have hne : Nonempty (Fin (L' ^ D)) := ⟨⟨0, pow_pos (by omega) _⟩⟩
   unfold siteProb
   refine ciSup_le fun x => ?_
-  obtain ⟨f, hf⟩ := exists_fold hL hR hpar x
+  obtain ⟨f, -, hf⟩ := exists_fold hL hR hpar x
   have h1 := sum_suppKernel_singleton q (brickwork L' D (2 * D * t) σ).reverse {x}
   have h2 := sum_suppKernel_singleton q (brickwork L D (2 * D * t) σ).reverse {f x}
   have h3 := le_ciSup (f := fun x : Fin (L ^ D) =>
