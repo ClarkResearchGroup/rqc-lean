@@ -27,14 +27,17 @@ identity included.
   `tr (W J₀† (U† P† U) J₁)`. The average over `W` alone is at most `4^k k!`, as in `Haar.lean`. So
   the test is at most `4^k k!` (`integral_conj_pow_le`).
 
-Hence `(1 − c)^T q^(k (2(n − a) − 1)) ≤ C 4^k k!`. For a smallest cut of a graph one takes the side
-with `a ≤ n/2` sites.
+Hence `(1 − c)^T q^(k (2(n − a) − 1)) ≤ C 4^k k!`. One takes the side of the cut with `a ≤ n/2` sites.
+For the simple form `c ≤ 2/3` is needed; if `c > 2/3`, a site that is hit with probability at most `2/3`
+takes the place of the cut.
 
 ## Main results
 
 * `strongRelIidCutOrder`, `strongRelGraphCutOrder`: independent random edges, for any set `A`.
-* `StrongKDesign.strongRelMinCutOrder`: designs from random edges of a connected graph, in terms of
-  the smallest cut.
+* `StrongKDesign.strongRelCutOrder`: designs from independent random edges with any distribution, for
+  every cut.
+* `StrongKDesign.strongRelMinCutOrder`: its corollary for uniformly random edges of a connected graph,
+  in terms of the smallest cut.
 -/
 
 open Matrix MeasureTheory
@@ -794,36 +797,37 @@ theorem strongRelGraphCutOrder : StrongRelGraphCutOrder := by
   rw [← mul_assoc, ← mul_assoc, e1, e2] at h'
   exact h'
 
-/-- One side of a smallest cut has at most `n/2` sites. -/
-theorem exists_small_side {n c : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hc : IsMinCut G c) :
-    ∃ A : Finset (Fin n), A.Nonempty ∧ 2 * A.card ≤ n ∧ cutEdges G A = c := by
-  obtain ⟨-, A, hA, hA', hcard⟩ := hc
+/-- A cut and its complement are crossed with the same probability. -/
+theorem cutW_compl_eq {n : ℕ} (w : Edge n → ℝ) (A : Finset (Fin n)) : cutW w Aᶜ = cutW w A := by
+  unfold cutW
+  refine Finset.sum_congr (Finset.filter_congr fun e _ => ?_) fun _ _ => rfl
+  simp only [IsConflict, Finset.mem_compl, not_not]
+  tauto
+
+/-- One side of a cut has at most `n/2` sites. -/
+theorem exists_small_side {n : ℕ} (w : Edge n → ℝ) {A : Finset (Fin n)} (hA : A.Nonempty)
+    (hA' : A ≠ Finset.univ) :
+    ∃ B : Finset (Fin n), B.Nonempty ∧ 2 * B.card ≤ n ∧ cutW w B = cutW w A := by
   have hcc : Aᶜ.card = n - A.card := by rw [Finset.card_compl, Fintype.card_fin]
   by_cases h : 2 * A.card ≤ n
-  · exact ⟨A, hA, h, hcard⟩
+  · exact ⟨A, hA, h, rfl⟩
   · have hlt : A.card < n := by simpa using (Finset.card_lt_iff_ne_univ A).2 hA'
-    refine ⟨Aᶜ, Finset.card_pos.1 (by omega), by omega, ?_⟩
-    exact (me_card_bd_compl (G := G) A).trans hcard
+    exact ⟨Aᶜ, Finset.card_pos.1 (by omega), by omega, cutW_compl_eq w A⟩
 
-/-- **The bound from the smallest cut**, for one sector `(k, k)`. -/
-theorem minCut_order_of_secRelUpper {n q k T c : ℕ} {G : SimpleGraph (Fin n)}
-    [DecidableRel G.Adj] {C : ℝ} (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected) (hc : IsMinCut G c)
-    (hC : SecRelUpper (iidLawW n q (reW G) T) k k C) :
-    ((reE G : ℝ) - c) * (k * (((n : ℝ) - 1) * Real.log q - Real.log (4 * k)) - Real.log C) ≤
-      c * T := by
-  obtain ⟨A, hA, hcard, hcut⟩ := exists_small_side hc
-  have h := strongRelGraphCutOrder n q k T G A C hq hA (reE_pos hn hconn) hC
-  rw [hcut] at h
-  refine le_trans (mul_le_mul_of_nonneg_left ?_ ?_) h
-  · have hL : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
-    have hcardR : 2 * (A.card : ℝ) ≤ n := by exact_mod_cast hcard
-    have h1 : ((n : ℝ) - 1) * Real.log q ≤ (2 * ((n : ℝ) - A.card) - 1) * Real.log q :=
-      mul_le_mul_of_nonneg_right (by linarith only [hcardR]) hL
-    have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) k)
-    linarith only [h2]
-  · have h1 : (c : ℝ) ≤ reE G := by exact_mod_cast (hc.bounds hconn).2.1
-    exact sub_nonneg.2 h1
+/-- **The bound from one cut**, for one sector `(k, k)`; `A` is the smaller side. -/
+theorem cut_order_of_secRelUpper {n q k T : ℕ} {w : Edge n → ℝ} {A : Finset (Fin n)} {C : ℝ}
+    (hq : 2 ≤ q) (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hA : A.Nonempty)
+    (hcard : 2 * A.card ≤ n) (hC : SecRelUpper (iidLawW n q w T) k k C) :
+    (1 - cutW w A) * (k * (((n : ℝ) - 1) * Real.log q - Real.log (4 * k)) - Real.log C) ≤
+      cutW w A * T := by
+  refine le_trans (mul_le_mul_of_nonneg_left ?_ (sub_nonneg.2 (cutW_le_one hw0 hw1 A)))
+    (strongRelIidCutOrder n q k T w A C hq hA hw0 hw1 hC)
+  have hL : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
+  have hcardR : 2 * (A.card : ℝ) ≤ n := by exact_mod_cast hcard
+  have h1 : ((n : ℝ) - 1) * Real.log q ≤ (2 * ((n : ℝ) - A.card) - 1) * Real.log q :=
+    mul_le_mul_of_nonneg_right (by linarith only [hcardR]) hL
+  have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) k)
+  linarith only [h2]
 
 /-- A larger constant gives a weaker condition on the upper half of the relative error. -/
 theorem secRelUpper_mono {n q k T : ℕ} {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e)
@@ -845,37 +849,18 @@ theorem bracket_ge {K t x m l b : ℝ} (hK : 1 ≤ K) (ht : t ≤ 3 * K) (hl : l
   have h3 : t * (x / 12) ≤ 3 * K * (x / 12) := mul_le_mul_of_nonneg_right ht (by linarith only [hx])
   linarith only [h1, h2, h3, hm, hb]
 
-end StrongKDesign.StrongRelativeOrder
-
-/-! ## Designs -/
-
-namespace StrongKDesign
-
-open StrongDesign StrongRelativeOrder
-open ApproxDesign (IsStrongRelativeDesign randomEdgeLaw)
-
-/-- **Random edges of a connected graph, in terms of the smallest cut** (`StrongRelMinCutOrder`). -/
-theorem strongRelMinCutOrder : StrongRelMinCutOrder := by
-  intro n q t T c G _ ε hq hn hconn hc hD
-  have hw0 := reW_nonneg G
-  have hw1 : ∑ e, reW G e = 1 := RelativeOrder.sum_reW G (reE_pos hn hconn)
-  have hC : ∀ k : ℕ, 2 * k ≤ t → SecRelUpper (iidLawW n q (reW G) T) k k (1 + ε) := fun k hk =>
-    ((isStrongRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T t ε).1 hD k k (by omega)).2
-  refine ⟨fun k hk => minCut_order_of_secRelUpper hq hn hconn hc (hC k hk), ?_⟩
-  intro hn3 ht2 htq hε
+/-- **The simple form for one cut** that a gate crosses with probability at most `2/3`; `A` is the
+smaller side. -/
+theorem linear_of_secRelUpper {n q t T : ℕ} {w : Edge n → ℝ} {A : Finset (Fin n)} {ε : ℝ}
+    (hq : 2 ≤ q) (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hA : A.Nonempty)
+    (hcard : 2 * A.card ≤ n) (hc : cutW w A ≤ 2 / 3) (hn3 : 3 ≤ n) (ht2 : 2 ≤ t)
+    (htq : 4 * t ^ 2 ≤ q ^ (n - 1)) (hε : ε ≤ 1)
+    (hC : ∀ k : ℕ, 2 * k ≤ t → SecRelUpper (iidLawW n q w T) k k (1 + ε)) :
+    Real.log q / 54 * (n * t) ≤ cutW w A * T := by
   obtain ⟨K, hK1, hKt, htK⟩ : ∃ K : ℕ, 1 ≤ K ∧ 2 * K ≤ t ∧ t ≤ 3 * K :=
     ⟨t / 2, by omega, by omega, by omega⟩
-  have h := minCut_order_of_secRelUpper hq hn hconn hc
+  have h := cut_order_of_secRelUpper hq hw0 hw1 hA hcard
     (secRelUpper_mono hw0 hw1 (by linarith only [hε] : 1 + ε ≤ 2) (hC K hKt))
-  -- the numbers of edges
-  obtain ⟨hc1, -, hcn⟩ := cut_facts hn hconn hc
-  rw [← reE_eq_card_edgeFinset G] at hcn
-  have h3c : 3 * c ≤ 2 * reE G := by
-    have h1 : c * 3 ≤ c * n := Nat.mul_le_mul_left c hn3
-    omega
-  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
-  have h3cR : 3 * (c : ℝ) ≤ 2 * (reE G : ℝ) := by exact_mod_cast h3c
-  have hE0 : (0 : ℝ) ≤ reE G := Nat.cast_nonneg _
   -- the logarithms
   have hL : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
   have hKR : (1 : ℝ) ≤ K := by exact_mod_cast hK1
@@ -909,13 +894,63 @@ theorem strongRelMinCutOrder : StrongRelMinCutOrder := by
     linarith only [h1, hbr]
   have hnn : 0 ≤ (t : ℝ) * (n * Real.log q) / 18 :=
     div_nonneg (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hL)) (by norm_num)
-  have hEc : (reE G : ℝ) / 3 ≤ (reE G : ℝ) - c := by linarith only [h3cR]
-  have hfin : (reE G : ℝ) / 3 * ((t : ℝ) * (n * Real.log q) / 18) ≤ c * T :=
-    (mul_le_mul hEc hbr2 hnn ((div_nonneg hE0 (by norm_num)).trans hEc)).trans h
-  have e : Real.log q / 54 * ((reE G : ℝ) / c) * (n * t) =
-      ((reE G : ℝ) / 3 * ((t : ℝ) * (n * Real.log q) / 18)) / c := by ring
-  rw [e, div_le_iff₀ hc0]
+  have hEc : (1 : ℝ) / 3 ≤ 1 - cutW w A := by linarith only [hc]
+  have hfin : (1 : ℝ) / 3 * ((t : ℝ) * (n * Real.log q) / 18) ≤ cutW w A * T :=
+    (mul_le_mul hEc hbr2 hnn ((by norm_num : (0 : ℝ) ≤ 1 / 3).trans hEc)).trans h
   linarith only [hfin]
+
+end StrongKDesign.StrongRelativeOrder
+
+/-! ## Designs -/
+
+namespace StrongKDesign
+
+open StrongDesign StrongRelativeOrder
+open ApproxDesign (IsStrongRelativeDesign randomEdgeLaw)
+
+/-- **Independent random edges, for every cut** (`StrongRelCutOrder`). -/
+theorem strongRelCutOrder : StrongRelCutOrder := by
+  intro n q t T w A ε hq hw0 hw1 hA hA' hD
+  have hC : ∀ k : ℕ, 2 * k ≤ t → SecRelUpper (iidLawW n q w T) k k (1 + ε) := fun k hk =>
+    ((isStrongRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw1 T t ε).1 hD k k (by omega)).2
+  obtain ⟨B, hB, hcard, hcut⟩ := exists_small_side w hA hA'
+  rw [← hcut]
+  refine ⟨fun k hk => cut_order_of_secRelUpper hq hw0 hw1 hB hcard (hC k hk), ?_⟩
+  intro hn3 ht2 htq hε
+  rcases le_or_gt (cutW w B) (2 / 3) with hc | hc
+  · exact linear_of_secRelUpper hq hw0 hw1 hB hcard hc hn3 ht2 htq hε hC
+  · -- some site is hit less often than the cut is crossed
+    obtain ⟨x, hx⟩ := exists_cutW_singleton_le hn3 hw0 hw1
+    refine (linear_of_secRelUpper hq hw0 hw1 (Finset.singleton_nonempty x)
+      (by rw [Finset.card_singleton]; omega) hx hn3 ht2 htq hε hC).trans ?_
+    exact mul_le_mul_of_nonneg_right (hx.trans hc.le) (Nat.cast_nonneg _)
+
+/-- **Random edges of a connected graph, in terms of the smallest cut** (`StrongRelMinCutOrder`):
+`strongRelCutOrder` for the uniform weight and a smallest cut. -/
+theorem strongRelMinCutOrder : StrongRelMinCutOrder := by
+  intro n q t T c G _ ε hq hn hconn hc hD
+  have hER : (0 : ℝ) < (reE G : ℝ) := by exact_mod_cast reE_pos hn hconn
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast (cut_facts hn hconn hc).1
+  obtain ⟨-, A, hA, hA', hcard⟩ := hc
+  have hcut : cutW (reW G) A = (c : ℝ) / (reE G : ℝ) := by
+    rw [RelativeOrder.cutW_reW, show cutEdges G A = c from hcard]
+  obtain ⟨h1, h2⟩ := strongRelCutOrder n q t T (reW G) A ε hq (reW_nonneg G)
+    (RelativeOrder.sum_reW G (reE_pos hn hconn)) hA hA' hD
+  rw [hcut] at h1 h2
+  constructor
+  · intro k hk
+    have h := mul_le_mul_of_nonneg_left (h1 k hk) hER.le
+    have e1 : (reE G : ℝ) * (1 - (c : ℝ) / (reE G : ℝ)) = (reE G : ℝ) - c := by
+      rw [mul_sub, mul_one, mul_div_cancel₀ _ hER.ne']
+    have e2 : (reE G : ℝ) * ((c : ℝ) / (reE G : ℝ)) = c := mul_div_cancel₀ _ hER.ne'
+    rwa [← mul_assoc, ← mul_assoc, e1, e2] at h
+  · intro hn3 ht2 htq hε
+    have h := h2 hn3 ht2 htq hε
+    have e : Real.log q / 54 * ((reE G : ℝ) / c) * (n * t) =
+        Real.log q / 54 * (n * t) * (reE G : ℝ) / c := by ring
+    rw [e, div_le_iff₀ hc0]
+    rw [div_mul_eq_mul_div, le_div_iff₀ hER] at h
+    linarith only [h]
 
 end StrongKDesign
 

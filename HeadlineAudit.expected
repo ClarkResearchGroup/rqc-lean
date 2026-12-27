@@ -137,6 +137,7 @@
 'StrongKDesign.strongRelFixedOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelDepthOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelRandomPairsOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.strongRelCutOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelMinCutOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignPerfectMatchingsLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.twoDesignPairsLower' depends on axioms: [propext, Classical.choice, Quot.sound]

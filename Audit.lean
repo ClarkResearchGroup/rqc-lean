@@ -1174,6 +1174,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.strongRelRandomPairsOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelIidCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelGraphCutOrder
+#print axioms StrongKDesign.strongRelCutOrder
 #print axioms StrongKDesign.strongRelMinCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelStayBound
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelOrderMean

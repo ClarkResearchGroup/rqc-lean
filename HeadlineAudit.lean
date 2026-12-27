@@ -230,6 +230,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.strongRelFixedOrder
 #print axioms StrongKDesign.strongRelDepthOrder
 #print axioms StrongKDesign.strongRelRandomPairsOrder
+#print axioms StrongKDesign.strongRelCutOrder
 #print axioms StrongKDesign.strongRelMinCutOrder
 
 /-! ### `Results/LowerBounds/TwoDesignsSharp.lean` -/
@@ -359,6 +360,7 @@ example : StrongKDesign.RelBrickworkOrderLower := StrongKDesign.RelativeOrder.re
 example : StrongKDesign.StrongRelFixedOrder := StrongKDesign.strongRelFixedOrder
 example : StrongKDesign.StrongRelDepthOrder := StrongKDesign.strongRelDepthOrder
 example : StrongKDesign.StrongRelRandomPairsOrder := StrongKDesign.strongRelRandomPairsOrder
+example : StrongKDesign.StrongRelCutOrder := StrongKDesign.strongRelCutOrder
 example : StrongKDesign.StrongRelMinCutOrder := StrongKDesign.strongRelMinCutOrder
 example : StrongDesign.TwoDesignPerfectMatchingsLower := StrongDesign.twoDesignPerfectMatchingsLower
 example : StrongDesign.TwoDesignPairsLower := StrongDesign.twoDesignPairsLower
