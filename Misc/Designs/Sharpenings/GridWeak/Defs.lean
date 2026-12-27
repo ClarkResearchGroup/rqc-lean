@@ -35,7 +35,7 @@ theorem cone_cons (e : Edge n) (c : List (Edge n)) (A : Finset (Fin n)) : cone (
 
 theorem subset_cone : ∀ (c : List (Edge n)) (A : Finset (Fin n)), A ⊆ cone c A
   | [], _ => subset_rfl
-  | e :: c, A => Finset.Subset.trans (fun _ h => mem_lcStep.mpr (Or.inl h)) (subset_cone c _)
+  | _ :: c, _ => Finset.Subset.trans (fun _ h => mem_lcStep.mpr (Or.inl h)) (subset_cone c _)
 
 /-- `(M_R g_X)(σ)`, where `M_R` applies the gates of `R`, head first. -/
 def val (q : ℝ) (σ : Config n) (R : List (Edge n)) (X : SLab n) : ℝ :=
