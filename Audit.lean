@@ -1018,6 +1018,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.hsN_matchOut_le
 #print axioms StrongKDesign.relMatching
 #print axioms StrongKDesign.relMatchingRate
+#print axioms StrongKDesign.relMatchingLinear
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe

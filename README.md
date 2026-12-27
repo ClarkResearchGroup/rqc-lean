@@ -145,6 +145,8 @@ A weak k-design with relative error ε is a weak k-design with (additive) error 
 
 **The same for random edges** (`relRandomEdge`). If each gate acts on a random pair of sites, drawn independently from one fixed distribution, and every cut of the sites has probability at least c of being crossed by a gate, then for ε ≤ 1 (2·10¹² log(q)/c) (k min(L, n) + L log n + log(1/ε)) gates give relative error ε, L = log(2k). For uniformly random edges of a connected graph with E edges and edge connectivity m, c = m/E.
 
+**Random matchings without the factor log(2k)** (`relMatchingLinear`; with the factor: `relMatching`, `relMatchingRate`). For every q ≥ 2 and 2/(q² + 1) < r < 1 there is n₀(q, r) such that, for all n ≥ n₀, k ≥ 1 with k⁸ ≤ qⁿ and ε ≤ 1, C(q) (k + log n) + log(1/ε)/log(1/r) independent random matchings form a weak k-design with relative error ε. The constant C is not explicit.
+
 **From 2 to k with relative error** (`relRandomEdgeMatched`). If T₂ uniformly random edges of a connected graph are a weak 2-design with relative error ε ≤ 1/4, then C(q) log(2k) (k + log(1 + log n)) T₂ of them are a weak k-design with relative error ε, for every q ≥ 2 and k ≥ 1. There is no condition on the graph. A weak 2-design with additive error ε is enough (`relRandomEdgeMatchedAdd`). The constant is existential.
 
 **Repeated sweeps** (`IntervalProj.weakRelSweep`). This is the special case of a fixed sweep of a connected graph, where every repetition is a connected block: C(q) (k min(L, n) + L log n + log(1/ε)) repetitions give a weak k-design with relative error ε. The Lean statement keeps the maximum degree Δ and the number of layers χ as parameters of the constant.

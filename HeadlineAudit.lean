@@ -179,6 +179,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relMatching
 #print axioms StrongKDesign.relMatchingRate
+#print axioms StrongKDesign.relMatchingLinear
 #print axioms StrongKDesign.relRandomEdgeMatchedAdd
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
@@ -329,6 +330,7 @@ example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelMatching := StrongKDesign.relMatching
 example : StrongKDesign.RelMatchingRate := StrongKDesign.relMatchingRate
+example : StrongKDesign.RelMatchingLinear := StrongKDesign.relMatchingLinear
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep

@@ -31,7 +31,7 @@ edges of a graph still apply to it.
 | star, path, grid: random edges | `twoDesignStar`, `twoDesignPath`, `twoDesignGridRandom` | `randomEdgeStarConstCasc` | weak: `relativeDesignTree` (k = 2; star and path) | additive: `randomEdgeLowerStar`, `randomEdgeLowerPath` |
 | complete trees: random edges | `strongDesignTreeModerate`, `strongDesignTree` | - | weak: `relativeDesignTree` (k = 2; every tree) | additive: `treeDesignLower` (k = 2) |
 | hypercube, one layer per dimension | `twoDesignHypercube` | - | - | - |
-| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`; strong: `matchingRelDesign`, `matchingRelOrder`, `strongRelMatchingQubits` (q = 2) | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
+| layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`, `relMatchingLinear` (order `k + log n`); strong: `matchingRelDesign`, `matchingRelOrder`, `strongRelMatchingQubits` (q = 2) | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
 
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean` and
 `LowerBounds/WeakAdditiveBrickwork.lean`, and

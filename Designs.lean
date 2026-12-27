@@ -598,7 +598,10 @@ import Designs.TwoCopies.WeightFunction.WeightWindows
 import Designs.TwoCopies.WeightFunction.WindowDesigns
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
+import Designs.Weak.Relative.HigherMoments.Matchings.CopyRecursion
+import Designs.Weak.Relative.HigherMoments.Matchings.CrossingGain
 import Designs.Weak.Relative.HigherMoments.Matchings.IdleSite
+import Designs.Weak.Relative.HigherMoments.Matchings.LinearProof
 import Designs.Weak.Relative.HigherMoments.Matchings.Proof
 import Designs.Weak.Relative.HigherMoments.Matchings.Step
 import Designs.Weak.Relative.HigherMoments.Merging.Choi
@@ -607,6 +610,7 @@ import Designs.Weak.Relative.HigherMoments.Merging.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
+import Designs.Weak.Relative.HigherMoments.Merging.LowerCopies
 import Designs.Weak.Relative.HigherMoments.Merging.LowerCopy
 import Designs.Weak.Relative.HigherMoments.Merging.Merge
 import Designs.Weak.Relative.HigherMoments.Merging.Partitions
