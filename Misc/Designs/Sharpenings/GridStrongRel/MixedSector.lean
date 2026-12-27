@@ -37,7 +37,7 @@ variable {n q : ℕ}
 /-! ## A linear form with diagonal second moments -/
 
 private theorem unit_sandwich (A : Matrix Unit Unit ℂ) :
-    (A * 1 * Aᴴ) () () = ((Complex.normSq (A () ()) : ℝ) : ℂ) := by
+    (A * (1 : Matrix Unit Unit ℂ) * Aᴴ : Matrix Unit Unit ℂ) () () = ((Complex.normSq (A () ()) : ℝ) : ℂ) := by
   rw [Matrix.mul_one, Matrix.mul_apply, Fintype.sum_unique, Matrix.conjTranspose_apply, Complex.star_def]
   exact Complex.mul_conj _
 

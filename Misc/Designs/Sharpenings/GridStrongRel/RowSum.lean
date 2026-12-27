@@ -234,8 +234,6 @@ theorem schedAct_pow_card {q : ℝ} (_hq : 1 < q) (S : List (Edge n)) (A : Finse
     by_cases hc : IsConflict A e
     · obtain ⟨h1, h2⟩ := card_of_conflict hc
       refine (gateAct_of_conflict q hc _).trans ?_
-      change eta q / 2 * (q ^ (insert e.1.1 (insert e.1.2 A)).card + q ^ ((A.erase e.1.1).erase e.1.2).card) =
-        q ^ A.card
       rw [h1, ← h2]
       exact half_eta_pow q _
     · exact gateAct_of_not_conflict q hc _

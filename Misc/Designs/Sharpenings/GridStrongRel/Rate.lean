@@ -296,7 +296,7 @@ private theorem siteSeq_le_of_rowLe {q D b s L₁ : ℕ} (hq : 2 ≤ q) (hD : 2 
       _ = N ^ 2 := (sq N).symm
       _ ≤ N ^ D := Nat.pow_le_pow_right hN1 hD
   have htail := rate_card_div_le hq hj.le hcard
-  haveI : Nonempty (Fin (N ^ D)) := ⟨⟨0, pow_pos hN1 D⟩⟩
+  have : Nonempty (Fin (N ^ D)) := ⟨⟨0, pow_pos hN1 D⟩⟩
   have hle : siteSeq q D σ b t ≤ q * (x ^ t * K + ((N ^ D : ℕ) : ℝ) / (q : ℝ) ^ (N ^ D)) := by
     rw [hsup]
     exact ciSup_le fun y => siteRow_le hq (periods N D σ t) hrow y
@@ -380,7 +380,9 @@ private theorem exists_rowLe_of_siteSeq {q D b : ℕ} (hq : 2 ≤ q) (hD : 2 ≤
   have hs2 : T₂ ≤ s := ((le_max_right T₁ T₂).trans (le_max_left _ 4)).trans hs
   have hs4 : 4 ≤ s := (le_max_right _ 4).trans hs
   obtain ⟨a, ha⟩ : ∃ a, a = s / M + 1 := ⟨_, rfl⟩
-  have ha1 : 1 ≤ a := by omega
+  have ha1 : 1 ≤ a := by
+    rw [ha]
+    exact Nat.le_add_left 1 _
   have hsa : s ≤ M * a := by
     rw [ha]
     exact (Nat.lt_mul_div_succ s (by omega)).le
@@ -388,6 +390,8 @@ private theorem exists_rowLe_of_siteSeq {q D b : ℕ} (hq : 2 ≤ q) (hD : 2 ≤
     have h1 : 4 * (s / M) ≤ M * (s / M) := Nat.mul_le_mul_right _ (by omega)
     have h2 : M * (s / M) ≤ s := Nat.mul_div_le s M
     have h3 : 4 * (s / M) ≤ s := h1.trans h2
+    rw [ha]
+    generalize s / M = g at h3
     omega
   have hμs : 0 < μ ^ s := pow_pos hμ0 s
   obtain ⟨L₀, hL₀⟩ := exists_nat_ge (((a : ℝ) + 1) * (q : ℝ) ^ (2 * β) * 4 / μ ^ s)
