@@ -7,7 +7,7 @@ import Designs.Constants.PolynomialBounds
 /-!
 # Ordinary sectors of consecutive graph sweeps at rate `k log(2k)`
 
-In the sectors `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, on a connected graph with `n ≥ C log(2k)`, after
+In the sectors `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, on a connected graph with `n ≥ 2 pfW q k` sites, after
 `C k log(2k) log(2nk/t)` consecutive graph sweeps the state has `D(Φρ‖E Φρ) ≤ t`. No seed is needed.
 
 The blocks are the intervals of length `O(log k)` along a virtual path of the graph. The overlapping-block chain costs a
@@ -106,28 +106,44 @@ theorem Drel_haarCE_sweep_le (hq : 2 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k
   push_cast
   ring
 
-/-- **Ordinary sectors of consecutive sweeps at rate `k log(2k)`.** For all `q ≥ 2`, `g ≥ 1`, `γ > 0` there is `C > 0`
-such that for `k ≥ 2`, `n ≥ max 2 (C log(2k))`, `0 < t ≤ 1` and every connected `G` with `PathGapGe q k γ`: from some
+/-- The constant of `secLe_ordinary_sweepSharp`. -/
+def ordSweepsC (q g : ℕ) (γ : ℝ) : ℝ := (1 + 3456 * locC q γ * (g : ℝ) ^ 2) * (1 + Real.log q) + 1
+
+/-- **Ordinary sectors of consecutive sweeps at rate `k log(2k)`.** Let `C = ordSweepsC q g γ`. For `k ≥ 2`,
+`n ≥ max 2 (2 pfW q k)`, `0 < t ≤ 1` and every connected `G` with `PathGapGe q k γ`: from some
 `N₀ ≤ C k log(2k) log(2nk/t)` on, any `N ≥ N₀` consecutive sweeps of `G`, after any prefix `l`, bring every sector
 `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, to `D(Φρ‖E Φρ) ≤ t`. -/
 theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g) (hγ : 0 < γ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (t : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 →
-      G.Connected → PathGapGe q k γ → C * Real.log (2 * k) ≤ n →
-      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ C * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
+    24 ≤ ordSweepsC q g γ ∧ ∀ (k n : ℕ) (t : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 →
+      G.Connected → PathGapGe q k γ → 2 * pfW q k ≤ n →
+      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ ordSweepsC q g γ * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
         ∀ N, N₀ ≤ N → ∀ p p', (p = 0 ∨ p' = 0) → 1 ≤ p + p' → p + p' ≤ k →
           ∀ (l B : List (Edge n)), Tiled N (GraphSweep G g) B → SecLe n q p p' (l ++ B) t := by
-  -- `hg` is part of the common form of the statements and is not used here
-  have _hg := hg
   have hq1 : 1 ≤ q := by omega
   set c₀ : ℝ := 3456 * locC q γ * (g : ℝ) ^ 2 with hc₀
   have hc₀0 : 0 ≤ c₀ := by
     have := locC_nonneg hq1 γ
     positivity
   have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast (by omega : 1 < q))
+  unfold ordSweepsC
+  rw [← hc₀]
   set D : ℝ := (1 + c₀) * (1 + Real.log q) + 1 with hD
-  have hD0 : 0 < D := by positivity
-  refine ⟨max 24 D, lt_of_lt_of_le hD0 (le_max_right _ _), ?_⟩
-  intro k n t G hk hn2 ht ht1 hconn hgap hnC
+  have hD24 : 24 ≤ D := by
+    have h8 : 8 ≤ locC q γ := by
+      have h : 0 ≤ 64 * (7 / 10 + 2 * Real.log q) / γ ^ 2 :=
+        div_nonneg (by linarith only [hlq]) (sq_nonneg γ)
+      unfold locC
+      exact le_add_of_nonneg_left h
+    have hg2 : (1 : ℝ) ≤ (g : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hg)
+    have h1 : 24 ≤ c₀ := by
+      have h := mul_le_mul h8 hg2 zero_le_one (by linarith only [h8])
+      rw [hc₀]
+      linarith only [h]
+    have h2 : 1 + c₀ ≤ (1 + c₀) * (1 + Real.log q) :=
+      le_mul_of_one_le_right (by linarith only [h1]) (by linarith only [hlq])
+    linarith only [h1, h2, hD]
+  refine ⟨hD24, ?_⟩
+  intro k n t G hk hn2 ht ht1 hconn hgap hn
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
   set L := Real.log (2 * k) with hLdef
@@ -147,11 +163,6 @@ theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 
     push_cast at h
     linarith
   have hM := pfW_le_twelve_log hq hk
-  have hn : 2 * pfW q k ≤ n := by
-    have h1 : 24 * L ≤ (n : ℝ) :=
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)).trans hnC
-    have h2 : (2 : ℝ) * pfW q k ≤ n := by linarith
-    exact_mod_cast h2
   set c : ℝ := 288 * locC q γ * (g : ℝ) ^ 2 * k * pfW q k with hcdef
   have hc0 : 0 ≤ c := by
     have := locC_nonneg hq1 γ
@@ -185,10 +196,7 @@ theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 
         rw [hD]; ring
       rw [e]
       exact add_le_add h2 h3
-    refine h4.trans ?_
-    have e : max 24 D * (k : ℝ) * L * Λ = max 24 D * (k * L * Λ) := by ring
-    rw [e]
-    exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
+    exact h4.trans_eq (by ring)
   · intro N hN p p' hs hr hpk l B hB α _ _ ρ0 hρ0 hpd0
     obtain ⟨Bw, hBw, rfl⟩ := hB
     set ρ : ℕ → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=

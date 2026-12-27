@@ -109,7 +109,10 @@ theorem rowDaryTreeFixedK : RowDaryTreeFixedK := by
 /-- **`RowExpanderFixedK` holds.** -/
 theorem rowExpanderFixedK : RowExpanderFixedK := by
   intro q Δ k h hq hk hh
-  obtain ⟨C, hC, H⟩ := rowExpander q Δ h hq hh
+  have hC : 0 < 96 * (Δ : ℝ) / h + sweepC q (2 * Δ + 1) :=
+    add_pos_of_nonneg_of_pos (by positivity) (sweepC_pos (by omega) (by omega))
+  have H := rowExpander q Δ h hq hh
+  generalize 96 * (Δ : ℝ) / h + sweepC q (2 * Δ + 1) = C at hC H
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n χ ε G _ B₀ R M S hn hε hε1 hconn hdeg hexp hB hS hR =>
       H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS (le_trans ?_ hR)⟩

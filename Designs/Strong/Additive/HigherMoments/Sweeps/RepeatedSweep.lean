@@ -1,5 +1,6 @@
 import Designs.Model.LayeredSweep
 import Designs.Model.SweepStatement
+import Designs.Strong.Additive.HigherMoments.Sweeps.Design
 import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamPathStatement
 import Designs.Strong.Additive.SecondMoments.Sweeps.DiamStatement
@@ -14,7 +15,7 @@ import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 Proofs of the statements of `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`: the two-copy counts
 `profileK2`, `diameterSweeps` and
-`pathPowerK2` are inserted into `SweepSharpDesignPoly`.
+`pathPowerK2` are inserted into `SweepSharpDesign` (`profileK2`) and `SweepSharpDesignPoly`.
 
 ## Main results
 
@@ -122,42 +123,66 @@ theorem headline_seed_log {n k : ℕ} {ε A : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n)
   rw [e]
   exact ⟨by linarith only [hln0, hAL], by linear_combination hln + hmain, le_trans (by linarith only [h2]) hLle⟩
 
-/-- **`PeriodicProfileDesign` holds.** -/
+/-- **`PeriodicProfileDesign` holds.** `SweepSharpDesign` is applied with `g = 2Δ`; the logarithm of the two-copy
+count at the seed accuracy `ε⁴ / (160000 k⁶)` is absorbed in the step from `sweepC q (2Δ)` to `sweepC q (2Δ + 1)`. -/
 theorem periodicProfileDesign : PeriodicProfileDesign := by
-  intro q Δ hq
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
-  refine ⟨C + 52 * (2 + A) + 2, by linarith, ?_⟩
-  intro k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
-  refine H k n ε G (fun B => B = B₀) (boundaryR₂ Δ G) R M S hk hn hε hε1 hconn
-    (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB)
+  intro q Δ hq k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
+  have hΔ : 1 ≤ Δ := by
+    have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+    exact (hconn.preconnected.degree_pos_of_nontrivial ⟨0, by omega⟩).trans_le (hdeg _)
+  refine sweepSharpDesign q (2 * Δ) hq (by omega) k n ε G (fun B => B = B₀) (boundaryR₂ Δ G) R M S hk hn hε hε1 hconn
+    (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg le_rfl hB)
     (K2Tiled.anti (K2Windows.tiled (profileK2 n q Δ G hn hq hconn hdeg))
       (fun B h => h ▸ coversG_of_layeredSweep hB)) hS ?_
-  obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1 hA
-  set ε' := (ε / (2 * n * k)) ^ A
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  obtain ⟨h1, h2⟩ := headline_logs hk hn hε hε1
+  have hA : Real.log (2 * n * k / ε) ≤ rowA k n ε :=
+    le_mul_of_one_le_left (by linarith only [h2]) (one_le_mul_of_one_le_of_one_le (by linarith only [hk2]) h1)
+  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  -- the logarithm of the two-copy count
+  have hlog0 : 0 ≤ Real.log (2 * n / ε') := by
+    refine Real.log_nonneg ?_
+    rw [hε', le_div_iff₀ (by positivity), one_mul, div_le_iff₀ (by positivity)]
+    have h4 : ε ^ 4 ≤ 1 := pow_le_one₀ hε.le hε1
+    have h6 : (1 : ℝ) ≤ (k : ℝ) ^ 6 := one_le_pow₀ (by linarith only [hk2])
+    have h7 : 1 ≤ 2 * (n : ℝ) * (160000 * (k : ℝ) ^ 6) :=
+      one_le_mul_of_one_le_of_one_le (by linarith only [hn2]) (by linarith only [h6])
+    exact h4.trans h7
+  have hlog : Real.log (2 * n / ε') ≤ 13 + 6 * Real.log (2 * n * k / ε) := by
+    have hX : 2 * (n : ℝ) / ε' ≤ 2 ^ 18 * (2 * n * k / ε) ^ 6 := by
+      have e : 2 * (n : ℝ) / ε' = 160000 * (2 * n * (k ^ 6 / ε ^ 4)) := by
+        rw [hε']
+        field_simp
+      have e' : (2 * n * k / ε) ^ 6 = (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by
+        rw [div_pow, mul_pow, mul_div_assoc]
+      have h3 : 2 * (n : ℝ) ≤ (2 * n) ^ 6 := le_self_pow₀ (by linarith only [hn2]) (by norm_num)
+      have h4 : (k : ℝ) ^ 6 / ε ^ 4 ≤ k ^ 6 / ε ^ 6 :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_of_le_one hε.le hε1 (by norm_num))
+      have h5 := mul_le_mul h3 h4 (by positivity) (by positivity)
+      rw [e, e']
+      have h6 : 0 ≤ (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by positivity
+      linarith only [h5, h6]
+    have h := Real.log_le_log (by positivity) hX
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h
+    push_cast at h
+    linarith only [h, Real.log_two_lt_d9]
   have hW := boundarySum_nonneg G
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hε' : 0 < ε' := by
-    have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-    positivity
-  have hlog : Real.log (2 * n / ε') = Real.log 2 + Real.log (n / ε') := by
-    rw [mul_div_assoc, Real.log_mul two_ne_zero (div_pos hn0 hε').ne']
-  have hl2 := Real.log_two_lt_d9
-  norm_num at hl2
   have hR0 : 0 ≤ boundaryR₂ Δ G ε' := by
-    have : 0 ≤ Real.log (2 * n / ε') := by
-      rw [hlog]
-      exact add_nonneg (Real.log_nonneg one_le_two) h0
     unfold boundaryR₂
     positivity
   have hceil := (Nat.ceil_lt_add_one hR0).le
+  have hstep := mul_le_mul_of_nonneg_right (sweepC_add_le (q := q) (g := 2 * Δ) (by omega) (by omega))
+    (show 0 ≤ rowA k n ε by linarith only [hA, h2])
   unfold boundaryR₂ at hceil ⊢
-  rw [hlog] at hceil ⊢
-  linear_combination hR + 2 * hceil + 52 * h1 + 52 * h2 + 52 * hl2 + 2 * h2
+  linarith only [hR, hceil, hlog, hA, h2, hstep]
 
 /-- **`PeriodicDesign` holds.** -/
 theorem periodicDesign : PeriodicDesign := by
   intro q Δ χ hq
-  obtain ⟨Cp, hCp, Hp⟩ := periodicProfileDesign q Δ hq
+  have hCp : 0 < sweepC q (2 * Δ + 1) := sweepC_pos (by omega) (by omega)
+  have Hp := periodicProfileDesign q Δ hq
+  generalize sweepC q (2 * Δ + 1) = Cp at hCp Hp
   obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (2 * Δ + 1) hq (by omega)
   -- the two-copy bound in terms of `sweepPhi`
   obtain ⟨Cd, hCd, Hd⟩ : ∃ Cd : ℝ, 0 < Cd ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
@@ -188,7 +213,7 @@ theorem periodicDesign : PeriodicDesign := by
     split_ifs <;> positivity
   rcases _root_.le_total (boundarySum G) (sweepPhi q Δ G) with h | h
   · refine Hp k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS ?_
-    rw [hassoc]
+    change 48 * (Δ : ℝ) * boundarySum G + Cp * L ≤ R
     rw [min_eq_left h] at hR
     have a := mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_left C₁ C₂) : 48 * (Δ : ℝ) ≤ _) hW
     have b := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_left C₁ C₂) : Cp ≤ max C₁ C₂) hL0

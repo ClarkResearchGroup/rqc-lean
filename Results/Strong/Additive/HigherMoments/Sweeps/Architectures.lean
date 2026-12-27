@@ -19,7 +19,8 @@ circuit contains `R` consecutive repetitions of `B₀`; other gates may come bef
 * `RowGrid`: brickwork on the `D`-dimensional grid of side `L`; one-dimensional brickwork is `D = 1`.
 * `RowPathCycle`: paths and cycles.
 * `RowTree`, `RowDaryTree`: trees of maximum degree at most `q² + 1`; complete `b`-ary trees with `b ≤ q²`.
-* `RowExpander`: graphs of bounded degree with edge expansion at least `h > 0`; no geometric term is left.
+* `RowExpander`: graphs with edge expansion at least `h > 0`; no geometric term is left, and the dependence on the
+  maximum degree and on `h` is explicit.
 -/
 
 noncomputable section
@@ -73,15 +74,15 @@ def RowDaryTree : Prop :=
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
       C * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
-/-- **Bounded-degree expanders**: for maximum degree at most `Δ` and edge expansion at least `h > 0`,
-`R ≥ C · rowA k n ε` repetitions. `C` depends only on `q`, `Δ` and `h`, not on the number `χ` of layers. -/
+/-- **Expanders**: for maximum degree at most `Δ` and edge expansion at least `h > 0`,
+`R ≥ (96 Δ / h + sweepC q (2Δ + 1)) · rowA k n ε` repetitions. The count does not depend on the number `χ` of layers. -/
 def RowExpander : Prop :=
-  ∀ (q Δ : ℕ) (h : ℝ), 2 ≤ q → 0 < h → ∃ C : ℝ, 0 < C ∧
+  ∀ (q Δ : ℕ) (h : ℝ), 2 ≤ q → 0 < h →
     ∀ (k n χ : ℕ) (ε : ℝ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (B₀ : List (Edge n)) (R M : ℕ)
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
+      (96 * Δ / h + sweepC q (2 * Δ + 1)) * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

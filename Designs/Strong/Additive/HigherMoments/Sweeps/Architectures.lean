@@ -194,23 +194,15 @@ theorem rowDaryTree : RowDaryTree := by
 
 /-- **`RowExpander` holds.** -/
 theorem rowExpander : RowExpander := by
-  intro q Δ h hq hh
-  obtain ⟨C, hC, H⟩ := periodicProfileDesign q Δ hq
-  set c : ℝ := 96 * Δ / h with hc
-  have hc0 : 0 ≤ c := by positivity
-  refine ⟨c + C, by linarith, fun k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS hR => ?_⟩
-  refine H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
+  intro q Δ h hq hh k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS hR
+  refine periodicProfileDesign q Δ hq k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
   have hW := boundarySumLog n G h hh hexp
   obtain ⟨hA, h1, hln⟩ := log_le_rowA hk hn hε hε1
   have hW' : boundarySum G ≤ 2 / h * rowA k n ε := by
     refine hW.trans ?_
     rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_right (by linarith only [hA, h1, hln]) hh.le
-  have e : C * k * Real.log (2 * k) * Real.log (2 * n * k / ε) = C * rowA k n ε := by
-    unfold rowA
-    ring
   have hW'' := mul_le_mul_of_nonneg_left hW' (show (0 : ℝ) ≤ 48 * Δ by positivity)
-  rw [e, hc]
   linear_combination hW''
 
 /-! ## Brickwork -/

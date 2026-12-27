@@ -192,14 +192,16 @@ theorem middleWinAt_sweeps_of_harm (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGap
     linarith
 
 /-- **Small systems**: for `n ≤ C_b log (2nk/θ)`, `C k log(2k) log (2nk/θ)` consecutive sweeps suffice, with any seed
-accuracy. -/
+accuracy; `C = smallSweepsC q g γ (C_b + 1)`. -/
 theorem middleWinAt_smallN_sweeps (q g : ℕ) (γ Cb : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g) (hγ : 0 < γ) (hCb : 0 ≤ Cb) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 / 2 →
+    0 < smallSweepsC q g γ * (Cb + 1) ∧ ∀ (k n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)),
+      2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 / 2 →
       PathGapGe q k γ → (n : ℝ) ≤ Cb * Real.log (2 * n * k / θ) →
-      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ C * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ∧
+      ∃ N₀ : ℕ, (N₀ : ℝ) ≤ smallSweepsC q g γ * (Cb + 1) * k * Real.log (2 * k) * Real.log (2 * n * k / θ) ∧
         ∀ N, N₀ ≤ N → ∀ η : ℝ, MiddleWinAt n q k (Tiled N (GraphSweep G g)) θ 1 η := by
-  obtain ⟨Cs, hCs, H⟩ := middleWinAt_small_sweeps q g γ hq hg hγ
-  refine ⟨Cs * (Cb + 1), by positivity, fun k n θ G hk hn hθ hθ2 hgap hsmall => ?_⟩
+  obtain ⟨hCs, H⟩ := middleWinAt_small_sweeps q g γ hq hg hγ
+  generalize smallSweepsC q g γ = Cs at hCs H ⊢
+  refine ⟨by positivity, fun k n θ G hk hn hθ hθ2 hgap hsmall => ?_⟩
   obtain ⟨N₀, hN₀, h⟩ := H k n θ G hk hn hθ (by linarith) hgap
   obtain ⟨hΛ1, hL1, -, -⟩ := mw_logs hk hn hθ hθ2
   refine ⟨N₀, hN₀.trans ?_, h⟩

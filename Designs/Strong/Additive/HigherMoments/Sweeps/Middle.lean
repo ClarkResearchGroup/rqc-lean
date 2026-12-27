@@ -38,9 +38,12 @@ theorem middleSweepSharp_ge (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g)
   have hq1 : 1 ≤ q := by omega
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq1)
-  obtain ⟨C₁, hC₁, H₁⟩ := secLe_ordinary_sweepSharp q g γ hq hg hγ
+  obtain ⟨hC₁', H₁⟩ := secLe_ordinary_sweepSharp q g γ hq hg hγ
+  generalize ordSweepsC q g γ = C₁ at hC₁' H₁
+  have hC₁ : 0 < C₁ := by linarith only [hC₁']
   obtain ⟨C₂, hC₂, H₂⟩ := qsec_sweep_sharp q g γ hq hγ
-  obtain ⟨Cs, hCs, Hs⟩ := middleWinAt_smallN_sweeps q g γ (C₁ + 2 * C₂) hq hg hγ (by positivity)
+  obtain ⟨hCs, Hs⟩ := middleWinAt_smallN_sweeps q g γ (C₁ + 2 * C₂) hq hg hγ (by positivity)
+  generalize smallSweepsC q g γ * (C₁ + 2 * C₂ + 1) = Cs at hCs Hs
   set C₃ : ℝ := 2 / Real.log (1 + γ ^ 2 / (2 * (g : ℝ) ^ 2)) + 1 with hC₃
   have hC₃0 : 0 ≤ C₃ := by
     have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
@@ -72,10 +75,12 @@ theorem middleSweepSharp_ge (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g)
   · have ht : 0 < θ ^ 2 / 4 := by positivity
     have ht1 : θ ^ 2 / 4 ≤ 1 := by nlinarith
     set Λt := Real.log (2 * n * k / (θ ^ 2 / 4)) with hΛtdef
-    have hn1 : C₁ * L ≤ n := by
+    have hn1 : 2 * pfW q k ≤ n := by
+      have h0 := mul_le_mul_of_nonneg_right hC₁' (show 0 ≤ L by linarith)
       have h1 := mul_le_mul_of_nonneg_left hLΛ hC₁.le
       have h2 : 0 ≤ C₂ * Λ := mul_nonneg hC₂.le (by linarith)
-      linarith
+      have h3 : (2 : ℝ) * pfW q k ≤ n := by linarith [pfW_le_twelve_log hq hk]
+      exact_mod_cast h3
     have hn2 : C₂ * Λt ≤ n := by
       have h1 := mul_le_mul_of_nonneg_left hΛt hC₂.le
       have h2 : 0 ≤ C₁ * Λ := mul_nonneg hC₁.le (by linarith)

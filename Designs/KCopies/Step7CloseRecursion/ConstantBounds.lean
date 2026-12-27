@@ -428,7 +428,7 @@ theorem qsL_le (hq : 2 ≤ q) (hk : 2 ≤ k) (hg : 1 ≤ g) (hγ : 1 / 5 ≤ γ)
     rw [div_le_iff₀ hx0]
     refine hlogY.trans ?_
     have h3 : 116 + 5 * Real.log q + 4 * Real.log g ≤ 180 * (1 + Real.log g) * Real.log q := by
-      nlinarith only [hx, mul_le_mul_of_nonneg_right hx hlg]
+      linarith only [hx, hlg, mul_le_mul_of_nonneg_right hx hlg]
     calc _ ≤ 180 * (1 + Real.log g) * Real.log q * Lam := mul_le_mul_of_nonneg_right h3 (by linarith only [hLam1])
       _ = _ := by ring
   have hGLam : 1 ≤ (1 + Real.log g) * Lam := one_le_mul_of_one_le_of_one_le hG hLam1

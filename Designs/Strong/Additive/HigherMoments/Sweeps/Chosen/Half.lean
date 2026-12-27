@@ -408,7 +408,8 @@ theorem exists_half (q Δ : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
   set D := max Δ 1 with hD
   have hD1 : 1 ≤ D := le_max_right _ _
   have hg : 1 ≤ 2 * D := by omega
-  obtain ⟨Csm, hCsm, Hsm⟩ := middleWinAt_small_sweeps q (2 * D) γ hq hg hγ
+  obtain ⟨hCsm, Hsm⟩ := middleWinAt_small_sweeps q (2 * D) γ hq hg hγ
+  generalize smallSweepsC q (2 * D) γ = Csm at hCsm Hsm
   set Cm : ℝ := 2 / Real.log (1 + γ ^ 2 / (2 * ((2 * D : ℕ) : ℝ) ^ 2)) + 1 with hCm
   have hCm0 : 0 ≤ Cm := by
     have : (0 : ℝ) < ((2 * D : ℕ) : ℝ) := by exact_mod_cast (show 0 < 2 * D by omega)
