@@ -25,7 +25,8 @@ noncomputable section
 namespace StrongKDesign.GridDecay
 
 open StrongDesign hiding Experiment embedGate
-open Rqc Rqc.Weingarten
+open Rqc hiding Reg UG embedGate
+open Rqc.Weingarten
 open PathGap (Op)
 
 /-! ## Norms of maps on operators -/

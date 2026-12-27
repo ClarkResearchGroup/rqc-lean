@@ -230,7 +230,8 @@ theorem norm_rows_mul_columns_sub_le (h1 : ‖(1 : R)‖ ≤ 1) {M : ℕ} {ω : 
     rw [mul_sub, hsplit]
     abel
   have h2 : (1 + e) ^ ℓ - 1 ≤ 2 * (ℓ * (j * x)) := by
-    refine le_trans (sub_le_sub_right (pow_le_pow_left₀ (by linarith only [he0]) (by linarith only [hex]) ℓ) 1) ?_
+    refine le_trans (sub_le_sub_right (pow_le_pow_left₀ (by linarith only [he0])
+      (show 1 + e ≤ 1 + (j : ℝ) * x by linarith only [hex]) ℓ) 1) ?_
     exact one_add_pow_sub_one_le (by positivity) hsmall
   have h3 : (1 + j * x) ^ ℓ - 1 ≤ 2 * (ℓ * (j * x)) := one_add_pow_sub_one_le (by positivity) hsmall
   have h4 : ‖finProd Rw * (finProd (fun b => ∑ s, finProd fun a => ω a b s) - finProd K)‖ ≤ 2 * (ℓ * (j * x)) :=

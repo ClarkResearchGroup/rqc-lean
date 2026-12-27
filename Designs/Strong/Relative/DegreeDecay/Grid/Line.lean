@@ -26,9 +26,9 @@ noncomputable section
 namespace StrongKDesign.GridDecay
 
 open StrongDesign hiding Experiment embedGate
-open Rqc Rqc.Weingarten
-open PathGap (Op layerTwirlL globalTwirlL overlap siteL siteR embedBlock slice OutPair OutReg copiesEquiv siteEquiv
-  blockConfEquiv)
+open Rqc hiding Reg UG embedGate
+open Rqc.Weingarten
+open PathGap (Op layerTwirlL globalTwirlL overlap siteL siteR slice OutPair OutReg copiesEquiv)
 
 /-! ## Slices -/
 
@@ -39,17 +39,18 @@ variable {n ℓ q : ℕ} (s : Fin ℓ ↪ Fin n) (t : ℕ)
 /-- The infinitesimal action of `U ⊗ 1` is that of `U`, tensored with the identity, after splitting off the outside sites
 of all copies. -/
 theorem lieActι_embedBlock_submatrix (U : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) :
-    (lieActι t (embedBlock s U)).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
+    (lieActι t (PathGap.embedBlock s U)).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
       lieActι t U ⊗ₖ (1 : Matrix (Fin t → OutReg s q) (Fin t → OutReg s q) ℂ) := by
   ext ⟨a, z⟩ ⟨a', z'⟩
-  have h1 : ∀ c, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((siteEquiv s q).symm (a c, z c)) ((siteEquiv s q).symm (a' c, z' c)) =
+  have h1 : ∀ c, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((PathGap.siteEquiv s q).symm (a c, z c))
+      ((PathGap.siteEquiv s q).symm (a' c, z' c)) =
       (1 : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (a c) (a' c) * (1 : Matrix (OutReg s q) (OutReg s q) ℂ) (z c) (z' c) := fun c => by
-    simp only [Matrix.one_apply, (siteEquiv s q).symm.injective.eq_iff, Prod.mk.injEq]
+    simp only [Matrix.one_apply, (PathGap.siteEquiv s q).symm.injective.eq_iff, Prod.mk.injEq]
     by_cases h2 : a c = a' c <;> by_cases h3 : z c = z' c <;> simp [h2, h3]
   rw [← tpowι_one (ι := OutReg s q) t]
-  change ∑ m, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((siteEquiv s q).symm (a m', z m'))
-      ((siteEquiv s q).symm (a' m', z' m'))) *
-        embedBlock s U ((siteEquiv s q).symm (a m, z m)) ((siteEquiv s q).symm (a' m, z' m)) =
+  change ∑ m, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((PathGap.siteEquiv s q).symm (a m', z m'))
+      ((PathGap.siteEquiv s q).symm (a' m', z' m'))) *
+        PathGap.embedBlock s U ((PathGap.siteEquiv s q).symm (a m, z m)) ((PathGap.siteEquiv s q).symm (a' m, z' m)) =
     (∑ m, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (a m') (a' m')) * U (a m) (a' m)) *
       ∏ c, (1 : Matrix (OutReg s q) (OutReg s q) ℂ) (z c) (z' c)
   rw [Finset.sum_mul]
@@ -78,8 +79,8 @@ theorem blk_mul_kron_one {κ β : Type*} [Fintype κ] [Fintype β] [DecidableEq 
 
 /-- Slicing turns the commutator with the action of `M ⊗ 1` into the commutator with the action of `M`. -/
 theorem slice_lieCommL (w : OutPair s t q) (M : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (X : Op n q t) :
-    slice s t w (lieCommL t (embedBlock s M) X) = lieCommL t M (slice s t w X) := by
-  have h : (lieCommL t (embedBlock s M) X).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
+    slice s t w (lieCommL t (PathGap.embedBlock s M) X) = lieCommL t M (slice s t w X) := by
+  have h : (lieCommL t (PathGap.embedBlock s M) X).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
       (lieActι t M ⊗ₖ (1 : Matrix (Fin t → OutReg s q) (Fin t → OutReg s q) ℂ)) *
           X.submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm -
         X.submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm *
@@ -94,20 +95,22 @@ theorem slice_regionCas (w : OutPair s t q) (X : Op n q t) :
     slice s t w (regionCas (splitReg (Finset.univ.map s) q) X) =
       regionCas (wholeRegion (Reg ℓ q)) (slice s t w X) := by
   have hs : ∀ a b : Reg ℓ q, embFst (splitReg (Finset.univ.map s) q)
-      (Matrix.single (blockConfEquiv s q a) (blockConfEquiv s q b) 1) = embedBlock s (Matrix.single a b 1) := fun a b => by
-    rw [embFst_splitReg, embedBlock]
+      (Matrix.single (PathGap.blockConfEquiv s q a) (PathGap.blockConfEquiv s q b) 1) =
+        PathGap.embedBlock s (Matrix.single a b 1) := fun a b => by
+    rw [embFst_splitReg, PathGap.embedBlock]
     congr 1
     ext i j
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.single_apply, Equiv.eq_symm_apply]
-  rw [regionCas_apply, regionCas_apply, map_sum, ← (blockConfEquiv s q).sum_comp]
+  rw [regionCas_apply, regionCas_apply, map_sum, ← (PathGap.blockConfEquiv s q).sum_comp]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_sum, ← (blockConfEquiv s q).sum_comp]
+  rw [map_sum, ← (PathGap.blockConfEquiv s q).sum_comp]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [hs, hs, slice_lieCommL, slice_lieCommL, embFst_wholeRegion, embFst_wholeRegion]
 
 /-- A gate on an edge `(s i, s (i + 1))` is the embedding of the gate on the edge `(i, i + 1)` of the chain. -/
 theorem embedGate_eq_embedBlock {e : Edge n} {i : Fin (ℓ - 1)} (hL : s (siteL i) = e.1.1) (hR : s (siteR i) = e.1.2)
-    (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) : StrongDesign.embedGate e u = embedBlock s (PathGap.gateAt i u) := by
+    (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ) :
+    StrongDesign.embedGate e u = PathGap.embedBlock s (PathGap.gateAt i u) := by
   ext x y
   have hs : ∀ j, s j ∈ Finset.univ.map s := fun j => Finset.mem_map_of_mem s (Finset.mem_univ j)
   have hcond : (∀ k, k ≠ e.1.1 → k ≠ e.1.2 → x k = y k) ↔
@@ -273,10 +276,12 @@ theorem sum_hsRe_sub_rowProj_line_le {C c : ℝ} (hq : 2 ≤ q) (hC : 0 ≤ C) (
     rw [hsRe_sub_proj (PathGap.isHSProjection_globalTwirlL q t ℓ)]
     exact hsRe_self_nonneg _
   have h2 : (1 - (2 * overlap q) ^ 2) * D ≤ hsRe X X - hsRe (A X) (A X) := by
+    dsimp only [D]
     rw [← PathGap.sum_hsRe_slice s t X X, ← PathGap.sum_hsRe_slice s t (A X) (A X), Finset.mul_sum,
       ← Finset.sum_sub_distrib]
     exact Finset.sum_le_sum fun w _ => by linarith only [(hw w).1]
   have h3 : hsRe (A X) (regionCas (splitReg (Finset.univ.map s) q) (A X)) ≤ (q : ℝ) ^ ℓ * casConst C c t * D := by
+    dsimp only [D]
     rw [← PathGap.sum_hsRe_slice s t, Finset.mul_sum]
     refine Finset.sum_le_sum fun w _ => ?_
     rw [slice_regionCas]

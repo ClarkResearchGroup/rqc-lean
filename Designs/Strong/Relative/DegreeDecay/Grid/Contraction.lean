@@ -27,7 +27,8 @@ noncomputable section
 namespace StrongKDesign.GridDecay
 
 open StrongDesign hiding Experiment
-open Rqc Rqc.Weingarten
+open Rqc hiding Reg UG embedGate
+open Rqc.Weingarten
 open PathGap (Op layerTwirlL)
 
 section Contraction
