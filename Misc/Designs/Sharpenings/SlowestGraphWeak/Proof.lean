@@ -1,33 +1,27 @@
-import Misc.Designs.Sharpenings.SlowestGraphWeak.Collision
 import Misc.Designs.Sharpenings.SlowestGraphWeak.Count
-import Misc.Designs.Sharpenings.SlowestGraphWeak.Hypothesis
+import Misc.Designs.Sharpenings.SlowestGraphWeak.Design
 import Misc.Designs.Sharpenings.SlowestGraphWeak.Walls
 import Misc.Designs.Sharpenings.TorusWeakRel.Asymptotics
 
 /-!
 # The slowest graph for weak 2-designs with relative error
 
-* `meanCollisionConnected : MeanCollisionConnected`: random edges of any connected graph anticoncentrate after
-  `(1 + o(1)) E log n / weakGap q` gates.
-* `weakRelConnected : AnticoncentrationToRelative → WeakRelConnected`: as many gates give a weak 2-design with relative
-  error `ε`, under the hypothesis of `Hypothesis.lean`.
-* `lollipopWeakLower : LollipopWeakLower`: the lower bound on a lollipop, without a hypothesis.
-* `slowestGraphWeak : AnticoncentrationToRelative → SlowestGraphWeak`.
+* `weakRelConnected : WeakRelConnected`: on every connected graph with `E` edges, `(1 + δ) E log (n/ε) / weakGap q`
+  gates on random edges give a weak 2-design with relative error `ε`.
+* `lollipopWeakLower : LollipopWeakLower`: the lower bound on a lollipop.
+* `slowestGraphWeak : SlowestGraphWeak`: both bounds together, with at most `n²/2` edges.
 -/
-
-open Finset
 
 noncomputable section
 
 namespace StrongDesign.SlowestGraphWeak
 
 open BlockEquilibration
-open WeakRelativeLower (plus)
 open StrongKDesign (reE reW)
-open ApproxDesign (IsRelativeDesign randomEdgeLaw)
 
 /-! ## Constants -/
 
+/-- `weakGap q` is one minus the factor `eta q` of a gate with one end in a set. -/
 theorem one_sub_eta (q : ℕ) : 1 - eta (q : ℝ) = weakGap q := by
   have h : (q : ℝ) ^ 2 + 1 ≠ 0 := by positivity
   unfold eta weakGap
@@ -59,72 +53,27 @@ theorem exists_log_div_le {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) :
 
 /-! ## The upper bound -/
 
-/-- **Random edges of a connected graph anticoncentrate**, at the sharp leading term for the slowest graphs. -/
-theorem meanCollisionConnected : MeanCollisionConnected := by
-  intro q δ M hq hδ hM
+/-- **Weak 2-designs with relative error on every connected graph.** The mean of an exponential of the number of blocks
+is at most `1 + ε` after `(1 + δ) E log (n/ε) / weakGap q` gates, from every state, and this bounds both sides of the
+relative error. -/
+theorem weakRelConnected : WeakRelConnected := by
+  intro q δ hq hδ
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq1 : (1 : ℝ) < q := by linarith only [hq']
-  have hg := weakGap_pos hq
-  have hl := one_le_twirlConst hq
-  have hb : 1 ≤ 16 * twirlConst q ^ 2 - 1 := by nlinarith only [hl]
-  have hε : 0 < min M 1 := lt_min hM one_pos
-  obtain ⟨n₁, h₁⟩ := exists_iterate_powParts_le_one_add hq' (half_pos hδ) hb
-  obtain ⟨n₂, h₂⟩ := exists_log_div_le hδ hε
-  refine ⟨max (max n₁ n₂) 2, fun n hn G _ hG T hT x => ?_⟩
-  obtain ⟨⟨hn₁, hn₂⟩, hn2⟩ : (n₁ ≤ n ∧ n₂ ≤ n) ∧ 2 ≤ n := by simpa only [max_le_iff] using hn
-  have hE : (0 : ℝ) ≤ (reE G : ℝ) := Nat.cast_nonneg _
-  have h3 : (1 + δ / 2) * ((reE G : ℝ) * Real.log ((n : ℝ) / min M 1) / (1 - eta (q : ℝ))) ≤ T := by
+  obtain ⟨n₁, h₁⟩ := exists_iterate_powParts_le_one_add hq' hδ (one_le_blockCoeff hq)
+  refine ⟨max n₁ 2, fun n hn G _ hG ε hε hε1 T hT => ?_⟩
+  obtain ⟨hn₁, hn2⟩ : n₁ ≤ n ∧ 2 ≤ n := max_le_iff.1 hn
+  have hw : IsEdgeLaw (reW G) (reE G : ℝ) := isEdgeLaw_reW hn2 hG
+  have h3 : (1 + δ) * ((reE G : ℝ) * Real.log ((n : ℝ) / ε) / (1 - eta (q : ℝ))) ≤ T := by
     rw [one_sub_eta]
-    refine le_trans ?_ hT
-    have h4 := mul_le_mul_of_nonneg_left (h₂ n hn₂) (div_nonneg hE hg.le)
-    refine (le_of_eq ?_).trans (h4.trans (le_of_eq ?_))
-    · ring
-    · ring
-  have h5 := h₁ n hn₁ (reW G) (reE G) (isEdgeLaw_reW hn2 hG) (min M 1) hε (min_le_right _ _) T h3
-    (SLab.init (plus n))
-  have h6 : (1 + min M 1) * (SLab.init (plus n)).h (q : ℝ) ≤ (1 + M) * (SLab.init (plus n)).h (q : ℝ) :=
-    mul_le_mul_of_nonneg_right (by linarith only [min_le_left M 1]) (SLab.h_nonneg hq1 _)
-  exact meanCollision_reW_le hn2 hq hG (h5.trans h6) x
-
-/-- **Weak 2-designs with relative error on every connected graph**, from the bound on the collision probability and the
-hypothesis `AnticoncentrationToRelative`. -/
-theorem weakRelConnected (H : AnticoncentrationToRelative) : WeakRelConnected := by
-  intro q ε δ hq hε hε1 hδ
-  obtain ⟨C, -, hH⟩ := H q hq
-  have hg := weakGap_pos hq
-  obtain ⟨n₁, h₁⟩ := meanCollisionConnected q (δ / 2) 1 hq (half_pos hδ) one_pos
-  obtain ⟨K, hK⟩ : ∃ K, K = 1 + C * (1 + max 0 (Real.log (1 / ε))) := ⟨_, rfl⟩
-  obtain ⟨n₂, h₂⟩ := exists_log_ge (2 * weakGap q * K / δ)
-  refine ⟨max (max n₁ n₂) 2, fun n hn G _ hG T hT => ?_⟩
-  obtain ⟨⟨hn₁, hn₂⟩, hn2⟩ : (n₁ ≤ n ∧ n₂ ≤ n) ∧ 2 ≤ n := by simpa only [max_le_iff] using hn
-  have hE1 : (1 : ℝ) ≤ (reE G : ℝ) := by exact_mod_cast StrongKDesign.reE_pos hn2 hG
-  have hE0 : (0 : ℝ) ≤ (reE G : ℝ) := by linarith only [hE1]
-  have hlog : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-  -- the gates that are left for the hypothesis
-  have h3 : (reE G : ℝ) * K ≤ δ / 2 * ((reE G : ℝ) * Real.log n / weakGap q) := by
-    have h4 := h₂ n hn₂
-    rw [div_le_iff₀ hδ] at h4
-    have h5 : K ≤ δ / 2 * Real.log n / weakGap q := by
-      rw [le_div_iff₀ hg]
-      linarith only [h4]
-    refine (mul_le_mul_of_nonneg_left h5 hE0).trans (le_of_eq ?_)
-    ring
-  have hX0 : 0 ≤ (reE G : ℝ) * Real.log n / weakGap q := div_nonneg (mul_nonneg hE0 hlog) hg.le
-  have h₁' := h₁ n hn₁ G hG
-  obtain ⟨X, hX⟩ : ∃ X, X = (reE G : ℝ) * Real.log n / weakGap q := ⟨_, rfl⟩
-  rw [← hX] at hT h3 hX0 h₁'
-  have hY0 : 0 ≤ (1 + δ / 2) * X := mul_nonneg (by linarith only [hδ]) hX0
-  have h6 := (Nat.ceil_lt_add_one hY0).le
-  refine hH n hn2 G hG ⌈(1 + δ / 2) * X⌉₊ T 1 ε zero_le_one hε hε1 (h₁' _ (Nat.le_ceil _)) ?_
-  have h7 : (reE G : ℝ) * K = reE G + C * reE G * (1 + max 0 (Real.log (1 / ε))) := by
-    rw [hK]
-    ring
-  rw [h7] at h3
-  linarith only [h3, h6, hT, hE1]
+    exact hT
+  exact isRelativeDesign_of_edgeMean hn2 hq hw.nonneg hw.sum_eq_one
+    (h₁ n hn₁ (reW G) (reE G : ℝ) hw ε hε hε1 T h3)
 
 /-! ## The lower bound -/
 
-/-- **On a lollipop fewer than `(1 - δ) n² log n / (2 weakGap q)` gates are not enough.** Lower note, Section 5e. -/
+/-- **On a lollipop fewer than `(1 - δ) n² log n / (2 weakGap q)` gates are not enough.** The proof fixes a
+small `a` and then a constant `m`, for which the rate `κ` of `lollipop_trace_lower` is at most `(1 + a) weakGap q`. That
+bound gives `n (1 - κ/E)^T ≤ 64 m ε log n`, but for so few gates the left side is at least `n^(8 a)`. -/
 theorem lollipopWeakLower : LollipopWeakLower := by
   intro q ε δ hq hε hδ
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
@@ -234,20 +183,35 @@ theorem lollipopWeakLower : LollipopWeakLower := by
 
 /-! ## Both bounds -/
 
-/-- **The lollipop is the slowest graph for weak relative error**, to leading order. The upper bound uses the hypothesis
-`AnticoncentrationToRelative`. -/
-theorem slowestGraphWeak (H : AnticoncentrationToRelative) : SlowestGraphWeak := by
-  intro q ε δ hq hε hε1 hδ
+/-- A graph has at most `n²/2` edges, and a fixed `ε` does not change the leading term. -/
+private theorem edges_count_le {q n : ℕ} (hq : 2 ≤ q) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] {δ ε : ℝ}
+    (hδ : 0 < δ) (h : (1 + δ / 2) * Real.log ((n : ℝ) / ε) ≤ (1 + δ) * Real.log n) :
+    (1 + δ / 2) * ((reE G : ℝ) * Real.log ((n : ℝ) / ε) / weakGap q) ≤
+      (1 + δ) * ((n : ℝ) ^ 2 * Real.log n / (2 * weakGap q)) := by
   have hg := weakGap_pos hq
-  obtain ⟨n₁, h₁⟩ := weakRelConnected H q ε δ hq hε hε1 hδ
+  have hE0 : (0 : ℝ) ≤ (reE G : ℝ) := Nat.cast_nonneg _
+  have h1 : (reE G : ℝ) * Real.log n / weakGap q ≤ (n : ℝ) ^ 2 * Real.log n / (2 * weakGap q) := by
+    rw [div_le_div_iff₀ hg (mul_pos two_pos hg)]
+    have h2 := mul_le_mul_of_nonneg_right (SlowestGraph.two_mul_reE_le_sq G)
+      (mul_nonneg (Real.log_natCast_nonneg n) hg.le)
+    linarith only [h2]
+  calc (1 + δ / 2) * ((reE G : ℝ) * Real.log ((n : ℝ) / ε) / weakGap q)
+      = (reE G : ℝ) / weakGap q * ((1 + δ / 2) * Real.log ((n : ℝ) / ε)) := by ring
+    _ ≤ (reE G : ℝ) / weakGap q * ((1 + δ) * Real.log n) := mul_le_mul_of_nonneg_left h (div_nonneg hE0 hg.le)
+    _ = (1 + δ) * ((reE G : ℝ) * Real.log n / weakGap q) := by ring
+    _ ≤ (1 + δ) * ((n : ℝ) ^ 2 * Real.log n / (2 * weakGap q)) :=
+        mul_le_mul_of_nonneg_left h1 (by linarith only [hδ])
+
+/-- **The lollipop is the slowest graph for weak relative error**, to leading order. -/
+theorem slowestGraphWeak : SlowestGraphWeak := by
+  intro q ε δ hq hε hε1 hδ
+  obtain ⟨n₁, h₁⟩ := weakRelConnected q (δ / 2) hq (half_pos hδ)
   obtain ⟨n₂, h₂⟩ := lollipopWeakLower q ε δ hq hε hδ
-  refine ⟨max n₁ n₂, fun n hn => ⟨fun G _ hG T hT => ?_, h₂ n ((le_max_right _ _).trans hn)⟩⟩
-  refine h₁ n ((le_max_left _ _).trans hn) G hG T (le_trans ?_ hT)
-  refine mul_le_mul_of_nonneg_left ?_ (by linarith only [hδ])
-  rw [div_le_div_iff₀ hg (mul_pos two_pos hg)]
-  have h3 := mul_le_mul_of_nonneg_right (SlowestGraph.two_mul_reE_le_sq G)
-    (mul_nonneg (Real.log_natCast_nonneg n) hg.le)
-  linarith only [h3]
+  obtain ⟨n₃, h₃⟩ := exists_log_div_le hδ hε
+  refine ⟨max (max n₁ n₂) n₃, fun n hn => ?_⟩
+  obtain ⟨⟨hn₁, hn₂⟩, hn₃⟩ : (n₁ ≤ n ∧ n₂ ≤ n) ∧ n₃ ≤ n := by simpa only [max_le_iff] using hn
+  refine ⟨fun G _ hG T hT => ?_, h₂ n hn₂⟩
+  exact h₁ n hn₁ G hG ε hε hε1 T ((edges_count_le hq G hδ (h₃ n hn₃)).trans hT)
 
 end StrongDesign.SlowestGraphWeak
 

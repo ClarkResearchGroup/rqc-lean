@@ -438,7 +438,6 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.GridFront.gridStrongAddSharp
 #print axioms StrongDesign.SlowestGraph.strongAddLowDegree
 #print axioms StrongDesign.SlowestGraph.slowestGraph
-#print axioms StrongDesign.SlowestGraphWeak.meanCollisionConnected
 #print axioms StrongDesign.SlowestGraphWeak.weakRelConnected
 #print axioms StrongDesign.SlowestGraphWeak.lollipopWeakLower
 #print axioms StrongDesign.SlowestGraphWeak.slowestGraphWeak

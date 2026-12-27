@@ -335,10 +335,9 @@ import Misc.Designs.Sharpenings.SlowestGraph.Statement
 import Misc.Designs.Sharpenings.SlowestGraph.Upper
 import Misc.Designs.Sharpenings.SlowestGraph.WordPath
 import Misc.Designs.Sharpenings.SlowestGraphWeak.CharMean
-import Misc.Designs.Sharpenings.SlowestGraphWeak.Collision
 import Misc.Designs.Sharpenings.SlowestGraphWeak.Count
+import Misc.Designs.Sharpenings.SlowestGraphWeak.Design
 import Misc.Designs.Sharpenings.SlowestGraphWeak.EdgeMean
-import Misc.Designs.Sharpenings.SlowestGraphWeak.Hypothesis
 import Misc.Designs.Sharpenings.SlowestGraphWeak.Influence
 import Misc.Designs.Sharpenings.SlowestGraphWeak.OneStep
 import Misc.Designs.Sharpenings.SlowestGraphWeak.Potential
