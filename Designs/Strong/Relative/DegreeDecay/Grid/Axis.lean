@@ -1,4 +1,5 @@
 import Designs.Strong.Relative.DegreeDecay.Grid.Geometry
+import Designs.Strong.Relative.DegreeDecay.Proof
 
 /-!
 # Two layers along one axis of the grid
@@ -225,6 +226,21 @@ theorem hsRe_axisA_le (m : Fin D) (c : ℕ) (X : Op n q t) :
     hsRe (axisA E q t m c X) (axisA E q t m c X) ≤ hsRe X X :=
   hsRe_listComp_le (fun x _ => hsRe_lineA_le m c x) X
 
+theorem isTraceless_listComp {κ : Type*} {F : κ → Op n q t →ₗ[ℂ] Op n q t} {l : List κ}
+    (h : ∀ i ∈ l, ∀ X, IsTraceless X → IsTraceless (F i X)) {X : Op n q t} (hX : IsTraceless X) :
+    IsTraceless (listComp F l X) := by
+  induction l with
+  | nil => exact hX
+  | cons i l ih =>
+    rw [listComp_cons]
+    exact h i List.mem_cons_self _ (ih fun k hk => h k (List.mem_cons_of_mem i hk))
+
+theorem isTraceless_axisA {m : Fin D} {c : ℕ} {X : Op n q t} (hX : IsTraceless X) :
+    IsTraceless (axisA E q t m c X) := by
+  have h : ∀ p x (Y : Op n q t), IsTraceless Y → IsTraceless (lineAvg E q t m p x Y) := fun p x Y hY =>
+    isTraceless_listComp (fun e _ Z hZ => isTraceless_foldl [e] hZ) hY
+  exact isTraceless_listComp (fun x _ Y hY => h _ x _ (h _ x Y hY)) hX
+
 /-- The projection of a set of sites that contains with a site its whole line in direction `m` commutes with the averages
 in direction `m`. -/
 theorem rowProj_lineA_comm {m : Fin D} {B : Finset (Fin n)}
@@ -341,8 +357,8 @@ theorem foldl_layers_eq_axisA {m : Fin D} {c : ℕ} {l₀ l₁ : List (Edge n)}
   obtain ⟨he1, he2, -⟩ := mem_lineGates he
   rcases htouch with h | h | h | h
   · exact hdisj he1 (h ▸ hf1)
-  · exact hdisj he1 (h ▸ hf2)
   · exact hdisj he2 (h ▸ hf1)
+  · exact hdisj he1 (h ▸ hf2)
   · exact hdisj he2 (h ▸ hf2)
 
 end Averages

@@ -84,6 +84,7 @@
 'StrongKDesign.brickworkRelDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelBrickworkQubits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelMatchingQubits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.strongRelGridQubits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.weakToStrongRelative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelKDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.strongRelRandomEdge' depends on axioms: [propext, Classical.choice, Quot.sound]

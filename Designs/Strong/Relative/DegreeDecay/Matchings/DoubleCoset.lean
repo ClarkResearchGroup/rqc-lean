@@ -43,6 +43,7 @@ def cosetF (g : G) : ℝ := cosetW H c g - (Fintype.card G : ℝ)⁻¹
 
 theorem card_pos' : (0 : ℝ) < Nat.card H := by exact_mod_cast Nat.card_pos
 
+open scoped Classical in
 /-- Averages for `cosetW` are averages over `h` and `h'`. -/
 theorem sum_cosetCount_smul {E : Type*} [AddCommMonoid E] (F : G → E) :
     ∑ g, cosetCount H c g • F g = ∑ h : H, ∑ h' : H, F ((h : G) * c * h') := by
@@ -51,9 +52,10 @@ theorem sum_cosetCount_smul {E : Type*} [AddCommMonoid E] (F : G → E) :
     ← Finset.sum_fiberwise (univ : Finset (H × H)) (fun p => (p.1 : G) * c * p.2)]
   refine sum_congr rfl fun g _ => ?_
   rw [Finset.sum_congr rfl fun p hp => by rw [(mem_filter.1 hp).2], sum_const, cosetCount]
-  congr!
+  all_goals congr!
 
 theorem sum_cosetCount : ∑ g, (cosetCount H c g : ℝ) = (Nat.card H : ℝ) ^ 2 := by
+  classical
   have h := sum_cosetCount_smul H c fun _ => (1 : ℝ)
   simp only [nsmul_eq_mul, mul_one, sum_const, card_univ] at h
   rw [h, Nat.card_eq_fintype_card]
@@ -135,8 +137,7 @@ theorem sum_cosetF_sq_le : ∑ g, cosetF H c g ^ 2 ≤ (cosetInter H c).card / (
       ring
     rw [sum_congr rfl fun g _ => h1 g, sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_cosetW, sum_const, card_univ,
       nsmul_eq_mul]
-    field_simp
-    ring
+    field_simp <;> ring
   rw [h]
   linarith only [inv_pos.2 hG]
 

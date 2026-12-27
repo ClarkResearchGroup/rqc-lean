@@ -84,6 +84,7 @@ def convAdjL (φ : G → ℝ) : EuclideanSpace ℂ G →ₗ[ℂ] EuclideanSpace 
     simp only [convAdj, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun g _ => by ring
 
+omit [Group G] in
 theorem inner_eq_sum_star (v w : EuclideanSpace ℂ G) :
     inner ℂ v w = ∑ σ, star (v.ofLp σ) * w.ofLp σ := by
   rw [PiLp.inner_apply]
@@ -144,7 +145,7 @@ theorem mul_sum_norm_conv_le (φ : G → ℝ) {m : ℕ} (hm : 0 < m)
     m * ∑ σ, ‖conv φ f σ‖ ^ 2 ≤ (Fintype.card G * ∑ g, φ g ^ 2) * ∑ σ, ‖f σ‖ ^ 2 := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   set D : ℝ := Fintype.card G * ∑ g, φ g ^ 2 with hD
-  have hD0 : 0 ≤ D := by positivity
+  have hD0 : 0 ≤ D := mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun g _ => sq_nonneg _)
   let T : EuclideanSpace ℂ G →ₗ[ℂ] EuclideanSpace ℂ G := convAdjL φ ∘ₗ convL φ
   have hT : T.IsSymmetric := fun v w => by
     show inner ℂ (convAdjL φ (convL φ v)) w = inner ℂ v (convAdjL φ (convL φ w))
@@ -181,7 +182,7 @@ theorem mul_sum_norm_conv_le (φ : G → ℝ) {m : ℕ} (hm : 0 < m)
     rw [Finset.sum_congr rfl fun k _ => hvn k, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul] at h
     rw [le_div_iff₀ hm']
-    linarith only [h]
+    linarith only [h, hD]
   have h := Rqc.re_inner_le_of_eigenvalue_le hT heig (WithLp.toLp 2 f)
   have h1 : (inner ℂ (WithLp.toLp 2 f : EuclideanSpace ℂ G) (T (WithLp.toLp 2 f))).re = ∑ σ, ‖conv φ f σ‖ ^ 2 :=
     (re_inner_convAdjL_convL φ _).trans (EuclideanSpace.norm_sq_eq _)

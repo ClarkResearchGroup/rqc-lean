@@ -84,6 +84,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- `u` is multiplied by the sign `e` under the left translation by `t`. -/
 def HasSign (t : Perm α) (u : Perm α → ℂ) (e : Bool) : Prop := ∀ x, u (t * x) = sg e * u x
 
+omit [Fintype α] [DecidableEq α] in
 /-- A function with both signs is `0`. -/
 theorem HasSign.eq_zero {t : Perm α} {u : Perm α → ℂ} (h1 : HasSign t u true) (h2 : HasSign t u false) : u = 0 := by
   funext x
@@ -172,6 +173,7 @@ section Family
 
 variable {m : ℕ} {a b : Fin m → α}
 
+omit [Fintype α] [DecidableEq α] in
 theorem pair_ne (hab : Injective (Sum.elim a b)) {i k : Fin m} (hik : i ≠ k) :
     a i ≠ a k ∧ a i ≠ b k ∧ b i ≠ a k ∧ b i ≠ b k :=
   ⟨fun h => hik (Sum.inl_injective (hab (a₁ := Sum.inl i) (a₂ := Sum.inl k) h)),
@@ -179,9 +181,11 @@ theorem pair_ne (hab : Injective (Sum.elim a b)) {i k : Fin m} (hik : i ≠ k) :
     fun h => Sum.inr_ne_inl (hab (a₁ := Sum.inr i) (a₂ := Sum.inl k) h),
     fun h => hik (Sum.inr_injective (hab (a₁ := Sum.inr i) (a₂ := Sum.inr k) h))⟩
 
+omit [Fintype α] [DecidableEq α] in
 theorem pair_ne_self (hab : Injective (Sum.elim a b)) (i : Fin m) : a i ≠ b i :=
   fun h => Sum.inl_ne_inr (hab (a₁ := Sum.inl i) (a₂ := Sum.inr i) h)
 
+omit [Fintype α] in
 /-- The transpositions of the pairs commute. -/
 theorem pair_swap_comm (hab : Injective (Sum.elim a b)) (i k : Fin m) (x : Perm α) :
     swap (a k) (b k) * (swap (a i) (b i) * x) = swap (a i) (b i) * (swap (a k) (b k) * x) := by
@@ -262,11 +266,11 @@ theorem exists_joint_sign {W : Submodule ℂ (Perm α → ℂ)} (hcard : 6 ≤ F
   refine ⟨v, k1, k2, e, ?_, ?_, he⟩
   · by_contra h
     have h' := he i₀
-    rw [Bool.eq_true_of_not_eq_false h] at h'
+    rw [Bool.of_not_eq_false h] at h'
     exact k2 (h'.eq_zero k3)
   · by_contra h
     have h' := he i₁
-    rw [Bool.eq_false_of_not_eq_true h] at h'
+    rw [Bool.of_not_eq_true h] at h'
     exact k2 (k4.eq_zero h')
 
 end Family

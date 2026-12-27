@@ -487,6 +487,15 @@ import Designs.Strong.Relative.DegreeDecay.Arithmetic
 import Designs.Strong.Relative.DegreeDecay.BlockBound
 import Designs.Strong.Relative.DegreeDecay.BlockForm
 import Designs.Strong.Relative.DegreeDecay.Blocks
+import Designs.Strong.Relative.DegreeDecay.Grid.Axis
+import Designs.Strong.Relative.DegreeDecay.Grid.Contraction
+import Designs.Strong.Relative.DegreeDecay.Grid.Design
+import Designs.Strong.Relative.DegreeDecay.Grid.Geometry
+import Designs.Strong.Relative.DegreeDecay.Grid.Line
+import Designs.Strong.Relative.DegreeDecay.Grid.Period
+import Designs.Strong.Relative.DegreeDecay.Grid.Products
+import Designs.Strong.Relative.DegreeDecay.Grid.Regions
+import Designs.Strong.Relative.DegreeDecay.Grid.RowsColumns
 import Designs.Strong.Relative.DegreeDecay.Matchings.Convolution
 import Designs.Strong.Relative.DegreeDecay.Matchings.Design
 import Designs.Strong.Relative.DegreeDecay.Matchings.DoubleCoset

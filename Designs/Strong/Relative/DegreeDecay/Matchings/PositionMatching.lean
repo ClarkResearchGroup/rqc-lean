@@ -170,7 +170,7 @@ theorem cosetInter_ext {k k' : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) 
         have e2 : posInv n ⟨i - 1, by omega⟩ = (⟨i, by omega⟩ : Fin n) :=
           (partner_even (x := ⟨i - 1, by omega⟩) (by show (i - 1) % 2 = 0; omega)
             (by show i - 1 + 1 < n; omega)).trans (Fin.ext (by show i - 1 + 1 = i; omega))
-        have e3 : (⟨i + 1, hi⟩ : Fin n) = c (posInv n ⟨i - 1, by omega⟩) := by rw [e2, hc _ hi]
+        have e3 : (⟨i + 1, hi⟩ : Fin n) = c (posInv n ⟨i - 1, by omega⟩) := by rw [e2, hc ⟨i, by omega⟩ hi]
         rw [e3, cosetInter_apply_shift hc hk, cosetInter_apply_shift hc hk', e1, ih']
   exact Equiv.ext fun x => key x.1 x.2
 
@@ -230,7 +230,7 @@ theorem centralBinom_sq_mul_le (m : ℕ) : (m.centralBinom : ℝ) ^ 2 * (2 * m +
     have h2 : 4 * (((2 : ℝ) * m + 1) * (2 * m + 3)) ≤ 16 * ((m : ℝ) + 1) ^ 2 := by linarith only
     refine le_of_mul_le_mul_right ?_ (pow_pos hm 2)
     push_cast
-    rw [h1, pow_succ]
+    rw [h1]
     calc _ ≤ 16 * ((m : ℝ) + 1) ^ 2 * 16 ^ m := mul_le_mul h2 ih (by positivity) (by positivity)
       _ = _ := by ring
 
@@ -239,8 +239,7 @@ theorem mul_centralBinom_le (m : ℕ) : (2 * m + 1) * (m.centralBinom : ℝ) ≤
   have hs : (0 : ℝ) ≤ 2 * m + 1 := by positivity
   have h1 : (m.centralBinom : ℝ) * Real.sqrt (2 * m + 1) ≤ 4 ^ m := by
     refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-    rw [mul_pow, Real.sq_sqrt hs, ← pow_mul, mul_comm m 2, pow_mul]
-    norm_num
+    rw [mul_pow, Real.sq_sqrt hs, ← pow_mul, mul_comm m 2, pow_mul, show (4 : ℝ) ^ 2 = 16 by norm_num]
     exact centralBinom_sq_mul_le m
   calc (2 * m + 1) * (m.centralBinom : ℝ)
       = Real.sqrt (2 * m + 1) * ((m.centralBinom : ℝ) * Real.sqrt (2 * m + 1)) := by
@@ -277,8 +276,7 @@ theorem factorial_mul_card_cosetInter_le {c : Perm (Fin n)}
     · have h1 : ((cosetInter (posStab n) c).card : ℝ) ≤ 1 := by exact_mod_cast card_cosetInter_le_one hc h
       have h4 : (n.factorial : ℝ) = (2 * m + 1) * (m.centralBinom * (m.factorial : ℝ) ^ 2) := by
         rw [← factorial_two_mul, show n = 2 * m + 1 by omega, Nat.factorial_succ]
-        push_cast
-        ring
+        push_cast <;> ring
       rw [h4]
       calc _ ≤ (2 * m + 1) * (m.centralBinom * (m.factorial : ℝ) ^ 2) * 1 := mul_le_mul_of_nonneg_left h1 (by positivity)
         _ = _ := by ring
@@ -333,7 +331,8 @@ theorem sum_norm_conv_cosetF_le (hn : 6 ≤ n) {c : Perm (Fin n)}
     obtain ⟨w, hw, horth⟩ := exists_orthogonal_family (W := convEig φ μ) (by rw [Fintype.card_fin]; exact hn)
       (fun g u hu σ => (convAdj_conv_translate φ u g σ).trans (hu (g * σ))) hne₀
       (fun u hu σ => mul_left_cancel₀ hμ' (by
-        rw [← hu, ← hu, convAdj_mul_right fun g => cosetF_mul_right _ c (swap_mem_posStab x₀) g]))
+        have hu' : ∀ σ, convAdj φ (conv φ u) σ = μ * u σ := hu
+        rw [← hu', ← hu', convAdj_mul_right (φ := φ) fun g => cosetF_mul_right _ c (swap_mem_posStab x₀) g]))
       (fun u hu => mul_left_cancel₀ hμ' (by
         rw [Finset.mul_sum, mul_zero, Finset.sum_congr rfl fun σ _ => (hu σ).symm]
         exact sum_convAdj (sum_cosetF _ c) _))

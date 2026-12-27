@@ -949,7 +949,7 @@ theorem strongRelMinCutOrder : StrongRelMinCutOrder := by
     have e : Real.log q / 54 * ((reE G : ℝ) / c) * (n * t) =
         Real.log q / 54 * (n * t) * (reE G : ℝ) / c := by ring
     rw [e, div_le_iff₀ hc0]
-    rw [div_mul_eq_mul_div, le_div_iff₀ hER] at h
+    rw [div_mul_eq_mul_div (c : ℝ), le_div_iff₀ hER] at h
     linarith only [h]
 
 end StrongKDesign

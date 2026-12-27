@@ -63,8 +63,7 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
     have h3 : ‖f σ‖ * ‖conv φ f σ‖ ≤ δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 := by
       have h4 : δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 - ‖f σ‖ * ‖conv φ f σ‖ =
           1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by
-        field_simp
-        ring
+        field_simp <;> ring
       have h5 : 0 ≤ 1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by positivity
       linarith only [h4, h5]
     linarith only [h2, h3]
@@ -72,7 +71,7 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
   rw [Finset.sum_neg_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h6
   have h7 : 1 / (2 * δ) * ∑ σ, ‖conv φ f σ‖ ^ 2 ≤ δ / 2 * ∑ σ, ‖f σ‖ ^ 2 := by
     refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
-    field_simp
+    field_simp <;> ring
   linarith only [h6, h7]
 
 /-- The same for functions with values in matrices. -/
@@ -99,9 +98,9 @@ theorem neg_le_sum_hsRe {φ : G → ℝ} {δ : ℝ} (hδ : 0 < δ)
     rw [← Complex.re_ofReal_mul]
     congr 1
     ring
-  rw [Finset.sum_congr rfl fun σ _ => hterm σ, hl, Finset.sum_comm, Finset.mul_sum, ← Finset.sum_neg_distrib]
+  rw [Finset.sum_congr rfl fun σ _ => hterm σ, Finset.sum_comm, hl, Finset.mul_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_le_sum fun i _ => ?_
-  rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_neg_distrib]
+  rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_comm]
   exact Finset.sum_le_sum fun k _ => neg_le_re_sum_conv hδ (h fun τ => F τ k i)
 
 /-- `∑ σ, ∑ g, re ⟨F σ, F (σ g)⟩ = ‖∑ σ, F σ‖²`. -/
@@ -163,28 +162,31 @@ theorem hsN_matchMean_le_of_card {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec
     split_ifs with h
     · rw [h]
       have h1 := hsRe_layT_mul_shift_le hq hC hdec hn hj hc σ hX
+      rw [← hb] at h1
       linarith only [h1]
     · rw [sub_zero]
       exact hsRe_le_of_le hN (hsN_layT_le _ X) (hsN_layT_le _ X)
   have hsum := Finset.sum_le_sum fun σ (_ : σ ∈ Finset.univ) =>
     Finset.sum_le_sum fun g (_ : g ∈ Finset.univ) => hterm σ g
   rw [sum_sum_hsRe fun σ => layT q j σ X] at hsum
-  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.card_univ,
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.card_univ,
     nsmul_eq_mul, Fintype.card_perm, Fintype.card_fin] at hsum
   rw [hsN_matchMean, matchSum_apply, Fintype.card_perm, Fintype.card_fin]
   refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans (le_of_eq ?_)
-  field_simp
+  field_simp <;> ring
 
 /-- **The bound for `n ≥ 6`.** -/
 theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec : BrickworkDegreeDecay q C a) (hn : 6 ≤ n)
     (hj : 1 ≤ j) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
     hsN (matchMean q j n X) ≤
       (degreeNorm q C a j + Real.sqrt (Real.sqrt (2 * (n / 2 : ℕ) + 1) / (n / 2 : ℕ))) * hsN X := by
+  classical
   obtain ⟨c, hc⟩ := exists_shift n
   set b := degreeNorm q C a j with hb
   set δ := Real.sqrt (Real.sqrt (2 * (n / 2 : ℕ) + 1) / (n / 2 : ℕ)) with hδdef
   have hm : (0 : ℝ) < (n / 2 : ℕ) := by exact_mod_cast (by omega : 0 < n / 2)
-  have hδ0 : 0 < Real.sqrt (2 * (n / 2 : ℕ) + 1) / (n / 2 : ℕ) := by positivity
+  have hδ0 : 0 < Real.sqrt (2 * (n / 2 : ℕ) + 1) / (n / 2 : ℕ) :=
+    div_pos (Real.sqrt_pos.2 (by positivity)) hm
   have hδ : 0 < δ := Real.sqrt_pos.2 hδ0
   have hN : 0 ≤ hsN X := hsRe_self_nonneg X
   let F : Equiv.Perm (Fin n) → Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ := fun σ => layT q j σ X
@@ -201,13 +203,15 @@ theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hd
         show layT q j (σ * ((h : Equiv.Perm (Fin n)) * c * h')) X = _
         rw [show σ * ((h : Equiv.Perm (Fin n)) * c * h') = σ * h * c * h' by simp only [mul_assoc],
           layT_mul_of_mem _ h'.2]
-      have e2 : F σ = layT q j (σ * h) X := by rw [layT_mul_of_mem σ h.2]
+      have e2 : F σ = layT q j (σ * h) X := by
+        show layT q j σ X = _
+        rw [layT_mul_of_mem σ h.2]
       rw [e1, e2]
       exact hsRe_layT_mul_shift_le hq hC hdec (by omega) hj hc _ hX
     have h3 : ∑ g, (cosetCount (posStab n) c g : ℝ) * hsRe (F σ) (F (σ * g)) ≤
         (Nat.card (posStab n) : ℝ) ^ 2 * (b * hsN X) := by
-      have h4 := Finset.sum_le_sum fun h (_ : h ∈ Finset.univ) =>
-        Finset.sum_le_sum fun h' (_ : h' ∈ Finset.univ) => h2 h h'
+      have h4 := Finset.sum_le_sum fun (h : posStab n) (_ : h ∈ Finset.univ) =>
+        Finset.sum_le_sum fun (h' : posStab n) (_ : h' ∈ Finset.univ) => h2 h h'
       rw [← h1] at h4
       simp only [nsmul_eq_mul, Finset.sum_const, Finset.card_univ] at h4
       rw [Nat.card_eq_fintype_card]
@@ -224,7 +228,7 @@ theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hd
     rw [matchSum_apply, ← sum_sum_hsRe fun σ => layT q j σ X, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun σ _ => ?_
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun g _ => by rw [cosetF, sub_mul]
+    exact Finset.sum_congr rfl fun g _ => by rw [cosetF]; exact sub_mul _ _ _
   -- the part with mean zero
   have hlow := neg_le_sum_hsRe (φ := cosetF (posStab n) c) hδ (fun f => by
     have h := sum_norm_conv_cosetF_le hn hc f
@@ -259,14 +263,17 @@ theorem sqrt_sqrt_div_le (hn : 6 ≤ n) :
   have h1 : Real.sqrt (2 * (n / 2 : ℕ) + 1) / (n / 2 : ℕ) ≤ 16 * (Real.sqrt (1 + n))⁻¹ := by
     rw [div_le_iff₀ hm]
     have h2 : Real.sqrt (2 * (n / 2 : ℕ) + 1) ≤ Real.sqrt (1 + n) := Real.sqrt_le_sqrt hm1
-    have h3 : Real.sqrt (1 + n) = (Real.sqrt (1 + n))⁻¹ * (1 + n) := by
-      rw [← hss, inv_mul_cancel_left₀ hs.ne', hss]
+    have h3 : Real.sqrt (1 + n) = (Real.sqrt (1 + n))⁻¹ * (1 + n) :=
+      (inv_mul_cancel_left₀ hs.ne' _).symm.trans (congrArg _ hss)
     have h4 : (Real.sqrt (1 + n))⁻¹ * (1 + n) ≤ (Real.sqrt (1 + n))⁻¹ * (16 * (n / 2 : ℕ)) :=
       mul_le_mul_of_nonneg_left (by linarith only [hm2, hm]) (inv_nonneg.2 hs.le)
     calc _ ≤ (Real.sqrt (1 + n))⁻¹ * (16 * (n / 2 : ℕ)) := (h2.trans h3.le).trans h4
       _ = _ := by ring
   have h5 : (4 * (1 + (n : ℝ)) ^ (-(1 / 4) : ℝ)) ^ 2 = 16 * (Real.sqrt (1 + n))⁻¹ := by
-    rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul hx.le, Real.sqrt_eq_rpow, ← Real.rpow_neg hx.le]
+    have hp : ((1 + (n : ℝ)) ^ (-(1 / 4) : ℝ)) ^ 2 = (1 + (n : ℝ)) ^ (-(1 / 2) : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le]
+      norm_num
+    rw [mul_pow, hp, Real.sqrt_eq_rpow, ← Real.rpow_neg hx.le]
     norm_num
   rw [← Real.sqrt_sq (by positivity : 0 ≤ 4 * (1 + (n : ℝ)) ^ (-(1 / 4) : ℝ)), h5]
   exact Real.sqrt_le_sqrt h1
@@ -295,8 +302,8 @@ theorem exists_matchMean_bound {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (ha : 0
       have h2 : (N : ℝ) ≤ n := by exact_mod_cast (le_max_left _ _).trans hn
       linarith only [hN, h2]
     have h3 : 8 / (1 - r) ≤ (1 + (n : ℝ)) ^ (1 / 4 : ℝ) := by
-      have h4 := Real.rpow_le_rpow (by positivity) h1 (by norm_num : (0 : ℝ) ≤ 1 / 4)
-      rwa [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num,
+      have h4 := Real.rpow_le_rpow (pow_nonneg (div_nonneg (by norm_num) h1r.le) 4) h1 (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      rwa [← Real.rpow_natCast, ← Real.rpow_mul (div_nonneg (by norm_num) h1r.le), show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num,
         Real.rpow_one] at h4
     have hp : 0 < (1 + (n : ℝ)) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos (by positivity) _
     rw [Real.rpow_neg (by positivity), ← div_eq_mul_inv, div_le_iff₀ hp]
@@ -362,7 +369,7 @@ theorem exists_matchMean_bound {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (ha : 0
         have h7 := mul_le_mul_of_nonneg_right h6 (Real.rpow_nonneg hx0.le (-e))
         linarith only [h1, h3, h7]
       refine (Real.sqrt_le_sqrt h4).trans ?_
-      rw [Real.sqrt_sq (by positivity)]
+      rw [Real.sqrt_sq (mul_nonneg (by linarith only [hC]) hpow.le)]
       exact mul_le_mul_of_nonneg_right (le_max_left _ _) hpow.le
     · rw [Real.sq_sqrt (add_nonneg hb0 hδ0)]
       exact hsN_matchMean_le_of_six_le hq hC hdec (hn₀6.trans hnn) hj hX

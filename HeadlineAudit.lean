@@ -150,6 +150,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.strongRelBrickworkQubits
 #print axioms StrongKDesign.strongRelMatchingQubits
+#print axioms StrongKDesign.strongRelGridQubits
 #print axioms StrongKDesign.weakToStrongRelative
 #print axioms StrongKDesign.strongRelKDesign
 #print axioms StrongKDesign.strongRelRandomEdge
@@ -308,6 +309,7 @@ example : StrongKDesign.RandomPairsRelDesign := StrongKDesign.randomPairsRelDesi
 example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
 example : StrongKDesign.StrongRelBrickworkQubits := StrongKDesign.strongRelBrickworkQubits
 example : StrongKDesign.StrongRelMatchingQubits := StrongKDesign.strongRelMatchingQubits
+example : StrongKDesign.StrongRelGridQubits := StrongKDesign.strongRelGridQubits
 example : StrongKDesign.WeakToStrongRelative := StrongKDesign.weakToStrongRelative
 example : StrongKDesign.StrongRelKDesign := StrongKDesign.strongRelKDesign
 example : StrongKDesign.StrongRelRandomEdge := StrongKDesign.strongRelRandomEdge
