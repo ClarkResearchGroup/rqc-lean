@@ -80,7 +80,7 @@ theorem hsRe_blockForm_nonneg (q j n a b : ℕ) (X : Op n q j) : 0 ≤ hsRe X (b
 theorem blockForm_edgeTwirlL_comm {a b : ℕ} (hb : b ≤ n) {e : Fin (n - 1)}
     (he : (a ≤ e.1 ∧ e.1 + 1 < b) ∨ e.1 + 1 < a ∨ b ≤ e.1) (X : Op n q j) :
     blockForm q j n a b (edgeTwirlL q j e X) = edgeTwirlL q j e (blockForm q j n a b X) := by
-  simp only [blockForm_apply, map_add, map_smul, map_sub, regionCas_edgeTwirlL_comm hb he,
+  simp only [blockForm_apply, map_add, map_smul, map_sub, regionCas_edgeTwirlL_comm he,
     edgeTwirlL_regionTwirl_comm hb he]
 
 /-! ### One row copy -/

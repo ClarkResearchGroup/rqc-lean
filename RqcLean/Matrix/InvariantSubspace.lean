@@ -1,4 +1,3 @@
-import RqcLean.Haar.DegreeFiltration
 import RqcLean.Matrix.Projections.Eigenspaces
 
 /-!
@@ -53,9 +52,6 @@ def compress : (H →L[ℂ] H) →ₗ[ℂ] (S →L[ℂ] S) where
   map_add' := compressCLM_add S
   map_smul' := compressCLM_smul S
 
-theorem compress_eq (T : H →L[ℂ] H) :
-    compress S T = (ContinuousLinearMap.adjoint S.subtypeL) ∘L T ∘L S.subtypeL := rfl
-
 theorem inner_compress (T : H →L[ℂ] H) (x y : S) : ⟪x, compress S T y⟫_ℂ = ⟪(x : H), T y⟫_ℂ := by
   change ⟪x, ContinuousLinearMap.adjoint S.subtypeL (T y)⟫_ℂ = _
   rw [ContinuousLinearMap.adjoint_inner_right]
@@ -83,9 +79,6 @@ theorem compress_mono {A B : H →L[ℂ] H} (h : A ≤ B) : compress S A ≤ com
 
 theorem isSelfAdjoint_compress {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) : IsSelfAdjoint (compress S T) :=
   hT.adjoint_conj S.subtypeL
-
-theorem compress_real_smul (r : ℝ) (T : H →L[ℂ] H) : compress S (r • T) = r • compress S T := by
-  rw [real_smul_clm_eq, real_smul_clm_eq, map_smul]
 
 variable {S}
 

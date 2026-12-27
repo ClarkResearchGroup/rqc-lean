@@ -6,6 +6,7 @@ import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.TensorPower
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.Projections.Eigenspaces
 
 /-!
 # Averages of nonnegative functions of bounded degree on the unitary group
@@ -597,23 +598,6 @@ theorem groupTwirl_tpowRepι_apply (X : Matrix (Fin k → ι) (Fin k → ι) ℂ
 end Avg
 
 /-! ## The norm of `R` on functions of exact degree -/
-
-/-- The quadratic form of a symmetric operator is bounded by any upper bound of its eigenvalues. -/
-theorem re_inner_le_of_eigenvalue_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [FiniteDimensional ℂ E] {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) {C : ℝ}
-    (h : ∀ (lam : ℝ) (u : E), u ≠ 0 → T u = (lam : ℂ) • u → lam ≤ C) (u : E) :
-    (⟪u, T u⟫_ℂ).re ≤ C * ‖u‖ ^ 2 := by
-  let b := hT.eigenvectorBasis rfl
-  have hb : ∀ i, T (b i) = (hT.eigenvalues rfl i : ℂ) • b i := fun i => hT.apply_eigenvectorBasis rfl i
-  have h1 : ⟪u, T u⟫_ℂ = ((∑ i, hT.eigenvalues rfl i * ‖⟪b i, u⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-    rw [← b.sum_inner_mul_inner u (T u), Complex.ofReal_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← hT (b i) u, hb, inner_smul_left, Complex.conj_ofReal, ← inner_conj_symm u (b i), Complex.ofReal_mul,
-      Complex.ofReal_pow, ← Complex.conj_mul']
-    ring
-  rw [h1, Complex.ofReal_re, ← b.sum_sq_norm_inner_right u, Finset.mul_sum]
-  refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-  exact h _ (b i) (b.orthonormal.ne_zero i) (hb i)
 
 /-- The operator with entries `⟪entryF p (K, L), u⟫`. -/
 def coeffMat (p : (Fin k → ι) × (Fin k → ι)) (u : HaarFun ι) : Matrix (Fin k → ι) (Fin k → ι) ℂ :=

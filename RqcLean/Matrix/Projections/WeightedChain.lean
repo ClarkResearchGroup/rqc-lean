@@ -1,4 +1,5 @@
 import Mathlib
+import RqcLean.Matrix.NearJointEigenvector
 import RqcLean.Matrix.Projections.DeleteGates
 
 /-!
@@ -38,49 +39,6 @@ open scoped InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-! ## Powers of `L + A` -/
-
-/-- The functional calculus on an eigenvector: if `T y = v y`, then `f(T) y = f(v) y`. -/
-theorem cfc_apply_of_eigenvector_of_continuousOn {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : ℝ} {y : H} (hy : T y = (v : ℂ) • y)
-    {f : ℝ → ℝ} (hf : ContinuousOn f (spectrum ℝ T)) : cfc f T y = ((f v : ℝ) : ℂ) • y := by
-  rcases eq_or_ne y 0 with rfl | hy0
-  · rw [map_zero, smul_zero]
-  have halg : ∀ r : ℝ, (algebraMap ℝ (H →L[ℂ] H) r) y = (r : ℂ) • y := fun r => by
-    rw [Algebra.algebraMap_eq_smul_one]
-    rfl
-  have hv : v ∈ spectrum ℝ T := by
-    rw [spectrum.mem_iff]
-    rintro ⟨u, hu⟩
-    have h1 : (u : H →L[ℂ] H) y = 0 := by
-      rw [hu, _root_.sub_apply, halg, hy, sub_self]
-    have h2 : ((↑u⁻¹ : H →L[ℂ] H) * (u : H →L[ℂ] H)) y = 0 := by
-      rw [mul_apply_eq_comp, h1, map_zero]
-    rw [Units.inv_mul] at h2
-    exact hy0 h2
-  have key : ∀ g : C(spectrum ℝ T, ℝ), cfcHom hT g y = ((g ⟨v, hv⟩ : ℝ) : ℂ) • y := by
-    intro g
-    induction g using ContinuousMap.induction_on_of_compact with
-    | const r =>
-      have h1 : cfcHom hT (ContinuousMap.const _ r) = algebraMap ℝ (H →L[ℂ] H) r := AlgHomClass.commutes (cfcHom hT) r
-      rw [h1, halg]
-      rfl
-    | id =>
-      rw [cfcHom_id]
-      exact hy
-    | star_id =>
-      rw [map_star, cfcHom_id, hT.star_eq]
-      exact hy
-    | add f g hf hg =>
-      rw [map_add, _root_.add_apply, hf, hg, ContinuousMap.add_apply, Complex.ofReal_add, add_smul]
-    | mul f g hf hg =>
-      rw [map_mul, mul_apply_eq_comp, hg, map_smul, hf, smul_smul, ContinuousMap.mul_apply, Complex.ofReal_mul,
-        mul_comm]
-    | frequently f hf =>
-      have h1 : Continuous fun g : C(spectrum ℝ T, ℝ) => cfcHom hT g y :=
-        (ContinuousLinearMap.apply ℂ H y).continuous.comp (cfcHom_continuous hT)
-      have h2 : Continuous fun g : C(spectrum ℝ T, ℝ) => ((g ⟨v, hv⟩ : ℝ) : ℂ) • y := by fun_prop
-      exact hf.mem_of_closed (isClosed_eq h1 h2)
-  rw [cfc_apply f T hT hf]
-  exact key _
 
 /-- The operator `(L + A)^s`, defined by the functional calculus. -/
 def shiftRpow (L : ℝ) (A : H →L[ℂ] H) (s : ℝ) : H →L[ℂ] H := cfc (fun x : ℝ => (L + x) ^ s) A
@@ -356,18 +314,6 @@ theorem mem_oddGates {n j : ℕ} : j ∈ oddGates n ↔ 1 ≤ j ∧ j < n ∧ j 
 
 theorem mem_evenGates {n j : ℕ} : j ∈ evenGates n ↔ 1 ≤ j ∧ j < n ∧ j % 2 = 0 := by
   rw [evenGates, Finset.mem_filter, Finset.mem_range]
-  omega
-
-/-- A list of the gates with odd index, as used in `WeightedChain.norm_sq_layers_le`. -/
-theorem mem_range_filter_odd {n i : ℕ} :
-    i ∈ (List.range n).filter (fun i => i % 2 = 1) ↔ 1 ≤ i ∧ i < n ∧ i % 2 = 1 := by
-  rw [List.mem_filter, List.mem_range, decide_eq_true_eq]
-  omega
-
-/-- A list of the gates with even index, as used in `WeightedChain.norm_sq_layers_le`. -/
-theorem mem_range_filter_even {n i : ℕ} :
-    i ∈ (List.range n).filter (fun i => 1 ≤ i ∧ i % 2 = 0) ↔ 1 ≤ i ∧ i < n ∧ i % 2 = 0 := by
-  rw [List.mem_filter, List.mem_range, decide_eq_true_eq]
   omega
 
 /-- There are `n - 1` gates. -/

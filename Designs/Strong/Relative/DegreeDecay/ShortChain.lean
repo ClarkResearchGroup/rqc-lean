@@ -107,13 +107,6 @@ theorem V_mul_eq_zero_of_unique [Unique α] {κ σ : Type} [Fintype κ] [Decidab
 
 end Gate
 
-/-- The operator `V` of a region inside a tensor factor, computed in the action of the factor. -/
-theorem V_restrict {ι κ σ κ₁ κ₂ H : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-    [Fintype σ] [DecidableEq σ] [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂] [DecidableEq κ₂] [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H] (P : LieAction ι H) (e : ι ≃ κ × σ)
-    (f : κ ≃ κ₁ × κ₂) : (P.restrict e).V f = P.V (nestEquiv e f) := by
-  simp only [LieAction.V, LieAction.casOn, LieAction.restrict_restrict]
-
 /-! ## The intervals that start at a fixed site -/
 
 section Intervals
@@ -165,9 +158,9 @@ theorem exists_splitting_intervalV (P : LieAction (Reg n 2) H) {s k : ℕ} (h : 
       ∀ u, embFst e (embSnd (Equiv.refl _) u) = PathGap.gateAt ⟨s + k, by omega⟩ u := by
   obtain ⟨e, f, f', h1, h2, h3, h4⟩ := exists_gateSplitting (n := n) (q := 2) (s := s) (i := k + 1) (by omega) h
   refine ⟨e, ?_, ?_, ?_, h4⟩
-  · rw [V_restrict]
+  · rw [LieAction.V_restrict]
     exact P.V_congr (Equiv.refl _) h1
-  · rw [V_restrict]
+  · rw [LieAction.V_restrict]
     exact P.V_congr f h2
   · exact P.V_congr f' h3
 
@@ -209,7 +202,7 @@ theorem weightedChain_intervalV {κ L : ℝ} (hκ : 0 < κ) (hL : 1 ≤ L) (hb :
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
     obtain ⟨e, -, h2, h3, -⟩ := exists_splitting_intervalV P (s := s) (k := k) (by omega)
     change intervalV P s (k + 1) ≤ _
-    rw [← h2, ← h3, V_restrict]
+    rw [← h2, ← h3, LieAction.V_restrict]
     refine (P.V_nestEquiv_le e _).trans_eq ?_
     rw [Fintype.card_fin, show (((2 : ℕ) : ℝ) ^ 2 : ℝ) = 4 by norm_num]
     rfl
@@ -256,7 +249,7 @@ theorem copiesAction_R_mul_hsCLM_edgeTwirlL (e : Fin (n - 1)) (u : Matrix.unitar
       ((tpowRepι j (Reg n 2)).comp (PathGap.gateRep e)) X).conj_eq u)
 
 /-- The Casimir operator of an interval commutes with the average over an edge inside it or disjoint from it. -/
-theorem commute_hsCLM_edgeTwirlL_intervalV {k : ℕ} (hk : s + k ≤ n) {e : Fin (n - 1)}
+theorem commute_hsCLM_edgeTwirlL_intervalV {k : ℕ} {e : Fin (n - 1)}
     (he : (s ≤ e.1 ∧ e.1 + 1 < s + k) ∨ e.1 + 1 < s ∨ s + k ≤ e.1) :
     Commute (hsCLM (edgeTwirlL 2 j e)) (intervalV (copiesAction (Reg n 2) j) s k) := by
   have h1 : (copiesAction (Reg n 2) j).casOn (splitReg (chainInterval n s (s + k)) 2) =
@@ -264,7 +257,7 @@ theorem commute_hsCLM_edgeTwirlL_intervalV {k : ℕ} (hk : s + k ≤ n) {e : Fin
     clm_ext_vecE fun X => by rw [copiesAction_casOn_vecE_eq_regionCas, hsCLM_vecE]
   refine Commute.lieAction_V ?_
   rw [h1]
-  exact commute_hsCLM fun X => (regionCas_edgeTwirlL_comm hk he X).symm
+  exact commute_hsCLM fun X => (regionCas_edgeTwirlL_comm he X).symm
 
 /-- The Casimir operators of the intervals `[s, s + i)` and the averages over the edges satisfy the assumptions of
 `WeightedChain`. -/
@@ -274,7 +267,7 @@ theorem weightedChain_gateProj {κ L : ℝ} (hκ : 0 < κ) (hL : 1 ≤ L) (hb : 
   have hg : ∀ i, 1 ≤ i → i < m → ∃ e : Fin (n - 1), e.1 = s + i - 1 ∧ gateProj n j s i = hsCLM (edgeTwirlL 2 j e) :=
     fun i h1 h2 => ⟨⟨s + i - 1, by omega⟩, rfl, gateProj_eq _ rfl⟩
   refine weightedChain_intervalV hκ hL hb _ hm hsm (fun i h1 h2 => ?_) (fun k hk u g hu => ?_)
-    (fun i h1 h2 k hk hki => ?_) (fun i h1 h2 k h3 h4 hik => ?_)
+    (fun i h1 h2 k _ hki => ?_) (fun i h1 h2 k h3 h4 hik => ?_)
   · obtain ⟨e, -, he⟩ := hg i h1 h2
     rw [he]
     exact (PathGap.isHSProjection_edgeTwirlL 2 j e).isStarProjection_hsCLM
@@ -282,7 +275,7 @@ theorem weightedChain_gateProj {κ L : ℝ} (hκ : 0 < κ) (hL : 1 ≤ L) (hb : 
     exact copiesAction_R_mul_hsCLM_edgeTwirlL _ u g hu
   · obtain ⟨e, he', he⟩ := hg i h1 h2
     rw [he]
-    exact commute_hsCLM_edgeTwirlL_intervalV (by omega) (by omega)
+    exact commute_hsCLM_edgeTwirlL_intervalV (by omega)
   · obtain ⟨e, he', he⟩ := hg i h1 h2
     obtain ⟨e₂, he₂', he₂⟩ := hg k h3 h4
     rw [he, he₂]

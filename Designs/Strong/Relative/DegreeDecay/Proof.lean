@@ -2,6 +2,7 @@ import Designs.KCopies.Step2GatesToRegion.PathGapBasic
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
 import Designs.Strong.Relative.BrickworkDesign
 import Designs.Strong.Relative.DegreeDecay.Arithmetic
+import Designs.Strong.Relative.DegreeDecay.Blocks
 import RqcLean.Haar.DegreeFiltration
 import RqcLean.Haar.Weingarten.TracelessTwirl
 
@@ -28,7 +29,6 @@ strong `k`-design with relative error `ε`. This is `StrongRelOfDegreeDecay` in
 
 ## Main results
 
-* `hsN_comp_swap_le`: exchange of two Hilbert–Schmidt projections in a norm bound on an invariant set;
 * `groupTwirl_circuitLaw`: the average over a circuit is the composition of the averages over its gates;
 * `isStrongRelativeDesign_of_isTraceless_bound`: strong relative error of any law on the unitary group from its norms on
   traceless operators;
@@ -45,64 +45,8 @@ namespace StrongKDesign
 
 open StrongDesign hiding Experiment
 open ApproxDesign (IsStrongRelativeDesign circuitLaw circuitUnitary continuous_circuitUnitary circuitLaw_eq_map)
-open Rqc (tpowι tpowRepι groupTwirl IsHSProjection listComp)
+open Rqc (tpowι tpowRepι groupTwirl)
 open Rqc.Weingarten (IsTraceless)
-
-/-! ## Hilbert–Schmidt projections -/
-
-section Projections
-
-variable {ι : Type*} [Fintype ι]
-
-/-- A Hilbert–Schmidt projection does not increase the norm. -/
-theorem hsN_proj_le {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hE : IsHSProjection E) (X : Matrix ι ι ℂ) :
-    hsN (E X) ≤ hsN X := by
-  have h1 : hsN (E X) = (Xᴴ * E X).trace.re := by rw [hsN, hE.trace_symm, hE.idem]
-  have h2 : 0 ≤ hsN (X - E X) := hsN_nonneg _
-  have h3 : hsN (X - E X) = hsN X - (Xᴴ * E X).trace.re := by
-    have h := Rqc.hsRe_sub_proj hE X
-    rw [Rqc.hsRe, Matrix.mul_sub, trace_sub, Complex.sub_re] at h
-    exact h.symm
-  linarith only [h1, h2, h3]
-
-/-- **Exchange of two projections.** Let `A` and `B` be Hilbert–Schmidt projections that preserve the property `S`. If
-`‖A B Y‖ ≤ c ‖Y‖` for all `Y` with the property `S`, then `‖B A Y‖ ≤ c ‖Y‖` for these `Y`. -/
-theorem hsN_comp_swap_le {A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hA : IsHSProjection A) (hB : IsHSProjection B)
-    {S : Matrix ι ι ℂ → Prop} (hSA : ∀ Y, S Y → S (A Y)) (hSB : ∀ Y, S Y → S (B Y)) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ Y, S Y → hsN (A (B Y)) ≤ c ^ 2 * hsN Y) {Y : Matrix ι ι ℂ} (hY : S Y) :
-    hsN (B (A Y)) ≤ c ^ 2 * hsN Y := by
-  classical
-  have hW := h _ (hSB _ (hSA _ hY))
-  rw [hB.idem] at hW
-  have h1 : hsNorm (A (B (A Y))) ≤ c * hsNorm (B (A Y)) := by
-    refine Real.sqrt_le_iff.2 ⟨mul_nonneg hc (hsNorm_nonneg _), ?_⟩
-    rwa [mul_pow, hsNorm_sq]
-  have h2 : hsN (B (A Y)) = (Yᴴ * A (B (A Y))).trace.re := by
-    rw [hsN, hB.trace_symm, hB.idem, hA.trace_symm]
-  have h3 : hsNorm (B (A Y)) ^ 2 ≤ hsNorm Y * (c * hsNorm (B (A Y))) := by
-    rw [hsNorm_sq, h2]
-    exact (le_abs_self _).trans ((abs_re_trace_le _ _).trans (mul_le_mul_of_nonneg_left h1 (hsNorm_nonneg _)))
-  have h4 : hsNorm (B (A Y)) ≤ c * hsNorm Y := by
-    rcases (hsNorm_nonneg (B (A Y))).eq_or_lt with h0 | h0
-    · rw [← h0]
-      exact mul_nonneg hc (hsNorm_nonneg _)
-    · refine le_of_mul_le_mul_right ?_ h0
-      linarith only [h3]
-  rw [← hsNorm_sq, ← hsNorm_sq Y, ← mul_pow]
-  exact pow_le_pow_left₀ (hsNorm_nonneg _) h4 2
-
-omit [Fintype ι] in
-/-- For commuting maps the composition along a list does not depend on the order of the list. -/
-theorem foldl_eq_listComp {κ : Type*} {E : κ → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} {l : List κ}
-    (h : ∀ i ∈ l, ∀ j ∈ l, ∀ X, E i (E j X) = E j (E i X)) (X : Matrix ι ι ℂ) :
-    l.foldl (fun Y i => E i Y) X = listComp E l X := by
-  induction l generalizing X with
-  | nil => rfl
-  | cons i l ih =>
-    rw [List.foldl_cons, ih fun a ha b hb => h a (List.mem_cons_of_mem i ha) b (List.mem_cons_of_mem i hb),
-      Rqc.listComp_cons, Rqc.comm_listComp fun j hj => h i List.mem_cons_self j (List.mem_cons_of_mem i hj)]
-
-end Projections
 
 /-! ## The average over a circuit -/
 
@@ -209,39 +153,23 @@ section Layers
 
 variable {n q j : ℕ}
 
-/-- The layer average is the linear map `PathGap.layerTwirlL`. -/
-theorem chainLayerTwirl_eq (r : ℕ) (X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) :
-    chainLayerTwirl q j n r X = PathGap.layerTwirlL q j n r X := by
-  rw [PathGap.layerTwirlL_apply]
-  unfold chainLayerTwirl chainLayer PathGap.layerTwirl
-  rw [List.foldr_map]
-  rfl
-
 /-- The gates of a layer can be averaged in firing order. -/
 theorem foldl_chainLayer (r : ℕ) (X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) :
     (chainLayer n r).foldl (fun Y e => edgeTwirlR q j e Y) X = PathGap.layerTwirlL q j n r X := by
   unfold chainLayer
   rw [List.foldl_map]
-  exact foldl_eq_listComp (PathGap.edgeTwirlL_comm_of_mem_layer q j r) X
-
-/-- The average over a gate preserves tracelessness. -/
-theorem isTraceless_edgeTwirlR (e : Edge n) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
-    IsTraceless (edgeTwirlR q j e X) := by
-  rw [edgeTwirlR_eq_groupTwirl]
-  exact hX.groupTwirl_comp _ (gateRep e)
+  exact Rqc.foldl_eq_listComp (PathGap.edgeTwirlL_comm_of_mem_layer q j r) X
 
 /-- The average over the gates of a list preserves tracelessness. -/
 theorem isTraceless_foldl (l : List (Edge n)) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
     IsTraceless (l.foldl (fun Y e => edgeTwirlR q j e Y) X) := by
   induction l generalizing X with
   | nil => exact hX
-  | cons e l ih => exact ih (isTraceless_edgeTwirlR e hX)
-
-/-- The average over a layer preserves tracelessness. -/
-theorem isTraceless_layerTwirlL (r : ℕ) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
-    IsTraceless (PathGap.layerTwirlL q j n r X) := by
-  rw [← foldl_chainLayer]
-  exact isTraceless_foldl _ hX
+  | cons e l ih =>
+    refine ih ?_
+    change IsTraceless (edgeTwirlR q j e X)
+    rw [edgeTwirlR_eq_groupTwirl]
+    exact hX.groupTwirl_comp _ (gateRep e)
 
 /-! ## Two layers -/
 
@@ -267,7 +195,7 @@ theorem hsN_two_layers_le_exp (hq : 2 ≤ q) (hn : 2 ≤ n) (hj : 1 ≤ j)
   exact h
 
 /-- **Two consecutive layers in either order** have norm at most `b_j` on traceless operators on `j ≥ 1` copies. -/
-theorem hsN_two_layers_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (h : BrickworkDegreeDecay q C c) (hn : 2 ≤ n)
+theorem hsN_two_layers_le {C c : ℝ} (hq : 2 ≤ q) (h : BrickworkDegreeDecay q C c) (hn : 2 ≤ n)
     (hj : 1 ≤ j) (m : ℕ) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
     hsN (PathGap.layerTwirlL q j n ((m + 1) % 2) (PathGap.layerTwirlL q j n (m % 2) X)) ≤
       degreeNorm q C c j ^ 2 * hsN X := by
@@ -277,33 +205,36 @@ theorem hsN_two_layers_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (h : Brickwo
     rcases min_choice (Real.exp (-brickRate q)) (C * (1 + (j : ℝ)) ^ (-c)) with h1 | h1 <;> rw [degreeNorm, h1]
     · exact hsN_two_layers_le_exp hq hn hj hY
     · have h2 := h n j hn hj Y hY
-      rw [chainLayerTwirl_eq, chainLayerTwirl_eq] at h2
+      rw [chainLayerTwirl_eq_layerTwirlL, chainLayerTwirl_eq_layerTwirlL] at h2
       exact h2
   rcases Nat.mod_two_eq_zero_or_one m with hm | hm
   · rw [hm, show (m + 1) % 2 = 1 by omega]
-    exact hsN_comp_swap_le (PathGap.isHSProjection_layerTwirlL q j n 0) (PathGap.isHSProjection_layerTwirlL q j n 1)
-      (fun _ hY => isTraceless_layerTwirlL 0 hY) (fun _ hY => isTraceless_layerTwirlL 1 hY)
-      (degreeNorm_nonneg hC j) h01 hX
+    have hS : ∀ r, ∀ Y ∈ tracelessOps q j n, PathGap.layerTwirlL q j n r Y ∈ tracelessOps q j n :=
+      layerTwirlL_mem fun e _ hY => edgeTwirlL_mem_tracelessOps e hY
+    exact Rqc.hsRe_comp_swap_le (PathGap.isHSProjection_layerTwirlL q j n 0)
+      (PathGap.isHSProjection_layerTwirlL q j n 1) (hS 0) (hS 1) (C := degreeNorm q C c j ^ 2) h01
+      (mem_tracelessOps.2 hX)
   · rw [hm, show (m + 1) % 2 = 0 by omega]
     exact h01 X hX
 
 /-! ## `T` layers -/
 
 /-- `T + 1` layers have norm at most `b_j^T` on traceless operators on `j ≥ 1` copies. -/
-theorem hsN_foldl_chainBrickwork_succ_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (h : BrickworkDegreeDecay q C c)
+theorem hsN_foldl_chainBrickwork_succ_le {C c : ℝ} (hq : 2 ≤ q) (h : BrickworkDegreeDecay q C c)
     (hn : 2 ≤ n) (hj : 1 ≤ j) (s T : ℕ) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
     hsN ((chainBrickwork n s (T + 1)).foldl (fun Y e => edgeTwirlR q j e Y) X) ≤
       (degreeNorm q C c j ^ T) ^ 2 * hsN X := by
   induction T with
   | zero =>
     rw [chainBrickwork_succ, List.foldl_append, foldl_chainLayer, pow_zero, one_pow, one_mul]
-    exact hsN_proj_le (PathGap.isHSProjection_layerTwirlL q j n _) X
+    have hE := PathGap.isHSProjection_layerTwirlL q j n ((s + 0) % 2)
+    exact (Rqc.hsRe_proj_self hE X).trans_le (Rqc.hsRe_proj_le hE X)
   | succ T ih =>
     have hfix : PathGap.layerTwirlL q j n ((s + T) % 2)
         ((chainBrickwork n s (T + 1)).foldl (fun Y e => edgeTwirlR q j e Y) X) =
         (chainBrickwork n s (T + 1)).foldl (fun Y e => edgeTwirlR q j e Y) X := by
       rw [chainBrickwork_succ, List.foldl_append, foldl_chainLayer, (PathGap.isHSProjection_layerTwirlL q j n _).idem]
-    have h1 := hsN_two_layers_le hq hC h hn hj (s + T) (isTraceless_foldl (chainBrickwork n s (T + 1)) hX)
+    have h1 := hsN_two_layers_le hq h hn hj (s + T) (isTraceless_foldl (chainBrickwork n s (T + 1)) hX)
     rw [hfix] at h1
     rw [chainBrickwork_succ n s (T + 1), List.foldl_append, foldl_chainLayer]
     refine h1.trans ((mul_le_mul_of_nonneg_left ih (sq_nonneg _)).trans (le_of_eq ?_))
@@ -311,7 +242,7 @@ theorem hsN_foldl_chainBrickwork_succ_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ 
 
 /-- **The norm of `T` layers on traceless operators** on `j ≥ 1` copies is at most `b_j^(T - 1)`, for either parity `s`
 of the first layer. For `T = 0` and `T = 1` the bound is `1`. -/
-theorem hsN_groupTwirl_chainBrickwork_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (h : BrickworkDegreeDecay q C c)
+theorem hsN_groupTwirl_chainBrickwork_le {C c : ℝ} (hq : 2 ≤ q) (h : BrickworkDegreeDecay q C c)
     (hn : 2 ≤ n) (hj : 1 ≤ j) (s T : ℕ) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
     hsN (groupTwirl (circuitLaw q (chainBrickwork n s T).get) (tpowRepι j (Reg n q)) X) ≤
       (degreeNorm q C c j ^ (T - 1)) ^ 2 * hsN X := by
@@ -320,7 +251,7 @@ theorem hsN_groupTwirl_chainBrickwork_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ 
   | zero =>
     rw [Nat.zero_sub, pow_zero, one_pow, one_mul]
     exact le_rfl
-  | succ T => exact hsN_foldl_chainBrickwork_succ_le hq hC h hn hj s T hX
+  | succ T => exact hsN_foldl_chainBrickwork_succ_le hq h hn hj s T hX
 
 end Layers
 
@@ -331,7 +262,7 @@ theorem strongRelOfDegreeDecay : StrongRelOfDegreeDecay := by
   intro q C c hq hC hc h n k s T ε hn _ hε hε1 hT
   exact isStrongRelativeDesign_of_isTraceless_bound (c := fun j => degreeNorm q C c j ^ (T - 1)) (by omega)
     (fun j _ _ => pow_nonneg (degreeNorm_nonneg hC j) _)
-    (fun j hj _ X hX => hsN_groupTwirl_chainBrickwork_le hq hC h hn hj s T hX)
+    (fun j hj _ X hX => hsN_groupTwirl_chainBrickwork_le hq h hn hj s T hX)
     (sum_pow_mul_pow_le_of_depth hq (by omega) (brickRate_pos hq) hC hc hε hε1 (fun j _ _ => degreeNorm_nonneg hC j)
       (fun j _ _ => min_le_left _ _) (fun j _ _ => min_le_right _ _) hT)
 

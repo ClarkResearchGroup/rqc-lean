@@ -71,7 +71,7 @@ theorem card_chainInterval {a b : ℕ} (hb : b ≤ n) : (chainInterval n a b).ca
   rw [← Finset.card_map Fin.valEmbedding, h, Nat.card_Ico]
 
 /-- The Casimir operator of an interval commutes with the average over an edge inside it or disjoint from it. -/
-theorem regionCas_edgeTwirlL_comm {a b : ℕ} (_hb : b ≤ n) {e : Fin (n - 1)}
+theorem regionCas_edgeTwirlL_comm {a b : ℕ} {e : Fin (n - 1)}
     (he : (a ≤ e.1 ∧ e.1 + 1 < b) ∨ e.1 + 1 < a ∨ b ≤ e.1) (X : Op n q t) :
     regionCas (splitReg (chainInterval n a b) q) (edgeTwirlL q t e X) =
       edgeTwirlL q t e (regionCas (splitReg (chainInterval n a b) q) X) := by
@@ -154,16 +154,6 @@ def regionEdgeSplit {A C : Finset (Fin n)} {i : Fin (n - 1)} (hL : siteL i ∉ A
     (hC : ∀ k, k ∈ C ↔ k ∈ A ∨ k = siteL i ∨ k = siteR i) (q : ℕ) :
     Reg n q ≃ (SiteReg A q × (Fin q × Fin q)) × CompReg C q :=
   (splitReg C q).trans ((addEdgeEquiv hL hR hC q).symm.prodCongr (Equiv.refl _))
-
-/-- Two splittings with corresponding regions and the same equivalence relation on the other sites give the same
-matrices. -/
-theorem embFst_submatrix_eq {ι κ σ κ' σ' : Type*} [DecidableEq σ] [DecidableEq σ'] {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'}
-    (f : κ → κ') (h1 : ∀ x, f (e x).1 = (e' x).1) (h2 : ∀ x y, (e x).2 = (e y).2 ↔ (e' x).2 = (e' y).2)
-    (M : Matrix κ' κ' ℂ) : embFst e (M.submatrix f f) = embFst e' M := by
-  ext x y
-  simp only [embFst_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, h1]
-  congr 1
-  simp only [Matrix.one_apply, h2]
 
 /-- The splitting of the register for a set `A` of sites and an edge `(i, i + 1)` off `A`, with `B = A ∪ {i}` and
 `C = A ∪ {i, i + 1}`. The four clauses identify the matrices on `A`, on `B` and on `C`, and the gates on the edge. -/

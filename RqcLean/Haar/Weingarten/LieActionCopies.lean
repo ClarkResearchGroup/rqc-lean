@@ -1,7 +1,8 @@
-import RqcLean.Haar.DegreeFiltration
+import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Weingarten.CasimirBound
 import RqcLean.Haar.Weingarten.LieAction
 import RqcLean.Matrix.Projections.DeleteGates
+import RqcLean.Matrix.Projections.Eigenspaces
 import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 
 /-!
@@ -41,7 +42,7 @@ noncomputable section
 
 namespace Rqc
 
-/-! ## Two facts on operators -/
+/-! ## The adjoint of a map on matrices -/
 
 /-- The adjoint of `hsCLM E` is `hsCLM E'` if `E'` is adjoint to `E` for the pairing `tr(Xᴴ Y)`. -/
 theorem star_hsCLM {m : Type*} [Fintype m] {E E' : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ}
@@ -53,22 +54,6 @@ theorem star_hsCLM {m : Type*} [Fintype m] {E E' : Matrix m m ℂ →ₗ[ℂ] Ma
     obtain ⟨Y, rfl⟩ := vecE.surjective y
     rw [hsCLM_vecE, hsCLM_vecE, inner_vecE, inner_vecE, h]
   rw [h1, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_adjoint]
-
-/-- On an invariant subspace, the quadratic form of a symmetric operator is bounded below by any lower bound of the
-eigenvalues that have an eigenvector in the subspace. -/
-theorem le_re_inner_of_le_eigenvalue {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [FiniteDimensional ℂ E] {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) {S : Submodule ℂ E} (hS : ∀ x ∈ S, T x ∈ S) {b : ℝ}
-    (h : ∀ (L : ℝ) (x : E), x ∈ S → x ≠ 0 → T x = (L : ℂ) • x → b ≤ L) {x : E} (hx : x ∈ S) :
-    b * ‖x‖ ^ 2 ≤ (⟪x, T x⟫_ℂ).re := by
-  have h0 : (-(T.restrict hS)).IsSymmetric := fun y z => by
-    rw [LinearMap.neg_apply, LinearMap.neg_apply, inner_neg_left, inner_neg_right, hT.restrict_invariant hS y z]
-  have h1 := re_inner_le_of_eigenvalue_le h0 (C := -b) (fun lam u hu hlam => by
-    have h2 : -(T u) = (lam : ℂ) • (u : E) := congrArg Subtype.val hlam
-    have h3 : T u = ((-lam : ℝ) : ℂ) • (u : E) := by rw [Complex.ofReal_neg, neg_smul, ← h2, neg_neg]
-    linarith only [h _ _ u.2 (fun h4 => hu (Subtype.ext h4)) h3]) ⟨x, hx⟩
-  have h2 : (⟪x, -(T x)⟫_ℂ).re ≤ -b * ‖x‖ ^ 2 := h1
-  rw [inner_neg_right, Complex.neg_re] at h2
-  linarith only [h2]
 
 namespace Weingarten
 

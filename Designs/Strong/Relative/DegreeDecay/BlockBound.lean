@@ -50,11 +50,9 @@ theorem hsRe_intervalSandwich_le_self (q j n a b : ℕ) (X : Op n q j) :
     hsRe X (intervalSandwich q j n a b X) ≤ hsRe X X := by
   have h0 := isHSProjection_intervalLayer q j n a b 0
   have h1 := isHSProjection_intervalLayer q j n a b 1
-  have e : ∀ {E : Op n q j →ₗ[ℂ] Op n q j}, IsHSProjection E → ∀ Y, hsRe (E Y) (E Y) = hsRe Y (E Y) :=
-    fun hE Y => by rw [hsRe_hsProjection_symm hE, hE.idem]
-  rw [hsRe_intervalSandwich_eq, e h1]
+  rw [hsRe_intervalSandwich_eq, hsRe_proj_self h1]
   refine (hsRe_proj_le h1 _).trans ?_
-  rw [e h0]
+  rw [hsRe_proj_self h0]
   exact hsRe_proj_le h0 X
 
 /-- The Casimir operator of a set of sites commutes with the Haar average over these sites. -/
@@ -122,8 +120,8 @@ theorem blockForm_scalar_le {K b v j N x y : ℝ} (hK : 0 ≤ K) (hb1 : b ≤ 1)
 /-- **The product of `blockForm` with the two layers inside an interval of `m` qubits.** Under `IntervalDecay C a b`,
 `⟨X, D T X⟩ ≤ (C 2^(a m) (1 + 3 j)^(1 - b) + 2 j² / 2^m) ⟨X, X - F X⟩` for all `X`, if `32 j ≤ 2^m`. Here `D` is
 `blockForm`, `T = L₀ L₁ L₀` for the layers inside the interval, and `F` is the Haar average over the interval. -/
-theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (_hb0 : 0 ≤ b) (hb1 : b ≤ 1) (hdec : IntervalDecay C a b)
-    {n j s m : ℕ} (hs : Even s) (hm : 2 ≤ m) (hsm : s + m ≤ n) (hj : 1 ≤ j) (hN : 32 * j ≤ 2 ^ m) (X : Op n 2 j) :
+theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (hb1 : b ≤ 1) (hdec : IntervalDecay C a b) {n j s m : ℕ}
+    (hs : Even s) (hm : 2 ≤ m) (hsm : s + m ≤ n) (hj : 1 ≤ j) (hN : 32 * j ≤ 2 ^ m) (X : Op n 2 j) :
     hsRe X (blockForm 2 j n s (s + m) (intervalSandwich 2 j n s (s + m) X)) ≤
       (C * ((2 : ℝ) ^ m) ^ a * (1 + 3 * j) ^ (1 - b) + 2 * j ^ 2 / 2 ^ m) *
         hsRe X (X - PathGap.regionTwirl 2 j (chainInterval n s (s + m)) X) := by
@@ -143,7 +141,7 @@ theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (_hb0 : 0 ≤ b)
   have hFT : ∀ Y, F (T Y) = T (F Y) :=
     comm_intervalSandwich fun e h1 h2 Y => edgeTwirlL_regionTwirl_comm hsm (Or.inl ⟨h1, h2⟩) Y
   have hRT : ∀ Y, R (T Y) = T (R Y) :=
-    comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm hsm (Or.inl ⟨h1, h2⟩) Y
+    comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm (Or.inl ⟨h1, h2⟩) Y
   have hRD : ∀ Y, R (D Y) = D (R Y) := regionCas_blockForm_comm s (s + m)
   have hFD : ∀ Y, F (D Y) = D (F Y) := regionTwirl_blockForm_comm s (s + m)
   have hRF : ∀ Y, R (F Y) = F (R Y) := regionCas_regionTwirl_comm _
@@ -243,7 +241,7 @@ theorem hsRe_chainLayerTwirl_le_short {C a b : ℝ} (hC : 0 ≤ C) (hb0 : 0 ≤ 
     exact hS 0 _ (hS 1 _ (hS 0 _ hY))
   have hRT : ∀ Y : Op n 2 j, regionCas (splitReg (chainInterval n 0 n) 2) (intervalSandwich 2 j n 0 n Y) =
       intervalSandwich 2 j n 0 n (regionCas (splitReg (chainInterval n 0 n) 2) Y) :=
-    comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm le_rfl (Or.inl ⟨h1, h2⟩) Y
+    comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm (Or.inl ⟨h1, h2⟩) Y
   have hcard : Fintype.card (SiteReg (chainInterval n 0 n) 2) = 2 ^ n := by
     rw [card_SiteReg, card_chainInterval le_rfl, Nat.sub_zero]
   have : IsEmpty {i : Fin n // i ∉ chainInterval n 0 n} :=

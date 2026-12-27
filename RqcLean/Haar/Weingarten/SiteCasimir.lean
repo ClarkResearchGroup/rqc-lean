@@ -1,5 +1,6 @@
 import RqcLean.Haar.NegativeMoment
 import RqcLean.Haar.Weingarten.LieAction
+import RqcLean.Matrix.Projections.DeleteGates
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 
 /-!
@@ -418,13 +419,6 @@ theorem site_smul_le_smul {a : ℝ} (ha : 0 ≤ a) {A B : H →L[ℂ] H} (h : A 
   smul_le_smul_of_nonneg_left h (by exact_mod_cast ha)
 
 omit [FiniteDimensional ℂ H] [CompleteSpace H] in
-theorem site_re_inner_le {A B : H →L[ℂ] H} (h : A ≤ B) (ψ : H) :
-    (⟪ψ, A ψ⟫_ℂ).re ≤ (⟪ψ, B ψ⟫_ℂ).re := by
-  have h1 := (ContinuousLinearMap.le_def.mp h).re_inner_nonneg_right ψ
-  rw [_root_.sub_apply, inner_sub_right, map_sub] at h1
-  exact sub_nonneg.mp h1
-
-omit [FiniteDimensional ℂ H] [CompleteSpace H] in
 theorem site_re_inner_eigen {A : H →L[ℂ] H} {ψ : H} {a : ℝ} (h : A ψ = (a : ℂ) • ψ) :
     (⟪ψ, A ψ⟫_ℂ).re = a * ‖ψ‖ ^ 2 := by
   rw [h, inner_smul_right, inner_self_eq_norm_sq_to_K, Complex.re_ofReal_mul]
@@ -435,7 +429,7 @@ omit [FiniteDimensional ℂ H] [CompleteSpace H] in
 /-- eigenvalues of two operators at a common eigenvector are ordered like the operators -/
 theorem site_eigenvalue_le {A B : H →L[ℂ] H} (h : A ≤ B) {ψ : H} (hψ : ψ ≠ 0) {a b : ℝ} (ha : A ψ = (a : ℂ) • ψ)
     (hb : B ψ = (b : ℂ) • ψ) : a ≤ b := by
-  have h1 := site_re_inner_le h ψ
+  have h1 := re_inner_le_of_le h ψ
   rw [site_re_inner_eigen ha, site_re_inner_eigen hb] at h1
   exact le_of_mul_le_mul_right h1 (by positivity)
 
@@ -805,17 +799,6 @@ theorem conj_V_site [Nonempty α] [Nonempty δ₁] [Nonempty δ₂] (hv : 0 < v)
   rw [hc']
   field_simp
 
-/-- `conj_V_site` applied to a joint eigenvector -/
-theorem conj_V_site_apply [Nonempty α] [Nonempty δ₁] [Nonempty δ₂] (hv : 0 < v)
-    (hc : c = Fintype.card (α × (δ₁ × δ₂)) * v) (he : IsTracelessBasis e) (g : Matrix.unitaryGroup (δ₁ × δ₂) ℂ)
-    (hψ' : P.V (Equiv.refl (α × (δ₁ × δ₂))) ψ = (v' : ℂ) • ψ) :
-    ((P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H) * P.V (Equiv.prodAssoc α δ₁ δ₂).symm *
-        star (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H)) ψ =
-      ((v' / (Fintype.card δ₁ : ℝ) ^ 2 : ℝ) : ℂ) • ψ +
-        (((Fintype.card δ₂ : ℝ) ^ 2 * v : ℝ) : ℂ) • P.siteQ c (fun a => siteEmb δ₂ (e a)) g ψ := by
-  rw [P.conj_V_site hv hc he g, _root_.add_apply, _root_.smul_apply, _root_.smul_apply, hψ', smul_smul,
-    ← Complex.ofReal_mul, div_eq_inv_mul]
-
 /-- **`⟨ψ, Q(g) ψ⟩ ≤ s₀ ‖ψ‖²`** with `s₀ = 1 - v' / (|δ₁ × δ₂|² v)`, for a joint eigenvector `ψ`. -/
 theorem re_inner_siteQ_le [Nonempty α] [Nonempty δ₁] [Nonempty δ₂] (hv : 0 < v)
     (hc : c = Fintype.card (α × (δ₁ × δ₂)) * v) (he : IsTracelessBasis e) (g : Matrix.unitaryGroup (δ₁ × δ₂) ℂ)
@@ -825,7 +808,7 @@ theorem re_inner_siteQ_le [Nonempty α] [Nonempty δ₁] [Nonempty δ₂] (hv : 
   have hc0 : 0 ≤ c := by
     rw [hc]
     positivity
-  have h := site_re_inner_le (P.siteQ_le hc0 he g) ψ
+  have h := re_inner_le_of_le (P.siteQ_le hc0 he g) ψ
   rwa [site_re_inner_eigen (P.quadTop_apply hv hc hψ hψ')] at h
 
 /-- **`‖Q(g) ψ‖ ≤ s₀ ‖ψ‖`** with `s₀ = 1 - v' / (|δ₁ × δ₂|² v)`, for a joint eigenvector `ψ`. -/
@@ -855,7 +838,7 @@ theorem norm_siteQ_apply_le [Nonempty α] [Nonempty δ₁] [Nonempty δ₂] (hv 
     convert h using 1
     abel
   have hSψ := P.quadTop_apply hv hc hψ hψ'
-  have h4 := site_re_inner_le h3 ψ
+  have h4 := re_inner_le_of_le h3 ψ
   have h5 : (P.quadTop c * P.quadTop c) ψ = ((s * s : ℝ) : ℂ) • ψ := by
     rw [mul_apply_eq_comp, hSψ, map_smul, hSψ, smul_smul, ← Complex.ofReal_mul]
   have h6 : (⟪ψ, (Q * Q) ψ⟫_ℂ).re = ‖Q ψ‖ ^ 2 := by
@@ -888,16 +871,6 @@ theorem siteQ_halfPauli_le (P : LieAction (α × (Fin 2 × Fin 2)) H) (hc : 0 �
     (g : Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ) : P.siteQ c halfPauli g ≤ P.quadTop c := by
   have h := P.siteQ_le hc isTracelessBasis_pauliMat g
   simp only [siteEmb_pauliMat] at h
-  exact h
-
-/-- **Two qubits**: `‖Q(g) ψ‖ ≤ (1 - v' / (16 v)) ‖ψ‖` for a joint eigenvector `ψ`. -/
-theorem norm_siteQ_halfPauli_apply_le [Nonempty α] (P : LieAction (α × (Fin 2 × Fin 2)) H) (hv : 0 < v)
-    (hc : c = Fintype.card (α × (Fin 2 × Fin 2)) * v) (g : Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ)
-    (hψ : P.cas ψ = (c : ℂ) • ψ) (hψ' : P.V (Equiv.refl (α × (Fin 2 × Fin 2))) ψ = (v' : ℂ) • ψ) :
-    ‖P.siteQ c halfPauli g ψ‖ ≤ (1 - v' / (16 * v)) * ‖ψ‖ := by
-  have h := P.norm_siteQ_apply_le hv hc isTracelessBasis_pauliMat g hψ hψ'
-  simp only [siteEmb_pauliMat, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat] at h
-  norm_num at h ⊢
   exact h
 
 end TwoSites

@@ -61,7 +61,8 @@ section Entries
 
 variable {κ : Type*} [Fintype κ]
 
-/-- The sum of the squared moduli of the entries of a matrix (the square of its Hilbert–Schmidt norm). -/
+/-- The sum of the squared moduli of the entries of a matrix, as one sum over pairs of indices. It equals the squared
+Hilbert–Schmidt norm `StrongKDesign.hsN` (`entrySq_eq_hsN`); the estimates below use it in the form of a sum. -/
 noncomputable def entrySq (M : Matrix κ κ ℂ) : ℝ := ∑ r : κ × κ, ‖M r.1 r.2‖ ^ 2
 
 theorem entrySq_eq_sum_sum (M : Matrix κ κ ℂ) : entrySq M = ∑ i, ∑ j, ‖M i j‖ ^ 2 := by
@@ -490,6 +491,17 @@ theorem embFst_embFst {κ₁ κ₂ : Type*} [DecidableEq κ₂] (e : ι ≃ κ �
     Prod.mk.injEq, ite_and, mul_ite, mul_one, mul_zero]
   split_ifs <;> rfl
 
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] in
+/-- Two splittings with corresponding regions and the same equivalence relation on the other sites give the same
+matrices. -/
+theorem embFst_submatrix_eq {κ' σ' : Type*} [DecidableEq σ'] {e : ι ≃ κ × σ} {e' : ι ≃ κ' × σ'}
+    (f : κ → κ') (h1 : ∀ x, f (e x).1 = (e' x).1) (h2 : ∀ x y, (e x).2 = (e y).2 ↔ (e' x).2 = (e' y).2)
+    (M : Matrix κ' κ' ℂ) : embFst e (M.submatrix f f) = embFst e' M := by
+  ext x y
+  simp only [embFst_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, h1]
+  congr 1
+  simp only [Matrix.one_apply, h2]
+
 end Embedding
 
 /-! ## Projections -/
@@ -833,6 +845,11 @@ theorem casOn_eq_sum (e : ι ≃ κ × σ) : P.casOn e = ∑ a : κ, ∑ b : κ,
 
 /-- The Casimir operator of the tensor factor `κ`, divided by its dimension. -/
 noncomputable def V (e : ι ≃ κ × σ) : H →L[ℂ] H := (((Fintype.card κ : ℝ)⁻¹ : ℝ) : ℂ) • P.casOn e
+
+/-- The operator `V` of a factor of the tensor factor `κ`, computed in the action of `κ`. -/
+theorem V_restrict {κ₁ κ₂ : Type*} [Fintype κ₁] [DecidableEq κ₁] [Fintype κ₂] [DecidableEq κ₂]
+    (e : ι ≃ κ × σ) (f : κ ≃ κ₁ × κ₂) : (P.restrict e).V f = P.V (nestEquiv e f) := by
+  simp only [V, casOn, restrict_restrict]
 
 theorem casOn_nonneg (e : ι ≃ κ × σ) : 0 ≤ P.casOn e := (P.restrict e).cas_nonneg
 
@@ -1200,10 +1217,6 @@ theorem commute_rho_kronecker_one_quadS (M : Matrix α α ℂ) :
 theorem commute_rho_kronecker_one_quadQ (M : Matrix α α ℂ) :
     Commute (P.rho (M ⊗ₖ (1 : Matrix δ δ ℂ))) (P.quadQ c h k) :=
   ((P.commute_rho_kronecker_one_quadS c h k M).add_right (P.commute_rho_kronecker_one_quadS c k h M)).smul_right _
-
-/-- `quadS` commutes with the Casimir operator of the first factor. -/
-theorem commute_quadS_casOn_fst : Commute (P.quadS c h k) (P.casOn (Equiv.refl (α × δ))) :=
-  P.commute_casOn_of_forall _ fun M => (P.commute_rho_kronecker_one_quadS c h k M).symm
 
 /-- `quadQ` commutes with the Casimir operator of the first factor. -/
 theorem commute_quadQ_casOn_fst : Commute (P.quadQ c h k) (P.casOn (Equiv.refl (α × δ))) :=

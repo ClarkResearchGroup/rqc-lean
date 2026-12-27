@@ -1,5 +1,6 @@
 import RqcLean.Haar.Weingarten.LieActionCopies
 import RqcLean.Haar.GroupTwirl
+import RqcLean.Matrix.KroneckerProduct
 import RqcLean.Matrix.Projections.AlmostOrthogonal
 
 /-!
@@ -59,17 +60,6 @@ section Copies
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
 
-/-- The tensor product `⊗_m A_m` of `t` matrices over any index type. -/
-def copyProd (A : Fin t → Matrix ι ι ℂ) : Matrix (Fin t → ι) (Fin t → ι) ℂ :=
-  Matrix.of fun i j => ∏ m, A m (i m) (j m)
-
-omit [DecidableEq ι] in
-theorem copyProd_mul (A B : Fin t → Matrix ι ι ℂ) : copyProd A * copyProd B = copyProd fun m => A m * B m := by
-  ext i j
-  simp only [copyProd, Matrix.of_apply, Matrix.mul_apply]
-  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
-  exact Finset.sum_congr rfl fun f _ => Finset.prod_mul_distrib.symm
-
 /-- The matrix `M` acting on copy `r`, and the identity on the other copies. -/
 def copyOp (r : Fin t) : Matrix ι ι ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ where
   toFun M := Matrix.of fun i j => (∏ m ∈ Finset.univ.erase r, (1 : Matrix ι ι ℂ) (i m) (j m)) * M (i r) (j r)
@@ -86,15 +76,15 @@ theorem copyOp_apply (r : Fin t) (M : Matrix ι ι ℂ) (i j : Fin t → ι) :
     copyOp r M i j = (∏ m ∈ Finset.univ.erase r, (1 : Matrix ι ι ℂ) (i m) (j m)) * M (i r) (j r) := rfl
 
 omit [Fintype ι] in
-theorem copyOp_eq_copyProd (r : Fin t) (M : Matrix ι ι ℂ) :
-    copyOp r M = copyProd (Function.update (fun _ => (1 : Matrix ι ι ℂ)) r M) := by
+theorem copyOp_eq_kronPi (r : Fin t) (M : Matrix ι ι ℂ) :
+    copyOp r M = kronPi (Function.update (fun _ => (1 : Matrix ι ι ℂ)) r M) := by
   ext i j
-  rw [copyOp_apply, copyProd, Matrix.of_apply, ← Finset.prod_erase_mul _ _ (Finset.mem_univ r), Function.update_self]
+  rw [copyOp_apply, kronPi_apply, ← Finset.prod_erase_mul _ _ (Finset.mem_univ r), Function.update_self]
   congr 1
   exact Finset.prod_congr rfl fun m hm => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
 
 theorem copyOp_mul (r : Fin t) (M N : Matrix ι ι ℂ) : copyOp r (M * N) = copyOp r M * copyOp r N := by
-  rw [copyOp_eq_copyProd, copyOp_eq_copyProd, copyOp_eq_copyProd, copyProd_mul]
+  rw [copyOp_eq_kronPi, copyOp_eq_kronPi, copyOp_eq_kronPi, kronPi_mul]
   congr 1
   funext n
   by_cases hn : n = r
@@ -104,7 +94,7 @@ theorem copyOp_mul (r : Fin t) (M N : Matrix ι ι ℂ) : copyOp r (M * N) = cop
 /-- Matrices acting on different copies commute. -/
 theorem copyOp_comm_of_ne {r s : Fin t} (hrs : r ≠ s) (M N : Matrix ι ι ℂ) :
     copyOp r M * copyOp s N = copyOp s N * copyOp r M := by
-  rw [copyOp_eq_copyProd, copyOp_eq_copyProd, copyProd_mul, copyProd_mul]
+  rw [copyOp_eq_kronPi, copyOp_eq_kronPi, kronPi_mul, kronPi_mul]
   congr 1
   funext n
   by_cases hn : n = r
@@ -121,7 +111,7 @@ theorem copyOp_comm_of_comm {M N : Matrix ι ι ℂ} (h : M * N = N * M) (r s : 
 
 omit [Fintype ι] in
 theorem copyOp_one (r : Fin t) : copyOp r (1 : Matrix ι ι ℂ) = 1 := by
-  rw [copyOp_eq_copyProd, Function.update_eq_self]
+  rw [copyOp_eq_kronPi, Function.update_eq_self]
   exact tpowι_one t
 
 omit [Fintype ι] in
@@ -141,8 +131,8 @@ theorem lieActι_eq_sum_copyOp (M : Matrix ι ι ℂ) : lieActι t M = ∑ r, co
 theorem conj_copyOp {g : Matrix ι ι ℂ} (hg : g ∈ Matrix.unitaryGroup ι ℂ) (r : Fin t) (M : Matrix ι ι ℂ) :
     tpowι t g * copyOp r M * (tpowι t g)ᴴ = copyOp r (g * M * gᴴ) := by
   rw [conjTranspose_tpowι]
-  change copyProd (fun _ => g) * _ * copyProd (fun _ => gᴴ) = _
-  rw [copyOp_eq_copyProd, copyOp_eq_copyProd, copyProd_mul, copyProd_mul]
+  change kronPi (fun _ => g) * _ * kronPi (fun _ => gᴴ) = _
+  rw [copyOp_eq_kronPi, copyOp_eq_kronPi, kronPi_mul, kronPi_mul]
   congr 1
   funext n
   by_cases hn : n = r
@@ -580,21 +570,6 @@ theorem regionPairProj_triple (e : ι ≃ κ × σ) (r : Fin t) {s s' : Fin t} (
   · simp only [Fintype.sum_prod_type] at hsum ⊢
     exact hsum
 
-/-- An orthogonal projection does not increase `⟨X, X⟩`. -/
-theorem hsRe_proj_le {n : Type*} [Fintype n] {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hF : IsHSProjection F)
-    (X : Matrix n n ℂ) : hsRe X (F X) ≤ hsRe X X := by
-  have h := hsRe_sub_proj hF X
-  have h1 := hsRe_self_nonneg (X - F X)
-  have h2 : hsRe X (X - F X) = hsRe X X - hsRe X (F X) := by simp [hsRe, Matrix.mul_sub, Matrix.trace_sub]
-  linarith only [h, h1, h2]
-
-/-- `⟨X, F X⟩ ≥ 0` for an orthogonal projection `F`. -/
-theorem hsRe_proj_nonneg {n : Type*} [Fintype n] {F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hF : IsHSProjection F)
-    (X : Matrix n n ℂ) : 0 ≤ hsRe X (F X) := by
-  have h : hsRe (F X) (F X) = hsRe X (F X) := by rw [hsRe, hsRe, hF.trace_symm, hF.idem]
-  rw [← h]
-  exact hsRe_self_nonneg _
-
 /-- **The ranges for two different column copies are almost orthogonal**: `‖Ω_{rs} Ω_{rs'}‖ ≤ 1 / N`. -/
 theorem hsRe_regionPairProj_comp_le (e : ι ≃ κ × σ) (r : Fin t) {s s' : Fin t} (hs : s ≠ s')
     (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
@@ -719,10 +694,6 @@ theorem regionCas_apply (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin t 
     regionCas e X = ∑ a : κ, ∑ b : κ,
       lieCommL t (embFst e (Matrix.single a b 1)) (lieCommL t (embFst e (Matrix.single b a 1)) X) := by
   simp only [regionCas, LinearMap.sum_apply, LinearMap.comp_apply]
-
-/-- For the region of all sites, `regionCas` is the Casimir operator of `RqcLean/Haar/Weingarten/Casimir.lean`. -/
-theorem regionCas_wholeRegion (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) : regionCas (wholeRegion ι) X = casimir X := by
-  simp only [regionCas_apply, lieCommL_apply, embFst_wholeRegion, casimir, genAct_eq_commutator]
 
 omit [Fintype σ] in
 /-- The Casimir operator of the region is self-adjoint. -/

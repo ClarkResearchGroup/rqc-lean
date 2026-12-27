@@ -244,7 +244,7 @@ theorem integral_re_inner_gateConj_le_of_pos [Nonempty α] {L : ℝ} (hL : 0 < L
     integrable_of_continuous _ (GateRoot.continuous_cfc_Q hform (by positivity) (by positivity) s)
   simp only [h1]
   rw [← re_inner_integral_apply hint x, J.norm_map]
-  refine (site_re_inner_le hK x).trans_eq (site_re_inner_eigen (a := K) (ψ := x) ?_)
+  refine (re_inner_le_of_le hK x).trans_eq (site_re_inner_eigen (a := K) (ψ := x) ?_)
   rw [real_smul_clm_eq]
   rfl
 

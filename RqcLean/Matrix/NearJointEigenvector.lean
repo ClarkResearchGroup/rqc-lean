@@ -20,7 +20,8 @@ All operators act on a finite-dimensional complex Hilbert space `H`.
   `norm_commutator_cfc_affine_rpow_neg_le` is the version for `(h + b * Q) ^ (-r)` with `Q ≥ 0`.
 * `continuous_cfc_of_spectrum_subset`, `continuous_cfc_rpow`, `continuous_cfc_affine_rpow`,
   `continuousOn_cfc_rpow`: continuity of `g ↦ cfc f (Q g)` when `Q` is continuous.
-* `cfc_apply_of_eigenvector`: `A v = μ v` gives `cfc f A v = f μ • v`; `norm_cfc_apply_sub_smul_le`: if `f` is
+* `cfc_apply_of_eigenvector`: `A v = μ v` gives `cfc f A v = f μ • v`; `cfc_apply_of_eigenvector_of_continuousOn`: the
+  same on any Hilbert space, for `f` continuous on the spectrum; `norm_cfc_apply_sub_smul_le`: if `f` is
   Lipschitz with constant `K`, then `‖cfc f A φ - f y φ‖ ≤ K * ‖A φ - y φ‖`.
 * `cfc_comp_isometry`: the functional calculus commutes with the inclusion of an invariant subspace.
 * `integral_le_smul_one`, `norm_commutator_integral_le`: an average of operators is at most `b • 1` if the averages
@@ -883,12 +884,56 @@ theorem cfc_apply_sub_smul {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) (f : ℝ �
   rw [← h5, ← h5]
   exact (congrArg (fun T : H →L[ℂ] H => T φ) h1).symm
 
+omit [FiniteDimensional ℂ H] in
+/-- The functional calculus on an eigenvector: if `T y = v y`, then `f(T) y = f(v) y` for every `f` that is
+continuous on the spectrum of `T`. -/
+theorem cfc_apply_of_eigenvector_of_continuousOn {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : ℝ} {y : H}
+    (hy : T y = (v : ℂ) • y) {f : ℝ → ℝ} (hf : ContinuousOn f (spectrum ℝ T)) : cfc f T y = ((f v : ℝ) : ℂ) • y := by
+  rcases eq_or_ne y 0 with rfl | hy0
+  · rw [map_zero, smul_zero]
+  have halg : ∀ r : ℝ, (algebraMap ℝ (H →L[ℂ] H) r) y = (r : ℂ) • y := fun r => by
+    rw [Algebra.algebraMap_eq_smul_one]
+    rfl
+  have hv : v ∈ spectrum ℝ T := by
+    rw [spectrum.mem_iff]
+    rintro ⟨u, hu⟩
+    have h1 : (u : H →L[ℂ] H) y = 0 := by
+      rw [hu, _root_.sub_apply, halg, hy, sub_self]
+    have h2 : ((↑u⁻¹ : H →L[ℂ] H) * (u : H →L[ℂ] H)) y = 0 := by
+      rw [mul_apply_eq_comp, h1, map_zero]
+    rw [Units.inv_mul] at h2
+    exact hy0 h2
+  have key : ∀ g : C(spectrum ℝ T, ℝ), cfcHom hT g y = ((g ⟨v, hv⟩ : ℝ) : ℂ) • y := by
+    intro g
+    induction g using ContinuousMap.induction_on_of_compact with
+    | const r =>
+      have h1 : cfcHom hT (ContinuousMap.const _ r) = algebraMap ℝ (H →L[ℂ] H) r := AlgHomClass.commutes (cfcHom hT) r
+      rw [h1, halg]
+      rfl
+    | id =>
+      rw [cfcHom_id]
+      exact hy
+    | star_id =>
+      rw [map_star, cfcHom_id, hT.star_eq]
+      exact hy
+    | add f g hf hg =>
+      rw [map_add, _root_.add_apply, hf, hg, ContinuousMap.add_apply, Complex.ofReal_add, add_smul]
+    | mul f g hf hg =>
+      rw [map_mul, mul_apply_eq_comp, hg, map_smul, hf, smul_smul, ContinuousMap.mul_apply, Complex.ofReal_mul,
+        mul_comm]
+    | frequently f hf =>
+      have h1 : Continuous fun g : C(spectrum ℝ T, ℝ) => cfcHom hT g y :=
+        (ContinuousLinearMap.apply ℂ H y).continuous.comp (cfcHom_continuous hT)
+      have h2 : Continuous fun g : C(spectrum ℝ T, ℝ) => ((g ⟨v, hv⟩ : ℝ) : ℂ) • y := by fun_prop
+      exact hf.mem_of_closed (isClosed_eq h1 h2)
+  rw [cfc_apply f T hT hf]
+  exact key _
+
 /-- **The functional calculus at an eigenvector.** If `A` is self-adjoint and `A v = μ v`, then `f(A) v = f(μ) v`,
 for every function `f`. -/
 theorem cfc_apply_of_eigenvector {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) {v : H} {μ : ℝ}
-    (hv : A v = (μ : ℂ) • v) (f : ℝ → ℝ) : cfc f A v = (f μ : ℂ) • v := by
-  have h := cfc_apply_sub_smul hA f μ v
-  rwa [hv, sub_self, map_zero, sub_eq_zero] at h
+    (hv : A v = (μ : ℂ) • v) (f : ℝ → ℝ) : cfc f A v = (f μ : ℂ) • v :=
+  cfc_apply_of_eigenvector_of_continuousOn hA hv (continuousOn_real_spectrum A f)
 
 /-- If `|f(x) - f(y)| ≤ K |x - y|` for all `x` in the spectrum of the self-adjoint operator `A`, then
 `‖f(A) φ - f(y) φ‖ ≤ K ‖A φ - y φ‖` for every vector `φ`. -/

@@ -1,5 +1,6 @@
 import RqcLean.Haar.NegativeMoment
 import RqcLean.Matrix.NearJointEigenvector
+import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Probability.Integrable
 
 /-!
@@ -209,10 +210,8 @@ theorem quadForm_one {ψ : S} (hψ : ‖ψ‖ = 1) : quadForm ψ (1 : S →L[ℂ
   change (⟪ψ, ψ⟫_ℂ).re = 1
   rw [show (⟪ψ, ψ⟫_ℂ).re = ‖ψ‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) ψ, hψ, one_pow]
 
-theorem quadForm_mono {A B : S →L[ℂ] S} (h : A ≤ B) (ψ : S) : quadForm ψ A ≤ quadForm ψ B := by
-  have h1 : 0 ≤ quadForm ψ (B - A) := (ContinuousLinearMap.le_def.1 h).re_inner_nonneg_right ψ
-  rw [map_sub] at h1
-  linarith only [h1]
+theorem quadForm_mono {A B : S →L[ℂ] S} (h : A ≤ B) (ψ : S) : quadForm ψ A ≤ quadForm ψ B :=
+  re_inner_le_of_le h ψ
 
 theorem smul_one_le_smul_one [CompleteSpace S] {x y : ℝ} (h : x ≤ y) :
     x • (1 : S →L[ℂ] S) ≤ y • (1 : S →L[ℂ] S) := by

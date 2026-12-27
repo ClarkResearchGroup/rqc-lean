@@ -194,7 +194,7 @@ theorem hsRe_chainLayerTwirl_le_long {C a b c δ : ℝ} (hC : 1 ≤ C) (ha : 0 �
   rw [hw] at h1 h2 h3 h4
   rw [Nat.add_sub_cancel_left] at h4
   rw [hw]
-  refine (hsRe_blockForm_sandwich_le hC0 hb0 hb1 hdec (heven i.1 (by omega)) (by omega) h3 hj h4 Y).trans
+  refine (hsRe_blockForm_sandwich_le hC0 hb1 hdec (heven i.1 (by omega)) (by omega) h3 hj h4 Y).trans
     (mul_le_mul_of_nonneg_right ?_ ?_)
   · refine interval_const_le hC0 ha ha1 hb0 hb1 hj1 hcδ hc
       (hL1.trans (pow_le_pow_right₀ one_le_two (by omega))) ?_
