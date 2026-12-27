@@ -4,7 +4,7 @@ import Results.Constants
 /-!
 # Consecutive sweeps of a connected graph after a seed of constant accuracy: statement
 
-This file imports only Mathlib (through the Statement files it imports) and is part of the audit surface.
+This file imports only Mathlib (through the protected files it imports) and is part of the audit surface.
 
 * `MiddleSweepSeed`: the middle theorem with cost `k log(2k) log(2nk/θ)` in which the seed's `(1,1)` error is
   `θ² / (64 k²)`. It does not depend on the number `n` of sites. Compare `MiddleSweepSharp`

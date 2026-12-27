@@ -31,9 +31,9 @@ Mathematics
    `relRandomEdgeMatched` has the factor `C(q) log(2k) (k + log(1 + log n))`, and there too a factor without `log log n` is open. Both are for
    uniformly random edges of a graph, not for general laws of the pairs of sites.
 9. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `ε⁴/(160000 k⁶)`; error `c ε/k⁴` would need a two-block lift
-    whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; for sweeps
-    counted by the edge boundaries or by a 2-design count they are explicit (`sweepC`), for the theorems with the diameter, for
-    brickwork and for matchings they are only shown to exist.
+    whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
+    `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
+    diameter, for brickwork and for matchings they are only shown to exist.
 
 Code hygiene
 
