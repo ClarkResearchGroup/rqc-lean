@@ -1,7 +1,13 @@
 import Misc.Designs.Sharpenings.GridWeak.Defs
 
 /-!
-# Boxes of the grid
+# Boxes of the grid, and what the shell argument uses of a graph
+
+* `ShellGeom`: a circuit whose layers repeat, on a graph with boxes and connected shells. This is all that `Site.lean`
+  and `isRelativeDesign_of_shells` use of the circuit.
+* `gridGeom`: the brickwork on the open grid. `shell_connected`: the shells of the grid are connected.
+* `cone_box`, `cone_compl_box`: a light cone grows by one step in each layer.
+* `sum_sites_le`: the sum over the sites in the error of the open grid.
 -/
 
 open Finset Matrix
@@ -13,7 +19,7 @@ namespace StrongDesign.GridWeak
 open BlockEquilibration
 open StrongDesign (brickLayer IsBrickOrder GateDisjoint)
 
-variable {n L D : ℕ}
+variable {n L D R N : ℕ}
 
 theorem mem_box {z x : Fin (L ^ D)} {ρ : ℕ} : x ∈ box z ρ ↔ ∀ i, dg x i ≤ dg z i + ρ ∧ dg z i ≤ dg x i + ρ := by
   simp [box]
@@ -58,12 +64,81 @@ theorem card_box_le (z : Fin (L ^ D)) (ρ : ℕ) : (box z ρ).card ≤ (2 * ρ +
   rw [mem_coe, mem_Icc]
   omega
 
-theorem exists_notMem_box (hD : 1 ≤ D) (z : Fin (L ^ D)) {ρ : ℕ} (h : 2 * ρ + 2 ≤ L) : ∃ x, x ∉ box z ρ := by
-  refine ⟨finFunctionFinEquiv fun _ => ⟨if ρ < dg z ⟨0, hD⟩ then 0 else L - 1, by split <;> omega⟩, fun hx => ?_⟩
-  have := mem_box.1 hx ⟨0, hD⟩
-  rw [dg_equiv] at this
-  simp only at this
-  split at this <;> omega
+/-! ## Graphs with boxes and shells -/
+
+/-- What the shell argument uses of a circuit: `N` layers are a period, `R` is the size of the graph in each of the `D`
+directions. -/
+structure ShellGeom (n D R N : ℕ) where
+  /-- the gates of the layer `t` -/
+  lay : ℕ → List (Edge n)
+  /-- the box of radius `ρ` around a site -/
+  box : Fin n → ℕ → Finset (Fin n)
+  /-- the edges of the graph -/
+  adj : Fin n → Fin n → Prop
+  adj_symm : ∀ {x y}, adj x y → adj y x
+  lay_pairwise : ∀ t, (lay t).Pairwise GateDisjoint
+  lay_adj : ∀ t, ∀ e ∈ lay t, adj e.1.1 e.1.2
+  adj_gate : ∀ (k : ℕ) {x y}, adj x y → ∃ t, (N * k ≤ t ∧ t < N * k + N) ∧ ∃ e ∈ lay t, edgeSym e = s(x, y)
+  self_mem : ∀ x, x ∈ box x 0
+  mono : ∀ x {ρ ρ'}, ρ ≤ ρ' → box x ρ ⊆ box x ρ'
+  step : ∀ {x y z ρ}, adj x y → x ∈ box z ρ → y ∈ box z (ρ + 1)
+  card_le : ∀ x ρ, (box x ρ).card ≤ (2 * ρ + 1) ^ D
+  pow_le : R ^ D ≤ n
+  shell : ∀ x {a b}, a < b → 2 * b + 2 ≤ R → (box x b \ box x a).Nonempty ∧ ∀ f : Fin n → Fin n,
+    (∀ u ∈ box x b \ box x a, ∀ v ∈ box x b \ box x a, adj u v → f u = f v) →
+      ∀ u ∈ box x b \ box x a, ∀ v ∈ box x b \ box x a, f u = f v
+  /-- a smaller neighbour of every site but `0` -/
+  par : Fin n → Fin n
+  par_lt : ∀ x : Fin n, x.1 ≠ 0 → (par x).1 < x.1
+  par_adj : ∀ x : Fin n, x.1 ≠ 0 → adj x (par x)
+
+/-- The ends of a gate on the pair `{x, y}`. -/
+theorem ends_of_edgeSym {e : Edge n} {x y : Fin n} (h : edgeSym e = s(x, y)) :
+    (e.1.1 = x ∧ e.1.2 = y) ∨ (e.1.1 = y ∧ e.1.2 = x) := by
+  unfold edgeSym at h
+  exact Sym2.eq_iff.1 h
+
+theorem ShellGeom.adj_ne (G : ShellGeom n D R N) {x y : Fin n} (h : G.adj x y) : x ≠ y := by
+  intro hxy
+  obtain ⟨_, -, e, -, hs⟩ := G.adj_gate 0 h
+  have hne : e.1.1 ≠ e.1.2 := e.2
+  rcases ends_of_edgeSym hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact hne (h1.trans (hxy.trans h2.symm))
+  · exact hne (h1.trans (hxy.symm.trans h2.symm))
+
+/-- A small box is not everything. -/
+theorem ShellGeom.exists_notMem (G : ShellGeom n D R N) (hD : 1 ≤ D) (x : Fin n) {ρ : ℕ} (h : 2 * ρ + 2 ≤ R) :
+    ∃ y, y ∉ G.box x ρ := by
+  by_contra hc
+  push Not at hc
+  have h1 : G.box x ρ = univ := Finset.eq_univ_iff_forall.2 hc
+  have h2 := G.card_le x ρ
+  rw [h1, card_univ, Fintype.card_fin] at h2
+  have h3 : (2 * ρ + 1) ^ D < R ^ D := Nat.pow_lt_pow_left (by omega) (by omega)
+  exact absurd (h2.trans_lt h3) (not_lt.2 G.pow_le)
+
+/-- The gates of a period connect all sites. -/
+theorem ShellGeom.isWindow_period (G : ShellGeom n D R N) (hn : 0 < n) (k : ℕ) :
+    IsWindow ((List.range' (N * k) N).flatMap G.lay) := by
+  have key : ∀ m : ℕ, ∀ y : Fin n, y.1 = m →
+      (gateGraph ((List.range' (N * k) N).flatMap G.lay)).Reachable y ⟨0, hn⟩ := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+      intro y hy
+      by_cases h0 : y.1 = 0
+      · have h1 : y = ⟨0, hn⟩ := Fin.ext h0
+        rw [h1]
+      · have hadj := G.par_adj y h0
+        have hlt : (G.par y).1 < m := by have := G.par_lt y h0; omega
+        obtain ⟨t, ht, e, he, hs⟩ := G.adj_gate k hadj
+        have h2 : (gateGraph ((List.range' (N * k) N).flatMap G.lay)).Adj y (G.par y) := by
+          unfold gateGraph
+          rw [SimpleGraph.fromEdgeSet_adj]
+          refine ⟨?_, G.adj_ne hadj⟩
+          exact ⟨e, List.mem_flatMap.2 ⟨t, List.mem_range'_1.2 ht, he⟩, hs.symm⟩
+        exact h2.reachable.trans (ih _ hlt (G.par y) rfl)
+  exact (SimpleGraph.connected_iff_exists_forall_reachable _).2 ⟨⟨0, hn⟩, fun x => (key _ x rfl).symm⟩
 
 /-! ## Cones -/
 
@@ -93,32 +168,32 @@ theorem mem_cone_layer {G : List (Edge n)} (hG : G.Pairwise GateDisjoint) {A : F
     · exact (ih hG.2 hx).imp_right fun ⟨e', he', h⟩ => ⟨e', List.mem_cons_of_mem _ he', h⟩
 
 /-- Sets that grow by at least the neighbours in each layer contain the cone. -/
-theorem cone_slab_subset {σ : ℕ → Fin D × Fin 2} (B : ℕ → Finset (Fin (L ^ D))) (a s : ℕ)
-    (h0 : ∀ t < s, B t ⊆ B (t + 1)) (h1 : ∀ t < s, ∀ x ∈ B t, ∀ y, gridDAdj L D x y → y ∈ B (t + 1)) :
-    cone (slab L D σ a s) (B 0) ⊆ B s := by
+theorem cone_slab_subset (G : ShellGeom n D R N) (B : ℕ → Finset (Fin n)) (a s : ℕ)
+    (h0 : ∀ t < s, B t ⊆ B (t + 1)) (h1 : ∀ t < s, ∀ x ∈ B t, ∀ y, G.adj x y → y ∈ B (t + 1)) :
+    cone ((List.range' a s).flatMap G.lay) (B 0) ⊆ B s := by
   induction s with
   | zero => exact subset_rfl
   | succ s ih =>
     have ih' := ih (fun t ht => h0 t (by omega)) fun t ht => h1 t (by omega)
     intro x hx
-    rw [slab, List.range'_1_concat, List.flatMap_append, cone_append, List.flatMap_singleton] at hx
-    rcases mem_cone_layer (GridDBrick.brickLayer_pairwise _ _) hx with h | ⟨e, he, ⟨h, rfl⟩ | ⟨h, rfl⟩⟩
+    rw [List.range'_1_concat, List.flatMap_append, cone_append, List.flatMap_singleton] at hx
+    rcases mem_cone_layer (G.lay_pairwise _) hx with h | ⟨e, he, ⟨h, rfl⟩ | ⟨h, rfl⟩⟩
     · exact h0 s (by omega) (ih' h)
-    · exact h1 s (by omega) _ (ih' h) _ (GridDBrick.gridDAdj_of_mem_brickLayer he)
-    · exact h1 s (by omega) _ (ih' h) _ (GridD.gridDAdj_symm (GridDBrick.gridDAdj_of_mem_brickLayer he))
+    · exact h1 s (by omega) _ (ih' h) _ (G.lay_adj _ e he)
+    · exact h1 s (by omega) _ (ih' h) _ (G.adj_symm (G.lay_adj _ e he))
 
-theorem cone_box {σ : ℕ → Fin D × Fin 2} (z : Fin (L ^ D)) (ρ a s : ℕ) :
-    cone (slab L D σ a s) (box z ρ) ⊆ box z (ρ + s) :=
-  cone_slab_subset (fun t => box z (ρ + t)) a s (fun t _ => box_mono z (by omega))
-    fun _ _ _ hx _ h => mem_box_of_adj h hx
+theorem cone_box (G : ShellGeom n D R N) (z : Fin n) (ρ a s : ℕ) :
+    cone ((List.range' a s).flatMap G.lay) (G.box z ρ) ⊆ G.box z (ρ + s) :=
+  cone_slab_subset G (fun t => G.box z (ρ + t)) a s (fun t _ => G.mono z (by omega))
+    fun _ _ _ hx _ h => G.step h hx
 
-theorem cone_compl_box {σ : ℕ → Fin D × Fin 2} (z : Fin (L ^ D)) (ρ a s : ℕ) :
-    Disjoint (cone (slab L D σ a s) (univ \ box z (ρ + s))) (box z ρ) := by
-  have h := cone_slab_subset (σ := σ) (fun t => univ \ box z (ρ + s - t)) a s
-    (fun t _ => sdiff_subset_sdiff subset_rfl (box_mono z (by omega))) fun t ht x hx y hxy => by
+theorem cone_compl_box (G : ShellGeom n D R N) (z : Fin n) (ρ a s : ℕ) :
+    Disjoint (cone ((List.range' a s).flatMap G.lay) (univ \ G.box z (ρ + s))) (G.box z ρ) := by
+  have h := cone_slab_subset G (fun t => univ \ G.box z (ρ + s - t)) a s
+    (fun t _ => sdiff_subset_sdiff subset_rfl (G.mono z (by omega))) fun t ht x hx y hxy => by
       rw [mem_sdiff] at hx ⊢
       refine ⟨mem_univ _, fun hy => hx.2 ?_⟩
-      have := mem_box_of_adj (GridD.gridDAdj_symm hxy) hy
+      have := G.step (G.adj_symm hxy) hy
       rwa [show ρ + s - (t + 1) + 1 = ρ + s - t by omega] at this
   simp only [Nat.sub_zero, Nat.add_sub_cancel] at h
   exact disjoint_of_subset_left h sdiff_disjoint
@@ -213,6 +288,78 @@ theorem shell_connected (hD : 2 ≤ D) {z : Fin (L ^ D)} {a b : ℕ} (hab : a < 
   have := hc ⟨0, by omega⟩
   have := h ⟨0, by omega⟩
   omega
+
+/-! ## The open grid -/
+
+/-- A site other than `0` has a smaller neighbour. -/
+theorem exists_par (x : Fin (L ^ D)) (hx : x.1 ≠ 0) : ∃ y : Fin (L ^ D), y.1 < x.1 ∧ gridDAdj L D x y := by
+  obtain ⟨i, hi⟩ : ∃ i, (finFunctionFinEquiv.symm x i).1 ≠ 0 := by
+    by_contra h
+    push Not at h
+    refine hx ?_
+    rw [← finFunctionFinEquiv.apply_symm_apply x, finFunctionFinEquiv_apply]
+    exact Finset.sum_eq_zero fun i _ => by rw [h i, zero_mul]
+  set f := finFunctionFinEquiv.symm x with hf
+  have hfi := (f i).2
+  set g := Function.update f i ⟨(f i).1 - 1, by omega⟩ with hg
+  have hgi : (finFunctionFinEquiv g).1 / L ^ i.1 % L = (f i).1 - 1 := by
+    rw [← finFunctionFinEquiv_symm_apply_val, Equiv.symm_apply_apply, hg, Function.update_self]
+  have hlt : (finFunctionFinEquiv g).1 / L ^ i.1 % L + 1 < L := by omega
+  have hxe : x = (brickGate L D i (finFunctionFinEquiv g) hlt).1.2 := by
+    apply finFunctionFinEquiv.symm.injective
+    rw [GridDBrick.symm_brickGate_snd, Equiv.symm_apply_apply, ← hf]
+    funext j
+    by_cases hji : j = i
+    · subst hji
+      rw [Function.update_self]
+      exact Fin.ext (by simp only [hgi]; omega)
+    · rw [Function.update_of_ne hji, hg, Function.update_of_ne hji]
+  refine ⟨finFunctionFinEquiv g, ?_, ?_⟩
+  · have : x.1 = (finFunctionFinEquiv g).1 + L ^ i.1 := congrArg Fin.val hxe
+    have : 0 < L ^ i.1 := pow_pos (by omega) _
+    omega
+  · have h := GridDBrick.gridDAdj_brickGate i (finFunctionFinEquiv g) hlt
+    rw [← hxe] at h
+    exact GridD.gridDAdj_symm h
+
+private theorem exists_par' (x : Fin (L ^ D)) :
+    ∃ y : Fin (L ^ D), x.1 ≠ 0 → y.1 < x.1 ∧ gridDAdj L D x y := by
+  by_cases hx : x.1 ≠ 0
+  · obtain ⟨y, hy⟩ := exists_par x hx
+    exact ⟨y, fun _ => hy⟩
+  · exact ⟨x, fun h => absurd h hx⟩
+
+/-- The open grid. -/
+def gridGeom (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) : ShellGeom (L ^ D) D L (2 * D) where
+  lay := fun t => brickLayer L D (σ t).1 (σ t).2
+  box := box
+  adj := gridDAdj L D
+  adj_symm := by
+    intro x y h
+    exact GridD.gridDAdj_symm h
+  lay_pairwise := fun _ => GridDBrick.brickLayer_pairwise _ _
+  lay_adj := fun _ _ he => GridDBrick.gridDAdj_of_mem_brickLayer he
+  adj_gate := by
+    intro k x y h
+    obtain ⟨e, he, hs⟩ := (GridDBrick.isGridDWindow_period hσ k).2 x y h
+    obtain ⟨t, ht, het⟩ := List.mem_flatMap.1 he
+    exact ⟨t, List.mem_range'_1.1 ht, e, het, hs⟩
+  self_mem := fun _ => mem_box.2 fun _ => ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
+  mono := by
+    intro x ρ ρ' h
+    exact box_mono x h
+  step := by
+    intro x y z ρ h hx
+    exact mem_box_of_adj h hx
+  card_le := fun x ρ => card_box_le x ρ
+  pow_le := le_rfl
+  shell := by
+    intro x a b hab hb
+    exact ⟨(shell_connected hD (z := x) hab hb (fun _ => ()) fun _ _ _ _ _ => rfl).1,
+      fun f hf => (shell_connected hD (z := x) hab hb f hf).2⟩
+  par := fun x => (exists_par' x).choose
+  par_lt := fun x hx => ((exists_par' x).choose_spec hx).1
+  par_adj := fun x hx => ((exists_par' x).choose_spec hx).2
 
 /-! ## The sum over the sites -/
 
