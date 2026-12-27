@@ -1094,6 +1094,14 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Strong relative error for one-dimensional brickwork (statements in Results/Strong/Relative.lean)
 #print axioms StrongKDesign.brickworkRelDesign
 #print axioms StrongKDesign.brickworkRelDesign_all
+-- Two brickwork layers on traceless operators of qubits (Theorem 19 of Li, arXiv 2612.28380), and strong relative error
+-- in depth of order n k / log k (statements in Designs/Strong/Relative/DegreeDecay/Statement.lean and
+-- Results/Strong/Relative.lean)
+#print axioms StrongKDesign.exists_intervalDecay
+#print axioms StrongKDesign.hsRe_chainLayerTwirl_le_of_blocks
+#print axioms StrongKDesign.theorem19
+#print axioms StrongKDesign.strongRelOfDegreeDecay
+#print axioms StrongKDesign.strongRelBrickworkQubits
 -- Strong relative error for uniformly random pairs, and the burn-in criterion behind the three designs
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.isStrongRelativeDesign_of_burnIn

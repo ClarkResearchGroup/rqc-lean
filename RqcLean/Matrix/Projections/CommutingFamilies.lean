@@ -19,7 +19,8 @@ of `A B - F` by the norm of a matrix of pairwise bounds.
   `ker P i ∩ ker R j`, and the matrix `c` has norm at most `M`, then `‖A B x - F x‖ ≤ M ‖x‖`;
 * `listComp E l`: the composition of the linear maps `E i` on matrices over a list `l`; if the `E i` are pairwise
   commuting Hilbert–Schmidt projections, it is one (`isHSProjection_listComp`), and it fixes `X` iff every `E i` with
-  `i ∈ l` does (`listComp_eq_self_iff`).
+  `i ∈ l` does (`listComp_eq_self_iff`). It depends only on the set of members of `l` (`listComp_eq_of_mem_iff`), and
+  for commuting maps not on the order of composition (`foldl_eq_listComp`).
 -/
 
 open Matrix
@@ -302,6 +303,33 @@ theorem listComp_eq_self_iff {E : κ → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι 
     rw [listComp_cons, comp_eq_self_iff_of_comm (hE i List.mem_cons_self) (isHSProjection_listComp hE' h')
       (comm_listComp fun j hj => h i List.mem_cons_self j (List.mem_cons_of_mem i hj)), ih hE' h',
       List.forall_mem_cons]
+
+/-- The composition of commuting projections over a list depends only on the set of members of the list. -/
+theorem listComp_eq_of_mem_iff {E : κ → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} {l l' : List κ}
+    (hE : ∀ i ∈ l, IsHSProjection (E i)) (hc : ∀ i ∈ l, ∀ k ∈ l, ∀ X, E i (E k X) = E k (E i X))
+    (h : ∀ i, i ∈ l ↔ i ∈ l') : listComp E l = listComp E l' := by
+  have hE' : ∀ i ∈ l', IsHSProjection (E i) := fun i hi => hE i ((h i).2 hi)
+  have hc' : ∀ i ∈ l', ∀ k ∈ l', ∀ X, E i (E k X) = E k (E i X) := fun i hi k hk => hc i ((h i).2 hi) k ((h k).2 hk)
+  have h1 := isHSProjection_listComp hE hc
+  have h2 := isHSProjection_listComp hE' hc'
+  -- the two projections have the same fixed points
+  have hfix : ∀ X, listComp E l X = X ↔ listComp E l' X = X := fun X => by
+    rw [listComp_eq_self_iff hE hc, listComp_eq_self_iff hE' hc']
+    exact forall_congr' fun i => imp_congr_left (h i)
+  refine LinearMap.ext fun X => ?_
+  rw [← h2.comp_eq_of_comp_eq h1 (fun Y => (hfix _).1 (h1.idem Y)) X]
+  exact (hfix _).2 (h2.idem X)
+
+omit [Fintype ι] in
+/-- For commuting maps the composition along a list does not depend on the order of the list. -/
+theorem foldl_eq_listComp {E : κ → Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} {l : List κ}
+    (h : ∀ i ∈ l, ∀ j ∈ l, ∀ X, E i (E j X) = E j (E i X)) (X : Matrix ι ι ℂ) :
+    l.foldl (fun Y i => E i Y) X = listComp E l X := by
+  induction l generalizing X with
+  | nil => rfl
+  | cons i l ih =>
+    rw [List.foldl_cons, ih fun a ha b hb => h a (List.mem_cons_of_mem i ha) b (List.mem_cons_of_mem i hb),
+      listComp_cons, comm_listComp fun j hj => h i List.mem_cons_self j (List.mem_cons_of_mem i hj)]
 
 end Matrix
 

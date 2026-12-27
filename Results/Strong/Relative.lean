@@ -24,6 +24,9 @@ depth can be larger, for example of order `n²` on a star.
   `L = log(2k)`. This is `o(n k)` if `log k = o(n)`; its explicit constant is far from optimal. The last two hold for
   many sites. Versions without a burn-in, with a larger main term for `k ≥ 3` and smaller counts for few sites, are in
   `Misc/Designs/Sharpenings/LayerMoment/`.
+* `StrongRelBrickworkQubits`: for one-dimensional brickwork of qubits, depth of order `n k / log (1 + k) + log (1/ε)`. The
+  constant is not explicit and is very large. `StrongRelDepthOrder` (`Results/LowerBounds/StrongRelativeOrder.lean`) is
+  the lower bound of order `n k / log k`, for `log k` small compared with `n`.
 * `WeakToStrongRelative`: for every ensemble, weak relative error `δ` gives strong relative error `q^(2nk) δ`.
 * `StrongRelKDesign`, `StrongRelRandomEdge`: consequences for every architecture, with counts of order `n k + log (1/ε)`
   for fixed `q`: disjoint windows of a fixed schedule, respectively random gates in units of `1/c`, where `c` is the least
@@ -76,6 +79,14 @@ def BrickworkRelDesign : Prop :=
     ∀ T : ℕ, (n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) +
         10 ^ 12 * Real.log q * relCount k n 1 ≤ T →
       IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
+
+/-- **Strong relative-error `k`-designs from qubit brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** There
+is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first layer,
+`T ≥ C (n k / log (1 + k) + log (1/ε))` layers form a strong `k`-design with relative error `ε`. -/
+def StrongRelBrickworkQubits : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
+    C * (n * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ T →
+    IsStrongRelativeDesign (circuitLaw 2 (chainBrickwork n s T).get) k ε
 
 /-- **Weak relative error implies strong relative error**, for every ensemble of unitaries on `n` sites: a weak `k`-design
 with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. -/

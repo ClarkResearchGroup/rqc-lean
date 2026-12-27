@@ -1,3 +1,4 @@
+import RqcLean.Analysis.BlockPartition
 import RqcLean.Analysis.Entropy
 import RqcLean.Analysis.ExpLog
 import RqcLean.Analysis.Gronwall
@@ -85,7 +86,9 @@ import RqcLean.Graph.WalkResolvent
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
+import RqcLean.Haar.DegreeFiltration
 import RqcLean.Haar.DiagMoments
+import RqcLean.Haar.GateRoot
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
 import RqcLean.Haar.MatrixIntegral
@@ -95,6 +98,7 @@ import RqcLean.Haar.Mixed.Pairing
 import RqcLean.Haar.Mixed.SymmetrizedSlot
 import RqcLean.Haar.Mixed.Twirl11
 import RqcLean.Haar.Mixed.Twirl11Operator
+import RqcLean.Haar.NegativeMoment
 import RqcLean.Haar.PauliTwirl
 import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Path
@@ -110,6 +114,7 @@ import RqcLean.Haar.Weingarten.AllDegrees
 import RqcLean.Haar.Weingarten.Basic
 import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.CasimirBound
+import RqcLean.Haar.Weingarten.CasimirRows
 import RqcLean.Haar.Weingarten.CasimirWeights
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
@@ -117,6 +122,7 @@ import RqcLean.Haar.Weingarten.Degree3
 import RqcLean.Haar.Weingarten.FirstCopyTwirl
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.FormulaIndex
+import RqcLean.Haar.Weingarten.GateAverage
 import RqcLean.Haar.Weingarten.Gluing
 import RqcLean.Haar.Weingarten.GluingForms
 import RqcLean.Haar.Weingarten.GluingLower
@@ -126,11 +132,16 @@ import RqcLean.Haar.Weingarten.GluingSpectator
 import RqcLean.Haar.Weingarten.Gram
 import RqcLean.Haar.Weingarten.InvariantForm
 import RqcLean.Haar.Weingarten.Lie
+import RqcLean.Haar.Weingarten.LieAction
+import RqcLean.Haar.Weingarten.LieActionCopies
 import RqcLean.Haar.Weingarten.LieIndex
 import RqcLean.Haar.Weingarten.LieOverlap
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
+import RqcLean.Haar.Weingarten.SiteCasimir
+import RqcLean.Haar.Weingarten.SiteRegions
+import RqcLean.Haar.Weingarten.TracelessTwirl
 import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.BlockDiagonal
@@ -149,7 +160,9 @@ import RqcLean.Matrix.Functions.SquareRoot
 import RqcLean.Matrix.HilbertSchmidt.Bicommutant
 import RqcLean.Matrix.HilbertSchmidt.Norm
 import RqcLean.Matrix.HilbertSchmidt.Projection
+import RqcLean.Matrix.InvariantSubspace
 import RqcLean.Matrix.KroneckerProduct
+import RqcLean.Matrix.NearJointEigenvector
 import RqcLean.Matrix.PartialTrace
 import RqcLean.Matrix.Pivots.Cholesky
 import RqcLean.Matrix.Pivots.SchurPivot
@@ -158,9 +171,11 @@ import RqcLean.Matrix.Positive.Factorization
 import RqcLean.Matrix.Positive.IntegerCertificate
 import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Matrix.Positive.PseudoInverse
+import RqcLean.Matrix.Projections.AlmostOrthogonal
 import RqcLean.Matrix.Projections.Atoms
 import RqcLean.Matrix.Projections.Chain
 import RqcLean.Matrix.Projections.CommutingFamilies
+import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
@@ -168,6 +183,7 @@ import RqcLean.Matrix.Projections.SpinTriangle
 import RqcLean.Matrix.Projections.ThreeProjections
 import RqcLean.Matrix.Projections.TwoLayers
 import RqcLean.Matrix.Projections.TwoProjections
+import RqcLean.Matrix.Projections.WeightedChain
 import RqcLean.Pauli.AnticommutationGraph
 import RqcLean.Pauli.Labels
 import RqcLean.Pauli.Weyl

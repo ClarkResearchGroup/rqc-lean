@@ -41,33 +41,6 @@ section HS
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "Mat" => Matrix ι ι ℂ
 
-omit [DecidableEq ι] in
-theorem hsRe_symm (X Y : Mat) : hsRe X Y = hsRe Y X := by
-  unfold hsRe
-  have h : (Yᴴ * X).trace = star ((Xᴴ * Y).trace) := by
-    rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
-  rw [h, Complex.star_def, Complex.conj_re]
-
-omit [DecidableEq ι] in
-theorem hsRe_add_left (X Y Z : Mat) : hsRe (X + Y) Z = hsRe X Z + hsRe Y Z := by
-  simp [hsRe, conjTranspose_add, Matrix.add_mul, trace_add]
-
-omit [DecidableEq ι] in
-theorem hsRe_add_right (X Y Z : Mat) : hsRe X (Y + Z) = hsRe X Y + hsRe X Z := by
-  simp [hsRe, Matrix.mul_add, trace_add]
-
-omit [DecidableEq ι] in
-theorem hsRe_sub_right (X Y Z : Mat) : hsRe X (Y - Z) = hsRe X Y - hsRe X Z := by
-  simp [hsRe, Matrix.mul_sub, trace_sub]
-
-omit [DecidableEq ι] in
-theorem hsRe_smul_left (c : ℝ) (X Y : Mat) : hsRe ((c : ℂ) • X) Y = c * hsRe X Y := by
-  simp [hsRe, conjTranspose_smul, Matrix.smul_mul, trace_smul]
-
-omit [DecidableEq ι] in
-theorem hsRe_smul_right (c : ℝ) (X Y : Mat) : hsRe X ((c : ℂ) • Y) = c * hsRe X Y := by
-  simp [hsRe, Matrix.mul_smul, trace_smul]
-
 /-- A conditional expectation is self-adjoint for the Hilbert–Schmidt pairing. -/
 theorem hsRe_condExp {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (X Y : Mat) : hsRe (E X) Y = hsRe X (E Y) := by
   unfold hsRe

@@ -11,7 +11,9 @@ converse, so the two statements are equivalent for every `c ≥ 0`.
 
 * **`symProj_norm_le_of_two_layer_gap`**: `(1 − A) + (1 − B) ≥ (1 − c) (1 − F)` with `c ≥ 0` implies `‖A B − F‖ ≤ c`;
 * `symProj_two_layer_gap_le_one`: if `(1 − A) + (1 − B) ≥ Δ (1 − F)` and `A ≠ F`, then `Δ ≤ 1`;
-* `hs_norm_le_of_two_layer_gap`, `hs_two_layer_gap_le_one`: the same for Hilbert–Schmidt projections on matrices.
+* `hs_norm_le_of_two_layer_gap`, `hs_two_layer_gap_le_one`: the same for Hilbert–Schmidt projections on matrices;
+* `hsRe_comp_swap_le`: on a subspace that `A` and `B` preserve, a bound on `‖A B Y‖` also holds for `‖B A Y‖`;
+* `hsRe_sandwich_le_of_two_layers`: `‖(A B − F) X‖² ≤ C ‖X‖²` implies `⟨X, A B A X⟩ ≤ C ⟨X, X⟩ + (1 − C) ⟨X, F X⟩`.
 
 For the first result let `b = (B − F) x` and `a = A b = (A B − F) x`. The gap inequality for the vector
 `‖a‖ b + ‖b‖ a` gives `‖a‖ + ‖b‖ ≤ (1 + c) ‖b‖`.
@@ -159,6 +161,48 @@ theorem hs_two_layer_gap_le_one (hA : IsHSProjection A) (hB : IsHSProjection B) 
     exact hFfix Y hx
   · obtain ⟨Y, rfl⟩ := vecE.surjective x
     simpa only [re_inner_vecE_sub_hsOp] using hgap Y
+
+/-- **Exchange of two projections.** Let the projections `A` and `B` preserve the subspace `S`. If
+`‖A B Y‖² ≤ C ‖Y‖²` for all `Y ∈ S`, then `‖B A Y‖² ≤ C ‖Y‖²` for all `Y ∈ S`. -/
+theorem hsRe_comp_swap_le {A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hA : IsHSProjection A) (hB : IsHSProjection B)
+    {S : Submodule ℂ (Matrix ι ι ℂ)} (hSA : ∀ Y ∈ S, A Y ∈ S) (hSB : ∀ Y ∈ S, B Y ∈ S) {C : ℝ}
+    (h : ∀ Y ∈ S, hsRe (A (B Y)) (A (B Y)) ≤ C * hsRe Y Y) {Y : Matrix ι ι ℂ} (hY : Y ∈ S) :
+    hsRe (B (A Y)) (B (A Y)) ≤ C * hsRe Y Y := by
+  have hW := h _ (hSB _ (hSA _ hY))
+  rw [hB.idem] at hW
+  have h2 := sq_hsRe_le_mul Y (A (B (A Y)))
+  rw [hsRe_sandwich_eq hA hB] at h2
+  have h0 : 0 ≤ C * hsRe Y Y := (hsRe_self_nonneg _).trans (h Y hY)
+  have h4 := hsRe_self_nonneg Y
+  rcases (hsRe_self_nonneg (B (A Y))).eq_or_lt with h3 | h3
+  · rwa [← h3]
+  · refine le_of_mul_le_mul_right ?_ h3
+    have h5 := mul_le_mul_of_nonneg_left hW h4
+    linarith only [h2, h5]
+
+/-- Let `A`, `B`, `G` be projections such that `A` and `B` fix the range of `G`. If `‖(A B - G) X‖² ≤ C ‖X‖²` for all
+`X`, then `⟨X, A B A X⟩ ≤ C ⟨X, X⟩ + (1 - C) ⟨X, G X⟩` for all `X`. -/
+theorem hsRe_sandwich_le_of_two_layers {A B G : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hA : IsHSProjection A)
+    (hB : IsHSProjection B) (hG : IsHSProjection G) (hAG : ∀ X, A (G X) = G X) (hBG : ∀ X, B (G X) = G X) {C : ℝ}
+    (h : ∀ X, hsRe (A (B X) - G X) (A (B X) - G X) ≤ C * hsRe X X) (X : Matrix ι ι ℂ) :
+    hsRe X (A (B (A X))) ≤ C * hsRe X X + (1 - C) * hsRe X (G X) := by
+  have hGA : ∀ Y, G (A Y) = G Y := hA.comp_eq_of_comp_eq hG hAG
+  have hGB : ∀ Y, G (B Y) = G Y := hB.comp_eq_of_comp_eq hG hBG
+  -- the bound on the kernel of `G`, for the other order of `A` and `B`
+  have hY : X - G X ∈ LinearMap.ker G := by rw [LinearMap.mem_ker, map_sub, hG.idem, sub_self]
+  have h1 := hsRe_comp_swap_le hA hB (S := LinearMap.ker G) (C := C)
+    (fun Y hY => by rw [LinearMap.mem_ker, hGA]; exact hY) (fun Y hY => by rw [LinearMap.mem_ker, hGB]; exact hY)
+    (fun Y hY => by
+      have h' := h Y
+      rwa [LinearMap.mem_ker.1 hY, sub_zero] at h') hY
+  rw [map_sub, map_sub, hAG, hBG, ← hsRe_sub_proj hG X, hsRe_sub_right X, hsRe_sub_left, hsRe_sub_right, hsRe_sub_right]
+    at h1
+  have e1 : hsRe (B (A X)) (G X) = hsRe X (G X) := by
+    rw [hsRe_hsProjection_symm hB, hBG, hsRe_hsProjection_symm hA, hAG]
+  have e2 : hsRe (G X) (G X) = hsRe X (G X) := hsRe_proj_self hG X
+  rw [hsRe_symm (G X) (B (A X)), e1, e2] at h1
+  rw [hsRe_sandwich_eq hA hB]
+  linarith only [h1]
 
 end Matrices
 

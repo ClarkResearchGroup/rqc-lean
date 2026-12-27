@@ -11,11 +11,15 @@ Consequences of the diagonalisation of a symmetric operator on a finite-dimensio
   subspace stable under `B`. If `W` contains an eigenvector of `A` with eigenvalue `x`, then it contains a joint
   eigenvector of `A` and `B` whose `A`-eigenvalue is `x`;
 * **`exists_joint_eigenvector`**: the same for linear maps on matrices and the pairing `tr (Xᴴ Y)`;
+* `re_inner_le_of_eigenvalue_le`: the quadratic form of a symmetric operator is at most any upper bound of its
+  eigenvalues; `le_re_inner_of_le_eigenvalue`: the lower bound, on an invariant subspace;
 * **`hsRe_le_of_eigenvalue_le`**: if a linear map `T` on matrices is self-adjoint for the pairing `tr (Xᴴ Y)` and every
-  eigenvalue of `T` is at most `c`, then `re tr (Xᴴ T X) ≤ c re tr (Xᴴ X)`.
+  eigenvalue of `T` is at most `c`, then `re tr (Xᴴ T X) ≤ c re tr (Xᴴ X)`; `hsRe_le_of_eigenvalue_le_on` is the
+  same on an invariant subspace.
 -/
 
 open Matrix
+open scoped InnerProductSpace
 
 noncomputable section
 
@@ -69,32 +73,70 @@ theorem exists_joint_eigenvector {ι : Type*} [Fintype ι] {A B : Matrix ι ι �
   · rw [map_smul, ← hsOp_vecE]
     exact hBw
 
+/-- The quadratic form of a symmetric operator is bounded by any upper bound of its eigenvalues. -/
+theorem re_inner_le_of_eigenvalue_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) {C : ℝ}
+    (h : ∀ (lam : ℝ) (u : E), u ≠ 0 → T u = (lam : ℂ) • u → lam ≤ C) (u : E) :
+    (⟪u, T u⟫_ℂ).re ≤ C * ‖u‖ ^ 2 := by
+  let b := hT.eigenvectorBasis rfl
+  have hb : ∀ i, T (b i) = (hT.eigenvalues rfl i : ℂ) • b i := fun i => hT.apply_eigenvectorBasis rfl i
+  have h1 : ⟪u, T u⟫_ℂ = ((∑ i, hT.eigenvalues rfl i * ‖⟪b i, u⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
+    rw [← b.sum_inner_mul_inner u (T u), Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← hT (b i) u, hb, inner_smul_left, Complex.conj_ofReal, ← inner_conj_symm u (b i), Complex.ofReal_mul,
+      Complex.ofReal_pow, ← Complex.conj_mul']
+    ring
+  rw [h1, Complex.ofReal_re, ← b.sum_sq_norm_inner_right u, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+  exact h _ (b i) (b.orthonormal.ne_zero i) (hb i)
+
+/-- On an invariant subspace, the quadratic form of a symmetric operator is bounded below by any lower bound of the
+eigenvalues that have an eigenvector in the subspace. -/
+theorem le_re_inner_of_le_eigenvalue {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) {S : Submodule ℂ E} (hS : ∀ x ∈ S, T x ∈ S) {b : ℝ}
+    (h : ∀ (L : ℝ) (x : E), x ∈ S → x ≠ 0 → T x = (L : ℂ) • x → b ≤ L) {x : E} (hx : x ∈ S) :
+    b * ‖x‖ ^ 2 ≤ (⟪x, T x⟫_ℂ).re := by
+  have h0 : (-(T.restrict hS)).IsSymmetric := fun y z => by
+    rw [LinearMap.neg_apply, LinearMap.neg_apply, inner_neg_left, inner_neg_right, hT.restrict_invariant hS y z]
+  have h1 := re_inner_le_of_eigenvalue_le h0 (C := -b) (fun lam u hu hlam => by
+    have h2 : -(T u) = (lam : ℂ) • (u : E) := congrArg Subtype.val hlam
+    have h3 : T u = ((-lam : ℝ) : ℂ) • (u : E) := by rw [Complex.ofReal_neg, neg_smul, ← h2, neg_neg]
+    linarith only [h _ _ u.2 (fun h4 => hu (Subtype.ext h4)) h3]) ⟨x, hx⟩
+  have h2 : (⟪x, -(T x)⟫_ℂ).re ≤ -b * ‖x‖ ^ 2 := h1
+  rw [inner_neg_right, Complex.neg_re] at h2
+  linarith only [h2]
+
+/-- **A symmetric map on an invariant subspace is bounded by its eigenvalues.** Let `T` be symmetric for `tr (Xᴴ Y)` and
+preserve the subspace `S`. If the eigenvalue of every eigenvector of `T` in `S` is at most `C`, then
+`⟨X, T X⟩ ≤ C ⟨X, X⟩` for all `X ∈ S`. -/
+theorem hsRe_le_of_eigenvalue_le_on {ι : Type*} [Fintype ι] {T : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
+    (hT : ∀ X Y, ((T X)ᴴ * Y).trace = (Xᴴ * T Y).trace) {S : Submodule ℂ (Matrix ι ι ℂ)} (hS : ∀ X ∈ S, T X ∈ S)
+    {C : ℝ} (h : ∀ (lam : ℝ), ∀ X ∈ S, X ≠ 0 → T X = (lam : ℂ) • X → lam ≤ C) {X : Matrix ι ι ℂ} (hX : X ∈ S) :
+    hsRe X (T X) ≤ C * hsRe X X := by
+  have hsym : (hsOp T).IsSymmetric := fun v w => by
+    obtain ⟨Y, rfl⟩ := vecE.surjective v
+    obtain ⟨Z, rfl⟩ := vecE.surjective w
+    rw [hsOp_vecE, hsOp_vecE, inner_vecE, inner_vecE, hT]
+  have hV : ∀ v ∈ S.map vecE.toLinearMap, hsOp T v ∈ S.map vecE.toLinearMap := by
+    rintro _ ⟨Y, hY, rfl⟩
+    exact ⟨T Y, hS Y hY, (hsOp_vecE T Y).symm⟩
+  have h1 := re_inner_le_of_eigenvalue_le (hsym.restrict_invariant hV) (C := C) ?_ ⟨vecE X, X, hX, rfl⟩
+  · change (inner ℂ (vecE X) (hsOp T (vecE X))).re ≤ C * ‖vecE X‖ ^ 2 at h1
+    rwa [hsOp_vecE, re_inner_vecE, norm_sq_vecE] at h1
+  · rintro lam ⟨_, Y, hY, rfl⟩ hne he
+    refine h lam Y hY (fun h0 => hne (Subtype.ext ?_)) (vecE.injective ?_)
+    · change vecE Y = 0
+      rw [h0, map_zero]
+    · have he' : hsOp T (vecE Y) = (lam : ℂ) • vecE Y := congrArg Subtype.val he
+      rw [← hsOp_vecE, he', map_smul]
+
 /-- If every eigenvalue of a linear map `T` on matrices, self-adjoint for `tr (Xᴴ Y)`, is at most `c`, then
 `re tr (Xᴴ T X) ≤ c re tr (Xᴴ X)`. -/
 theorem hsRe_le_of_eigenvalue_le {ι : Type*} [Fintype ι] {T : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ}
     (hT : ∀ X Y, ((T X)ᴴ * Y).trace = (Xᴴ * T Y).trace) {c : ℝ}
     (hev : ∀ (x : ℝ) (X : Matrix ι ι ℂ), X ≠ 0 → T X = (x : ℂ) • X → x ≤ c) (X : Matrix ι ι ℂ) :
-    hsRe X (T X) ≤ c * hsRe X X := by
-  -- `H = c − T` has nonnegative eigenvalues
-  have hH : (hsOp ((c : ℂ) • LinearMap.id - T)).IsSymmetric := fun v w => by
-    obtain ⟨Y, rfl⟩ := vecE.surjective v
-    obtain ⟨Z, rfl⟩ := vecE.surjective w
-    rw [hsOp_vecE, hsOp_vecE, inner_vecE, inner_vecE]
-    simp [Matrix.sub_mul, Matrix.mul_sub, conjTranspose_sub, conjTranspose_smul, hT]
-  have h := gap_of_eigenvalues_ge (F := LinearMap.id) hH ⟨rfl, LinearMap.IsSymmetric.id⟩ (fun _ _ => rfl) le_rfl
-    (fun i => Or.inr ?_) (vecE X)
-  · rw [zero_mul, hsOp_vecE, re_inner_vecE] at h
-    simpa [hsRe, Matrix.mul_sub] using h
-  · obtain ⟨Y, hY⟩ := vecE.surjective (hH.eigenvectorBasis rfl i)
-    have h1 := hH.apply_eigenvectorBasis rfl i
-    rw [← hY, hsOp_vecE] at h1
-    have h2 : (c : ℂ) • Y - T Y = ((hH.eigenvalues rfl i : ℝ) : ℂ) • Y :=
-      vecE.injective (h1.trans (map_smul _ _ _).symm)
-    have h3 := hev (c - hH.eigenvalues rfl i) Y ?_ ?_
-    · linarith only [h3]
-    · rintro rfl
-      exact (hH.eigenvectorBasis rfl).orthonormal.ne_zero i (by rw [← hY, map_zero])
-    · rw [Complex.ofReal_sub, sub_smul, ← h2, sub_sub_cancel]
+    hsRe X (T X) ≤ c * hsRe X X :=
+  hsRe_le_of_eigenvalue_le_on hT (S := ⊤) (fun _ _ => Submodule.mem_top) (fun x Y _ => hev x Y) Submodule.mem_top
 
 end Rqc
 
