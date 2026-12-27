@@ -92,22 +92,22 @@ In the rows for random edges C(q) = 2 · 10⁹ (1 + log q)², up to a numerical 
 
 ### Total cost k log(2k)
 
-Here A = k log(2k) log(2nk/ε). The constants C are shown to exist, except in the row for uniformly random pairs, where the constant is explicit. They do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
+Here A = k log(2k) log(2nk/ε). The constants C are shown to exist; in the rows marked "explicit" the constant is given, with C(q, g) = 2·10¹³ (1 + log q)³ (g (1 + log g))² (`sweepC`) for sweeps. They do not depend on k, n, ε or the graph; they do not depend on k because the path gap (q−1)²/(q²+1) does not (`pathGapGe_value`). Versions for one fixed k, with C depending on k and simpler counts, are in `Misc/` (`…FixedK`). A fixed sweep B fires every edge of a connected graph G once, in at most χ layers of disjoint gates (`LayeredSweep`); the circuit repeats B, and counts are repetitions of B.
 
 | Circuit | Strong k-design after | C depends on | Lean (`StrongKDesign`) |
 |---|---|---|---|
 | Fixed sweep, maximum degree Δ | C (min(Σ_G, Φ) + A), Φ = diam G if Δ ≤ q² + 1 and D^α n^(1−α) above (notation of the 2-design table) | q, Δ, χ | `periodicDesign` |
-| – the same, from Σ_G alone | 48 Δ Σ_G + C A | q, Δ | `periodicProfileDesign` |
+| – the same, from Σ_G alone | 48 Δ Σ_G + C(q, 2Δ+1) A | explicit | `periodicProfileDesign` |
 | – Δ ≤ q² + 1 | C (diam G + A) | q, Δ, χ | `rowDiam` |
 | – paths and cycles | C (n + A) | q, χ | `rowPathCycle` |
 | – every site within distance H of one site, Δ ≤ q² + 1 (trees of height H) | C (H + A) | q, Δ, χ | `rowTree` |
 | – complete b-ary tree, 2 ≤ b ≤ q² | C A | q, b, χ | `rowDaryTree` |
-| – edge expansion at least h > 0, maximum degree Δ | C A | q, Δ, h | `rowExpander` |
+| – edge expansion at least h > 0, maximum degree Δ | (96 Δ/h + C(q, 2Δ+1)) A | explicit | `rowExpander` |
 | D-dimensional brickwork on L^D sites | C (L + A) periods of 2D layers | q, D | `rowGrid` |
 | A schedule on the edges of G chosen for G, k and ε, maximum degree Δ | depth C (diam G + k log(2nk/ε)) | q, Δ | `Chosen.chosenDesign` |
 | Independent random maximum matchings of the complete graph | C A layers | q | `matchingDesign` |
 | Gates on uniformly random pairs of sites | 4·10⁹ (1 + log q)² n A gates | explicit | `randomEdgeAllToAllConstCasc` |
-| Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(c ε⁴/k⁶)⌉ + C A sweeps | q and the sweep parameter g | `sweepSharpDesign` |
+| Any sweeps of a connected graph, given that R₂(ε') sweeps form a 2-design | 2⌈R₂(ε⁴/(160000 k⁶))⌉ + C(q, g) A sweeps, g the sweep parameter | explicit | `sweepSharpDesign` |
 
 Lower bounds:
 - Every circuit of two-site Haar gates on n sites, with a fixed or random schedule and on any geometry, needs at least n (log n − 9)/(4 log((q² + 1)/2)) gates to be a weak k-design, k ≥ 2, with error at most 1/4 (`gateCountLower`). For a random schedule the bound is on its largest number of gates. Random maximum matchings need (log n − 9)/(2 log((q² + 1)/2)) layers (`matchingDepthLower`).

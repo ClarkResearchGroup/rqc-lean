@@ -118,7 +118,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `SweepSharpDesign` | From 2-designs to `k`-designs, for sweeps of a graph. | `Designs/Strong/Additive/HigherMoments/Sweeps/Design.lean` |
 | `PeriodicDesign` | Repeated sweep. | `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean` |
 | `RowDiam` | Repeated sweep, maximum degree at most `q² + 1`: `R ≥ C (diam G + k log(2k) log(2nk/ε))` consecutive repetitions suffice (corollary of `PeriodicDesign`). | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
-| `PeriodicProfileDesign` | Repeated sweep, count from the edge boundaries, with an explicit constant in front of the geometric term: `R ≥ 48 Δ boundarySum G + C k log(2k) log(2nk/ε)` repetitions suffice. | `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean` |
+| `PeriodicProfileDesign` | Repeated sweep, count from the edge boundaries, for a connected graph `G` of maximum degree at most `Δ`: `R ≥ 48 Δ boundarySum G + sweepC q (2Δ + 1) · k log(2k) log(2nk/ε)` repetitions suffice. | `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean` |
 | `ChosenDesign` | Strong `k`-designs from a schedule chosen for the graph. For every connected graph of maximum degree at most `Δ`, every `k ≥ 2` and every `ε` there is a schedule of depth at most `C (diam G + k log (2nk/ε))` on the edges of the graph that gives a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Design.lean` |
 
 ### `Strong/Additive/HigherMoments/Sweeps/Architectures.lean`
@@ -129,7 +129,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `RowPathCycle` | Paths and cycles (connected graphs of degree at most `2`): `R ≥ C (n + rowA k n ε)` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `RowTree` | Trees of height `H` and maximum degree at most `Δ ≤ q² + 1`: `R ≥ C (H + rowA k n ε)` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `RowDaryTree` | Complete `b`-ary trees, `2 ≤ b ≤ q²`: `R ≥ C · rowA k n ε` repetitions, because the height is at most of order `log n`. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
-| `RowExpander` | Bounded-degree expanders: for maximum degree at most `Δ` and edge expansion at least `h > 0`, `R ≥ C · rowA k n ε` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
+| `RowExpander` | Expanders: for maximum degree at most `Δ` and edge expansion at least `h > 0`, `R ≥ (96 Δ / h + sweepC q (2Δ + 1)) · rowA k n ε` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 
 ### `Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`
 

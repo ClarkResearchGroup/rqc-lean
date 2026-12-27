@@ -153,7 +153,7 @@ In the rest of this section $q\ge2$, $k\ge2$, $0<\varepsilon\le1$ and
 \[
 A=k\log(2k)\,\log\frac{2nk}\varepsilon .
 \]
-All constants are existential, and none depends on $k$, $n$, $\varepsilon$ or on the graph beyond the parameters listed. $G$ is a
+The constants in Theorem~\ref{t:sweep}(a), (g) and in the theorem on any sweeps are explicit; the others are existential. None depends on $k$, $n$, $\varepsilon$ or on the graph beyond the parameters listed. $G$ is a
 connected graph of maximum degree at most $\Delta$. A \emph{layered sweep} of $G$ with $\chi$ layers applies one gate to every edge of
 $G$, in at most $\chi$ layers of disjoint gates. The \emph{boundary sum} is
 $\Sigma_G=\sum_{1\le s\le n/2}1/b_G(s)$, where $b_G(s)$ is the least number of edges between a set of sites and its complement when
@@ -162,7 +162,7 @@ both have at least $s$ sites; $\Sigma_G\le n/2$.
 \begin{theorem}[One sweep, repeated]\label{t:sweep}
 A circuit that contains $R$ consecutive copies of one layered sweep of $G$ is a strong $k$-design with error $\varepsilon$ if
 \begin{enumerate}
-\item[(a)] $R\ge48\Delta\,\Sigma_G+C(q,\Delta)\,A$; or
+\item[(a)] $R\ge48\Delta\,\Sigma_G+C\,A$ with $C=2\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$ and $g=2\Delta+1$; or
 \item[(b)] $R\ge C(q,\Delta,\chi)\bigl(\min(\Sigma_G,\Phi)+A\bigr)$, where $\Phi=\operatorname{diam}G$ if $\Delta\le q^2+1$ and
 $\Phi=(\operatorname{diam}G)^\alpha n^{1-\alpha}$ with $\alpha=\log(q^2)/\log(\Delta-1)$ otherwise.
 \end{enumerate}
@@ -172,7 +172,7 @@ In particular it is enough that
 \item[(d)] $R\ge C(q,\chi)(n+A)$, if $G$ is a path or a cycle;
 \item[(e)] $R\ge C(q,\Delta,\chi)(H+A)$, if $\Delta\le q^2+1$ and some site has distance at most $H$ from every site;
 \item[(f)] $R\ge C(q,b,\chi)\,A$, if $G$ is a complete $b$-ary tree with $2\le b\le q^2$;
-\item[(g)] $R\ge C(q,\Delta,h)\,A$, if $G$ has edge expansion at least $h>0$, for any $\Delta$.
+\item[(g)] $R\ge \bigl(96\,\Delta/h+C\bigr)A$ with $C$ as in (a), if $G$ has edge expansion at least $h>0$, for any $\Delta$.
 \end{enumerate}
 \end{theorem}
 {\raggedright\noindent Lean: \lean{periodicProfileDesign}, \lean{periodicDesign}, \lean{rowDiam}
@@ -190,8 +190,8 @@ is $O(n^{1/D})$, which cannot be improved in order, already for $k=2$ (\lean{des
 Let every sweep belong to a class of sweeps of $G$ in which every edge of $G$ occurs and every gate shares a site with at most $g$
 earlier and at most $g$ later gates of the sweep. Suppose that, for every $0<\eta\le1$, any $R_2(\eta)$ consecutive sweeps of the class
 form a strong $2$-design with error $\eta$. Then
-$2\lceil R_2(c\,\varepsilon^4/k^6)\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error $\varepsilon$, where
-$C$ and $c>0$ depend on $q$ and $g$. The maximum degree of $G$ does not enter separately.
+$2\lceil R_2(\varepsilon^4/(160000\,k^6))\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error
+$\varepsilon$, where $C=2\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$. The maximum degree of $G$ does not enter separately.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{sweepSharpDesign} (\lean{Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean}).\par}
 
