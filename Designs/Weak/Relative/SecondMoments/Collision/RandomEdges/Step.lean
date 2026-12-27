@@ -7,8 +7,8 @@ import RqcLean.Graph.TreeListing
 # One random edge acting on coefficients
 
 * `exists_order_graph`: the sites of a connected graph `G` have an order `F` such that every set `A` satisfies
-  `cuts F A ≤ 2 |∂A|`, with `∂A` the edges of `G` that leave `A`. It is the listing of `exists_listing_cube`: consecutive
-  sites are joined by a path of `G`, and every edge is used by at most two of these paths.
+  `cuts F A ≤ 2 |∂A|`, with `∂A` the edges of `G` that leave `A`. It is the listing of `exists_listing_cube`:
+  consecutive sites are joined by a path of `G`, and every edge is used by at most two of these paths.
 * `edgeStep q w`: the action of one random edge of law `w` on coefficients in `setBasis`.
 * `stepBound_edgeStep`: for a uniformly random edge of a graph with `E` edges, `StepBound` holds with the factor
   `exp (-(1 - 2 u y) m/(2E))`.
@@ -43,37 +43,40 @@ theorem sepPair_mk (A : Finset (Fin n)) (a b : Fin n) : sepPair A s(a, b) = sep 
 /-- `cuts` as a sum over the positions of the list. -/
 theorem cuts_eq_sum (A : Finset (Fin n)) : ∀ F : List (Fin n),
     cuts F A = ∑ j ∈ range (F.length - 1), if h : j + 1 < F.length then sep A (F[j]'(by omega)) F[j + 1] else 0
-  | [] => by simp [cuts]
-  | [a] => by simp [cuts]
+  | [] => by
+    show 0 = _
+    simp
+  | [_] => by
+    show 0 = _
+    simp
   | a :: b :: F => by
     have ih := cuts_eq_sum A (b :: F)
     have hlen : (a :: b :: F).length - 1 = ((b :: F).length - 1) + 1 := by
-      simp only [List.length_cons]
+      show F.length + 1 + 1 - 1 = F.length + 1 - 1 + 1
       omega
     have hc : cuts (a :: b :: F) A = sep A a b + cuts (b :: F) A := rfl
-    rw [hc, ih, hlen, sum_range_succ', add_comm]
-    congr 1
-    · refine sum_congr rfl fun j _ => ?_
-      by_cases h : j + 1 < (b :: F).length
+    rw [hc, ih, hlen, sum_range_succ' _ ((b :: F).length - 1), add_comm]
+    refine congrArg₂ (· + ·) (sum_congr rfl fun j _ => ?_) ?_
+    · by_cases h : j + 1 < (b :: F).length
       · have h' : j + 1 + 1 < (a :: b :: F).length := by
           simp only [List.length_cons] at h ⊢
           omega
-        rw [dif_pos h, dif_pos h']
+        rw [dite_eq_left h, dite_eq_left h']
         rfl
       · have h' : ¬ j + 1 + 1 < (a :: b :: F).length := by
           simp only [List.length_cons] at h ⊢
           omega
-        rw [dif_neg h, dif_neg h']
+        rw [dite_eq_right h, dite_eq_right h']
     · have h' : 0 + 1 < (a :: b :: F).length := by
         simp only [List.length_cons]
         omega
-      rw [dif_pos h']
+      rw [dite_eq_left h']
       rfl
 
 /-- Along a path the separations of the steps add up to at least the separation of the ends. -/
 theorem sep_le_sum_listEdges (A : Finset (Fin n)) : ∀ (l : List (Fin n)) (a b : Fin n), l.head? = some a →
     l.getLast? = some b → sep A a b ≤ ((Rqc.listEdges l).map (sepPair A)).sum
-  | [], a, b, ha, _ => by simp at ha
+  | [], _, _, ha, _ => by simp at ha
   | [c], a, b, ha, hb => by
     have h1 : c = a := by simpa using ha
     have h2 : c = b := by simpa using hb
@@ -105,7 +108,7 @@ theorem sum_map_eq_sum_count {α : Type*} [Fintype α] [DecidableEq α] (f : α 
       · have hz' : (a == z) = false := by simpa using hz
         simp [hz, hz']
     rw [List.map_cons, List.sum_cons, ih]
-    simp only [h, sum_add_distrib, sum_ite_eq, mem_univ, if_true]
+    simp only [h, sum_add_distrib, sum_ite_eq, mem_univ, ite_true]
     exact add_comm _ _
 
 /-- **The order of the sites of a connected graph.** -/
@@ -127,10 +130,10 @@ theorem exists_order_graph (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : 
     · obtain ⟨a, b, hab, rfl⟩ := Rqc.exists_rel_of_mem_listEdges hchain hz
       rw [sepPair_mk]
       by_cases hs : a ∈ A ↔ b ∈ A
-      · have h0 : sep A a b = 0 := if_pos hs
+      · have h0 : sep A a b = 0 := ite_eq_left hs
         rw [h0, mul_zero]
         exact Nat.zero_le _
-      · have h1 : sep A a b = 1 := if_neg hs
+      · have h1 : sep A a b = 1 := ite_eq_right hs
         have hmemP : s(a, b) ∈ P := by
           rw [hP, mem_image]
           by_cases ha : a ∈ A
@@ -140,7 +143,7 @@ theorem exists_order_graph (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : 
               by_contra hb
               exact hs (iff_of_false ha hb)
             exact ⟨(b, a), SetChain.mem_bd.2 ⟨hb, ha, hab.symm⟩, Sym2.eq_swap⟩
-        rw [h1, mul_one, if_pos hmemP]
+        rw [h1, mul_one, ite_eq_left hmemP]
     · rw [List.count_eq_zero_of_not_mem hz, zero_mul]
       exact Nat.zero_le _
   have hstep : ∀ j ∈ range (F.length - 1),
@@ -151,7 +154,7 @@ theorem exists_order_graph (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : 
       have := mem_range.1 hj
       omega
     obtain ⟨hh, hl, -⟩ := hπ j hj'
-    rw [dif_pos hj']
+    rw [dite_eq_left hj']
     calc sep A (F[j]'(by omega)) F[j + 1]
         ≤ ((Rqc.listEdges (π j)).map (sepPair A)).sum := sep_le_sum_listEdges A (π j) _ _ hh hl
       _ = ∑ z, (Rqc.listEdges (π j)).count z * sepPair A z := sum_map_eq_sum_count _ _
@@ -172,9 +175,8 @@ theorem exists_order_graph (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : 
 def edgeStep (q : ℝ) (w : Edge n → ℝ) (c : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ e, w e * setStep q (toGate e) c A
 
-theorem moveRate_pos {q : ℝ} (hq : 1 < q) : 0 < moveRate q := by
-  unfold moveRate
-  positivity
+private theorem moveRate_pos {q : ℝ} (hq : 1 < q) : 0 < moveRate q :=
+  div_pos (zero_lt_one.trans hq) (add_pos_of_nonneg_of_pos (sq_nonneg q) one_pos)
 
 theorem setStep_mono {q : ℝ} (hq : 1 < q) (e : Gate n) : Monotone (setStep q e) := by
   intro c d h A
@@ -214,7 +216,6 @@ theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fi
     split_ifs
     · exact h1
     · exact mul_nonneg hy0 (pow_nonneg hy0 _)
-  have hne := e.ne
   have key : ∃ i i', (∀ j, j ≠ i → (j ∈ insert e.fst (insert e.snd A) ↔ j ∈ A)) ∧
       ∀ j, j ≠ i' → (j ∈ (A.erase e.fst).erase e.snd ↔ j ∈ A) := by
     by_cases h1 : e.fst ∈ A
@@ -223,7 +224,8 @@ theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fi
       · simp only [mem_insert]
         constructor
         · rintro (h | h | h)
-          · exact h ▸ h1
+          · rw [h]
+            exact h1
           · exact absurd h hj
           · exact h
         · exact fun h => Or.inr (Or.inr h)
@@ -239,7 +241,8 @@ theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fi
         constructor
         · rintro (h | h | h)
           · exact absurd h hj
-          · exact h ▸ h2
+          · rw [h]
+            exact h2
           · exact h
         · exact fun h => Or.inr (Or.inr h)
       · simp only [mem_erase]
@@ -247,12 +250,11 @@ theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fi
         · exact fun h => h.2.2
         · exact fun h => ⟨hj, fun h' => h1 (h' ▸ h), h⟩
   obtain ⟨i, i', hi, hi'⟩ := key
-  have hu := (moveRate_pos hq).le
+  have h := mul_le_mul_of_nonneg_left (add_le_add (hval _ i hi) (hval _ i' hi')) (moveRate_pos hq).le
   unfold setStep
-  rw [if_neg he]
-  calc moveRate q * _ ≤ moveRate q * (y * y ^ (symmDiff E A).card + y * y ^ (symmDiff E A).card) :=
-        mul_le_mul_of_nonneg_left (add_le_add (hval _ i hi) (hval _ i' hi')) hu
-    _ = 2 * moveRate q * y * y ^ (symmDiff E A).card := by ring
+  rw [ite_eq_right he]
+  refine h.trans (le_of_eq ?_)
+  ring
 
 /-- **One uniformly random edge of a connected graph.** -/
 theorem stepBound_edgeStep {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (hϖ : 2 * moveRate q * y ≤ 1)
@@ -262,8 +264,8 @@ theorem stepBound_edgeStep {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (hϖ : 2 * mo
   refine ⟨edgeStep_mono hq (reW_nonneg G), fun E A m _ hA hm => ?_⟩
   have hy0 : 0 ≤ y := zero_le_one.trans hy
   have hEpos : (0 : ℝ) < reE G := by exact_mod_cast hE
-  set Y : ℝ := y ^ (symmDiff E A).card with hY
-  set ϖ : ℝ := 2 * moveRate q * y with hϖdef
+  set Y : ℝ := y ^ (symmDiff E A).card
+  set ϖ : ℝ := 2 * moveRate q * y
   have hY0 : 0 ≤ Y := pow_nonneg hy0 _
   have hterm : ∀ e : Edge n,
       reW G e * setStep q (toGate e) (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A ≤
@@ -276,7 +278,7 @@ theorem stepBound_edgeStep {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (hϖ : 2 * mo
         rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · exact fun h => h2 (h.1 h1)
         · exact fun h => h1 (h.2 h2)
-      rw [if_pos hc]
+      rw [ite_eq_left hc]
       calc _ ≤ reW G e * (ϖ * Y) := mul_le_mul_of_nonneg_left (setStep_pow_le hq hy E A (toGate e) hs) hw
         _ = reW G e * Y - reW G e * ((1 - ϖ) * Y) := by ring
     · have hs : (toGate e).fst ∈ A ↔ (toGate e).snd ∈ A := by
@@ -290,14 +292,18 @@ theorem stepBound_edgeStep {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (hϖ : 2 * mo
           exact hc (Or.inr ⟨h1, h2⟩)
       have hval : setStep q (toGate e) (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A = Y := by
         unfold setStep
-        rw [if_pos hs, if_pos hA]
-      rw [if_neg hc, hval, zero_mul, sub_zero]
+        rw [ite_eq_left hs]
+        exact ite_eq_left hA
+      rw [ite_eq_right hc, hval, zero_mul, sub_zero]
   have hsum : edgeStep q (reW G) (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A ≤
       Y - cutW (reW G) A * ((1 - ϖ) * Y) := by
-    refine (sum_le_sum fun e _ => hterm e).trans (le_of_eq ?_)
+    have h1 : edgeStep q (reW G) (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A ≤
+        ∑ e, (reW G e * Y - (if IsConflict A e then reW G e else 0) * ((1 - ϖ) * Y)) :=
+      sum_le_sum fun e _ => hterm e
+    refine h1.trans (le_of_eq ?_)
     rw [sum_sub_distrib, ← sum_mul, ← sum_mul, sum_reW hE, one_mul, cutW, sum_filter]
   have hcut : (m : ℝ) / (2 * reE G) ≤ cutW (reW G) A := by
-    rw [cutW_reW G A, div_le_div_iff₀ (by positivity) hEpos]
+    rw [cutW_reW G A, div_le_div_iff₀ (mul_pos two_pos hEpos) hEpos]
     have h1 : (m : ℝ) ≤ 2 * ((SetChain.bd G A).card : ℝ) := by exact_mod_cast hm.trans (hF A)
     calc (m : ℝ) * reE G ≤ 2 * ((SetChain.bd G A).card : ℝ) * reE G := mul_le_mul_of_nonneg_right h1 hEpos.le
       _ = ((SetChain.bd G A).card : ℝ) * (2 * reE G) := by ring

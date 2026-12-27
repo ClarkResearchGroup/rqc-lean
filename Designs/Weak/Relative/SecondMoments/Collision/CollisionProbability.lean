@@ -146,11 +146,11 @@ theorem diagAt_diagL (k : Fin n) : DiagAt k (diagL : Op n q →ₗ[ℂ] ℂ) := 
 theorem onPair_update_of_ne (e : Gate n) (Y : SiteOp q) (X : Fin n → SiteOp q) {k : Fin n}
     (hk : k ≠ e.fst ∧ k ≠ e.snd) (Z : SiteOp q) :
     onPair e Y (Function.update X k Z) = Function.update (onPair e Y X) k Z := by
+  have hk' : ¬(k = e.fst ∨ k = e.snd) := fun h => h.elim hk.1 hk.2
   funext j
   by_cases h : j = k
-  · subst h
-    have : ¬ (j = e.fst ∨ j = e.snd) := by simpa using hk
-    simp only [onPair, this, ite_false, Function.update_self]
+  · rw [h]
+    simp only [onPair, hk', ite_false, Function.update_self]
   · by_cases h' : j = e.fst ∨ j = e.snd
     · simp only [onPair, h', ite_true, Function.update_of_ne h]
     · simp only [onPair, h', ite_false, Function.update_of_ne h]
@@ -263,10 +263,10 @@ theorem exists_eq_false_of_ne_plus {τ : Config n} (h : τ ≠ plus) : ∃ k, τ
 theorem diagL_Qop (σ : Config n) : diagL (Qop (q := q) σ) = if σ = plus then (q : ℂ) ^ n else 0 := by
   rw [Qop, diagL_prodOp]
   by_cases hσ : σ = plus
-  · rw [if_pos hσ, hσ]
+  · rw [ite_eq_left hσ, hσ]
     have h : ∀ k : Fin n, siteDiag (siteProj q ((plus : Config n) k)) = (q : ℂ) := fun _ => siteDiag_siteProj_true
     simp only [h, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · rw [if_neg hσ]
+  · rw [ite_eq_right hσ]
     obtain ⟨k, hk⟩ := exists_eq_false_of_ne_plus hσ
     refine Finset.prod_eq_zero (Finset.mem_univ k) ?_
     show siteDiag (siteProj q (σ k)) = 0
@@ -284,13 +284,13 @@ theorem trace_Qop_points (τ : Config n) (x : Basis n q) :
     (Qop (q := q) τ * (prodOp fun k => sitePoint (x k))).trace = if τ = plus then 1 else 0 := by
   rw [Qop, prodOp_mul, prodOp_trace]
   by_cases hτ : τ = plus
-  · rw [if_pos hτ, hτ]
+  · rw [ite_eq_left hτ, hτ]
     refine Finset.prod_eq_one fun k _ => ?_
     show (siteProj q true * sitePoint (x k)).trace = 1
     have hs : spin true = 1 := by simp [spin]
     rw [trace_siteProj_sitePoint, hs, Complex.ofReal_one]
     norm_num
-  · rw [if_neg hτ]
+  · rw [ite_eq_right hτ]
     obtain ⟨k, hk⟩ := exists_eq_false_of_ne_plus hτ
     refine Finset.prod_eq_zero (Finset.mem_univ k) ?_
     show (siteProj q (τ k) * sitePoint (x k)).trace = 0
@@ -332,13 +332,13 @@ theorem diagL_sweep_univ (hq : 2 ≤ q) (S : List (Gate n)) (x : Basis n q) :
   have h2 : ∑ τ : Config n, qCoeff τ (prodOp fun k => sitePoint (x k)) • Qop (q := q) τ =
       qCoeff plus (prodOp fun k => sitePoint (x k)) • Qop (q := q) plus := by
     refine Finset.sum_eq_single (plus : Config n) (fun τ _ hτ => ?_) fun h => absurd (Finset.mem_univ _) h
-    rw [qCoeff, trace_Qop_points, if_neg hτ, zero_div, zero_smul]
+    rw [qCoeff, trace_Qop_points, ite_eq_right hτ, zero_div, zero_smul]
   have h3 : diagL (schedMoment S (Qop (q := q) (plus : Config n))) =
       ((schedKernel (q : ℝ) S plus plus : ℝ) : ℂ) * (q : ℂ) ^ n := by
     rw [schedMoment_Qop hq, map_sum, Finset.sum_eq_single (plus : Config n)]
-    · rw [map_smul, diagL_Qop, if_pos rfl, smul_eq_mul]
+    · rw [map_smul, diagL_Qop, ite_eq_left rfl, smul_eq_mul]
     · intro σ _ hσ
-      rw [map_smul, diagL_Qop, if_neg hσ, smul_zero]
+      rw [map_smul, diagL_Qop, ite_eq_right hσ, smul_zero]
     · intro h
       exact absurd (Finset.mem_univ _) h
   have hR : schedKernel (q : ℝ) S plus plus * (q : ℝ) ^ n =
@@ -353,7 +353,7 @@ theorem diagL_sweep_univ (hq : 2 ≤ q) (S : List (Gate n)) (x : Basis n q) :
     rw [Qop_trace]
     push_cast at h ⊢
     linear_combination h
-  rw [h1, h2, map_smul, map_smul, h3, smul_eq_mul, qCoeff, trace_Qop_points, if_pos rfl]
+  rw [h1, h2, map_smul, map_smul, h3, smul_eq_mul, qCoeff, trace_Qop_points, ite_eq_left rfl]
   exact one_div_mul_of_eq (Qop_trace_ne hq _) hC
 
 /-! ## The mean collision probability -/
@@ -362,11 +362,11 @@ theorem prodOp_sitePoint (x : Basis n q) (f g : W n q) :
     prodOp (fun k => sitePoint (x k)) f g = if f = twin x ∧ g = twin x then 1 else 0 := by
   show ∏ k, sitePoint (x k) (f k) (g k) = _
   by_cases h : f = twin x ∧ g = twin x
-  · rw [if_pos h, h.1, h.2]
+  · rw [ite_eq_left h, h.1, h.2]
     refine Finset.prod_eq_one fun k _ => ?_
     rw [sitePoint_apply]
-    exact if_pos ⟨rfl, rfl⟩
-  · rw [if_neg h]
+    exact ite_eq_left ⟨rfl, rfl⟩
+  · rw [ite_eq_right h]
     obtain ⟨k, hk⟩ : ∃ k, ¬(f k = (x k, x k) ∧ g k = (x k, x k)) := by
       by_contra hc
       have hall : ∀ k, f k = (x k, x k) ∧ g k = (x k, x k) := fun k => by
@@ -375,7 +375,7 @@ theorem prodOp_sitePoint (x : Basis n q) (f g : W n q) :
       exact h ⟨funext fun k => (hall k).1, funext fun k => (hall k).2⟩
     refine Finset.prod_eq_zero (Finset.mem_univ k) ?_
     rw [sitePoint_apply]
-    exact if_neg hk
+    exact ite_eq_right hk
 
 private theorem mul_star_four (z : ℂ) : z * z * star (z * z) = ((‖z‖ ^ 4 : ℝ) : ℂ) := by
   have h : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
@@ -384,8 +384,8 @@ private theorem mul_star_four (z : ℂ) : z * z * star (z * z) = ((‖z‖ ^ 4 :
         rw [star_mul]
         ring
     _ = ((‖z‖ ^ 4 : ℝ) : ℂ) := by
-        rw [h, ← Complex.ofReal_mul]
-        congr 1
+        rw [h]
+        push_cast
         ring
 
 theorem conj_points_diag (C : Matrix (Basis n q) (Basis n q) ℂ) (x y : Basis n q) :
@@ -396,18 +396,18 @@ theorem conj_points_diag (C : Matrix (Basis n q) (Basis n q) ℂ) (x y : Basis n
     rw [Matrix.mul_apply, Finset.sum_eq_single (twin x)]
     · rw [prodOp_sitePoint]
       by_cases hf : f = twin x
-      · rw [if_pos hf, if_pos (show twin x = twin x ∧ f = twin x from ⟨rfl, hf⟩), mul_one]
-      · rw [if_neg hf, if_neg (show ¬(twin x = twin x ∧ f = twin x) from fun hc => hf hc.2), mul_zero]
+      · rw [ite_eq_left hf, ite_eq_left (show twin x = twin x ∧ f = twin x from ⟨rfl, hf⟩), mul_one]
+      · rw [ite_eq_right hf, ite_eq_right (show ¬(twin x = twin x ∧ f = twin x) from fun hc => hf hc.2), mul_zero]
     · intro g _ hg
-      rw [prodOp_sitePoint, if_neg (show ¬(g = twin x ∧ f = twin x) from fun hc => hg hc.1), mul_zero]
+      rw [prodOp_sitePoint, ite_eq_right (show ¬(g = twin x ∧ f = twin x) from fun hc => hg hc.1), mul_zero]
     · intro hc
       exact absurd (Finset.mem_univ _) hc
   have hC : dbl C (twin y) (twin x) = C y x * C y x := rfl
   rw [Matrix.mul_apply, Finset.sum_eq_single (twin x)]
-  · rw [h, if_pos rfl, Matrix.conjTranspose_apply, hC]
+  · rw [h, ite_eq_left rfl, Matrix.conjTranspose_apply, hC]
     exact mul_star_four (C y x)
   · intro f _ hf
-    rw [h, if_neg hf, zero_mul]
+    rw [h, ite_eq_right hf, zero_mul]
   · intro hc
     exact absurd (Finset.mem_univ _) hc
 
@@ -471,7 +471,7 @@ theorem sectorWeight_plus_mul (hq : 2 ≤ q) :
   have h1 : (1 : ℝ) < q := by linarith
   have hp : parity (plus : Config n) = 1 := Finset.prod_eq_one fun _ _ => by simp [plus, spin]
   have hw : piWeight (q : ℝ) (plus : Config n) * (2 / ((q : ℝ) + 1)) ^ n = 1 / (q : ℝ) ^ n := by
-    rw [piWeight_plus h1, ← mul_pow, ratio_mul h1, one_div_pow]
+    rw [piWeight_plus h1, ← mul_pow, ratio_mul h1, _root_.one_div_pow]
   rw [sectorWeight, sector_sum hq, hp, div_mul_eq_mul_div, hw]
   have hQ : (0 : ℝ) < (q : ℝ) ^ n := pow_pos h0 n
   generalize (q : ℝ) ^ n = Q at hQ ⊢
