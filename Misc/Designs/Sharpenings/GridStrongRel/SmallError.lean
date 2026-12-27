@@ -177,8 +177,6 @@ private theorem schedAct_inv_pow_card {q : ℝ} (hq : 0 < q) (S : List (Edge n))
     by_cases hc : IsConflict A e
     · obtain ⟨h1, h2⟩ := card_of_conflict hc
       refine (gateAct_of_conflict q hc _).trans ?_
-      change eta q / 2 * ((q ^ (insert e.1.1 (insert e.1.2 A)).card)⁻¹ +
-        (q ^ ((A.erase e.1.1).erase e.1.2).card)⁻¹) = (q ^ A.card)⁻¹
       rw [h1, ← h2]
       exact inv_pow_alg hq _
     · exact gateAct_of_not_conflict q hc _
@@ -509,7 +507,7 @@ private theorem layer_move {q : ℕ} (hq : 2 ≤ q) {M : List (Edge n)} (hM : M.
   exact h4
 
 /-- One period moves the support along any edge of the grid. -/
-private theorem period_move {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+private theorem period_move {q : ℕ} (hq : 2 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     {j : Fin D} {p : Fin 2} {e : Edge (L ^ D)} (he : e ∈ brickLayer L D j p) {v w : Fin (L ^ D)} (h : Joins e v w) :
     (((q : ℝ) ^ 2 + 1) ^ (4 * D + 1))⁻¹ ≤ suppKernel q (periods L D σ 1).get {v} {w} := by
   have hq1 : 1 ≤ q := by omega
@@ -578,7 +576,7 @@ private theorem exists_closer {x a : Fin (L ^ D)} (hne : x ≠ a) :
     refine ⟨st x i c, i, _, e, he, Or.inr ⟨e1, ?_⟩, gridDist_st hcL (by omega)⟩
     rw [e2, hy, st_st x i c (b := c + 1) (by omega), ← hc, st_dg]
 
-private theorem reach_of_dist {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+private theorem reach_of_dist {q : ℕ} (hq : 2 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (a : Fin (L ^ D)) : ∀ (m : ℕ) (x : Fin (L ^ D)), gridDist x a ≤ m →
       (((q : ℝ) ^ 2 + 1) ^ ((4 * D + 1) * m))⁻¹ ≤ suppKernel q (periods L D σ m).get {x} {a} := by
   have hstay : ∀ m : ℕ, (((q : ℝ) ^ 2 + 1) ^ ((4 * D + 1) * m))⁻¹ ≤ suppKernel q (periods L D σ m).get {a} {a} :=
@@ -599,27 +597,27 @@ private theorem reach_of_dist {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ : ℕ 
     · rw [hxa]
       exact hstay (m + 1)
     · obtain ⟨w, j, p, e, he, hj, hw⟩ := exists_closer hxa
-      have h1 := period_move hq hD hσ he hj
+      have h1 := period_move hq hσ he hj
       have h2 := reach_append (by omega : 1 ≤ q) _ _ h1 (ih w (by omega))
       rw [← periods_add hσ, show 4 * D + 1 + (4 * D + 1) * m = (4 * D + 1) * (m + 1) by ring] at h2
       exact h2
 
 /-- **From any site to any other in `D L` periods.** -/
-theorem le_suppKernel_reach {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+theorem le_suppKernel_reach {q : ℕ} (hq : 2 ≤ q) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (a x : Fin (L ^ D)) :
     ((((q : ℝ) ^ 2 + 1) ^ (4 * D + 1)) ^ (D * L))⁻¹ ≤ suppKernel q (periods L D σ (D * L)).reverse.get {a} {x} := by
   rw [kernel_reverse hq, ← pow_mul]
-  exact reach_of_dist hq hD hσ a (D * L) x (gridDist_le x a)
+  exact reach_of_dist hq hσ a (D * L) x (gridDist_le x a)
 
 /-- After `D L` periods every start is as good as the best one. -/
-private theorem siteProb_le_siteRow {q : ℕ} (hq : 2 ≤ q) (hD : 1 ≤ D) {σ : ℕ → Fin D × Fin 2}
+private theorem siteProb_le_siteRow {q : ℕ} (hq : 2 ≤ q) {σ : ℕ → Fin D × Fin 2}
     (hσ : IsBrickOrder D σ) (t : ℕ) (a : Fin (L ^ D)) :
     ((((q : ℝ) ^ 2 + 1) ^ (4 * D + 1)) ^ (D * L))⁻¹ * siteProb q D σ L t ≤ siteRow q (periods L D σ (D * L + t)) a := by
   have hq1 : 1 ≤ q := by omega
-  haveI : Nonempty (Fin (L ^ D)) := ⟨a⟩
+  have : Nonempty (Fin (L ^ D)) := ⟨a⟩
   obtain ⟨x₀, hx₀⟩ := exists_eq_ciSup_of_finite (f := fun x => siteRow q (periods L D σ t) x)
   have h0 : siteProb q D σ L t = siteRow q (periods L D σ t) x₀ := hx₀.symm
-  have hk := le_suppKernel_reach hq hD hσ a x₀
+  have hk := le_suppKernel_reach hq hσ a x₀
   rw [h0]
   unfold siteRow
   rw [Finset.mul_sum]
@@ -756,7 +754,7 @@ private theorem exists_block {q b : ℕ} (hq : 2 ≤ q) (hD : 2 ≤ D) (hb : b <
     linarith only [h3, Real.add_one_le_exp (η * ((D + g : ℕ) : ℝ) / 2)]
   refine ⟨D + g, t₀, by omega, fun L hL hL1 hLb a => ?_⟩
   have h1 := ht₀ (g * L) L (hL.trans (Nat.le_mul_of_pos_left L (by omega))) hL1 hLb
-  have h2 := siteProb_le_siteRow hq (by omega : 1 ≤ D) hσ (g * L) a
+  have h2 := siteProb_le_siteRow hq hσ (g * L) a
   rw [← hc, ← add_mul] at h2
   have hcL : 0 < c ^ (D * L) := pow_pos hc0 _
   have h3 : 2 * ((L ^ D : ℕ) : ℝ) * c ^ (D * L) ≤ Real.exp (η * ((D + g : ℕ) : ℝ) / 2) ^ L := by
