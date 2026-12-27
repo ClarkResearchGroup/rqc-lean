@@ -1018,6 +1018,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.hsN_matchOut_le
 #print axioms StrongKDesign.relMatching
 #print axioms StrongKDesign.relMatchingRate
+#print axioms StrongKDesign.relMatchingLinear
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
@@ -1098,6 +1099,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.theorem19
 #print axioms StrongKDesign.strongRelOfDegreeDecay
 #print axioms StrongKDesign.strongRelBrickworkQubits
+#print axioms StrongKDesign.strongRelMatchingQubits
+#print axioms StrongKDesign.strongRelGridQubits
 -- Strong relative error for uniformly random pairs, and the burn-in criterion behind the three designs
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.isStrongRelativeDesign_of_burnIn
@@ -1170,6 +1173,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.strongRelRandomPairsOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelIidCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelGraphCutOrder
+#print axioms StrongKDesign.strongRelCutOrder
 #print axioms StrongKDesign.strongRelMinCutOrder
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelStayBound
 #print axioms StrongKDesign.StrongRelativeOrder.strongRelOrderMean

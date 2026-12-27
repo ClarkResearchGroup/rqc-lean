@@ -85,42 +85,40 @@ theorem div_log_one_add_mono {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
 
 /-! ## The sum over the number of copies -/
 
-/-- **One term.** Let `0 ≤ b ≤ exp (-g)`, `b ≤ C (1 + j)^(-c)` and `1 ≤ j ≤ k`. If
-`M ≥ 5 n k log q / (a log (1 + k)) + log (1/ε) / g` with `a = c g / (g + log C)`, then `q^(4 n j) b^M ≤ ε 2^(-j)`. -/
-theorem pow_mul_pow_le_of_count {q n k j M : ℕ} {g C c b ε : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hj : 1 ≤ j) (hjk : j ≤ k)
+/-- **One term, general form.** Let `0 ≤ b ≤ exp (-g)`, `b ≤ C (1 + x)^(-c)` and `j L ≤ k log (1 + x)` with `L > 0`. If
+`M ≥ 5 n k log q / (a L) + log (1/ε) / g` with `a = c g / (g + log C)`, then `q^(4 n j) b^M ≤ ε 2^(-j)`. -/
+theorem pow_mul_pow_le_of_log_le {q n k j M : ℕ} {g C c b ε x L : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n)
+    (hx : 0 ≤ x) (hL : 0 < L) (hjL : j * L ≤ k * Real.log (1 + x))
     (hg : 0 < g) (hC : 1 ≤ C) (hc : 0 < c) (hε : 0 < ε) (hε1 : ε ≤ 1) (hb : 0 ≤ b) (h1 : b ≤ Real.exp (-g))
-    (h2 : b ≤ C * (1 + (j : ℝ)) ^ (-c))
-    (hM : 5 * (n * k * Real.log q) / (decayRate g C c * Real.log (1 + k)) + Real.log (1 / ε) / g ≤ M) :
+    (h2 : b ≤ C * (1 + x) ^ (-c))
+    (hM : 5 * (n * k * Real.log q) / (decayRate g C c * L) + Real.log (1 / ε) / g ≤ M) :
     (q : ℝ) ^ (4 * n * j) * b ^ M ≤ ε * (1 / 2) ^ j := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : (0 : ℝ) < q := by linarith only [hq2]
-  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hjk' : (j : ℝ) ≤ k := by exact_mod_cast hjk
+  have hj1 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlk : 0 < Real.log (1 + k) := Real.log_pos (by linarith only [hj1, hjk'])
   have ha : 0 < decayRate g C c := decayRate_pos hg hC hc
   have hQ : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos hq2
   have hQ0 : 0 < Real.log q := (Real.log_pos one_lt_two).trans_le hQ
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
   -- the bound on `b` as one exponential
-  obtain ⟨m, hm⟩ : ∃ m, m = max g (decayRate g C c * Real.log (1 + j)) := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, m = max g (decayRate g C c * Real.log (1 + x)) := ⟨_, rfl⟩
   have hmg : g ≤ m := hm ▸ le_max_left _ _
-  have hma : decayRate g C c * Real.log (1 + j) ≤ m := hm ▸ le_max_right _ _
+  have hma : decayRate g C c * Real.log (1 + x) ≤ m := hm ▸ le_max_right _ _
   have hbm : b ≤ Real.exp (-m) := by
-    rcases max_choice g (decayRate g C c * Real.log (1 + j)) with h | h <;> rw [hm, h]
+    rcases max_choice g (decayRate g C c * Real.log (1 + x)) with h | h <;> rw [hm, h]
     · exact h1
-    · exact le_exp_neg_decayRate_mul_log hg hC (by linarith only [hj1]) h1 h2
+    · exact le_exp_neg_decayRate_mul_log hg hC hx h1 h2
   have hm0 : 0 ≤ m := hg.le.trans hmg
   -- the exponent `M m` is at least `5 n j log q + log (1/ε)`
-  have hA : 5 * (n * j * Real.log q) ≤ 5 * (n * k * Real.log q) / (decayRate g C c * Real.log (1 + k)) * m := by
-    have h3 : (j : ℝ) * Real.log (1 + k) ≤ k * Real.log (1 + j) := mul_log_one_add_le (by linarith only [hj1]) hjk'
-    have h4 : 5 * (n * k * Real.log q) / (decayRate g C c * Real.log (1 + k)) *
-        (decayRate g C c * Real.log (1 + j)) ≤
-        5 * (n * k * Real.log q) / (decayRate g C c * Real.log (1 + k)) * m :=
+  have hA : 5 * (n * j * Real.log q) ≤ 5 * (n * k * Real.log q) / (decayRate g C c * L) * m := by
+    have h4 : 5 * (n * k * Real.log q) / (decayRate g C c * L) *
+        (decayRate g C c * Real.log (1 + x)) ≤
+        5 * (n * k * Real.log q) / (decayRate g C c * L) * m :=
       mul_le_mul_of_nonneg_left hma (by positivity)
     refine le_trans ?_ h4
-    rw [div_mul_eq_mul_div, le_div_iff₀ (mul_pos ha hlk)]
-    have h5 := mul_le_mul_of_nonneg_left h3 (by positivity : 0 ≤ 5 * (n * Real.log q) * decayRate g C c)
+    rw [div_mul_eq_mul_div, le_div_iff₀ (mul_pos ha hL)]
+    have h5 := mul_le_mul_of_nonneg_left hjL (by positivity : 0 ≤ 5 * (n * Real.log q) * decayRate g C c)
     linarith only [h5]
   have hB : Real.log (1 / ε) ≤ Real.log (1 / ε) / g * m := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hg]
@@ -130,7 +128,7 @@ theorem pow_mul_pow_le_of_count {q n k j M : ℕ} {g C c b ε : ℝ} (hq : 2 ≤
     linarith only [h3, hA, hB]
   have hjQ : (j : ℝ) * Real.log 2 ≤ n * j * Real.log q := by
     have h3 : Real.log 2 ≤ n * Real.log q := hQ.trans (le_mul_of_one_le_left hQ0.le hn1)
-    have h4 := mul_le_mul_of_nonneg_left h3 (by linarith only [hj1] : (0 : ℝ) ≤ j)
+    have h4 := mul_le_mul_of_nonneg_left h3 hj1
     linarith only [h4]
   have hεe : ε = Real.exp (-Real.log (1 / ε)) := by
     rw [one_div, Real.log_inv, neg_neg, Real.exp_log hε]
@@ -148,6 +146,18 @@ theorem pow_mul_pow_le_of_count {q n k j M : ℕ} {g C c b ε : ℝ} (hq : 2 ≤
         push_cast
         linarith only [hMm, hjQ]
     _ = ε * (1 / 2) ^ j := by rw [Real.exp_add, ← hεe, hhalf]
+
+/-- **One term.** Let `0 ≤ b ≤ exp (-g)`, `b ≤ C (1 + j)^(-c)` and `1 ≤ j ≤ k`. If
+`M ≥ 5 n k log q / (a log (1 + k)) + log (1/ε) / g` with `a = c g / (g + log C)`, then `q^(4 n j) b^M ≤ ε 2^(-j)`. -/
+theorem pow_mul_pow_le_of_count {q n k j M : ℕ} {g C c b ε : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hj : 1 ≤ j) (hjk : j ≤ k)
+    (hg : 0 < g) (hC : 1 ≤ C) (hc : 0 < c) (hε : 0 < ε) (hε1 : ε ≤ 1) (hb : 0 ≤ b) (h1 : b ≤ Real.exp (-g))
+    (h2 : b ≤ C * (1 + (j : ℝ)) ^ (-c))
+    (hM : 5 * (n * k * Real.log q) / (decayRate g C c * Real.log (1 + k)) + Real.log (1 / ε) / g ≤ M) :
+    (q : ℝ) ^ (4 * n * j) * b ^ M ≤ ε * (1 / 2) ^ j := by
+  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hjk' : (j : ℝ) ≤ k := by exact_mod_cast hjk
+  exact pow_mul_pow_le_of_log_le hq hn (Nat.cast_nonneg j) (Real.log_pos (by linarith only [hj1, hjk']))
+    (mul_log_one_add_le (by linarith only [hj1]) hjk') hg hC hc hε hε1 hb h1 h2 hM
 
 /-- `∑_{j = 1}^k 2^(-j) = 1 - 2^(-k)`. -/
 theorem sum_Icc_half_pow (k : ℕ) : ∑ j ∈ Finset.Icc 1 k, ((1 : ℝ) / 2) ^ j = 1 - (1 / 2) ^ k := by
