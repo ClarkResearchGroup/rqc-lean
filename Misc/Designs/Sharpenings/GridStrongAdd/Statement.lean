@@ -49,9 +49,9 @@ def IsFrontSpeed (q D : ℕ) (S : ∀ n : ℕ, List (Edge ((2 * n + 1) ^ D))) (v
 
 /-- **The sharp depth of strong 2-designs from grid brickwork**, side `L`, any dimension `D ≥ 1`, any periodic order `σ`
 of the `2 D` layers. Let `v` and `w` be the speeds of the circuit and of the reversed circuit. Depth
-`(1 / min v w + η) L` gives a strong 2-design with error `exp (-L^(1/(D+2)))`. At depth `(1 / min v w - η) L` the circuit
-is not a strong `k`-design with error `1 - δ`, for any `k ≥ 2`. Both hold for all `η, δ > 0` once `L` is large. How large
-`L` must be is not explicit, and the values of `v` and `w` are not computed. -/
+`(1 / min v w + η) L` gives a strong 2-design with error `exp (-L^(1/(D+2)))`. At depth `(1 / min v w - η) L` the
+circuit is not a strong `k`-design with error `1 - δ`, for any `k ≥ 2`. Both hold for all `η, δ > 0` once `L` is large.
+How large `L` must be is not explicit, and the values of `v` and `w` are not computed. -/
 def GridStrongAddSharp : Prop :=
   ∀ (q D : ℕ) (σ : ℕ → Fin D × Fin 2), 2 ≤ q → 1 ≤ D → IsBrickOrder D σ →
     ∃ v w : ℝ, IsFrontSpeed q D (fun n => brickwork (2 * n + 1) D n σ) v ∧
