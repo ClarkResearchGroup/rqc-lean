@@ -31,6 +31,7 @@ theorem one_sub_eta (q : ℕ) : 1 - eta (q : ℝ) = weakGap q := by
 theorem weakGap_pos {q : ℕ} (hq : 2 ≤ q) : 0 < weakGap q := by
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have h1 : (0 : ℝ) < (q : ℝ) - 1 := by linarith only [hq']
+  unfold weakGap
   exact div_pos (pow_pos h1 2) (by positivity)
 
 /-- The logarithm of a large number of sites is large. -/
@@ -117,7 +118,8 @@ theorem lollipopWeakLower : LollipopWeakLower := by
   obtain ⟨n₂, h₂⟩ := exists_nat_ge (2 / a)
   obtain ⟨n₃, h₃⟩ := exists_log_ge (max 1 (max x₁ x₂))
   refine ⟨max (max n₁ n₂) (max n₃ 4), fun n hn => ?_⟩
-  obtain ⟨⟨hn₁, hn₂⟩, hn₃, hn4⟩ : (n₁ ≤ n ∧ n₂ ≤ n) ∧ n₃ ≤ n ∧ 4 ≤ n := by simpa only [max_le_iff] using hn
+  obtain ⟨hn₁, hn₂⟩ : n₁ ≤ n ∧ n₂ ≤ n := max_le_iff.1 ((le_max_left _ _).trans hn)
+  obtain ⟨hn₃, hn4⟩ : n₃ ≤ n ∧ 4 ≤ n := max_le_iff.1 ((le_max_right _ _).trans hn)
   refine ⟨SlowestGraph.lollipop_connected (by omega), fun T hT k hk h => ?_⟩
   have h' := h.of_le hk
   obtain ⟨hL, hLa, hnL⟩ := h₁ n hn₁
@@ -209,7 +211,8 @@ theorem slowestGraphWeak : SlowestGraphWeak := by
   obtain ⟨n₂, h₂⟩ := lollipopWeakLower q ε δ hq hε hδ
   obtain ⟨n₃, h₃⟩ := exists_log_div_le hδ hε
   refine ⟨max (max n₁ n₂) n₃, fun n hn => ?_⟩
-  obtain ⟨⟨hn₁, hn₂⟩, hn₃⟩ : (n₁ ≤ n ∧ n₂ ≤ n) ∧ n₃ ≤ n := by simpa only [max_le_iff] using hn
+  obtain ⟨hn₁, hn₂⟩ : n₁ ≤ n ∧ n₂ ≤ n := max_le_iff.1 ((le_max_left _ _).trans hn)
+  have hn₃ : n₃ ≤ n := (le_max_right _ _).trans hn
   refine ⟨fun G _ hG T hT => ?_, h₂ n hn₂⟩
   exact h₁ n hn₁ G hG ε hε hε1 T ((edges_count_le hq G hδ (h₃ n hn₃)).trans hT)
 

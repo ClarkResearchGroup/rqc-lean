@@ -661,7 +661,7 @@ theorem setMean_siteInd_le (hn : 2 ≤ n) (hq : 2 ≤ q) (h : IsEdgeLaw w E) (x 
     by_cases hx : x ∈ S ∧ S ≠ univ
     · exact mul_le_mul_of_nonneg_left (h.one_div_le_cut hn (Finset.ne_empty_of_mem hx.1) hx.2) (siteInd_nonneg x S)
     · have f0 : siteInd x S = 0 := ite_eq_right hx
-      rw [f0, zero_mul, zero_mul]
+      exact le_of_eq (by rw [f0, zero_mul, zero_mul])
   have s4 := mul_le_mul_of_nonneg_left s3 hg
   have e1 : ∑ y, eta q / 2 * pairWeight w x y * siteInd y S =
       eta q / 2 * ∑ e, w e * endSum e x (fun y => siteInd y S) := by

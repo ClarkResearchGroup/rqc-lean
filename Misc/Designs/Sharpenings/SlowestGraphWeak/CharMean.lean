@@ -172,8 +172,8 @@ private theorem gateMean_cross {e : Edge n} {X : SLab n} (h : ¬ X.l e.1.1 = X.l
 private theorem gateMean_g (hq : 1 < q) (e : Edge n) (X : SLab n) (x : Config n) :
     gateMean q (fun Y => Y.g x) e X = ((BlockEquilibration.gateKernel q (toGate e)).mulVec X.g) x := by
   by_cases h : X.l e.1.1 = X.l e.1.2
-  · exact (gateMean_same h _).trans (congrFun (SLab.gate_same hq X (toGate e) h) x).symm
-  · exact (gateMean_cross h _).trans (congrFun (SLab.gate_split hq X (toGate e) h) x).symm
+  · exact (gateMean_same h fun Y => Y.g x).trans (congrFun (SLab.gate_same hq X (toGate e) h) x).symm
+  · exact (gateMean_cross h fun Y => Y.g x).trans (congrFun (SLab.gate_split hq X (toGate e) h) x).symm
 
 /-- The mean of `charMean` after one gate is the integral against the mean of the density. -/
 private theorem gateMean_charMean_eq_sum (hq : 1 < q) (S : Finset (Fin n)) (e : Edge n) (X : SLab n) :
@@ -198,7 +198,7 @@ private theorem gate_adjoint (q : ℝ) (e : Edge n) (f g : Config n → ℝ) :
   have hb : ∀ x y : Config n, piWeight q x * BlockEquilibration.gateKernel q (toGate e) x y =
       piWeight q y * BlockEquilibration.gateKernel q (toGate e) y x := fun x y => by
     have h : piWeight q x * schedKernel q [toGate e] x y = piWeight q y * schedKernel q [toGate e] y x :=
-      sched_balance [toGate e] x y
+      sched_balance (r := q) [toGate e] x y
     rw [hK] at h
     exact h
   have hm : ∀ (v : Config n → ℝ) (x : Config n), ((BlockEquilibration.gateKernel q (toGate e)).mulVec v) x =
@@ -405,11 +405,11 @@ private theorem gateMean_siteSum (e : Edge n) (X : SLab n) :
   by_cases h : X.l e.1.1 = X.l e.1.2
   · rw [gateMean_same h]
     unfold siteSum
-    exact Finset.sum_congr rfl fun x _ => (gateMean_same h _).symm
+    exact Finset.sum_congr rfl fun x _ => (gateMean_same h (charMean q {x})).symm
   · rw [gateMean_cross h]
     unfold siteSum
     rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun x _ => (gateMean_cross h _).symm
+    exact Finset.sum_congr rfl fun x _ => (gateMean_cross h (charMean q {x})).symm
 
 /-- A sum over the sites with at most two nonzero terms. -/
 private theorem sum_eq_two_sites (F : Fin n → ℝ) {a b : Fin n} (hab : a ≠ b)

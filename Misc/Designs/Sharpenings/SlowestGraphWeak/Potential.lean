@@ -482,7 +482,7 @@ private theorem abs_charMean_le_h (hq : 1 < q) (S : Finset (Fin n)) (X : SLab n)
   rw [abs_mul, abs_mul, abs_of_pos (piWeight_pos hq x), abs_of_nonneg (X.g_nonneg x), h2 x, one_mul]
 
 private theorem abs_siteSum_le (hq : 1 < q) (X : SLab n) : |siteSum q X| ≤ n * X.h q := by
-  calc |∑ x, charMean q {x} X| ≤ ∑ x, |charMean q {x} X| := abs_sum_le_sum_abs _ _
+  calc |∑ x : Fin n, charMean q {x} X| ≤ ∑ x : Fin n, |charMean q {x} X| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ _x : Fin n, X.h q := sum_le_sum fun x _ => abs_charMean_le_h hq {x} X
     _ = n * X.h q := by rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
 
