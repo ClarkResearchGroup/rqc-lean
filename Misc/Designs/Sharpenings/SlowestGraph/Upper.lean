@@ -103,7 +103,8 @@ theorem strongAddLowDegree : StrongAddLowDegree := by
   refine le_trans ?_ hεε
   by_cases hQ : Q₁.forward = Q₂.forward
   · -- two queries in the same direction: the connectivity criterion
-    refine Boundary.same_le hq hn (reW G) h0 h1 (div_pos one_pos hEr) (fun A hA => ?_) hε0 hε1 T ?_ Q₁ Q₂ hQ x
+    have hc1 : (0 : ℝ) < 1 / (reE G : ℝ) := div_pos one_pos hEr
+    refine Boundary.same_le hq hn (reW G) h0 h1 hc1 (fun A hA => ?_) hε0 hε1 T ?_ Q₁ Q₂ hQ x
     · have h := hcut A hA
       rwa [Nat.cast_one] at h
     · have e : (18 : ℝ) / (1 / (reE G : ℝ)) = 18 * (reE G : ℝ) := by rw [one_div, div_inv_eq_mul]

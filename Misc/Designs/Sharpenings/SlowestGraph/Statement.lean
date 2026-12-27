@@ -15,7 +15,7 @@ Each gate acts on a uniformly random edge of a connected graph with `n` sites an
   degree less than `δ n`. Sites of high degree cost nothing to leading order.
 * `SlowestGraph`: `(2/27) n³ / wallSpeed q` gates are enough on every connected graph, and on a lollipop whose path has
   `n/3` sites fewer gates are not enough, up to a factor `1 + o(1)`. Other graphs can be equally slow to leading order,
-  for example a complete graph with two paths attached that have `n/3` sites together.
+  for example a complete graph with two paths attached that have `n/3` sites together (paper proof only, not used here).
 -/
 
 noncomputable section

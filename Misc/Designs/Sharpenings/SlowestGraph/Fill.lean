@@ -434,7 +434,7 @@ private theorem exists_pow_le_exp (C : ℝ) (k : ℕ) {c : ℝ} (hc : 0 < c) :
     h1.eventually (ge_mem_nhds (by norm_num))
   obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.1 h2
   refine ⟨n₀, fun n hn => ?_⟩
-  have h3 := hn₀ n hn
+  have h3 : C / c ^ k * ((c * n) ^ k * Real.exp (-(c * n))) ≤ 1 := hn₀ n hn
   have hck : c ^ k ≠ 0 := (pow_pos hc k).ne'
   have e : C / c ^ k * ((c * n) ^ k * Real.exp (-(c * n))) = C * (n : ℝ) ^ k * Real.exp (-(c * n)) := by
     calc C / c ^ k * ((c * n) ^ k * Real.exp (-(c * n)))
