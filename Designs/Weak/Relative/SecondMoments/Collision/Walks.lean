@@ -68,8 +68,7 @@ theorem cuts_cons_le (A : Finset (Fin n)) (F : List (Fin n)) : ∀ a : Fin n, cu
   | nil =>
     intro a
     have h : cuts [a] A = 0 := rfl
-    rw [h]
-    exact Nat.zero_le _
+    exact (le_of_eq h).trans (Nat.zero_le _)
   | cons c F ih =>
     intro a
     have h1 : (if a ∈ A ↔ c ∈ A then (0 : ℕ) else 1) ≤ 1 := by
@@ -85,8 +84,7 @@ theorem cuts_le_length (A : Finset (Fin n)) (F : List (Fin n)) : cuts F A ≤ F.
   cases F with
   | nil =>
     have h : cuts ([] : List (Fin n)) A = 0 := rfl
-    rw [h]
-    exact Nat.zero_le _
+    exact (le_of_eq h).trans (Nat.zero_le _)
   | cons a F =>
     rw [List.length_cons]
     exact (cuts_cons_le A F a).trans (Nat.le_succ _)
@@ -280,7 +278,7 @@ theorem iterate_eq_guarded (hF : IsOrder F)
     funext B
     change f B = guarded F 1 T f 0 B
     by_cases hB : Transient B
-    · exact (guarded_zero_of ⟨hB, one_le_cuts hF hB⟩).symm
+    · exact (guarded_zero_of (T := T) (f := f) ⟨hB, one_le_cuts hF hB⟩).symm
     · rw [guarded_of_not (fun h => hB h.1) 0]
       rcases eq_of_not_transient hB with h | h
       · rw [h]
@@ -291,7 +289,7 @@ theorem iterate_eq_guarded (hF : IsOrder F)
     rw [Function.iterate_succ_apply', ih]
     funext B
     by_cases hB : Transient B
-    · exact (guarded_succ_of ⟨hB, one_le_cuts hF hB⟩ j).symm
+    · exact (guarded_succ_of (T := T) (f := f) ⟨hB, one_le_cuts hF hB⟩ j).symm
     · rw [guarded_of_not (fun h => hB h.1) (j + 1)]
       have h0 : guarded F 1 T f j ∅ = 0 := guarded_of_not (fun h => not_transient_empty h.1) j
       have h1 : guarded F 1 T f j univ = 0 := guarded_of_not (fun h => not_transient_univ h.1) j
