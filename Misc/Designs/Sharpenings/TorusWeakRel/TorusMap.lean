@@ -117,12 +117,6 @@ private theorem partner_mem_cube {v x : Fin D → ℤ} {ρ : ℕ} (h : x ∈ cub
 
 /-! ## Partners -/
 
-private theorem partner_self (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) :
-    brickPartner i p x i = if x i % 2 = (p.1 : ℤ) then x i + 1 else x i - 1 := Function.update_self _ _ _
-
-private theorem partner_of_ne {i j : Fin D} (h : j ≠ i) (p : Fin 2) (x : Fin D → ℤ) : brickPartner i p x j = x j :=
-  Function.update_of_ne h _ _
-
 private theorem dvd_partner (hL : Even L) {v w : Fin D → ℤ} (h : ∀ j, (L : ℤ) ∣ w j - v j) (i : Fin D) (p : Fin 2)
     (j : Fin D) : (L : ℤ) ∣ brickPartner i p w j - brickPartner i p v j := by
   by_cases hj : j = i
@@ -135,7 +129,7 @@ private theorem dvd_partner (hL : Even L) {v w : Fin D → ℤ} (h : ∀ j, (L :
       exact h1
     · rw [ite_eq_right hc, ite_eq_right hc, show w i - 1 - (v i - 1) = w i - v i by ring]
       exact h1
-  · rw [partner_of_ne hj, partner_of_ne hj]
+  · rw [partner_of_ne i p _ hj, partner_of_ne i p _ hj]
     exact h j
 
 theorem proj_partner [NeZero L] (hL : Even L) (i : Fin D) (p : Fin 2) (v : Fin D → ℤ) :

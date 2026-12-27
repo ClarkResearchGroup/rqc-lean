@@ -72,31 +72,30 @@ theorem setWeight_eq (q : ℕ) {D : ℕ} (σ : ℕ → Fin D × Fin 2) (T : ℕ)
   rw [List.range_eq_range', List.foldr_map]
   rfl
 
-private theorem partner_self {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) :
+theorem partner_self {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) :
+    brickPartner i p x i = if x i % 2 = (p.1 : ℤ) then x i + 1 else x i - 1 := Function.update_self _ _ _
+
+theorem partner_of_ne {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) {j : Fin D} (h : j ≠ i) :
+    brickPartner i p x j = x j := Function.update_of_ne h _ _
+
+private theorem partner_cases {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) :
     (x i % 2 = (p.1 : ℤ) ∧ brickPartner i p x i = x i + 1) ∨
       (x i % 2 ≠ (p.1 : ℤ) ∧ brickPartner i p x i = x i - 1) := by
-  have h : brickPartner i p x i = if x i % 2 = (p.1 : ℤ) then x i + 1 else x i - 1 := by
-    unfold brickPartner
-    rw [Function.update_self]
+  have h := partner_self i p x
   by_cases h1 : x i % 2 = (p.1 : ℤ)
   · exact Or.inl ⟨h1, h.trans (ite_eq_left h1)⟩
   · exact Or.inr ⟨h1, h.trans (ite_eq_right h1)⟩
-
-private theorem partner_of_ne {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ) {j : Fin D} (h : j ≠ i) :
-    brickPartner i p x j = x j := by
-  unfold brickPartner
-  rw [Function.update_of_ne h]
 
 theorem pairing_brickPartner {D : ℕ} (i : Fin D) (p : Fin 2) : Pairing (brickPartner i p) := by
   refine ⟨fun x => funext fun j => ?_, fun x h => ?_⟩
   · by_cases h : j = i
     · rw [h]
-      have h1 := partner_self i p x
-      have h2 := partner_self i p (brickPartner i p x)
+      have h1 := partner_cases i p x
+      have h2 := partner_cases i p (brickPartner i p x)
       have h3 : p.1 < 2 := p.2
       omega
     · rw [partner_of_ne i p _ h, partner_of_ne i p x h]
-  · have h1 := partner_self i p x
+  · have h1 := partner_cases i p x
     rw [h] at h1
     omega
 
@@ -111,7 +110,7 @@ theorem abs_brickPartner_le {D : ℕ} (i : Fin D) (p : Fin 2) (x : Fin D → ℤ
     |brickPartner i p x j - x j| ≤ 1 := by
   by_cases h : j = i
   · rw [h, abs_le]
-    have h1 := partner_self i p x
+    have h1 := partner_cases i p x
     omega
   · rw [partner_of_ne i p x h, sub_self, abs_zero]
     exact zero_le_one
@@ -133,11 +132,6 @@ private theorem vals_le {D : ℕ} {i : Fin D} {A B C : Finset (Fin D → ℤ)}
   have h2 : (C.image fun x => x i).card ≤ C.card := Finset.card_image_le
   unfold vals
   exact (Finset.card_le_card h1).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add_left h2 _))
-
-private theorem mem_conf {V : Type} [DecidableEq V] {p : V → V} {A : Finset V} {x : V} :
-    x ∈ cf p A ↔ x ∈ A ∧ p x ∉ A := by
-  unfold cf
-  exact Finset.mem_filter
 
 /-- One layer: the conflicts of the layer give a part of the power, `f` has to give the rest. -/
 private theorem step_le {V : Type} [DecidableEq V] {c : ℝ} (hc : 0 ≤ c) (h2 : 2 * c ≤ 1) (p : V → V)
@@ -192,7 +186,7 @@ private theorem vals_le_conf {D : ℕ} {i j : Fin D} (hij : i ≠ j) {p p' : Fin
       exact ⟨y, Or.inr hy, hyx⟩
     have hA : ∀ y ∈ A, y i = x i → brickPartner j p y ∈ A := fun y hy hyx => by
       by_contra h
-      exact hno ⟨y, mem_conf.2 ⟨hy, h⟩, hyx⟩
+      exact hno ⟨y, mem_cf.2 ⟨hy, h⟩, hyx⟩
     obtain ⟨y, hy, hmax⟩ := Finset.exists_max_image (A.filter fun y => y i = x i) (fun y => y j)
       ⟨x, Finset.mem_filter.2 ⟨hx, rfl⟩⟩
     obtain ⟨hyA, hyx⟩ := Finset.mem_filter.1 hy
@@ -201,8 +195,8 @@ private theorem vals_le_conf {D : ℕ} {i j : Fin D} (hij : i ≠ j) {p p' : Fin
     have h2 : brickPartner j p y j ≤ y j :=
       hle _ (hA y hyA hyx) ((partner_of_ne j p y hij).trans hyx)
     have h3 : brickPartner j p' y j = y j + 1 := by
-      have h4 := partner_self j p y
-      have h5 := partner_self j p' y
+      have h4 := partner_cases j p y
+      have h5 := partner_cases j p' y
       have h6 : p.1 ≠ p'.1 := fun h => hp (Fin.ext h)
       have h7 : p.1 < 2 := p.2
       have h8 : p'.1 < 2 := p'.2
@@ -211,7 +205,7 @@ private theorem vals_le_conf {D : ℕ} {i j : Fin D} (hij : i ≠ j) {p p' : Fin
     have h5 : brickPartner j p' y ∉ A := fun h => by
       have h6 := hle _ h h4
       omega
-    refine ⟨y, Or.inl (mem_conf.2 ⟨?_, fun h => ?_⟩), hyx⟩
+    refine ⟨y, Or.inl (mem_cf.2 ⟨?_, fun h => ?_⟩), hyx⟩
     · rw [hB]
       exact Finset.mem_union_left _ (Finset.mem_union_left _
         (Finset.mem_sdiff.2 ⟨hyA, fun h => hno ⟨y, h, hyx⟩⟩))
@@ -219,7 +213,7 @@ private theorem vals_le_conf {D : ℕ} {i j : Fin D} (hij : i ≠ j) {p p' : Fin
       rcases Finset.mem_union.1 h with h | h
       · rcases Finset.mem_union.1 h with h | h
         · exact h5 (Finset.mem_sdiff.1 h).1
-        · exact h5 (mem_conf.1 (hS h)).1
+        · exact h5 (mem_cf.1 (hS h)).1
       · obtain ⟨z, hz, hzy⟩ := Finset.mem_image.1 h
         exact hno ⟨z, hS hz, ((partner_of_ne j p z hij).symm.trans (congrFun hzy i)).trans h4⟩
   have h2 : vals i (cf (brickPartner j p') B) ≤ (cf (brickPartner j p') B).card := Finset.card_image_le

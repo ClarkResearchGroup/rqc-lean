@@ -25,8 +25,6 @@ section Step
 
 variable {V : Type} [DecidableEq V]
 
-private theorem mem_cf {p : V → V} {A : Finset V} {x : V} : x ∈ cf p A ↔ x ∈ A ∧ p x ∉ A := mem_filter
-
 /-- A gate `(u, v)` without conflict can be left out of the layer: `p'` is `p` without this gate. -/
 private theorem step_same (c : ℝ) {p p' : V → V} {u v : V} (hu : p u = v) (hv : p v = u) (hu' : p' u = u)
     (hv' : p' v = v) (hx : ∀ x, x ≠ u → x ≠ v → p' x = p x ∧ p x ≠ u ∧ p x ≠ v) {A : Finset V} (hc : u ∈ A ↔ v ∈ A)

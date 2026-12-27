@@ -88,7 +88,7 @@ private theorem run_low {c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1) (ps : List (V �
   induction ps with
   | nil =>
     intro A hA _
-    have h1 : ne A = 1 := if_neg hA.ne_empty
+    have h1 : ne A = 1 := ite_eq_right hA.ne_empty
     show (c ^ 2) ^ 0 ≤ ne A
     exact ((pow_zero _).trans h1.symm).le
   | cons p ps ih =>
@@ -168,7 +168,7 @@ private theorem supWeight_le (hq : 2 ≤ q) (hD : 2 ≤ D) (hσ : Paired D σ) {
   refine ciSup_le fun A => ?_
   rw [setWeight_eq]
   rcases A.eq_empty_or_nonempty with rfl | hA
-  · have h0 : ne (∅ : Finset (Fin D → ℤ)) = 0 := if_pos rfl
+  · have h0 : ne (∅ : Finset (Fin D → ℤ)) = 0 := ite_eq_left rfl
     rw [run_empty, h0]
     norm_num
   · obtain ⟨i, -⟩ : ∃ i : Fin D, i.1 = 0 := ⟨⟨0, by omega⟩, rfl⟩

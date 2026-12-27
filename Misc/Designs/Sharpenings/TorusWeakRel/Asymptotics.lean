@@ -1,10 +1,9 @@
 import Mathlib
 
 /-!
-# Three inequalities that hold for large arguments
+# Two inequalities that hold for large arguments
 
 * `poly_le_exp`: a power is below an exponential.
-* `log_le_mul`: a logarithm is below a linear function.
 * `exists_side`: for a large side `L` the number `log (L ^ D / ε)` is large and its square is small compared with `L`,
   if `log (1/ε) ^ 3 ≤ L`.
 -/
@@ -32,36 +31,6 @@ theorem poly_le_exp {η : ℝ} (hη : 0 < η) (K : ℝ) (k : ℕ) : ∃ x₀ : �
     linarith only [h4]
   refine (h3.trans h2).trans (le_of_eq ?_)
   ring
-
-theorem log_le_mul {η : ℝ} (hη : 0 < η) (K : ℝ) : ∃ x₀ : ℝ, ∀ x ≥ x₀, K * (1 + Real.log x) ≤ η * x := by
-  -- `(3 x) ^ |K| ≤ exp (η x)` would need real powers; use `log x ≤ x / A + log A` with `A = 2 |K| / η + 1`
-  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, κ = |K| := ⟨_, rfl⟩
-  have hκ0 : 0 ≤ κ := hκ ▸ abs_nonneg K
-  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = 2 * κ / η + 1 := ⟨_, rfl⟩
-  have hA1 : 0 < A := by
-    rw [hA]
-    positivity
-  have hκA : 2 * κ ≤ η * A := by
-    rw [hA, mul_add, mul_div_cancel₀ _ hη.ne']
-    linarith only [hη]
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 2 * (κ * (1 + |Real.log A|)) / η := ⟨_, rfl⟩
-  refine ⟨max c 1, fun x hx => ?_⟩
-  have hx1 : 1 ≤ x := (le_max_right _ _).trans hx
-  have hx0 : 0 < x := by linarith only [hx1]
-  have hcx : c ≤ x := (le_max_left _ _).trans hx
-  rw [hc, div_le_iff₀ hη] at hcx
-  have h1 : Real.log x ≤ x / A + |Real.log A| := by
-    have h2 := Real.log_le_sub_one_of_pos (div_pos hx0 hA1)
-    rw [Real.log_div hx0.ne' hA1.ne'] at h2
-    linarith only [h2, le_abs_self (Real.log A)]
-  have h3 : κ * (x / A) ≤ η * x / 2 := by
-    rw [mul_div_assoc', div_le_iff₀ hA1]
-    have h4 := mul_le_mul_of_nonneg_right hκA hx0.le
-    linarith only [h4]
-  have h5 := mul_le_mul_of_nonneg_left h1 hκ0
-  have h6 : 0 ≤ 1 + Real.log x := by linarith only [Real.log_nonneg hx1]
-  have h7 := mul_le_mul_of_nonneg_right (hκ ▸ le_abs_self K : K ≤ κ) h6
-  linarith only [hcx, h3, h5, h7]
 
 /-- For a large side, `Λ = log (L ^ D / ε)` is large, and `Λ²` is small compared with `L`. -/
 theorem exists_side {D : ℕ} (hD : 1 ≤ D) (K x₀ : ℝ) : ∃ L₀ : ℕ, ∀ L ≥ L₀, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →

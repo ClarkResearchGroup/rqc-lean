@@ -49,7 +49,7 @@ private def upd (p : V → V) (A S : Finset V) : Finset V := (A \ cf p A) ∪ S 
 private theorem step_upd (c : ℝ) (p : V → V) (f : Finset V → ℝ) (A : Finset V) :
     layerStep c p f A = c ^ (cf p A).card * ∑ S ∈ (cf p A).powerset, f (upd p A S) := rfl
 
-private theorem mem_cf {p : V → V} {A : Finset V} {x : V} : x ∈ cf p A ↔ x ∈ A ∧ p x ∉ A := mem_filter
+theorem mem_cf {p : V → V} {A : Finset V} {x : V} : x ∈ cf p A ↔ x ∈ A ∧ p x ∉ A := mem_filter
 
 private theorem mem_upd {p : V → V} {A S : Finset V} {x : V} :
     x ∈ upd p A S ↔ (x ∈ A ∧ p x ∈ A) ∨ x ∈ S ∨ x ∈ S.image p := by
