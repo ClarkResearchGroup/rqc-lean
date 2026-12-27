@@ -368,17 +368,13 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.Colouring
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringBurnIn
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringSites
 import Designs.Strong.Additive.HigherMoments.Sweeps.Design
-import Designs.Strong.Additive.HigherMoments.Sweeps.DesignPoly
 import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
-import Designs.Strong.Additive.HigherMoments.Sweeps.Middle
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeedStatement
-import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.Ordinary
 import Designs.Strong.Additive.HigherMoments.Sweeps.RepeatedSweep
 import Designs.Strong.Additive.HigherMoments.Sweeps.SeedFilter
 import Designs.Strong.Additive.HigherMoments.Sweeps.SmallSystems
-import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 import Designs.Strong.Additive.SecondMoments.Architectures
 import Designs.Strong.Additive.SecondMoments.ArchitecturesStatement
 import Designs.Strong.Additive.SecondMoments.Matchings.MatchingLayer

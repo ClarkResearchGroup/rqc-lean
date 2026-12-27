@@ -113,8 +113,8 @@ def ordSweepsC (q g : ℕ) (γ : ℝ) : ℝ := (1 + 3456 * locC q γ * (g : ℝ)
 `n ≥ max 2 (2 pfW q k)`, `0 < t ≤ 1` and every connected `G` with `PathGapGe q k γ`: from some
 `N₀ ≤ C k log(2k) log(2nk/t)` on, any `N ≥ N₀` consecutive sweeps of `G`, after any prefix `l`, bring every sector
 `p = 0` or `p' = 0`, `1 ≤ p + p' ≤ k`, to `D(Φρ‖E Φρ) ≤ t`. -/
-theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 ≤ g) (hγ : 0 < γ) :
-    24 ≤ ordSweepsC q g γ ∧ ∀ (k n : ℕ) (t : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 →
+theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
+    ∀ (k n : ℕ) (t : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < t → t ≤ 1 →
       G.Connected → PathGapGe q k γ → 2 * pfW q k ≤ n →
       ∃ N₀ : ℕ, (N₀ : ℝ) ≤ ordSweepsC q g γ * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
         ∀ N, N₀ ≤ N → ∀ p p', (p = 0 ∨ p' = 0) → 1 ≤ p + p' → p + p' ≤ k →
@@ -128,21 +128,6 @@ theorem secLe_ordinary_sweepSharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hg : 1 
   unfold ordSweepsC
   rw [← hc₀]
   set D : ℝ := (1 + c₀) * (1 + Real.log q) + 1 with hD
-  have hD24 : 24 ≤ D := by
-    have h8 : 8 ≤ locC q γ := by
-      have h : 0 ≤ 64 * (7 / 10 + 2 * Real.log q) / γ ^ 2 :=
-        div_nonneg (by linarith only [hlq]) (sq_nonneg γ)
-      unfold locC
-      exact le_add_of_nonneg_left h
-    have hg2 : (1 : ℝ) ≤ (g : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hg)
-    have h1 : 24 ≤ c₀ := by
-      have h := mul_le_mul h8 hg2 zero_le_one (by linarith only [h8])
-      rw [hc₀]
-      linarith only [h]
-    have h2 : 1 + c₀ ≤ (1 + c₀) * (1 + Real.log q) :=
-      le_mul_of_one_le_right (by linarith only [h1]) (by linarith only [hlq])
-    linarith only [h1, h2, hD]
-  refine ⟨hD24, ?_⟩
   intro k n t G hk hn2 ht ht1 hconn hgap hn
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn2

@@ -655,7 +655,7 @@ theorem middleSweepSeed : MiddleSweepSeed := by
       le_mul_of_one_le_left hΛ0 (one_le_mul_of_one_le_of_one_le (by linarith only [hx]) hG)
     have h2 : (2 : ℝ) * pfW q k ≤ n := by linarith only [pfW_le_twelve_log hq hk, hLΛ, h1, hsmall, hΛ0]
     exact_mod_cast h2
-  obtain ⟨No, hNo, hord⟩ := (secLe_ordinary_sweepSharp q g γ hq hg hγ).2 k n t G hk hn ht0 ht1 hconn hgap hpf
+  obtain ⟨No, hNo, hord⟩ := secLe_ordinary_sweepSharp q g γ hq hγ k n t G hk hn ht0 ht1 hconn hgap hpf
   obtain ⟨T₁, hT₁⟩ : ∃ v, v = ⌈3 * (k : ℝ) * (Real.log (max 4 z⁻¹) + 2 * qsL n q k g γ t * Real.log q)⌉₊ := ⟨_, rfl⟩
   obtain ⟨E, hE⟩ : ∃ v, v = max (max (qsN n q k g γ t) No) 1 := ⟨_, rfl⟩
   have hE1 : 1 ≤ E := hE ▸ le_max_right _ _

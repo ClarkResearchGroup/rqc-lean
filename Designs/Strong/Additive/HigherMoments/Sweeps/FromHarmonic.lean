@@ -16,7 +16,6 @@ sweeps, finishes by Hilbert–Schmidt contraction. `mwN2` is of order `log (k/θ
 * `middleWinAt_of_forward`: both orders of `MiddleWinAt` follow from the forward errors of `W x B y`;
 * `aFwdLe_of_harm`: harmonic decay after a prefix and a contracting block give the forward errors;
 * `harmLe_of_ordinary_mixed`: the harmonic hypothesis from the ordinary sectors and the `Q` sectors;
-* **`middleWinAt_sweeps_of_harm`**: the middle conclusion from the harmonic decay along `N₁` sweeps;
 * `middleWinAt_smallN_sweeps`: the middle conclusion for `n ≤ C_b log (2nk/θ)`, with `O(k log (2nk/θ))` sweeps.
 -/
 
@@ -159,37 +158,6 @@ theorem mwN2_le (hg : 1 ≤ g) (hγ : 0 < γ) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ
     exact (Nat.ceil_lt_add_one (by positivity)).le
   have e : (2 / r + 1) * Λ = 2 * Λ / r + Λ := by ring
   linarith
-
-/-- **The middle conclusion from the decay of the harmonic sectors.** Suppose that after a seed, any gates and `N₁`
-consecutive sweeps every harmonic sector `a + b ≤ k` is within relative entropy `θ²/4` of Haar. Then every
-`N ≥ N₁ + mwN2 k g γ θ` consecutive sweeps give `MiddleWinAt` with error `θ`. -/
-theorem middleWinAt_sweeps_of_harm (hq : 1 ≤ q) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (hg : 1 ≤ g)
-    (hk : 1 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) {G : SimpleGraph (Fin n)} {N₁ N : ℕ} (hN : N₁ + mwN2 k g γ θ ≤ N)
-    (hharm : ∀ (a : ℕ) (W : Fin a → Edge n), MErrLe (q := q) W η → ∀ x B₁ : List (Edge n),
-      Tiled N₁ (GraphSweep G g) B₁ → ∀ a b : ℕ, a + b ≤ k →
-        HarmLe n q a b (fun _ : Unit => 1) (fun _ => List.ofFn W ++ (x ++ B₁)) (θ ^ 2 / 4)) :
-    MiddleWinAt n q k (Tiled N (GraphSweep G g)) θ 1 η := by
-  refine middleWinAt_of_forward
-    (fun B hB => tiled_reverse (Pw := GraphSweep G g) (fun _ h => graphSweep_reverse h) hB) ?_
-  intro a W hW x B y hB
-  obtain ⟨M, rfl⟩ : ∃ M, N = N₁ + M := ⟨N - N₁, by omega⟩
-  obtain ⟨B₁, B₂, rfl, hB₁, hB₂⟩ := tiled_split hB
-  have e : List.ofFn W ++ (x ++ (B₁ ++ B₂ ++ y)) = (List.ofFn W ++ (x ++ B₁)) ++ (B₂ ++ y) := by
-    simp only [List.append_assoc]
-  rw [e]
-  have hr0 : 0 ≤ sweepRate g γ := sweepRate_nonneg g γ
-  refine aFwdLe_of_harm hq _ B₂ y (c := sweepRate g γ ^ M) (by positivity) (pow_nonneg hr0 _)
-    (hharm a W hW x B₁ hB₁) ?_ ?_
-  · intro p r hr hpr
-    exact hsContr_sweeps (q := q) (k := k) hγ hgap hr hpr hg hn
-      (hasWindowsL_mono (hasWindowsL_of_tiled hB₂) fun T hT => hT.1.1)
-  · have h1 : Real.sqrt (θ ^ 2 / 4) = θ / 2 := by
-      rw [show θ ^ 2 / 4 = (θ / 2) ^ 2 by ring, Real.sqrt_sq (by positivity)]
-    have h2 : Real.sqrt (sweepRate g γ ^ M * k) ≤ θ := by
-      refine (Real.sqrt_le_sqrt (sweepRate_pow_mul_le hg hγ hk hθ (by omega))).trans_eq ?_
-      exact Real.sqrt_sq hθ.le
-    rw [h1]
-    linarith
 
 /-- **Small systems**: for `n ≤ C_b log (2nk/θ)`, `C k log(2k) log (2nk/θ)` consecutive sweeps suffice, with any seed
 accuracy; `C = smallSweepsC q g γ (C_b + 1)`. -/

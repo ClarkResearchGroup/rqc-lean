@@ -15,7 +15,7 @@ import Results.Strong.Additive.HigherMoments.Sweeps.Architectures
 
 Proofs of `RowDiam` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) and of the statements of
 `Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean`, from `periodicDesign`, `periodicProfileDesign` and
-`sweepSharpDesignPoly`.
+`sweepSharpDesign`.
 
 ## Main results
 
@@ -27,23 +27,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign StrongDesign.GridDBrick
-
-/-! ## Arithmetic of `A` -/
-
-/-- `log (2nk/ε) ≤ A` and `1 ≤ log (2nk/ε)`. -/
-theorem log_le_rowA {k n : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    Real.log (2 * n * k / ε) ≤ rowA k n ε ∧ 1 ≤ Real.log (2 * n * k / ε) ∧ Real.log n ≤ Real.log (2 * n * k / ε) := by
-  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  obtain ⟨h1, h2⟩ := headline_logs hk hn hε hε1
-  have hnX : (n : ℝ) ≤ 2 * n * k / ε := by
-    rw [le_div_iff₀ hε]
-    have h := mul_le_mul_of_nonneg_left hε1 hn0.le
-    have h' := le_mul_of_one_le_right (by positivity : (0 : ℝ) ≤ 2 * n) (show (1 : ℝ) ≤ k by linarith)
-    linarith only [h, h', hn0]
-  have hkl : 1 ≤ (k : ℝ) * Real.log (2 * k) := one_le_mul_of_one_le_of_one_le (by linarith) h1
-  refine ⟨le_mul_of_one_le_left (by linarith) hkl, by linarith, Real.log_le_log hn0 hnX⟩
 
 /-! ## Degree at most `q² + 1`: the diameter -/
 
@@ -210,18 +193,19 @@ theorem rowExpander : RowExpander := by
 /-- **`RowGrid` holds.** -/
 theorem rowGrid : RowGrid := by
   intro q D hq hD
-  obtain ⟨C, A, hC, hA, H⟩ := sweepSharpDesignPoly q (4 * D - 2) hq (by omega)
-  set C' : ℝ := 156 * (D : ℝ) ^ 2 + 194 * (2 + A) + 1026 + C with hC'
+  have hC := sweepC_pos (q := q) (g := 4 * D - 2) (by omega) (by omega)
+  have H := sweepSharpDesign q (4 * D - 2) hq (by omega)
+  generalize sweepC q (4 * D - 2) = C at hC H
+  set C' : ℝ := 156 * (D : ℝ) ^ 2 + 3742 + C with hC'
   have hD2 : (0 : ℝ) ≤ 156 * (D : ℝ) ^ 2 := by positivity
   refine ⟨C', by linarith, fun k L s M ε σ S hk hL hε hε1 hσ hS hs => ?_⟩
   have : NeZero q := ⟨by omega⟩
   have hn : 2 ≤ L ^ D := GridD.two_le_pow hD hL
   have hB := period_isGSweep hL hσ 0
-  obtain ⟨h0, h1, h2⟩ := headline_seed_log (A := A) hk hn hε hε1 hA
-  obtain ⟨ha, -, hln⟩ := log_le_rowA hk hn hε hε1
-  set ε' := (ε / (2 * ((L ^ D : ℕ) : ℝ) * k)) ^ A with hε'
+  obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1
+  obtain ⟨ha, ha1, hln⟩ := log_le_rowA hk hn hε hε1
+  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
   have hε'0 : 0 < ε' := by
-    have : (0 : ℝ) < ((L ^ D : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < L ^ D)
     have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
     positivity
   have hlog : Real.log ((L : ℝ) ^ (2 * D) / ε') =
@@ -244,30 +228,20 @@ theorem rowGrid : RowGrid := by
     nlinarith
   · refine (hasWindows_iff S 1 _).2 (hasWindowsL_one_tiled.2 ⟨[], _, [], ?_, by rw [List.nil_append, List.append_nil]⟩)
     exact tiled_const_iff.2 (hS.trans (brickwork_eq_replicate hσ s))
-  · rw [← hε']
-    set a := rowA k (L ^ D) ε with haa
-    have e : C * k * Real.log (2 * k) * Real.log (2 * ((L ^ D : ℕ) : ℝ) * k / ε) = C * a := by
-      rw [haa, rowA]
-      ring
-    have h1' : Real.log (((L ^ D : ℕ) : ℝ) / ε') ≤ (1 + A) * a := by
-      rw [haa, rowA]
-      exact h1
-    have h2' : 1 ≤ a := by
-      rw [haa, rowA]
-      exact h2
+  · set a := rowA k (L ^ D) ε with haa
+    have h2' : 1 ≤ a := ha1.trans ha
     have hP0 : 0 ≤ 78 * (D : ℝ) ^ 2 * L + 97 * Real.log ((L : ℝ) ^ (2 * D) / ε') + 512 := by
       have : 0 ≤ Real.log ((L : ℝ) ^ (2 * D) / ε') := by
         rw [hlog]
         exact add_nonneg hln0 h0
       positivity
     have hceil := (Nat.ceil_lt_add_one hP0).le
-    have hlogle : Real.log ((L : ℝ) ^ (2 * D) / ε') ≤ (2 + A) * a := by
+    have hlogle : Real.log ((L : ℝ) ^ (2 * D) / ε') ≤ 14 * a := by
       rw [hlog]
-      linear_combination h1' + hln + ha
+      linarith only [h1, h2, hln, ha]
     have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-    have hx : 0 ≤ (194 * (2 + A) + 1026 + C) * L := mul_nonneg (by linarith) hL0
+    have hx : 0 ≤ (3742 + C) * L := mul_nonneg (by linarith) hL0
     have hy : 0 ≤ 156 * (D : ℝ) ^ 2 * a := mul_nonneg hD2 (by linarith)
-    rw [e]
     rw [hC'] at hs
     linear_combination hs + 2 * hceil + 194 * hlogle + hx + hy + 1026 * h2'
 

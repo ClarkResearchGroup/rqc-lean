@@ -1046,13 +1046,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeStarConstCasc
 #print axioms StrongKDesign.randomEdgeDiamConstCasc
 -- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
--- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean,
--- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean and
--- Designs/Strong/Additive/HigherMoments/Sweeps/Statement.lean)
+-- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean and
+-- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean)
 #print axioms StrongKDesign.periodicDesign
 #print axioms StrongKDesign.periodicProfileDesign
 #print axioms StrongKDesign.sweepSharpDesign
-#print axioms StrongKDesign.sweepSharpDesignPoly
 #print axioms StrongKDesign.rowDiam
 #print axioms StrongKDesign.rowPathCycle
 #print axioms StrongKDesign.rowTree
@@ -1060,8 +1058,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.rowExpander
 #print axioms StrongKDesign.rowGrid
 -- Middle theorems for sweeps and harmonic reassembly (statements in Designs/Strong/Additive/HigherMoments/Sweeps/)
-#print axioms StrongKDesign.middleSweepSharp
-#print axioms StrongKDesign.middleSweepSharp_ge
 #print axioms StrongKDesign.middleSweepSeed
 #print axioms StrongKDesign.harmonicReassembly
 -- Two-copy counts for sweeps (statements in Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean,
