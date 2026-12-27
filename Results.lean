@@ -7,6 +7,7 @@ import Results.Definitions.Equivalence
 import Results.Definitions.Laws
 import Results.Definitions.ScheduleLaw
 import Results.LowerBounds.ChainDepth
+import Results.LowerBounds.EveryCircuit
 import Results.LowerBounds.GateCount
 import Results.LowerBounds.Geometry
 import Results.LowerBounds.RelativeError

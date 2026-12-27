@@ -368,6 +368,10 @@ import Misc.Designs.Sharpenings.UniversalLineStatement
 import Misc.Designs.Sharpenings.UniversalStatement
 import Misc.Designs.Sharpenings.Wall
 import Misc.Designs.Sharpenings.WallStatement
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.Matchings
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.MatchingsDepth
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.MatchingsReturn
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.Statement
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.CompleteK1
 import Misc.Designs.StrongDesign.Core.SiteWeight

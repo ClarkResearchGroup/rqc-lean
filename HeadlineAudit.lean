@@ -194,6 +194,15 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.chainRelDepthLower
 #print axioms StrongKDesign.brickworkRelDepthLower
 
+/-! ### `Results/LowerBounds/EveryCircuit.lean` -/
+
+#print axioms StrongKDesign.strongDepthLowerSharp
+#print axioms StrongKDesign.strongRelGatesLowerSharp
+#print axioms StrongKDesign.strongRelDepthLowerSharp
+#print axioms StrongKDesign.randomEdgeAdditiveLowerSharp
+#print axioms StrongKDesign.randomEdgeRelativeLowerSharp
+#print axioms StrongKDesign.randomEdgeStrongRelLowerSharp
+
 /-! ### `Results/LowerBounds/GateCount.lean` -/
 
 #print axioms StrongKDesign.gateCountLower
@@ -343,6 +352,12 @@ example : StrongKDesign.BrickworkDepthLower := StrongKDesign.brickworkDepthLower
 example : StrongKDesign.ChainRelLower := StrongKDesign.chainRelLower
 example : StrongKDesign.ChainRelDepthLower := StrongKDesign.chainRelDepthLower
 example : StrongKDesign.BrickworkRelDepthLower := StrongKDesign.brickworkRelDepthLower
+example : StrongKDesign.StrongDepthLowerSharp := StrongKDesign.strongDepthLowerSharp
+example : StrongKDesign.StrongRelGatesLowerSharp := StrongKDesign.strongRelGatesLowerSharp
+example : StrongKDesign.StrongRelDepthLowerSharp := StrongKDesign.strongRelDepthLowerSharp
+example : StrongKDesign.RandomEdgeAdditiveLowerSharp := StrongKDesign.randomEdgeAdditiveLowerSharp
+example : StrongKDesign.RandomEdgeRelativeLowerSharp := StrongKDesign.randomEdgeRelativeLowerSharp
+example : StrongKDesign.RandomEdgeStrongRelLowerSharp := StrongKDesign.randomEdgeStrongRelLowerSharp
 example : StrongKDesign.GateCountLower := StrongKDesign.gateCountLower
 example : StrongKDesign.MatchingDepthLower := StrongKDesign.matchingDepthLower
 example : StrongKDesign.WeakDepthNecessary := StrongKDesign.weakDepthNecessary

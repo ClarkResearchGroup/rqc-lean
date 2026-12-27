@@ -449,6 +449,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.twoDesignPerfectMatchingsLarge
 #print axioms StrongDesign.twoDesignPairsSharp
 #print axioms StrongDesign.relativeDesignMatchingsSharp
+#print axioms StrongDesign.weakDesignMatchingsSharp
 #print axioms StrongDesign.RandomSchedule.advantage_opposite_le_osc
 #print axioms StrongDesign.advantage_same_le_labelKernel
 
