@@ -5,8 +5,8 @@ import Designs.KCopies.Step7CloseRecursion.Constants
 # Numerical bounds of the cutoff and of the number of sweeps
 
 `qsL` is the cutoff on the sizes of the Bell weights and `qsN` the number of sweeps in the decay theorem for mixed
-sectors (`Designs/KCopies/Step7CloseRecursion/Decay.lean`). `qs_bounds` bounds them with a constant that is not
-specified; here it is explicit, for every lower bound `γ ≥ 1/5` on the path gap.
+sectors (`Designs/KCopies/Step7CloseRecursion/Decay.lean`). They are bounded here with
+explicit constants, for every lower bound `γ ≥ 1/5` on the path gap.
 
 Notation of the comments: `x = log q`, `l = 1 + x`, `G = 1 + log g`, `L = log (2k)`, `Λ = log (2nk/t)`.
 

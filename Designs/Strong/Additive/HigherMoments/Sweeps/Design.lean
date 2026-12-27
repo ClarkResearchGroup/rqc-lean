@@ -1,13 +1,12 @@
 import Designs.KCopies.TwoHalves.Layout
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
-import Designs.Strong.Additive.HigherMoments.Sweeps.Statement
 import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!
 # Strong `k`-designs from strong 2-designs at accuracy `ε⁴ / (160000 k⁶)`
 
 `SweepSharpDesign` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) from the middle theorem with a seed
-of constant accuracy. `DesignPoly.lean` has the version with seed accuracy `(ε / (2nk))^A`.
+of constant accuracy.
 
 ## Main results
 
