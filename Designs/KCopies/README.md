@@ -210,8 +210,7 @@ the path gap does not.
 - **Seed of constant accuracy.** Colouring the sites turns the two-copy marginals left by the seed into bounds on the weight of
   entangled pairs on all regions at once (`Colouring*`, `SeedFilter` and `MiddleSeed` in
   `Designs/Strong/Additive/HigherMoments/Sweeps/`). `middleSweepSeed` needs seed error `θ²/(64k²)`,
-  independent of `n`, and gives the strong-design bound `sweepSharpDesign`; `middleSweepSharp` needs a seed error that is a power of
-  `θ/(nk)`, and gives `sweepSharpDesignPoly`. Both handle small `n` by Hilbert–Schmidt contraction alone (`Designs/Strong/Additive/HigherMoments/Sweeps/SmallSystems`).
+  independent of `n`, and gives the strong-design bound `sweepSharpDesign`. Small `n` is handled by Hilbert–Schmidt contraction alone (`Designs/Strong/Additive/HigherMoments/Sweeps/SmallSystems`).
 - **Random matchings** (`Designs/Strong/Additive/HigherMoments/Matchings/`). The same plan with averages over the matching layers: the seed is `matchingSeed`
   (`Designs/Strong/Additive/SecondMoments/Matchings/SeedLaw`), the middle theorem `middleMatching`, the design
   `matchingDesign` (`Designs/Strong/Additive/HigherMoments/Matchings/Design`).

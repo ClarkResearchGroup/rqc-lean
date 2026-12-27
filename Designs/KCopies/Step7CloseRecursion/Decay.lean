@@ -17,9 +17,7 @@ linear in `k`), and the blocks are glued with the constant `2` (`haarCE_le_famil
 
 * `qsec_decay_of_family_static`: the closing recursion with an abstract static bound and an abstract gluing constant;
 * `sum_block_Drel_latIndepCE_le_production`: the static bound of a weighted family of blocks after one sweep;
-* **`qsec_sweep_sharp_of_cap`**: entropy at most `t` after `qsN` sweeps, from a cap on the Bell weights;
-* **`qsecLe_sweep_sharp`**: `QSecLe` at `t` after a seed with `(1,1)` error `q^{−2 qsL}` and `qsN` sweeps;
-* **`qsec_sweep_sharp`**: both, with `qsL ≤ C log(2nk/t)` and `qsN ≤ C k log(2k) log(2nk/t)`.
+* **`qsec_sweep_sharp_of_cap`**: entropy at most `t` after `qsN` sweeps, from a cap on the Bell weights.
 -/
 
 open Matrix
@@ -405,70 +403,6 @@ theorem qsec_sweep_sharp_of_cap (hq : 2 ≤ q) (hk : 2 ≤ k) (hγ : 0 < γ) (hg
   have e1 : ∀ a b D : ℝ, a * b / D = a * (b / D) := fun a b D => mul_div_assoc a b D
   rw [e1 (1 / (q : ℝ) ^ (2 * gsM q k g γ)) ((∑ i, pW (G := G) (M := gsM q k g γ) π 1 i) * sdB q k r r')] at key
   linarith
-
-/-- **The `Q` sectors along consecutive sweeps, with cost `k log(2k)`.** On a connected graph with `qsL ≤ n`, after a
-seed with `(1,1)` error at most `q^{−2 qsL}` and `N ≥ qsN` consecutive graph sweeps, a `Q`-supported state is within
-`t` of its global twirl. -/
-theorem qsecLe_sweep_sharp (hq : 2 ≤ q) (hk : 2 ≤ k) (hγ : 0 < γ) (hgap : PathGapGe q k γ) (ht : 0 < t)
-    {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {r r' : ℕ} (hrk : r + r' + 2 ≤ k)
-    (hL : qsL n q k g γ t ≤ n) {b : ℕ} (W : Fin b → Edge n)
-    (hW : MErrLe (q := q) W (1 / (q : ℝ) ^ (2 * qsL n q k g γ t)))
-    {Bs : ℕ → List (Edge n)} (hB : ∀ t, GraphSweep G g (Bs t)) {N : ℕ} (hN : qsN n q k g γ t ≤ N) :
-    QSecLe n q r r' (List.ofFn W ++ winList Bs N) t := by
-  intro α _ _ ρ₀ hρ₀ hQ
-  have hN1 : 1 ≤ N := (one_le_qsN n q k g γ t).trans hN
-  have hn1 : 1 ≤ n := by have := amax_lt_qsL n q k g γ t; omega
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hδ₀ : (0 : ℝ) < min 1 (1 / (q : ℝ) ^ (2 * qsL n q k g γ t)) := lt_min one_pos (by positivity)
-  refine le_of_tendsto ((continuousWithinAt_Drel_chanList _ α hρ₀).tendsto.comp (Rqc.tendsto_mixId hρ₀)) ?_
-  filter_upwards [Ioo_mem_nhdsGT hδ₀] with δ hδ
-  have hδ1 : δ ≤ 1 := hδ.2.le.trans (min_le_left _ _)
-  set ρ := chanList (r + 1) (r' + 1) α (List.ofFn W) (Rqc.mixId δ ρ₀) with hρdef
-  have hpd : ρ.PosDef := posDef_chanList _ _ α _ (Rqc.posDef_mixId hρ₀.1 hρ₀.2 hδ.1 hδ1)
-  have htr : ρ.trace.re = 1 := by rw [hρdef, trace_chanList]; exact Rqc.re_trace_mixId hρ₀.2 δ
-  have key := qsec_sweep_sharp_of_cap (g := g) hq hk hγ hgap ht hconn (by omega) hL hB hpd htr
-    (fun s i hi S _ hS => by
-      have h := bellK_cap_of_seed hq hn1 W hW (winList Bs s ++ (Bs s).take i) hρ₀ hQ hδ.1 hδ1
-        (hδ.2.le.trans (min_le_right _ _)) S hS
-      rw [chanList_append, chanList_append, ← hρdef, ← winState_eq_chanList, ← sweepState_gateSeq_take _ _ hi] at h
-      exact h) hN hN1
-  unfold swX at key
-  rw [winState_eq_chanList, hρdef, ← chanList_append] at key
-  exact key
-
-/-- **The `Q` sectors with cost `k log(2k) log(2nk/t)`.** `C` depends only on `q`, `g` and the lower bound `γ` on the
-path gap. There are a cutoff `L ≤ min(n, C log(2nk/t))` and a number of sweeps `N ≤ C k log(2k) log(2nk/t)` such that
-(a) a cap on the Bell weights on at most `L` sites at all times gives entropy at most `t` after `N` or more sweeps, and
-(b) so does a seed with `(1,1)` error `q^{−2L}`. -/
-theorem qsec_sweep_sharp (q g : ℕ) (γ : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (k n : ℕ) (t : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 0 < t → t ≤ 1 → G.Connected →
-      PathGapGe q k γ → C * Real.log (2 * n * k / t) ≤ n →
-      ∃ L N : ℕ, L ≤ n ∧ (L : ℝ) ≤ C * Real.log (2 * n * k / t) ∧
-        (N : ℝ) ≤ C * k * Real.log (2 * k) * Real.log (2 * n * k / t) ∧
-        (∀ (r r' : ℕ), r + r' + 2 ≤ k → ∀ Bs : ℕ → List (Edge n), (∀ s, GraphSweep G g (Bs s)) →
-          ∀ (α : Type) [Fintype α] [DecidableEq α]
-            (ρ₀ : Matrix (PReg n q (r + 1) (r' + 1) × α) (PReg n q (r + 1) (r' + 1) × α) ℂ),
-            ρ₀.PosDef → ρ₀.trace.re = 1 →
-            (∀ s, ∀ i ≤ (Bs s).length, ∀ S : Finset (Fin n), 1 ≤ S.card → S.card ≤ L →
-              (bellK α S * gst (r + 1) (r' + 1) α Bs ρ₀ s i).trace.re ≤ 3 * bellU q S) →
-            ∀ T : ℕ, N ≤ T → 1 ≤ T → swX (r + 1) (r' + 1) α Bs ρ₀ T ≤ t) ∧
-        (∀ (r r' : ℕ), r + r' + 2 ≤ k → ∀ (b : ℕ) (W : Fin b → Edge n),
-          MErrLe (q := q) W (1 / (q : ℝ) ^ (2 * L)) → ∀ Bs : ℕ → List (Edge n), (∀ s, GraphSweep G g (Bs s)) →
-          ∀ T : ℕ, N ≤ T → QSecLe n q r r' (List.ofFn W ++ winList Bs T) t) := by
-  obtain ⟨C, hC, H⟩ := qs_bounds q g γ hq hγ
-  refine ⟨C, hC, fun k n t G hk ht ht1 hconn hgap hCn => ?_⟩
-  classical
-  have hn : 1 ≤ n := by
-    have := hconn.nonempty
-    obtain ⟨v⟩ := this
-    exact Nat.one_le_iff_ne_zero.2 fun h => by subst h; exact v.elim0
-  obtain ⟨hLb, hNb⟩ := H k n t hk hn ht ht1
-  have hLn : qsL n q k g γ t ≤ n := by exact_mod_cast hLb.trans hCn
-  refine ⟨qsL n q k g γ t, qsN n q k g γ t, hLn, hLb, hNb, ?_, ?_⟩
-  · intro r r' hrk Bs hB α _ _ ρ₀ hρ₀ htr hcap T hT hT1
-    exact qsec_sweep_sharp_of_cap hq hk hγ hgap ht hconn (by omega) hLn hB hρ₀ htr hcap hT hT1
-  · intro r r' hrk b W hW Bs hB T hT
-    exact qsecLe_sweep_sharp hq hk hγ hgap ht hconn hrk hLn W hW hB hT
 
 end StrongKDesign
 

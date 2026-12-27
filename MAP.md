@@ -33,7 +33,7 @@ Folders of `Designs/`:
 | `Model/` | the objects that the statements are about, and what follows directly from the definitions: gates, schedules, random edges and matchings, the notions of error used in proofs; `TwoQueries/` for experiments with two queries |
 | `Graphs/` | graphs without gates: grids, trees, tilings, packings, colourings, edge weights |
 | `Constants/` | bounds on the constants of `Results/`, and constants of intermediate results for `k` copies |
-| `Operational/` | the operational definitions are equivalent to the errors used in the proofs |
+| `Operational/` | the operational definitions are equivalent to the errors used in the proofs; `Coherent/`: queries whose type is chosen in superposition |
 | `CutBounds/` | lower bounds on errors from one or several cuts, which upper-bound proofs use |
 | `TwoCopies/` | general theory of 2-designs: `VoterReduction/` (two-query experiments reduce to a classical process), `Criteria/` (influence and connectivity), `ConflictCounts/` (independent blocks), `WeightFunction/`, `ConnectedBlocks/` (relative error from connected windows), `MeasurableError/`. Guide: `Designs/TwoCopies/README.md` |
 | `KCopies/` | the steps of the `k`-design proof that do not depend on the architecture: averages, pairs of a forward and a conjugate copy, `Step1EntropyGrows/` to `Step8PairsBack/`, and `TwoHalves/` (`cascadeLift`, joining the two halves of a circuit). Guide: `Designs/KCopies/README.md` |
@@ -102,7 +102,8 @@ Projects with their own README describe their layout there.
   `Designs/KCopies/Step2GatesToRegion/PathGapValue.lean` and `RegionNorms.lean` (`Misc` may import it too).
 - **File names in `Designs/`.** A folder per topic, and a file name that says what the file proves; a file with the definitions and
   intermediate statements of a folder is called `Statement.lean`. No two paths differ only in upper and lower case.
-- **Definitions of approximate designs.** They are in `Results/Definitions/`: `Designs.lean`, `DesignVariants.lean`, and `Laws.lean`,
+- **Definitions of approximate designs.** They are in `Results/Definitions/`: `Designs.lean`, `DesignVariants.lean`,
+  `CoherentDesigns.lean` (query types chosen in superposition; proofs in `Designs/Operational/Coherent/`), and `Laws.lean`,
   `ScheduleLaw.lean` for the laws of circuits. `Designs.lean`, `Equivalence.lean`, `Laws.lean` and the proofs of the equivalences
   (`Designs/ApproxDesign/{Basic, Parallel, MomentOrder, Equivalence, StrongMono}.lean`) are the same files as in the public repository, except
   for import lines and for paths in docstrings, and are changed only together with it. The other notions of error (`SErrLe`, `MeasErrLe`,

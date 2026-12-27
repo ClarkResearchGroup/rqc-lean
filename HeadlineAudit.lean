@@ -163,6 +163,8 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Weak/Additive.lean` -/
 
 #print axioms ApproxDesign.relativeImpliesWeak
+#print axioms ApproxDesign.coherentDoubling
+#print axioms ApproxDesign.coherentIffStrongTwo
 
 /-! ### `Results/Weak/Relative/SecondMoments.lean` -/
 
@@ -320,6 +322,8 @@ example : StrongKDesign.StrongRelRandomPairs := StrongKDesign.strongRelRandomPai
 example : StrongKDesign.MatchingRelOrder := StrongKDesign.matchingRelOrder
 example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
 example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
+example : ApproxDesign.CoherentDoubling := ApproxDesign.coherentDoubling
+example : ApproxDesign.CoherentIffStrongTwo := ApproxDesign.coherentIffStrongTwo
 example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
 example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule

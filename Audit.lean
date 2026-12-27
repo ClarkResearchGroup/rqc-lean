@@ -1047,13 +1047,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.randomEdgeStarConstCasc
 #print axioms StrongKDesign.randomEdgeDiamConstCasc
 -- Sweeps of a connected graph: strong k-designs in k log(2k) log(2nk/ε) sweeps (statements in
--- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean,
--- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean and
--- Designs/Strong/Additive/HigherMoments/Sweeps/Statement.lean)
+-- Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean and
+-- Results/Strong/Additive/HigherMoments/Sweeps/Architectures.lean)
 #print axioms StrongKDesign.periodicDesign
 #print axioms StrongKDesign.periodicProfileDesign
 #print axioms StrongKDesign.sweepSharpDesign
-#print axioms StrongKDesign.sweepSharpDesignPoly
 #print axioms StrongKDesign.rowDiam
 #print axioms StrongKDesign.rowPathCycle
 #print axioms StrongKDesign.rowTree
@@ -1061,8 +1059,6 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.rowExpander
 #print axioms StrongKDesign.rowGrid
 -- Middle theorems for sweeps and harmonic reassembly (statements in Designs/Strong/Additive/HigherMoments/Sweeps/)
-#print axioms StrongKDesign.middleSweepSharp
-#print axioms StrongKDesign.middleSweepSharp_ge
 #print axioms StrongKDesign.middleSweepSeed
 #print axioms StrongKDesign.harmonicReassembly
 -- Two-copy counts for sweeps (statements in Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean,
@@ -1218,6 +1214,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ApproxDesign.isWeakDesign_iff_wordErrLe
 #print axioms ApproxDesign.weakErrLe_of_isWeakDesign
 #print axioms ApproxDesign.relativeImpliesWeak
+
+-- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally invariant law
+#print axioms ApproxDesign.coherent_tv_le_of_measure
+#print axioms ApproxDesign.isCoherentDesign_append
+#print axioms ApproxDesign.isCoherentDesign_two_of_locallyInvariant
 
 -- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the hypothesis
 -- of the theorem in Results/, which includes adaptive queries.

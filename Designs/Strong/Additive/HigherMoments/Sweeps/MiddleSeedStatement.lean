@@ -7,8 +7,7 @@ import Results.Constants
 This file imports only Mathlib (through the protected files it imports) and is part of the audit surface.
 
 * `MiddleSweepSeed`: the middle theorem with cost `k log(2k) log(2nk/θ)` in which the seed's `(1,1)` error is
-  `θ² / (64 k²)`. It does not depend on the number `n` of sites. Compare `MiddleSweepSharp`
-  (`MiddleStatement.lean`), where the error is only bounded below by a power of `θ / (nk)`.
+  `θ² / (64 k²)`. It does not depend on the number `n` of sites.
 
 The constant `sweepC q g` (`Results/Constants.lean`) depends only on the local dimension `q` and the sweep parameter
 `g`.
