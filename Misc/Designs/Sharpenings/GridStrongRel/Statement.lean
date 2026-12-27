@@ -9,8 +9,8 @@ This file imports only Mathlib (through the Statement files it imports).
 
 `GridStrongRelSharp`: on the open grid with `n = L ^ D` sites, `D ≥ 2`, the depth at which brickwork becomes a strong
 2-design with relative error `ε` is `2 D (2 n log q + log (1/ε)) / log (1/lam)`, up to a factor `1 + o(1)`, from above
-and from below. The number `lam` is the decay rate of an elementary probability: a Pauli matrix on one site is conjugated
-by `t` periods of the circuit and again acts on one site only.
+and from below. The number `lam` is the decay rate of an elementary probability: a Pauli matrix on one site is
+conjugated by `t` periods of the circuit and again acts on one site only.
 
 * `siteProb` is this probability for the best starting site, and `IsSiteRate` says that `lam` is its decay rate.
 * `lam` is measured on grids whose side is larger than the time. The depth of the design is of order `n`, much larger
