@@ -71,11 +71,7 @@ of Parella-Dilm\'e, Barber\`a-Rodr\'iguez, Oliviero and Mele (arXiv:2608.13491).
 (\texttt{Results/Definitions/Designs.lean}), in terms of experiments with a memory, arbitrary channels before the queries
 and any finite measurement at the end. \texttt{RelativeIffMomentOrder} and \texttt{StrongIffTV}
 (\texttt{Results/Definitions/Equivalence.lean}) state that they agree with the definitions above. The bounds for specific architectures
-(Theorem~\ref{thm:arch}) are stated with \texttt{IsStrongDesign}. There the type of each query is fixed in advance.
-\texttt{IsCoherentDesign} (\texttt{Results/Definitions/CoherentDesigns.lean}) allows a superposition of types, and of querying and not
-querying. For two queries and circuits that touch every site the two notions are the same (\texttt{CoherentIffStrongTwo}); for $t$
-queries they agree up to a factor $2$ in the depth, with error $\varepsilon^2/(8(2t+1)^2)$ for the single circuit
-(\texttt{CoherentDoubling}). The general criteria (\texttt{wallBlocks},
+(Theorem~\ref{thm:arch}) are stated with \texttt{IsStrongDesign}. The general criteria (\texttt{wallBlocks},
 \texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}), the bound \texttt{twoDesignWeak} for two queries in the
 same direction and most of the results in \texttt{Misc/} are stated for experiments whose intermediate channel is a single unitary and
 whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and
