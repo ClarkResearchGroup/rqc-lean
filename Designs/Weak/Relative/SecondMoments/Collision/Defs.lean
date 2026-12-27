@@ -5,19 +5,19 @@ import Designs.TwoCopies.Criteria.SameKernel
 # Collision probability and relative error: definitions
 
 Notation for the comparison of the relative error of a circuit with its mean collision probability, two copies. Labels
-`x ∈ {±1}ⁿ` say on each site whether the two copies are symmetric or antisymmetric; `piWeight q` is their product law and
-`schedKernel q S` the transition kernel of a schedule `S` (the first gate of the list acts first).
+`x ∈ {±1}ⁿ` say on each site whether the two copies are symmetric or antisymmetric; `piWeight q` is their product law
+and `schedKernel q S` the transition kernel of a schedule `S` (the first gate of the list acts first).
 
 * `act q S f`: the gates of `S` applied to a density `f` with respect to `piWeight q`, the first gate first.
 * `relDev q S a b`: relative deviation of the kernel of `S` from its Haar value. At `a = b = plus` it is the relative
   deviation of the mean collision probability.
 * `xFactor`, `zFactor`, `blockProd`: the functions `χ_R - q^{-|R|}` and `1 - q^{-|R|} χ_R` of a set `R` of sites, and
   products of them.
-* `setBasis q A`: the product of `x_i - 1/q` over `A` and of `1 - x_i/q` over the other sites. `setStep` and `setAct` are
-  the action of one gate and of a schedule on coefficients in this basis.
+* `setBasis q A`: the product of `x_i - 1/q` over `A` and of `1 - x_i/q` over the other sites. `setStep` and `setAct`
+  are the action of one gate and of a schedule on coefficients in this basis.
 * `unitState q P ζ`: the product law conditioned on the parity `ζ R` of every part `R` of a partition `P`.
-* `LooseRare q c η f`: `f` is a mixture of unit states whose parts are single sites, sets with at least `c` sites, or the
-  set of all sites, and all sites of `Z` are single with probability at most `η ^ |Z|`.
+* `LooseRare q c η f`: `f` is a mixture of unit states whose parts are single sites, sets with at least `c` sites, or
+  the set of all sites, and all sites of `Z` are single with probability at most `η ^ |Z|`.
 * `cuts F A`: how often the membership in `A` changes along the list `F` of sites.
 -/
 

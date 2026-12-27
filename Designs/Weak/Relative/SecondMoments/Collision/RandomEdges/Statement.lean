@@ -4,8 +4,8 @@ import Designs.TwoCopies.ConnectedBlocks.EquilibrationStatement
 /-!
 # Collision probability and relative error, random edges: statement for the label chain
 
-`CollisionRelativeRandomEdges`: `T` independent uniformly random edges of a connected graph with `E` edges act first, then
-a fixed circuit `S`. If `T ≥ C E`, the relative deviation of the averaged label chain from Haar is at most
+`CollisionRelativeRandomEdges`: `T` independent uniformly random edges of a connected graph with `E` edges act first,
+then a fixed circuit `S`. If `T ≥ C E`, the relative deviation of the averaged label chain from Haar is at most
 `C exp (- T/(C E))` times the deviation of `S` alone at the labels that are all `+`. The constant depends on `q` only.
 
 `S` is fixed and only the first `T` gates are averaged. So the bound can be summed over `S` with any weights, which is
