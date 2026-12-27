@@ -325,6 +325,15 @@ import Misc.Designs.Sharpenings.Sharp1D.Proof
 import Misc.Designs.Sharpenings.Sharp1D.RunSum
 import Misc.Designs.Sharpenings.Sharp1D.Statement
 import Misc.Designs.Sharpenings.Sharp1D.Walls
+import Misc.Designs.Sharpenings.SlowestGraph.Boundary
+import Misc.Designs.Sharpenings.SlowestGraph.Counting
+import Misc.Designs.Sharpenings.SlowestGraph.Fill
+import Misc.Designs.Sharpenings.SlowestGraph.Lower
+import Misc.Designs.Sharpenings.SlowestGraph.Potentials
+import Misc.Designs.Sharpenings.SlowestGraph.Proof
+import Misc.Designs.Sharpenings.SlowestGraph.Statement
+import Misc.Designs.Sharpenings.SlowestGraph.Upper
+import Misc.Designs.Sharpenings.SlowestGraph.WordPath
 import Misc.Designs.Sharpenings.TreeDesign
 import Misc.Designs.Sharpenings.TreeDesignStatement
 import Misc.Designs.Sharpenings.Universal
