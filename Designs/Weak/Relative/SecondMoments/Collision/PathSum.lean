@@ -49,10 +49,7 @@ def addRun (p : Bool × Finset (Fin n)) : List (Bool × Finset (Fin n)) → List
 
 theorem runs_cons (p : Bool × Finset (Fin n)) (L : List (Bool × Finset (Fin n))) :
     runs (p :: L) = addRun p (runs L) := by
-  first
-    | (rw [runs.eq_def (p :: L)]; cases runs L <;> rfl)
-    | (cases h : runs L <;> simp [runs, addRun, h])
-    | rfl
+  cases h : runs L <;> simp [runs, addRun, h]
 
 /-- The first run has the colour of the first block. -/
 theorem exists_runs_cons (c : Bool) (R : Finset (Fin n)) (L : List (Bool × Finset (Fin n))) :
@@ -126,16 +123,15 @@ theorem coloured_cons (R : Finset (Fin n)) (U : List (Finset (Fin n))) (A : Fin 
     coloured (R :: U) A = (A 0, R) :: coloured U fun i => A i.succ := by
   have h : List.ofFn (fun i : Fin (U.length + 1) => (A i, (R :: U).get i)) =
       (A 0, R) :: List.ofFn (fun i : Fin U.length => (A i.succ, U.get i)) := by
-    rw [List.ofFn_succ] <;> rfl
+    rw [List.ofFn_succ]
+    rfl
   exact h
 
 theorem sum_coloured_nil (f : List (Bool × Finset (Fin n)) → ℝ) :
     ∑ A : Fin ([] : List (Finset (Fin n))).length → Bool, f (coloured [] A) = f [] := by
   have h : ∀ A : Fin 0 → Bool, f (coloured [] A) = f [] := fun A => congrArg f List.ofFn_zero
   have h2 : ∑ A : Fin 0 → Bool, f (coloured [] A) = f [] := by
-    first
-      | (rw [Finset.sum_congr rfl fun A _ => h A, Fintype.sum_unique]; done)
-      | simp [h]
+    rw [Finset.sum_congr rfl fun A _ => h A, Fintype.sum_unique]
   exact h2
 
 /-- The first unit has one of two colours. -/
@@ -245,24 +241,17 @@ def pathValue (x K : ℝ) (E B : Finset (Fin n)) : List (Finset (Fin n)) → Boo
 
 theorem pathValue_nil_true (x K : ℝ) (E B : Finset (Fin n)) (c : Bool) {b : Prop} (hb : b) :
     pathValue x K E B [] c b = 1 := by
-  first
-    | exact ite_eq_left hb
-    | (rw [pathValue.eq_def]; exact ite_eq_left hb)
+  exact ite_eq_left hb
 
 theorem pathValue_nil_false (x K : ℝ) (E B : Finset (Fin n)) (c : Bool) {b : Prop} (hb : ¬b) :
     pathValue x K E B [] c b = 0 := by
-  first
-    | exact ite_eq_right hb
-    | (rw [pathValue.eq_def]; exact ite_eq_right hb)
+  exact ite_eq_right hb
 
 open Classical in
 theorem pathValue_cons (x K : ℝ) (E B R : Finset (Fin n)) (U : List (Finset (Fin n))) (c : Bool) (b : Prop) :
     pathValue x K E B (R :: U) c b = x ^ misfits E R c * pathValue x K E B U c (b ∨ HasAgreement B R c) +
       if b then K * (x ^ misfits E R (!c) * pathValue x K E B U (!c) (HasAgreement B R (!c))) else 0 := by
-  first
-    | rfl
-    | (rw [pathValue.eq_def]; rfl)
-    | simp only [pathValue]
+  rfl
 
 theorem pathValue_cons_true (x K : ℝ) (E B R : Finset (Fin n)) (U : List (Finset (Fin n))) (c : Bool) {b : Prop}
     (hb : b) :

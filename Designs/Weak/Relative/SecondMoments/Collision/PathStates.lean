@@ -40,17 +40,17 @@ def otherT (t Q : ι → ℝ) (c : Bool) (R : ι) : ℝ := if c = true then Q R 
 /-- The sign of a unit: `z R` for the colour `true`, `1` for `false`. -/
 def colSign (z : ι → ℝ) (c : Bool) (R : ι) : ℝ := if c = true then z R else 1
 
-theorem mainT_true (t : ι → ℝ) (R : ι) : mainT t true R = t R := if_pos rfl
+theorem mainT_true (t : ι → ℝ) (R : ι) : mainT t true R = t R := ite_eq_left rfl
 
-theorem mainT_false (t : ι → ℝ) (R : ι) : mainT t false R = 1 := if_neg Bool.false_ne_true
+theorem mainT_false (t : ι → ℝ) (R : ι) : mainT t false R = 1 := ite_eq_right Bool.false_ne_true
 
-theorem otherT_true (t Q : ι → ℝ) (R : ι) : otherT t Q true R = Q R := if_pos rfl
+theorem otherT_true (t Q : ι → ℝ) (R : ι) : otherT t Q true R = Q R := ite_eq_left rfl
 
-theorem otherT_false (t Q : ι → ℝ) (R : ι) : otherT t Q false R = Q R * t R := if_neg Bool.false_ne_true
+theorem otherT_false (t Q : ι → ℝ) (R : ι) : otherT t Q false R = Q R * t R := ite_eq_right Bool.false_ne_true
 
-theorem colSign_true (z : ι → ℝ) (R : ι) : colSign z true R = z R := if_pos rfl
+theorem colSign_true (z : ι → ℝ) (R : ι) : colSign z true R = z R := ite_eq_left rfl
 
-theorem colSign_false (z : ι → ℝ) (R : ι) : colSign z false R = 1 := if_neg Bool.false_ne_true
+theorem colSign_false (z : ι → ℝ) (R : ι) : colSign z false R = 1 := ite_eq_right Bool.false_ne_true
 
 theorem abs_colSign {z : ι → ℝ} (hz : ∀ R, |z R| = 1) (c : Bool) (R : ι) : |colSign z c R| = 1 := by
   cases c
@@ -93,14 +93,14 @@ theorem runTerms_same (t Q : ι → ℝ) (p p' : Bool × ι) (L : List (Bool × 
     runTerms t Q (p :: p' :: L) =
       (mainT t p.1 p.2 * (runTerms t Q (p' :: L)).1, otherT t Q p.1 p.2 * (runTerms t Q (p' :: L)).2) := by
   rw [runTerms]
-  exact if_pos h
+  exact ite_eq_left h
 
 theorem runTerms_ne (t Q : ι → ℝ) (p p' : Bool × ι) (L : List (Bool × ι)) (h : p.1 ≠ p'.1) :
     runTerms t Q (p :: p' :: L) =
       (mainT t p.1 p.2 * ((runTerms t Q (p' :: L)).1 - (runTerms t Q (p' :: L)).2),
         otherT t Q p.1 p.2 * ((runTerms t Q (p' :: L)).1 - (runTerms t Q (p' :: L)).2)) := by
   rw [runTerms]
-  exact if_neg h
+  exact ite_eq_right h
 
 theorem signTerms_same (Q z : ι → ℝ) (p p' : Bool × ι) (L : List (Bool × ι)) (h : p.1 = p'.1) :
     signTerms Q z (p :: p' :: L) =
@@ -109,24 +109,24 @@ theorem signTerms_same (Q z : ι → ℝ) (p p' : Bool × ι) (L : List (Bool ×
         colSign z p.1 p.2 * (z p.2 * Q p.2 * (1 + z p.2 * Q p.2)⁻¹) *
           ((signTerms Q z (p' :: L)).1 + (signTerms Q z (p' :: L)).2)) := by
   rw [signTerms]
-  exact if_pos h
+  exact ite_eq_left h
 
 theorem signTerms_ne (Q z : ι → ℝ) (p p' : Bool × ι) (L : List (Bool × ι)) (h : p.1 ≠ p'.1) :
     signTerms Q z (p :: p' :: L) =
       (colSign z p.1 p.2 * (1 + z p.2 * Q p.2)⁻¹ * (signTerms Q z (p' :: L)).1,
         -(colSign z p.1 p.2 * (z p.2 * Q p.2 * (1 + z p.2 * Q p.2)⁻¹) * (signTerms Q z (p' :: L)).2)) := by
   rw [signTerms]
-  exact if_neg h
+  exact ite_eq_right h
 
 theorem numCuts_same (p p' : Bool × ι) (L : List (Bool × ι)) (h : p.1 = p'.1) :
     numCuts (p :: p' :: L) = numCuts (p' :: L) := by
   have h1 : numCuts (p :: p' :: L) = (if p.1 = p'.1 then 0 else 1) + numCuts (p' :: L) := by rw [numCuts]
-  rw [h1, if_pos h, zero_add]
+  rw [h1, ite_eq_left h, zero_add]
 
 theorem numCuts_ne (p p' : Bool × ι) (L : List (Bool × ι)) (h : p.1 ≠ p'.1) :
     numCuts (p :: p' :: L) = 1 + numCuts (p' :: L) := by
   have h1 : numCuts (p :: p' :: L) = (if p.1 = p'.1 then 0 else 1) + numCuts (p' :: L) := by rw [numCuts]
-  rw [h1, if_neg h]
+  rw [h1, ite_eq_right h]
 
 /-! ## The bound on a coefficient -/
 

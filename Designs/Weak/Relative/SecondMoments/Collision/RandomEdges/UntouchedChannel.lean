@@ -216,8 +216,13 @@ theorem cp_lower (hq : 2 ≤ q) (S : List (Edge n)) :
       rw [mpMap_smul_eq]
       refine congrArg mpMap (funext fun σ => funext fun τ => ?_)
       ring
-    rw [e, Complex.ofReal_neg, Complex.ofReal_one, neg_smul, one_smul, sub_neg_eq_add]
-    exact cp_add (isCPMap_schedMoment (gateList S)) h2
+    have key : ∀ A B : OpMap n q, A - ((-1 : ℝ) : ℂ) • B = A + B := fun A B => by
+      refine LinearMap.ext fun X => Matrix.ext fun i j => ?_
+      show A X i j - ((-1 : ℝ) : ℂ) * B X i j = A X i j + B X i j
+      rw [Complex.ofReal_neg, Complex.ofReal_one]
+      ring
+    exact (congrArg (fun X => IsCPMap ((schedMoment (gateList S) : OpMap n q) - X)) e).mpr
+      ((congrArg IsCPMap (key _ _)).mpr (cp_add (isCPMap_schedMoment (gateList S)) h2))
 
 /-! ## Random schedules -/
 

@@ -26,7 +26,7 @@ def CollisionRelativeRandomEdges : Prop :=
             schedKernel q (((List.ofFn γ).map fun e => (⟨e.1.1, e.1.2, e.2⟩ : Gate n)) ++ S) a b) /
           sectorWeight q b - 1| ≤
         C * Real.exp (-(T / (C * reE G))) *
-          (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ => true) - 1)
+          (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ : Fin n => true) - 1)
 
 end BlockEquilibration
 

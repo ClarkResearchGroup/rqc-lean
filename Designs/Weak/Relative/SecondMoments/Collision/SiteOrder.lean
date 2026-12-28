@@ -293,12 +293,12 @@ theorem cuts_orbitList_le (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) (k : �
       · have h4 : ((x :: orbitList σ (k + 1) (σ x)).filter fun y => decide (¬(y ∈ A ↔ σ y ∈ A))) =
             (orbitList σ (k + 1) (σ x)).filter fun y => decide (¬(y ∈ A ↔ σ y ∈ A)) :=
           List.filter_cons_of_neg (fun h => (of_decide_eq_true h : ¬(x ∈ A ↔ σ x ∈ A)) hx)
-        rw [h3, orbitList_succ σ (k + 1) x, h4, if_pos hx, Nat.zero_add]
+        rw [h3, orbitList_succ σ (k + 1) x, h4, ite_eq_left hx, Nat.zero_add]
         exact hih
       · have h4 : ((x :: orbitList σ (k + 1) (σ x)).filter fun y => decide (¬(y ∈ A ↔ σ y ∈ A))) =
             x :: (orbitList σ (k + 1) (σ x)).filter fun y => decide (¬(y ∈ A ↔ σ y ∈ A)) :=
           List.filter_cons_of_pos (decide_eq_true hx)
-        rw [h3, orbitList_succ σ (k + 1) x, h4, if_neg hx, List.length_cons]
+        rw [h3, orbitList_succ σ (k + 1) x, h4, ite_eq_right hx, List.length_cons]
         exact (Nat.add_comm 1 _).le.trans (Nat.add_le_add_right hih 1)
 
 /-- A permutation with a single cycle gives an order of the sites with at most `changes σ A` cuts. -/
@@ -474,7 +474,7 @@ theorem exists_perm (hq : 1 < q) (W : List (Gate n)) :
       · have h1 : setStep q e (setAct q S (fun B => y ^ (symmDiff E B).card)) A =
             setAct q S (fun B => y ^ (symmDiff E B).card) A := by
           unfold setStep
-          exact if_pos he
+          exact ite_eq_left he
         have h2 : changes τ A ≤ changes σ A := hch A he
         have h3 : (changes τ A + 1) / 2 ≤ (changes σ A + 1) / 2 := by omega
         rw [h1]
@@ -484,7 +484,7 @@ theorem exists_perm (hq : 1 < q) (W : List (Gate n)) :
             moveRate q * (setAct q S (fun B => y ^ (symmDiff E B).card) (insert e.fst (insert e.snd A)) +
               setAct q S (fun B => y ^ (symmDiff E B).card) ((A.erase e.fst).erase e.snd)) := by
           unfold setStep
-          exact if_neg he
+          exact ite_eq_right he
         have half : ∀ (B : Finset (Fin n)) (z : Fin n), (∀ x, x ≠ z → (x ∈ B ↔ x ∈ A)) →
             (e.fst ∈ B ↔ e.snd ∈ B) →
             moveRate q * setAct q S (fun B => y ^ (symmDiff E B).card) B ≤
@@ -522,19 +522,19 @@ theorem setAct_const_mul (M : ℝ) (W : List (Gate n)) :
       by_cases hB : e.fst ∈ B ↔ e.snd ∈ B
       · have a1 : setStep q e (fun B => M * c B) B = M * c B := by
           unfold setStep
-          exact if_pos hB
+          exact ite_eq_left hB
         have a2 : setStep q e c B = c B := by
           unfold setStep
-          exact if_pos hB
+          exact ite_eq_left hB
         rw [a1, a2]
       · have a1 : setStep q e (fun B => M * c B) B = moveRate q *
             (M * c (insert e.fst (insert e.snd B)) + M * c ((B.erase e.fst).erase e.snd)) := by
           unfold setStep
-          exact if_neg hB
+          exact ite_eq_right hB
         have a2 : setStep q e c B =
             moveRate q * (c (insert e.fst (insert e.snd B)) + c ((B.erase e.fst).erase e.snd)) := by
           unfold setStep
-          exact if_neg hB
+          exact ite_eq_right hB
         rw [a1, a2]
         ring
     have h1 : setAct q (e :: S) (fun B => M * c B) A = setAct q S (setStep q e (fun B => M * c B)) A := rfl
@@ -562,7 +562,7 @@ theorem setAct_of_not_transient {A : Finset (Fin n)} (hA : ¬Transient A) (W : L
     have h1 : setAct q (e :: S) c A = setAct q S (setStep q e c) A := rfl
     have h2 : setStep q e c A = c A := by
       unfold setStep
-      exact if_pos (hall e.fst e.snd)
+      exact ite_eq_left (hall e.fst e.snd)
     rw [h1, ih (setStep q e c), h2]
 
 end SiteOrder
@@ -585,8 +585,8 @@ theorem exists_order (hq : 1 < q) (W : List (Gate n)) (hW : ConnectedWord W) :
     intro B
     show (if Transient B then y ^ (symmDiff E B).card else 0) ≤ y ^ (symmDiff E B).card
     by_cases hB : Transient B
-    · exact le_of_eq (if_pos hB)
-    · rw [if_neg hB]
+    · exact le_of_eq (ite_eq_left hB)
+    · rw [ite_eq_right hB]
       exact pow_nonneg hy0 _
   have h1 : setAct q W (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A ≤
       setAct q W (fun B => y ^ (symmDiff E B).card) A := setAct_mono hq W hle A
@@ -615,8 +615,8 @@ theorem setAct_transient_le (hq : 1 < q) (W : List (Gate n)) (hW : ConnectedWord
       have h0 : M * (1 : ℝ) ^ (symmDiff A B).card = M := by rw [one_pow, mul_one]
       have h1 : c B ≤ M := by
         by_cases hB : Transient B
-        · exact (hc B).trans (le_of_eq (if_pos hB))
-        · exact ((hc B).trans (le_of_eq (if_neg hB))).trans hM
+        · exact (hc B).trans (le_of_eq (ite_eq_left hB))
+        · exact ((hc B).trans (le_of_eq (ite_eq_right hB))).trans hM
       exact h1.trans (le_of_eq h0.symm)
     have h1 : setAct q W c A ≤ setAct q W (fun B => M * (1 : ℝ) ^ (symmDiff A B).card) A :=
       setAct_mono hq W hle A
@@ -642,10 +642,10 @@ theorem setAct_transient_le (hq : 1 < q) (W : List (Gate n)) (hW : ConnectedWord
         _ = M * setAct q W (fun B => (1 : ℝ) ^ (symmDiff A B).card) A := h2
         _ ≤ M * (2 * moveRate q) := mul_le_mul_of_nonneg_left (h3.trans h4) hM
         _ = 2 * moveRate q * M := by ring
-    exact h7.trans (le_of_eq (if_pos hA).symm)
+    exact h7.trans (le_of_eq (ite_eq_left hA).symm)
   · have h1 : setAct q W c A = c A := SiteOrder.setAct_of_not_transient hA W c
-    rw [h1, if_neg hA]
-    exact (hc A).trans (le_of_eq (if_neg hA))
+    rw [h1, ite_eq_right hA]
+    exact (hc A).trans (le_of_eq (ite_eq_right hA))
 
 end BlockEquilibration.Collision
 

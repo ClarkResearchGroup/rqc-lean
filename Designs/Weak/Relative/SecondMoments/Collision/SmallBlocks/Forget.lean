@@ -434,10 +434,11 @@ theorem pPrime_mul_mass_le (hq : 1 < q) {p : SignedSet n} (hp : 1 ≤ p.2.card) 
   have h6 : q ≠ 0 := hq0.ne'
   have e1 : pPrime q * (1 + q⁻¹) = (q - 1) ^ 2 / (q * (q + 1)) := by
     unfold pPrime
-    field_simp <;> ring
+    field_simp
   have e2 : 1 - 2 * moveRate q = (q - 1) ^ 2 / (q ^ 2 + 1) := by
     unfold moveRate
-    field_simp <;> ring
+    field_simp
+    ring
   calc pPrime q * pieceMass q p ≤ pPrime q * (1 + q⁻¹) := mul_le_mul_of_nonneg_left h3 (pPrime_pos hq).le
     _ = (q - 1) ^ 2 / (q * (q + 1)) := e1
     _ ≤ (q - 1) ^ 2 / (q ^ 2 + 1) :=
@@ -1121,7 +1122,8 @@ theorem signCost_pos (hq : 1 < q) : 0 < signCost q := div_pos (by linarith) (by 
 theorem one_add_signCost (hq : 1 < q) : 1 + signCost q = 2 * q / (q - 1) := by
   have h : q - 1 ≠ 0 := by linarith
   unfold signCost
-  field_simp <;> ring
+  field_simp
+  ring
 
 theorem piece_le (hq : 1 < q) {p : SignedSet n} (hp : p.2 ≠ ∅) (x : Config n) : piece q p x ≤ 1 + signCost q := by
   have hc : 1 ≤ p.2.card := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hp)

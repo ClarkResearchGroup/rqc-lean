@@ -35,9 +35,8 @@ theorem mem_untouched_iff {S : List (Edge n)} {k : Fin n} :
 /-- The two orders of the gates of a schedule agree with each other. -/
 theorem gateList_ofFn {T : ℕ} (S : Fin T → Edge n) : gateList (List.ofFn S) = toGateList S := by
   have h : List.map toGate (List.ofFn S) = List.ofFn fun k => toGate (S k) := by
-    first
-      | (rw [List.map_ofFn]; rfl)
-      | rw [List.map_ofFn]
+    rw [List.map_ofFn]
+    rfl
   exact congrArg List.reverse h
 
 theorem ne_of_mem_untouched {S : List (Edge n)} {k : Fin n} (h : k ∈ untouched S) :

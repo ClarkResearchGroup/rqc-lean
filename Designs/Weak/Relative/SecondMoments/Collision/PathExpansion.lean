@@ -145,10 +145,7 @@ theorem otherT_union (q : ℝ) (x : Config n) (c : Bool) {A B : Finset (Fin n)} 
 theorem runs_cons_of (p : Bool × Finset (Fin n)) (M : List (Bool × Finset (Fin n))) (p' : Bool × Finset (Fin n))
     (L' : List (Bool × Finset (Fin n))) (h : runs M = p' :: L') :
     runs (p :: M) = if p.1 = p'.1 then (p.1, p.2 ∪ p'.2) :: L' else p :: p' :: L' := by
-  first
-    | (simp only [runs, h]; done)
-    | (rw [runs, h]; done)
-    | (simp [runs, h]; done)
+  simp only [runs, h]
 
 /-- The runs of a nonempty coloured list of disjoint blocks: the first run has the colour of the first block, the number
 of later runs is the number of colour changes, and `runTerms` gives the two terms of the first run times the factors of
@@ -174,7 +171,7 @@ theorem runs_spec (q : ℝ) (x : Config n) (L : List (Bool × Finset (Fin n))) :
     by_cases hc : p.1 = p'.1
     · refine ⟨p.2 ∪ S, T, ?_, ?_, ?_, ?_, ?_⟩
       · rw [runs_cons_of p (p' :: L) (p'.1, S) T hr]
-        exact if_pos hc
+        exact ite_eq_left hc
       · rw [numCuts_same p p' L hc]
         exact hl
       · intro R hR
@@ -194,7 +191,7 @@ theorem runs_spec (q : ℝ) (x : Config n) (L : List (Bool × Finset (Fin n))) :
         exact blockProd_cons q x (p'.1, S) T
       refine ⟨p.2, (p'.1, S) :: T, ?_, ?_, ?_, ?_, ?_⟩
       · rw [runs_cons_of p (p' :: L) (p'.1, S) T hr]
-        exact if_neg hc
+        exact ite_eq_right hc
       · rw [numCuts_ne p p' L hc, List.length_cons, hl, Nat.add_comm]
       · intro R hR
         exact hR p (List.mem_cons.2 (Or.inl rfl))
@@ -219,9 +216,7 @@ theorem coloured_nil (A : Fin ([] : List (Finset (Fin n))).length → Bool) :
 theorem coloured_succ (R : Finset (Fin n)) (U : List (Finset (Fin n))) (A : Fin (U.length + 1) → Bool) :
     coloured (R :: U) A = (A 0, R) :: coloured U (fun i => A i.succ) := by
   unfold coloured
-  first
-    | exact List.ofFn_succ (f := fun i : Fin (U.length + 1) => (A i, (R :: U).get i))
-    | (simp [List.ofFn_succ]; done)
+  exact List.ofFn_succ (f := fun i : Fin (U.length + 1) => (A i, (R :: U).get i))
 
 theorem coloured_mem (U : List (Finset (Fin n))) :
     ∀ (A : Fin U.length → Bool), ∀ p ∈ coloured U A, p.2 ∈ U := by
@@ -296,7 +291,7 @@ theorem colSum_eq (U : List (Finset (Fin n))) (F : List (Bool × Finset (Fin n))
 
 theorem sum_single_ite {α : Type*} [Fintype α] [DecidableEq α] (a : α) (G : α → ℝ) :
     ∑ b, (if b = a then G b else 0) = G a := by
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- The sum over the colourings that are not constant. -/
 theorem sum_nonconst {N : ℕ} (i₀ : Fin N) (G : (Fin N → Bool) → ℝ) :
@@ -313,14 +308,14 @@ theorem sum_nonconst {N : ℕ} (i₀ : Fin N) (G : (Fin N → Bool) → ℝ) :
         rintro ⟨i, j, hij⟩
         rw [hT] at hij
         exact hij rfl
-      rw [if_neg hE, if_pos hT, if_neg hF]
+      rw [ite_eq_right hE, ite_eq_left hT, ite_eq_right hF]
       ring
     · by_cases hF : A = fun _ => false
       · have hE : ¬ ∃ i j, A i ≠ A j := by
           rintro ⟨i, j, hij⟩
           rw [hF] at hij
           exact hij rfl
-        rw [if_neg hE, if_neg hT, if_pos hF]
+        rw [ite_eq_right hE, ite_eq_right hT, ite_eq_left hF]
         ring
       · have hE : ∃ i j, A i ≠ A j := by
           refine Classical.byContradiction fun hne => ?_
@@ -328,7 +323,7 @@ theorem sum_nonconst {N : ℕ} (i₀ : Fin N) (G : (Fin N → Bool) → ℝ) :
           cases hA : A i₀ with
           | false => exact hF (funext fun i => (hc i).trans hA)
           | true => exact hT (funext fun i => (hc i).trans hA)
-        rw [if_pos hE, if_neg hT, if_neg hF]
+        rw [ite_eq_left hE, ite_eq_right hT, ite_eq_right hF]
         ring
   have h1 := sum_single_ite (fun _ : Fin N => true) G
   have h2 := sum_single_ite (fun _ : Fin N => false) G
@@ -450,7 +445,7 @@ theorem haarDensity_eq (hq : 1 < q) (a x : Config n) :
       intro p s hp
       rw [div_eq_iff hp, div_div_eq_mul_div]
       ring
-    rw [if_pos h, sectorWeight_eq, sectorMass_eq hq (parity_cases x), h, h1]
+    rw [ite_eq_left h, sectorWeight_eq, SLab.sectorMass_eq hq (parity_cases x), h, h1]
     exact h2 _ _ hπ
   · have h1 : parity a * parity x = -1 := by
       rcases parity_cases a with ha | ha <;> rcases parity_cases x with hx | hx
@@ -458,7 +453,7 @@ theorem haarDensity_eq (hq : 1 < q) (a x : Config n) :
       · rw [ha, hx, one_mul]
       · rw [ha, hx, mul_one]
       · exact absurd (ha.trans hx.symm) h
-    rw [if_neg h, h1, zero_div, add_neg_cancel, zero_div]
+    rw [ite_eq_right h, h1, zero_div, add_neg_cancel, zero_div]
 
 /-- The two constant colourings add up to the Haar density. -/
 theorem constants_eq_haar {Z T ρ : ℝ} (u : ℝ) (hZ : Z * Z = 1) (h1 : 1 - ρ ^ 2 ≠ 0) (h2 : 1 + Z * ρ ≠ 0) :

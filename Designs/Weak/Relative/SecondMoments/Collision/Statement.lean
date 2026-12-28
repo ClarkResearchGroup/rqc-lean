@@ -19,10 +19,10 @@ def CollisionRelative : Prop :=
     ∀ a b : Config n, parity a = parity b →
       |schedKernel q (S ++ (List.replicate (L₀ + m) W).flatten) a b / sectorWeight q b - 1| ≤
           C * (2 * q / (q ^ 2 + 1)) ^ m *
-            (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ => true) - 1) ∧
+            (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ : Fin n => true) - 1) ∧
       |schedKernel q ((List.replicate (L₀ + m) W).flatten ++ S) a b / sectorWeight q b - 1| ≤
           C * (2 * q / (q ^ 2 + 1)) ^ m *
-            (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ => true) - 1)
+            (schedKernel q S (fun _ => true) (fun _ => true) / sectorWeight q (fun _ : Fin n => true) - 1)
 
 end BlockEquilibration
 

@@ -158,7 +158,7 @@ theorem inv_eq_moveRate (hq : 1 < q) : q⁻¹ = moveRate q * (1 + q⁻¹ ^ 2) :=
   have h0 : q ≠ 0 := by linarith
   have h1 : q ^ 2 + 1 ≠ 0 := by positivity
   unfold moveRate
-  field_simp <;> ring
+  field_simp
 
 /-- The probability that the site with label `t` joins the block of the site with label `s`. -/
 def joinRate (q : ℝ) (s t : Bool) : ℝ := if t then (if s then 2 * q / (q + 1) ^ 2 else 2 * moveRate q) else 0
@@ -231,7 +231,7 @@ private theorem join_even (hq : 1 < q) :
   have h1 : q + 1 ≠ 0 := by linarith
   have h2 : q ^ 2 + 1 ≠ 0 := by positivity
   rw [joinRate_tt, joinRate_f, siteW_true hq, mul_zero, add_zero, moveRate]
-  field_simp <;> ring
+  field_simp
 
 private theorem join_odd (hq : 1 < q) :
     siteW q true * siteW q false * joinRate q true false + siteW q false * siteW q true * joinRate q false true =
@@ -239,19 +239,22 @@ private theorem join_odd (hq : 1 < q) :
   have h0 : q ≠ 0 := by linarith
   have h2 : q ^ 2 + 1 ≠ 0 := by positivity
   rw [joinRate_ft, joinRate_f, siteW_true hq, siteW_false hq, mul_zero, zero_add, moveRate]
-  field_simp <;> ring
+  field_simp
+  ring
 
 private theorem site_even (hq : 1 < q) :
     siteW q true * siteW q true + siteW q false * siteW q false = (1 + q⁻¹ ^ 2) / 2 := by
   have h0 : q ≠ 0 := by linarith
   rw [siteW_true hq, siteW_false hq]
-  field_simp <;> ring
+  field_simp
+  ring
 
 private theorem site_odd (hq : 1 < q) :
     siteW q true * siteW q false + siteW q false * siteW q true = (1 - q⁻¹ ^ 2) / 2 := by
   have h0 : q ≠ 0 := by linarith
   rw [siteW_true hq, siteW_false hq]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-- Two sites with the product law and equal labels: the outcomes have their free probabilities. -/
 theorem rate_even (hq : 1 < q) (o : Outcome) :
@@ -717,7 +720,7 @@ theorem g_eq_labelState (hq : 1 < q) (X : SLab n) : ∃ c : ℝ, 0 ≤ c ∧ X.g
       (Finset.prod_sdiff (Finset.subset_univ (univ.image X.l))).symm
     rw [Pi.smul_apply, smul_eq_mul, h3, h1, h2, ← mul_assoc]
 
-theorem pointDensity_eq (hq : 1 < q) (b : Config n) :
+theorem pointDensity_eq (b : Config n) :
     pointDensity q b = (2 ^ n * piWeight q b)⁻¹ • (SLab.init b).g := by
   funext y
   show pointDensity q b y = (2 ^ n * piWeight q b)⁻¹ * (SLab.init b).g y
@@ -735,7 +738,7 @@ theorem forward_point (hq : 1 < q) (W : List (Gate n)) (ω : Outs W) (b : Config
   obtain ⟨c', -, h2⟩ := g_eq_labelState hq (endLab W ω (SLab.init b))
   have h3 : forward q W ω (pointDensity q b) =
       ((2 ^ n * piWeight q b)⁻¹ * c * c') • labelState q (endLab W ω (SLab.init b)) := by
-    rw [pointDensity_eq hq, map_smul, h1, h2, smul_smul, smul_smul]
+    rw [pointDensity_eq, map_smul, h1, h2, smul_smul, smul_smul]
   have h4 : ∑ x, piWeight q x * forward q W ω (pointDensity q b) x = chance q W ω b := by
     rw [sum_forward]
     exact sum_mul_pointDensity hq (chance q W ω) b

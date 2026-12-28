@@ -463,7 +463,7 @@ theorem abs_mean_kernel_le (h0 : ∀ e, 0 ≤ reW G e) (h1 : ∑ e, reW G e = 1)
           (((List.ofFn γ).map fun e => (⟨e.1.1, e.1.2, e.2⟩ : Gate n)) ++ gateList S) a b) /
           sectorWeight (q : ℝ) b - 1| ≤
         C * Real.exp (-(s / (C * reE G))) * (schedKernel (q : ℝ) (gateList S) (fun _ => true) (fun _ => true) /
-          sectorWeight (q : ℝ) (fun _ => true) - 1))
+          sectorWeight (q : ℝ) (fun _ : Fin n => true) - 1))
     (a b : Config n) (hab : parity a = parity b) :
     |(iidSchedule (reW G) h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) /
         sectorWeight (q : ℝ) b - 1| ≤
@@ -490,7 +490,7 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
           (((List.ofFn γ).map fun e => (⟨e.1.1, e.1.2, e.2⟩ : Gate n)) ++ R) a b) /
           sectorWeight (q : ℝ) b - 1| ≤
         C * Real.exp (-(t / (C * reE G))) * (schedKernel (q : ℝ) R (fun _ => true) (fun _ => true) /
-          sectorWeight (q : ℝ) (fun _ => true) - 1))
+          sectorWeight (q : ℝ) (fun _ : Fin n => true) - 1))
     (hcoll : ApproxDesign.meanCollision (ApproxDesign.randomEdgeLaw q (reW G) T) x ≤
       (1 + M) * (2 / ((q : ℝ) ^ n + 1)))
     (hs : C * reE G * (1 + C + Real.posLog (M / ε)) ≤ s) (hj : 2 * reE G * (A + Real.posLog (M / ε)) ≤ j) :

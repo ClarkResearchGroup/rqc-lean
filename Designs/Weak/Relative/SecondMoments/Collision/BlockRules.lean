@@ -103,9 +103,9 @@ theorem swapGate_flip (e : Gate n) (x : Config n) : (swapGate e).flip x = e.flip
   funext k
   show (if k = e.snd ∨ k = e.fst then !x k else x k) = (if k = e.fst ∨ k = e.snd then !x k else x k)
   by_cases h : k = e.fst ∨ k = e.snd
-  · rw [if_pos h, if_pos h.symm]
+  · rw [ite_eq_left h, ite_eq_left h.symm]
   · have h2 : ¬(k = e.snd ∨ k = e.fst) := fun h' => h h'.symm
-    rw [if_neg h, if_neg h2]
+    rw [ite_eq_right h, ite_eq_right h2]
 
 theorem gateAvg_swap (e : Gate n) (f : Config n → ℝ) : gateAvg q (swapGate e) f = gateAvg q e f := by
   funext x
@@ -125,9 +125,9 @@ theorem charF_flip (e : Gate n) {R : Finset (Fin n)} (h : e.fst ∈ R ↔ e.snd 
   rw [charF_split R (e.flip x) e.ne, charF_split R x e.ne, flip_fst, flip_snd, charF_flip_rest]
   by_cases h1 : e.fst ∈ R
   · have h2 : e.snd ∈ R := h.1 h1
-    rw [if_pos h1, if_pos h2, if_pos h1, if_pos h2, spin_not, spin_not, neg_mul_neg]
+    rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left h1, ite_eq_left h2, spin_not, spin_not, neg_mul_neg]
   · have h2 : e.snd ∉ R := fun h2 => h1 (h.2 h2)
-    simp only [if_neg h1, if_neg h2]
+    simp only [ite_eq_right h1, ite_eq_right h2]
 
 theorem charF_mul_self (R : Finset (Fin n)) (x : Config n) : charF R x * charF R x = 1 := by
   unfold charF

@@ -93,7 +93,8 @@ theorem sum_get (f : Finset (Fin n) → ℕ) (U : List (Finset (Fin n))) :
     ∑ i : Fin U.length, f (U.get i) = (U.map f).sum := by
   have h : U.map f = List.ofFn fun i : Fin U.length => f (U.get i) := by
     have h1 : (List.ofFn U.get).map f = List.ofFn fun i : Fin U.length => f (U.get i) := by
-      rw [List.map_ofFn] <;> rfl
+      rw [List.map_ofFn]
+      rfl
     rw [List.ofFn_get] at h1
     exact h1
   rw [h, List.sum_ofFn]
@@ -200,15 +201,15 @@ theorem unitPick_some (P : Finpartition (univ : Finset (Fin n))) (s : Choice P) 
 theorem unitPairs_perm {F : List (Fin n)} (hF : IsOrder F) (P : Finpartition (univ : Finset (Fin n)))
     (s : Choice P) :
     (unitPairs F P s).Perm
-      ((Finset.univ : Finset P.parts).toList.map fun R => ((R : Finset (Fin n)), (s R : Fin n))) := by
+      ((Finset.univ : Finset P.parts).toList.map fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))) := by
   have hn1 : (unitPairs F P s).Nodup := by
     unfold unitPairs
     apply List.Nodup.filterMap _ hF.1
     intro i i' p hp hp'
     exact (unitPick_some P s hp).2.symm.trans (unitPick_some P s hp').2
   have hn2 : ((Finset.univ : Finset P.parts).toList.map
-      fun R => ((R : Finset (Fin n)), (s R : Fin n))).Nodup :=
-    List.Nodup.map (fun R R' h => Subtype.ext (congrArg Prod.fst h)) (Finset.nodup_toList _)
+      fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))).Nodup :=
+    List.Nodup.map (fun (R R' : P.parts) h => Subtype.ext (congrArg Prod.fst h)) (Finset.nodup_toList _)
   refine (List.perm_ext_iff_of_nodup hn1 hn2).2 fun p => ?_
   constructor
   · intro h
@@ -230,7 +231,7 @@ theorem prod_unitPairs {F : List (Fin n)} (hF : IsOrder F) (P : Finpartition (un
     (s : Choice P) (f : Finset (Fin n) × Fin n → ℝ) :
     ((unitPairs F P s).map f).prod = ∏ R : P.parts, f ((R : Finset (Fin n)), (s R : Fin n)) := by
   have h1 : ((unitPairs F P s).map f).prod = (((Finset.univ : Finset P.parts).toList.map
-      fun R => ((R : Finset (Fin n)), (s R : Fin n))).map f).prod := ((unitPairs_perm hF P s).map f).prod_eq
+      fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))).map f).prod := ((unitPairs_perm hF P s).map f).prod_eq
   rw [h1, List.map_map]
   exact Finset.prod_map_toList _ _
 
@@ -239,7 +240,7 @@ theorem sum_unitPairs {F : List (Fin n)} (hF : IsOrder F) (P : Finpartition (uni
     ((unitPairs F P s).map f).sum = ∑ R : P.parts, f ((R : Finset (Fin n)), (s R : Fin n)) := by
   have hp := (unitPairs_perm hF P s).map f
   have h1 : ((unitPairs F P s).map f).sum = (((Finset.univ : Finset P.parts).toList.map
-      fun R => ((R : Finset (Fin n)), (s R : Fin n))).map f).sum := by
+      fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))).map f).sum := by
     first
       | exact hp.sum_eq
       | exact hp.sum_nat
@@ -267,8 +268,10 @@ theorem unitPairs_map_fst (F : List (Fin n)) (P : Finpartition (univ : Finset (F
     intro i
     unfold unitPick
     by_cases hex : ∃ R : P.parts, (s R : Fin n) = i
-    · rw [dite_eq_left hex, dite_eq_left hex] <;> rfl
-    · rw [dite_eq_right hex, dite_eq_right hex] <;> rfl
+    · rw [dite_eq_left hex, dite_eq_left hex]
+      rfl
+    · rw [dite_eq_right hex, dite_eq_right hex]
+      rfl
   exact filterMap_map hH F
 
 theorem sum_zcount_unitList {F : List (Fin n)} (hF : IsOrder F) (P : Finpartition (univ : Finset (Fin n)))
@@ -591,6 +594,7 @@ theorem innerSum_le {q K x : ℝ} (hq0 : 0 ≤ q⁻¹) (hqx : q⁻¹ ≤ x) (hx0
       _ = x⁻¹ ^ N * (K ^ (runs (coloured U A)).length * x ^ m) := by ring
   · exact mul_nonneg hv (colourTerm_nonneg hx0.le hK E B _)
 
+open Classical in
 /-- With the set of all sites as a part there is only one unit, and no colouring that is not constant. -/
 theorem innerSum_eq_zero (q K : ℝ) (B : Finset (Fin n)) (U : List (Finset (Fin n))) (hU : U.length ≤ 1) :
     innerSum q K B U = 0 := by

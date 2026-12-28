@@ -206,8 +206,10 @@ def posLaw (w : Edge n → ℝ) (c : ℝ) (z : ι → Fin n) : ℕ → (ι → F
   | 0, x => if x = z then 1 else 0
   | t + 1, x => (1 / 2 - c) * posLaw w c z t x + 1 / 2 * ∑ e, w e * posLaw w c z t (exchAll (toGate e) x)
 
+omit [DecidableEq ι] in
 theorem posLaw_zero (w : Edge n → ℝ) (c : ℝ) (z x : ι → Fin n) : posLaw w c z 0 x = law z [] x := rfl
 
+omit [DecidableEq ι] in
 theorem posLaw_succ (w : Edge n → ℝ) (c : ℝ) (z : ι → Fin n) (t : ℕ) (x : ι → Fin n) :
     posLaw w c z (t + 1) x =
       (1 / 2 - c) * posLaw w c z t x + 1 / 2 * ∑ e, w e * posLaw w c z t (exchAll (toGate e) x) := rfl

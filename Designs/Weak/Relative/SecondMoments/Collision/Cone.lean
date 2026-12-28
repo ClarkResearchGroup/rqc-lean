@@ -545,7 +545,7 @@ private theorem haarDensity_plus_eq (hq : 1 < q) (x : Config n) :
   have hx : parity x = 1 ∨ parity x = -1 := charF_cases univ x
   rw [haarDensity_eq hq, hp]
   rcases hx with h | h
-  · rw [h, ite_eq_left rfl, sectorMass_eq hq (Or.inl rfl), inv_div, one_mul, one_add_one_eq_two]
+  · rw [h, ite_eq_left rfl, SLab.sectorMass_eq hq (Or.inl rfl), inv_div, one_mul, one_add_one_eq_two]
   · have h1 : ¬((1 : ℝ) = -1) := by norm_num
     rw [h, ite_eq_right h1, add_neg_cancel, zero_div]
 
@@ -642,10 +642,8 @@ private theorem relDev_mul (hq : 1 < q) (S : List (Gate n)) :
   have h2 : piWeight q (plus : Config n) ≠ 0 := (piWeight_pos hq _).ne'
   have h3 : schedKernel q S (plus : Config n) plus / sectorWeight q (plus : Config n) *
       (sectorWeight q (plus : Config n) / piWeight q (plus : Config n)) =
-      schedKernel q S (plus : Config n) plus / piWeight q (plus : Config n) := by
-    first
-    | exact div_mul_div_cancel₀ h1
-    | field_simp
+      schedKernel q S (plus : Config n) plus / piWeight q (plus : Config n) := 
+    div_mul_div_cancel₀ h1
   rw [act_pointDensity hq, hs]
   unfold relDev
   rw [sub_mul, one_mul, h3]
@@ -817,17 +815,11 @@ private theorem factor_eq (hq : 1 < q) (c : Bool) (R : Finset (Fin n)) (x : Conf
   cases c
   · have e1 : inW q⁻¹ false = q⁻¹ := by simp [inW]
     have e2 : outW q⁻¹ false = 1 := by simp [outW]
-    have e3 : factor q false R x = 1 - q⁻¹ ^ R.card * charF R x := by
-      first
-      | rfl
-      | simp [factor, zFactor]
+    have e3 : factor q false R x = 1 - q⁻¹ ^ R.card * charF R x := rfl
     rw [e1, e2, h1, hs, e3]
   · have e1 : inW q⁻¹ true = 1 := by simp [inW]
     have e2 : outW q⁻¹ true = q⁻¹ := by simp [outW]
-    have e3 : factor q true R x = charF R x - q⁻¹ ^ R.card := by
-      first
-      | rfl
-      | simp [factor, xFactor]
+    have e3 : factor q true R x = charF R x - q⁻¹ ^ R.card := rfl
     rw [e1, e2, h1, hs, e3, mul_one]
 
 private theorem prod_ite_pow (R : Finset (Fin n)) (P : Fin n → Prop) [DecidablePred P] (Q : ℝ) :
