@@ -63,7 +63,8 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
     have h3 : ‖f σ‖ * ‖conv φ f σ‖ ≤ δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 := by
       have h4 : δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 - ‖f σ‖ * ‖conv φ f σ‖ =
           1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by
-        field_simp <;> ring
+        field_simp
+        ring
       have h5 : 0 ≤ 1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by positivity
       linarith only [h4, h5]
     linarith only [h2, h3]
@@ -71,7 +72,7 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
   rw [Finset.sum_neg_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h6
   have h7 : 1 / (2 * δ) * ∑ σ, ‖conv φ f σ‖ ^ 2 ≤ δ / 2 * ∑ σ, ‖f σ‖ ^ 2 := by
     refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
-    field_simp <;> ring
+    field_simp
   linarith only [h6, h7]
 
 /-- The same for functions with values in matrices. -/
@@ -173,7 +174,7 @@ theorem hsN_matchMean_le_of_card {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec
     nsmul_eq_mul, Fintype.card_perm, Fintype.card_fin] at hsum
   rw [hsN_matchMean, matchSum_apply, Fintype.card_perm, Fintype.card_fin]
   refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans (le_of_eq ?_)
-  field_simp <;> ring
+  field_simp
 
 /-- **The bound for `n ≥ 6`.** -/
 theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec : BrickworkDegreeDecay q C a) (hn : 6 ≤ n)
@@ -191,7 +192,7 @@ theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hd
   have hN : 0 ≤ hsN X := hsRe_self_nonneg X
   let F : Equiv.Perm (Fin n) → Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ := fun σ => layT q j σ X
   have hG : (0 : ℝ) < Fintype.card (Equiv.Perm (Fin n)) := by exact_mod_cast Fintype.card_pos
-  set G : ℝ := Fintype.card (Equiv.Perm (Fin n)) with hGdef
+  set G : ℝ := ((Fintype.card (Equiv.Perm (Fin n)) : ℕ) : ℝ) with hGdef
   -- the average over `h` and `h'`
   have hW : ∀ σ, ∑ g, cosetW (posStab n) c g * hsRe (F σ) (F (σ * g)) ≤ b * hsN X := by
     intro σ
@@ -287,7 +288,7 @@ theorem exists_matchMean_bound {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (ha : 0
       ∀ X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ, IsTraceless X → hsN (matchMean q j n X) ≤ β ^ 2 * hsN X := by
   set r := Real.exp (-brickRate q) with hr
   have hr0 : 0 < r := Real.exp_pos _
-  have hr1 : r < 1 := Real.exp_lt_one (neg_lt_zero.2 (brickRate_pos hq))
+  have hr1 : r < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 (brickRate_pos hq))
   -- the exponent
   obtain ⟨e, he⟩ : ∃ e, e = min a (1 / 4) := ⟨_, rfl⟩
   have he0 : 0 < e := by rw [he]; exact lt_min ha (by norm_num)

@@ -194,7 +194,6 @@ theorem norm_sum_pairP_sub_rowP_le (B : Finset (Fin n)) :
       vecE (∑ s, regionPairProj (splitReg B q) r s X - rowProj (splitReg B q) r X) := by
     rw [_root_.sub_apply, _root_.sum_apply, map_sub, map_sum, rowP_vecE]
     congr 1
-    exact Finset.sum_congr rfl fun s _ => hsCLM_vecE _ X
   rw [e1, norm_vecE_le_iff he0]
   refine hsRe_sum_proj_sub_le (fun s => isHSProjection_regionPairProj (splitReg B q) r s)
     (isHSProjection_rowProj (splitReg B q) r) (rowProj_eq_zero_iff (splitReg B q) r) hδ (fun s s' h Y => ?_) he0 ?_ X
@@ -219,7 +218,7 @@ theorem pairP_biUnion (s : Fin t) : ∀ {M : ℕ} (B : Fin (M + 1) → Finset (F
     have h : Finset.univ.biUnion B = B 0 := by
       ext k
       simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-      exact ⟨fun ⟨i, hi⟩ => by rwa [Subsingleton.elim i 0] at hi, fun h => ⟨0, h⟩⟩
+      exact ⟨fun ⟨i, hi⟩ => by rwa [show i = 0 from Fin.ext (Nat.lt_one_iff.1 i.2)] at hi, fun h => ⟨0, h⟩⟩
     rw [h, finProd_succ, finProd_zero, mul_one]
   | M + 1, B, hB => by
     have h : Finset.univ.biUnion B = B 0 ∪ Finset.univ.biUnion fun a : Fin (M + 1) => B a.succ := by
