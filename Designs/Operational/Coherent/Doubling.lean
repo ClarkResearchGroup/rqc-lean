@@ -10,6 +10,8 @@ import Designs.Operational.Coherent.LocalInvariance
   parallel errors at most `η₁` and `η₂`, and the law of `A` is invariant under a global phase, then `B A` has coherent error
   at most `(2t + 1)(√(2η₁) + √(2η₂))`. The proof is that of `StrongKDesign.sErrLe_of_measure`, with
   `coherent_hybrid_tv_le` for `hybrid_tv_le`; the phase is removed from the averages by the invariance of the law of `A`.
+* `isCoherentDesign_of_measure`: the same as a statement about the ensemble `B A`.
+* `lawAvg_phase`: the law of a circuit with at least one gate is invariant under a global phase.
 * `aFwdLe_conjTranspose_of_isStrongDesign`: the inverse of a strong design has small parallel errors.
 * `isCoherentDesign_append`: two independent strong designs, one after the other, are a coherent design.
 * `coherentDoubling`: the statement `CoherentDoubling`.
@@ -325,6 +327,26 @@ private theorem wordErrLe_flip {μ : Avg n q} {r : ℕ} {w : Word r} {ε : ℝ} 
   simp only [h1, h2]
   exact h α κ Ω c
 
+/-- **The two-block lift as a statement about an ensemble.** `ν` is the law of `B y · A x` with independent `x ∼ m₁`,
+`y ∼ m₂`. -/
+theorem isCoherentDesign_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {m₁ : Measure X} {m₂ : Measure Y}
+    [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] {A : X → UG (Reg n q)} {B : Y → UG (Reg n q)}
+    (hA : Measurable A) (hB : Measurable B)
+    (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
+      ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
+    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) t η₁)
+    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) t η₂)
+    {ν : Measure (UG (Reg n q))} [IsProbabilityMeasure ν]
+    (hν : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f → ∫ U, f (U : Matrix (Reg n q) (Reg n q) ℂ) ∂ν =
+      ∫ p, f ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) * (A p.1 : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁.prod m₂) :
+    IsCoherentDesign ν t ((2 * t + 1) * (√(2 * η₁) + √(2 * η₂))) := by
+  refine (isCoherentDesign_iff_tv ν t _).2 fun x => ?_
+  have e : x.prob ν = fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+      (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂ :=
+    funext fun o => hν (fun U => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
+  rw [e]
+  exact coherent_tv_le_of_measure m₁ m₂ A B hA hB hphase h₁ h₂ x
+
 /-- The inverse of a strong design has parallel errors at most `ε`. -/
 theorem aFwdLe_conjTranspose_of_isStrongDesign [Nonempty (Reg n q)] {ν : Measure (UG (Reg n q))} {ε : ℝ}
     (h : IsStrongDesign ν t ε) : AFwdLe (fun f => ∫ U, f (U : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂ν) t ε := by
@@ -380,6 +402,12 @@ private theorem integral_circuit_phase_succ {L : ℕ} (S : Fin (L + 1) → Edge 
   exact (integral_congr_fun (gateMeasure q (L + 1)) fun g => congrArg f (circuit_phase_mul S hζ g).symm).trans h
 
 /-- The law of a circuit with at least one gate is invariant under a global phase. -/
+theorem lawAvg_phase {L : ℕ} (hL : 0 < L) (S : Fin L → Edge n) {ζ : ℂ} (hζ : star ζ * ζ = 1)
+    (f : Matrix (Reg n q) (Reg n q) ℂ → ℝ) : lawAvg (q := q) S (fun U => f (ζ • U)) = lawAvg (q := q) S f := by
+  obtain ⟨m, rfl⟩ : ∃ m, L = m + 1 := ⟨L - 1, by omega⟩
+  exact integral_circuit_phase_succ S hζ f
+
+/-- `lawAvg_phase` for a list of gates. -/
 theorem integral_circuit_phase (l : List (Edge n)) (hl : l ≠ []) {ζ : ℂ} (hζ : star ζ * ζ = 1)
     (f : Matrix (Reg n q) (Reg n q) ℂ → ℝ) :
     ∫ g, f (ζ • circuit l.get g) ∂gateMeasure q l.length = ∫ g, f (circuit l.get g) ∂gateMeasure q l.length := by

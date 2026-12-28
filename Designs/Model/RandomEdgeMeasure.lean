@@ -4,7 +4,8 @@ import Designs.Model.Compose
 # The law of `T` i.i.d. random gates as an integral
 
 The law `iidLaw n q T` (`Designs/Model/AllToAllStatement.lean`) is a finite mixture of the fixed-schedule laws `lawAvg
-S`. The two-block lift (`sErrLe_of_measure`, `Designs/KCopies/TwoHalves/Proof.lean`) takes laws of continuous families of unitaries on
+S`. The two-block lift (`ApproxDesign.isCoherentDesign_of_measure`, `Designs/Operational/Coherent/Doubling.lean`) takes laws of
+continuous families of unitaries on
 compact probability spaces. This file realizes `iidLaw n q T` as such a law: the sample space `IidSpace n q T` is a
 schedule together with its gates, with the product of the i.i.d. schedule law and the Haar gate measure, and
 `IidMeas.circ x` is the circuit. The two agree on continuous test functions, and every test function in the error

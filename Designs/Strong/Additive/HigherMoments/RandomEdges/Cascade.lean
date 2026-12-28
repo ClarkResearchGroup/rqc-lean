@@ -1,4 +1,4 @@
-import Designs.KCopies.TwoHalves.Proof
+import Designs.Operational.Coherent.Doubling
 import Designs.Model.TwoCopies
 import Designs.Model.MiddleStatement
 import Designs.Strong.Additive.HigherMoments.RandomEdges.CascadeStatement
@@ -9,9 +9,9 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.Submultiplicative
 # Random edges: strong `k`-designs from parallel error in every sector
 
 The statements are in `CascadeStatement.lean`. Split `T' = m₁ + m₂` gates with
-`m₁ = T' / 2`, so that both blocks have at least `j T` gates. By submultiplicativity each block has parallel error at
-most `(2β)^j / 2` in every sector, the inverse law of a block is the law of the block, and the two-block lift
-`sErrLe_of_measure` applies to the two independent blocks.
+`m₂ = T' / 2`, so that both blocks have at least `j T` gates and the first one has at least one gate. By submultiplicativity
+each block has parallel error at most `(2β)^j / 2` in every sector, the inverse law of a block is the law of the block, and the two-block lift
+`ApproxDesign.isCoherentDesign_of_measure` applies to the two independent blocks.
 
 ## Main results
 
@@ -28,9 +28,16 @@ namespace StrongKDesign
 
 open StrongDesign
 
-/-- **Strong error from parallel error, random edges** (`RandomEdgeStrongOfParallel`). -/
+/-- The law of at least one random gate is invariant under a global phase. -/
+theorem iidLawW_phase {n q T : ℕ} (hT : 0 < T) (w : Edge n → ℝ) {ζ : ℂ} (hζ : star ζ * ζ = 1)
+    (f : Matrix (Reg n q) (Reg n q) ℂ → ℝ) : iidLawW n q w T (fun U => f (ζ • U)) = iidLawW n q w T f := by
+  unfold iidLawW
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [ApproxDesign.lawAvg_phase hT S hζ f]
+
+/-- **Coherent designs from parallel error, random edges** (`RandomEdgeStrongOfParallel`). -/
 theorem randomEdgeStrongOfParallel : RandomEdgeStrongOfParallel := by
-  intro n q k w hw0 hw1 T j T' β hj h hT'
+  intro n q k w hw0 hw1 T j T' β hj h1T h hT'
   have hβj : 0 ≤ (2 * β) ^ j := by
     have hβ : 0 ≤ β := by
       -- the trivial test of the sector `p = p' = 0`
@@ -47,8 +54,8 @@ theorem randomEdgeStrongOfParallel : RandomEdgeStrongOfParallel := by
           M_sum := by simp }
       exact (StrongDesign.tv_nonneg _ _).trans (h 0 0 (Nat.zero_le _) Unit Unit t)
     positivity
-  obtain ⟨m₁, m₂, hm, h1, h2⟩ : ∃ m₁ m₂ : ℕ, T' = m₁ + m₂ ∧ j * T ≤ m₁ ∧ j * T ≤ m₂ :=
-    ⟨T' / 2, T' - T' / 2, by omega, by omega, by omega⟩
+  obtain ⟨m₁, m₂, hm, h1, h2, hm₁⟩ : ∃ m₁ m₂ : ℕ, T' = m₁ + m₂ ∧ j * T ≤ m₁ ∧ j * T ≤ m₂ ∧ 0 < m₁ :=
+    ⟨T' - T' / 2, T' / 2, by omega, by omega, by omega, by omega⟩
   subst hm
   have := IidMeasW.isProbabilityMeasure (q := q) hw0 hw1 m₁
   have := IidMeasW.isProbabilityMeasure (q := q) hw0 hw1 m₂
@@ -65,23 +72,31 @@ theorem randomEdgeStrongOfParallel : RandomEdgeStrongOfParallel := by
     refine (IidMeas.aFwdLe_congr fun f hf => ?_).1 (aFwdLe_iidLawW_iterate hw0 hw1 h hj h2)
     rw [← IidMeasW.law_conjTranspose w f]
     exact IidMeasW.law_eq_integral hw0 hw1 (f := fun U => f Uᴴ) (hf.comp continuous_id.matrix_conjTranspose)
-  have key := sErrLe_of_measure _ _ A B hA hB h₁ h₂
+  have := ApproxDesign.isProbabilityMeasure_randomEdgeLaw (q := q) hw0 hw1 (m₁ + m₂)
+  have hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
+      ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂IidMeasW.measure n q w m₁ =
+        ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂IidMeasW.measure n q w m₁ := fun ζ hζ f hf =>
+    (IidMeasW.law_eq_integral hw0 hw1 (f := fun U => f (ζ • U)) (hf.comp (continuous_id.const_smul ζ))).symm.trans
+      ((iidLawW_phase hm₁ w hζ f).trans (IidMeasW.law_eq_integral hw0 hw1 hf))
+  have key := ApproxDesign.isCoherentDesign_of_measure (ν := ApproxDesign.randomEdgeLaw q w (m₁ + m₂)) hA hB hphase h₁ h₂
+    (fun f hf => by
+      refine (ApproxDesign.measureLaw_randomEdgeLaw hw0 (m₁ + m₂) hf).trans ?_
+      rw [IidMeasW.law_add_eq_integral hw0 hw1 hf]
+      exact (integral_prod (fun p : IidSpace n q m₁ × IidSpace n q m₂ => f (IidMeas.circ p.2 * IidMeas.circ p.1))
+        (Rqc.integrable_of_continuous _ (hf.comp ((IidMeas.continuous_circ.comp continuous_snd).matrix_mul
+          (IidMeas.continuous_circ.comp continuous_fst))))).symm)
   have e : (2 * (k : ℝ) + 1) * (√(2 * ((2 * β) ^ j / 2)) + √(2 * ((2 * β) ^ j / 2))) =
       (4 * k + 2) * √((2 * β) ^ j) := by
     rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]
     ring
   rw [e] at key
-  refine (IidMeas.sErrLe_congr fun f hf => ?_).2 key
-  rw [IidMeasW.law_add_eq_integral hw0 hw1 hf]
-  exact (integral_prod (fun p : IidSpace n q m₁ × IidSpace n q m₂ => f (IidMeas.circ p.2 * IidMeas.circ p.1))
-    (Rqc.integrable_of_continuous _ (hf.comp ((IidMeas.continuous_circ.comp continuous_snd).matrix_mul
-      (IidMeas.continuous_circ.comp continuous_fst))))).symm
+  exact key
 
 /-- **Strong time from all-sector parallel time, random edges** (`RandomEdgeStrongTime`). -/
 theorem randomEdgeStrongTime : RandomEdgeStrongTime := by
-  intro n q k w hw0 hw1 T T' ε hε h hT'
+  intro n q k w hw0 hw1 T T' ε hε h1T h hT'
   set j := max 1 ⌈2 * Real.logb 2 ((4 * k + 2) / ε)⌉₊ with hjdef
-  refine sErrLe_mono (randomEdgeStrongOfParallel n q k w hw0 hw1 T j T' (1 / 4) (le_max_left _ _) h hT') ?_
+  refine (randomEdgeStrongOfParallel n q k w hw0 hw1 T j T' (1 / 4) (le_max_left _ _) h1T h hT').mono ?_
   have hC : (0 : ℝ) < 4 * k + 2 := by positivity
   have hx : (0 : ℝ) < (4 * k + 2) / ε := div_pos hC hε
   have hj : 2 * Real.logb 2 ((4 * k + 2) / ε) ≤ j :=

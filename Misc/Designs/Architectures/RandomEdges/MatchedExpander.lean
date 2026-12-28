@@ -311,7 +311,8 @@ theorem me_half {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {T₂ T : ℕ} (h
       have : 0 ≤ (k : ℝ) - 2 := by linarith
       positivity
     have h5 := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hL) h1).trans hT
-    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0
+      (mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)).isStrongDesign
   · obtain ⟨T₁, hT1, hA⟩ := me_mid hq (by omega) hn hΔ hh hexp
     refine me_assemble hw0 hw1 hk hθ hθ4 hA hA2 (hT1.trans ?_) hT
     have hlow := me_lower hq hn3 hconn hd hdeg hA2
@@ -427,7 +428,8 @@ theorem randomEdgeMatchedExpanderExConst : RandomEdgeMatchedExpanderExConst := b
   · have h1 : (1 : ℝ) ≤ T₂ := by
       exact_mod_cast one_le_of_parErrLe hq le_rfl hw0 hw1 (by norm_num) (hA2 2 0 (by omega))
     have h5 := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hC1 hL) h1).trans hT
-    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0
+      (mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)).isStrongDesign
   · obtain ⟨T₁, hT1, hF⟩ := hmid n h G hn hh hexp
     refine me_assemble hw0 hw1 hk hθ hθ4 hF hA2 (hT1.trans ?_) hT
     have hlow := me_lower hq hn3 hconn hd hdeg hA2

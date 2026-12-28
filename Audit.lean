@@ -1028,8 +1028,9 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.relErr_iff_weakRelLe
 #print axioms StrongKDesign.momentBetween_iff_weakRelLe
 -- The two-block lift (statement in Results/Strong/Additive/HigherMoments/Criteria.lean, proof in
--- Designs/KCopies/TwoHalves/Proof.lean)
+-- Designs/KCopies/TwoHalves/Lift.lean), and its form for prescribed query types and arbitrary laws
 #print axioms StrongKDesign.cascadeLift
+#print axioms StrongKDesign.isCoherentDesign_cat_of_aFwdLe
 -- Strong k-designs for general fixed circuits (statement in
 -- Results/Strong/Additive/HigherMoments/Criteria.lean)
 #print axioms StrongKDesign.windowsKDesign
@@ -1217,6 +1218,7 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally invariant law
 #print axioms ApproxDesign.coherent_tv_le_of_measure
+#print axioms ApproxDesign.isCoherentDesign_of_measure
 #print axioms ApproxDesign.isCoherentDesign_append
 #print axioms ApproxDesign.isCoherentDesign_two_of_locallyInvariant
 

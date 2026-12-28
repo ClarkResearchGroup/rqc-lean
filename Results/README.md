@@ -11,7 +11,8 @@ its transpose, its adjoint and its complex conjugate, *weak* that it queries onl
 tells the circuit from a Haar random unitary with probability at most `1/2 + ε/2`; *relative* error says that every outcome of every
 experiment has the right probability up to a factor `1 ± ε`. The precise definitions are in `Definitions/Designs.lean` and
 `Definitions/DesignVariants.lean`. In all of them the type of each query is fixed in advance; `Definitions/CoherentDesigns.lean` defines
-designs against queries whose type is chosen in superposition, and states how the two notions are related.
+designs against queries whose type is chosen in superposition (*coherent* designs), and states how the two notions are related. A
+coherent design is a strong design with the same error. The theorems in `Strong/Additive/HigherMoments/` prove coherent designs.
 
 `Constants.lean` has the constants that occur in the bounds; what they are made of is in `ConstantsInternal.lean`.
 
@@ -109,8 +110,8 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `CascadeLift` | Joining two halves. | `Designs/KCopies/TwoHalves/Proof.lean` |
-| `WindowsKDesign` | Strong `k`-designs for general fixed circuits. | `Designs/Strong/Additive/HigherMoments/Criteria/Design.lean` |
+| `CascadeLift` | Joining two halves. | `Designs/KCopies/TwoHalves/Lift.lean` |
+| `WindowsKDesign` | Coherent `k`-designs for general fixed circuits. | `Designs/Strong/Additive/HigherMoments/Criteria/Design.lean` |
 
 ### `Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`
 
@@ -120,13 +121,13 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `PeriodicDesign` | Repeated sweep. | `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean` |
 | `RowDiam` | Repeated sweep, maximum degree at most `q² + 1`: `R ≥ C (diam G + k log(2k) log(2nk/ε))` consecutive repetitions suffice (corollary of `PeriodicDesign`). | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `PeriodicProfileDesign` | Repeated sweep, count from the edge boundaries, for a connected graph `G` of maximum degree at most `Δ`: `R ≥ 48 Δ boundarySum G + sweepC q (2Δ + 1) · k log(2k) log(2nk/ε)` repetitions suffice. | `Designs/Strong/Additive/HigherMoments/Sweeps/RepeatedSweep.lean` |
-| `ChosenDesign` | Strong `k`-designs from a schedule chosen for the graph. For every connected graph of maximum degree at most `Δ`, every `k ≥ 2` and every `ε` there is a schedule of depth at most `C (diam G + k log (2nk/ε))` on the edges of the graph that gives a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Design.lean` |
+| `ChosenDesign` | Coherent `k`-designs from a schedule chosen for the graph. For every connected graph of maximum degree at most `Δ`, every `k ≥ 2` and every `ε` there is a schedule of depth at most `C (diam G + k log (2nk/ε))` on the edges of the graph that gives a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/Sweeps/Chosen/Design.lean` |
 
 ### `Strong/Additive/HigherMoments/Sweeps/Architectures.lean`
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RowGrid` | Brickwork in `D` dimensions, side `L`: `2 D s` layers with `s ≥ C (L + rowA k n ε)`, `n = L^D`, form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
+| `RowGrid` | Brickwork in `D` dimensions, side `L`: `2 D s` layers with `s ≥ C (L + rowA k n ε)`, `n = L^D`, form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `RowPathCycle` | Paths and cycles (connected graphs of degree at most `2`): `R ≥ C (n + rowA k n ε)` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `RowTree` | Trees of height `H` and maximum degree at most `Δ ≤ q² + 1`: `R ≥ C (H + rowA k n ε)` repetitions. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
 | `RowDaryTree` | Complete `b`-ary trees, `2 ≤ b ≤ q²`: `R ≥ C · rowA k n ε` repetitions, because the height is at most of order `log n`. | `Designs/Strong/Additive/HigherMoments/Sweeps/Architectures.lean` |
@@ -138,26 +139,26 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `RandomEdgeMatchedLogLog` | From a 2-design to a `k`-design of the same error `θ ≤ 1/4`, factor `log log n`, for any connected graph: `100 C(q) k log²(2k) (1 + log(1 + log n)) T₂` gates, `C(q) = randomEdgeLogLogC q`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/Design.lean` |
 | `RandomEdgeSharpLogLog` | The same with `log log n` on a 2-design of constant error only: `2 T₁ + C(q) k log(2k) ((1 + log(1 + log n)) T₂ + (E/c) log(2k/θ))` gates, `T₁` the 2-design count at error `θ⁴/(160000 k⁶)`, `T₂` at error `1/4`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/LogLogPolynomialInK/Design.lean` |
-| `RandomEdgeSharpDesign` | From a 2-design to a `k`-design, polynomial in `k`: `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` random edges of any connected graph form a strong `θ`-approximate `k`-design, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`, `C(q) = randomEdgePolyC q`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
+| `RandomEdgeSharpDesign` | From a 2-design to a `k`-design, polynomial in `k`: `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` random edges of any connected graph form a coherent `θ`-approximate `k`-design, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`, `C(q) = randomEdgePolyC q`. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedLogPoly` | The same with one error `θ ≤ 1/4` on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedDegAnyPoly` | The same at maximum degree at most `D`: `25 (16 D + 226) C(q) k log²(2k) T₂` gates. | `Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/Design.lean` |
 | `RandomEdgeMatchedErrDivNConst` | From a 2-design to a `k`-design of error `θ/n`, constant factor. | `Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN.lean` |
-| `RandomEdgeExpansionConstCasc` | Random edges of a graph with edge expansion at least `h`: `T ≥ 4 · 10⁹ (1 + log q)² · (E/h) k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
-| `RandomEdgeExpansionDegConstCasc` | Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`: `T ≥ 2 · 10⁹ (1 + log q)² · (d/h) n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
-| `RandomEdgeDiamConstCasc` | Random edges of a connected graph of maximum degree at most `q²`: `T ≥ 2 (1 + q²) (mcS q + 2 · 10⁹ (1 + log q)²) · k log(2k) · E (diam G + log (2k/ε))` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeExpansionConstCasc` | Random edges of a graph with edge expansion at least `h`: `T ≥ 4 · 10⁹ (1 + log q)² · (E/h) k log(2k) log(2nk/ε)` gates form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeExpansionDegConstCasc` | Random edges of a graph with edge expansion at least `h` and maximum degree at most `d`: `T ≥ 2 · 10⁹ (1 + log q)² · (d/h) n k log(2k) log(2nk/ε)` gates form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeDiamConstCasc` | Random edges of a connected graph of maximum degree at most `q²`: `T ≥ 2 (1 + q²) (mcS q + 2 · 10⁹ (1 + log q)²) · k log(2k) · E (diam G + log (2k/ε))` gates form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/RandomEdges/Architectures.lean`
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
-| `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates form a strong `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeAllToAllConstCasc` | All-to-all random circuits: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates on uniformly random pairs of sites form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
+| `RandomEdgeStarConstCasc` | Random edges of a star: `T ≥ 4 · 10⁹ (1 + log q)² · n k log(2k) log(2nk/ε)` gates form a coherent `ε`-approximate `k`-design. | `Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount.lean` |
 
 ### `Strong/Additive/HigherMoments/Matchings.lean`
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `MatchingDesign` | Strong `k`-designs from independent random matchings. `T ≥ C k log(2k) log(2nk/ε)` layers suffice, where `C` depends on `q` only. | `Designs/Strong/Additive/HigherMoments/Matchings/Design.lean` |
+| `MatchingDesign` | Coherent `k`-designs from independent random matchings. `T ≥ C k log(2k) log(2nk/ε)` layers suffice, where `C` depends on `q` only. | `Designs/Strong/Additive/HigherMoments/Matchings/Design.lean` |
 
 ### `Strong/Relative.lean`
 
@@ -190,6 +191,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `CoherentDoubling` | Coherent and strong designs agree up to a factor `2` in the depth. | `Designs/Operational/Coherent/Doubling.lean` |
 | `CoherentIffStrongTwo` | For two queries coherent and strong designs are the same, with the same error, for every random circuit in which each site is touched by at least one gate. | `Designs/Operational/Coherent/TwoQueries.lean` |
+| `CoherentSeparation` | Coherent queries can be stronger. On every nonempty finite register there is a law that no experiment with prescribed query types tells from Haar, for any number of queries, but one coherent query tells it from Haar with total variation distance at least `1/(2d)`, `d` the dimension. | `Designs/Operational/Coherent/Counterexample.lean` |
 
 ### `Weak/Relative/SecondMoments.lean`
 
@@ -213,6 +215,13 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `RelRandomEdgeMatchedAdd` | From a weak 2-design with additive error to a weak `k`-design with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
 | `RelRandomEdgeMatched` | From a weak 2-design to a weak `k`-design, both with relative error, random edges of any connected graph. | `Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof.lean` |
 | `WeakRelSweep` | Weak `k`-designs with relative error from a repeated sweep, a special case of `RelKDesign`. | `Designs/Weak/Relative/HigherMoments/Criteria/Proof.lean` |
+
+### `Weak/Relative/EntryMoments.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `EntryMomentsOfRelative` | Entry moments of a weak relative-error design. On a register of dimension `N`, every moment of `k` entries of `U` and `k` conjugate entries is within `2 δ min(1, k!/Nᵏ)` of its Haar value. | `Designs/Weak/Relative/HigherMoments/EntryMoments.lean` |
+| `EntryMomentsCircuit` | Entry moments of every fixed circuit. Under the hypotheses of `RelKDesign` at the relative error `entryErr q k n ε = ε max(1/k!, q^(-nk)) / 2`, every moment of `k` entries and `k` conjugate entries is within `ε q^(-nk)` of its Haar value. | `Designs/Weak/Relative/HigherMoments/EntryMoments.lean` |
 
 ### `LowerBounds/ChainDepth.lean`
 

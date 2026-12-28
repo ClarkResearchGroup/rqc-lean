@@ -1,6 +1,7 @@
 import Designs.CutBounds.LightCone
 import Designs.CutBounds.OneCut
 import Designs.Model.RandomEdgeErrors
+import Designs.Operational.Coherent.Basic
 import RqcLean.Entropy.Pinching.Family
 import Designs.KCopies.Pairs.NoPair
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CountDefs
@@ -283,9 +284,9 @@ theorem mc_lawAvg_two (e : Edge 2) (f : Matrix (Reg 2 q) (Reg 2 q) ℂ → ℝ) 
   exact Rqc.integral_reindexUG (mcPairEquiv q e)
     (fun U : UG (Reg 2 q) => f (U : Matrix (Reg 2 q) (Reg 2 q) ℂ))
 
-/-- On two sites every positive number of gates has error `0`. -/
+/-- On two sites every positive number of gates is a coherent design with error `0`: the last gate is Haar random. -/
 theorem mc_two_sites {w : Edge 2 → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (hθ : 0 ≤ θ) {T : ℕ} (hT : 1 ≤ T) :
-    SErrLe (iidLawW 2 q w T) k θ := by
+    ApproxDesign.IsCoherentDesign (ApproxDesign.randomEdgeLaw q w T) k θ := by
   have hsum : ∑ S : Fin 1 → Edge 2, w (S 0) = 1 :=
     ((Equiv.funUnique (Fin 1) (Edge 2)).sum_comp fun e => w e).trans hw1
   have h1 : iidLawW 2 q w 1 = haarLaw := by
@@ -298,10 +299,24 @@ theorem mc_two_sites {w : Edge 2 → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e,
       simp [schedWeight]
     simp only [this]
     rw [← Finset.sum_mul, hsum, one_mul]
-  refine sErrLe_iidLawW_of_le hw0 hw1 (T := 1) ?_ hT
-  rw [h1]
-  intro r _ wd α κ Ω _ _ _ _ _ c
-  simpa [wordErr, tv] using hθ
+  obtain ⟨m, rfl⟩ : ∃ m, T = m + 1 := ⟨T - 1, by omega⟩
+  have := ApproxDesign.isProbabilityMeasure_randomEdgeLaw (q := q) hw0 hw1 (m + 1)
+  have := IidMeasW.isProbabilityMeasure (q := q) hw0 hw1 m
+  refine ApproxDesign.isCoherentDesign_of_integral_eq (fun f hf => ?_) hθ
+  have hin : ∀ x : IidSpace 2 q m, ∫ y, f (IidMeas.circ y * IidMeas.circ x) ∂IidMeasW.measure 2 q w 1 = haarLaw f := by
+    intro x
+    have h2 := haarLaw_mul f 1 (⟨IidMeas.circ x, IidMeas.circ_mem_unitary x⟩ : UG (Reg 2 q))
+    simp only [OneMemClass.coe_one, Matrix.one_mul] at h2
+    have h3 := IidMeasW.law_eq_integral (q := q) hw0 hw1 (T := 1) (f := fun U => f (U * IidMeas.circ x))
+      (hf.comp (continuous_id.matrix_mul continuous_const))
+    rw [h1] at h3
+    exact h3.symm.trans h2
+  calc ∫ U, f (U : Matrix (Reg 2 q) (Reg 2 q) ℂ) ∂ApproxDesign.randomEdgeLaw q w (m + 1)
+      = iidLawW 2 q w (m + 1) f := ApproxDesign.measureLaw_randomEdgeLaw hw0 (m + 1) hf
+    _ = ∫ x, ∫ y, f (IidMeas.circ y * IidMeas.circ x) ∂IidMeasW.measure 2 q w 1 ∂IidMeasW.measure 2 q w m :=
+        IidMeasW.law_add_eq_integral hw0 hw1 hf
+    _ = ∫ _x, haarLaw f ∂IidMeasW.measure 2 q w m := by simp only [hin]
+    _ = haarLaw f := by rw [integral_const, probReal_univ, one_smul]
 
 /-- Strong 2-error at most `1/4` needs at least one gate. -/
 theorem mc_one_le_T₂ {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected)

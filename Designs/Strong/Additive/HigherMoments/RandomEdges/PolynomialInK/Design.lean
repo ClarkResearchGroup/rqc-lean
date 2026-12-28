@@ -1,3 +1,4 @@
+import Designs.Operational.Coherent.Basic
 import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Cascade
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Design
@@ -9,12 +10,12 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.PolynomialInK.Middle
 
 Proofs of `RandomEdgeSharpDesign`, `RandomEdgeMatchedLogPoly` and `RandomEdgeMatchedDegAnyPoly`
 (`Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean`). The middle `aFwdLe_of_seed_polyK` is run at the
-accuracy `β = θ²/(2 (4k + 2)²)`, and `randomEdgeStrongOfParallel` with `j = 1` turns two halves of it into strong error
-`θ`. The path gap is `pathGapGe_value`.
+accuracy `β = θ²/(2 (4k + 2)²)`, and `randomEdgeStrongOfParallel` with `j = 1` turns two halves of it into a coherent
+`k`-design with error `θ`. The path gap is `pathGapGe_value`.
 
 ## Main results
 
-* `sErrLe_of_seed_polyK`: from the `(1,1)` parallel error `θ⁴/(160000 k⁶)` of the seed;
+* `isCoherentDesign_of_seed_polyK`: from the `(1,1)` parallel error `θ⁴/(160000 k⁶)` of the seed;
 * `matchedLogPoly_of_aFwdLe`: from the parallel 2-error `θ` in every sector;
 * **`randomEdgeSharpDesign`**, **`randomEdgeMatchedLogPoly`**, **`randomEdgeMatchedDegAnyPoly`**.
 -/
@@ -24,6 +25,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsCoherentDesign randomEdgeLaw)
 
 variable {n q k : ℕ} {θ : ℝ}
 
@@ -37,12 +39,12 @@ theorem le_randomEdgePolyC (hq : 2 ≤ q) : 2 * 10 ^ 9 ≤ randomEdgePolyC q := 
   unfold randomEdgePolyC
   exact le_mul_of_one_le_right (by norm_num) h1
 
-/-- **From the seed to a strong design.** -/
-theorem sErrLe_of_seed_polyK (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
+/-- **From the seed to a coherent design.** -/
+theorem isCoherentDesign_of_seed_polyK (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {c : ℕ} (hc : IsMinCut G c) {T₁ T : ℕ}
     (hseed : ParErrLe (iidLawW n q (reW G) T₁) 1 1 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)))
     (hT : 2 * (T₁ : ℝ) + randomEdgePolyC q * ((reE G : ℝ) / c * rowA k n θ) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) k θ := by
+    IsCoherentDesign (randomEdgeLaw q (reW G) T) k θ := by
   obtain ⟨hc1, hcE, -⟩ := hc.bounds hconn
   have hcount := two_mul_pkCount_le hq hk hn (one_fifth_le_pathGapGe_value hq) hc1 hcE hθ hθ4
   have hseed' := parErrLe_mono hseed (seed_accuracy_le hθ hk)
@@ -56,15 +58,19 @@ theorem sErrLe_of_seed_polyK (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ :
       push_cast
       linarith only [hcount, hT]
     exact_mod_cast h4
-  have h := randomEdgeStrongOfParallel n q k (reW G) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) _ 1 T β le_rfl hM h2M
+  have h1T : 1 ≤ T := by
+    have h5 := one_le_of_parErrLe hq hn (reW_nonneg G) (sum_reW (reE_pos hn hconn)) (by linarith only [hβθ, hθ4])
+      (hM 2 0 (by omega))
+    omega
+  have h := randomEdgeStrongOfParallel n q k (reW G) (reW_nonneg G) (sum_reW (reE_pos hn hconn)) _ 1 T β le_rfl h1T hM h2M
   rwa [hβ] at h
 
-/-- **From the parallel 2-error in every sector to a strong design**, with an additional term `(E/c) log n`. -/
+/-- **From the parallel 2-error in every sector to a coherent design**, with an additional term `(E/c) log n`. -/
 theorem matchedLogPoly_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {c : ℕ} (hc : IsMinCut G c) {T₂ T : ℕ}
     (hA : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
     (hT : 25 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) * ((T₂ : ℝ) + (reE G : ℝ) / c * Real.log n) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) k θ := by
+    IsCoherentDesign (randomEdgeLaw q (reW G) T) k θ := by
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
@@ -100,23 +106,21 @@ theorem matchedLogPoly_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (h
     have hseed : ParErrLe (iidLawW n q (reW G) (R * T₂)) 1 1 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)) :=
       parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 (hA 1 1 (by omega)) (one_le_maReps hθ hθ4 hη0 hη1) le_rfl)
         (maReps_spec hθ hθ4 hη0 le_rfl)
-    refine sErrLe_of_seed_polyK hq hk hn hθ hθ4 hconn hc hseed (le_trans ?_ hT)
+    refine isCoherentDesign_of_seed_polyK hq hk hn hθ hθ4 hconn hc hseed (le_trans ?_ hT)
     rw [Nat.cast_mul]
     exact matched_count_le hq hk h3 hθ hθ4 hW0 hlow
 
 /-- **Strong `k`-designs from a 2-design of error of order `θ⁴/k⁶`**, coefficient `2` on its gate count. -/
 theorem randomEdgeSharpDesign : RandomEdgeSharpDesign := by
   intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (sErrLe_of_seed_polyK hq hk hn hθ hθ4 hconn hc
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS 1 1 (by omega)) hT)
+  exact isCoherentDesign_of_seed_polyK hq hk hn hθ hθ4 hconn hc
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS 1 1 (by omega)) hT
 
 /-- **From a 2-design to a `k`-design of the same error**, polynomial in `k`, with an additional term `(E/c) log n`. -/
 theorem randomEdgeMatchedLogPoly : RandomEdgeMatchedLogPoly := by
   intro q k hq hk n c θ G _ T₂ T hn hθ hθ4 hconn hc hS hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLogPoly_of_aFwdLe hq hk hn hθ hθ4 hconn hc
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
+  exact matchedLogPoly_of_aFwdLe hq hk hn hθ hθ4 hconn hc
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT
 
 /-- **From a 2-design to a `k`-design of the same error at bounded degree**, polynomial in `k`. -/
 theorem randomEdgeMatchedDegAnyPoly : RandomEdgeMatchedDegAnyPoly := by
@@ -124,8 +128,7 @@ theorem randomEdgeMatchedDegAnyPoly : RandomEdgeMatchedDegAnyPoly := by
   have hA : AFwdLe (iidLawW n q (reW G) T₂) 2 θ :=
     ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
-  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLogPoly_of_aFwdLe hq hk hn hθ hθ4 hconn hc hA (le_trans ?_ hT))
+  refine matchedLogPoly_of_aFwdLe hq hk hn hθ hθ4 hconn hc hA (le_trans ?_ hT)
   have hC : 0 ≤ 25 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) :=
     mul_nonneg (mul_nonneg (by norm_num) (randomEdgePolyC_pos hq).le)
       (mul_nonneg (Nat.cast_nonneg k) (sq_nonneg _))

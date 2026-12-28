@@ -15,7 +15,7 @@ The theorems of `Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean
 
 * `n ≥ 4 llK`: the middle theorem (`Middle.lean`) for `β = θ²/(2 (4k + 2)²)`, and the passage from parallel to adaptive
   queries (`randomEdgeStrongOfParallel` with one iteration, factor `2`).
-* `3 ≤ n < 4 llK`: `sErrLe_of_seed_polyK`, where `log n` is of order `log (2k/θ)`.
+* `3 ≤ n < 4 llK`: `isCoherentDesign_of_seed_polyK`, where `log n` is of order `log (2k/θ)`.
 * `n = 2`: one gate is Haar random.
 
 ## Main results
@@ -29,6 +29,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign ScaleChain
+open ApproxDesign (IsCoherentDesign randomEdgeLaw)
 
 variable {n q k : ℕ} {θ : ℝ}
 
@@ -43,15 +44,15 @@ theorem one_le_logLog (n : ℕ) : 1 ≤ 1 + Real.log (1 + Real.log n) := by
   have h := Real.log_nonneg (by linarith [Real.log_natCast_nonneg n] : 1 ≤ 1 + Real.log n)
   linarith
 
-/-- **From two counts of 2-designs to a strong `k`-design.** `T₁` gates have `(1,1)` error `θ⁴/(160000 k⁶)`, and `T₂`
+/-- **From two counts of 2-designs to a coherent `k`-design.** `T₁` gates have `(1,1)` error `θ⁴/(160000 k⁶)`, and `T₂`
 gates have `(2,0)` error `1/4`. Only `T₂` is multiplied by `1 + log (1 + log n)`. -/
-theorem sErrLe_of_seed_logLog (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
+theorem isCoherentDesign_of_seed_logLog (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {c : ℕ} (hc : IsMinCut G c) {T₁ T₂ T : ℕ}
     (hseed : ParErrLe (iidLawW n q (reW G) T₁) 1 1 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)))
     (h2 : ParErrLe (iidLawW n q (reW G) T₂) 2 0 (1 / 4))
     (hT : 2 * (T₁ : ℝ) + randomEdgeLogLogC q * (k * Real.log (2 * k) *
       ((1 + Real.log (1 + Real.log n)) * T₂ + (reE G : ℝ) / c * Real.log (2 * k / θ))) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) k θ := by
+    IsCoherentDesign (randomEdgeLaw q (reW G) T) k θ := by
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
   have hC := le_randomEdgeLogLogC hq
@@ -93,10 +94,13 @@ theorem sErrLe_of_seed_logLog (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ 
           push_cast
           linarith only [hcount, hT]
         exact_mod_cast h4
-      have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl hM h2M
+      have h1T : 1 ≤ T := by
+        have h5 := one_le_of_parErrLe hq hn hw0 hw1 (by linarith only [hβθ, hθ4]) (hM 2 0 (by omega))
+        omega
+      have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl h1T hM h2M
       rwa [hβ] at h
     · -- few sites
-      refine sErrLe_of_seed_polyK hq hk hn hθ hθ4 hconn hc hseed (le_trans ?_ hT)
+      refine isCoherentDesign_of_seed_polyK hq hk hn hθ hθ4 hconn hc hseed (le_trans ?_ hT)
       have h5 := mul_le_mul_of_nonneg_left (polyC_mul_rowA_le_of_lt hq hk hθ hθ4 hn (not_le.1 hK)) he
       have h6 : 0 ≤ randomEdgeLogLogC q * (k * Real.log (2 * k) * ((1 + Real.log (1 + Real.log n)) * T₂)) :=
         mul_nonneg hC0 (mul_nonneg (by linarith only [hkL])
@@ -127,14 +131,14 @@ theorem matched_logLog_arith {C k L LL e z S ρ : ℝ} (hC : 72 ≤ C) (hkL : 1 
   have h8 := mul_nonneg hCk hLS
   linarith only [h4, h5, h6, h7, h8]
 
-/-- **From the parallel 2-error in every sector to a strong design of the same error**: the two terms
+/-- **From the parallel 2-error in every sector to a coherent design of the same error**: the two terms
 `1 + log (1 + log n)` and `log (2k)` are added. -/
 theorem matchedLogLogSum_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hθ : 0 < θ) (hθ4 : θ ≤ 1 / 4)
     {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] (hconn : G.Connected) {T₂ T : ℕ}
     (hA : AFwdLe (iidLawW n q (reW G) T₂) 2 θ)
     (hT : 50 * randomEdgeLogLogC q * (k * Real.log (2 * k)) *
       ((1 + Real.log (1 + Real.log n)) + Real.log (2 * k)) * (T₂ : ℝ) ≤ T) :
-    SErrLe (iidLawW n q (reW G) T) k θ := by
+    IsCoherentDesign (randomEdgeLaw q (reW G) T) k θ := by
   have hw0 := reW_nonneg G
   have hw1 := sum_reW (G := G) (reE_pos hn hconn)
   have hC := le_randomEdgeLogLogC hq
@@ -168,7 +172,7 @@ theorem matchedLogLogSum_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) 
     have hseed : ParErrLe (iidLawW n q (reW G) (R * T₂)) 1 1 (θ ^ 4 / (160000 * (k : ℝ) ^ 6)) :=
       parErrLe_mono (parErrLe_iidLawW_iterate hw0 hw1 (hA 1 1 (by omega)) (one_le_maReps hθ hθ4 hη0 hη1) le_rfl)
         (maReps_spec hθ hθ4 hη0 le_rfl)
-    refine sErrLe_of_seed_logLog hq hk hn hθ hθ4 hconn hc hseed (parErrLe_mono h20 hθ4) (le_trans ?_ hT)
+    refine isCoherentDesign_of_seed_logLog hq hk hn hθ hθ4 hconn hc hseed (parErrLe_mono h20 hθ4) (le_trans ?_ hT)
     have hR : 2 * (R : ℝ) ≤ 54 + 18 * Real.log k := two_mul_maReps_le hk hθ hθ4
     have hlk : Real.log k ≤ Real.log (2 * k) :=
       Real.log_le_log (by linarith only [hk2]) (by linarith only [hk2])
@@ -182,17 +186,15 @@ theorem matchedLogLogSum_of_aFwdLe (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) 
 /-- **Separate terms.** Only the count of the 2-design of constant error is multiplied by `1 + log (1 + log n)`. -/
 theorem randomEdgeSharpLogLog : RandomEdgeSharpLogLog := by
   intro q k hq hk n c θ G _ T₁ T₂ T hn hθ hθ4 hconn hc hS₁ hS₂ hT
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (sErrLe_of_seed_logLog hq hk hn hθ hθ4 hconn hc
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₁ 1 1 (by omega))
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₂ 2 0 (by omega)) hT)
+  exact isCoherentDesign_of_seed_logLog hq hk hn hθ hθ4 hconn hc
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₁ 1 1 (by omega))
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS₂ 2 0 (by omega)) hT
 
 /-- **From a 2-design to a `k`-design of the same error**: `T_k ≤ C(q) k log²(2k) (1 + log (1 + log n)) T₂`. -/
 theorem randomEdgeMatchedLogLog : RandomEdgeMatchedLogLog := by
   intro q k hq hk n θ G _ T₂ T hn hθ hθ4 hconn hS hT
-  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLogLogSum_of_aFwdLe hq hk hn hθ hθ4 hconn
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) (le_trans ?_ hT))
+  refine matchedLogLogSum_of_aFwdLe hq hk hn hθ hθ4 hconn
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) (le_trans ?_ hT)
   have hC := le_randomEdgeLogLogC hq
   have hL := one_le_log_two_mul hk
   have hLL := one_le_logLog n

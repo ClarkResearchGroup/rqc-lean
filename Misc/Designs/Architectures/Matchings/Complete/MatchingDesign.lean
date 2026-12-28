@@ -20,7 +20,7 @@ open StrongDesign
 theorem matchingDesignGap : MatchingDesignGap := by
   intro q k hq hk
   obtain ⟨C, hC, H⟩ := matchingDesign q hq
-  exact ⟨C, hC, fun n ε hn hε hε1 T hT => H k n ε hk hn hε hε1 T hT⟩
+  exact ⟨C, hC, fun n ε hn hε hε1 T hT => (H k n ε hk hn hε hε1 T hT).isStrongDesign⟩
 
 end StrongKDesign
 

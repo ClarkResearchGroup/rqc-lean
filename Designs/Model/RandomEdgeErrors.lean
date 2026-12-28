@@ -24,7 +24,7 @@ edges are drawn from the probability vector `w`.
   `aFwdLe_iidLawW_of_sErrLe` for `iidLawW n q w T`;
 * `sErrLe_iidLawW_add`, `aFwdLe_iidLawW_add` and the `T ≤ T'` forms `sErrLe_iidLawW_of_le`, `aFwdLe_iidLawW_of_le`.
 
-The converse bound, from the parallel to the strong error, is `randomEdgeStrongOfParallel`
+The converse bound, from the parallel error to a coherent design, is `randomEdgeStrongOfParallel`
 (`Designs/Strong/Additive/HigherMoments/RandomEdges/Cascade.lean`).
 -/
 

@@ -1,4 +1,4 @@
-import Designs.KCopies.TwoHalves.Proof
+import Designs.KCopies.TwoHalves.Lift
 import Designs.Model.TwoCopies
 import Designs.Model.MiddleStatement
 import Mathlib.Basic.Real.Basic
@@ -14,8 +14,8 @@ The part of the proof of `SweepSharpDesign` that does not depend on how the midd
 
 ## Main results
 
-* **`sErrLe_of_middleWinAt`**: a middle theorem for `N` sweeps with seed accuracy `η`, a 2-design bound for the sweeps
-  and `cascadeLift` give a strong `k`-design after `2 ⌈R₂ ε'⌉ + 2 N` sweeps, `ε' ≤ η`;
+* **`isCoherentDesign_of_middleWinAt`**: a middle theorem for `N` sweeps with seed accuracy `η`, a 2-design bound for the
+  sweeps and the two-block lift give a coherent `k`-design after `2 ⌈R₂ ε'⌉ + 2 N` sweeps, `ε' ≤ η`;
 * `headline_log`: `log (2nk/θ) ≤ 5 log (2nk/ε)` at `θ = ε² / (8 (2k+1)²)`.
 -/
 
@@ -24,15 +24,9 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsCoherentDesign circuitLaw)
 
 variable {n q k : ℕ}
-
-/-- The law of a schedule depends only on its list of gates. -/
-theorem headline_lawAvg_congr {L L' : ℕ} {S : Fin L → Edge n} {S' : Fin L' → Edge n}
-    (h : List.ofFn S = List.ofFn S') : lawAvg (q := q) S = lawAvg S' := by
-  have hL : L = L' := by simpa using congrArg List.length h
-  subst hL
-  rw [List.ofFn_inj.1 h]
 
 /-- The half-norm target of the two middle parts. -/
 def headlineTheta (ε : ℝ) (k : ℕ) : ℝ := ε ^ 2 / (8 * (2 * (k : ℝ) + 1) ^ 2)
@@ -117,11 +111,13 @@ theorem headline_logs {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (h
     linarith only [h2, h4]
 
 /-- **Seed, middle, middle, seed.** `hmid` is used twice: forward on the first half and for the inverse law on the
-second one. -/
-theorem sErrLe_of_middleWinAt {Pw : List (Edge n) → Prop} {R₂ : ℝ → ℝ} {N R M : ℕ} {η ε ε' : ℝ}
+second one. The gates before and after the four parts are added to the halves, which does not increase their parallel
+errors. -/
+theorem isCoherentDesign_of_middleWinAt (hq : 2 ≤ q) (hn : 1 ≤ n) (hk : 2 ≤ k)
+    {Pw : List (Edge n) → Prop} {R₂ : ℝ → ℝ} {N R M : ℕ} {η ε ε' : ℝ}
     {S : Fin M → Edge n} (hK : K2Tiled n q Pw R₂) (hmid : MiddleWinAt n q k (Tiled N Pw) (headlineTheta ε k) 1 η)
     (hε : 0 < ε) (h0 : 0 < ε') (h1 : ε' ≤ 1) (hη : ε' ≤ η) (hS : HasWindows S 1 (Tiled R Pw))
-    (hR : 2 * ⌈R₂ ε'⌉₊ + 2 * N ≤ R) : SErrLe (lawAvg (q := q) S) k ε := by
+    (hR : 2 * ⌈R₂ ε'⌉₊ + 2 * N ≤ R) : IsCoherentDesign (circuitLaw q S) k ε := by
   set s := ⌈R₂ ε'⌉₊ with hs
   obtain ⟨x, l, y, hl, hSl⟩ := hasWindowsL_one_tiled.1 ((hasWindows_iff S 1 _).1 hS)
   rw [show R = s + (N + (N + (s + (R - (2 * s + 2 * N))))) by omega] at hl
@@ -136,15 +132,16 @@ theorem sErrLe_of_middleWinAt {Pw : List (Edge n) → Prop} {R₂ : ℝ → ℝ}
     (hasWindows_get_iff _ _ _).2 (hasWindowsL_one_tiled.2 ⟨[], t, [], ht, by simp⟩)
   have hA := (hmid _ _ l₁.get l₂.get (hseed _ h₁) (hwin _ h₂)).1
   have hB := (hmid _ _ l₄.get l₃.get (hseed _ h₄) (hwin _ h₃)).2
-  have h := cascadeLift n q k _ _ (cat l₁.get l₂.get) (cat l₃.get l₄.get) _ _ hA hB
+  have h := isCoherentDesign_cat_of_aFwdLe hq hn hk (cat x.get (cat l₁.get l₂.get))
+    (cat (cat l₃.get l₄.get) (z ++ y).get) (aFwdLe_cat_left x.get _ hA) (aFwdLe_inv_cat_right _ (z ++ y).get hB)
   rw [headline_error hε] at h
-  have h' := sErrLe_cat_sandwich x.get _ (z ++ y).get h
-  have e : List.ofFn S = List.ofFn (cat (cat x.get (cat (cat l₁.get l₂.get) (cat l₃.get l₄.get))) (z ++ y).get) := by
+  have e : List.ofFn S =
+      List.ofFn (cat (cat x.get (cat l₁.get l₂.get)) (cat (cat l₃.get l₄.get) (z ++ y).get)) := by
     simp only [cat, List.ofFn_fin_append, List.ofFn_get]
     rw [hSl]
     simp only [List.append_assoc]
-  rw [headline_lawAvg_congr e]
-  exact h'
+  rw [circuitLaw_congr e]
+  exact h
 
 end StrongKDesign
 

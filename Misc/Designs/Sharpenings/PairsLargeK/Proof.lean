@@ -116,15 +116,19 @@ theorem log_inv_half_error_le {ε : ℝ} (hk : 2 ≤ k) (hε : 0 < ε) (hε1 : �
 
 /-- If half of the circuit has parallel error `θ²/(2 (4k + 2)²)`, `θ = min ε (1/4)`, then the circuit is a strong `k`-design with
 error `ε`. -/
-theorem isStrongDesign_pairs_of_half {ε : ℝ} {T : ℕ} (hn : 2 ≤ n) (hε : 0 < ε)
+theorem isStrongDesign_pairs_of_half {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε)
     (h : AFwdLe (iidLawW n q (reW (⊤ : SimpleGraph (Fin n))) (T / 2)) k
       (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) : IsStrongDesign (randomEdgeLaw q (unifW n) T) k ε := by
-  obtain ⟨-, -, -, hβe⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
+  obtain ⟨-, hβθ, -, hβe⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
+  have h1T : 1 ≤ T := by
+    have h5 := one_le_of_parErrLe hq hn (reW_nonneg _) (sum_reW (reE_top_pos hn))
+      (by linarith only [hβθ, min_le_right ε (1 / 4)]) (h 2 0 (by omega))
+    omega
   have h' := randomEdgeStrongOfParallel n q k (reW (⊤ : SimpleGraph (Fin n))) (reW_nonneg _)
-    (sum_reW (reE_top_pos hn)) (T / 2) 1 T _ le_rfl h (by omega)
+    (sum_reW (reE_top_pos hn)) (T / 2) 1 T _ le_rfl h1T h (by omega)
   rw [hβe] at h'
   rw [← ApproxDesign.randomEdgeLaw_reW_top hn]
-  exact (ApproxDesign.isStrongDesign_reW_iff hn (connected_top hn) T k ε).2 (sErrLe_mono h' (min_le_left _ _))
+  exact (h'.mono (min_le_left _ _)).isStrongDesign
 
 theorem pairsKLog_eq {ε : ℝ} (hq : 2 ≤ q) (hk : 2 ≤ k) (hε : 0 < ε) :
     pairsKLog q k n ε = Real.log n + 9 * (Real.log k + Real.log q + Real.log (1 / ε)) + 100 := by
@@ -146,7 +150,8 @@ theorem isStrongDesign_pairs_all {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 ≤
   have hw := log_inv_half_error_le hk hε hε1
   obtain ⟨hβ0, -, -, -⟩ := casc_beta_facts (lt_min hε (by norm_num)) (min_le_right ε (1 / 4)) k
   have hgap : PathGapGe q k (1 / 5) := (pathGapGe_value hq k).mono (one_fifth_le_pathGapGe_value hq)
-  refine isStrongDesign_pairs_of_half hn hε (aFwdLe_of_mlGap hq (by omega) (by norm_num) hgap hn (connected_top hn)
+  refine isStrongDesign_pairs_of_half hq hk hn hε
+    (aFwdLe_of_mlGap hq (by omega) (by norm_num) hgap hn (connected_top hn)
     (isEdgeConnected_top hn) hβ0 ?_)
   generalize Real.log (1 / (min ε (1 / 4) ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2))) = w at hw ⊢
   rw [log_div_eq_add hk hε] at hT
@@ -187,7 +192,7 @@ theorem isStrongDesign_pairs_large {ε : ℝ} {T : ℕ} (hq : 2 ≤ q) (hk : 2 �
   have hθ4 : θ ≤ 1 / 4 := min_le_right _ _
   obtain ⟨hβ0, hβθ, -, -⟩ := casc_beta_facts hθ hθ4 k
   have hw := log_inv_half_error_le hk hε hε1
-  refine isStrongDesign_pairs_of_half hn2 hε ?_
+  refine isStrongDesign_pairs_of_half hq hk hn2 hε ?_
   rw [← hθdef] at hw ⊢
   set β : ℝ := θ ^ 2 / (2 * (4 * (k : ℝ) + 2) ^ 2) with hβ
   have hβ1 : β ≤ 1 := by linarith

@@ -22,6 +22,8 @@ least one Haar random gate is.
   copies of it, one after the other, are a coherent design with error `ε`.
 * `CoherentIffStrongTwo`: for two queries and circuits that touch every site the two definitions are the same, with the same
   `ε` and without any change of the depth.
+* `CoherentSeparation`: without the invariance under a global phase they differ. On every register there is an ensemble that is
+  a strong design with error `0` for every number of queries, and that one coherent query tells from Haar.
 
 The proofs are in `Designs/Operational/Coherent/`.
 -/
@@ -102,5 +104,12 @@ each site is touched by at least one gate. -/
 def CoherentIffStrongTwo : Prop :=
   ∀ (n q : ℕ), 1 ≤ n → 2 ≤ q → ∀ (X : RandomSchedule n), (∀ ω, X.prob ω ≠ 0 → EveryTouched (X.sched ω).get) →
     ∀ ε : ℝ, IsCoherentDesign (scheduleLaw q X) 2 ε ↔ IsStrongDesign (scheduleLaw q X) 2 ε
+
+/-- **Coherent queries can be stronger.** On every nonempty finite register there is a law that no experiment with
+prescribed query types tells from Haar, for any number of queries, but one coherent query tells it from Haar with total
+variation distance at least `1/(2d)`, `d` the dimension. -/
+def CoherentSeparation : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] [Nonempty ι], ∃ ν : Measure (UG ι),
+    (∀ t : ℕ, IsStrongDesign ν t 0) ∧ ∀ ε : ℝ, ε < 1 / (2 * (Fintype.card ι : ℝ)) → ¬ IsCoherentDesign ν 1 ε
 
 end ApproxDesign

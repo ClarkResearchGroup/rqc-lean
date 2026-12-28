@@ -11,10 +11,9 @@ This file imports only Mathlib (through the Statement files `Designs/Model/Windo
 `Design.lean`.
 
 The circuit has two halves, each a 2-design seed and a middle part, joined by the cascade lift (`cascadeLift`,
-`Designs/KCopies/TwoHalves/Proof.lean`). The middle part has `NarbP n q k g Δ θ` windows, where
+`Designs/KCopies/TwoHalves/Lift.lean`). The middle part has `NarbP n q k g Δ θ` windows, where
 `Δ = (q − 1)² / (q² + 1)` is the value of the path gap, and needs a seed of accuracy `etaArbP n q k θ`
-(`Results/Constants.lean`). The errors of the middle theorem are in the half norm; "strong `k`-design" is
-`ApproxDesign.IsStrongDesign` (`Results/Definitions/Designs.lean`) for the law `circuitLaw q S` of the circuit.
+(`Results/Constants.lean`). The errors of the middle theorem are in the half norm.
 All statements assume `2 ≤ k`.
 
 ## Main statements
@@ -28,7 +27,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (IsStrongDesign circuitLaw)
 
 /-- **Middle theorem for arbitrary `g`-sweeps.** For `q ≥ 2` and `k ≥ 2`, the
 middle theorem (TEX Theorem 7) holds for `g`-sweeps with the count `NarbP n q k g ((q − 1)² / (q² + 1)) θ` and the

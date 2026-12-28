@@ -111,7 +111,8 @@ theorem matchedLog_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n c : �
       refine le_trans ?_ hT
       rw [Nat.cast_one]
       exact one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-    exact mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0
+      (mc_two_sites hw0 hw1 hθ.le (by exact_mod_cast h5)).isStrongDesign
   · have hlow : 1 / 24 * ((reE G : ℝ) / c) * Real.log (1 / θ) ≤ T₂ := by
       obtain ⟨-, A, hA, hA', hcard⟩ := hc
       exact graph_log_lower_of_parErrLe hq h3 hA hA' hcard hθ4 (hA2 2 0 (by omega))
@@ -134,8 +135,12 @@ theorem matchedLog_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n c : �
         push_cast
         linarith
       exact_mod_cast h4
-    have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl hM h2M
-    rwa [hβ] at h
+    have h1T : 1 ≤ T := by
+      have h5 := one_le_of_parErrLe hq hn hw0 hw1 (by linarith only [hβθ, hθ4]) (hM 2 0 (by omega))
+      omega
+    have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 _ 1 T β le_rfl h1T hM h2M
+    rw [hβ] at h
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0 h.isStrongDesign
 
 /-- **Matched reduction from the parallel 2-error at any bounded degree.** -/
 theorem matchedDegAny_of_aFwdLe (q k D : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n))
@@ -205,8 +210,13 @@ theorem depthCasc_core (hq : 2 ≤ q) (hk : 2 ≤ k) :
   have h2 : ((2 * (1 * ⌈C * S⌉₊) : ℕ) : ℝ) ≤ T := by
     push_cast
     linarith only [h1, hS1, hT]
-  have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 ⌈C * S⌉₊ 1 T β le_rfl hF (by exact_mod_cast h2)
-  rwa [hβe] at h
+  have h2' : 2 * (1 * ⌈C * S⌉₊) ≤ T := by exact_mod_cast h2
+  have h1T : 1 ≤ T := by
+    have h5 := one_le_of_parErrLe hq hn hw0 hw1 (by linarith only [hβθ, hθ4]) (hF 2 0 (by omega))
+    omega
+  have h := randomEdgeStrongOfParallel n q k (reW G) hw0 hw1 ⌈C * S⌉₊ 1 T β le_rfl h1T hF h2'
+  rw [hβe] at h
+  exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0 h.isStrongDesign
 
 /-- **Strong `k`-designs from random edges of a graph with edge expansion at least `h`**:
 `350 middleC q k (E/h) log (n/ε)` gates. -/

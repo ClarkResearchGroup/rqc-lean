@@ -165,6 +165,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms ApproxDesign.relativeImpliesWeak
 #print axioms ApproxDesign.coherentDoubling
 #print axioms ApproxDesign.coherentIffStrongTwo
+#print axioms ApproxDesign.coherentSeparation
 
 /-! ### `Results/Weak/Relative/SecondMoments.lean` -/
 
@@ -185,6 +186,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.relRandomEdgeMatchedAdd
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
+
+/-! ### `Results/Weak/Relative/EntryMoments.lean` -/
+
+#print axioms StrongKDesign.entryMomentsOfRelative
+#print axioms StrongKDesign.entryMomentsCircuit
 
 /-! ### `Results/LowerBounds/ChainDepth.lean` -/
 
@@ -324,6 +330,7 @@ example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
 example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
 example : ApproxDesign.CoherentDoubling := ApproxDesign.coherentDoubling
 example : ApproxDesign.CoherentIffStrongTwo := ApproxDesign.coherentIffStrongTwo
+example : ApproxDesign.CoherentSeparation := ApproxDesign.coherentSeparation
 example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
 example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
@@ -338,6 +345,8 @@ example : StrongKDesign.RelMatchingLinear := StrongKDesign.relMatchingLinear
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
+example : StrongKDesign.EntryMomentsOfRelative := StrongKDesign.entryMomentsOfRelative
+example : StrongKDesign.EntryMomentsCircuit := StrongKDesign.entryMomentsCircuit
 example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower
 example : StrongKDesign.BrickworkDepthLower := StrongKDesign.brickworkDepthLower
 example : StrongKDesign.ChainRelLower := StrongKDesign.chainRelLower

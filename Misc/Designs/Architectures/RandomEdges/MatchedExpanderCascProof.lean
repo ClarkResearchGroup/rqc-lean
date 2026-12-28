@@ -151,7 +151,7 @@ theorem matchedExpander_of_aFwdLe (q k : ℕ) (A : ℝ) (hq : 2 ≤ q) (hk : 2 �
     have h5 : (0 : ℝ) < T := lt_of_lt_of_le
       (mul_pos (mul_pos (mul_pos hR (mul_pos (mul_pos (by norm_num) hA0) hK0)) hL) hT20) hT
     have h6 : 0 < T := by exact_mod_cast h5
-    exact mc_two_sites hw0 hw1 hθ.le (by omega)
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0 (mc_two_sites hw0 hw1 hθ.le (by omega)).isStrongDesign
   · have hd : 0 < d := by
       have hx : ({⟨0, by omega⟩} : Finset (Fin n)).card = 1 := Finset.card_singleton _
       have h1 := hexp {⟨0, by omega⟩} (by omega) (by omega)
@@ -175,13 +175,16 @@ theorem matchedExpander_of_aFwdLe (q k : ℕ) (A : ℝ) (hq : 2 ≤ q) (hk : 2 �
     have hM : (T₁ : ℝ) ≤ 202 * A * K * T₂ :=
       calc (T₁ : ℝ) ≤ K * (A * (202 * T₂)) := hT1.trans (mul_le_mul_of_nonneg_left h2 hK0.le)
         _ = _ := by ring
-    refine randomEdgeStrongTime n q k (reW G) hw0 hw1 T₁ T θ hθ hF ?_
     have c1 := mul_le_mul (strongRepCascC_bound hθ hθ4 k) hM (Nat.cast_nonneg _) (mul_pos hR hL).le
     have c2 : 2 * (max 1 ⌈2 * Real.logb 2 ((4 * k + 2) / θ)⌉₊ : ℝ) * T₁ ≤ T := by
       refine c1.trans (le_trans (le_of_eq ?_) hT)
       ring
     rw [mul_assoc] at c2
-    exact_mod_cast c2
+    have c3 : 2 * (max 1 ⌈2 * Real.logb 2 ((4 * k + 2) / θ)⌉₊ * T₁) ≤ T := by exact_mod_cast c2
+    have h1T₁ : 1 ≤ T₁ := one_le_of_parErrLe hq hn hw0 hw1 (by norm_num) (hF 2 0 (by omega))
+    have c4 : 1 ≤ max 1 ⌈2 * Real.logb 2 ((4 * k + 2) / θ)⌉₊ * T₁ := Nat.mul_pos (lt_max_of_lt_left one_pos) h1T₁
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0
+      (randomEdgeStrongTime n q k (reW G) hw0 hw1 T₁ T θ hθ (by omega) hF c3).isStrongDesign
 
 /-- **Matched reduction for all-to-all random circuits from parallel 2-error `1/4`.** -/
 theorem matchedAllToAll_of_aFwdLe (q k : ℕ) (hq : 2 ≤ q) (hk : 2 ≤ k) (n : ℕ) (θ : ℝ) (T₂ T : ℕ) (hn : 2 ≤ n)

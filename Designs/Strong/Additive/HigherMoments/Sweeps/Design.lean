@@ -75,8 +75,8 @@ theorem sweepSharpDesign_of (hm : MiddleSweepSeed) : SweepSharpDesign := by
       ring
     rw [hA]
     exact div_le_div_of_nonneg_left (by positivity) (by positivity) hD
-  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).2 (sErrLe_of_middleWinAt (R := R) (N := N) hK
-    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_)
+  refine isCoherentDesign_of_middleWinAt hq (by omega) hk (R := R) (N := N) hK
+    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_
   have hlog := headline_log hk hn hε hε1
   have hl2k := (headline_logs hk hn hε hε1).1
   have hNle : (N : ℝ) ≤ sweepC q g / 2 * rowA k n ε := by

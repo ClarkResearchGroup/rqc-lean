@@ -431,7 +431,7 @@ theorem windowMatchedEx_of_fwd (H : ∀ q k : ℕ, 2 ≤ q → 3 ≤ k → WinFw
       have := G.degree_lt_card_verts w
       rw [Fintype.card_fin] at this
       nlinarith) hθ4 hA2
-    refine mc_two_sites hw0 hw1 hθ.le ?_
+    refine ApproxDesign.sErrLe_iidLawW_of_isStrongDesign hw0 (mc_two_sites hw0 hw1 hθ.le ?_).isStrongDesign
     have he : 1 ≤ Real.exp (24 * c * C * x) := Real.one_le_exp (mul_nonneg (by linarith) hx)
     have h3 : (1 : ℝ) ≤ T₂ := by exact_mod_cast hT1
     have : (1 : ℝ) ≤ T := (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (hC.trans hCC) he) h3).trans

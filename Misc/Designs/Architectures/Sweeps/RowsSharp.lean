@@ -68,7 +68,7 @@ theorem rowDiamFixedK : RowDiamFixedK := by
   intro q Δ χ k hq hΔ hk
   obtain ⟨C, hC, H⟩ := rowDiam q Δ χ hq hΔ
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]), fun n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR =>
-    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)⟩
+    (H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)).isStrongDesign⟩
   exact fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)
 
 /-- **`RowPathCycleFixedK` holds.** -/
@@ -77,7 +77,7 @@ theorem rowPathCycleFixedK : RowPathCycleFixedK := by
   obtain ⟨C, hC, H⟩ := rowPathCycle q χ hq
   have hK := one_le_rowK hk
   refine ⟨C * rowK k * 2, by positivity, fun n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR =>
-    H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)⟩
+    (H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)).isStrongDesign⟩
   refine (fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)).trans ?_
   rw [mul_assoc (C * rowK k) 2]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -94,7 +94,7 @@ theorem rowTreeFixedK : RowTreeFixedK := by
   obtain ⟨C, hC, H'⟩ := rowTree q Δ χ hq hΔ
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n H ε G _ r B₀ R M S hn hε hε1 hconn hdeg hr hB hS hR =>
-      H' k n H ε G r B₀ R M S hk hn hε hε1 hconn hdeg hr hB hS (le_trans ?_ hR)⟩
+      (H' k n H ε G r B₀ R M S hk hn hε hε1 hconn hdeg hr hB hS (le_trans ?_ hR)).isStrongDesign⟩
   exact fixedK_bound hk hn hε hε1 hC.le (Nat.cast_nonneg _)
 
 /-- **`RowDaryTreeFixedK` holds.** -/
@@ -103,7 +103,7 @@ theorem rowDaryTreeFixedK : RowDaryTreeFixedK := by
   obtain ⟨C, hC, H'⟩ := rowDaryTree q b χ hq hb hbq
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n H ε root par ht B₀ R M S T hn hε hε1 hB hS hR =>
-      H' k n H ε root par ht B₀ R M S T hk hn hε hε1 hB hS (le_trans ?_ hR)⟩
+      (H' k n H ε root par ht B₀ R M S T hk hn hε hε1 hB hS (le_trans ?_ hR)).isStrongDesign⟩
   simpa using fixedK_bound (X := 0) hk hn hε hε1 hC.le le_rfl
 
 /-- **`RowExpanderFixedK` holds.** -/
@@ -115,7 +115,7 @@ theorem rowExpanderFixedK : RowExpanderFixedK := by
   generalize 96 * (Δ : ℝ) / h + sweepC q (2 * Δ + 1) = C at hC H
   refine ⟨C * rowK k, mul_pos hC (by linarith [one_le_rowK hk]),
     fun n χ ε G _ B₀ R M S hn hε hε1 hconn hdeg hexp hB hS hR =>
-      H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS (le_trans ?_ hR)⟩
+      (H k n χ ε G B₀ R M S hk hn hε hε1 hconn hdeg hexp hB hS (le_trans ?_ hR)).isStrongDesign⟩
   simpa using fixedK_bound (X := 0) hk hn hε hε1 hC.le le_rfl
 
 /-- **`RowGridFixedK` holds.** -/
@@ -125,7 +125,7 @@ theorem rowGridFixedK : RowGridFixedK := by
   have hK := one_le_rowK hk
   have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D
   refine ⟨C * (1 + rowK k * (D + 1)), by positivity, fun L s M ε σ S hL hε hε1 hσ hS hs =>
-    H k L s M ε σ S hk hL hε hε1 hσ hS (le_trans ?_ hs)⟩
+    (H k L s M ε σ S hk hL hε hε1 hσ hS (le_trans ?_ hs)).isStrongDesign⟩
   have hn : 2 ≤ L ^ D := GridD.two_le_pow hD hL
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ hC.le

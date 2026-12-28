@@ -27,7 +27,7 @@ theorem periodicDesignFixedK : PeriodicDesignFixedK := by
     linarith
   refine ⟨C * A, by positivity, ?_⟩
   intro n ε G _ B₀ R M S hn hε hε1 hconn hdeg hB hS hR
-  refine H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)
+  refine (H k n ε G B₀ R M S hk hn hε hε1 hconn hdeg hB hS (le_trans ?_ hR)).isStrongDesign
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hx : (2 : ℝ) ≤ n / ε := by

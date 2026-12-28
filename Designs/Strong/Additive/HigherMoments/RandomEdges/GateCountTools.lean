@@ -74,7 +74,7 @@ theorem ex_log_min_le {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
 
 /-! ## The seed error `θ⁴/(160000 k⁶)`
 
-`sErrLe_of_seed_polyK` (`PolynomialInK/Design.lean`) needs a 2-design with this error. The lemmas compare the count of
+`isCoherentDesign_of_seed_polyK` (`PolynomialInK/Design.lean`) needs a 2-design with this error. The lemmas compare the count of
 such a 2-design with `rowA k n θ = k log(2k) log(2nk/θ)`. -/
 
 section SeedCount

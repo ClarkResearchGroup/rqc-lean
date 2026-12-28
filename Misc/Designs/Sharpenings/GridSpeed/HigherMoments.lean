@@ -72,8 +72,8 @@ theorem gridSpeedKDesign : GridSpeedKDesign := by
     have h2 : (T : ℝ) < ((2 * D * (s + 1) : ℕ) : ℝ) := by exact_mod_cast h1
     push_cast at h2
     exact h2.le
-  refine H k (L ^ D) ε (gateGraph (period L D σ 0)) (fun B => B = period L D σ 0) F s M S hk hn hε hε1 hB.1
-    (fun B h => by rw [h]; exact graphSweep_gateGraph hB) ?_ ?_ ?_
+  refine (H k (L ^ D) ε (gateGraph (period L D σ 0)) (fun B => B = period L D σ 0) F s M S hk hn hε hε1 hB.1
+    (fun B h => by rw [h]; exact graphSweep_gateGraph hB) ?_ ?_ ?_).isStrongDesign
   · intro ε'' h0' h1' R M' S' hS' hR
     refine gridSpeedTwoDesign L D q (2 * D * R) M' σ S' ε'' hD hL hq h0' h1' hσ
       ((tiled_const_iff.1 hS').trans (brickwork_eq_replicate hσ R).symm) ?_

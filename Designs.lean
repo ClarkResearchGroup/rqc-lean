@@ -144,6 +144,7 @@ import Designs.KCopies.TwoHalves.Basic
 import Designs.KCopies.TwoHalves.ChargeSectors
 import Designs.KCopies.TwoHalves.Hybrid
 import Designs.KCopies.TwoHalves.Layout
+import Designs.KCopies.TwoHalves.Lift
 import Designs.KCopies.TwoHalves.Proof
 import Designs.LowerBounds
 import Designs.LowerBounds.AdditiveInK.Proof
@@ -235,6 +236,7 @@ import Designs.Model.WindowsStatement
 import Designs.Operational.AdaptiveExperiments
 import Designs.Operational.ChoiForms
 import Designs.Operational.Coherent.Basic
+import Designs.Operational.Coherent.Counterexample
 import Designs.Operational.Coherent.Doubling
 import Designs.Operational.Coherent.Hybrid
 import Designs.Operational.Coherent.LocalInvariance
@@ -603,6 +605,7 @@ import Designs.TwoCopies.WeightFunction.WeightWindows
 import Designs.TwoCopies.WeightFunction.WindowDesigns
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
+import Designs.Weak.Relative.HigherMoments.EntryMoments
 import Designs.Weak.Relative.HigherMoments.Matchings.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Matchings.CrossingGain
 import Designs.Weak.Relative.HigherMoments.Matchings.IdleSite
