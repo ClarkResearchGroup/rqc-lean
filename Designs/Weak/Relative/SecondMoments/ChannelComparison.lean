@@ -21,6 +21,9 @@ whose weights are the sign kernel. Sites that a schedule leaves untouched cost a
 
 ## Main results
 
+* `IsCPMap.add`, `IsCPMap.smul`, `isCPMap_sum`: the completely positive order is closed under nonnegative combinations.
+* `isCPMap_mpMap`, `mpMap_sub`, `mpMap_smul`, `mpMap_sum`: `mpMap w` is linear in `w` and completely positive if
+  `w ≥ 0`.
 * `moment_eq_sum_circuitMoment`, `haarMoment_eq_haarMoment`: the channels are those of `BlockEquilibration`.
 * `moment_fixed_eq_mp`, `haarMoment_eq_mp`: measure-and-prepare form.
 * `isCPMap_siteE_sub_id`: `id ≤ λ · (twirl of one site)`; `isCPMap_twirl_sub`: `Φ_S ≤ λ^|U| (twirl of all sites) ∘ Φ_S`,
@@ -74,23 +77,23 @@ private theorem IsCPMap.comp {L M : OpMap n q} (hL : IsCPMap L) (hM : IsCPMap M)
   rw [ancillaExt_comp]
   exact hL R _ (hM R X hX)
 
-private theorem IsCPMap.add {L M : OpMap n q} (hL : IsCPMap L) (hM : IsCPMap M) : IsCPMap (L + M) := by
+theorem IsCPMap.add {L M : OpMap n q} (hL : IsCPMap L) (hM : IsCPMap M) : IsCPMap (L + M) := by
   intro R _ _ X hX
   rw [ancillaExt_add]
   exact (hL R X hX).add (hM R X hX)
 
-private theorem IsCPMap.smul {L : OpMap n q} (hL : IsCPMap L) {c : ℝ} (hc : 0 ≤ c) : IsCPMap ((c : ℂ) • L) := by
+theorem IsCPMap.smul {L : OpMap n q} (hL : IsCPMap L) {c : ℝ} (hc : 0 ≤ c) : IsCPMap ((c : ℂ) • L) := by
   intro R _ _ X hX
   rw [ancillaExt_smul]
   exact (hL R X hX).smul (by exact_mod_cast hc)
 
-private theorem isCPMap_zero : IsCPMap (0 : OpMap n q) := by
+theorem isCPMap_zero : IsCPMap (0 : OpMap n q) := by
   intro R _ _ X _
   have h : ancillaExt (0 : OpMap n q) X = 0 := rfl
   rw [h]
   exact Matrix.PosSemidef.zero
 
-private theorem isCPMap_sum {ι : Type*} (s : Finset ι) {L : ι → OpMap n q} (h : ∀ i ∈ s, IsCPMap (L i)) :
+theorem isCPMap_sum {ι : Type*} (s : Finset ι) {L : ι → OpMap n q} (h : ∀ i ∈ s, IsCPMap (L i)) :
     IsCPMap (∑ i ∈ s, L i) :=
   Finset.sum_induction _ _ (fun _ _ => IsCPMap.add) isCPMap_zero h
 
@@ -132,10 +135,10 @@ private theorem gateList_append (S T : List (Edge n)) : gateList (S ++ T) = gate
 /-- The sites that no gate of `S` touches. -/
 def untouched (S : List (Edge n)) : Finset (Fin n) := {k | ∀ e ∈ S, e.1.1 ≠ k ∧ e.1.2 ≠ k}
 
-private theorem mem_untouched {S : List (Edge n)} {k : Fin n} : k ∈ untouched S ↔ ∀ e ∈ S, e.1.1 ≠ k ∧ e.1.2 ≠ k := by
+theorem mem_untouched {S : List (Edge n)} {k : Fin n} : k ∈ untouched S ↔ ∀ e ∈ S, e.1.1 ≠ k ∧ e.1.2 ≠ k := by
   simp [untouched]
 
-private theorem touched_gateList {S : List (Edge n)} {k : Fin n} (h : k ∉ untouched S) :
+theorem touched_gateList {S : List (Edge n)} {k : Fin n} (h : k ∉ untouched S) :
     ∃ e ∈ gateList S, k = e.fst ∨ k = e.snd := by
   rw [mem_untouched] at h
   push Not at h
@@ -244,35 +247,35 @@ def mpMap (w : Config n → Config n → ℝ) : OpMap n q where
     congr 1
     ring
 
-private theorem mpMap_apply (w : Config n → Config n → ℝ) (Z : Op n q) :
+theorem mpMap_apply (w : Config n → Config n → ℝ) (Z : Op n q) :
     mpMap w Z = ∑ τ, ∑ σ, ((w σ τ : ℂ) * qCoeff τ Z) • Qop σ := rfl
 
-private theorem ancillaExt_mpMap {R : Type} (w : Config n → Config n → ℝ) (X : TwoCopyOp n q R) :
+theorem ancillaExt_mpMap {R : Type} (w : Config n → Config n → ℝ) (X : TwoCopyOp n q R) :
     ancillaExt (mpMap w) X = mp X w := by
   ext a b
   simp only [ancillaExt, mpMap_apply, mp, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply]
 
-private theorem isCPMap_mpMap (hq : 2 ≤ q) {w : Config n → Config n → ℝ} (hw : ∀ σ τ, 0 ≤ w σ τ) :
+theorem isCPMap_mpMap (hq : 2 ≤ q) {w : Config n → Config n → ℝ} (hw : ∀ σ τ, 0 ≤ w σ τ) :
     IsCPMap (mpMap w : OpMap n q) := by
   intro R _ _ X hX
   rw [ancillaExt_mpMap]
   exact BlockEquilibration.posSemidef_measurePrepare hq w hw hX
 
-private theorem mpMap_sub (u v : Config n → Config n → ℝ) :
+theorem mpMap_sub (u v : Config n → Config n → ℝ) :
     (mpMap u - mpMap v : OpMap n q) = mpMap fun σ τ => u σ τ - v σ τ := by
   ext1 Z
   simp only [LinearMap.sub_apply, mpMap_apply, ← Finset.sum_sub_distrib, ← sub_smul, ← sub_mul]
   push_cast
   rfl
 
-private theorem mpMap_smul (c : ℝ) (u : Config n → Config n → ℝ) :
+theorem mpMap_smul (c : ℝ) (u : Config n → Config n → ℝ) :
     ((c : ℂ) • mpMap u : OpMap n q) = mpMap fun σ τ => c * u σ τ := by
   ext1 Z
   simp only [LinearMap.smul_apply, mpMap_apply, Finset.smul_sum, smul_smul]
   push_cast
   simp only [mul_assoc]
 
-private theorem mpMap_sum {ι : Type*} (s : Finset ι) (u : ι → Config n → Config n → ℝ) :
+theorem mpMap_sum {ι : Type*} (s : Finset ι) (u : ι → Config n → Config n → ℝ) :
     (∑ i ∈ s, mpMap (u i) : OpMap n q) = mpMap fun σ τ => ∑ i ∈ s, u i σ τ := by
   ext1 Z
   simp only [LinearMap.sum_apply, mpMap_apply, Complex.ofReal_sum, Finset.sum_mul, Finset.sum_smul]
