@@ -52,7 +52,6 @@ theorem sum_cosetCount_smul {E : Type*} [AddCommMonoid E] (F : G → E) :
     ← Finset.sum_fiberwise (univ : Finset (H × H)) (fun p => (p.1 : G) * c * p.2)]
   refine sum_congr rfl fun g _ => ?_
   rw [Finset.sum_congr rfl fun p hp => by rw [(mem_filter.1 hp).2], sum_const, cosetCount]
-  all_goals congr!
 
 theorem sum_cosetCount : ∑ g, (cosetCount H c g : ℝ) = (Nat.card H : ℝ) ^ 2 := by
   classical
@@ -137,7 +136,8 @@ theorem sum_cosetF_sq_le : ∑ g, cosetF H c g ^ 2 ≤ (cosetInter H c).card / (
       ring
     rw [sum_congr rfl fun g _ => h1 g, sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_cosetW, sum_const, card_univ,
       nsmul_eq_mul]
-    field_simp <;> ring
+    field_simp
+    ring
   rw [h]
   linarith only [inv_pos.2 hG]
 

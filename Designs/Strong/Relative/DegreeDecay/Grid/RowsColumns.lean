@@ -113,7 +113,8 @@ theorem norm_row_mul_le (h1 : ‖(1 : R)‖ ≤ 1) {ω : Fin ℓ → Fin j → R
       ← prod_ite_eq_pow_mis]
     refine norm_finProd_le h1 fun b => ?_
     split_ifs with h
-    · exact (norm_mul_le _ _).trans (mul_le_one₀ (hω b v) (norm_nonneg _) (hω b _))
+    · exact (norm_mul_le _ _).trans
+        ((mul_le_mul (hω b v) (hω b _) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
     · exact hhalf b v (w b) (Ne.symm h)
   have hterm : ∀ v, (1 / 2 : ℝ) ^ mis w v ≤ (if v = c then (1 / 2) ^ mis w c else 0) + (3 / 4) ^ ℓ := fun v => by
     split_ifs with h

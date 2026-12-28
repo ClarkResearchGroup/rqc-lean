@@ -63,7 +63,8 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
     have h3 : ‖f σ‖ * ‖conv φ f σ‖ ≤ δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 := by
       have h4 : δ / 2 * ‖f σ‖ ^ 2 + 1 / (2 * δ) * ‖conv φ f σ‖ ^ 2 - ‖f σ‖ * ‖conv φ f σ‖ =
           1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by
-        field_simp <;> ring
+        field_simp
+        ring
       have h5 : 0 ≤ 1 / (2 * δ) * (δ * ‖f σ‖ - ‖conv φ f σ‖) ^ 2 := by positivity
       linarith only [h4, h5]
     linarith only [h2, h3]
@@ -71,7 +72,7 @@ theorem neg_le_re_sum_conv {φ : G → ℝ} {f : G → ℂ} {δ : ℝ} (hδ : 0 
   rw [Finset.sum_neg_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h6
   have h7 : 1 / (2 * δ) * ∑ σ, ‖conv φ f σ‖ ^ 2 ≤ δ / 2 * ∑ σ, ‖f σ‖ ^ 2 := by
     refine (mul_le_mul_of_nonneg_left h (by positivity)).trans (le_of_eq ?_)
-    field_simp <;> ring
+    field_simp
   linarith only [h6, h7]
 
 /-- The same for functions with values in matrices. -/
@@ -173,7 +174,34 @@ theorem hsN_matchMean_le_of_card {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec
     nsmul_eq_mul, Fintype.card_perm, Fintype.card_fin] at hsum
   rw [hsN_matchMean, matchSum_apply, Fintype.card_perm, Fintype.card_fin]
   refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans (le_of_eq ?_)
-  field_simp <;> ring
+  field_simp
+
+/-- The average of `⟨T_σ X, T_{σ g} X⟩` over `g = h c h'` with `h`, `h'` in the stabilizer of the matching of the
+positions. -/
+theorem sum_cosetW_hsRe_layT_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec : BrickworkDegreeDecay q C a) (hn : 6 ≤ n)
+    (hj : 1 ≤ j) {c : Equiv.Perm (Fin n)} (hc : ∀ (x : Fin n) (h : x.1 + 1 < n), c x = ⟨x.1 + 1, h⟩)
+    (σ : Equiv.Perm (Fin n)) {X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ} (hX : IsTraceless X) :
+    ∑ g, cosetW (posStab n) c g * hsRe (layT q j σ X) (layT q j (σ * g) X) ≤ degreeNorm q C a j * hsN X := by
+  have hH := pow_pos (card_pos' (posStab n)) 2
+  have h1 := sum_cosetCount_smul (posStab n) c fun g => hsRe (layT q j σ X) (layT q j (σ * g) X)
+  have h2 : ∀ h h' : posStab n,
+      hsRe (layT q j σ X) (layT q j (σ * (h.1 * c * h'.1)) X) ≤ degreeNorm q C a j * hsN X := by
+    intro h h'
+    have e0 : σ * (h.1 * c * h'.1) = σ * h.1 * c * h'.1 := by simp only [mul_assoc]
+    have e1 : layT q j (σ * (h.1 * c * h'.1)) X = layT q j (σ * h.1 * c) X := by
+      rw [e0, layT_mul_of_mem _ h'.2]
+    have e2 : layT q j σ X = layT q j (σ * h.1) X := by rw [layT_mul_of_mem σ h.2]
+    rw [e1, e2]
+    exact hsRe_layT_mul_shift_le hq hC hdec (by omega) hj hc _ hX
+  have h4 := h1.le.trans (Finset.sum_le_sum fun h _ => Finset.sum_le_sum fun h' _ => h2 h h')
+  simp only [nsmul_eq_mul, Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card] at h4
+  have h5 : ∑ g, cosetW (posStab n) c g * hsRe (layT q j σ X) (layT q j (σ * g) X) =
+      (∑ g, (cosetCount (posStab n) c g : ℝ) * hsRe (layT q j σ X) (layT q j (σ * g) X)) /
+        (Nat.card (posStab n) : ℝ) ^ 2 := by
+    rw [Finset.sum_div]
+    exact Finset.sum_congr rfl fun g _ => by rw [cosetW, div_mul_eq_mul_div]
+  rw [h5, div_le_iff₀ hH]
+  linarith only [h4]
 
 /-- **The bound for `n ≥ 6`.** -/
 theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hdec : BrickworkDegreeDecay q C a) (hn : 6 ≤ n)
@@ -191,37 +219,9 @@ theorem hsN_matchMean_le_of_six_le {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hd
   have hN : 0 ≤ hsN X := hsRe_self_nonneg X
   let F : Equiv.Perm (Fin n) → Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ := fun σ => layT q j σ X
   have hG : (0 : ℝ) < Fintype.card (Equiv.Perm (Fin n)) := by exact_mod_cast Fintype.card_pos
-  set G : ℝ := Fintype.card (Equiv.Perm (Fin n)) with hGdef
-  -- the average over `h` and `h'`
-  have hW : ∀ σ, ∑ g, cosetW (posStab n) c g * hsRe (F σ) (F (σ * g)) ≤ b * hsN X := by
-    intro σ
-    have hH := pow_pos (card_pos' (posStab n)) 2
-    have h1 := sum_cosetCount_smul (posStab n) c fun g => hsRe (F σ) (F (σ * g))
-    have h2 : ∀ h h' : posStab n, hsRe (F σ) (F (σ * ((h : Equiv.Perm (Fin n)) * c * h'))) ≤ b * hsN X := by
-      intro h h'
-      have e1 : F (σ * ((h : Equiv.Perm (Fin n)) * c * h')) = layT q j (σ * h * c) X := by
-        show layT q j (σ * ((h : Equiv.Perm (Fin n)) * c * h')) X = _
-        rw [show σ * ((h : Equiv.Perm (Fin n)) * c * h') = σ * h * c * h' by simp only [mul_assoc],
-          layT_mul_of_mem _ h'.2]
-      have e2 : F σ = layT q j (σ * h) X := by
-        show layT q j σ X = _
-        rw [layT_mul_of_mem σ h.2]
-      rw [e1, e2]
-      exact hsRe_layT_mul_shift_le hq hC hdec (by omega) hj hc _ hX
-    have h3 : ∑ g, (cosetCount (posStab n) c g : ℝ) * hsRe (F σ) (F (σ * g)) ≤
-        (Nat.card (posStab n) : ℝ) ^ 2 * (b * hsN X) := by
-      have h4 := Finset.sum_le_sum fun (h : posStab n) (_ : h ∈ Finset.univ) =>
-        Finset.sum_le_sum fun (h' : posStab n) (_ : h' ∈ Finset.univ) => h2 h h'
-      rw [← h1] at h4
-      simp only [nsmul_eq_mul, Finset.sum_const, Finset.card_univ] at h4
-      rw [Nat.card_eq_fintype_card]
-      linarith only [h4]
-    have h5 : ∑ g, cosetW (posStab n) c g * hsRe (F σ) (F (σ * g)) =
-        (∑ g, (cosetCount (posStab n) c g : ℝ) * hsRe (F σ) (F (σ * g))) / (Nat.card (posStab n) : ℝ) ^ 2 := by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl fun g _ => by rw [cosetW, div_mul_eq_mul_div]
-    rw [h5, div_le_iff₀ hH]
-    linarith only [h3]
+  set G : ℝ := ((Fintype.card (Equiv.Perm (Fin n)) : ℕ) : ℝ) with hGdef
+  have hW : ∀ σ, ∑ g, cosetW (posStab n) c g * hsRe (F σ) (F (σ * g)) ≤ b * hsN X := fun σ =>
+    sum_cosetW_hsRe_layT_le hq hC hdec hn hj hc σ hX
   -- split off the uniform distribution
   have hsplit : ∑ σ, ∑ g, cosetF (posStab n) c g * hsRe (F σ) (F (σ * g)) =
       ∑ σ, ∑ g, cosetW (posStab n) c g * hsRe (F σ) (F (σ * g)) - G⁻¹ * hsN (matchSum q j n X) := by
@@ -287,7 +287,7 @@ theorem exists_matchMean_bound {C a : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (ha : 0
       ∀ X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ, IsTraceless X → hsN (matchMean q j n X) ≤ β ^ 2 * hsN X := by
   set r := Real.exp (-brickRate q) with hr
   have hr0 : 0 < r := Real.exp_pos _
-  have hr1 : r < 1 := Real.exp_lt_one (neg_lt_zero.2 (brickRate_pos hq))
+  have hr1 : r < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 (brickRate_pos hq))
   -- the exponent
   obtain ⟨e, he⟩ : ∃ e, e = min a (1 / 4) := ⟨_, rfl⟩
   have he0 : 0 < e := by rw [he]; exact lt_min ha (by norm_num)

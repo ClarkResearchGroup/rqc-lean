@@ -517,20 +517,15 @@ theorem isCoherentDesign_append (X Y : RandomSchedule n) (hX : ∀ ω, X.prob ω
   exact h
 
 private theorem sqrt_error {d ε : ℝ} (hd : 0 < d) (hε : 0 ≤ ε) : √(2 * (ε ^ 2 / (8 * d ^ 2))) = ε / (2 * d) := by
-  have hd' : d ≠ 0 := hd.ne'
   have h : 2 * (ε ^ 2 / (8 * d ^ 2)) = (ε / (2 * d)) ^ 2 := by
-    first
-      | ring1
-      | (field_simp <;> ring)
+    ring
   rw [h]
   exact Real.sqrt_sq (by positivity)
 
 private theorem mul_half_add_half {d ε : ℝ} (hd : 0 < d) : d * (ε / (2 * d) + ε / (2 * d)) = ε := by
   have hd' : d ≠ 0 := hd.ne'
   calc d * (ε / (2 * d) + ε / (2 * d)) = ε * (d * d⁻¹) := by
-        first
-          | ring1
-          | (field_simp <;> ring)
+        ring
     _ = ε := by rw [mul_inv_cancel₀ hd', mul_one]
 
 /-- **Coherent and strong designs agree up to a factor 2 in the depth.** -/
