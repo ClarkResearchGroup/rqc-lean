@@ -43,6 +43,7 @@ theorem matchLaw_phase {n q T : ℕ} (hn : 2 ≤ n) (hT : 0 < T) {ζ : ℂ} (hζ
     (f : Matrix (Reg n q) (Reg n q) ℂ → ℝ) : matchLaw n q T (fun U => f (ζ • U)) = matchLaw n q T f := by
   unfold matchLaw matchAvg
   refine Finset.sum_congr rfl fun σ _ => ?_
+  beta_reduce
   rw [ApproxDesign.lawAvg_phase (length_matchSched_pos hn hT σ) (matchSched σ).get hζ f]
 
 /-- The two-block lift for two independent halves of the matching circuit. -/
