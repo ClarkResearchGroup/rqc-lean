@@ -29,10 +29,11 @@ theorem const_mul_le_cast {c : ℝ} {C : ℕ} (h : c ≤ C) (d : ℕ) : c * (d :
 /-- The total error. -/
 theorem hubErr_le {T m a : ℕ} {z₁ ε : ℝ} (hz : z₁ ≤ ε / 32) (ht : (2 : ℝ) ^ (T + m) * (1 / 2) ^ a ≤ ε / 28) :
     hubErr T m a z₁ (ε / 32) (ε / 8) ≤ ε := by
+  have h : ∀ X : ℝ, X ≤ ε / 28 → 2 * (2 * z₁ + 2 * (ε / 32) + ε / 8 + 7 * X) ≤ ε :=
+    fun X hX => by linarith only [hz, hX]
   unfold hubErr
-  have h : 7 * (2 : ℝ) ^ (T + m) * (1 / 2) ^ a = 7 * ((2 : ℝ) ^ (T + m) * (1 / 2) ^ a) := mul_assoc _ _ _
-  rw [h]
-  linarith only [hz, ht]
+  rw [mul_assoc (7 : ℝ)]
+  exact h _ ht
 
 end Assembly
 

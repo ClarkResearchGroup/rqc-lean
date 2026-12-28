@@ -181,13 +181,15 @@ theorem gates_nat {C T m J D : ℕ} (hD : T + m + 2 * (2 * J) = D) (hJ : D < 2 ^
           Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_left _ e2) _) _
     _ = (128 * C * J ^ 2 + 8 * C + T) * 2 ^ D := by ring
 
+theorem gates_aux {C x t w v : ℝ} (h1 : C ≤ C * x) (hx : 1 ≤ x) (ht : t ≤ w + 1) (h : (136 * C + 1) * x ≤ v) :
+    128 * C * x + 8 * C + t ≤ w + v := by linarith only [h1, hx, ht, h]
+
 /-- The number of gates against the allowed number; `n` is the number of sites and `x = J²`. -/
 theorem gates_real {η d l L C x t n : ℝ} (hn : 0 ≤ n) (hC : 0 ≤ C) (hx : 1 ≤ x)
     (ht : t ≤ (1 + η / 2) * (d * l) / (2 * L) + 1) (h : (136 * C + 1) * x ≤ η / 2 * l / (2 * L) * d) :
     (128 * C * x + 8 * C + t) * n ≤ 2 * ((1 + η) * (n * (d * l) / (4 * L))) := by
-  have h1 : C * 1 ≤ C * x := mul_le_mul_of_nonneg_left hx hC
-  have h2 : 128 * C * x + 8 * C + t ≤ (1 + η / 2) * (d * l) / (2 * L) + η / 2 * l / (2 * L) * d := by
-    linarith only [h1, hx, ht, h]
+  have h2 : 128 * C * x + 8 * C + t ≤ (1 + η / 2) * (d * l) / (2 * L) + η / 2 * l / (2 * L) * d :=
+    gates_aux (le_mul_of_one_le_right hC hx) hx ht h
   have h3 : 2 * ((1 + η) * (n * (d * l) / (4 * L))) =
       ((1 + η / 2) * (d * l) / (2 * L) + η / 2 * l / (2 * L) * d) * n := by ring
   rw [h3]

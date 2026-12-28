@@ -309,7 +309,7 @@ def SlotMixes {V : Type} [Fintype V] [DecidableEq V] (C : PairChain) (M : List (
     (∀ c ω, 0 ≤ p c ω) → (∀ c, ∑ ω, p c ω = 1) → (∀ c ω β, 0 ≤ b c ω β) → (∀ c ω, ∑ β, b c ω β = 1) →
     (∀ c, ∑ ω, p c ω * |b c ω true - C.w true| ≤ z) → (∀ o y, 0 ≤ ψ o y ∧ ψ o y ≤ 1) →
     |∑ o : V → Ω, (∏ c, p c (o c)) *
-      (∑ x, (∏ c, b c (o c) (x c)) * run C M (ψ o) x - ∑ y, prodW C y * ψ o y)| ≤ B
+      (∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C M (ψ o) x - ∑ y, prodW C y * ψ o y)| ≤ B
 
 theorem SlotMixes.map_equiv {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] {C : PairChain}
     {S : List (W × W)} {z B : ℝ} (h : SlotMixes C S z B) (σ : W ≃ V) : SlotMixes C (S.map (Prod.map σ σ)) z B := by
@@ -320,13 +320,13 @@ theorem SlotMixes.map_equiv {V W : Type} [Fintype V] [DecidableEq V] [Fintype W]
   have h2 : ∀ (α : Type) (o : V → α), (o ∘ σ) ∘ σ.symm = o := fun α o =>
     funext fun v => congrArg o (σ.apply_symm_apply v)
   have e : ∑ o : V → Ω, (∏ c, p c (o c)) *
-        (∑ x, (∏ c, b c (o c) (x c)) * run C (S.map (Prod.map σ σ)) (ψ o) x - ∑ y, prodW C y * ψ o y) =
+        (∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (S.map (Prod.map σ σ)) (ψ o) x - ∑ y, prodW C y * ψ o y) =
       ∑ o : W → Ω, (∏ w, p (σ w) (o w)) *
-        (∑ x, (∏ w, b (σ w) (o w) (x w)) * run C S (fun y => ψ (o ∘ σ.symm) (y ∘ σ.symm)) x -
-          ∑ y, prodW C y * ψ (o ∘ σ.symm) (y ∘ σ.symm)) := by
+        (∑ x : W → Bool, (∏ w, b (σ w) (o w) (x w)) * run C S (fun y => ψ (o ∘ σ.symm) (y ∘ σ.symm)) x -
+          ∑ y : W → Bool, prodW C y * ψ (o ∘ σ.symm) (y ∘ σ.symm)) := by
     refine Fintype.sum_equiv (precomp Ω σ) _ _ fun o => ?_
     have a1 : ∏ c, p c (o c) = ∏ w, p (σ w) (o (σ w)) := (Equiv.prod_comp σ fun v => p v (o v)).symm
-    have a2 : ∑ x, (∏ c, b c (o c) (x c)) * run C (S.map (Prod.map σ σ)) (ψ o) x =
+    have a2 : ∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (S.map (Prod.map σ σ)) (ψ o) x =
         ∑ x : W → Bool, (∏ w, b (σ w) (o (σ w)) (x w)) * run C S (fun y => ψ o (y ∘ σ.symm)) x := by
       refine Fintype.sum_equiv (precomp Bool σ) _ _ fun x => ?_
       have a3 : ∏ c, b c (o c) (x c) = ∏ w, b (σ w) (o (σ w)) (x (σ w)) :=
@@ -621,12 +621,13 @@ theorem hybrid (C : PairChain) {z B : ℝ} : ∀ (N : ℕ) (Ms : Fin N → List 
     have hH'1 : ∀ Y', 0 ≤ H' Y' ∧ H' Y' ≤ 1 := by
       intro Y'
       rw [hH']
-      refine ⟨Finset.sum_nonneg fun y _ => mul_nonneg (prodW_pos C y).le (hH _).1, ?_⟩
-      refine (Finset.sum_le_sum fun y _ => mul_le_of_le_one_right (prodW_pos C y).le (hH _).2).trans_eq ?_
+      refine ⟨Finset.sum_nonneg fun y _ => mul_nonneg (prodW_pos C y).le (hH (consF y Y')).1, ?_⟩
+      refine (Finset.sum_le_sum fun y _ =>
+        mul_le_of_le_one_right (prodW_pos C y).le (hH (consF y Y')).2).trans_eq ?_
       exact sum_prodW C
     have s1 : ∑ Y : V → Fin (N + 1) → Bool, (∏ c, lam c (Y c)) * slotOp C Ms H Y =
         ∑ o : V → Fin N → Bool, (∏ c, mu c (o c)) *
-          ∑ x, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x := by
+          ∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x := by
       refine Eq.trans (sum_consF _) (Finset.sum_congr rfl fun o _ => ?_)
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun y _ => ?_
@@ -649,14 +650,16 @@ theorem hybrid (C : PairChain) {z B : ℝ} : ∀ (N : ℕ) (Ms : Fin N → List 
       rw [k1]
       ring
     have d1 : |∑ o : V → Fin N → Bool, (∏ c, mu c (o c)) *
-        (∑ x, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x - ∑ y, prodW C y * tailOp C Ms H o y)| ≤ B :=
+        (∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x -
+          ∑ y, prodW C y * tailOp C Ms H o y)| ≤ B :=
       hM 0 (Fin N → Bool) mu b (tailOp C Ms H) mu0 mu1 b0 b1 hbz fun o y =>
         slotOp_mem C N (fun i => Ms i.succ) (fun Y' => H (consF y Y')) (fun Y' => hH _) o
     have d2 := ih (fun i => Ms i.succ) (fun i => hM i.succ) mu mu0 mu1 hmz H' hH'1
     have d3 : ∑ o : V → Fin N → Bool, (∏ c, mu c (o c)) *
-        (∑ x, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x - ∑ y, prodW C y * tailOp C Ms H o y) =
+        (∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x -
+          ∑ y, prodW C y * tailOp C Ms H o y) =
         ∑ o : V → Fin N → Bool, (∏ c, mu c (o c)) *
-          ∑ x, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x -
+          ∑ x : V → Bool, (∏ c, b c (o c) (x c)) * run C (Ms 0) (tailOp C Ms H o) x -
         ∑ o : V → Fin N → Bool, (∏ c, mu c (o c)) * ∑ y, prodW C y * tailOp C Ms H o y := by
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun o _ => mul_sub _ _ _
@@ -664,7 +667,10 @@ theorem hybrid (C : PairChain) {z B : ℝ} : ∀ (N : ℕ) (Ms : Fin N → List 
     rw [s3]
     have d4 := abs_le.1 d1
     have d5 := abs_le.1 d2
-    push_cast
+    have hN : ((N + 1 : ℕ) : ℝ) * B = N * B + B := by
+      push_cast
+      ring
+    rw [hN]
     exact abs_le.2 ⟨by linarith only [d4.1, d5.1], by linarith only [d4.2, d5.2]⟩
 
 end Hybrid
@@ -705,7 +711,7 @@ theorem isSweepOf_map (σ : V ≃ W) {low : ι → V → Prop} {up : ι → V �
   induction ds generalizing M with
   | nil =>
     have h1 : M = [] := h
-    rw [h1]
+    subst h1
     exact rfl
   | cons j ds ih =>
     obtain ⟨L, M', hL, hM', h1⟩ := h
@@ -742,8 +748,8 @@ theorem isLayer_block (l : B) {low : B × W → Prop} {up : B × W → B × W} {
   · unfold blockOf
     refine List.pairwise_filterMap.2 (List.Pairwise.imp_of_mem ?_ h.1)
     intro e e' he he' hne b hb b' hb' hbb'
-    obtain ⟨h1, h2⟩ := pick_eq hb
-    obtain ⟨h1', h2'⟩ := pick_eq hb'
+    obtain ⟨h1, h2⟩ := pick_eq (l := l) (e := e) hb
+    obtain ⟨h1', h2'⟩ := pick_eq (l := l) (e := e') hb'
     have h3 : (e.1.2, e.2.2) = (e'.1.2, e'.2.2) := h2.trans (hbb'.trans h2'.symm)
     have h4 : e.1 = e'.1 := Prod.ext (h1.trans h1'.symm) (congrArg Prod.fst h3)
     have h5 : e.2 = e'.2 := by rw [((h.2 e).1 he).2, ((h.2 e').1 he').2, h4]
@@ -751,7 +757,7 @@ theorem isLayer_block (l : B) {low : B × W → Prop} {up : B × W → B × W} {
   · constructor
     · intro he
       obtain ⟨e', he', hb⟩ := List.mem_filterMap.1 he
-      obtain ⟨h1, h2⟩ := pick_eq hb
+      obtain ⟨h1, h2⟩ := pick_eq (l := l) (e := e') hb
       obtain ⟨h3, h4⟩ := (h.2 e').1 he'
       have h5 : e'.1 = (l, e.1) := Prod.ext h1 (congrArg Prod.fst h2)
       have h6 : e'.2.2 = e.2 := congrArg Prod.snd h2
@@ -770,7 +776,7 @@ theorem isSweepOf_block (l : B) {low : ι → B × W → Prop} {up : ι → B ×
   induction ds generalizing M with
   | nil =>
     have h1 : M = [] := h
-    rw [h1]
+    subst h1
     exact rfl
   | cons j ds ih =>
     obtain ⟨L, M', hL, hM', h1⟩ := h
@@ -783,6 +789,11 @@ end Sweeps
 section Sites
 
 variable {T m N a : ℕ}
+
+theorem map_eq_self {α : Type} (f : α → α) (h : ∀ x, f x = x) (l : List α) : l.map f = l := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => rw [List.map_cons, h, ih]
 
 /-- The gates in the slot `u`. -/
 def slotGates (M : List (Site T m N a × Site T m N a)) (u : Slot N a) : List (Cell T m × Cell T m) :=
@@ -801,8 +812,9 @@ theorem isSweepOf_slotGates {ds : List (Fin T)} {M : List (Site T m N a × Site 
 
 theorem isSweepOf_slotGates' {ds : List (Fin T)} {M : List (Site T m N a × Site T m N a)} (h : SiteSweep ds M)
     (u : Slot N a) : IsSweepOf (fun (j : Fin T) (c : Fin (2 ^ m) × Cube T) => c.2 j = false)
-      (fun j c => (c.1, Function.update c.2 j true)) ds (slotGates' M u) :=
-  isSweepOf_map (Equiv.prodComm (Cube T) (Fin (2 ^ m))) ds _ (isSweepOf_slotGates h u)
+      (fun j c => (c.1, Function.update c.2 j true)) ds (slotGates' M u) := by
+  have h1 := isSweepOf_map (Equiv.prodComm (Cube T) (Fin (2 ^ m))) ds (slotGates M u) (isSweepOf_slotGates h u)
+  exact h1
 
 theorem cubeSweep_line {ds : List (Fin T)} {M : List (Site T m N a × Site T m N a)} (h : SiteSweep ds M)
     (u : Slot N a) (p : Fin (2 ^ m)) : CubeSweep ds (blockOf p (slotGates' M u)) := by
@@ -892,7 +904,7 @@ theorem slotMixes_slotGates (C : PairChain) {z z' η : ℝ} {ds : List (Fin T)} 
       (Equiv.prodComm (Cube T) (Fin (2 ^ m))).symm) = slotGates M u := by
     unfold slotGates'
     rw [List.map_map]
-    exact List.map_id'' (fun _ => rfl) _
+    exact map_eq_self _ (fun _ => rfl) _
   rw [h3] at h2
   exact h2
 

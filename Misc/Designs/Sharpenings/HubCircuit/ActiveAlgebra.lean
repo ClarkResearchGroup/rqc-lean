@@ -365,7 +365,7 @@ theorem sum_cw_kh_sq_le (C : PairChain) {lam : ℝ} (h0 : 0 < lam) (a : W → Bo
       · have h3 : deg a ≤ deg z.1 + deg z.2 := by
           rw [hz]
           exact deg_or_le z
-        rw [cw_of_two_le lam (h2.trans_le h3)]
+        exact (congrArg (fun r => r * kh C z a ^ 2) (cw_of_two_le lam (h2.trans_le h3))).le
       · rw [kh_zero C hz]
         simp
     have h4 : ∑ z : (W → Bool) × (W → Bool), lam * kh C z a ^ 2 = lam * (C.ρ ^ 2) ^ deg a := by
@@ -590,7 +590,7 @@ theorem merge_bound (C : PairChain) {lam e : ℝ} (h0 : 0 < lam) (h1 : lam ≤ 1
       Finset.sum_congr rfl fun z _ => by rw [hY z]
     have b3 : ∑ y : (W → Bool) × (W → Bool), (cut F₀ y.1 * cut F₁ y.2) ^ 2 =
         (∑ a, cut F₀ a ^ 2) * ∑ a, cut F₁ a ^ 2 :=
-      (Finset.sum_congr rfl fun y _ => mul_pow (cut F₀ y.1) (cut F₁ y.2) 2).trans
+      (Finset.sum_congr rfl fun (y : (W → Bool) × (W → Bool)) _ => mul_pow (cut F₀ y.1) (cut F₁ y.2) 2).trans
         (sum_pair_mul (fun a : W → Bool => cut F₀ a ^ 2) fun a : W → Bool => cut F₁ a ^ 2)
     rw [b2]
     refine (b1.trans_eq b3).trans ?_

@@ -140,7 +140,6 @@ theorem Theta_glue_le (C : PairChain) {lam e : ℝ} (h0 : 0 < lam) (h1 : lam ≤
     (lineCoef_zf C (half j true M) (fun w => β (ins j true w)) fun w => hβ _)).trans (le_of_eq ?_)
   generalize Theta lam (lineCoef C (half j false M) fun w => β (ins j false w)) = X
   generalize Theta lam (lineCoef C (half j true M) fun w => β (ins j true w)) = Y
-  have hl : lam ≠ 0 := h0.ne'
   have h2 : X / lam * (Y / lam) = X * Y / lam ^ 2 := by
     rw [div_mul_div_comm, sq]
   rw [h2]

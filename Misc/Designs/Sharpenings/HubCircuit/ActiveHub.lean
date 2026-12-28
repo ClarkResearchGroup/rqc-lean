@@ -91,13 +91,11 @@ theorem keeps_update {C : PairChain} (hC : Keeps C) (P : V → Prop) {e : V × V
   by_cases h1 : v = e.1
   · rw [h1] at hv hxv
     refine key hv ?_
-    rw [hxv]
-    exact Bool.true_or _
+    rw [hxv, Bool.true_or]
   by_cases h2 : v = e.2
   · rw [h2] at hv hxv
     refine key (hPe.2 hv) ?_
-    rw [hxv]
-    exact Bool.or_true _
+    rw [hxv, Bool.or_true]
   · exact ⟨v, hv, (Function.update_of_ne h2 _ _).trans ((Function.update_of_ne h1 _ _).trans hxv)⟩
 
 end Runs
@@ -322,8 +320,8 @@ theorem run_one_cell (C : PairChain) (s : List (Slot N a × Slot N a)) (c : Cell
       fun y => φ fun u => y (c, u) := by
     funext y
     refine (Finset.prod_eq_single c (fun l _ hl => ?_) fun h => absurd (Finset.mem_univ c) h).trans ?_
-    · exact congrFun (ite_eq_right hl) _
-    · exact congrFun (ite_eq_left rfl) _
+    · rw [ite_eq_right hl]
+    · rw [ite_eq_left rfl]
   have h3 : ∏ l : Cell T m, run C (blockOf l (cellPart s : List (Site T m N a × Site T m N a)))
       (if l = c then φ else fun _ => 1) (fun u => x (l, u)) = run C s φ fun u => x (c, u) := by
     refine (Finset.prod_eq_single c (fun l _ hl => ?_) fun h => absurd (Finset.mem_univ c) h).trans ?_
@@ -353,7 +351,8 @@ theorem sum_cellLaw (C : PairChain) (s : List (Slot N a × Slot N a)) (x₀ : Sl
     · rw [ite_eq_left rfl, mul_one]
   have h1 := (congrArg (fun F => run C s F x₀) hf).trans
     (run_sum_mul C s h (fun Y u => if (fun i => u (Sum.inl i)) = Y then (1 : ℝ) else 0) x₀)
-  exact (Finset.sum_congr rfl fun Y _ => mul_comm _ _).trans h1.symm
+  calc ∑ Y, cellLaw C s x₀ Y * h Y = ∑ Y, h Y * cellLaw C s x₀ Y := Finset.sum_congr rfl fun Y _ => mul_comm _ _
+    _ = run C s (fun u => h fun i => u (Sum.inl i)) x₀ := h1.symm
 
 /-- The values on the slots as two functions. -/
 def slotEquiv (N a : ℕ) : (Fin N → Bool) × (Fin a → Bool) ≃ (Slot N a → Bool) where
@@ -405,7 +404,8 @@ theorem run_rest (C : PairChain) (s : List (Slot N a × Slot N a)) (G : (Cell T 
     · have h0 : ∏ c, (if (fun i => y (c, Sum.inl i)) = rest y c then (1 : ℝ) else 0) = 1 :=
         Finset.prod_eq_one fun c _ => ite_eq_left rfl
       rw [h0, mul_one]
-  refine ((congrArg (fun F => run C (cellPart s) F x) hf).trans (run_sum_mul C (cellPart s : List (Site T m N a × Site T m N a)) G
+  refine ((congrArg (fun F => run C (cellPart s) F x) hf).trans
+    (run_sum_mul C (cellPart s : List (Site T m N a × Site T m N a)) G
     (fun Y y => ∏ c, (if (fun i => y (c, Sum.inl i)) = Y c then (1 : ℝ) else 0)) x)).trans ?_
   refine Finset.sum_congr rfl fun Y _ => ?_
   have h2 := run_prod C (cellPart s : List (Site T m N a × Site T m N a)) (cellPart_block s)
@@ -468,7 +468,8 @@ theorem run_hubEmpty_le {C : PairChain} (hw : C.w false ≤ 1 / 2) {s : List (Sl
         | inl i => exact absurd hv false_ne
         | inr k => exact hy (c, k)
       have h3 : hubEmpty y = 1 := ite_eq_left hy
-      rw [h3, hφ, ite_eq_left h2]
+      have h4 : φ (fun u => y (c, u)) = 1 := (hφ _).trans (ite_eq_left h2)
+      exact (h3.trans h4.symm).le
     · have h3 : hubEmpty y = 0 := ite_eq_right hy
       rw [h3]
       exact (hφ1 _).1

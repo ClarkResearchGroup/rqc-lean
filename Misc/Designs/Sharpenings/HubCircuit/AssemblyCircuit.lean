@@ -75,7 +75,9 @@ theorem siteSweep_midPart (ds : List (Fin T)) : SiteSweep ds (midPart ds : List 
 theorem siteSweep_midPart_reverse (ds : List (Fin T)) :
     SiteSweep ds.reverse (midPart ds : List (Site T m N a × Site T m N a)).reverse := by
   induction ds with
-  | nil => exact siteSweep_midPart []
+  | nil =>
+    change (midPart [] : List (Site T m N a × Site T m N a)).reverse = []
+    rfl
   | cons j ds ih =>
     have h1 : SiteSweep [j] (siteLayer j : List (Site T m N a × Site T m N a)).reverse :=
       ⟨(siteLayer j).reverse, [], isLayer_reverse (isLayer_siteLayer j), rfl, (List.append_nil _).symm⟩
@@ -90,7 +92,9 @@ theorem siteLayer_ne {j : Fin T} {e : Site T m N a × Site T m N a}
   obtain ⟨h1, h2⟩ := mem_siteLayer.1 he
   have h4 : e.2.2 = (siteUp j e.1).2 := congrArg (fun v : Site T m N a => v.2) h2
   refine ⟨fun h => ?_, h4.symm⟩
-  have h3 : (siteUp j e.1).1.1 j = true := Function.update_self _ _ _
+  have h3 : (siteUp j e.1).1.1 j = true := by
+    change Function.update e.1.1.1 j true j = true
+    exact Function.update_self _ _ _
   rw [← h2, ← h, h1] at h3
   exact absurd h3 (by decide)
 
@@ -164,6 +168,7 @@ theorem exists_mem_siteLayer (j : Fin T) (v : Site T m N a) :
       · rw [Function.update_of_ne hk, Function.update_of_ne hk]
     have h3 : w.1.1 j = false := by
       rw [hw]
+      change Function.update v.1.1 j false j = false
       exact Function.update_self _ _ _
     exact ⟨(w, siteUp j w), mem_siteLayer.2 ⟨h3, rfl⟩, Or.inr h2⟩
 
@@ -217,9 +222,20 @@ theorem length_flatten_le {α : Type*} (L : List (List α)) (k : ℕ) (h : ∀ l
     rw [List.flatten_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
     exact (Nat.add_le_add h1 h2).trans_eq (Nat.add_comm _ _)
 
+theorem length_filterMap_le_length {α β : Type*} (f : α → Option β) (L : List α) :
+    (L.filterMap f).length ≤ L.length := by
+  induction L with
+  | nil => exact le_rfl
+  | cons x L ih =>
+    rw [List.filterMap_cons, List.length_cons]
+    cases f x with
+    | none => exact ih.trans (Nat.le_succ _)
+    | some y => exact Nat.succ_le_succ ih
+
 theorem length_hcLayer_le (d i : ℕ) : (hcLayer d i).length ≤ 2 ^ d := by
   unfold hcLayer
-  exact (List.length_filterMap_le _ _).trans_eq List.length_finRange
+  refine (length_filterMap_le_length _ _).trans (le_of_eq ?_)
+  rw [List.length_finRange]
 
 theorem length_hcBlock_le (d : ℕ) (σ : Equiv.Perm (Fin d)) : (hcBlock d σ).length ≤ d * 2 ^ d := by
   unfold hcBlock

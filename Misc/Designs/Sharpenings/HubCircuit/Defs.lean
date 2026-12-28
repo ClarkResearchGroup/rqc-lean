@@ -117,7 +117,7 @@ theorem act_const_mul (C : PairChain) (e : V × V) (c : ℝ) (f : (V → Bool) �
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun b _ => by ring
+  exact Finset.sum_congr rfl fun b _ => mul_left_comm _ _ _
 
 theorem run_const_mul (C : PairChain) (S : List (V × V)) (c : ℝ) (f : (V → Bool) → ℝ) (x : V → Bool) :
     run C S (fun y => c * f y) x = c * run C S f x := by
@@ -186,9 +186,9 @@ theorem run_abs_sub_le_on (C : PairChain) (S : List (V × V)) (I : (V → Bool) 
     {f f' u : (V → Bool) → ℝ} (h : ∀ x, I x → |f x - f' x| ≤ u x) (x : V → Bool) (hx : I x) :
     |run C S f x - run C S f' x| ≤ run C S u x := by
   have h1 := run_le_on C S I hI (f := f) (f' := fun y => f' y + u y)
-    (fun y hy => by linarith only [(abs_le.1 (h y hy)).2]) x hx
+    (fun y hy => show f y ≤ f' y + u y by linarith only [(abs_le.1 (h y hy)).2]) x hx
   have h2 := run_le_on C S I hI (f := f') (f' := fun y => f y + u y)
-    (fun y hy => by linarith only [(abs_le.1 (h y hy)).1]) x hx
+    (fun y hy => show f' y ≤ f y + u y by linarith only [(abs_le.1 (h y hy)).1]) x hx
   rw [run_add] at h1 h2
   exact abs_le.2 ⟨by linarith only [h2], by linarith only [h1]⟩
 
@@ -225,7 +225,7 @@ theorem run_embed (C : PairChain) {ι : W → V} (hι : Function.Injective ι) (
     funext v
     by_cases h : ∃ i, ι i = v
     · obtain ⟨i, rfl⟩ := h
-      exact (hι.extend_apply _ _ _).symm
+      exact (hι.extend_apply (x ∘ ι) x i).symm
     · rw [Function.extend_apply' _ _ _ h]
   | cons e S ih =>
     rw [List.map_cons, run_cons, run_cons]
@@ -390,8 +390,8 @@ theorem sum_prodW_act (C : PairChain) {i j : V} (h : i ≠ j) (f : (V → Bool) 
         prodW C p.1 * (C.K (p.1 i) (p.1 j) p.2.1 p.2.2 * f (swapPair i j p).1))).symm.trans ?_
     refine Finset.sum_congr rfl fun p _ => ?_
     have h0 : swapPair i j (swapPair i j p) = p := swapPair_involutive h p
-    have h1 : (swapPair i j p).1 i = p.2.1 := congrArg (fun r => r.2.1) h0
-    have h2 : (swapPair i j p).1 j = p.2.2 := congrArg (fun r => r.2.2) h0
+    have h1 : (swapPair i j p).1 i = p.2.1 := congrArg (fun r : (V → Bool) × Bool × Bool => r.2.1) h0
+    have h2 : (swapPair i j p).1 j = p.2.2 := congrArg (fun r : (V → Bool) × Bool × Bool => r.2.2) h0
     change prodW C (swapPair i j p).1 * (C.K ((swapPair i j p).1 i) ((swapPair i j p).1 j) (p.1 i) (p.1 j) *
       f (swapPair i j (swapPair i j p)).1) = _
     rw [h0, h1, h2]
@@ -561,9 +561,13 @@ theorem run_prod (C : PairChain) (S : List ((B × W) × (B × W))) (hS : ∀ e �
     change (if l = l₀ then act C (i, j) (run C (blockOf l S) (φ l)) (fun v => x (l, v)) else
       run C (blockOf l S) (φ l) fun v => x (l, v)) = run C (blockOf l (((l₀, i), (l₀, j)) :: S)) (φ l) fun v => x (l, v)
     by_cases h : l = l₀
-    · have h2 : blockOf l₀ (((l₀, i), (l₀, j)) :: S) = (i, j) :: blockOf l₀ S := by simp [blockOf]
+    · have h2 : blockOf l₀ (((l₀, i), (l₀, j)) :: S) = (i, j) :: blockOf l₀ S := by
+        unfold blockOf
+        exact List.filterMap_cons_some (ite_eq_left rfl)
       rw [h, ite_eq_left rfl, h2, run_cons]
-    · have h2 : blockOf l (((l₀, i), (l₀, j)) :: S) = blockOf l S := by simp [blockOf, Ne.symm h]
+    · have h2 : blockOf l (((l₀, i), (l₀, j)) :: S) = blockOf l S := by
+        unfold blockOf
+        exact List.filterMap_cons_none (ite_eq_right (Ne.symm h))
       rw [ite_eq_right h, h2]
 
 variable [Fintype W]
@@ -575,7 +579,7 @@ theorem run_blocks (C : PairChain) (S : List ((B × W) × (B × W))) (hS : ∀ e
   have hf : f = fun z => ∑ Y : B → W → Bool, f (fun v => Y v.1 v.2) *
       ∏ l, (if (fun v => z (l, v)) = Y l then (1 : ℝ) else 0) := by
     funext z
-    rw [Finset.sum_eq_single fun l v => z (l, v)]
+    rw [Finset.sum_eq_single (fun l v => z (l, v) : B → W → Bool)]
     · simp
     · intro Y _ hY
       have h1 : ∃ l, (fun v => z (l, v)) ≠ Y l := by
@@ -992,7 +996,7 @@ theorem two_mul_length_siteLayer (j : Fin T) :
   have h1 : (∑ v : Site T m N a, if v.1.1 j = false then 1 else 0) =
       ∑ v : Site T m N a, if v.1.1 j = false then 0 else 1 := by
     refine (Equiv.sum_comp ((siteFlip_involutive j).toPerm (siteFlip j))
-      (fun v : Site T m N a => if v.1.1 j = false then 1 else 0)).symm.trans ?_
+      (fun v : Site T m N a => if v.1.1 j = false then (1 : ℕ) else 0)).symm.trans ?_
     refine Finset.sum_congr rfl fun v _ => ?_
     have h2 : (siteFlip j v).1.1 j = !v.1.1 j := by
       change Function.update v.1.1 j (!v.1.1 j) j = _

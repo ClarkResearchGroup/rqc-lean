@@ -192,7 +192,7 @@ theorem eqm_mem (hq : 2 ≤ q) [Nonempty V] {σ : ℝ} (hσ : σ * σ = 1) (f : 
   have hD : 0 < nrm q V σ := half_pos'.trans_le (half_le_nrm hq hσ)
   refine ⟨div_nonneg (Finset.sum_nonneg fun y _ => mul_nonneg (wt_nonneg hq hσ y) (hf y).1) hD.le,
     (div_le_one hD).2 ?_⟩
-  rw [← sum_wt hq σ]
+  rw [← sum_wt (V := V) hq σ]
   exact Finset.sum_le_sum fun y _ => mul_le_of_le_one_right (wt_nonneg hq hσ y) (hf y).2
 
 /-- The gates keep the equilibrium for a given parity. -/
@@ -225,15 +225,15 @@ theorem mixes_eqm (hq : 2 ≤ q) [Nonempty V] {S : List (V × V)} (hS : ∀ e �
   have hD : 0 < nrm q V σ := half_pos'.trans_le (half_le_nrm hq hσ)
   have h1 : nrm q V σ * run (labelChain q hq) S f x - ∑ y, wt hq σ y * f y =
       ∑ y, wt hq σ y * (run (labelChain q hq) S f x - run (labelChain q hq) S f y) := by
-    rw [← sum_wt_run hq hS σ f, ← sum_wt hq σ, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    rw [← sum_wt_run hq hS σ f, ← sum_wt (V := V) hq σ, Finset.sum_mul, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun y _ => (mul_sub _ _ _).symm
   have h2 : |nrm q V σ * run (labelChain q hq) S f x - ∑ y, wt hq σ y * f y| ≤ nrm q V σ * z := by
-    rw [h1, ← sum_wt hq σ, Finset.sum_mul]
+    rw [h1, ← sum_wt (V := V) hq σ, Finset.sum_mul]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun y _ => ?_)
     rw [abs_mul, abs_of_nonneg (wt_nonneg hq hσ y)]
     by_cases hy : sgn y = σ
     · exact mul_le_mul_of_nonneg_left (h f hf x y (hx.trans hy.symm)) (wt_nonneg hq hσ y)
-    · rw [wt_eq_zero hq hσ y hy, zero_mul, zero_mul]
+    · exact le_of_eq (by rw [wt_eq_zero hq hσ y hy, zero_mul, zero_mul])
   have h3 : nrm q V σ * eqm hq σ f = ∑ y, wt hq σ y * f y := by
     unfold eqm
     exact mul_div_cancel₀ _ hD.ne'
@@ -263,7 +263,7 @@ theorem sum_slot (F : (Slot N a → Bool) → ℝ) :
     ∑ y, F y = ∑ Y : Fin N → Bool, ∑ u : Fin a → Bool, F (Sum.elim Y u) := by
   have h : ∑ p : (Fin N → Bool) × (Fin a → Bool), F (Sum.elim p.1 p.2) = ∑ y, F y :=
     Fintype.sum_equiv (slotE N a) (fun p => F (Sum.elim p.1 p.2)) F fun _ => rfl
-  rw [← h, Fintype.sum_prod_type]
+  exact h.symm.trans (Fintype.sum_prod_type fun p : (Fin N → Bool) × (Fin a → Bool) => F (Sum.elim p.1 p.2))
 
 theorem prodW_elim (C : PairChain) (Y : Fin N → Bool) (u : Fin a → Bool) :
     prodW C (Sum.elim Y u : Slot N a → Bool) = prodW C Y * prodW C u :=
@@ -413,10 +413,8 @@ theorem run_cellPart (hq : 2 ≤ q) (s : List (Slot N a × Slot N a)) (G : (Cell
   obtain ⟨φ, hφ⟩ : ∃ φ : (Cell T m → Fin N → Bool) → Cell T m → (Slot N a → Bool) → ℝ,
       ∀ Z c, φ Z c = fun y => if (fun i => y (Sum.inl i)) = Z c then 1 else 0 := ⟨_, fun _ _ => rfl⟩
   have hφ' : ∀ (Z : Cell T m → Fin N → Bool) (c : Cell T m) (y : Site T m N a → Bool),
-      φ Z c (fun u => y (c, u)) = if rest y c = Z c then 1 else 0 := by
-    intro Z c y
-    rw [hφ]
-    rfl
+      φ Z c (fun u => y (c, u)) = if rest y c = Z c then 1 else 0 :=
+    fun Z c y => congrFun (hφ Z c) fun u => y (c, u)
   have h1 : (fun y : Site T m N a → Bool => G (rest y)) =
       fun y => ∑ Z : Cell T m → Fin N → Bool, G Z * ∏ c, φ Z c fun u => y (c, u) := by
     funext y
@@ -557,7 +555,7 @@ theorem second_half (hq : 2 ≤ q) (ha : 1 ≤ a) {s : List (Slot N a × Slot N 
   have k1 := run_abs_sub_le_on (labelChain q hq) (cellPart s ++ hubPart r ++ M) (fun y => sgn y = σ)
     (sgn_inv hq hS σ) (f := run (labelChain q hq) (hubPart r') F) (f' := fun x => hubMean hq σ F (rest x))
     (u := fun _ => z₂) (fun x hx => hub_mixes hq ha hr' h2 F hF x hx) y hy
-  rw [run_const] at k1
+  rw [run_const (labelChain q hq) (cellPart s ++ hubPart r ++ M) z₂ y] at k1
   -- the middle part
   obtain ⟨G, hG, hGδ⟩ := hmid (fun c => cellLaw hq s fun u => y (c, u)) (fun c Y => cellLaw_nonneg hq s _ Y)
     (fun c => sum_cellLaw hq s _) (fun c => (cellLaw_near hq ha hs h1 _).trans h3) (hubMean hq σ F)
@@ -565,11 +563,13 @@ theorem second_half (hq : 2 ≤ q) (ha : 1 ≤ a) {s : List (Slot N a × Slot N 
   have k2 : run (labelChain q hq) M (fun x => hubMean hq σ F (rest x)) = fun x => G (rest x) := funext hG
   have k3 : run (labelChain q hq) (cellPart s ++ hubPart r ++ M) (fun x => hubMean hq σ F (rest x)) y =
       ∑ Z : Cell T m → Fin N → Bool, (∏ c, cellLaw hq s (fun u => y (c, u)) (Z c)) * G Z := by
-    rw [run_append, run_append, k2, run_hubPart_rest]
+    rw [run_append, run_append, k2, run_hubPart_rest (labelChain q hq) r G]
     exact run_cellPart hq s G y
   rw [k3] at k1
   have k4 := abs_le.1 k1
-  have k5 := abs_le.1 hGδ
+  have k5' : |∑ Z : Cell T m → Fin N → Bool, (∏ c, cellLaw hq s (fun u => y (c, u)) (Z c)) * G Z -
+      ∑ Y : Cell T m → Fin N → Bool, (∏ c, prodW (labelChain q hq) (Y c)) * hubMean hq σ F Y| ≤ δ := hGδ
+  have k5 := abs_le.1 k5'
   exact abs_le.2 ⟨by linarith only [k4.1, k5.1], by linarith only [k4.2, k5.2]⟩
 
 end Sites

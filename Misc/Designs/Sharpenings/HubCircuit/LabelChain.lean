@@ -178,6 +178,7 @@ theorem exists_conflict_cube {d : ℕ} (A : Finset (Fin (2 ^ d))) (hA : A.Nonemp
 
 theorem crossesCuts_cube (d : ℕ) : (RandomSchedule.fixed (hcBlock d 1)).CrossesCuts 1 := by
   intro A hA hA'
+  refine le_of_eq ?_
   rw [RandomSchedule.mean_fixed, ite_eq_left (exists_conflict_cube A hA hA')]
 
 /-- If the partition of the sites merges, then the starts of equal parity are forgotten. -/
@@ -235,8 +236,9 @@ theorem mixes_of_classPart (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Edge n)) {u 
       ∑ τ, BlockEquilibration.sectorKernel (q : ℝ) y τ * f τ := Finset.sum_congr rfl fun τ _ => by rw [hs τ]
   have hrun : ∀ σ, run (labelChain q hq) (pairs S) f σ = ∑ τ, P σ τ * f τ := by
     intro σ
-    rw [run_pairs hq S f σ, ← hP]
-    rfl
+    have h1 := run_pairs hq S f σ
+    rw [← hP] at h1
+    exact h1
   have t1 := abs_le.1 (two x)
   have t2 := abs_le.1 (two y)
   rw [hsum] at t1
@@ -251,7 +253,7 @@ theorem two_mul_inv_eq (z : ℝ) {P : ℝ} (hP : 0 < P) : 2 * P * (4 / z * P)⁻
 theorem classPart_cube_le (hq : 2 ≤ q) {z : ℝ} (hz : 0 < z) {d R : ℕ} (hd : 1 ≤ d)
     (hR : 18 * (1 + |Real.log (4 / z)|) * d ≤ R) :
     classPart q (cubeSched d R) ≤ z / 2 ∧ classPart q (cubeSched d R).reverse ≤ z / 2 := by
-  have hn : 2 ≤ 2 ^ d := le_self_pow (by omega) (by omega)
+  have hn : 2 ≤ 2 ^ d := Nat.le_self_pow (by omega) 2
   have hcross := crossesCuts_cube d
   have hcount : R ≤ countBlocks (RandomSchedule.CrossesCuts 1)
       (List.replicate R (RandomSchedule.fixed (hcBlock d 1))) := by
@@ -306,7 +308,7 @@ theorem labelScrambler (q : ℕ) (hq : 2 ≤ q) : LabelScrambler q hq := by
   intro z hz
   refine ⟨18 * (1 + |Real.log (4 / z)|), by positivity, fun d R hd hR => ?_⟩
   obtain ⟨h1, h2⟩ := Label.classPart_cube_le hq hz hd hR
-  have hn : 2 ≤ 2 ^ d := le_self_pow (by omega) (by omega)
+  have hn : 2 ≤ 2 ^ d := Nat.le_self_pow (by omega) 2
   have e : 2 * (z / 2) = z := by ring
   have m1 := Label.mixes_of_classPart hq hn (cubeSched d R) h2
   have h3 : classPart q (cubeSched d R).reverse.reverse ≤ z / 2 := by
