@@ -273,9 +273,10 @@ theorem profH_removal {k J E s h : ℕ} {C : ℝ} (hC : 0 ≤ C) (hJ : 2 * C ≤
       unfold profS
       rw [sum_range_succ, mul_add]
     have hJh : J * h ≤ J * (k / 2 ^ (f + 1) + 1) := Nat.mul_le_mul_left J hh
+    have hsum : profS k J f + J * h ≤ s := (Nat.add_le_add_left hJh _).trans (hSf.symm.le.trans hS)
     have h1 := profH_add_ge (k := k) (J := J) (E := E) (x := s - J * h) (e := f)
-      (fun i hi => le_profLev (by omega) (by omega)) (J * h)
-    rw [Nat.sub_add_cancel (by omega)] at h1
+      (fun i hi => le_profLev (Nat.le_of_succ_le hE) ((Nat.le_sub_of_add_le hsum).trans hi)) (J * h)
+    rw [Nat.sub_add_cancel ((Nat.le_add_left _ _).trans hsum)] at h1
     have h2 := mul_le_mul_of_nonneg_right hJ (mul_nonneg hh0 (by positivity : (0 : ℝ) ≤ 2 ^ f))
     have h3 := mul_nonneg hC hh0
     push_cast at h1
