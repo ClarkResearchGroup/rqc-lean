@@ -1,4 +1,5 @@
 import Designs.Strong.Relative.DegreeDecay.Proof
+import RqcLean.Haar.Weingarten.CasimirRows
 
 /-!
 # From operators on `t` copies to traceless operators on fewer copies

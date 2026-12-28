@@ -224,7 +224,7 @@ theorem regionCE_eq_regionTwirl (r : ℕ) (A : Finset (Fin n)) :
   refine groupTwirl_eq_regionTwirl_of_copyRange (glueGP α r) A ((parRepA r 0 α).comp (regionRep A))
     (glueCopyRange_zero_right r A) (Equiv.refl (↥A → Fin q)) (regionCopiesEquiv α r A) (fun _ _ => rfl) fun x y =>
       (regionCopiesEquiv_snd_iff α r A x y).trans (and_congr Iff.rfl ?_)
-  exact ⟨fun h => Prod.ext (Subsingleton.elim _ _) h, fun h => congrArg Prod.snd h⟩
+  exact ⟨fun h => Prod.ext (Subsingleton.elim _ _) h, fun h => (congrArg Prod.snd h :)⟩
 
 /-- The range of the twirl of `A` in the first `h` copies. -/
 theorem glueCopyRange_head (A : Finset (Fin n)) :
@@ -330,9 +330,9 @@ theorem pullMap_head_regionCE_eq' (A : Finset (Fin n)) :
   constructor
   · intro hxy
     exact ⟨fun m => agreeOff_iff_compl.2 (congrFun (congrArg Prod.fst hxy) m),
-      Prod.ext rfl (congrArg Prod.snd hxy)⟩
+      Prod.ext rfl (congrArg Prod.snd hxy :)⟩
   · rintro ⟨h0, h1⟩
-    exact Prod.ext (funext fun m => agreeOff_iff_compl.1 (h0 m)) (congrArg Prod.snd h1)
+    exact Prod.ext (funext fun m => agreeOff_iff_compl.1 (h0 m)) (congrArg Prod.snd h1 :)
 
 /-- A configuration of all sites, as a function on the full set of sites. -/
 def univRegEquiv : (↥(Finset.univ : Finset (Fin n)) → Fin q) ≃ Reg n q where
@@ -355,7 +355,7 @@ theorem pullMap_head_haarCE_eq' (A : Finset (Fin n)) :
   · intro hxy
     exact ⟨fun _ k hk => absurd (Finset.mem_univ k) hk, Prod.ext rfl hxy⟩
   · rintro ⟨-, h1⟩
-    exact congrArg Prod.snd h1
+    exact (congrArg Prod.snd h1 :)
 
 /-! ## The bound for one large block -/
 
@@ -367,7 +367,7 @@ theorem regionCE_cpLe_headTail (hq : 1 ≤ q) (A : Finset (Fin n)) (hA : 2 * (h 
       (((6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) : ℝ) : ℂ) •
         (Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) ∘ₗ
           Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A))) := by
-  haveI : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
+  have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
   have hcard : Fintype.card (↥A → Fin q) = q ^ A.card := by
     rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
   have hcard' : (Fintype.card (↥Aᶜ → Fin q) : ℝ) = (q : ℝ) ^ (Aᶜ).card := by
@@ -390,36 +390,64 @@ theorem regionCE_cpLe_headTail (hq : 1 ≤ q) (A : Finset (Fin n)) (hA : 2 * (h 
       6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) := by ring
   rwa [e1] at h4
 
+/-- The twirl of the sites of `A` in the last `t` copies, as a group twirl. -/
+theorem pullMap_tail_regionCE_eq_groupTwirl (A : Finset (Fin n)) :
+    Rqc.pullMap (tailCopiesEquiv h t α) (regionCE (q := q) t 0 RefH A) =
+      Rqc.groupTwirl (haar (↥A → Fin q))
+        (Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A))) :=
+  Rqc.pullMap_groupTwirl _ _ _
+
+theorem isCondExp_pullMap_head :
+    Rqc.IsCondExp (Rqc.pullMap (headCopiesEquiv h t α) (haarCE (n := n) (q := q) h 0 RefT)) := by
+  rw [pullMap_head_haarCE_eq]
+  exact Rqc.isCondExp_groupTwirl _ _
+
+theorem isCondExp_pullMap_tail (A : Finset (Fin n)) :
+    Rqc.IsCondExp (Rqc.pullMap (tailCopiesEquiv h t α) (regionCE (q := q) t 0 RefH A)) := by
+  rw [pullMap_tail_regionCE_eq_groupTwirl]
+  exact Rqc.isCondExp_groupTwirl _ _
+
+/-- The twirl of the first `h` copies commutes with that of the sites of `A` in the last `t` copies. -/
+theorem pullMap_head_tail_comm (A : Finset (Fin n)) (X : MatI) :
+    Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT)
+        (Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A) X) =
+      Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A)
+        (Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) X) := by
+  have hr : ∀ u : UG (↥A → Fin q),
+      (Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A)) u : MatI) =
+        (tailRep h t α (regionRep A u) : MatI) := fun u => rfl
+  have hc : ∀ (U : UG (Reg n q)) (u : UG (↥A → Fin q)), (headRep h t α U : MatI) *
+        (Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A)) u : MatI) =
+      (Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A)) u : MatI) *
+        (headRep h t α U : MatI) := by
+    intro U u
+    rw [hr u]
+    exact headRep_comm_tailRep h t α U (regionRep A u)
+  have hG := Rqc.groupTwirl_comm_of_commute (haar (Reg n q)) (haar (↥A → Fin q)) (π := headRep h t α)
+    (σ := Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A))) hc X
+  have eH := pullMap_head_haarCE_eq (n := n) (q := q) h t α
+  have eT := pullMap_tail_regionCE_eq_groupTwirl (q := q) h t α A
+  exact (congrArg₂ (fun (E F : MatI →ₗ[ℂ] MatI) => E (F X)) eH eT).trans
+    (hG.trans (congrArg₂ (fun (E F : MatI →ₗ[ℂ] MatI) => F (E X)) eH eT).symm)
+
+/-- The squared norm after both twirls, in terms of `dropCopies`. -/
+theorem hsN_pullMap_head_tail (A : Finset (Fin n)) (W : MatI) :
+    hsN ((Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) ∘ₗ
+        Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A)) W) =
+      hsN (regionCE t 0 RefH A (dropCopies h t α W)) := by
+  rw [LinearMap.comp_apply, pullMap_head_tail_comm]
+  exact hsN_submatrix_relabel (tailCopiesEquiv h t α) (regionCE t 0 RefH A (dropCopies h t α W))
+
 /-- One block, squared norms. -/
 theorem hsN_regionCE_add_le (hq : 1 ≤ q) (A : Finset (Fin n)) (hA : 2 * (h + t) ^ 2 ≤ q ^ A.card) {W : MatI}
     (hW : W.PosSemidef) :
     hsN (regionCE (h + t) 0 α A W) ≤ 6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) *
-      hsN (regionCE t 0 RefH A (dropCopies h t α W)) := by
-  have eH := pullMap_head_haarCE_eq (n := n) (q := q) h t α
-  have eT : Rqc.pullMap (tailCopiesEquiv h t α) (regionCE (q := q) t 0 RefH A) =
-      Rqc.groupTwirl (haar (↥A → Fin q))
-        (Rqc.pullRep (tailCopiesEquiv h t α) ((parRepA t 0 RefH).comp (regionRep A))) := Rqc.pullMap_groupTwirl _ _ _
-  have hcomm : ∀ X : MatI, Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT)
-        (Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A) X) =
-      Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A)
-        (Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) X) := by
-    intro X
-    rw [eH, eT]
-    exact Rqc.groupTwirl_comm_of_commute (haar (Reg n q)) (haar (↥A → Fin q))
-      (fun U u => headRep_comm_tailRep h t α U (regionRep A u)) X
-  have hE : Rqc.IsCondExp (Rqc.pullMap (headCopiesEquiv h t α) (haarCE (n := n) (q := q) h 0 RefT)) := by
-    rw [eH]
-    exact Rqc.isCondExp_groupTwirl _ _
-  have hF : Rqc.IsCondExp (Rqc.pullMap (tailCopiesEquiv h t α) (regionCE (q := q) t 0 RefH A)) := by
-    rw [eT]
-    exact Rqc.isCondExp_groupTwirl _ _
-  have h1 := hsN_le_of_cpLe (isCondExp_regionCE (q := q) (h + t) 0 α A) (hE.comp_of_comm hF hcomm)
-    (regionCE_cpLe_headTail h t α hq A hA) hW
-  have h2 : hsN ((Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) ∘ₗ
-        Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A)) W) =
-      hsN (regionCE t 0 RefH A (dropCopies h t α W)) := by
-    rw [LinearMap.comp_apply, hcomm W, eH, Rqc.pullMap_apply, hsN_submatrix_relabel, dropCopies_apply]
-  rwa [h2] at h1
+      hsN (regionCE t 0 RefH A (dropCopies h t α W)) :=
+  (hsN_le_of_cpLe (isCondExp_regionCE (q := q) (h + t) 0 α A)
+    ((isCondExp_pullMap_head h t α).comp_of_comm (isCondExp_pullMap_tail h t α A) (pullMap_head_tail_comm h t α A))
+    (regionCE_cpLe_headTail h t α hq A hA) hW).trans_eq
+      (congrArg (fun r : ℝ => 6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) * r)
+        (hsN_pullMap_head_tail h t α A W))
 
 /-- The twirl of one block of a partition can be applied last. -/
 theorem partCE_eq_regionCE_erase (r : ℕ) (β : Type*) [Fintype β] [DecidableEq β] {P : List (Finset (Fin n))}
