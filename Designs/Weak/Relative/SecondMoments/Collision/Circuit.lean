@@ -185,7 +185,7 @@ theorem anticoncentrationRelative : ApproxDesign.AnticoncentrationRelative := by
   obtain ⟨L₀, C, hC, hmain⟩ := collisionRelative (q : ℝ) hq2
   obtain ⟨J, hJ⟩ := CircuitProof.exists_absorb hq2 hC
   refine ⟨L₀ + J + 1, ?_⟩
-  intro n S W x M ε m hn hW hM hε _ hcoll hm
+  intro n S W x M ε m hn hW hM hε hcoll hm
   obtain ⟨j, hmj, hj⟩ := CircuitProof.exists_extra_copies hq2 hM hε hm
   have hm' : m = L₀ + (J + 1 + j) := by omega
   subst hm'

@@ -635,7 +635,7 @@ theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdge
     have h1 : 0 ≤ 2 * C * (1 + C) := mul_nonneg (by linarith only [hC]) (by linarith only [hC])
     linarith only [h1, hA0]
   refine ⟨2 * C * (1 + C) + 4 * A + 5, hB, ?_⟩
-  intro n G _ x T T' M ε hn hG hM hε _ hcoll hT
+  intro n G _ x T T' M ε hn hG hM hε hcoll hT
   have hE : (1 : ℝ) ≤ reE G := by exact_mod_cast reE_pos hn hG
   have hL : 0 ≤ Real.posLog (M / ε) := Real.posLog_nonneg
   have hpos : 0 ≤ (2 * C * (1 + C) + 4 * A + 5) * reE G * (1 + Real.posLog (M / ε)) :=

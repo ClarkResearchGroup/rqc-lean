@@ -177,6 +177,8 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 /-! ### `Results/Weak/Relative/Anticoncentration.lean` -/
 
+#print axioms BlockEquilibration.Collision.meanCollisionHaar
+#print axioms BlockEquilibration.Collision.collisionOfRelativeDesign
 #print axioms BlockEquilibration.Collision.anticoncentrationRelative
 #print axioms BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
 
@@ -335,6 +337,8 @@ example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesig
 example : StrongDesign.RelativeDesignEdges := StrongDesign.relativeDesignEdges
 example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
 example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignBrickwork1D
+example : ApproxDesign.MeanCollisionHaar := BlockEquilibration.Collision.meanCollisionHaar
+example : ApproxDesign.CollisionOfRelativeDesign := BlockEquilibration.Collision.collisionOfRelativeDesign
 example : ApproxDesign.AnticoncentrationRelative := BlockEquilibration.Collision.anticoncentrationRelative
 example : ApproxDesign.AnticoncentrationRelativeRandomEdges :=
   BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges

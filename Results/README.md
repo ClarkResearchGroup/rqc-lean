@@ -206,8 +206,10 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
-| `AnticoncentrationRelative` | From the mean collision probability to a weak 2-design with relative error, repeated layouts. If a circuit has mean collision probability at most `(1 + M) 2/(q^n + 1)` on one input, then the circuit followed or preceded by `m ≥ L₀(q) + log⁺(M/ε)/log((q² + 1)/(2q))` copies of a layout that connects all sites is a weak 2-design with relative error `ε ≤ 1`. | `Designs/Weak/Relative/SecondMoments/Collision/Circuit.lean` |
-| `AnticoncentrationRelativeRandomEdges` | The same for uniformly random edges of a connected graph with `E` edges: `C(q) E (1 + log⁺(M/ε))` further gates are enough. | `Designs/Weak/Relative/SecondMoments/Collision/RandomEdges/Main.lean` |
+| `MeanCollisionHaar` | The mean collision probability of a Haar random unitary is `2/(q^n + 1)`. | `Designs/Weak/Relative/SecondMoments/Collision/Converse.lean` |
+| `CollisionOfRelativeDesign` | Relative error bounds the collision probability, `k = 2`. A weak 2-design with relative error `ε` has mean collision probability at most `1 + ε` times the Haar value. | `Designs/Weak/Relative/SecondMoments/Collision/Converse.lean` |
+| `AnticoncentrationRelative` | Anticoncentration and the relative error, repeated layouts, `k = 2`. If a circuit has mean collision probability at most `1 + M` times the Haar value on one computational basis input, then the circuit followed or preceded by `m ≥ L₀(q) + log⁺(M/ε)/log((q² + 1)/(2q))` copies of a layout that connects all sites is a weak 2-design with relative error `ε`. | `Designs/Weak/Relative/SecondMoments/Collision/Circuit.lean` |
+| `AnticoncentrationRelativeRandomEdges` | The same for uniformly random edges of a connected graph with `E` edges: `C(q) E (1 + log⁺(M/ε))` further gates are enough. Informative if `E` is small compared with the number of gates that anticoncentration needs. | `Designs/Weak/Relative/SecondMoments/Collision/RandomEdges/Main.lean` |
 
 ### `Weak/Relative/HigherMoments.lean`
 

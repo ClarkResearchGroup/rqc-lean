@@ -102,6 +102,8 @@
 'StrongDesign.relativeDesignEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.relativeDesignTree' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.relativeDesignBrickwork1D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockEquilibration.Collision.meanCollisionHaar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockEquilibration.Collision.collisionOfRelativeDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlockEquilibration.Collision.anticoncentrationRelative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.relKDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
