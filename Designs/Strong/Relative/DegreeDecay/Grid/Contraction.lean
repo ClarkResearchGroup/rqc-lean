@@ -1,4 +1,5 @@
 import Designs.Strong.Relative.DegreeDecay.Proof
+import RqcLean.Haar.Weingarten.CasimirRows
 
 /-!
 # From operators on `t` copies to traceless operators on fewer copies
@@ -326,7 +327,7 @@ theorem hsRe_regionCas_sandwich_le {C c : ℝ} (hq : 2 ≤ q) (hC : 0 ≤ C) (h 
   refine hsRe_le_of_eigenvalue_le (T := A t ∘ₗ sandwichL q ℓ m t) hsymm (fun x Y hY hx => ?_) X
   -- a joint eigenvector of the Casimir operator and the product
   obtain ⟨L, Z, -, hZ0, hZ1, hZ2⟩ := exists_joint_eigenvector (A := A t ∘ₗ sandwichL q ℓ m t) (B := A t)
-    (fun W => by rw [LinearMap.comp_apply, LinearMap.comp_apply, hAS]) (hAsymm t) (W := ⊤)
+    (fun W => by rw [LinearMap.comp_apply, LinearMap.comp_apply, hAS, hAS, hAS]) (hAsymm t) (W := ⊤)
     (fun _ _ => Submodule.mem_top) Submodule.mem_top hY hx
   have hSZ : sandwichL q ℓ m t (A t Z) = (x : ℂ) • Z := by rw [← hAS]; exact hZ1
   by_cases hL0 : L = 0

@@ -145,11 +145,13 @@ theorem shift_last {x y : Fin n} (hx : ¬ x.1 + 1 < n) (hy : y.1 = 0) : c x = y 
     omega
   · rw [show x = z from Fin.ext (by omega), hz]
 
+omit hc in
 theorem cosetInter_apply_shift {k : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) c) (y : Fin n) :
     k (c (posInv n y)) = c (posInv n (c⁻¹ (k (c y)))) := by
   have h := mem_posStab.1 ((mem_cosetInter _ _).1 hk).2 y
   simp only [Perm.mul_apply] at h
-  rw [← h, Perm.apply_inv_self]
+  rw [← h]
+  exact (c.apply_symm_apply _).symm
 
 /-- An element of `H ∩ c H c⁻¹` is determined by its value at the first position. -/
 theorem cosetInter_ext {k k' : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) c)
@@ -171,7 +173,7 @@ theorem cosetInter_ext {k k' : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) 
           (partner_even (x := ⟨i - 1, by omega⟩) (by show (i - 1) % 2 = 0; omega)
             (by show i - 1 + 1 < n; omega)).trans (Fin.ext (by show i - 1 + 1 = i; omega))
         have e3 : (⟨i + 1, hi⟩ : Fin n) = c (posInv n ⟨i - 1, by omega⟩) := by rw [e2, hc ⟨i, by omega⟩ hi]
-        rw [e3, cosetInter_apply_shift hc hk, cosetInter_apply_shift hc hk', e1, ih']
+        rw [e3, cosetInter_apply_shift hk, cosetInter_apply_shift hk', e1, ih']
   exact Equiv.ext fun x => key x.1 x.2
 
 theorem card_cosetInter_le (hn : 0 < n) : (cosetInter (posStab n) c).card ≤ n := by
@@ -190,11 +192,11 @@ theorem card_cosetInter_le_one (hn : n % 2 = 1) : (cosetInter (posStab n) c).car
     have hl : partner (⟨n - 1, by omega⟩ : Fin n) = ⟨n - 1, by omega⟩ :=
       partner_last (by show (n - 1) % 2 = 0; omega) (by show ¬ n - 1 + 1 < n; omega)
     have hcl : c ⟨n - 1, by omega⟩ = x := shift_last hc (by show ¬ n - 1 + 1 < n; omega) hx
-    have h := cosetInter_apply_shift hc hk ⟨n - 1, by omega⟩
+    have h := cosetInter_apply_shift hk ⟨n - 1, by omega⟩
     rw [posInv_apply, hl, hcl] at h
     -- `z = c⁻¹ (k x)` is its own partner
     obtain ⟨z, hz⟩ := c.surjective (k x)
-    rw [← hz, Perm.inv_apply_self, posInv_apply] at h
+    rw [← hz, show c⁻¹ (c z) = z from c.symm_apply_apply z, posInv_apply] at h
     have hzz : partner z = z := (c.injective h).symm
     have hzl : ¬ z.1 + 1 < n := by
       intro hlt
@@ -276,7 +278,8 @@ theorem factorial_mul_card_cosetInter_le {c : Perm (Fin n)}
     · have h1 : ((cosetInter (posStab n) c).card : ℝ) ≤ 1 := by exact_mod_cast card_cosetInter_le_one hc h
       have h4 : (n.factorial : ℝ) = (2 * m + 1) * (m.centralBinom * (m.factorial : ℝ) ^ 2) := by
         rw [← factorial_two_mul, show n = 2 * m + 1 by omega, Nat.factorial_succ]
-        push_cast <;> ring
+        push_cast
+        ring
       rw [h4]
       calc _ ≤ (2 * m + 1) * (m.centralBinom * (m.factorial : ℝ) ^ 2) * 1 := mul_le_mul_of_nonneg_left h1 (by positivity)
         _ = _ := by ring

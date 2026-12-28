@@ -36,12 +36,12 @@ theorem groupTwirl_scheduleLaw (j : ℕ) (S : RandomSchedule n) (X : Matrix (Fin
       ∑ ω, ((S.prob ω : ℝ) : ℂ) • (S.sched ω).foldl (fun Y e => edgeTwirlR q j e Y) X := by
   ext I J
   have hcont := (Rqc.continuous_conj_rep (tpowRepι j (Reg n q)) X).matrix_elem I J
-  have hint : ∀ ω, Integrable (fun U : UG (Reg n q) => ((tpowRepι j (Reg n q) U : Matrix _ _ ℂ) * X *
-      (tpowRepι j (Reg n q) U : Matrix _ _ ℂ)ᴴ) I J) (circuitLaw q (S.sched ω).get) :=
+  have hint : ∀ ω, Integrable (fun U : UG (Reg n q) => ((tpowRepι j (Reg n q) U : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) * X *
+      (tpowRepι j (Reg n q) U : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ)ᴴ) I J) (circuitLaw q (S.sched ω).get) :=
     fun ω => Rqc.integrable_of_cont hcont
   rw [Matrix.sum_apply]
-  show ∫ U, ((tpowRepι j (Reg n q) U : Matrix _ _ ℂ) * X * (tpowRepι j (Reg n q) U : Matrix _ _ ℂ)ᴴ) I J
-    ∂scheduleLaw q S = _
+  show ∫ U : UG (Reg n q), ((tpowRepι j (Reg n q) U : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) * X *
+      (tpowRepι j (Reg n q) U : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ)ᴴ) I J ∂scheduleLaw q S = _
   rw [scheduleLaw, integral_finsetSum_measure fun ω _ => (hint ω).smul_measure ENNReal.ofReal_ne_top]
   refine Finset.sum_congr rfl fun ω _ => ?_
   rw [integral_smul_measure, ENNReal.toReal_ofReal (S.prob_nonneg ω), Matrix.smul_apply, ← groupTwirl_circuitLaw,

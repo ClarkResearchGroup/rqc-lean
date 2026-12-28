@@ -186,7 +186,7 @@ theorem row_eq (b : Fin L) : (Finset.univ.biUnion fun b' => {pt E m x a b'}) = l
   · refine fun hk => ⟨E k m, E.injective (funext fun i => ?_)⟩
     by_cases hi : i = m
     · rw [hi, pt_self]
-    · rw [hk i hi, h _ i hi]
+    · exact (hk i hi).trans (h _ i hi).symm
 
 /-- The column of `pt E m x a b` is its `m`-flat. -/
 theorem col_eq (a : Fin (L ^ m.1)) : (Finset.univ.biUnion fun a' => {pt E m x a' b}) = flat E m.1 (pt E m x a b) := by
@@ -203,7 +203,7 @@ theorem col_eq (a : Fin (L ^ m.1)) : (Finset.univ.biUnion fun a' => {pt E m x a'
   · refine fun hk => ⟨finFunctionFinEquiv fun i : Fin m.1 => E k ⟨i.1, i.2.trans m.2⟩, E.injective (funext fun i => ?_)⟩
     rcases Nat.lt_or_ge i.1 m.1 with h1 | h1
     · rw [pt_lt h1, Equiv.symm_apply_apply]
-    · rw [hk i h1, h _ i h1]
+    · exact (hk i h1).trans (h _ i h1).symm
 
 /-- The rows together are the `(m + 1)`-flat of `pt E m x a b`. -/
 theorem all_eq (a : Fin (L ^ m.1)) (b : Fin L) :
@@ -223,7 +223,7 @@ theorem all_eq (a : Fin (L ^ m.1)) (b : Fin L) :
     · rw [pt_lt h1, Equiv.symm_apply_apply]
     · obtain rfl : i = m := Fin.ext h1
       rw [pt_self]
-    · rw [hk i h1, h _ _ i h1]
+    · exact (hk i h1).trans (h _ _ i h1).symm
 
 /-! ## The products of the projections -/
 
@@ -251,7 +251,8 @@ theorem norm_prod_map_rowP_le (l : List (Finset (Fin n))) : ‖(l.map (rowP q r)
   | nil => exact norm_one_hsOp_le
   | cons B l ih =>
     rw [List.map_cons, List.prod_cons]
-    exact (norm_mul_le _ _).trans (mul_le_one₀ (norm_rowP_le q r B) (norm_nonneg _) ih)
+    exact (norm_mul_le _ _).trans
+      ((mul_le_mul (norm_rowP_le q r B) ih (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
 
 /-- **Lines and flats.** For `1 ≤ m < D` the product of the projections of all lines in direction `m` and of all `m`-flats
 is within `n · 5 L t² (9/10)^L` of the product of the projections of all `(m + 1)`-flats. -/
@@ -280,7 +281,7 @@ theorem norm_linesP_mul_flatsP_sub_le (hq : 2 ≤ q) (hL : 1 ≤ L) (ht : 5 * (t
     rw [mem_linesOf, List.mem_flatMap]
     constructor
     · rintro ⟨z, rfl⟩
-      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt m z
+      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt (E := E) m z
       exact ⟨x, hx, List.mem_ofFn.2 ⟨a, row_eq b⟩⟩
     · rintro ⟨x, -, hB⟩
       obtain ⟨a, rfl⟩ := List.mem_ofFn.1 hB
@@ -293,7 +294,7 @@ theorem norm_linesP_mul_flatsP_sub_le (hq : 2 ≤ q) (hL : 1 ≤ L) (ht : 5 * (t
     rw [mem_flatsOf, List.mem_flatMap]
     constructor
     · rintro ⟨z, rfl⟩
-      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt m z
+      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt (E := E) m z
       exact ⟨x, hx, List.mem_ofFn.2 ⟨b, col_eq a⟩⟩
     · rintro ⟨x, -, hB⟩
       obtain ⟨b, rfl⟩ := List.mem_ofFn.1 hB
@@ -308,7 +309,7 @@ theorem norm_linesP_mul_flatsP_sub_le (hq : 2 ≤ q) (hL : 1 ≤ L) (ht : 5 * (t
     rw [mem_flatsOf, List.mem_map]
     constructor
     · rintro ⟨z, rfl⟩
-      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt m z
+      obtain ⟨x, hx, a, b, rfl⟩ := exists_pt (E := E) m z
       exact ⟨x, hx, all_eq a b⟩
     · rintro ⟨x, -, rfl⟩
       exact ⟨pt E m x a₀ b₀, (all_eq a₀ b₀).symm⟩
