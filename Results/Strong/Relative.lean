@@ -27,6 +27,10 @@ depth can be larger, for example of order `n²` on a star.
 * `StrongRelBrickworkQubits`: for one-dimensional brickwork of qubits, depth of order `n k / log (1 + k) + log (1/ε)`. The
   constant is not explicit and is very large. `StrongRelDepthOrder` (`Results/LowerBounds/StrongRelativeOrder.lean`) is
   the lower bound of order `n k / log k`, for `log k` small compared with `n`.
+* `StrongRelMatchingQubits`: the same for random matchings of qubits, with depth of order
+  `n k / log (1 + min n k) + log (1/ε)`; for `k ≤ n` this is the order for brickwork.
+* `StrongRelGridQubits`: the same for brickwork of qubits on a grid in `D` dimensions, with depth of order
+  `n k / log (1 + k) + log (1/ε)`, if the side is at least a multiple of `1 + log k`.
 * `WeakToStrongRelative`: for every ensemble, weak relative error `δ` gives strong relative error `q^(2nk) δ`.
 * `StrongRelKDesign`, `StrongRelRandomEdge`: consequences for every architecture, with counts of order `n k + log (1/ε)`
   for fixed `q`: disjoint windows of a fixed schedule, respectively random gates in units of `1/c`, where `c` is the least
@@ -87,6 +91,27 @@ def StrongRelBrickworkQubits : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
     C * (n * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (circuitLaw 2 (chainBrickwork n s T).get) k ε
+
+/-- **Strong relative-error `k`-designs from random matchings of qubits in depth of order
+`n k / log (1 + min n k) + log (1/ε)`.** There is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1` and `0 < ε ≤ 1`,
+`T ≥ C (n k / log (1 + min n k) + log (1/ε))` independent uniformly random maximum matchings, with Haar gates on their
+edges, form a strong `k`-design with relative error `ε`. There is no restriction of `k` in terms of `n`. -/
+def StrongRelMatchingQubits : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ (n k T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
+    C * (n * k / Real.log (1 + ((min n k : ℕ) : ℝ)) + Real.log (1 / ε)) ≤ T →
+    IsStrongRelativeDesign (scheduleLaw 2 (matchingSchedule n T)) k ε
+
+/-- **Strong relative-error `k`-designs from qubit brickwork in `D` dimensions in depth of order
+`n k / log (1 + k) + log (1/ε)`.** For every `D ≥ 1` there is a constant `C > 0` such that, on the grid with `n = L^D` sites
+and side `L ≥ C (1 + log k)`, `2 D s` layers with `s ≥ C (n k / log (1 + k) + log (1/ε))` form a strong `k`-design with
+relative error `ε ≤ 1`. The order `σ` of the `2 D` layers can treat the directions in any order, but the two layers of a
+direction must follow each other. -/
+def StrongRelGridQubits : Prop :=
+  ∀ D : ℕ, 1 ≤ D → ∃ C : ℝ, 0 < C ∧ ∀ (L k s : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2),
+    2 ≤ L → 1 ≤ k → C * (1 + Real.log k) ≤ L → 0 < ε → ε ≤ 1 →
+    IsBrickOrder D σ → (∀ t, (σ (2 * t)).1 = (σ (2 * t + 1)).1) →
+    C * (((L ^ D : ℕ) : ℝ) * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ s →
+    IsStrongRelativeDesign (circuitLaw 2 (brickwork L D (2 * D * s) σ).get) k ε
 
 /-- **Weak relative error implies strong relative error**, for every ensemble of unitaries on `n` sites: a weak `k`-design
 with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. -/
