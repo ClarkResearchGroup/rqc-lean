@@ -243,6 +243,17 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `ChainRelDepthLower` | Depth of strong designs on the open chain, relative error. For every `δ > 0` and all large `n`, a strong `k`-design with relative error `ε ≤ 1`, `k ≥ 2`, has `T ≥ (1 − δ) 2 n log q / log ((q² + 1)/(2q))`. | `Designs/LowerBounds/ChainDepth/Relative.lean` |
 | `BrickworkRelDepthLower` | One-dimensional brickwork, strong relative error `ε ≤ 1`, `k ≥ 2`: the case of `ChainRelDepthLower` for this circuit. | `Designs/LowerBounds/ChainDepth/Relative.lean` |
 
+### `LowerBounds/EveryCircuit.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `StrongDepthLowerSharp` | Every circuit, strong additive error, depth. Let `η > 0` and `ε < 1`. For all large `n`, a circuit of `T` layers, with a fixed or random schedule, that is a strong `k`-design, `k ≥ 2`, with additive error `ε` has `T ≥ (1 − η) (log n / log m + log n / (2 L))`, where `m = 2 q² / (q² + 1)` and `L = log ((q² + 1)/2)`. | `Designs/LowerBounds/EveryCircuitDepth/Proof.lean` |
+| `StrongRelGatesLowerSharp` | Every circuit, strong relative error, number of gates. If `m` is the expected number of gates, then `(2/(q² + 1))^(2m/n) ≤ (1 + ε) n (q² − 1)/(q^(2n) − 1)`. For fixed `ε` this is `m ≥ (1 − o(1)) n² log q / log ((q² + 1)/2)`. | `Designs/LowerBounds/EveryCircuitStrongRel/Proof.lean` |
+| `StrongRelDepthLowerSharp` | Every circuit, strong relative error, depth: `T ≥ (2 (n − 1) log q − log ((1 + ε) n)) / log ((q² + 1)/2)` layers. | `Designs/LowerBounds/EveryCircuitStrongRel/Proof.lean` |
+| `RandomEdgeAdditiveLowerSharp` | Random edges, weak additive error. Let `η > 0` and `ε < 1`. For all large `n` and all probabilities `w` of the pairs, `T` independent gates form a weak `k`-design, `k ≥ 2`, with additive error `ε` only if `T ≥ (1 − η) (q² + 1)/(4 (q² − 1)) n log n`. | `Designs/LowerBounds/RandomEdgeSharp/Additive.lean` |
+| `RandomEdgeRelativeLowerSharp` | Random edges, weak relative error, all probabilities `w` of the pairs: if `n ≥ 8 q` and `ρ^n ≤ ε ≤ 1` with `ρ² = 1 − ((q − 1)/(q + 1))⁴`, then `((q − 1)/(q + 1)) n (1 − 2γ/n)^T ≤ 3 ε` with `γ = (q² − 1)/(q² + 1)`. | `Designs/LowerBounds/RandomEdgeSharp/Relative.lean` |
+| `RandomEdgeStrongRelLowerSharp` | Random edges, strong relative error, all probabilities `w` of the pairs: `(1 − 2γ/n)^T ≤ (1 + ε) n (q² − 1)/(q^(2n) − 1)` with `γ = (q² − 1)/(q² + 1)`. For fixed `ε` this is `T ≥ (1 − o(1)) n² log q / γ`. | `Designs/LowerBounds/EveryCircuitStrongRel/Proof.lean` |
+
 ### `LowerBounds/GateCount.lean`
 
 | Statement | Beginning of its docstring | Proof in |

@@ -12,6 +12,8 @@ process on signed partitions started from `X`, multiplied by the weight `h` of `
 
 * `iterate_powParts_le`: `T` gates lower `a` to `a (1 - γ/n)^T`, `γ = ((q-1)/(q+1))²`. The rate is not the best one, but
   there is no condition.
+* `cutPot P η θ`: the potential of `exists_pairMean_fac_le` for at most `η n` parts, and a crude bound for more parts.
+  `pairMean_cutPot_le`: one gate lowers `θ` to `θ (1 - κ/n)`.
 * `exists_iterate_le`: the mean of `powParts q a` after `T + C₁ n` gates is at most
   `exp (C n (1 - κ/n)^T) + C exp (-η n)`, for every `κ < 2 (q² - 1)/(q² + 1)`.
 
@@ -42,11 +44,10 @@ private theorem parts_move_le (X : SLab n) (i j : Fin n) : (X.move i (X.l j)).pa
   · simp [SLab.move, h]
   · simp [SLab.move, h]
 
-/-- Only partitions with at most as many parts matter. -/
-theorem pairMean_mono_parts (hq : 2 ≤ q) {G G' : SLab n → ℝ} {X : SLab n}
-    (h : ∀ Y : SLab n, Y.parts ≤ X.parts → G Y ≤ G' Y) : pairMean q G X ≤ pairMean q G' X := by
+/-- After one gate, only partitions with at most as many parts matter. -/
+theorem gateMean_mono_parts (hq : 2 ≤ q) {G G' : SLab n → ℝ} {X : SLab n}
+    (h : ∀ Y : SLab n, Y.parts ≤ X.parts → G Y ≤ G' Y) (e : Edge n) : gateMean q G e X ≤ gateMean q G' e X := by
   obtain ⟨hη0, hη1⟩ := eta_bounds hq
-  refine sum_le_sum fun e _ => mul_le_mul_of_nonneg_left ?_ (unifW_nonneg' e)
   unfold gateMean
   split_ifs with hab
   · exact h X le_rfl
@@ -57,6 +58,11 @@ theorem pairMean_mono_parts (hq : 2 ≤ q) {G G' : SLab n → ℝ} {X : SLab n}
     have h3 := h _ (parts_move_le X e.1.2 e.1.1)
     have h4 : 0 ≤ (1 - eta q) / 2 := by linarith only [hη1]
     gcongr
+
+/-- Only partitions with at most as many parts matter. -/
+theorem pairMean_mono_parts (hq : 2 ≤ q) {G G' : SLab n → ℝ} {X : SLab n}
+    (h : ∀ Y : SLab n, Y.parts ≤ X.parts → G Y ≤ G' Y) : pairMean q G X ≤ pairMean q G' X :=
+  sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (gateMean_mono_parts hq h e) (unifW_nonneg' e)
 
 theorem pairMean_monotone (hq : 2 ≤ q) : Monotone (pairMean q : (SLab n → ℝ) → SLab n → ℝ) :=
   fun _ _ h _ => pairMean_mono_parts hq fun Y _ => h Y
@@ -76,14 +82,16 @@ theorem iterate_add_mul (q c d : ℝ) (G G' : SLab n → ℝ) (T : ℕ) :
   | zero => rfl
   | succ T ih => rw [Function.iterate_succ_apply, pairMean_add_mul, ih]; rfl
 
+/-- Each gate preserves the weight `h`. -/
+theorem gateMean_h (hq : 2 ≤ q) (e : Edge n) (X : SLab n) : gateMean q (SLab.h q) e X = X.h q := by
+  unfold gateMean
+  split_ifs with hab
+  · rfl
+  · exact SLab.h_split (by linarith only [hq]) X (toGate e) hab
+
 theorem pairMean_h (hn : 2 ≤ n) (hq : 2 ≤ q) : pairMean q (SLab.h q : SLab n → ℝ) = SLab.h q := by
   funext X
-  have h : ∀ e : Edge n, gateMean q (SLab.h q) e X = X.h q := fun e => by
-    unfold gateMean
-    split_ifs with hab
-    · rfl
-    · exact SLab.h_split (by linarith only [hq]) X (toGate e) hab
-  simp only [pairMean, h, ← sum_mul, sum_unifW hn, one_mul]
+  simp only [pairMean, gateMean_h hq, ← sum_mul, sum_unifW hn, one_mul]
 
 theorem iterate_h (hn : 2 ≤ n) (hq : 2 ≤ q) (T : ℕ) : (pairMean q)^[T] (SLab.h q : SLab n → ℝ) = SLab.h q :=
   Function.iterate_fixed (pairMean_h hn hq) T
@@ -127,6 +135,46 @@ private theorem crossing_ge (hn : 2 ≤ n) (X : SLab n) :
   have h5 := mul_nonneg hn0.le h3
   linarith only [h4, h5]
 
+/-- One gate multiplies `(1 + a)^(parts - 1) h` by at most `1 - γ a/(1 + a)`, if it joins different parts. -/
+theorem gateMean_powParts_le_sub (hn : 1 ≤ n) (hq : 2 ≤ q) {a : ℝ} (ha : 0 ≤ a) (X : SLab n) (e : Edge n) :
+    gateMean q (powParts q a) e X ≤
+      (1 + a) ^ (X.parts - 1) * X.h q * (1 - pPrime q * a / (1 + a) * if X.l e.1.1 = X.l e.1.2 then 0 else 1) := by
+  have hq1 : 1 < q := by linarith only [hq]
+  obtain ⟨hη0, hη1⟩ := eta_bounds hq
+  have h1a : 0 < 1 + a := by linarith only [ha]
+  set m := X.parts - 1 with hm
+  have hparts := X.one_le_parts hn
+  set y := pPrime q * a / (1 + a) with hy
+  unfold gateMean
+  split_ifs with hab
+  · rw [mul_zero, sub_zero, mul_one]
+    exact le_rfl
+  · have p1 := SLab.parts_merge X (toGate e) hab
+    have p2 := parts_move_le X e.1.1 e.1.2
+    have p3 := parts_move_le X e.1.2 e.1.1
+    have s1 := SLab.h_split hq1 X (toGate e) hab
+    have s2 := SLab.h_merge_ge hq1 X (toGate e) hab
+    simp only [toGate] at p1 s1 s2
+    have hm1 := (X.merge (X.l e.1.1) (X.l e.1.2)).one_le_parts hn
+    obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+    have hw : ∀ Y : SLab n, Y.parts ≤ X.parts → powParts q a Y ≤ (1 + a) ^ (j + 1) * Y.h q := fun Y hY =>
+      mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith only [ha]) (by omega)) (Y.h_nonneg hq1)
+    have w1 : powParts q a (X.merge (X.l e.1.1) (X.l e.1.2)) =
+        (1 + a) ^ j * (X.merge (X.l e.1.1) (X.l e.1.2)).h q := by
+      unfold powParts
+      rw [show (X.merge (X.l e.1.1) (X.l e.1.2)).parts - 1 = j by omega]
+    have w2 := mul_le_mul_of_nonneg_left (hw _ p2) (half_pos hη0).le
+    have w3 := mul_le_mul_of_nonneg_left (hw _ p3) (half_pos hη0).le
+    have w4 := mul_le_mul_of_nonneg_left s2 (mul_nonneg ha (pow_nonneg h1a.le j))
+    have w5 := congrArg (fun z => (1 + a) ^ (j + 1) * z) s1
+    have e1 : (1 + a) ^ (j + 1) * X.h q * (1 - y * 1) = (1 + a) ^ (j + 1) * X.h q -
+        a * (1 + a) ^ j * (pPrime q * X.h q) := by
+      rw [hy, pow_succ]
+      field_simp
+    rw [w1, hj, e1]
+    simp only [pow_succ] at w2 w3 w5 ⊢
+    linarith only [w2, w3, w4, w5]
+
 /-- One gate on a random pair lowers `a` to `a (1 - γ/n)`. -/
 theorem pairMean_powParts_le (hn : 2 ≤ n) (hq : 2 ≤ q) {a : ℝ} (ha : 0 ≤ a) (X : SLab n) :
     pairMean q (powParts q a) X ≤ powParts q (a * (1 - pPrime q / n)) X := by
@@ -135,7 +183,6 @@ theorem pairMean_powParts_le (hn : 2 ≤ n) (hq : 2 ≤ q) {a : ℝ} (ha : 0 ≤
   have hn0 : (0 : ℝ) < n := by linarith only [hn']
   have hγ0 : 0 ≤ pPrime q := by unfold pPrime; positivity
   have hγ1 := pPrime_le_one hq1
-  obtain ⟨hη0, hη1⟩ := eta_bounds hq
   have h1a : 0 < 1 + a := by linarith only [ha]
   have hh := X.h_nonneg hq1
   set m := X.parts - 1 with hm
@@ -146,39 +193,9 @@ theorem pairMean_powParts_le (hn : 2 ≤ n) (hq : 2 ≤ q) {a : ℝ} (ha : 0 ≤
     rw [hy, div_le_one h1a]
     have := mul_le_of_le_one_left ha hγ1
     linarith only [this]
-  -- one gate between different parts
   have hgate : ∀ e : Edge n, gateMean q (powParts q a) e X ≤
-      (1 + a) ^ m * X.h q * (1 - y * if X.l e.1.1 = X.l e.1.2 then 0 else 1) := by
-    intro e
-    unfold gateMean
-    split_ifs with hab
-    · rw [mul_zero, sub_zero, mul_one]
-      exact le_rfl
-    · have p1 := SLab.parts_merge X (toGate e) hab
-      have p2 := parts_move_le X e.1.1 e.1.2
-      have p3 := parts_move_le X e.1.2 e.1.1
-      have s1 := SLab.h_split hq1 X (toGate e) hab
-      have s2 := SLab.h_merge_ge hq1 X (toGate e) hab
-      simp only [toGate] at p1 s1 s2
-      have hm1 := (X.merge (X.l e.1.1) (X.l e.1.2)).one_le_parts (show 1 ≤ n by omega)
-      obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
-      have hw : ∀ Y : SLab n, Y.parts ≤ X.parts → powParts q a Y ≤ (1 + a) ^ (j + 1) * Y.h q := fun Y hY =>
-        mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith only [ha]) (by omega)) (Y.h_nonneg hq1)
-      have w1 : powParts q a (X.merge (X.l e.1.1) (X.l e.1.2)) =
-          (1 + a) ^ j * (X.merge (X.l e.1.1) (X.l e.1.2)).h q := by
-        unfold powParts
-        rw [show (X.merge (X.l e.1.1) (X.l e.1.2)).parts - 1 = j by omega]
-      have w2 := mul_le_mul_of_nonneg_left (hw _ p2) (half_pos hη0).le
-      have w3 := mul_le_mul_of_nonneg_left (hw _ p3) (half_pos hη0).le
-      have w4 := mul_le_mul_of_nonneg_left s2 (mul_nonneg ha (pow_nonneg h1a.le j))
-      have w5 := congrArg (fun z => (1 + a) ^ (j + 1) * z) s1
-      have e1 : (1 + a) ^ (j + 1) * X.h q * (1 - y * 1) = (1 + a) ^ (j + 1) * X.h q -
-          a * (1 + a) ^ j * (pPrime q * X.h q) := by
-        rw [hy, pow_succ]
-        field_simp
-      rw [w1, hj, e1]
-      simp only [pow_succ] at w2 w3 w5 ⊢
-      linarith only [w2, w3, w4, w5]
+      (1 + a) ^ m * X.h q * (1 - y * if X.l e.1.1 = X.l e.1.2 then 0 else 1) :=
+    gateMean_powParts_le_sub (by omega) hq ha X
   have hc := crossing_ge hn X
   have hmR : (X.parts : ℝ) - 1 = m := by
     rw [hm, Nat.cast_sub hparts, Nat.cast_one]
@@ -277,6 +294,154 @@ private theorem partProd_fac_bounds {κ : ℝ} (hq : 2 ≤ q) (P : PartWeight q 
     · rw [show (X.fib k).card = 0 by omega, P.ψ_zero]
       simp
 
+/-! ### The potential with a cut-off -/
+
+section CutPot
+
+variable {κ κ' η₁ θ : ℝ}
+
+/-- The potential of `exists_pairMean_fac_le` for at most `η₁ n` parts, and a crude bound for more parts. -/
+def cutPot (P : PartWeight q κ') (η₁ θ : ℝ) (Y : SLab n) : ℝ :=
+  if (Y.parts : ℝ) ≤ η₁ * n then partProd (P.fac θ) Y / (1 + θ) else (1 + 2 * P.B) ^ Y.parts * Y.h q
+
+theorem cutPot_of_le (P : PartWeight q κ') {Y : SLab n} (hY : (Y.parts : ℝ) ≤ η₁ * n) :
+    cutPot P η₁ θ Y = partProd (P.fac θ) Y / (1 + θ) := by
+  simp only [cutPot, hY, ite_true]
+
+theorem cutPot_of_not_le (P : PartWeight q κ') {Y : SLab n} (hY : ¬ (Y.parts : ℝ) ≤ η₁ * n) :
+    cutPot P η₁ θ Y = (1 + 2 * P.B) ^ Y.parts * Y.h q := by
+  simp only [cutPot, hY, ite_false]
+
+theorem one_le_cutBase (P : PartWeight q κ') : 1 ≤ 1 + 2 * P.B := by linarith only [P.one_le_B]
+
+theorem cutPot_nonneg (hq : 2 ≤ q) (P : PartWeight q κ') (hθ : 0 ≤ θ) (Y : SLab n) : 0 ≤ cutPot P η₁ θ Y := by
+  have hY := Y.h_nonneg (q := q) (by linarith only [hq])
+  by_cases h : (Y.parts : ℝ) ≤ η₁ * n
+  · rw [cutPot_of_le P h]
+    have h1 : 0 ≤ 1 + θ := by linarith only [hθ]
+    exact div_nonneg ((mul_nonneg (pow_nonneg h1 _) hY).trans (partProd_fac_bounds hq P hθ Y).1) h1
+  · rw [cutPot_of_not_le P h]
+    exact mul_nonneg (pow_nonneg (zero_le_one.trans (one_le_cutBase P)) _) hY
+
+theorem cutPot_le (hq : 2 ≤ q) (P : PartWeight q κ') (η₁ : ℝ) (h0 : 0 ≤ θ) (h1 : θ ≤ 1) (Y : SLab n) :
+    cutPot P η₁ θ Y ≤ (1 + 2 * P.B) ^ Y.parts * Y.h q := by
+  have hB := P.one_le_B
+  have hY := Y.h_nonneg (q := q) (by linarith only [hq])
+  by_cases h : (Y.parts : ℝ) ≤ η₁ * n
+  · rw [cutPot_of_le P h]
+    have h2 := (partProd_fac_bounds hq P h0 Y).2
+    have h3 : 1 + 2 * P.B * θ ≤ 1 + 2 * P.B := by
+      have := mul_le_of_le_one_right (by positivity : 0 ≤ 2 * P.B) h1
+      linarith only [this]
+    have h4 : 0 ≤ 1 + 2 * P.B * θ := by positivity
+    refine (div_le_self ((mul_nonneg (by positivity) hY).trans (partProd_fac_bounds hq P h0 Y).1)
+      (by linarith only [h0])).trans (h2.trans ?_)
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h4 h3 _) hY
+  · exact (cutPot_of_not_le P h).le
+
+/-- One gate on a random pair lowers `θ` to `θ (1 - κ/n)`, for any number of parts. The hypothesis `hstep` is the
+conclusion of `exists_pairMean_fac_le`. -/
+theorem pairMean_cutPot_le (hn : 2 ≤ n) (hq : 2 ≤ q) (P : PartWeight q κ')
+    (hstep : ∀ θ : ℝ, 0 ≤ θ → θ ≤ 1 → ∀ X : SLab n, (X.parts : ℝ) ≤ η₁ * n →
+      pairMean q (partProd (P.fac θ)) X / (1 + θ) ≤
+        partProd (P.fac (θ * (1 - κ / n))) X / (1 + θ * (1 - κ / n)))
+    (h0 : 0 ≤ θ) (h1 : θ ≤ 1) (Y : SLab n) :
+    pairMean q (cutPot P η₁ θ) Y ≤ cutPot P η₁ (θ * (1 - κ / n)) Y := by
+  have hq1 : 1 < q := by linarith only [hq]
+  by_cases hY : (Y.parts : ℝ) ≤ η₁ * n
+  · have h2 : pairMean q (cutPot P η₁ θ) Y ≤
+        pairMean q (fun Z => (1 / (1 + θ)) * partProd (P.fac θ) Z + 0 * Z.h q) Y := by
+      refine pairMean_mono_parts hq fun Z hZ => ?_
+      change cutPot P η₁ θ Z ≤ 1 / (1 + θ) * partProd (P.fac θ) Z + 0 * Z.h q
+      have hZ' : (Z.parts : ℝ) ≤ η₁ * n := (Nat.cast_le.2 hZ).trans hY
+      rw [cutPot_of_le P hZ']
+      exact le_of_eq (by ring)
+    rw [pairMean_add_mul] at h2
+    refine h2.trans ?_
+    change 1 / (1 + θ) * pairMean q (partProd (P.fac θ)) Y + 0 * pairMean q (SLab.h q) Y ≤ _
+    have h3 := hstep θ h0 h1 Y hY
+    rw [cutPot_of_le P hY]
+    refine le_trans (le_of_eq ?_) h3
+    ring
+  · have h2 : pairMean q (cutPot P η₁ θ) Y ≤
+        pairMean q (fun Z => (1 + 2 * P.B) ^ Y.parts * Z.h q + 0 * Z.h q) Y := by
+      refine pairMean_mono_parts hq fun Z hZ => (cutPot_le hq P η₁ h0 h1 Z).trans ?_
+      change (1 + 2 * P.B) ^ Z.parts * Z.h q ≤ (1 + 2 * P.B) ^ Y.parts * Z.h q + 0 * Z.h q
+      have h3 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_cutBase P) hZ) (Z.h_nonneg hq1)
+      linarith only [h3]
+    rw [pairMean_add_mul, pairMean_h hn hq] at h2
+    rw [cutPot_of_not_le P hY]
+    linarith only [h2]
+
+/-- The end of the circuit: `2^(parts - 1) h` is below the potential at `θ = 1`. -/
+theorem powParts_one_le_cutPot (hn : 1 ≤ n) (hq : 2 ≤ q) (P : PartWeight q κ') (η₁ : ℝ) (Y : SLab n) :
+    powParts q 1 Y ≤ cutPot P η₁ 1 Y := by
+  have hB := P.one_le_B
+  have hY := Y.h_nonneg (q := q) (by linarith only [hq])
+  have e : powParts q 1 Y = 2 ^ (Y.parts - 1) * Y.h q := by
+    unfold powParts
+    norm_num
+  rw [e]
+  by_cases h : (Y.parts : ℝ) ≤ η₁ * n
+  · rw [cutPot_of_le P h]
+    have h3 := (partProd_fac_bounds hq P zero_le_one Y).1
+    rw [le_div_iff₀ (by norm_num)]
+    refine le_trans (le_of_eq ?_) h3
+    obtain ⟨j, hj⟩ : ∃ j, Y.parts = j + 1 := ⟨Y.parts - 1, by have := Y.one_le_parts hn; omega⟩
+    rw [hj, Nat.add_sub_cancel, pow_succ]
+    norm_num
+    ring
+  · rw [cutPot_of_not_le P h]
+    refine mul_le_mul_of_nonneg_right ?_ hY
+    calc (2 : ℝ) ^ (Y.parts - 1) ≤ (1 + 2 * P.B) ^ (Y.parts - 1) :=
+          pow_le_pow_left₀ zero_le_two (by linarith only [hB]) _
+      _ ≤ (1 + 2 * P.B) ^ Y.parts := pow_le_pow_right₀ (one_le_cutBase P) (Nat.sub_le _ _)
+
+/-- The beginning of the circuit: the potential, with an exponential moment of the number of parts. -/
+theorem cutPot_le_exp (hn : 1 ≤ n) (hq : 2 ≤ q) (P : PartWeight q κ') (η₁ : ℝ) (hθ0 : 0 ≤ θ) (Y : SLab n) :
+    cutPot P η₁ θ Y ≤ Real.exp (2 * P.B * θ * n) * Y.h q + Real.exp 1 * (1 + 2 * P.B) * Real.exp (-(η₁ * n)) *
+      powParts q (Real.exp 1 * (1 + 2 * P.B) - 1) Y := by
+  have hB := P.one_le_B
+  have hY := Y.h_nonneg (q := q) (by linarith only [hq])
+  have hΛ1 := one_le_cutBase P
+  set Λ := 1 + 2 * P.B with hΛ
+  set z := Real.exp 1 * Λ with hz
+  have hz1 : 1 ≤ z := one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one) hΛ1
+  have hp : 0 ≤ powParts q (z - 1) Y := mul_nonneg (pow_nonneg (by linarith only [hz1]) _) hY
+  by_cases h : (Y.parts : ℝ) ≤ η₁ * n
+  · rw [cutPot_of_le P h]
+    have h1 : partProd (P.fac θ) Y / (1 + θ) ≤ Real.exp (2 * P.B * θ * n) * Y.h q := by
+      refine (div_le_self ((mul_nonneg (by positivity) hY).trans (partProd_fac_bounds hq P hθ0 Y).1)
+        (by linarith only [hθ0])).trans ((partProd_fac_bounds hq P hθ0 Y).2.trans ?_)
+      refine mul_le_mul_of_nonneg_right ?_ hY
+      have h2 : 0 ≤ 2 * P.B * θ := by positivity
+      calc (1 + 2 * P.B * θ) ^ Y.parts ≤ (1 + 2 * P.B * θ) ^ n :=
+            pow_le_pow_right₀ (by linarith only [h2]) (parts_le Y)
+        _ ≤ Real.exp (2 * P.B * θ) ^ n :=
+            pow_le_pow_left₀ (by positivity) (by linarith only [Real.add_one_le_exp (2 * P.B * θ)]) n
+        _ = Real.exp (2 * P.B * θ * n) := by rw [← Real.exp_nat_mul, mul_comm]
+    have h2 : 0 ≤ z * Real.exp (-(η₁ * n)) * powParts q (z - 1) Y := mul_nonneg (by positivity) hp
+    linarith only [h1, h2]
+  · rw [cutPot_of_not_le P h, ← hΛ]
+    obtain ⟨j, hj⟩ : ∃ j, Y.parts = j + 1 := ⟨Y.parts - 1, by have := Y.one_le_parts hn; omega⟩
+    have h1 : 1 ≤ Real.exp (-(η₁ * n)) * Real.exp 1 ^ Y.parts := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]
+      exact Real.one_le_exp (by linarith only [not_le.1 h])
+    have h2 : z * Real.exp (-(η₁ * n)) * powParts q (z - 1) Y =
+        Real.exp (-(η₁ * n)) * Real.exp 1 ^ Y.parts * (Λ ^ Y.parts * Y.h q) := by
+      have : z * (1 + (z - 1)) ^ j = Real.exp 1 ^ Y.parts * Λ ^ Y.parts := by
+        rw [add_sub_cancel, ← mul_pow, ← hz, hj, pow_succ']
+      unfold powParts
+      rw [hj, Nat.add_sub_cancel, ← hj]
+      linear_combination Real.exp (-(η₁ * n)) * Y.h q * this
+    have h3 := mul_le_mul_of_nonneg_right h1 (mul_nonneg (pow_nonneg (by linarith only [hΛ1]) Y.parts) hY :
+      0 ≤ Λ ^ Y.parts * Y.h q)
+    have h4 : 0 ≤ Real.exp (2 * P.B * θ * n) * Y.h q := by positivity
+    rw [h2]
+    linarith only [h3, h4]
+
+end CutPot
+
 /-- **The mean number of parts at the sharp rate.** -/
 theorem exists_iterate_le (hq : 2 ≤ q) {κ a : ℝ} (hκ0 : 0 < κ) (hκ : κ < 2 * (q ^ 2 - 1) / (q ^ 2 + 1)) (ha : 0 ≤ a) :
     ∃ (C η : ℝ) (C₁ : ℕ), 0 ≤ C ∧ 0 < η ∧ ∀ n : ℕ, 2 ≤ n → ∀ (T : ℕ) (X : SLab n),
@@ -313,43 +478,11 @@ theorem exists_iterate_le (hq : 2 ≤ q) {κ a : ℝ} (hκ0 : 0 < κ) (hκ : κ 
     linarith only [hκ2, hn']
   have hr1 : 1 - κ / n ≤ 1 := sub_le_self _ (by positivity)
   -- the potential, with a crude bound for more than `η n` parts
-  let J : ℝ → SLab n → ℝ := fun θ Y =>
-    if (Y.parts : ℝ) ≤ η * n then partProd (P.fac θ) Y / (1 + θ) else Λ ^ Y.parts * Y.h q
-  have hJΛ : ∀ θ, 0 ≤ θ → θ ≤ 1 → ∀ Y : SLab n, J θ Y ≤ Λ ^ Y.parts * Y.h q := by
-    intro θ h0 h1 Y
-    simp only [J]
-    split_ifs
-    · have h2 := (partProd_fac_bounds hq P h0 Y).2
-      have h3 : 1 + 2 * P.B * θ ≤ Λ := by
-        have := mul_le_of_le_one_right (by positivity : 0 ≤ 2 * P.B) h1
-        linarith only [this]
-      have hY := Y.h_nonneg hq1
-      refine (div_le_self ((mul_nonneg (by positivity) hY).trans (partProd_fac_bounds hq P h0 Y).1)
-        (by linarith only [h0])).trans (h2.trans ?_)
-      gcongr
-    · exact le_rfl
-  have hJ1 : ∀ θ, 0 ≤ θ → θ ≤ 1 → ∀ Y : SLab n, pairMean q (J θ) Y ≤ J (θ * (1 - κ / n)) Y := by
-    intro θ h0 h1 Y
-    by_cases hY : (Y.parts : ℝ) ≤ η * n
-    · have h2 : pairMean q (J θ) Y ≤ pairMean q (fun Z => (1 / (1 + θ)) * partProd (P.fac θ) Z + 0 * Z.h q) Y := by
-        refine pairMean_mono_parts hq fun Z hZ => ?_
-        have hZ' : (Z.parts : ℝ) ≤ η * n := (Nat.cast_le.2 hZ).trans hY
-        simp only [J, hZ', ite_true]
-        exact le_of_eq (by ring)
-      rw [pairMean_add_mul] at h2
-      refine h2.trans ?_
-      have h3 := hstep n hn θ h0 h1 Y hY
-      simp only [J, hY, ite_true]
-      refine le_trans (le_of_eq ?_) h3
-      ring
-    · have h2 : pairMean q (J θ) Y ≤ pairMean q (fun Z => Λ ^ Y.parts * Z.h q + 0 * Z.h q) Y := by
-        refine pairMean_mono_parts hq fun Z hZ => (hJΛ θ h0 h1 Z).trans ?_
-        have h3 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hΛ1 hZ) (Z.h_nonneg hq1)
-        linarith only [h3]
-      rw [pairMean_add_mul, pairMean_h hn hq] at h2
-      simp only [J, hY, ite_false]
-      linarith only [h2]
-  have hJT : ∀ (T : ℕ) θ, 0 ≤ θ → θ ≤ 1 → ∀ Y : SLab n, (pairMean q)^[T] (J θ) Y ≤ J (θ * (1 - κ / n) ^ T) Y := by
+  have hJ1 : ∀ θ, 0 ≤ θ → θ ≤ 1 → ∀ Y : SLab n,
+      pairMean q (cutPot P η θ) Y ≤ cutPot P η (θ * (1 - κ / n)) Y := fun θ h0 h1 Y =>
+    pairMean_cutPot_le hn hq P (hstep n hn) h0 h1 Y
+  have hJT : ∀ (T : ℕ) θ, 0 ≤ θ → θ ≤ 1 → ∀ Y : SLab n,
+      (pairMean q)^[T] (cutPot P η θ) Y ≤ cutPot P η (θ * (1 - κ / n) ^ T) Y := by
     intro T
     induction T with
     | zero => intro θ _ _ Y; simp
@@ -360,64 +493,18 @@ theorem exists_iterate_le (hq : 2 ≤ q) {κ a : ℝ} (hκ0 : 0 < κ) (hκ : κ 
       refine (ih _ (mul_nonneg h0 hr0) ((mul_le_of_le_one_left hr0 h1).trans hr1) Y).trans (le_of_eq ?_)
       rw [pow_succ', mul_assoc]
   -- the end of the circuit
-  have hend : ∀ Y : SLab n, (pairMean q)^[C₂ * n] (powParts q a) Y ≤ J 1 Y := by
+  have hend : ∀ Y : SLab n, (pairMean q)^[C₂ * n] (powParts q a) Y ≤ cutPot P η 1 Y := by
     intro Y
-    have hY := Y.h_nonneg hq1
     have h1 : 0 ≤ a * Real.exp (-(pPrime q * C₂)) := by positivity
-    have h2 : (pairMean q)^[C₂ * n] (powParts q a) Y ≤ 2 ^ (Y.parts - 1) * Y.h q := by
-      refine (iterate_powParts_le_exp hn hq ha C₂ Y).trans (mul_le_mul_of_nonneg_right ?_ hY)
-      exact pow_le_pow_left₀ (by linarith only [h1]) (by linarith only [hC₂]) _
-    refine h2.trans ?_
-    simp only [J]
-    split_ifs
-    · have h3 := (partProd_fac_bounds hq P zero_le_one Y).1
-      rw [le_div_iff₀ (by norm_num)]
-      refine le_trans (le_of_eq ?_) h3
-      obtain ⟨j, hj⟩ : ∃ j, Y.parts = j + 1 := ⟨Y.parts - 1, by have := Y.one_le_parts (by omega); omega⟩
-      rw [hj, Nat.add_sub_cancel, pow_succ]
-      norm_num
-      ring
-    · refine mul_le_mul_of_nonneg_right ?_ hY
-      calc (2 : ℝ) ^ (Y.parts - 1) ≤ Λ ^ (Y.parts - 1) := pow_le_pow_left₀ zero_le_two (by linarith only [hB]) _
-        _ ≤ Λ ^ Y.parts := pow_le_pow_right₀ hΛ1 (Nat.sub_le _ _)
+    refine ((iterate_powParts_le_exp hn hq ha C₂ Y).trans ?_).trans (powParts_one_le_cutPot (by omega) hq P η Y)
+    refine mul_le_mul_of_nonneg_right ?_ (Y.h_nonneg hq1)
+    exact pow_le_pow_left₀ (by linarith only [h1]) (by linarith only [hC₂]) _
   -- the beginning of the circuit
   set θ := (1 - κ / n) ^ T with hθ
   have hθ0 : 0 ≤ θ := pow_nonneg hr0 T
-  have hbegin : ∀ Y : SLab n, J θ Y ≤
-      Real.exp (2 * P.B * θ * n) * Y.h q + z * Real.exp (-(η * n)) * powParts q (z - 1) Y := by
-    intro Y
-    have hY := Y.h_nonneg hq1
-    have hp : 0 ≤ powParts q (z - 1) Y := mul_nonneg (pow_nonneg (by linarith only [hz1]) _) hY
-    simp only [J]
-    split_ifs with h
-    · have h1 : partProd (P.fac θ) Y / (1 + θ) ≤ Real.exp (2 * P.B * θ * n) * Y.h q := by
-        refine (div_le_self ((mul_nonneg (by positivity) hY).trans (partProd_fac_bounds hq P hθ0 Y).1)
-          (by linarith only [hθ0])).trans ((partProd_fac_bounds hq P hθ0 Y).2.trans ?_)
-        refine mul_le_mul_of_nonneg_right ?_ hY
-        have h2 : 0 ≤ 2 * P.B * θ := by positivity
-        calc (1 + 2 * P.B * θ) ^ Y.parts ≤ (1 + 2 * P.B * θ) ^ n :=
-              pow_le_pow_right₀ (by linarith only [h2]) (parts_le Y)
-          _ ≤ Real.exp (2 * P.B * θ) ^ n :=
-              pow_le_pow_left₀ (by positivity) (by linarith only [Real.add_one_le_exp (2 * P.B * θ)]) n
-          _ = Real.exp (2 * P.B * θ * n) := by rw [← Real.exp_nat_mul, mul_comm]
-      have h2 : 0 ≤ z * Real.exp (-(η * n)) * powParts q (z - 1) Y := mul_nonneg (by positivity) hp
-      linarith only [h1, h2]
-    · obtain ⟨j, hj⟩ : ∃ j, Y.parts = j + 1 := ⟨Y.parts - 1, by have := Y.one_le_parts (by omega); omega⟩
-      have h1 : 1 ≤ Real.exp (-(η * n)) * Real.exp 1 ^ Y.parts := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add]
-        exact Real.one_le_exp (by linarith only [not_le.1 h])
-      have h2 : z * Real.exp (-(η * n)) * powParts q (z - 1) Y =
-          Real.exp (-(η * n)) * Real.exp 1 ^ Y.parts * (Λ ^ Y.parts * Y.h q) := by
-        have : z * (1 + (z - 1)) ^ j = Real.exp 1 ^ Y.parts * Λ ^ Y.parts := by
-          rw [add_sub_cancel, ← mul_pow, ← hz, hj, pow_succ']
-        unfold powParts
-        rw [hj, Nat.add_sub_cancel, ← hj]
-        linear_combination Real.exp (-(η * n)) * Y.h q * this
-      have h3 := mul_le_mul_of_nonneg_right h1 (mul_nonneg (pow_nonneg (by linarith only [hΛ1]) Y.parts) hY :
-        0 ≤ Λ ^ Y.parts * Y.h q)
-      have h4 : 0 ≤ Real.exp (2 * P.B * θ * n) * Y.h q := by positivity
-      rw [h2]
-      linarith only [h3, h4]
+  have hbegin : ∀ Y : SLab n, cutPot P η θ Y ≤
+      Real.exp (2 * P.B * θ * n) * Y.h q + z * Real.exp (-(η * n)) * powParts q (z - 1) Y :=
+    cutPot_le_exp (by omega) hq P η hθ0
   -- everything together
   have hX := X.h_nonneg hq1
   rw [show (Cₐ + C₂) * n + T = Cₐ * n + (T + C₂ * n) by ring, Function.iterate_add_apply, Function.iterate_add_apply]
