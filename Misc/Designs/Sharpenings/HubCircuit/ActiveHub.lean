@@ -295,7 +295,7 @@ def hubAvg (C : PairChain) (F : (Site T m N a → Bool) → ℝ) (Y : Cell T m �
 theorem hubAvg_mem (C : PairChain) {F : (Site T m N a → Bool) → ℝ} (hF : ∀ x, 0 ≤ F x ∧ F x ≤ 1)
     (Y : Cell T m → Fin N → Bool) : 0 ≤ hubAvg C F Y ∧ hubAvg C F Y ≤ 1 :=
   avg_mem (fun y : Hub T m a → Bool => prodW C y) (fun y => F (build Y y)) (fun y => (prodW_pos C y).le) (sum_prodW C)
-    fun y => hF _
+    fun _ => hF _
 
 /-- The gates of the hub, from a state with an active site in the hub. -/
 theorem run_hub_le {C : PairChain} (hw : C.w false ≤ 1 / 2) {r : List (Hub T m a × Hub T m a)} {z : ℝ}

@@ -352,7 +352,6 @@ theorem pairMean_cutPot_le (hn : 2 ≤ n) (hq : 2 ≤ q) (P : PartWeight q κ')
   · have h2 : pairMean q (cutPot P η₁ θ) Y ≤
         pairMean q (fun Z => (1 / (1 + θ)) * partProd (P.fac θ) Z + 0 * Z.h q) Y := by
       refine pairMean_mono_parts hq fun Z hZ => ?_
-      change cutPot P η₁ θ Z ≤ 1 / (1 + θ) * partProd (P.fac θ) Z + 0 * Z.h q
       have hZ' : (Z.parts : ℝ) ≤ η₁ * n := (Nat.cast_le.2 hZ).trans hY
       rw [cutPot_of_le P hZ']
       exact le_of_eq (by ring)

@@ -51,8 +51,8 @@ theorem dev_sq_le {u a b c d : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) (ha : 0 �
   have h4 : u * (a + b) * (c + d) ≤ 1 / 2 * 2 * 2 :=
     mul_le_mul h3 (by linarith only [hc.2, hd.2]) h2 (by norm_num)
   have h5 : 0 ≤ u * (a + b) * (c + d) := mul_nonneg (mul_nonneg hu0 h1) h2
-  have h6 : a * c ≤ 1 := mul_le_one₀ ha.2 hc.1 hc.2
-  have h7 : b * d ≤ 1 := mul_le_one₀ hb.2 hd.1 hd.2
+  have h6 : a * c ≤ 1 := (mul_le_mul ha.2 hc.2 hc.1 zero_le_one).trans_eq (one_mul 1)
+  have h7 : b * d ≤ 1 := (mul_le_mul hb.2 hd.2 hd.1 zero_le_one).trans_eq (one_mul 1)
   have h8 : 0 ≤ a * c := mul_nonneg ha.1 hc.1
   have h9 : 0 ≤ b * d := mul_nonneg hb.1 hd.1
   obtain ⟨z, hz⟩ : ∃ z, z = u * (a + b) * (c + d) - (a * c + b * d) := ⟨_, rfl⟩

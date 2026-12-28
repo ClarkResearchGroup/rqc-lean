@@ -305,7 +305,6 @@ theorem cube_voterPart_le (hq : 2 ≤ q) {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) 
     ⟨fun _ hs _ => Nat.one_le_cast.2 hs, fun _ _ _ hst _ => Nat.cast_le.2 hst⟩
   obtain ⟨g, hg, hsum, hch⟩ := exists_profile (2 ^ d) hn (fun s => (s : ℝ)) hf
   have hB := hch (hcBlock d 1) fun A _ => by
-    change ((min A.card (2 ^ d - A.card) : ℕ) : ℝ) ≤ ((wallCost (hcBlock d 1) A : ℕ) : ℝ)
     exact Nat.cast_le.2 (hypercubeWall d 1 A)
   have hcast : ((2 ^ d : ℕ) : ℝ) = (2 : ℝ) ^ d := by norm_num
   have hsig := Boundary.sigma_id_le hn

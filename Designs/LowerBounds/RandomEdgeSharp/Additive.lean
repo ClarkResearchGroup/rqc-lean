@@ -278,7 +278,7 @@ theorem exp_neg_le_inv {z : ℝ} (hz : 0 < z) : Real.exp (-z) ≤ z⁻¹ := by
   linarith only [Real.add_one_le_exp z]
 
 /-- The right side of `one_sub_le_random` for `M² ≥ n y²`, `T ≤ B n log n` and `log n ≤ (4/η) y`, `y ≥ 1`. -/
-theorem error_le {κ B η y N M T : ℝ} (hκ : 0 < κ) (hB : 0 < B) (hη : 0 < η) (hy : 1 ≤ y) (hN : 0 < N) (hT0 : 0 ≤ T)
+theorem error_le {κ B η y N M T : ℝ} (hκ : 0 < κ) (hy : 1 ≤ y) (hN : 0 < N) (hT0 : 0 ≤ T)
     (hM : N * (y * y) ≤ M ^ 2) (hT : T ≤ B * N * (4 / η * y)) :
     3 * Real.exp (-(κ * (M ^ 2 / N))) + 4 / M ^ 2 * (4 * T) ≤ (3 / κ + 64 * B / η) / y := by
   have hy0 : 0 < y := by linarith only [hy]
@@ -398,7 +398,7 @@ theorem randomEdgeAdditiveLowerSharp : RandomEdgeAdditiveLowerSharp := by
     linarith only [h4]
   have herr := ApproxDesign.weakErrLe_randLaw_of_isWeakDesign (by omega) hd 2 hk
   have h5 := (one_sub_le_random hq (by omega) h0 h1 hM hMT herr).trans
-    (error_le hκ hB hη hy1 hn0 (Nat.cast_nonneg T) hsq hTle)
+    (error_le hκ hy1 hn0 (Nat.cast_nonneg T) hsq hTle)
   -- the contradiction
   have hy0 : 0 < (n : ℝ) ^ (η / 4) := by linarith only [hy1]
   rw [le_div_iff₀ hy0] at h5

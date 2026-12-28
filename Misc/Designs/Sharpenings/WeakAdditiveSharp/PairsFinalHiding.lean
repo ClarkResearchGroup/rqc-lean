@@ -867,7 +867,7 @@ private theorem sq_sum_val_le (hq : 2 ≤ q) (hn : 4 ≤ n) {ι : Type} [Fintype
   rw [h6, ← hr]
   rw [← hr] at hr0
   have hs0 : 0 ≤ ∑ i, p i := Finset.sum_nonneg fun i _ => hp i
-  have h7 : (∑ i, p i) * ∑ j, p j ≤ 1 := mul_le_one₀ hp1 hs0 hp1
+  have h7 : (∑ i, p i) * ∑ j, p j ≤ 1 := (mul_le_mul hp1 hp1 hs0 zero_le_one).trans_eq (one_mul 1)
   have h8 := mul_le_mul_of_nonneg_left hV (show 0 ≤ 2 + 2 * r by linarith only [hr0])
   have h9 := mul_le_mul_of_nonneg_left h7 (show 0 ≤ 8 * r by linarith only [hr0])
   linarith only [h8, h9]

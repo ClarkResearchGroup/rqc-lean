@@ -20,7 +20,7 @@ different from each other, need not touch every site, and may be random with any
 
 * `suppEx_large_le`: after `s + r` layers the support is small, except with probability of order `(2p)^s / n + n / c²`,
   where `c ≤ u^r n / 2`.
-* `StrongDesign.strongDepthLowerSharp : StrongDepthLowerSharp`.
+* `StrongKDesign.strongDepthLowerSharp : StrongDepthLowerSharp`.
 -/
 
 open Finset
@@ -147,7 +147,7 @@ theorem suppEx_large_le (hq : 2 ≤ q) (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 < c) {s
       linarith only [h4, h8, h9]
   -- the voter model
   obtain ⟨Ls, hlen, hL, hfl⟩ := exists_layers_reverse hS
-  have hvoter := sq_two_phases hq hn hc0.le hc hL hlen x
+  have hvoter := sq_two_phases hq hn hc hL hlen x
   have h1 : Coins.ex q Ls.flatten {x} (fun D => mixEx b D (large τ)) ≤
       Coins.ex q Ls.flatten {x} (fun D => 4 * w * (max (c - holes D) 0) ^ 2 + 4 * w * n) :=
     Coins.ex_mono q _ _ hpt
@@ -239,7 +239,7 @@ theorem rpow_le_pow_mul {u η : ℝ} (hu : 0 < u) (hn : 1 ≤ n) {r : ℕ}
         rw [e4]
         ring
 
-theorem mul_exp_neg_le_one {z : ℝ} (hz : 0 ≤ z) : z * Real.exp (-z) ≤ 1 := by
+theorem mul_exp_neg_le_one (z : ℝ) : z * Real.exp (-z) ≤ 1 := by
   have h1 : z ≤ Real.exp z := by linarith only [Real.add_one_le_exp z]
   have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-z)).le
   have h3 : Real.exp z * Real.exp (-z) = 1 := by
@@ -330,7 +330,7 @@ theorem error_bound [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) {k : ℕ} (hk : 2 �
       rw [hE]
       exact Real.exp_le_exp.2 (neg_le_neg h1)
     have h3 : 0 ≤ u ^ 2 * y / 2048 := by linarith only [huy]
-    have h4 := (mul_le_mul_of_nonneg_left h2 h3).trans (mul_exp_neg_le_one h3)
+    have h4 := (mul_le_mul_of_nonneg_left h2 h3).trans (mul_exp_neg_le_one _)
     have h5 := mul_le_mul_of_nonneg_left h4 (show 0 ≤ 2048 * v by linarith only [hv0])
     have h6 : 2048 * v * (u ^ 2 * y / 2048 * E) = y * E := by linear_combination (y * E) * hv
     linarith only [h5, h6]
@@ -362,7 +362,7 @@ end LayerHoles
 open LayerHoles StrongKDesign
 
 /-- **Every circuit: the sharp lower bound on the depth for strong additive error.** -/
-theorem strongDepthLowerSharp : StrongDepthLowerSharp := by
+theorem _root_.StrongKDesign.strongDepthLowerSharp : StrongDepthLowerSharp := by
   intro q η ε hq hη hε
   have : NeZero q := ⟨by omega⟩
   have hu0 := holeRate_pos q

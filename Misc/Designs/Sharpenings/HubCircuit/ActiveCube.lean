@@ -58,7 +58,7 @@ theorem exists_eq_append_singleton {α : Type*} (L : List α) (h : L ≠ []) : �
     · obtain ⟨L', a, h'⟩ := ih hL
       exact ⟨x :: L', a, by rw [h', List.cons_append]⟩
 
-theorem exists_map_eq {α β : Type*} (f : α → β) (L : List β) (h : ∀ y ∈ L, ∃ x, f x = y) : ∃ L', L'.map f = L := by
+theorem exists_map_eq {α β : Type*} (f : α → β) (L : List β) (h : ∀ y ∈ L, ∃ x, f x = y) : ∃ L' : List α, L'.map f = L := by
   induction L with
   | nil => exact ⟨[], rfl⟩
   | cons y L ih =>

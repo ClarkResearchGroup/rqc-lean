@@ -70,7 +70,7 @@ theorem gateMean_le_iSup (Q : ℝ) (G : SLab n → ℝ) (e : Edge n) (X : SLab n
 
 theorem iSup_gateMean_le (hn : 2 ≤ n) {Q : ℝ} {G : SLab n → ℝ} {X : SLab n} {c : ℝ}
     (h : ∀ e, gateMean Q G e X ≤ c) : ⨆ e : Edge n, gateMean Q G e X ≤ c := by
-  haveI : Nonempty (Edge n) := ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), fun h => Nat.zero_ne_one (congrArg Fin.val h)⟩⟩
+  have : Nonempty (Edge n) := ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), fun h => Nat.zero_ne_one (congrArg Fin.val h)⟩⟩
   exact ciSup_le h
 
 theorem roughMean_mono (hn : 2 ≤ n) {Q ε : ℝ} (hQ : 2 ≤ Q) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :

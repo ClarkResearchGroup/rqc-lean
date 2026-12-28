@@ -25,8 +25,6 @@ namespace StrongDesign.WeakPairs
 
 open BlockEquilibration StrongKDesign
 
-open private mem_untouched from Designs.Weak.Relative.SecondMoments.ChannelComparison
-
 variable {n N q : ℕ}
 
 /-! ## Operators on a part of the sites -/
@@ -188,7 +186,7 @@ theorem circAcc_map (x : Experiment n q α) (s : Fin N ↪ Fin n) (S : List (Edg
     circAcc x (S.map (mapEdge s)) = circAcc (restrictExp x s) S := by
   have h1 := integral_congr_length (fun i => mapEdge s (S.get i)) (accept Query.fwd Query.fwd x)
     (S.map (mapEdge s)).length (by rw [List.length_map]) (S.map (mapEdge s)).get
-    fun i => by first | exact List.getElem_map (mapEdge s) | simp
+    fun i => by exact List.getElem_map (mapEdge s)
   unfold circAcc
   refine h1.trans (integral_congr_ae (Filter.Eventually.of_forall fun g => ?_))
   change accept Query.fwd Query.fwd x (circuit (fun i => mapEdge s (S.get i)) g) =
@@ -216,7 +214,7 @@ theorem everyTouched_of_untouched {S : List (Edge n)} (h : untouched S = ∅) : 
 /-- **The reduction to the label chain on a part of the sites.** -/
 theorem restrictedAdvantage : RestrictedAdvantage := by
   intro n q N s hq hN X δ h0 h1 h2 α _ _ x
-  haveI : NeZero q := ⟨by omega⟩
+  have : NeZero q := ⟨by omega⟩
   have h3 := advantage_same_le_labelKernel hq hN X Query.fwd Query.fwd rfl (restrictExp x s) h1 h2
   have h4 : |X.mean (fun S => circAcc x (S.map (mapEdge s))) - embAcc x s| =
       X.advantage Query.fwd Query.fwd (restrictExp x s) := by

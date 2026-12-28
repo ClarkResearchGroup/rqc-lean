@@ -551,7 +551,7 @@ private theorem misses_covInd_le (hn : 3 ≤ n) {k : ℕ} (hk : n ≤ k) (v : Fi
 
 /-- **Leaving out the two sites of one pair** costs a factor of at most two. -/
 theorem covP_two_le (hn : 3 ≤ n) {k : ℕ} (hk : n ≤ k) (hb : 2 * bet n ^ (k - n) ≤ 1 / 2) (e : Edge n) :
-    covP k (del univ e) ≤ 2 * covP (k + 1) univ := by
+    covP k (del univ e) ≤ 2 * covP (n := n) (k + 1) univ := by
   have hu : insert e.1.1 (insert e.1.2 (del univ e)) = (univ : Finset (Fin n)) := by
     refine eq_univ_of_forall fun i => ?_
     rw [mem_insert, mem_insert, mem_del]
@@ -617,7 +617,7 @@ theorem mean_rest (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1) (f :
 
 /-- `coverMass` of random pairs. -/
 theorem coverMass_eq (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1) (T : ℕ) :
-    coverMass (randomEdges (unifW n) h0 h1 T) = covP T univ := by
+    coverMass (randomEdges (unifW n) h0 h1 T) = covP (n := n) T univ := by
   refine Eq.trans ?_ (mean_rest h0 h1 covInd T univ)
   exact congrArg (randomEdges (unifW n) h0 h1 T).mean (funext fun S => (congrArg covInd (rest_univ S)).symm)
 
@@ -888,7 +888,7 @@ theorem lateMean_le (hn : 2 ≤ n) (J : ℕ) (u : Fin n) (k : ℕ) : ∀ W : Fin
     linarith only [h1, h3]
 
 theorem touch_erase_le (hn : 3 ≤ n) {k : ℕ} (hk : n ≤ k) (hb : 2 * bet n ^ (k - n) ≤ 1 / 2) (u : Fin n) :
-    touch u (covP k) (univ.erase u) ≤ 2 * covP (k + 1) univ * (2 / n) := by
+    touch u (covP k) (univ.erase u) ≤ 2 * covP (n := n) (k + 1) univ * (2 / n) := by
   rw [← pairAvg_touch (by omega : 2 ≤ n) u, ← pairAvg_const_mul]
   refine pairAvg_mono fun e => ?_
   by_cases he : Ends u e
@@ -903,7 +903,7 @@ theorem touch_erase_le (hn : 3 ≤ n) {k : ℕ} (hk : n ≤ k) (hb : 2 * bet n ^
 /-- One site is late with small probability. -/
 theorem lateMean_erase_le (hn : 3 ≤ n) {k : ℕ} (hk : 2 * n ≤ k + 1) (hk' : n ≤ k) (hb : 2 * bet n ^ (k - n) ≤ 1 / 2)
     (u : Fin n) : lateMean ((k + 1) / 2) u (k + 1) (univ.erase u) ≤
-      Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * (2 * covP (k + 1) univ * (2 / n)) := by
+      Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * (2 * covP (n := n) (k + 1) univ * (2 / n)) := by
   have hn2 : 2 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hb0 := bet_pos hn
@@ -937,7 +937,7 @@ theorem lateMean_erase_le (hn : 3 ≤ n) {k : ℕ} (hk : 2 * n ≤ k + 1) (hk' :
     pow_le_pow_of_le_one hb0.le (bet_le_one n) (card_finset_fin_le _)
   have h7 := mul_le_mul_of_nonneg_right h6 (lateMean_nonneg J u (k + 1) (univ.erase u))
   have h8 : lateMean J u (k + 1) (univ.erase u) ≤
-      bet n ^ i * harm n J J * (2 * covP (k + 1) univ * (2 / n)) := by
+      bet n ^ i * harm n J J * (2 * covP (n := n) (k + 1) univ * (2 / n)) := by
     refine le_of_mul_le_mul_left ?_ (pow_pos hb0 n)
     rw [h2] at h4 h5
     linarith only [h4, h5, h7]
@@ -949,12 +949,12 @@ theorem late_mean_le (hn : 3 ≤ n) {k : ℕ} (hk : 2 * n ≤ k + 1) (hk' : n �
     (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1) :
     (randomEdges (unifW n) h0 h1 (k + 1)).mean
         (fun S => covInd (rest univ S) * ∑ u, lateOne ((k + 1) / 2) u S) ≤
-      4 * Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * covP (k + 1) univ := by
+      4 * Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * covP (n := n) (k + 1) univ := by
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   have h2 : ∀ u : Fin n, (randomEdges (unifW n) h0 h1 (k + 1)).mean
       (fun S => covInd (rest univ S) * lateOne ((k + 1) / 2) u S) ≤
         Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) *
-          (2 * covP (k + 1) univ * (2 / n)) := by
+          (2 * covP (n := n) (k + 1) univ * (2 / n)) := by
     intro u
     refine le_trans ?_ ((mean_lateOne_le h0 h1 _ u (k + 1) (univ.erase u)).trans (lateMean_erase_le hn hk hk' hb u))
     refine RandomSchedule.mean_mono _ fun S => mul_le_mul_of_nonneg_right ?_ (lateOne_nonneg _ u S)
@@ -970,14 +970,14 @@ theorem late_mean_le (hn : 3 ≤ n) {k : ℕ} (hk : 2 * n ≤ k + 1) (hk' : n �
   have h4 : (n : ℝ) * (2 / n) = 2 := (mul_comm _ _).trans (div_mul_cancel₀ _ hn0)
   rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   linear_combination
-    2 * Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * covP (k + 1) univ * h4
+    2 * Real.exp (2 - ((k + 1 : ℕ) : ℝ) / n) * (1 + Real.log ((k + 1 : ℕ) : ℝ)) * covP (n := n) (k + 1) univ * h4
 
 /-- **Almost all covering lists are good**, for one number of gates. -/
 theorem good_mass_le (hn : 3 ≤ n) {T : ℕ} {ε ξ : ℝ} (hε : 0 < ε) (hT : 2 * n ≤ T)
     (hb : 2 * bet n ^ (T - 1 - n) ≤ 1 / 2) (hN : 2 * (n : ℝ) ≤ ε * T)
     (hξ : 4 * Real.exp (2 - (T : ℝ) / n) * (1 + Real.log T) ≤ ε * ξ) (h0 : ∀ e, 0 ≤ unifW n e)
     (h1 : ∑ e, unifW n e = 1) :
-    (1 - ξ) * covP T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) := by
+    (1 - ξ) * covP (n := n) T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) := by
   obtain ⟨k, rfl⟩ : ∃ k, T = k + 1 := ⟨T - 1, by omega⟩
   rw [Nat.add_sub_cancel] at hb
   have hJ : (n : ℝ) ≤ ε * (((k + 1) / 2 : ℕ) + 1) := by
@@ -991,10 +991,10 @@ theorem good_mass_le (hn : 3 ≤ n) {T : ℕ} {ε ξ : ℝ} (hε : 0 < ε) (hT :
   have h3 := late_mean_le hn hT (by omega) hb h0 h1
   have h4 := h3.trans (mul_le_mul_of_nonneg_right hξ (covP_nonneg (k + 1) univ))
   have h5 := mul_le_mul_of_nonneg_left h4 (inv_pos.2 hε).le
-  have h6 : ε⁻¹ * (ε * ξ * covP (k + 1) (univ : Finset (Fin n))) = ξ * covP (k + 1) univ := by
+  have h6 : ε⁻¹ * (ε * ξ * covP (k + 1) (univ : Finset (Fin n))) = ξ * covP (n := n) (k + 1) univ := by
     rw [mul_assoc, inv_mul_cancel_left₀ hε.ne']
   rw [h6] at h5
-  have h7 : covP (k + 1) univ ≤ (randomEdges (unifW n) h0 h1 (k + 1)).mean (good ε univ) +
+  have h7 : covP (n := n) (k + 1) univ ≤ (randomEdges (unifW n) h0 h1 (k + 1)).mean (good ε univ) +
       ε⁻¹ * (randomEdges (unifW n) h0 h1 (k + 1)).mean
         (fun S => covInd (rest univ S) * ∑ u, lateOne ((k + 1) / 2) u S) := h2
   linarith only [h5, h7]
@@ -1004,7 +1004,7 @@ theorem good_mass_le (hn : 3 ≤ n) {T : ℕ} {ε ξ : ℝ} (hε : 0 < ε) (hT :
 /-- **Almost all covering lists are good**, at the gate count of the theorem. -/
 theorem exists_good_mass {q η ε ξ : ℝ} (hq : 2 ≤ q) (hη : 0 < η) (hε : 0 < ε) (hξ : 0 < ξ) :
     ∃ N₀ : ℕ, ∀ (n T : ℕ) (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1), N₀ ≤ n → pairCount q η n ≤ T →
-      2 ≤ n ∧ (1 - ξ) * covP T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) := by
+      2 ≤ n ∧ (1 - ξ) * covP (n := n) T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) := by
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = 40 * Real.exp 2 / (ε * ξ) := ⟨_, rfl⟩
   have hεξ : 0 < ε * ξ := mul_pos hε hξ
   have hK0 : 0 ≤ K := by

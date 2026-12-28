@@ -224,7 +224,6 @@ theorem siteGate_mulVec_of_mem (r : ℝ) {e : Edge n} (g : Fin n → ℝ) {x : F
   calc (siteGate r e *ᵥ g) x = ∑ y, siteGate r e x y * g y := rfl
     _ = siteGate r e x e.1.1 * g e.1.1 + siteGate r e x e.1.2 * g e.1.2 :=
         sum_eq_pair e (F := fun y => siteGate r e x y * g y) fun y hy => by
-          change siteGate r e x y * g y = 0
           rw [siteGate_of_mem_of_not_mem r hx hy, zero_mul]
     _ = r * (g e.1.1 + g e.1.2) := by
         rw [siteGate_of_mem_of_mem r hx (Or.inl rfl), siteGate_of_mem_of_mem r hx (Or.inr rfl), mul_add]
