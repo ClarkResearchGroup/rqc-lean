@@ -323,6 +323,7 @@ variable {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (Reg n q) →* unitaryG
   {ν : FinLaw (UG (Reg n q)) J} {η₁ η₂ : ℝ} {R₁ : Matrix L₁ I₁ ℂ} {K₁ : Matrix L₁ J ℂ} {R₂ : Matrix L₂ I₂ ℂ}
   {K₂ : Matrix L₂ J ℂ}
 
+omit [DecidableEq L₁] [DecidableEq L₂] in
 /-- The distance between the two choices of the second factor, when the first has its own law. -/
 theorem sqrt_vecNormSq_second_le {X : Type} [Fintype X] {u : UG (Reg n q) → UG (Reg n q) → X → ℂ} (hν : LeftInv τ ν)
     (h₁ : CloseReg τ μ₁ ν η₁ R₁ K₁) (hη₁ : 0 ≤ η₁) (h₂ : CloseReg τ μ₂ ν η₂ R₂ K₂) (hu : Joint τ u)
@@ -334,6 +335,7 @@ theorem sqrt_vecNormSq_second_le {X : Type} [Fintype X] {u : UG (Reg n q) → UG
   have hc' : √(vecNormSq (pur2 μ₁ R₁ μ₂ R₂ u - pur2 ν K₁ ν K₂ u)) ≤ c := hc
   linarith only [h, h', hc', Real.sqrt_nonneg (2 * η₂)]
 
+omit [DecidableEq L₁] [DecidableEq L₂] in
 /-- The distance between the two choices of the first factor, when the second has its own law. -/
 theorem sqrt_vecNormSq_first_le {X : Type} [Fintype X] {u : UG (Reg n q) → UG (Reg n q) → X → ℂ} (hν : LeftInv τ ν)
     (h₁ : CloseReg τ μ₁ ν η₁ R₁ K₁) (h₂ : CloseReg τ μ₂ ν η₂ R₂ K₂) (hη₂ : 0 ≤ η₂) (hu : Joint τ u)
@@ -387,9 +389,10 @@ theorem norm_pairCorr_succ_le (hτ : CarriesDeg τ k) (hν : LeftInv τ ν) (h�
     sqrt_vecNormSq_second_le hν h₁ hη₁ h₂ J₁ n₁ c₁
   -- each state is a call applied to the one before
   have e₁ : (fun g₁ g₂ : UG (Reg n q) => cpsi x v₀ ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂) (j + 1)) =
-      fun g₁ g₂ => opC x hj g₁ *ᵥ afterB x v₀ hj g₁ g₂ := funext fun g₁ => funext fun g₂ => cpsi_succ_eq x v₀ hj g₁ g₂
+      fun g₁ g₂ : UG (Reg n q) => opC x hj g₁ *ᵥ afterB x v₀ hj g₁ g₂ :=
+    funext fun g₁ => funext fun g₂ => cpsi_succ_eq x v₀ hj g₁ g₂
   have eA : (fun g₁ g₂ : UG (Reg n q) => afterA x v₀ hj g₁ g₂) =
-      fun g₁ g₂ => opA x hj g₁ *ᵥ cpsi x v₀ ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂) j :=
+      fun g₁ g₂ : UG (Reg n q) => opA x hj g₁ *ᵥ cpsi x v₀ ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂) j :=
     funext fun g₁ => funext fun g₂ => afterA_eq_opA x hj v₀ g₁ g₂
   -- the dual families
   have G₁ := hγ.joint hτ (Nat.le_of_succ_le hd)
@@ -548,7 +551,7 @@ theorem coherent_hybrid_tv_sq_le {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG
       (fun o => ν.avg fun g₁ : UG (Reg n q) => ν.avg fun g₂ : UG (Reg n q) =>
           (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) ≤
       3 * ((2 * t + 1) * (√(2 * η₁) + √(2 * η₂))) ^ 2 := by
-  haveI : DecidableEq x.Kraus := Classical.decEq x.Kraus
+  have : DecidableEq x.Kraus := Classical.decEq x.Kraus
   have htk : t ≤ k := by omega
   obtain ⟨R₁, K₁, c₁⟩ := h₁.exists_closeReg
   obtain ⟨R₂, K₂, c₂⟩ := h₂.exists_closeReg
