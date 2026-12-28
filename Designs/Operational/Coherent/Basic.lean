@@ -240,8 +240,9 @@ theorem CoherentExperiment.prob_nonneg (x : CoherentExperiment ι t) (ν : Measu
 theorem isCoherentDesign_of_one_le [IsProbabilityMeasure ν] (hε : 1 ≤ ε) : IsCoherentDesign ν t ε := by
   refine (isCoherentDesign_iff_tv ν t ε).2 fun x => ?_
   have h : ∑ o, |x.prob ν o - x.prob (haar ι) o| ≤ ∑ o, (x.prob ν o + x.prob (haar ι) o) :=
-    Finset.sum_le_sum fun o _ => (abs_sub _ _).trans
-      (by rw [abs_of_nonneg (x.prob_nonneg ν o), abs_of_nonneg (x.prob_nonneg (haar ι) o)])
+    Finset.sum_le_sum fun o _ => abs_le.2
+      ⟨by linarith only [x.prob_nonneg ν o, x.prob_nonneg (haar ι) o],
+        by linarith only [x.prob_nonneg ν o, x.prob_nonneg (haar ι) o]⟩
   rw [Finset.sum_add_distrib, x.sum_prob ν, x.sum_prob (haar ι)] at h
   rw [tv]
   linarith only [h, hε]

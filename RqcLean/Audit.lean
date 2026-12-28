@@ -912,6 +912,10 @@ import RqcLean
 #print axioms Rqc.Cascade.exists_finLaw_integral
 #print axioms Rqc.Cascade.hdist_call₁_le
 #print axioms Rqc.Cascade.hdist_call₂_le
+-- Channel/Cascade/SecondOrder.lean (the error of a two-factor cascade is of second order)
+#print axioms Rqc.Cascade.half_sum_abs_secondDiff_le
+#print axioms Rqc.Cascade.pairCorr_call₁_le
+#print axioms Rqc.Cascade.pairCorr_call₂_le
 -- group twirls as projections, overlapping tensor factors, chains of projections
 #print axioms Rqc.isHSProjection_groupTwirl
 #print axioms Rqc.sum_neighbour_mul_le_cos

@@ -243,6 +243,7 @@ import Designs.Operational.Coherent.LocalInvariance
 import Designs.Operational.Coherent.PureState
 import Designs.Operational.Coherent.QuadraticForm
 import Designs.Operational.Coherent.SecondMoment
+import Designs.Operational.Coherent.SecondOrder
 import Designs.Operational.Coherent.SiteProjections
 import Designs.Operational.Coherent.TwoQueries
 import Designs.Operational.Graph

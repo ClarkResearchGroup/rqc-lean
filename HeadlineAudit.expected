@@ -56,6 +56,7 @@
 'StrongDesign.treeDesignLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.TreeSlow.treeSlowDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.cascadeLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.quadraticLift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.windowsKDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.sweepSharpDesign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.periodicDesign' depends on axioms: [propext, Classical.choice, Quot.sound]

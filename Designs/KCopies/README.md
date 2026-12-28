@@ -46,7 +46,9 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    `(2k + 1)(√(2η₁) + √(2η₂))`: the experiment may choose the type of each query in superposition. `S` needs at least one gate; there is no
    condition on `n`, `q` or `k`. `ApproxDesign.isCoherentDesign_of_measure` (`Designs/Operational/Coherent/Doubling`) is the same statement for
    two independent random circuits. `sErrLe_of_measure` (`TwoHalves/Proof`) is the version for query types fixed in advance; it holds for
-   arbitrary laws, without invariance under a global phase.
+   arbitrary laws, without invariance under a global phase. `quadraticLift` assumes the errors `η₁`, `η₂` in the sectors with
+   `p + p' ≤ 2k` and gives three times the square of the bound above, so an error of order `k² (η₁ + η₂)`. The design theorems do not use it:
+   their depth depends on `η` through a logarithm, so it would change constants only.
 4. **Layout.** `S` is a 2-design block followed by a middle part, and `T` is a middle part followed by a 2-design block, so its inverse has
    the form of step 2. A target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` (`Designs/KCopies/TwoHalves/Layout`). For random edges
    the two halves have the same law (`Designs/Strong/Additive/HigherMoments/RandomEdges/Cascade`).

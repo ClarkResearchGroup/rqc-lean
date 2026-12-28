@@ -2,6 +2,7 @@ import Designs.KCopies.TwoHalves.Proof
 import Designs.Model.RandomEdgeErrors
 import Designs.Operational.Coherent.Hybrid
 import Designs.Operational.Coherent.LocalInvariance
+import Designs.Operational.Coherent.SecondOrder
 
 /-!
 # Coherent and strong designs agree up to a factor 2 in the depth
@@ -11,6 +12,9 @@ import Designs.Operational.Coherent.LocalInvariance
   at most `(2t + 1)(√(2η₁) + √(2η₂))`. The proof is that of `StrongKDesign.sErrLe_of_measure`, with
   `coherent_hybrid_tv_le` for `hybrid_tv_le`; the phase is removed from the averages by the invariance of the law of `A`.
 * `isCoherentDesign_of_measure`: the same as a statement about the ensemble `B A`.
+* `coherent_tv_sq_le_of_measure`, `isCoherentDesign_of_measure_sq`: if the parallel errors are small up to the order `2t`, the
+  coherent error is at most three times the square of that bound.
+* `coherent_tv_le_of_finLaw`: the passage from arbitrary laws to finite ones, common to both.
 * `lawAvg_phase`: the law of a circuit with at least one gate is invariant under a global phase.
 * `aFwdLe_conjTranspose_of_isStrongDesign`: the inverse of a strong design has small parallel errors.
 * `isCoherentDesign_append`: two independent strong designs, one after the other, are a coherent design.
@@ -182,8 +186,112 @@ private theorem avg_avg_twirl_haar {J : Type} [Fintype J] {ν : FinLaw (UG (Reg 
 
 end Averages
 
-/-- **The two-block lift for coherent queries.** `StrongKDesign.sErrLe_of_measure` with coherent queries. Only here is the
-invariance under a global phase used: an experiment with prescribed types never sees a phase. -/
+/-- **From laws to finite laws.** Let `B` and `A` have parallel errors at most `η₂` (inverse of `B`) and `η₁` up to the order
+`k ≥ t`. A bound `C` for the experiment `x` that holds for all finite laws on the unitary group with the corresponding test
+bounds holds for the laws of `B` and `A`. Only here is the invariance under a global phase used: an experiment with
+prescribed types never sees a phase. -/
+theorem coherent_tv_le_of_finLaw {k : ℕ} (ht : t ≤ k) {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (m₁ : Measure X) (m₂ : Measure Y) [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q)) (B : Y → UG (Reg n q))
+    (hA : Measurable A) (hB : Measurable B)
+    (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
+      ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
+    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) k η₁)
+    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) k η₂)
+    (x : CoherentExperiment (Reg n q) t) {C : ℝ}
+    (H : ∀ {T : Type} [Fintype T] [DecidableEq T] {τ : UG (Reg n q) →* unitaryGroup T ℂ}, CarriesDeg τ k →
+      ∀ {I₁ I₂ J : Type} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] [Fintype J] [DecidableEq J]
+        {μ₁ : FinLaw (UG (Reg n q)) I₁} {μ₂ : FinLaw (UG (Reg n q)) I₂} {ν : FinLaw (UG (Reg n q)) J}, LeftInv τ ν →
+        TestBound τ μ₁ ν η₂ → TestBound τ μ₂ ν η₁ →
+        tv (fun o => μ₁.avg fun g₁ : UG (Reg n q) => μ₂.avg fun g₂ : UG (Reg n q) =>
+              (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re)
+          (fun o => ν.avg fun g₁ : UG (Reg n q) => ν.avg fun g₂ : UG (Reg n q) =>
+              (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) ≤ C) :
+    tv (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+          (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) (x.prob (haar (Reg n q))) ≤ C := by
+  rcases isEmpty_or_nonempty (Reg n q) with hE | hNE
+  · -- an empty register has no input state of trace one
+    exfalso
+    have : IsEmpty (Reg n q × x.Memory) := ⟨fun p => hE.false p.1⟩
+    have h := x.ρ_trace
+    rw [Matrix.trace, Finset.univ_eq_empty, Finset.sum_empty] at h
+    exact zero_ne_one h
+  classical
+  let τ := chargeRep (n := n) (q := q) k
+  have hτ : CarriesDeg τ k := carriesDeg_chargeRep_of_nonempty k
+  have hτc : Continuous fun g => (τ g : Matrix (ChargeReg n q k) (ChargeReg n q k) ℂ) := continuous_chargeRep k
+  -- finite laws: `μ₂` for `A`, `μ₁` for the inverse of `B`, `ν` for Haar
+  obtain ⟨I₂, _, μ₂, hμ₂⟩ := exists_finLaw_moments hτc m₁ A hA.aemeasurable
+  have hcB : Measurable fun y : Y => star (B y) := continuous_star.measurable.comp hB
+  obtain ⟨I₁, _, μ₁, hμ₁⟩ := exists_finLaw_moments hτc m₂ (fun y : Y => star (B y)) hcB.aemeasurable
+  obtain ⟨J, _, ν, hν⟩ := exists_finLaw_moments hτc (haar (Reg n q)) id aemeasurable_id
+  -- Haar invariance on the moments
+  have hνinv : LeftInv τ ν := fun h f hf => by
+    rw [hν _ (comp_mul_left_mem_moments h hf), hν f hf]
+    exact integral_mul_left_eq_self (fun x => f x) h
+  have hνinv' : LeftInv τ (ν.twirl (rootU (2 * k + 1))) := fun h f hf => by
+    rw [FinLaw.avg_twirl, FinLaw.avg_twirl]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have e1 := hνinv (h * rootU (2 * k + 1) j) f hf
+    have e2 := hνinv (rootU (2 * k + 1) j) f hf
+    simp only [mul_assoc] at e1
+    rw [e1, e2]
+  have hsum : ∀ a' b' : ℕ, a' ≠ b' → a' ≤ 2 * k → b' ≤ 2 * k →
+      ∑ j, rootPhase (2 * k + 1) j ^ a' * star (rootPhase (2 * k + 1) j) ^ b' = 0 :=
+    fun a' b' hab ha hb => rootPhase_sum_eq_zero hab (by omega) (by omega)
+  -- test bounds of the twirled finite laws
+  have hT₂ : TestBound τ (μ₂.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₁ := by
+    refine testBound_twirl μ₂ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
+    have e1 : (fun o => μ₂.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
+        fun o => ∫ x, parProb s (A x : Matrix (Reg n q) (Reg n q) ℂ) o ∂m₁ :=
+      funext fun o => avg_real_eq hμ₂ (parProb_mem_moments hτ hpp s o)
+    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
+        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
+      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
+    rw [e1, e2]
+    exact h₁ p p' hpp α' Ω' s
+  have hT₁ : TestBound τ (μ₁.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₂ := by
+    refine testBound_twirl μ₁ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
+    have e1 : (fun o => μ₁.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
+        fun o => ∫ y, parProb s (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ o ∂m₂ :=
+      funext fun o => avg_real_eq hμ₁ (parProb_mem_moments hτ hpp s o)
+    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
+        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
+      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
+    rw [e1, e2]
+    exact h₂ p p' hpp α' Ω' s
+  have hh := H hτ hνinv' hT₁ hT₂
+  have hreal (o : x.Outcome) :
+      ((μ₁.twirl (rootU (2 * k + 1))).avg fun g₁ : UG (Reg n q) =>
+        (μ₂.twirl (rootU (2 * k + 1))).avg fun g₂ : UG (Reg n q) =>
+          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) =
+      ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+        (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂ :=
+    avg_avg_twirl_eq_integral (τ := τ) m₁ m₂ hA hB hphase hμ₁ hμ₂
+      (P := fun U : Matrix (Reg n q) (Reg n q) ℂ => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
+      (fun C => outcome_mem_moments_left hτ ht x o C) (fun C => outcome_mem_moments_right hτ ht x o C) (2 * k + 1)
+  have hideal (o : x.Outcome) :
+      ((ν.twirl (rootU (2 * k + 1))).avg fun g₁ : UG (Reg n q) =>
+        (ν.twirl (rootU (2 * k + 1))).avg fun g₂ : UG (Reg n q) =>
+          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) = x.prob (haar (Reg n q)) o :=
+    avg_avg_twirl_haar (τ := τ) hν
+      (P := fun U : Matrix (Reg n q) (Reg n q) ℂ => (x.M o * x.run U).trace.re)
+      (fun C => outcome_mem_moments_right hτ ht x o C) (2 * k + 1)
+  have e1 : (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+        (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) =
+      fun o => (μ₁.twirl (rootU (2 * k + 1))).avg fun g₁ : UG (Reg n q) =>
+        (μ₂.twirl (rootU (2 * k + 1))).avg fun g₂ : UG (Reg n q) =>
+          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re :=
+    funext fun o => (hreal o).symm
+  have e2 : x.prob (haar (Reg n q)) =
+      fun o => (ν.twirl (rootU (2 * k + 1))).avg fun g₁ : UG (Reg n q) =>
+        (ν.twirl (rootU (2 * k + 1))).avg fun g₂ : UG (Reg n q) =>
+          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re :=
+    funext fun o => (hideal o).symm
+  rw [e1, e2]
+  exact hh
+
+/-- **The two-block lift for coherent queries.** `StrongKDesign.sErrLe_of_measure` with coherent queries. -/
 theorem coherent_tv_le_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] (m₁ : Measure X) (m₂ : Measure Y)
     [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q)) (B : Y → UG (Reg n q))
     (hA : Measurable A) (hB : Measurable B)
@@ -195,88 +303,26 @@ theorem coherent_tv_le_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableS
     tv (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
           (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) (x.prob (haar (Reg n q))) ≤
       (2 * t + 1) * (√(2 * η₁) + √(2 * η₂)) := by
-  rcases isEmpty_or_nonempty (Reg n q) with hE | hNE
-  · -- an empty register has no input state of trace one
-    exfalso
-    have : IsEmpty (Reg n q × x.Memory) := ⟨fun p => hE.false p.1⟩
-    have h := x.ρ_trace
-    rw [Matrix.trace, Finset.univ_eq_empty, Finset.sum_empty] at h
-    exact zero_ne_one h
-  classical
-  let τ := chargeRep (n := n) (q := q) t
-  have hτ : CarriesDeg τ t := carriesDeg_chargeRep_of_nonempty t
-  have hτc : Continuous fun g => (τ g : Matrix (ChargeReg n q t) (ChargeReg n q t) ℂ) := continuous_chargeRep t
-  -- finite laws: `μ₂` for `A`, `μ₁` for the inverse of `B`, `ν` for Haar
-  obtain ⟨I₂, _, μ₂, hμ₂⟩ := exists_finLaw_moments hτc m₁ A hA.aemeasurable
-  have hcB : Measurable fun y : Y => star (B y) := continuous_star.measurable.comp hB
-  obtain ⟨I₁, _, μ₁, hμ₁⟩ := exists_finLaw_moments hτc m₂ (fun y : Y => star (B y)) hcB.aemeasurable
-  obtain ⟨J, _, ν, hν⟩ := exists_finLaw_moments hτc (haar (Reg n q)) id aemeasurable_id
-  -- Haar invariance on the moments
-  have hνinv : LeftInv τ ν := fun h f hf => by
-    rw [hν _ (comp_mul_left_mem_moments h hf), hν f hf]
-    exact integral_mul_left_eq_self (fun x => f x) h
-  have hνinv' : LeftInv τ (ν.twirl (rootU (2 * t + 1))) := fun h f hf => by
-    rw [FinLaw.avg_twirl, FinLaw.avg_twirl]
-    congr 1
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have e1 := hνinv (h * rootU (2 * t + 1) j) f hf
-    have e2 := hνinv (rootU (2 * t + 1) j) f hf
-    simp only [mul_assoc] at e1
-    rw [e1, e2]
-  have hsum : ∀ a' b' : ℕ, a' ≠ b' → a' ≤ 2 * t → b' ≤ 2 * t →
-      ∑ j, rootPhase (2 * t + 1) j ^ a' * star (rootPhase (2 * t + 1) j) ^ b' = 0 :=
-    fun a' b' hab ha hb => rootPhase_sum_eq_zero hab (by omega) (by omega)
-  -- test bounds of the twirled finite laws
-  have hT₂ : TestBound τ (μ₂.twirl (rootU (2 * t + 1))) (ν.twirl (rootU (2 * t + 1))) η₁ := by
-    refine testBound_twirl μ₂ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
-    have e1 : (fun o => μ₂.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => ∫ x, parProb s (A x : Matrix (Reg n q) (Reg n q) ℂ) o ∂m₁ :=
-      funext fun o => avg_real_eq hμ₂ (parProb_mem_moments hτ hpp s o)
-    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
-      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
-    rw [e1, e2]
-    exact h₁ p p' hpp α' Ω' s
-  have hT₁ : TestBound τ (μ₁.twirl (rootU (2 * t + 1))) (ν.twirl (rootU (2 * t + 1))) η₂ := by
-    refine testBound_twirl μ₁ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
-    have e1 : (fun o => μ₁.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => ∫ y, parProb s (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ o ∂m₂ :=
-      funext fun o => avg_real_eq hμ₁ (parProb_mem_moments hτ hpp s o)
-    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
-      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
-    rw [e1, e2]
-    exact h₂ p p' hpp α' Ω' s
-  have hh := coherent_hybrid_tv_le hτ hνinv' hT₁ hT₂ le_rfl x
-  have hreal (o : x.Outcome) :
-      ((μ₁.twirl (rootU (2 * t + 1))).avg fun g₁ : UG (Reg n q) =>
-        (μ₂.twirl (rootU (2 * t + 1))).avg fun g₂ : UG (Reg n q) =>
-          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) =
-      ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
-        (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂ :=
-    avg_avg_twirl_eq_integral (τ := τ) m₁ m₂ hA hB hphase hμ₁ hμ₂
-      (P := fun U : Matrix (Reg n q) (Reg n q) ℂ => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
-      (fun C => outcome_mem_moments_left hτ le_rfl x o C) (fun C => outcome_mem_moments_right hτ le_rfl x o C) (2 * t + 1)
-  have hideal (o : x.Outcome) :
-      ((ν.twirl (rootU (2 * t + 1))).avg fun g₁ : UG (Reg n q) =>
-        (ν.twirl (rootU (2 * t + 1))).avg fun g₂ : UG (Reg n q) =>
-          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) = x.prob (haar (Reg n q)) o :=
-    avg_avg_twirl_haar (τ := τ) hν
-      (P := fun U : Matrix (Reg n q) (Reg n q) ℂ => (x.M o * x.run U).trace.re)
-      (fun C => outcome_mem_moments_right hτ le_rfl x o C) (2 * t + 1)
-  have e1 : (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
-        (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) =
-      fun o => (μ₁.twirl (rootU (2 * t + 1))).avg fun g₁ : UG (Reg n q) =>
-        (μ₂.twirl (rootU (2 * t + 1))).avg fun g₂ : UG (Reg n q) =>
-          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re :=
-    funext fun o => (hreal o).symm
-  have e2 : x.prob (haar (Reg n q)) =
-      fun o => (ν.twirl (rootU (2 * t + 1))).avg fun g₁ : UG (Reg n q) =>
-        (ν.twirl (rootU (2 * t + 1))).avg fun g₂ : UG (Reg n q) =>
-          (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re :=
-    funext fun o => (hideal o).symm
-  rw [e1, e2, add_comm (√(2 * η₁))]
-  exact hh
+  refine coherent_tv_le_of_finLaw le_rfl m₁ m₂ A B hA hB hphase h₁ h₂ x fun hτ => fun hν hT₁ hT₂ => ?_
+  rw [add_comm (√(2 * η₁))]
+  exact coherent_hybrid_tv_le hτ hν hT₁ hT₂ le_rfl x
+
+/-- **The two-block lift with an error of second order.** With parallel errors at the order `2t` instead of `t`, the bound of
+`coherent_tv_le_of_measure` is replaced by three times its square. -/
+theorem coherent_tv_sq_le_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] (m₁ : Measure X) (m₂ : Measure Y)
+    [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q)) (B : Y → UG (Reg n q))
+    (hA : Measurable A) (hB : Measurable B)
+    (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
+      ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
+    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
+    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
+    (x : CoherentExperiment (Reg n q) t) :
+    tv (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+          (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) (x.prob (haar (Reg n q))) ≤
+      3 * ((2 * t + 1) * (√(2 * η₁) + √(2 * η₂))) ^ 2 := by
+  refine coherent_tv_le_of_finLaw (by omega : t ≤ 2 * t) m₁ m₂ A B hA hB hphase h₁ h₂ x fun hτ => fun hν hT₁ hT₂ => ?_
+  rw [add_comm (√(2 * η₁))]
+  exact coherent_hybrid_tv_sq_le hτ hν hT₁ hT₂ le_rfl x
 
 /-! ## The inverse of a strong design -/
 
@@ -346,6 +392,26 @@ theorem isCoherentDesign_of_measure {X Y : Type*} [MeasurableSpace X] [Measurabl
     funext fun o => hν (fun U => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
   rw [e]
   exact coherent_tv_le_of_measure m₁ m₂ A B hA hB hphase h₁ h₂ x
+
+/-- **The two-block lift with an error of second order**, as a statement about an ensemble. `ν` is the law of `B y · A x` with independent `x ∼ m₁`,
+`y ∼ m₂`. -/
+theorem isCoherentDesign_of_measure_sq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {m₁ : Measure X} {m₂ : Measure Y}
+    [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] {A : X → UG (Reg n q)} {B : Y → UG (Reg n q)}
+    (hA : Measurable A) (hB : Measurable B)
+    (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
+      ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
+    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
+    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
+    {ν : Measure (UG (Reg n q))} [IsProbabilityMeasure ν]
+    (hν : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f → ∫ U, f (U : Matrix (Reg n q) (Reg n q) ℂ) ∂ν =
+      ∫ p, f ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) * (A p.1 : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁.prod m₂) :
+    IsCoherentDesign ν t (3 * ((2 * t + 1) * (√(2 * η₁) + √(2 * η₂))) ^ 2) := by
+  refine (isCoherentDesign_iff_tv ν t _).2 fun x => ?_
+  have e : x.prob ν = fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
+      (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂ :=
+    funext fun o => hν (fun U => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
+  rw [e]
+  exact coherent_tv_sq_le_of_measure m₁ m₂ A B hA hB hphase h₁ h₂ x
 
 /-- The inverse of a strong design has parallel errors at most `ε`. -/
 theorem aFwdLe_conjTranspose_of_isStrongDesign [Nonempty (Reg n q)] {ν : Measure (UG (Reg n q))} {ε : ℝ}

@@ -13,6 +13,9 @@ circuit is a coherent design: the experiment may choose the type of each query i
 
 * **`cascadeLift`**: the statement `CascadeLift` of `Results/Strong/Additive/HigherMoments/Criteria.lean`. The first half has
   at least one gate, so its law is invariant under a global phase.
+* **`quadraticLift`**: the statement `QuadraticLift` of the same file. With parallel experiments of up to `2k` queries the
+  error is of second order. The `k`-design theorems use `cascadeLift`: the second-order form changes only constants there,
+  because their depth depends on the error of the halves through a logarithm.
 * **`isCoherentDesign_cat_of_aFwdLe`**: for `k ≥ 2`, `q ≥ 2` and `n ≥ 1` the first half may be empty. Then its parallel error is
   at least `1 − q^{−n} ≥ 1/2`, and the bound is trivial.
 * `circuitLaw_congr`: the law of a circuit depends only on its list of gates.
@@ -39,6 +42,14 @@ theorem cascadeLift : CascadeLift := by
   intro n q k a b S T η₁ η₂ ha h₁ h₂
   exact ApproxDesign.isCoherentDesign_of_measure (m₁ := gateMeasure q a) (m₂ := gateMeasure q b) (A := circU (q := q) S)
     (B := circU (q := q) T) (continuous_circU S).measurable (continuous_circU T).measurable
+    (fun ζ hζ f _ => ApproxDesign.lawAvg_phase ha S hζ f) h₁ h₂
+    (fun f hf => (ApproxDesign.integral_circuitLaw (q := q) (cat S T) hf).trans (lawAvg_cat S T f))
+
+/-- **The two-block lift with an error of second order** (`QuadraticLift`). -/
+theorem quadraticLift : QuadraticLift := by
+  intro n q k a b S T η₁ η₂ ha h₁ h₂
+  exact ApproxDesign.isCoherentDesign_of_measure_sq (m₁ := gateMeasure q a) (m₂ := gateMeasure q b)
+    (A := circU (q := q) S) (B := circU (q := q) T) (continuous_circU S).measurable (continuous_circU T).measurable
     (fun ζ hζ f _ => ApproxDesign.lawAvg_phase ha S hζ f) h₁ h₂
     (fun f hf => (ApproxDesign.integral_circuitLaw (q := q) (cat S T) hf).trans (lawAvg_cat S T f))
 

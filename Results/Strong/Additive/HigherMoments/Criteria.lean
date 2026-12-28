@@ -21,6 +21,8 @@ between `U`, `Uᵀ`, `U†`, `Ū` and no query in superposition. A coherent desi
   design. The theorems on `k`-designs with additive error use it for fixed schedules, and its version for arbitrary laws
   (`ApproxDesign.isCoherentDesign_of_measure`) for random ones. The assumption is stated with the error functional
   `AFwdLe` of the proofs.
+* `QuadraticLift`: the same with parallel experiments of up to `2k` queries. The error is then of second order: linear in
+  `η₁` and `η₂` instead of proportional to their square roots.
 * `WindowsKDesign`: a fixed schedule with enough disjoint windows is a coherent `k`-design, if windows of this type give
   strong 2-designs. The constants are explicit.
 -/
@@ -41,6 +43,15 @@ def CascadeLift : Prop :=
   ∀ (n q k a b : ℕ) (S : Fin a → Edge n) (T : Fin b → Edge n) (η₁ η₂ : ℝ),
     0 < a → AFwdLe (lawAvg (q := q) S) k η₁ → AFwdLe (lawInvAvg (q := q) T) k η₂ →
     IsCoherentDesign (circuitLaw q (cat S T)) k ((2 * k + 1) * (√(2 * η₁) + √(2 * η₂)))
+
+/-- **Joining two halves, with an error of second order.** If the assumption of `CascadeLift` holds for parallel experiments
+with `p + p' ≤ 2k`, the error is at most three times the square of the one there. This is at most
+`12 (2k + 1)² (η₁ + η₂)`: of order `k² η` instead of `k √η`. The reason is that the joined circuit is exactly Haar as soon
+as one of its halves is, so that only the product of the two errors counts. -/
+def QuadraticLift : Prop :=
+  ∀ (n q k a b : ℕ) (S : Fin a → Edge n) (T : Fin b → Edge n) (η₁ η₂ : ℝ),
+    0 < a → AFwdLe (lawAvg (q := q) S) (2 * k) η₁ → AFwdLe (lawInvAvg (q := q) T) (2 * k) η₂ →
+    IsCoherentDesign (circuitLaw q (cat S T)) k (3 * ((2 * k + 1) * (√(2 * η₁) + √(2 * η₂))) ^ 2)
 
 /-- **Coherent `k`-designs for general fixed circuits.** Let `P` be a type of window with two properties.
 

@@ -104,6 +104,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Strong/Additive/HigherMoments/Criteria.lean` -/
 
 #print axioms StrongKDesign.cascadeLift
+#print axioms StrongKDesign.quadraticLift
 #print axioms StrongKDesign.windowsKDesign
 
 /-! ### `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean` -/
@@ -290,6 +291,7 @@ example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower
 example : StrongKDesign.TreeSlowDesign := StrongDesign.TreeSlow.treeSlowDesign
 example : StrongKDesign.CascadeLift := StrongKDesign.cascadeLift
+example : StrongKDesign.QuadraticLift := StrongKDesign.quadraticLift
 example : StrongKDesign.WindowsKDesign := StrongKDesign.windowsKDesign
 example : StrongKDesign.SweepSharpDesign := StrongKDesign.sweepSharpDesign
 example : StrongKDesign.PeriodicDesign := StrongKDesign.periodicDesign

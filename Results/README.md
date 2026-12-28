@@ -23,7 +23,7 @@ edges of a graph still apply to it.
 
 | Circuit | Strong, additive, k = 2 | Strong, additive, every k | Relative error | Lower bounds |
 |---|---|---|---|---|
-| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign`; strong: `weakToStrongRelative`, `strongRelKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`, `siteGatesErrorLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`, `relSiteOrderLower`, `relativeGatesLowerSharp`, `relativeDepthLowerSharp`; strong relative: `mixedFixedBound`, `mixedRandomBound`, `strongRelFixedOrder`, `strongRelDepthOrder` |
+| criteria for a general circuit | `influenceUpper`, `connectivityTheorem`, `blockCriterion`, `influenceTime`, `strongDesignUniversal` | `cascadeLift`, `quadraticLift`, `windowsKDesign` | weak: `relativeCriterion` (k = 2), `relativeDesignFixedSchedule` (k = 2), `relKDesign`; strong: `weakToStrongRelative`, `strongRelKDesign` | additive: `influenceLower` (k = 2), `gateCountLower`, `siteGatesErrorLower`; weak relative: `relativeConverse` (k = 2), `relCutOrderLower`, `relSiteOrderLower`, `relativeGatesLowerSharp`, `relativeDepthLowerSharp`; strong relative: `mixedFixedBound`, `mixedRandomBound`, `strongRelFixedOrder`, `strongRelDepthOrder` |
 | sweeps of a graph | `diameterDesign`, `repeatedSweepDesign`, `profileK2` | `sweepSharpDesign`, `periodicDesign`, `rowDiam`, `periodicProfileDesign` | weak: `weakRelSweep` | every fixed schedule: `weakDepthNecessary`, `orderDepthLower` |
 | schedule chosen for the graph | `twoDesignChosen` | `chosenDesign` | - | - |
 | brickwork in D dimensions | `twoDesignBrickwork` | `rowGrid` | weak: `relativeDesignBrickwork1D` (D = 1, k = 2); strong: `brickworkRelDesign`, `brickworkRelOrder` (D = 1), `strongRelBrickworkQubits` (D = 1, q = 2), `strongRelGridQubits` (every D, q = 2), `gridBrickworkRelDesign` (every D) | additive: `gridDBrickworkDepthLower` (k = 2), `brickworkDepthLower` (D = 1), `brickworkWeakDepthLower` (D = 1, weak designs); weak relative: `relBrickworkOrderLower` (D = 1); strong relative: `brickworkRelOrder`, `brickworkRelDepthLower` (D = 1), `strongRelDepthOrder` (every D) |
@@ -111,6 +111,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | Statement | Beginning of its docstring | Proof in |
 |---|---|---|
 | `CascadeLift` | Joining two halves. | `Designs/KCopies/TwoHalves/Lift.lean` |
+| `QuadraticLift` | Joining two halves, with an error of second order. | `Designs/KCopies/TwoHalves/Lift.lean` |
 | `WindowsKDesign` | Coherent `k`-designs for general fixed circuits. | `Designs/Strong/Additive/HigherMoments/Criteria/Design.lean` |
 
 ### `Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`

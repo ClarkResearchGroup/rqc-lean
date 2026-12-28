@@ -3148,3 +3148,4 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `sErrLe_of_seed_polyK`, `sErrLe_of_seed_logLog` | `isCoherentDesign_of_seed_polyK`, `isCoherentDesign_of_seed_logLog` |
 | `sErrLe_matchLaw_of_aFwdLe` | `isCoherentDesign_matching_of_aFwdLe` |
 | `headline_lawAvg_congr` | deleted; `circuitLaw_congr` is the same for `circuitLaw` |
+| `ApproxDesign.avg_le_of_forall_le` | `Rqc.Cascade.FinLaw.avg_le_of_le` (`RqcLean/Channel/Cascade/SecondOrder`) |

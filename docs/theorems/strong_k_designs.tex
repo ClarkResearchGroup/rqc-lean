@@ -67,6 +67,12 @@ $(2k+1)\bigl(\sqrt{2\eta_1}+\sqrt{2\eta_2}\bigr)$, also if the experiment may ch
 \end{theorem}
 {\raggedright\noindent Lean: \lean{cascadeLift} (\lean{Results/Strong/Additive/HigherMoments/Criteria.lean}).\par}
 
+\begin{theorem}[Joining two halves, error of second order]\label{t:cascade2}
+If the parallel errors in Theorem~\ref{t:cascade} are bounded for $2k$ queries instead of $k$, the strong $k$-error is at most
+$3(2k+1)^2\bigl(\sqrt{2\eta_1}+\sqrt{2\eta_2}\bigr)^2\le 12(2k+1)^2(\eta_1+\eta_2)$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{quadraticLift} (\lean{Results/Strong/Additive/HigherMoments/Criteria.lean}).\par}
+
 \paragraph{Shape of the bounds.}
 The circuit is cut into two halves. The first is a $2$-design followed by a \emph{middle part}, the second a middle part
 followed by a $2$-design. After an accurate enough $2$-design, the middle part brings the parallel $k$-error down to

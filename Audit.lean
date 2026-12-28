@@ -1030,6 +1030,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- The two-block lift (statement in Results/Strong/Additive/HigherMoments/Criteria.lean, proof in
 -- Designs/KCopies/TwoHalves/Lift.lean), and its form for prescribed query types and arbitrary laws
 #print axioms StrongKDesign.cascadeLift
+#print axioms StrongKDesign.quadraticLift
 #print axioms StrongKDesign.isCoherentDesign_cat_of_aFwdLe
 -- Strong k-designs for general fixed circuits (statement in
 -- Results/Strong/Additive/HigherMoments/Criteria.lean)

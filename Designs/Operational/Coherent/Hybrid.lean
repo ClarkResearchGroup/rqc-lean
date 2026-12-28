@@ -1,4 +1,5 @@
 import Designs.Operational.Coherent.PureState
+import RqcLean.Channel.Cascade.SecondOrder
 
 /-!
 # Coherent queries: the hybrid argument of the two-block lift
@@ -591,15 +592,6 @@ end States
 
 /-! ## The hybrid argument -/
 
-theorem avg_le_of_forall_le {G I : Type} [Fintype I] (μ : FinLaw G I) {f : G → ℝ} {c : ℝ} (h : ∀ g, f g ≤ c) :
-    μ.avg f ≤ c := by
-  have h' : μ.avg f ≤ μ.avg fun _ => c := by
-    unfold FinLaw.avg
-    refine Finset.sum_le_sum fun i _ => ?_
-    show μ.wt i * f (μ.pt i) ≤ μ.wt i * c
-    exact mul_le_mul_of_nonneg_left (h _) (μ.wt_nonneg i)
-  exact h'.trans_eq (μ.avg_const c)
-
 /-- **The start.** A joint family of unit vectors that depends only on the first variable is within
 `√(2η₁) + √(2η₂)` of itself in the two experiments (`hdist_const_le` for a state that has already seen `g₁`). -/
 theorem hdist_start_le {G Y X I₁ I₂ J L₁ L₂ : Type} [Group G] [Fintype Y] [DecidableEq Y] {τ : G →* unitaryGroup Y ℂ}
@@ -614,7 +606,7 @@ theorem hdist_start_le {G Y X I₁ I₂ J L₁ L₂ : Type} [Group G] [Fintype Y
   have d2 : √(vecNormSq ((μ₁.purify R₁ fun g => μ₂.purify R₂ fun _ => φ g) -
       μ₁.purify R₁ fun g => ν.purify K₂ fun _ => φ g)) ≤ √(2 * η₂) := by
     rw [← FinLaw.purify_sub, μ₁.vecNormSq_purify h₁.hR]
-    refine Real.sqrt_le_sqrt (avg_le_of_forall_le μ₁ fun g => ?_)
+    refine Real.sqrt_le_sqrt (μ₁.avg_le_of_le fun g => ?_)
     have h : vecNormSq ((μ₂.purify R₂ fun _ => φ g) - ν.purify K₂ fun _ => φ g) ≤ 2 * η₂ * vecNormSq (φ g) :=
       h₂.close X (fun _ => φ g) (equivariant_const (φ g)) (isCoeff_const hconst (φ g))
     rw [unit g, mul_one] at h
