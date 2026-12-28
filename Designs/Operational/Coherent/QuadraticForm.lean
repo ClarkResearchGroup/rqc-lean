@@ -616,7 +616,7 @@ theorem gain_le {ν : Measure (UG (Reg n q))} (hq : 2 ≤ q) (hν : LocallyInvar
         ∫ U, (star (ampl c v (U : Matrix (Reg n q) (Reg n q) ℂ)) ⬝ᵥ (M *ᵥ ampl c v (U : Matrix (Reg n q) (Reg n q) ℂ))).re
           ∂haar (Reg n q) ≤
       ε * ∫ U, vecNormSq (ampl c v (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by
-  haveI : IsProbabilityMeasure ν := h.1
+  have : IsProbabilityMeasure ν := h.1
   have hH : LocallyInvariant (haar (Reg n q)) := locallyInvariant_haar
   obtain ⟨g, g', hg, hg', hF⟩ := sectorForm_one_eq hq c v hv
   -- the Haar expectation of the squared norm
