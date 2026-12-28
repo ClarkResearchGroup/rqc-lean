@@ -332,6 +332,21 @@ theorem linFam_callB (o : Option Query) :
       rw [e]
       exact linFam_of_degSpan (StrongKDesign.Query.linFam_sndOp Q)
 
+theorem linFam_callC (o : Option Query) :
+    LinFam (degLe n q 1) fun g : UG (Reg n q) => callC o (g : Matrix (Reg n q) (Reg n q) ℂ) := by
+  cases o with
+  | none => exact linFam_const (1 : Matrix (Reg n q) (Reg n q) ℂ) 1
+  | some Q =>
+    by_cases hQ : Q.fstTwo = true
+    · have e : (fun g : UG (Reg n q) => callC (some Q) (g : Matrix (Reg n q) (Reg n q) ℂ)) =
+          fun g : UG (Reg n q) => Q.sndOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callC_of_true hQ _
+      rw [e]
+      exact linFam_of_degSpan (StrongKDesign.Query.linFam_sndOp Q)
+    · have e : (fun g : UG (Reg n q) => callC (some Q) (g : Matrix (Reg n q) (Reg n q) ℂ)) = fun _ => 1 :=
+        funext fun g => callC_of_false hQ _
+      rw [e]
+      exact linFam_const (1 : Matrix (Reg n q) (Reg n q) ℂ) 1
+
 theorem linFam_optApply_mul_left (A : Matrix (Reg n q) (Reg n q) ℂ) (o : Option Query) :
     LinFam (degLe n q 1) fun g : UG (Reg n q) => optApply o (A * (g : Matrix (Reg n q) (Reg n q) ℂ)) := by
   cases o with
