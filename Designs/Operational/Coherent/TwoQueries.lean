@@ -1134,7 +1134,7 @@ private theorem partForm_zero_le (P : TwoQueryParts ψ) (hq : 2 ≤ q) (hν : Lo
     (hM1 : (1 - M).PosSemidef) :
     partForm P ν M 0 - partForm P (haar (Reg n q)) M 0 ≤
       ε * ∫ U : UG (Reg n q), vecNormSq (ampl false P.pm (U : Matrix (Reg n q) (Reg n q) ℂ)) ∂haar (Reg n q) := by
-  haveI : IsProbabilityMeasure ν := h.1
+  have : IsProbabilityMeasure ν := h.1
   have g := gain_bil_le hq hν h false P.pm P.pm_ends hM hM1
   -- the terms with the idle part
   have hl : SameMean ν fun U : UG (Reg n q) =>
@@ -1271,7 +1271,7 @@ theorem TwoQueryParts.gain_le {ψ : Matrix (Reg n q) (Reg n q) ℂ → Reg n q �
     ∫ U, (star (ψ (U : Matrix (Reg n q) (Reg n q) ℂ)) ⬝ᵥ (M *ᵥ ψ (U : Matrix (Reg n q) (Reg n q) ℂ))).re ∂ν -
         ∫ U, (star (ψ (U : Matrix (Reg n q) (Reg n q) ℂ)) ⬝ᵥ (M *ᵥ ψ (U : Matrix (Reg n q) (Reg n q) ℂ))).re
           ∂haar (Reg n q) ≤ ε := by
-  haveI : IsProbabilityMeasure ν := h.1
+  have : IsProbabilityMeasure ν := h.1
   rw [integral_form_eq P hn hν M, integral_form_eq P hn locallyInvariant_haar M]
   exact combine_gains hε (sum_norm_le P hn hψ) (partForm_zero_le P hq hν h hM hM1) (partForm_one P hq hν M)
     (partForm_two_le P hq hν h hM hM1) (partForm_three_le P hq hν h hM hM1) (partForm_four P hq hν M)
@@ -1285,7 +1285,7 @@ private theorem trace_diagonal_single {H : Type} [Fintype H] [DecidableEq H] (i 
 /-- The error of a strong design is nonnegative. -/
 theorem IsStrongDesign.nonneg_of_nonempty {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {t : ℕ} {ν : Measure (UG ι)}
     {ε : ℝ} (h : IsStrongDesign ν t ε) : 0 ≤ ε := by
-  haveI : IsProbabilityMeasure ν := h.1
+  have : IsProbabilityMeasure ν := h.1
   obtain ⟨i⟩ : Nonempty ι := inferInstance
   -- an experiment without a measurement
   obtain ⟨x⟩ : Nonempty (ApproxDesign.Experiment ι t) := ⟨{
@@ -1360,11 +1360,11 @@ end Effects
 /-- **A locally invariant strong 2-design is a coherent 2-design with the same error.** -/
 theorem isCoherentDesign_two_of_locallyInvariant {ν : Measure (UG (Reg n q))} (hn : 1 ≤ n) (hq : 2 ≤ q)
     (hν : LocallyInvariant ν) {ε : ℝ} (h : IsStrongDesign ν 2 ε) : IsCoherentDesign ν 2 ε := by
-  haveI : IsProbabilityMeasure ν := h.1
-  haveI : Nonempty (Reg n q) := ⟨fun _ => ⟨0, by omega⟩⟩
+  have : IsProbabilityMeasure ν := h.1
+  have : Nonempty (Reg n q) := ⟨fun _ => ⟨0, by omega⟩⟩
   have hε : 0 ≤ ε := h.nonneg_of_nonempty
   refine isCoherentDesign_of_gain_le fun x guess => ?_
-  haveI : DecidableEq x.Kraus := Classical.decEq x.Kraus
+  have : DecidableEq x.Kraus := Classical.decEq x.Kraus
   obtain ⟨S, hS⟩ : ∃ S : Finset x.Outcome, S = Finset.univ.filter fun o => guess o = true := ⟨_, rfl⟩
   -- the purified experiment
   obtain ⟨B, hBpsd, hBB⟩ := exists_posSemidef_mul_self x.ρ_psd
