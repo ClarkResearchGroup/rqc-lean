@@ -313,7 +313,7 @@ theorem linFam_callA (o : Option Query) :
       rw [e]
       exact linFam_const (1 : Matrix (Reg n q) (Reg n q) ℂ) 1
     · have e : (fun g : UG (Reg n q) => callA (some Q) (g : Matrix (Reg n q) (Reg n q) ℂ)) =
-          fun g => Q.fstOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callA_of_false hQ _
+          fun g : UG (Reg n q) => Q.fstOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callA_of_false hQ _
       rw [e]
       exact linFam_of_degSpan (StrongKDesign.Query.linFam_fstOp Q)
 
@@ -324,11 +324,11 @@ theorem linFam_callB (o : Option Query) :
   | some Q =>
     by_cases hQ : Q.fstTwo = true
     · have e : (fun g : UG (Reg n q) => callB (some Q) (g : Matrix (Reg n q) (Reg n q) ℂ)) =
-          fun g => Q.fstOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callB_of_true hQ _
+          fun g : UG (Reg n q) => Q.fstOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callB_of_true hQ _
       rw [e]
       exact linFam_of_degSpan (StrongKDesign.Query.linFam_fstOp Q)
     · have e : (fun g : UG (Reg n q) => callB (some Q) (g : Matrix (Reg n q) (Reg n q) ℂ)) =
-          fun g => Q.sndOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callB_of_false hQ _
+          fun g : UG (Reg n q) => Q.sndOp (g : Matrix (Reg n q) (Reg n q) ℂ) := funext fun g => callB_of_false hQ _
       rw [e]
       exact linFam_of_degSpan (StrongKDesign.Query.linFam_sndOp Q)
 
@@ -650,6 +650,7 @@ variable {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (Reg n q) →* unitaryG
   {K₂ : Matrix L₂ J ℂ} (x : CoherentExperiment (Reg n q) t) [DecidableEq x.Kraus]
   {v₀ : Sp n q x.Memory x.Kraus 0 → ℂ}
 
+omit [DecidableEq L₂] in
 /-- `callB` is a call to `g₂`. -/
 theorem hdist_afterB_le (hτ : CarriesDeg τ k) (hν : LeftInv τ ν) (h₁ : CloseReg τ μ₁ ν η₁ R₁ K₁)
     (h₂ : CloseReg τ μ₂ ν η₂ R₂ K₂) (hv₀ : vecNormSq v₀ = 1) {j : ℕ} (hj : j < t) (hjk : j + 1 ≤ k) :
@@ -665,6 +666,7 @@ theorem hdist_afterB_le (hτ : CarriesDeg τ k) (hν : LeftInv τ ν) (h₁ : Cl
     (fun g : UG (Reg n q) => roundOp x hj fun o => callB o (g : Matrix (Reg n q) (Reg n q) ℂ)) hB hJ
   exact e
 
+omit [DecidableEq L₁] in
 /-- From one query to the next there is one call to `g₁`. -/
 theorem hdist_afterA_succ_le (hτ : CarriesDeg τ k) (hν : LeftInv τ ν) (h₁ : CloseReg τ μ₁ ν η₁ R₁ K₁)
     (h₂ : CloseReg τ μ₂ ν η₂ R₂ K₂) (hv₀ : vecNormSq v₀ = 1) {j : ℕ} (hj' : j + 1 < t) (hj : j < t)
@@ -727,7 +729,7 @@ theorem hdist_cpsi_le (hτ : CarriesDeg τ k) (hν : LeftInv τ ν) (h₁ : Clos
     have a := hdist_afterA_le x hτ hν h₁ h₂ hconst ht hv₀ j hj
     have b := hdist_afterB_le x hτ hν h₁ h₂ hv₀ hj hjk
     have e₀ : (fun g₁ g₂ : UG (Reg n q) => cpsi x v₀ ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂) (j + 1)) =
-        fun g₁ g₂ => roundOp x hj (fun o => callC o (g₁ : Matrix (Reg n q) (Reg n q) ℂ)) *ᵥ afterB x v₀ hj g₁ g₂ :=
+        fun g₁ g₂ : UG (Reg n q) => roundOp x hj (fun o => callC o (g₁ : Matrix (Reg n q) (Reg n q) ℂ)) *ᵥ afterB x v₀ hj g₁ g₂ :=
       funext fun g₁ => funext fun g₂ => cpsi_succ_eq x v₀ hj g₁ g₂
     have hC (g : UG (Reg n q)) := roundOp_isometry x hj (G := fun o => callC o (g : Matrix (Reg n q) (Reg n q) ℂ))
       fun o => callC_isometry o g.2
@@ -759,7 +761,7 @@ theorem coherent_hybrid_tv_le {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (R
       (fun o => ν.avg fun g₁ : UG (Reg n q) => ν.avg fun g₂ : UG (Reg n q) =>
           (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re) ≤
       (2 * t + 1) * (√(2 * η₁) + √(2 * η₂)) := by
-  haveI : DecidableEq x.Kraus := Classical.decEq x.Kraus
+  have : DecidableEq x.Kraus := Classical.decEq x.Kraus
   obtain ⟨R₁, K₁, c₁⟩ := h₁.exists_closeReg
   obtain ⟨R₂, K₂, c₂⟩ := h₂.exists_closeReg
   have hconst : (fun _ : UG (Reg n q) => (1 : ℂ)) ∈ coeffs τ := hτ 0 0 (Nat.zero_le _) (const_mem_degSpan 1)
@@ -808,7 +810,7 @@ theorem outcome_mem_moments_of {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (
     (hτ : CarriesDeg τ k) (ht : t ≤ k) (x : CoherentExperiment (Reg n q) t) (o : x.Outcome)
     (F : UG (Reg n q) → Matrix (Reg n q) (Reg n q) ℂ) (hF : ∀ o, LinFam (degLe n q 1) fun g => optApply o (F g)) :
     (fun g : UG (Reg n q) => ((x.M o * x.run (F g)).trace.re : ℂ)) ∈ moments τ := by
-  haveI : DecidableEq x.Kraus := Classical.decEq x.Kraus
+  have : DecidableEq x.Kraus := Classical.decEq x.Kraus
   obtain ⟨B, hBpsd, hBB⟩ := exists_posSemidef_mul_self x.ρ_psd
   have hB : B * Bᴴ = x.ρ := by rw [hBpsd.isHermitian.eq, hBB]
   obtain ⟨S, hS, -⟩ := exists_povm_factor x.M x.M_psd x.M_sum

@@ -394,10 +394,7 @@ instance instIsMulLeftInvariantGateMeasure (q L : ℕ) : (gateMeasure q L).IsMul
 
 instance instIsMulRightInvariantGateMeasure (q L : ℕ) : (gateMeasure q L).IsMulRightInvariant := by
   unfold gateMeasure
-  first
-    | infer_instance
-    | exact ⟨fun d => (Measure.pi_map_pi fun i => (measurable_mul_right (d i)).aemeasurable).trans
-        (congrArg Measure.pi (funext fun i => Measure.IsMulRightInvariant.map_mul_right_eq_self (d i)))⟩
+  infer_instance
 
 /-- If a map `ψ` of the circuit is the effect of a measure-preserving map `φ` of its gates, then `ψ` preserves the law of the
 circuit. -/
