@@ -145,6 +145,7 @@ theorem shift_last {x y : Fin n} (hx : ¬ x.1 + 1 < n) (hy : y.1 = 0) : c x = y 
     omega
   · rw [show x = z from Fin.ext (by omega), hz]
 
+omit hc in
 theorem cosetInter_apply_shift {k : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) c) (y : Fin n) :
     k (c (posInv n y)) = c (posInv n (c⁻¹ (k (c y)))) := by
   have h := mem_posStab.1 ((mem_cosetInter _ _).1 hk).2 y
@@ -172,7 +173,7 @@ theorem cosetInter_ext {k k' : Perm (Fin n)} (hk : k ∈ cosetInter (posStab n) 
           (partner_even (x := ⟨i - 1, by omega⟩) (by show (i - 1) % 2 = 0; omega)
             (by show i - 1 + 1 < n; omega)).trans (Fin.ext (by show i - 1 + 1 = i; omega))
         have e3 : (⟨i + 1, hi⟩ : Fin n) = c (posInv n ⟨i - 1, by omega⟩) := by rw [e2, hc ⟨i, by omega⟩ hi]
-        rw [e3, cosetInter_apply_shift hc hk, cosetInter_apply_shift hc hk', e1, ih']
+        rw [e3, cosetInter_apply_shift hk, cosetInter_apply_shift hk', e1, ih']
   exact Equiv.ext fun x => key x.1 x.2
 
 theorem card_cosetInter_le (hn : 0 < n) : (cosetInter (posStab n) c).card ≤ n := by
@@ -191,7 +192,7 @@ theorem card_cosetInter_le_one (hn : n % 2 = 1) : (cosetInter (posStab n) c).car
     have hl : partner (⟨n - 1, by omega⟩ : Fin n) = ⟨n - 1, by omega⟩ :=
       partner_last (by show (n - 1) % 2 = 0; omega) (by show ¬ n - 1 + 1 < n; omega)
     have hcl : c ⟨n - 1, by omega⟩ = x := shift_last hc (by show ¬ n - 1 + 1 < n; omega) hx
-    have h := cosetInter_apply_shift hc hk ⟨n - 1, by omega⟩
+    have h := cosetInter_apply_shift hk ⟨n - 1, by omega⟩
     rw [posInv_apply, hl, hcl] at h
     -- `z = c⁻¹ (k x)` is its own partner
     obtain ⟨z, hz⟩ := c.surjective (k x)
