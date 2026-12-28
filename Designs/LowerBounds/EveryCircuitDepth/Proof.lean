@@ -20,7 +20,7 @@ different from each other, need not touch every site, and may be random with any
 
 * `suppEx_large_le`: after `s + r` layers the support is small, except with probability of order `(2p)^s / n + n / c²`,
   where `c ≤ u^r n / 2`.
-* `StrongDesign.strongDepthLowerSharp : StrongDepthLowerSharp`.
+* `StrongKDesign.strongDepthLowerSharp : StrongDepthLowerSharp`.
 -/
 
 open Finset
@@ -362,7 +362,7 @@ end LayerHoles
 open LayerHoles StrongKDesign
 
 /-- **Every circuit: the sharp lower bound on the depth for strong additive error.** -/
-theorem strongDepthLowerSharp : StrongDepthLowerSharp := by
+theorem _root_.StrongKDesign.strongDepthLowerSharp : StrongDepthLowerSharp := by
   intro q η ε hq hη hε
   have : NeZero q := ⟨by omega⟩
   have hu0 := holeRate_pos q

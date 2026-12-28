@@ -295,7 +295,9 @@ theorem wordEx_wordRun (q : ℕ) (w : Edge n → ℝ) (T : ℕ) (A : Finset (Fin
   | zero =>
     have hL : wordEx (letterLaw q w) 0 (fun ω => F (wordRun gateStep A ω)) = F A := by
       unfold wordEx wordW
-      rw [Fintype.sum_unique, Fin.prod_univ_zero, one_mul, wordRun_zero]
+      rw [Fintype.sum_unique, Fin.prod_univ_zero, one_mul]
+      beta_reduce
+      rw [wordRun_zero]
     have hR : ∑ D, (annVoter q w ^ 0) A D * F D = F A := by
       simp [Matrix.one_apply]
     rw [hL, hR]

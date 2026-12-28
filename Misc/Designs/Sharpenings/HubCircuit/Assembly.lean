@@ -59,8 +59,8 @@ theorem strongDesignFewGates_of
     rw [hη₀]
     exact min_le_left _ _
   have hκ := kap_le_half hq hη0 hη1
-  obtain ⟨Λ₁, y₁, hΛ₁, hy₁, H₁⟩ := hm₁ q hq (kap q η₀) (rho_lt_kap hq hη0 (activeChain_rho_sq hq)) hκ
-  obtain ⟨Λ₂, y₂, hΛ₂, hy₂, H₂⟩ := hm₂ q hq (kap q η₀) (rho_lt_kap hq hη0 (labelChain_rho_sq hq)) hκ
+  obtain ⟨Λ₁, y₁, hΛ₁, hy₁, H₁⟩ := hm₁ q hq (Assembly.kap q η₀) (rho_lt_kap hq hη0 (activeChain_rho_sq hq)) hκ
+  obtain ⟨Λ₂, y₂, hΛ₂, hy₂, H₂⟩ := hm₂ q hq (Assembly.kap q η₀) (rho_lt_kap hq hη0 (labelChain_rho_sq hq)) hκ
   obtain ⟨y, hyd⟩ : ∃ y : ℝ, y = min y₁ y₂ := ⟨_, rfl⟩
   have hy : 0 < y := by
     rw [hyd]

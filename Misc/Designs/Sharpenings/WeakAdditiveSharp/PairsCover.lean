@@ -411,7 +411,6 @@ theorem mean_cover_reverse (f : List (Edge n) → ℝ) :
       (randomEdges (unifW n) h0 h1 T).mean fun S => if untouched S = ∅ then f S else 0 := by
   refine Eq.trans ?_ (mean_reverse h0 h1 T fun S => if untouched S = ∅ then f S else 0)
   refine congrArg (randomEdges (unifW n) h0 h1 T).mean (funext fun S => ?_)
-  change (if untouched S = ∅ then f S.reverse else 0) = if untouched S.reverse = ∅ then f S.reverse else 0
   rw [untouched_reverse]
 
 variable (hc : 0 < coverMass (randomEdges (unifW n) h0 h1 T))
