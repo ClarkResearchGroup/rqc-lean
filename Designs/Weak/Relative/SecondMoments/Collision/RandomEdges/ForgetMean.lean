@@ -15,8 +15,8 @@ words.
 * `forget_step`: if each set costs `1 + G` after a random edge, the mean cost is at most that of `1 + (1 - lam m/4) G`
   per set before it, where `m = r^{-2}` and `r = (q + 1)/(q - 1)`. The reason is that an edge leaves at most two of
   the disjoint sets, so that some set is left with probability at least `lam/2` times the number of sets.
-* `good_mean` (Lemma 1 of `r4_labels.md` for random edges): after `t` random edges, from every start, the value at the
-  start labels is `Good` with `K = 1 + r` and every `ε ≥ r (1 - lam m/4) ^ t`.
+* `good_mean`: after `t` random edges, from every start, the value at the start labels is `Good` with `K = 1 + r` and
+  every `ε ≥ r (1 - lam m/4) ^ t`.
 -/
 
 open Finset
@@ -51,9 +51,6 @@ theorem schedWeight_cons (w : Edge n → ℝ) {t : ℕ} (e : Edge n) (γ : Fin t
   rw [Fin.prod_univ_succ]
   simp
 
-theorem weight_nonneg (hw0 : ∀ e, 0 ≤ w e) {t : ℕ} (γ : Fin t → Edge n) : 0 ≤ schedWeight w γ :=
-  Finset.prod_nonneg fun i _ => hw0 (γ i)
-
 /-- The mean of `F` over the gate lists of `t` independent edges of law `w`. -/
 def schedSum (w : Edge n → ℝ) (t : ℕ) (F : List (Gate n) → ℝ) : ℝ :=
   ∑ γ : Fin t → Edge n, schedWeight w γ * F (gates γ)
@@ -76,7 +73,7 @@ theorem schedSum_succ (w : Edge n → ℝ) (t : ℕ) (F : List (Gate n) → ℝ)
 
 theorem schedSum_mono (hw0 : ∀ e, 0 ≤ w e) (t : ℕ) {F G : List (Gate n) → ℝ} (h : ∀ W, F W ≤ G W) :
     schedSum w t F ≤ schedSum w t G :=
-  Finset.sum_le_sum fun γ _ => mul_le_mul_of_nonneg_left (h (gates γ)) (weight_nonneg hw0 γ)
+  Finset.sum_le_sum fun γ _ => mul_le_mul_of_nonneg_left (h (gates γ)) (schedWeight_nonneg w hw0 γ)
 
 theorem schedSum_congr (w : Edge n → ℝ) (t : ℕ) {F G : List (Gate n) → ℝ} (h : ∀ W, F W = G W) :
     schedSum w t F = schedSum w t G := congrArg (schedSum w t) (funext h)
@@ -137,8 +134,6 @@ theorem map_avgGate (Λ : (Config n → ℝ) →ₗ[ℝ] ℝ) (q : ℝ) (w : Edg
 def meanOp (q : ℝ) (w : Edge n → ℝ) : ℕ → (Config n → ℝ) →ₗ[ℝ] (Config n → ℝ)
   | 0 => LinearMap.id
   | t + 1 => meanOp q w t ∘ₗ avgGate q w
-
-theorem meanOp_zero (q : ℝ) (w : Edge n → ℝ) (f : Config n → ℝ) : meanOp q w 0 f = f := rfl
 
 theorem meanOp_succ (q : ℝ) (w : Edge n → ℝ) (t : ℕ) (f : Config n → ℝ) :
     meanOp q w (t + 1) f = meanOp q w t (avgGate q w f) := rfl
@@ -621,7 +616,7 @@ theorem mean_cost (hq : 1 < q) (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {
     rw [hsucc]
     exact (le_of_eq h2).trans h1
 
-/-- **Labels forget the start** (Lemma 1 of `r4_labels.md`, random edges). -/
+/-- **Labels forget the start**, random edges. -/
 theorem good_mean (hq : 1 < q) (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {lam : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1)
     (hcut : ∀ A : Finset (Fin n), A ≠ ∅ → A ≠ univ → lam ≤ cutW w A) (a : Config n) {t : ℕ} {ε : ℝ}
     (hε : signCost q * (1 - lam * pPrime q / 4) ^ t ≤ ε) :

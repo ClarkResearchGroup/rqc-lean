@@ -12,8 +12,8 @@ block state with `N` sets is at most `K (1 + ε) ^ N`.
 * `Good.gate`: `Good` is kept, with the same constants, if the functional is composed with a gate.
 * `Good.hit`: if in addition the outcome of the gate is prescribed, the constant is multiplied by the free probability
   of the outcome and by `(1 + ε) ^ 2`.
-* `good_words` (Lemma 1 of `r4_labels.md`): after `t` connected words, from every start, the value at the start labels
-  is good with `K = 1 + r` and `ε = r (1 - r^{-2}/2) ^ t`, where `r = (q + 1)/(q - 1)`.
+* `good_words`: after `t` connected words, from every start, the value at the start labels is good with `K = 1 + r` and
+  `ε = r (1 - r^{-2}/2) ^ t`, where `r = (q + 1)/(q - 1)`.
 -/
 
 open Finset
@@ -381,7 +381,7 @@ theorem gateAvg_raw_mul (hq : 1 < q) {e : Gate n} (t t' : Bool) {P R : Finset (F
 theorem mass_split (hq : 1 < q) {e : Gate n} (t : Bool) {P : Finset (Fin n)} (h : Splits e P) :
     pieceMass q (t, P) =
       moveRate q * pieceMass q (t, lo e P) + moveRate q * pieceMass q (t, hi e P) + (1 - 2 * moveRate q) := by
-  have hu := inv_eq_moveRate hq
+  have hu := (moveRate_mul hq).symm
   have h1 := card_lo h
   have h2 : (hi e P).card = (lo e P).card + 1 + 1 := by rw [card_hi h, h1]
   show 1 + spin t * q⁻¹ ^ P.card = moveRate q * (1 + spin t * q⁻¹ ^ (lo e P).card) +
@@ -395,7 +395,7 @@ theorem mass_split_mul (hq : 1 < q) {e : Gate n} (t t' : Bool) {P R : Finset (Fi
       moveRate q * (pieceMass q (t, lo e P) * pieceMass q (t', hi e R)) +
         moveRate q * (pieceMass q (t, hi e P) * pieceMass q (t', lo e R)) +
         (1 - 2 * moveRate q) * pieceMass q (t == t', P ∪ R) := by
-  have hu := inv_eq_moveRate hq
+  have hu := (moveRate_mul hq).symm
   have h1 := card_lo hP
   have h2 : (hi e P).card = (lo e P).card + 1 + 1 := by rw [card_hi hP, h1]
   have h3 := card_lo hR
@@ -1207,7 +1207,7 @@ theorem partialState_le (hq : 1 < q) {L : List (SignedSet n)} (hL : Apart L) (x 
             mul_le_mul h1 (ih hL') h0 (zero_le_one.trans h2)
         _ = (1 + signCost q) * (endCost (signCost q) p * (L.map (endCost (signCost q))).prod) := by ring
 
-/-! ## Lemma 1 -/
+/-! ## Labels forget the start -/
 
 /-- The factor `1 - r^{-2}/2` by which one connected word lowers the dependence on the start labels. -/
 def forgetRate (q : ℝ) : ℝ := 1 - pPrime q / 2
@@ -1258,10 +1258,10 @@ theorem words_cost (hq : 1 < q) (a : Config n) : ∀ Ws : List (List (Gate n)), 
     have hcost : L.map (wordCost W (forgetRate q * G) G) = L.map (endCost (forgetRate q * G)) :=
       List.map_congr_left fun p _ => wordCost_connected (hW W (List.mem_cons.2 (Or.inl rfl))) _ _ p
     rw [hcost] at h
-    rw [hg, List.flatten_cons, act_append_list]
+    rw [hg, List.flatten_cons, act_append]
     exact h
 
-/-- **Labels forget the start** (Lemma 1 of `r4_labels.md`). -/
+/-- **Labels forget the start.** -/
 theorem good_words (hq : 1 < q) (a : Config n) {Ws : List (List (Gate n))} (hW : ∀ W ∈ Ws, ConnectedWord W) :
     Good q (signCost q * forgetRate q ^ Ws.length) (1 + signCost q)
       ((LinearMap.proj a : (Config n → ℝ) →ₗ[ℝ] ℝ) ∘ₗ act q Ws.flatten) where

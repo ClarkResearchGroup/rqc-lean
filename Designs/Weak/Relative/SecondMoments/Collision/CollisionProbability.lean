@@ -1,23 +1,29 @@
 import Designs.Operational.Strong
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
+import Designs.Weak.Relative.SecondMoments.ChannelComparison
 import Designs.Weak.Relative.SecondMoments.Collision.Defs
 import Results.Weak.Relative.Anticoncentration
 
 /-!
 # The mean collision probability and the label chain
 
-`kernel_plus_le_meanCollision`: for the kernel `K` of the label chain of a circuit and every input `x`,
-`K(plus, plus) (2/(q + 1))^n` is at most the mean collision probability. If every site has a gate, the two are equal;
-this is not stated here. `sectorWeight_plus_mul`: the Haar value of the left side is `2/(q^n + 1)`.
+For a circuit with the fixed layout `S`, the kernel `K` of its label chain, the number `u` of sites without a gate, and
+every input `x`:
+
+* `pow_mul_meanCollision`: `(2/(q + 1))^u` times the mean collision probability is `K(plus, plus) (2/(q + 1))^n`.
+* `kernel_plus_le_meanCollision`: so `K(plus, plus) (2/(q + 1))^n` is at most the mean collision probability.
+* `sectorWeight_plus_mul`: the Haar value of `K(plus, plus) (2/(q + 1))^n` is `2/(q^n + 1)`.
+* `meanCollision_circuitLaw`: the mean collision probability is `((q + 1)/2)^u (1 + d) 2/(q^n + 1)`, where
+  `d = relDev q S plus plus` is the relative deviation of the label chain at the labels that are all `plus`.
 
 ## Proof
 
 * The collision probability is `diagL (schedMoment S Z)`, where `Z` is the product of the operators `sitePoint (x k)`
   (two copies of `|x⟩⟨x|`) and `diagL Y = ∑_y ⟨yy| Y |yy⟩` (`diagL_schedMoment_points`).
-* `exists_sweep`: replace the factors of `Z` one site after the other by their average `siteCE` over a unitary of the
+* `exists_sweep_eq`: replace the factors of `Z` one site after the other by their average `siteCE` over a unitary of the
   site. If the site has a gate, `schedMoment S` does not see the change (`schedMoment_siteE`). If it has none, the value
-  gets the factor `2/(q + 1) ≤ 1`: a site without a gate enters only through `siteDiag` of its factor
-  (`diagAt_schedMoment`). So in both cases the value does not increase.
+  gets the factor `2/(q + 1)`: a site without a gate enters only through `siteDiag` of its factor
+  (`diagAt_schedMoment`).
 * After all replacements the input is the combination of the `Q_τ` in `allSites_expansion`, and only the label `plus`
   contributes on either side (`diagL_sweep_univ`).
 -/
@@ -27,6 +33,8 @@ open Matrix MeasureTheory
 noncomputable section
 
 namespace BlockEquilibration.Collision.Probability
+
+open StrongDesign (Edge Reg gateList mem_untouched toGate toGateList touched_gateList untouched)
 
 variable {n q : ℕ}
 
@@ -195,18 +203,36 @@ def sweepE (l : List (Fin n)) : Op n q →ₗ[ℂ] Op n q := l.foldr (fun k L =>
 
 theorem sweepE_cons (a : Fin n) (l : List (Fin n)) (Z : Op n q) : sweepE (a :: l) Z = siteE a (sweepE l Z) := rfl
 
-/-- Averaging the input over the sites of `l` multiplies the collision probability by some `c ≤ 1`. -/
-theorem exists_sweep (hq : 2 ≤ q) (S : List (Gate n)) (x : Basis n q) (l : List (Fin n)) (hl : l.Nodup) :
-    ∃ (X : Fin n → SiteOp q) (c : ℝ), 0 ≤ c ∧ c ≤ 1 ∧
+/-- The two orders of the gates of a schedule agree with each other. -/
+theorem gateList_ofFn {T : ℕ} (S : Fin T → Edge n) : gateList (List.ofFn S) = toGateList S := by
+  have h : List.map toGate (List.ofFn S) = List.ofFn fun k => toGate (S k) := by
+    rw [List.map_ofFn]
+    rfl
+  exact congrArg List.reverse h
+
+theorem ne_of_mem_untouched {S : List (Edge n)} {k : Fin n} (h : k ∈ untouched S) :
+    ∀ e ∈ gateList S, k ≠ e.fst ∧ k ≠ e.snd := by
+  intro e he
+  obtain ⟨e', he', rfl⟩ := List.mem_map.1 (List.mem_reverse.1 he)
+  have h' := mem_untouched.1 h e' he'
+  exact ⟨fun hk => h'.1 hk.symm, fun hk => h'.2 hk.symm⟩
+
+/-- Averaging the input over the sites of `l` multiplies the collision probability by `2/(q + 1)` for every site of `l`
+that has no gate. -/
+theorem exists_sweep_eq (hq : 2 ≤ q) (S : List (Edge n)) (x : Basis n q) (l : List (Fin n)) (hl : l.Nodup) :
+    ∃ X : Fin n → SiteOp q,
       sweepE l (prodOp fun k => sitePoint (x k)) = prodOp X ∧
       (∀ k, k ∉ l → X k = sitePoint (x k)) ∧
-      diagL (schedMoment S (prodOp X)) = (c : ℂ) * diagL (schedMoment S (prodOp fun k => sitePoint (x k))) := by
-  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+      diagL (schedMoment (gateList S) (prodOp X)) =
+        (((l.map fun k => if k ∈ untouched S then 2 / ((q : ℝ) + 1) else 1).prod : ℝ) : ℂ) *
+          diagL (schedMoment (gateList S) (prodOp fun k => sitePoint (x k))) := by
   induction l with
-  | nil => exact ⟨fun k => sitePoint (x k), 1, zero_le_one, le_rfl, rfl, fun _ _ => rfl, by simp⟩
+  | nil =>
+    refine ⟨fun k => sitePoint (x k), rfl, fun _ _ => rfl, ?_⟩
+    rw [List.map_nil, List.prod_nil, Complex.ofReal_one, one_mul]
   | cons a l ih =>
     obtain ⟨ha, hl'⟩ := List.nodup_cons.1 hl
-    obtain ⟨X, c, hc0, hc1, hX, hoff, hD⟩ := ih hl'
+    obtain ⟨X, hX, hoff, hD⟩ := ih hl'
     have hXa : X a = sitePoint (x a) := hoff a ha
     have hE : sweepE (a :: l) (prodOp fun k => sitePoint (x k)) =
         prodOp (Function.update X a (siteCE q (X a))) := by
@@ -216,18 +242,15 @@ theorem exists_sweep (hq : 2 ≤ q) (S : List (Gate n)) (x : Basis n q) (l : Lis
       rw [List.mem_cons, not_or] at hk
       rw [Function.update_of_ne hk.1]
       exact hoff k hk.2
-    by_cases ht : ∃ e ∈ S, a = e.fst ∨ a = e.snd
-    · refine ⟨Function.update X a (siteCE q (X a)), c, hc0, hc1, hE, hoff', ?_⟩
-      have hs : schedMoment S (siteE a (prodOp X)) = schedMoment S (prodOp X) :=
-        LinearMap.congr_fun (schedMoment_siteE hq ht) (prodOp X)
-      rw [← siteE_prodOp a X, hs]
-      exact hD
-    · have hS : ∀ e ∈ S, a ≠ e.fst ∧ a ≠ e.snd := fun e he =>
-        ⟨fun h => ht ⟨e, he, Or.inl h⟩, fun h => ht ⟨e, he, Or.inr h⟩⟩
-      have hd : diagL (schedMoment S (prodOp (Function.update X a (siteCE q (X a))))) *
+    refine ⟨Function.update X a (siteCE q (X a)), hE, hoff', ?_⟩
+    rw [List.map_cons, List.prod_cons]
+    by_cases ht : a ∈ untouched S
+    · have hd : diagL (schedMoment (gateList S) (prodOp (Function.update X a (siteCE q (X a))))) *
             siteDiag (sitePoint (x a)) =
-          diagL (schedMoment S (prodOp (Function.update X a (sitePoint (x a))))) * siteDiag (siteCE q (X a)) :=
-        diagAt_schedMoment hq S diagL hS (diagAt_diagL a) X (siteCE q (X a)) (sitePoint (x a))
+          diagL (schedMoment (gateList S) (prodOp (Function.update X a (sitePoint (x a))))) *
+            siteDiag (siteCE q (X a)) :=
+        diagAt_schedMoment hq (gateList S) diagL (ne_of_mem_untouched ht) (diagAt_diagL a) X (siteCE q (X a))
+          (sitePoint (x a))
       have hupd : Function.update X a (sitePoint (x a)) = X := by
         rw [← hXa]
         exact Function.update_eq_self a X
@@ -235,12 +258,11 @@ theorem exists_sweep (hq : 2 ≤ q) (S : List (Gate n)) (x : Basis n q) (l : Lis
         rw [hXa]
         exact siteDiag_siteCE_sitePoint hq (x a)
       rw [hupd, hce, siteDiag_sitePoint, mul_one] at hd
-      have h20 : (0 : ℝ) ≤ 2 / ((q : ℝ) + 1) := div_nonneg zero_le_two (by linarith)
-      have h21 : (2 : ℝ) / ((q : ℝ) + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
-      refine ⟨Function.update X a (siteCE q (X a)), c * (2 / ((q : ℝ) + 1)), mul_nonneg hc0 h20,
-        (mul_le_of_le_one_right hc0 h21).trans hc1, hE, hoff', ?_⟩
-      rw [hd, hD, Complex.ofReal_mul]
+      rw [hd, hD, ite_eq_left ht, Complex.ofReal_mul]
       ring
+    · have hs : schedMoment (gateList S) (siteE a (prodOp X)) = schedMoment (gateList S) (prodOp X) :=
+        LinearMap.congr_fun (schedMoment_siteE hq (touched_gateList ht)) (prodOp X)
+      rw [← siteE_prodOp a X, hs, hD, ite_eq_right ht, one_mul]
 
 /-! ## The averaged input -/
 
@@ -446,22 +468,30 @@ theorem meanCollision_nonneg {L : ℕ} (S : Fin L → StrongDesign.Edge n) (x : 
   unfold ApproxDesign.meanCollision
   exact integral_nonneg fun U => Finset.sum_nonneg fun y _ => pow_nonneg (norm_nonneg _) 4
 
+/-- The collision probability times `(2/(q + 1))^u` is the entry of the label chain. -/
+theorem pow_mul_meanCollision (hq : 2 ≤ q) {T : ℕ} (S : Fin T → Edge n) (x : Reg n q) :
+    (2 / ((q : ℝ) + 1)) ^ (untouched (List.ofFn S)).card *
+        ApproxDesign.meanCollision (ApproxDesign.circuitLaw q S) x =
+      schedKernel (q : ℝ) (gateList (List.ofFn S)) plus plus * (2 / ((q : ℝ) + 1)) ^ n := by
+  obtain ⟨X, hX, -, hD⟩ := exists_sweep_eq hq (List.ofFn S) x (List.finRange n) (List.nodup_finRange n)
+  have h1 := diagL_sweep_univ hq (gateList (List.ofFn S)) x
+  rw [← Fin.prod_univ_def, Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const] at hD
+  rw [hX, hD, gateList_ofFn, diagL_schedMoment_points] at h1
+  rw [gateList_ofFn]
+  refine Complex.ofReal_injective ?_
+  rw [Complex.ofReal_mul]
+  exact h1
+
 /-- **The label chain bounds the mean collision probability from below**, for every circuit and every input. -/
 theorem kernel_plus_le_meanCollision (hq : 2 ≤ q) {L : ℕ} (S : Fin L → StrongDesign.Edge n)
     (x : StrongDesign.Reg n q) :
     schedKernel (q : ℝ) (StrongDesign.toGateList S) plus plus * (2 / ((q : ℝ) + 1)) ^ n ≤
       ApproxDesign.meanCollision (ApproxDesign.circuitLaw q S) x := by
-  obtain ⟨X, c, -, hc1, hX, -, hD⟩ :=
-    exists_sweep hq (StrongDesign.toGateList S) x (List.finRange n) (List.nodup_finRange n)
-  have h1 := diagL_sweep_univ hq (StrongDesign.toGateList S) x
-  rw [hX, hD, diagL_schedMoment_points] at h1
-  have h2 : c * ApproxDesign.meanCollision (ApproxDesign.circuitLaw q S) x =
-      schedKernel (q : ℝ) (StrongDesign.toGateList S) plus plus * (2 / ((q : ℝ) + 1)) ^ n := by
-    refine Complex.ofReal_injective ?_
-    rw [Complex.ofReal_mul]
-    exact h1
-  rw [← h2]
-  exact mul_le_of_le_one_left (meanCollision_nonneg S x) hc1
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have h0 : (0 : ℝ) ≤ 2 / ((q : ℝ) + 1) := div_nonneg zero_le_two (by linarith)
+  have h1 : (2 : ℝ) / ((q : ℝ) + 1) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+  rw [← gateList_ofFn, ← pow_mul_meanCollision hq S x]
+  exact mul_le_of_le_one_left (meanCollision_nonneg S x) (pow_le_one₀ h0 h1)
 
 /-- The Haar value: `π_s(plus) (2/(q + 1))^n = 2/(q^n + 1)`. -/
 theorem sectorWeight_plus_mul (hq : 2 ≤ q) :
@@ -480,6 +510,24 @@ theorem sectorWeight_plus_mul (hq : 2 ≤ q) :
   have h4 : 1 / Q * Q = 1 := one_div_mul_cancel hQ.ne'
   rw [div_eq_div_iff h2.ne' h3.ne']
   linear_combination h4
+
+/-- **Mean collision probability of a fixed layout**, with the factor `(q + 1)/2` for every untouched site. -/
+theorem meanCollision_circuitLaw (hq : 2 ≤ q) {T : ℕ} (S : Fin T → Edge n) (x : Reg n q) :
+    ApproxDesign.meanCollision (ApproxDesign.circuitLaw q S) x =
+      (((q : ℝ) + 1) / 2) ^ (untouched (List.ofFn S)).card *
+        (1 + relDev (q : ℝ) (gateList (List.ofFn S)) plus plus) * (2 / ((q : ℝ) ^ n + 1)) := by
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hw : 0 < sectorWeight (q : ℝ) (plus : Config n) := sectorWeight_pos (by linarith only [hq2]) _
+  have h1 := pow_mul_meanCollision hq S x
+  have hg : ((q : ℝ) + 1) / 2 * (2 / ((q : ℝ) + 1)) = 1 := by
+    have h0 : (q : ℝ) + 1 ≠ 0 := by linarith only [hq2]
+    rw [div_mul_div_comm, mul_comm, div_self (mul_ne_zero two_ne_zero h0)]
+  have hK : schedKernel (q : ℝ) (gateList (List.ofFn S)) plus plus =
+      (1 + relDev (q : ℝ) (gateList (List.ofFn S)) plus plus) * sectorWeight (q : ℝ) (plus : Config n) := by
+    unfold relDev
+    rw [add_sub_cancel, div_mul_cancel₀ _ hw.ne']
+  rw [hK, mul_assoc, sectorWeight_plus_mul hq] at h1
+  rw [mul_assoc, ← h1, ← mul_assoc, ← mul_pow, hg, one_pow, one_mul]
 
 end BlockEquilibration.Collision.Probability
 

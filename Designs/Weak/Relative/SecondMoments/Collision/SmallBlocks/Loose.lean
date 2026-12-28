@@ -3,9 +3,9 @@ import Designs.Weak.Relative.SecondMoments.Collision.SmallBlocks.Dissolve
 /-!
 # Small blocks are rare
 
-`looseRare_words` (Theorem A of `r4_labels.md`, small blocks split into single sites): for every `c`, `η > 0` there is
-a number `t` that depends on `q`, `c`, `η` only such that after `t` connected words, from every start, the density is a
-mixture of unit states with parts of at least `c` sites and rare single sites.
+`looseRare_words`: for every `c`, `η > 0` there is a number `t` that depends on `q`, `c`, `η` only such that after `t`
+connected words, from every start, the density is a mixture of unit states with parts of at least `c` sites and rare
+single sites.
 
 The words are divided into a first part, after which the labels have almost forgotten the start, and a second part. The
 block chain is started from single sites with the labels after the first part.
@@ -21,14 +21,6 @@ variable {n : ℕ} {q : ℝ}
 
 /-! ## The first part of the words -/
 
-theorem connected_reverse_word {W : List (Gate n)} (h : ConnectedWord W) : ConnectedWord W.reverse := by
-  have h1 : gateGraph W.reverse = gateGraph W := by
-    unfold gateGraph
-    simp only [List.mem_reverse]
-  unfold ConnectedWord
-  rw [h1]
-  exact h
-
 /-- The value at `a` after the reversed words forgets `a`. -/
 theorem good_reverse (hq : 1 < q) (a : Config n) {Ws : List (List (Gate n))} (hW : ∀ W ∈ Ws, ConnectedWord W) :
     Good q (signCost q * forgetRate q ^ Ws.length) (1 + signCost q)
@@ -37,7 +29,7 @@ theorem good_reverse (hq : 1 < q) (a : Config n) {Ws : List (List (Gate n))} (hW
     intro W h
     obtain ⟨W', hW', hrev⟩ := List.mem_map.1 (List.mem_reverse.1 h)
     rw [← hrev]
-    exact connected_reverse_word (hW W' hW')
+    exact connectedWord_reverse (hW W' hW')
   have h2 := good_words hq a h1
   rw [List.length_reverse, List.length_map, ← List.reverse_flatten] at h2
   exact h2
@@ -67,7 +59,7 @@ theorem act_append_point (hq : 1 < q) (S T : List (Gate n)) (a x : Config n) :
     rw [h1, map_sum]
     exact Finset.sum_congr rfl fun b _ => map_smul (act q T) (endLaw q S a b) (pointDensity q b)
   have h3 : act q (S ++ T) (pointDensity q a) x = ∑ b, (endLaw q S a b • act q T (pointDensity q b)) x := by
-    rw [act_append_list, h2, Finset.sum_apply]
+    rw [act_append, h2, Finset.sum_apply]
   exact h3
 
 /-! ## Many sites in small blocks -/
@@ -93,58 +85,51 @@ theorem exists_reps {C : ℕ} {l : Fin n → Fin n} {Z : Finset (Fin n)} (h : �
         exact mem_cell.2 ((Finset.mem_filter.1 hs').2.trans hib.symm)
     exact h1.trans (Nat.mul_le_mul_left C Finset.card_image_le)
 
-/-- The probability that all sites of `Z` lie in small blocks. -/
-theorem rare_sum (hq : 1 < q) {ε b K δ : ℝ} (hε : 0 ≤ ε) (hb : 1 ≤ b) (hb1 : b * growRate q * (1 + ε) ^ 2 ≤ 1)
-    (hK : 0 ≤ K) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) {Λ : (Config n → ℝ) →ₗ[ℝ] ℝ} (h : Good q ε K Λ) (C : ℕ)
-    {Ws : List (List (Gate n))} (hW : ∀ W ∈ Ws, ConnectedWord W)
-    (hδ : 1 ≤ b ^ Ws.length * shrink q ^ C * δ ^ C) (Z : Finset (Fin n)) :
-    ∑ ω, indic (∀ z ∈ Z, SmallAt C (endLabels Ws.flatten ω id) z) * Λ (chance q Ws.flatten ω) ≤
-      2 ^ Z.card * (K * δ ^ Z.card) := by
+/-- If sites in different small blocks are rare, then many sites in small blocks are rare. The labels `l` are random
+with the weights `v`. -/
+theorem rare_of_apart {Ψ : Type*} [Fintype Ψ] {v : Ψ → ℝ} (hv : ∀ p, 0 ≤ v p) (l : Ψ → Fin n → Fin n) (C : ℕ)
+    {X K δ : ℝ} (hK : 0 ≤ K) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hX : 1 ≤ X * δ ^ C)
+    (h : ∀ Z' : Finset (Fin n), X ^ Z'.card *
+      ∑ p, indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p ≤ K) (Z : Finset (Fin n)) :
+    ∑ p, indic (∀ z ∈ Z, SmallAt C (l p) z) * v p ≤ 2 ^ Z.card * (K * δ ^ Z.card) := by
   classical
-  have hΛ : ∀ ω, 0 ≤ Λ (chance q Ws.flatten ω) := fun ω =>
-    h.nonneg (chance q Ws.flatten ω) (chance_nonneg hq Ws.flatten ω)
   obtain ⟨F, hF⟩ : ∃ F, F = Z.powerset.filter fun Z' => Z.card ≤ C * Z'.card := ⟨_, rfl⟩
-  have h1 : ∀ ω, indic (∀ z ∈ Z, SmallAt C (endLabels Ws.flatten ω id) z) * Λ (chance q Ws.flatten ω) ≤
-      ∑ Z' ∈ F, indic (SmallApart C (endLabels Ws.flatten ω id) (fun i : {i // i ∈ Z'} => (i : Fin n))) *
-        Λ (chance q Ws.flatten ω) := by
-    intro ω
-    have hnn : ∀ Z' ∈ F, 0 ≤ indic (SmallApart C (endLabels Ws.flatten ω id)
-        (fun i : {i // i ∈ Z'} => (i : Fin n))) * Λ (chance q Ws.flatten ω) :=
-      fun Z' _ => mul_nonneg (indic_nonneg _) (hΛ ω)
-    by_cases hs : ∀ z ∈ Z, SmallAt C (endLabels Ws.flatten ω id) z
+  have h1 : ∀ p, indic (∀ z ∈ Z, SmallAt C (l p) z) * v p ≤
+      ∑ Z' ∈ F, indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p := by
+    intro p
+    have hnn : ∀ Z' ∈ F, 0 ≤ indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p :=
+      fun Z' _ => mul_nonneg (indic_nonneg _) (hv p)
+    by_cases hs : ∀ z ∈ Z, SmallAt C (l p) z
     · obtain ⟨Z', hZ', hinj, hcard⟩ := exists_reps hs
       have hmem : Z' ∈ F := by
         rw [hF]
         exact Finset.mem_filter.2 ⟨Finset.mem_powerset.2 hZ', hcard⟩
-      have hap : SmallApart C (endLabels Ws.flatten ω id) (fun i : {i // i ∈ Z'} => (i : Fin n)) :=
+      have hap : SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n)) :=
         ⟨fun a a' haa => hinj a a.2 a' a'.2 fun h2 => haa (Subtype.ext h2), fun a => hs a (hZ' a.2)⟩
       have h2 := Finset.single_le_sum (f := fun Z' : Finset (Fin n) =>
-        indic (SmallApart C (endLabels Ws.flatten ω id) (fun i : {i // i ∈ Z'} => (i : Fin n))) *
-          Λ (chance q Ws.flatten ω)) hnn hmem
+        indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p) hnn hmem
       refine le_trans (le_of_eq ?_) h2
-      show indic (∀ z ∈ Z, SmallAt C (endLabels Ws.flatten ω id) z) * Λ (chance q Ws.flatten ω) =
-        indic (SmallApart C (endLabels Ws.flatten ω id) (fun i : {i // i ∈ Z'} => (i : Fin n))) *
-          Λ (chance q Ws.flatten ω)
+      show indic (∀ z ∈ Z, SmallAt C (l p) z) * v p =
+        indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p
       rw [indic_of hs, indic_of hap]
     · rw [indic_of_not hs, zero_mul]
       exact Finset.sum_nonneg hnn
-  have h2 : ∀ Z' ∈ F, ∑ ω, indic (SmallApart C (endLabels Ws.flatten ω id)
-      (fun i : {i // i ∈ Z'} => (i : Fin n))) * Λ (chance q Ws.flatten ω) ≤ K * δ ^ Z.card := by
+  have h2 : ∀ Z' ∈ F, ∑ p, indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p ≤
+      K * δ ^ Z.card := by
     intro Z' hZ'
     rw [hF] at hZ'
     have hcard := (Finset.mem_filter.1 hZ').2
-    have h3 := tracked_prob hq hε hb hb1 hK h (fun i : {i // i ∈ Z'} => (i : Fin n)) C hW
-    rw [Fintype.card_coe] at h3
-    obtain ⟨S, hS⟩ : ∃ S, S = ∑ ω, indic (SmallApart C (endLabels Ws.flatten ω id)
-        (fun i : {i // i ∈ Z'} => (i : Fin n))) * Λ (chance q Ws.flatten ω) := ⟨_, rfl⟩
+    have h3 := h Z'
+    obtain ⟨S, hS⟩ : ∃ S, S = ∑ p, indic (SmallApart C (l p) (fun i : {i // i ∈ Z'} => (i : Fin n))) * v p :=
+      ⟨_, rfl⟩
     have hS0 : 0 ≤ S := by
       rw [hS]
-      exact Finset.sum_nonneg fun ω _ => mul_nonneg (indic_nonneg _) (hΛ ω)
+      exact Finset.sum_nonneg fun p _ => mul_nonneg (indic_nonneg _) (hv p)
     rw [← hS] at h3 ⊢
-    have h4 : 1 ≤ (b ^ Ws.length * shrink q ^ C * δ ^ C) ^ Z'.card := one_le_pow₀ hδ
-    calc S ≤ S * (b ^ Ws.length * shrink q ^ C * δ ^ C) ^ Z'.card := le_mul_of_one_le_right hS0 h4
-      _ = (b ^ Ws.length * shrink q ^ C) ^ Z'.card * S * δ ^ (C * Z'.card) := by
-          rw [mul_pow (b ^ Ws.length * shrink q ^ C) (δ ^ C), ← pow_mul δ]
+    have h4 : 1 ≤ (X * δ ^ C) ^ Z'.card := one_le_pow₀ hX
+    calc S ≤ S * (X * δ ^ C) ^ Z'.card := le_mul_of_one_le_right hS0 h4
+      _ = X ^ Z'.card * S * δ ^ (C * Z'.card) := by
+          rw [mul_pow X (δ ^ C), ← pow_mul δ]
           ring
       _ ≤ K * δ ^ (C * Z'.card) := mul_le_mul_of_nonneg_right h3 (pow_nonneg hδ0.le _)
       _ ≤ K * δ ^ Z.card := mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hδ0.le hδ1 hcard) hK
@@ -152,11 +137,25 @@ theorem rare_sum (hq : 1 < q) {ε b K δ : ℝ} (hε : 0 ≤ ε) (hb : 1 ≤ b) 
     rw [hF]
     exact (Finset.card_filter_le _ _).trans (le_of_eq (Finset.card_powerset Z))
   have hFcard' : (F.card : ℝ) ≤ 2 ^ Z.card := by exact_mod_cast hFcard
-  refine (Finset.sum_le_sum fun ω _ => h1 ω).trans ?_
+  refine (Finset.sum_le_sum fun p _ => h1 p).trans ?_
   rw [Finset.sum_comm]
   refine (Finset.sum_le_card_nsmul F _ (K * δ ^ Z.card) h2).trans ?_
   rw [nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right hFcard' (mul_nonneg hK (pow_nonneg hδ0.le _))
+
+/-- The probability that all sites of `Z` lie in small blocks. -/
+theorem rare_sum (hq : 1 < q) {ε b K δ : ℝ} (hε : 0 ≤ ε) (hb : 1 ≤ b) (hb1 : b * growRate q * (1 + ε) ^ 2 ≤ 1)
+    (hK : 0 ≤ K) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) {Λ : (Config n → ℝ) →ₗ[ℝ] ℝ} (h : Good q ε K Λ) (C : ℕ)
+    {Ws : List (List (Gate n))} (hW : ∀ W ∈ Ws, ConnectedWord W)
+    (hδ : 1 ≤ b ^ Ws.length * shrink q ^ C * δ ^ C) (Z : Finset (Fin n)) :
+    ∑ ω, indic (∀ z ∈ Z, SmallAt C (endLabels Ws.flatten ω id) z) * Λ (chance q Ws.flatten ω) ≤
+      2 ^ Z.card * (K * δ ^ Z.card) := by
+  have hΛ : ∀ ω, 0 ≤ Λ (chance q Ws.flatten ω) := fun ω =>
+    h.nonneg (chance q Ws.flatten ω) (chance_nonneg hq Ws.flatten ω)
+  refine rare_of_apart hΛ (fun ω => endLabels Ws.flatten ω id) C hK hδ0 hδ1 hδ (fun Z' => ?_) Z
+  have h1 := tracked_prob hq hε hb hb1 hK h (fun i : {i // i ∈ Z'} => (i : Fin n)) C hW
+  rw [Fintype.card_coe] at h1
+  exact h1
 
 /-! ## The number of words -/
 
@@ -207,6 +206,76 @@ private theorem sum_triple {A B D : Type} [Fintype A] [Fintype B] [Fintype D] (F
   refine Finset.sum_congr rfl fun a _ => ?_
   exact Fintype.sum_prod_type fun p : B × D => F a p.1 p.2
 
+/-- A mixture of label states, over start labels `b` with weights `E b` and events `p` with weights `u p b`, in which
+the blocks depend on `p` only: if many sites in small blocks are rare, the small blocks can be split into rare single
+sites. -/
+theorem looseRare_of_mixture (hq : 1 < q) (hn : 2 ≤ n) {c C : ℕ} (hC : 2 ≤ C) (hcC : c ≤ C) {η : ℝ} {Ψ : Type}
+    [Fintype Ψ] (l : Ψ → Fin n → Fin n) {E : Config n → ℝ} {u : Ψ → Config n → ℝ} {X : Ψ → Config n → SLab n}
+    (hl : ∀ p b, (X p b).l = l p) (hE : ∀ b, 0 ≤ E b) (hu : ∀ p b, 0 ≤ u p b) {f : Config n → ℝ}
+    (hone : ∑ b, E b * ∑ p, u p b = 1) (hf : ∀ x, f x = ∑ b, E b * ∑ p, u p b * labelState q (X p b) x)
+    (H : ∀ Z : Finset (Fin n), ∑ p, indic (∀ z ∈ Z, SmallAt C (l p) z) * ∑ b, E b * u p b ≤ η ^ Z.card) :
+    LooseRare q c η f := by
+  choose w P ζ hw0 hw1 hstate hparts hsmall using
+    fun (b : Config n) (p : Ψ) => dissolve hq hn hC (X p b)
+  refine ⟨Config n × Ψ × Config n, inferInstance, fun r => E r.1 * (u r.2.1 r.1 * w r.1 r.2.1 r.2.2),
+    fun r => P r.1 r.2.1, fun r => ζ r.1 r.2.1 r.2.2, ?_, ?_, ?_, ?_, ?_⟩
+  · intro r
+    exact mul_nonneg (hE r.1) (mul_nonneg (hu r.2.1 r.1) (hw0 _ _ _))
+  · -- total weight
+    refine (sum_triple fun (b : Config n) (p : Ψ) (τ : Config n) => E b * (u p b * w b p τ)).trans ?_
+    have h1 : ∀ b, ∑ p, ∑ τ, E b * (u p b * w b p τ) = E b * ∑ p, u p b := by
+      intro b
+      have h2 : ∀ p, ∑ τ, E b * (u p b * w b p τ) = E b * u p b := by
+        intro p
+        rw [← Finset.mul_sum, ← Finset.mul_sum, hw1, mul_one]
+      rw [Finset.sum_congr rfl fun p _ => h2 p, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl fun b _ => h1 b]
+    exact hone
+  · -- the density
+    intro x
+    refine Eq.symm ((sum_triple fun (b : Config n) (p : Ψ) (τ : Config n) =>
+      E b * (u p b * w b p τ) * unitState q (P b p) (ζ b p τ) x).trans ?_)
+    rw [hf x]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [hstate b p x, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun τ _ => ?_
+    ring
+  · intro r R hR
+    rcases hparts r.1 r.2.1 R hR with h | h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl (hcC.trans h))
+    · exact Or.inr (Or.inr h)
+  · -- single sites
+    intro Z
+    rw [Finset.sum_filter]
+    refine le_trans (Finset.sum_le_sum (g := fun r : Config n × Ψ × Config n =>
+      indic (∀ z ∈ Z, SmallAt C (l r.2.1) z) * (E r.1 * (u r.2.1 r.1 * w r.1 r.2.1 r.2.2))) fun r _ => ?_) ?_
+    · have h0 : 0 ≤ E r.1 * (u r.2.1 r.1 * w r.1 r.2.1 r.2.2) :=
+        mul_nonneg (hE r.1) (mul_nonneg (hu r.2.1 r.1) (hw0 _ _ _))
+      by_cases hz : ∀ z ∈ Z, {z} ∈ (P r.1 r.2.1).parts
+      · have h2 : ∀ z ∈ Z, SmallAt C (l r.2.1) z := by
+          intro z hzZ
+          have h3 := hsmall r.1 r.2.1 z (hz z hzZ)
+          rw [hl] at h3
+          exact h3
+        refine le_trans (le_of_eq (ite_eq_left hz)) (le_of_eq ?_)
+        show E r.1 * (u r.2.1 r.1 * w r.1 r.2.1 r.2.2) =
+          indic (∀ z ∈ Z, SmallAt C (l r.2.1) z) * (E r.1 * (u r.2.1 r.1 * w r.1 r.2.1 r.2.2))
+        rw [indic_of h2, one_mul]
+      · exact le_trans (le_of_eq (ite_eq_right hz)) (mul_nonneg (indic_nonneg _) h0)
+    refine le_trans (le_of_eq ?_) (H Z)
+    refine (sum_triple fun (b : Config n) (p : Ψ) (τ : Config n) =>
+      indic (∀ z ∈ Z, SmallAt C (l p) z) * (E b * (u p b * w b p τ))).trans ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have h4 : ∀ b, ∑ τ, indic (∀ z ∈ Z, SmallAt C (l p) z) * (E b * (u p b * w b p τ)) =
+        indic (∀ z ∈ Z, SmallAt C (l p) z) * (E b * u p b) := by
+      intro b
+      rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hw1, mul_one]
+    rw [Finset.sum_congr rfl fun b _ => h4 b, ← Finset.mul_sum]
+
 /-- The density after `S ++ T` is a mixture of unit states with large parts, in which the sites of `Z` are single only
 if all of them lie in small blocks. -/
 theorem looseRare_append (hq : 1 < q) (hn : 2 ≤ n) {c C : ℕ} (hC : 2 ≤ C) (hcC : c ≤ C) {η : ℝ}
@@ -214,84 +283,28 @@ theorem looseRare_append (hq : 1 < q) (hn : 2 ≤ n) {c C : ℕ} (hC : 2 ≤ C) 
     (H : ∀ Z : Finset (Fin n), ∑ ω, indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) *
       ((LinearMap.proj a : (Config n → ℝ) →ₗ[ℝ] ℝ) ∘ₗ act q S.reverse) (chance q T ω) ≤ η ^ Z.card) :
     LooseRare q c η (act q (S ++ T) (pointDensity q a)) := by
-  obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = (LinearMap.proj a : (Config n → ℝ) →ₗ[ℝ] ℝ) ∘ₗ act q S.reverse := ⟨_, rfl⟩
-  rw [← hΛ] at H
-  have hsum : ∀ f : Config n → ℝ, ∑ b, endLaw q S a b * f b = Λ f := by
-    intro f
-    rw [hΛ]
-    exact sum_endLaw_mul hq S a f
-  have hΛ1 : Λ (fun _ => 1) = 1 := by
-    rw [hΛ]
-    show act q S.reverse (fun _ => 1) a = 1
-    rw [act_one hq]
-  choose w P ζ hw0 hw1 hstate hparts hsmall using
-    fun (b : Config n) (ω : Outs T) => dissolve hq hn hC (endLab T ω (SLab.init b))
-  refine ⟨Config n × Outs T × Config n, inferInstance,
-    fun p => endLaw q S a p.1 * (chance q T p.2.1 p.1 * w p.1 p.2.1 p.2.2), fun p => P p.1 p.2.1,
-    fun p => ζ p.1 p.2.1 p.2.2, ?_, ?_, ?_, ?_, ?_⟩
-  · intro p
-    exact mul_nonneg (endLaw_nonneg hq S a p.1) (mul_nonneg (chance_nonneg hq T p.2.1 p.1) (hw0 _ _ _))
+  refine looseRare_of_mixture hq hn hC hcC (fun ω : Outs T => endLabels T ω id) (E := endLaw q S a)
+    (u := fun ω b => chance q T ω b) (X := fun ω b => endLab T ω (SLab.init b))
+    (fun ω b => endLab_l T ω (SLab.init b)) (endLaw_nonneg hq S a) (fun ω b => chance_nonneg hq T ω b) ?_
+    (fun x => ?_) fun Z => ?_
   · -- total weight
-    refine (sum_triple fun (b : Config n) (ω : Outs T) (τ : Config n) =>
-      endLaw q S a b * (chance q T ω b * w b ω τ)).trans ?_
-    have h1 : ∀ b, ∑ ω, ∑ τ, endLaw q S a b * (chance q T ω b * w b ω τ) = endLaw q S a b * 1 := by
-      intro b
-      have h2 : ∀ ω, ∑ τ, endLaw q S a b * (chance q T ω b * w b ω τ) = endLaw q S a b * chance q T ω b := by
-        intro ω
-        rw [← Finset.mul_sum, ← Finset.mul_sum, hw1, mul_one]
-      rw [Finset.sum_congr rfl fun ω _ => h2 ω, ← Finset.mul_sum, sum_chance hq]
-    have h3 : ∑ b, endLaw q S a b * 1 = Λ (fun _ => 1) := hsum fun _ => 1
-    rw [Finset.sum_congr rfl fun b _ => h1 b, h3]
-    exact hΛ1
+    have h1 : ∀ b, endLaw q S a b * ∑ ω, chance q T ω b = endLaw q S a b * 1 := fun b =>
+      congrArg (fun z : ℝ => endLaw q S a b * z) (sum_chance hq T b)
+    have h2 : ∑ b, endLaw q S a b * 1 = act q S.reverse (fun _ => 1) a := sum_endLaw_mul hq S a fun _ => 1
+    refine (Finset.sum_congr rfl fun b _ => h1 b).trans (h2.trans ?_)
+    rw [act_one hq]
   · -- the density
-    intro x
-    refine Eq.symm ((sum_triple fun (b : Config n) (ω : Outs T) (τ : Config n) =>
-      endLaw q S a b * (chance q T ω b * w b ω τ) * unitState q (P b ω) (ζ b ω τ) x).trans ?_)
-    rw [act_append_point hq]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    rw [act_point hq, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    rw [hstate b ω x, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun τ _ => ?_
-    ring
-  · intro p R hR
-    rcases hparts p.1 p.2.1 R hR with h | h | h
-    · exact Or.inl h
-    · exact Or.inr (Or.inl (hcC.trans h))
-    · exact Or.inr (Or.inr h)
+    refine (act_append_point hq S T a x).trans ?_
+    exact Finset.sum_congr rfl fun b _ => congrArg (fun z : ℝ => endLaw q S a b * z) (act_point hq T b x)
   · -- single sites
-    intro Z
-    rw [Finset.sum_filter]
-    refine le_trans (Finset.sum_le_sum (g := fun p : Config n × Outs T × Config n =>
-      indic (∀ z ∈ Z, SmallAt C (endLabels T p.2.1 id) z) *
-        (endLaw q S a p.1 * (chance q T p.2.1 p.1 * w p.1 p.2.1 p.2.2))) fun p _ => ?_) ?_
-    · have h0 : 0 ≤ endLaw q S a p.1 * (chance q T p.2.1 p.1 * w p.1 p.2.1 p.2.2) :=
-        mul_nonneg (endLaw_nonneg hq S a p.1) (mul_nonneg (chance_nonneg hq T p.2.1 p.1) (hw0 _ _ _))
-      by_cases hz : ∀ z ∈ Z, {z} ∈ (P p.1 p.2.1).parts
-      · have h2 : ∀ z ∈ Z, SmallAt C (endLabels T p.2.1 id) z := by
-          intro z hzZ
-          have h3 := hsmall p.1 p.2.1 z (hz z hzZ)
-          rw [endLab_l] at h3
-          exact h3
-        refine le_trans (le_of_eq (ite_eq_left hz)) (le_of_eq ?_)
-        show endLaw q S a p.1 * (chance q T p.2.1 p.1 * w p.1 p.2.1 p.2.2) =
-          indic (∀ z ∈ Z, SmallAt C (endLabels T p.2.1 id) z) *
-            (endLaw q S a p.1 * (chance q T p.2.1 p.1 * w p.1 p.2.1 p.2.2))
-        rw [indic_of h2, one_mul]
-      · exact le_trans (le_of_eq (ite_eq_right hz)) (mul_nonneg (indic_nonneg _) h0)
-    refine le_trans (le_of_eq ?_) (H Z)
-    refine (sum_triple fun (b : Config n) (ω : Outs T) (τ : Config n) =>
-      indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) * (endLaw q S a b * (chance q T ω b * w b ω τ))).trans ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    have h4 : ∀ b, ∑ τ, indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) *
-        (endLaw q S a b * (chance q T ω b * w b ω τ)) =
-        indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) * (endLaw q S a b * chance q T ω b) := by
-      intro b
-      rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hw1, mul_one]
-    rw [Finset.sum_congr rfl fun b _ => h4 b, ← Finset.mul_sum, hsum (chance q T ω)]
+    have h1 : ∀ ω : Outs T, indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) * ∑ b, endLaw q S a b * chance q T ω b =
+        indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) *
+          ((LinearMap.proj a : (Config n → ℝ) →ₗ[ℝ] ℝ) ∘ₗ act q S.reverse) (chance q T ω) := fun ω =>
+      congrArg (fun z : ℝ => indic (∀ z ∈ Z, SmallAt C (endLabels T ω id) z) * z)
+        (sum_endLaw_mul hq S a (chance q T ω))
+    exact le_trans (le_of_eq (Finset.sum_congr rfl fun ω _ => h1 ω)) (H Z)
 
-/-- **Small blocks are rare** (Theorem A of `r4_labels.md`). -/
+/-- **Small blocks are rare.** -/
 theorem looseRare_words {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ t : ℕ, ∀ (n : ℕ) (Ws : List (List (Gate n))), 2 ≤ n → Ws.length = t → (∀ W ∈ Ws, ConnectedWord W) →
       ∀ a : Config n, LooseRare q c η (act q Ws.flatten (pointDensity q a)) := by

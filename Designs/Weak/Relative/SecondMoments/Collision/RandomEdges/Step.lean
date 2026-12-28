@@ -175,9 +175,6 @@ theorem exists_order_graph (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : 
 def edgeStep (q : ℝ) (w : Edge n → ℝ) (c : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ e, w e * setStep q (toGate e) c A
 
-private theorem moveRate_pos {q : ℝ} (hq : 1 < q) : 0 < moveRate q :=
-  div_pos (zero_lt_one.trans hq) (add_pos_of_nonneg_of_pos (sq_nonneg q) one_pos)
-
 theorem setStep_mono {q : ℝ} (hq : 1 < q) (e : Gate n) : Monotone (setStep q e) := by
   intro c d h A
   unfold setStep
@@ -187,19 +184,6 @@ theorem setStep_mono {q : ℝ} (hq : 1 < q) (e : Gate n) : Monotone (setStep q e
 
 theorem edgeStep_mono {q : ℝ} (hq : 1 < q) {w : Edge n → ℝ} (hw : ∀ e, 0 ≤ w e) : Monotone (edgeStep q w) :=
   fun _ _ h A => sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (setStep_mono hq (toGate e) h A) (hw e)
-
-/-- A set that agrees with `A` away from one site differs from `E` in at most one site more than `A`. -/
-theorem card_symmDiff_le_succ (E A B : Finset (Fin n)) (i : Fin n) (h : ∀ j, j ≠ i → (j ∈ B ↔ j ∈ A)) :
-    (symmDiff E B).card ≤ (symmDiff E A).card + 1 := by
-  have hsub : symmDiff E B ⊆ insert i (symmDiff E A) := by
-    intro j hj
-    by_cases hji : j = i
-    · exact mem_insert.2 (Or.inl hji)
-    · refine mem_insert.2 (Or.inr ?_)
-      rw [mem_symmDiff] at hj ⊢
-      rw [h j hji] at hj
-      exact hj
-  exact (card_le_card hsub).trans (card_insert_le _ _)
 
 /-- A gate that separates `A` gives the weighted distance to `E` at most the factor `2 u y`. -/
 theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fin n)) (e : Gate n)
@@ -212,7 +196,7 @@ theorem setStep_pow_le {q y : ℝ} (hq : 1 < q) (hy : 1 ≤ y) (E A : Finset (Fi
     intro B i hB
     have h1 : y ^ (symmDiff E B).card ≤ y * y ^ (symmDiff E A).card := by
       rw [← pow_succ']
-      exact pow_le_pow_right₀ hy (card_symmDiff_le_succ E A B i hB)
+      exact pow_le_pow_right₀ hy (card_symmDiff_le_add_one E i hB)
     split_ifs
     · exact h1
     · exact mul_nonneg hy0 (pow_nonneg hy0 _)

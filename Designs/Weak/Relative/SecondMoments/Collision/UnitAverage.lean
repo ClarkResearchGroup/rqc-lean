@@ -3,9 +3,9 @@ import Designs.Weak.Relative.SecondMoments.Collision.PathSum
 /-!
 # Average over the chosen sites and over the units
 
-Step 5 of the plan. For a mixture of unit states in which single sites are rare, the total weight of the colourings,
-averaged over a uniformly random site in every unit and over the mixture, is at most `K R^(cuts F E) y^|E Δ B|` for
-every set `E`, with `2 u y < 1`. The constants depend on `q` only.
+For a mixture of unit states in which single sites are rare, the total weight of the colourings, averaged over a
+uniformly random site in every unit and over the mixture, is at most `K R^(cuts F E) y^|E Δ B|` for every set `E`, with
+`2 u y < 1`. The constants depend on `q` only.
 
 * `exists_average_bound`: the statement above.
 * `colourWeight_le`: the bound for one partition. Every site of `Z = E Δ B` costs a factor `(1 + δ)/x`, and a further

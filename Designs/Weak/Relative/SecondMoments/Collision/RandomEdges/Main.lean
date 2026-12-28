@@ -322,19 +322,6 @@ theorem abs_mean_relDev_le (hq : 1 < q) (X : RandomSchedule n) (S : List (Gate n
 
 /-! ## Constants -/
 
-theorem two_moveRate_lt_one (hq : 1 < q) : 2 * moveRate q < 1 := by
-  have h1 : 0 < q ^ 2 + 1 := add_pos_of_nonneg_of_pos (sq_nonneg q) one_pos
-  have h2 : 0 < (q - 1) ^ 2 := pow_pos (sub_pos.2 hq) 2
-  have h3 : (q - 1) ^ 2 = q ^ 2 + 1 - 2 * q := by ring
-  unfold moveRate
-  rw [← mul_div_assoc, div_lt_one h1]
-  linarith only [h2, h3]
-
-theorem moveRate_nonneg' (hq : 1 < q) : 0 ≤ 2 * moveRate q := by
-  have hq0 : 0 ≤ q := by linarith only [hq]
-  unfold moveRate
-  exact mul_nonneg zero_le_two (div_nonneg hq0 (add_nonneg (sq_nonneg q) zero_le_one))
-
 /-- A number `k ≥ 2 log (2R) E/δ` of edges beats `R` at every number of cuts. -/
 theorem rate_power {R δ E : ℝ} (hR : 1 ≤ R) (hδ : 0 < δ) (hE : 0 < E) {k : ℕ}
     (hk : 2 * Real.log (2 * R) / δ * E ≤ k) (m : ℕ) :
@@ -397,7 +384,7 @@ theorem exists_burn_in (hq : 2 ≤ q) :
   have hq1 : 1 < q := by linarith only [hq]
   have hK1 : 1 ≤ runCost q := one_le_runCost hq1
   have hK0 : 0 ≤ runCost q := zero_le_one.trans hK1
-  have hu : 0 ≤ 2 * moveRate q := moveRate_nonneg' hq1
+  have hu : 0 ≤ 2 * moveRate q := mul_nonneg zero_le_two (moveRate_pos hq1).le
   obtain ⟨c, η, y, R, _, hη, hy, hϖ, hR, havg⟩ := exists_average_bound hq hK1
   obtain ⟨C₁, hC₁, hlooseAll⟩ := looseRare_randomEdges hq c hη
   have hδ : 0 < 1 - 2 * moveRate q * y := sub_pos.2 hϖ
@@ -506,7 +493,7 @@ theorem iterate_edgeStep_le (hq : 1 < q) (hn : 2 ≤ n) (G : SimpleGraph (Fin n)
   obtain ⟨F, hF, hcuts⟩ := exists_order_graph G hG
   have hu1 : 2 * moveRate q * 1 ≤ 1 := by
     rw [mul_one]
-    exact (two_moveRate_lt_one hq).le
+    exact (two_mul_moveRate_lt hq).le
   have hT1 : StepBound F 1 (fun m => Real.exp (-((1 - 2 * moveRate q * 1) * m / (2 * reE G))))
       (edgeStep q (reW G)) := stepBound_edgeStep hq le_rfl hu1 G hE hcuts
   have h : (edgeStep q (reW G))^[m] c A ≤ if Transient A then
@@ -624,7 +611,7 @@ theorem collisionRelativeRandomEdges : CollisionRelativeRandomEdges := by
   obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = (1 - 2 * moveRate q) / 2 := ⟨_, rfl⟩
   have hθ0 : 0 < θ := by
     rw [hθ]
-    exact div_pos (sub_pos.2 (two_moveRate_lt_one hq1)) two_pos
+    exact div_pos (sub_pos.2 (two_mul_moveRate_lt hq1)) two_pos
   have hθi : 0 < θ⁻¹ := inv_pos.2 hθ0
   have hD0 : 0 ≤ 16 * runCost q * Real.exp (θ * B) :=
     mul_nonneg (mul_nonneg (by norm_num) hK0) (Real.exp_pos _).le

@@ -3,13 +3,12 @@ import Designs.Weak.Relative.SecondMoments.Collision.PathExpansion
 /-!
 # The sum over the colourings of a path of units
 
-Step 4 of the plan. The units `U` are listed in some order and `s i` is a site of the unit `i`. The colourings `A` are
-compared with the set `E` through the sites `s i`, and every run of `A` must contain a site where `A` agrees with the
-set `B`. The sum is controlled by the number of places where the membership of `s i` in `E` changes, and by the units on
-which `E` is not constant or differs from `B` somewhere.
+The units `U` are listed in some order and `s i` is a site of the unit `i`. The colourings `A` are compared with the set
+`E` through the sites `s i`, and every run of `A` must contain a site where `A` agrees with the set `B`. The sum is
+controlled by the number of places where the membership of `s i` in `E` changes, and by the units on which `E` is not
+constant or differs from `B` somewhere.
 
-* `path_sum_le`: the bound for the colourings that are not constant.
-* `colourSum_le`: the same bound for all colourings, for a list of pairs (unit, chosen site).
+* `colourSum_le`: the bound for the sum over all colourings, for a list of pairs (unit, chosen site).
 
 The proof reads the list of units from the left. `pathValue U c b` is the total weight of the colourings of the units
 `U` that follow a run of colour `c`; `b` says whether this run already has a site where it agrees with `B`. Call the
@@ -119,14 +118,6 @@ theorem agrees_nil (B : Finset (Fin n)) : Agrees B [] := by
 
 /-! ## Sums over colourings -/
 
-theorem coloured_cons (R : Finset (Fin n)) (U : List (Finset (Fin n))) (A : Fin (U.length + 1) → Bool) :
-    coloured (R :: U) A = (A 0, R) :: coloured U fun i => A i.succ := by
-  have h : List.ofFn (fun i : Fin (U.length + 1) => (A i, (R :: U).get i)) =
-      (A 0, R) :: List.ofFn (fun i : Fin U.length => (A i.succ, U.get i)) := by
-    rw [List.ofFn_succ]
-    rfl
-  exact h
-
 theorem sum_coloured_nil (f : List (Bool × Finset (Fin n)) → ℝ) :
     ∑ A : Fin ([] : List (Finset (Fin n))).length → Bool, f (coloured [] A) = f [] := by
   have h : ∀ A : Fin 0 → Bool, f (coloured [] A) = f [] := fun A => congrArg f List.ofFn_zero
@@ -143,7 +134,7 @@ theorem sum_coloured_cons (f : List (Bool × Finset (Fin n)) → ℝ) (R : Finse
   have h : ∑ A : Fin (U.length + 1) → Bool, f (coloured (R :: U) A) =
       ∑ c' : Bool, ∑ A : Fin U.length → Bool, f ((c', R) :: coloured U A) := by
     rw [← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (U.length + 1) => Bool), Fintype.sum_prod_type]
-    exact Finset.sum_congr rfl fun c' _ => Finset.sum_congr rfl fun A _ => congrArg f (coloured_cons R U _)
+    exact Finset.sum_congr rfl fun c' _ => Finset.sum_congr rfl fun A _ => congrArg f (PathExp.coloured_succ R U _)
   refine h.trans ?_
   rw [Fintype.sum_bool]
   cases c
@@ -692,52 +683,6 @@ theorem inv_one_sub_facts {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   exact ⟨by linarith only [h2, h3], h2⟩
 
 end PathWeight
-
-open PathWeight
-
-open Classical in
-/-- **Sum over the colourings of a path of units.** -/
-theorem path_sum_le {x K : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hK : 1 ≤ K) (E B : Finset (Fin n))
-    (U : List (Finset (Fin n))) (s : Fin U.length → Fin n) (hs : ∀ i, s i ∈ U.get i) :
-    ∑ A : Fin U.length → Bool with (∃ i j, A i ≠ A j) ∧ Agrees B (runs (coloured U A)),
-        K ^ (runs (coloured U A)).length * x ^ ∑ i, misfits E (U.get i) (A i) ≤
-      K * (K * (1 + K ^ 2 / (1 - x) ^ 2) ^ 2) ^ cuts (List.ofFn s) E *
-        ∏ i, unitFactor x (K ^ 2 / (1 - x) ^ 2) E B (U.get i) (s i) := by
-  obtain ⟨hw, hxw⟩ := inv_one_sub_facts hx0 hx1
-  have hY : K ^ 2 / (1 - x) ^ 2 = K ^ 2 * ((1 - x)⁻¹) ^ 2 := by rw [div_eq_mul_inv, inv_pow]
-  obtain ⟨Q, hQdef⟩ : ∃ Q : List (Finset (Fin n) × Fin n), Q = List.ofFn fun i => (U.get i, s i) := ⟨_, rfl⟩
-  have h1 : Q.map Prod.fst = U := by
-    have h : Q.map Prod.fst = List.ofFn U.get := by
-      rw [hQdef, List.map_ofFn]
-      rfl
-    rw [h, List.ofFn_get]
-  have h2 : Q.map Prod.snd = List.ofFn s := by
-    rw [hQdef, List.map_ofFn]
-    rfl
-  have h3 : (Q.map fun p => unitFactor x (K ^ 2 * ((1 - x)⁻¹) ^ 2) E B p.1 p.2).prod =
-      ∏ i, unitFactor x (K ^ 2 * ((1 - x)⁻¹) ^ 2) E B (U.get i) (s i) := by
-    rw [hQdef, List.map_ofFn, List.prod_ofFn]
-    rfl
-  have h4 : ∀ u ∈ Q, u.2 ∈ u.1 := by
-    intro u hu
-    rw [hQdef] at hu
-    obtain ⟨i, hi⟩ := List.mem_ofFn.1 hu
-    rw [← hi]
-    exact hs i
-  have core := colourSum_le hx0 hx1 hK hw hxw E B Q h4
-  rw [h1, h2, h3] at core
-  rw [hY]
-  refine le_trans ?_ (core.trans (le_of_eq (mul_assoc _ _ _).symm))
-  unfold colourSum
-  rw [Finset.sum_filter]
-  refine Finset.sum_le_sum fun A _ => ?_
-  split_ifs with h
-  · have e : colourTerm x K E B (coloured U A) =
-        K ^ (runs (coloured U A)).length * x ^ ∑ i, misfits E (U.get i) (A i) := by
-      unfold colourTerm
-      rw [ite_eq_left h.2, misfitSum_coloured]
-    exact e.ge
-  · exact colourTerm_nonneg hx0.le (by linarith only [hK]) E B _
 
 end BlockEquilibration.Collision
 

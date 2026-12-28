@@ -5,7 +5,7 @@ import Designs.Weak.Relative.SecondMoments.SignChain.Labels
 # Gates in the basis indexed by sets
 
 A gate acts on the coefficients in `setBasis` with nonnegative weights (`act_sum_setBasis`), so it preserves the
-coefficientwise order (`act_plus_le_of_coeff_le`). `transient_sum_le`: the values at `plus` of all basis functions of
+coefficientwise order (`setAct_mono`). `transient_sum_le`: the values at `plus` of all basis functions of
 transient sets are controlled by the deviation of the collision probability. `exists_coeff_blockProd`: the coefficients
 of a product of coloured blocks that partition the sites.
 
@@ -61,11 +61,6 @@ theorem act_pointDensity (hq : 1 < q) (S : List (Gate n)) (a b : Config n) :
     _ = piWeight q a * schedKernel q S a b * (piWeight q a)⁻¹ := by rw [h2]
     _ = schedKernel q S a b * (piWeight q a * (piWeight q a)⁻¹) := by ring
     _ = schedKernel q S a b := by rw [mul_inv_cancel₀ ha, mul_one]
-
-theorem act_append (S T : List (Gate n)) (f : Config n → ℝ) : act q (S ++ T) f = act q T (act q S f) := by
-  induction S generalizing f with
-  | nil => rfl
-  | cons e S ih => exact ih (gateAvg q e f)
 
 theorem setAct_append (S T : List (Gate n)) (c : Finset (Fin n) → ℝ) :
     setAct q (S ++ T) c = setAct q T (setAct q S c) := by
@@ -202,19 +197,6 @@ private theorem restProd_toggle_snd (q : ℝ) (e : Gate n) (A : Finset (Fin n)) 
   refine Finset.prod_congr rfl fun k hk => ?_
   have h1 : k ≠ e.snd := (Finset.mem_erase.1 hk).1
   exact if_congr (mem_toggle_of_ne h1 A) rfl rfl
-
-private theorem moveRate_mul (hq : 1 < q) : moveRate q * (1 + q⁻¹ ^ 2) = q⁻¹ := by
-  have hq0 : q ≠ 0 := by linarith
-  have h1 : q ^ 2 + 1 ≠ 0 := by positivity
-  have h2 : q * q⁻¹ = 1 := mul_inv_cancel₀ hq0
-  unfold moveRate
-  rw [div_mul_eq_mul_div, div_eq_iff h1]
-  linear_combination (q⁻¹ - q) * h2
-
-private theorem moveRate_nonneg (hq : 1 < q) : 0 ≤ moveRate q := by
-  have hq0 : 0 < q := by linarith
-  unfold moveRate
-  positivity
 
 private theorem siteW_eq (q : ℝ) (b : Bool) : siteW q b = (1 + q⁻¹ * spin b) / 2 := by
   unfold siteW
@@ -431,7 +413,7 @@ private theorem setStep_mono (hq : 1 < q) (e : Gate n) {c d : Finset (Fin n) →
   unfold setStep
   split_ifs
   · exact h A
-  · exact mul_le_mul_of_nonneg_left (add_le_add (h _) (h _)) (moveRate_nonneg hq)
+  · exact mul_le_mul_of_nonneg_left (add_le_add (h _) (h _)) (moveRate_pos hq).le
 
 private theorem setAct_le (hq : 1 < q) (S : List (Gate n)) {c d : Finset (Fin n) → ℝ} (h : ∀ A, c A ≤ d A)
     (A : Finset (Fin n)) : setAct q S c A ≤ setAct q S d A := by
@@ -448,17 +430,10 @@ private theorem setAct_nonneg (hq : 1 < q) (S : List (Gate n)) {c : Finset (Fin 
     unfold setStep
     split_ifs
     · exact h B
-    · exact mul_nonneg (moveRate_nonneg hq) (add_nonneg (h _) (h _))
+    · exact mul_nonneg (moveRate_pos hq).le (add_nonneg (h _) (h _))
 
 theorem setAct_mono (hq : 1 < q) (S : List (Gate n)) : Monotone (setAct (n := n) q S) :=
   fun _ _ h A => setAct_le hq S (fun B => h B) A
-
-/-- Coefficientwise domination implies domination at `plus` after every schedule. -/
-theorem act_plus_le_of_coeff_le (hq : 1 < q) (S : List (Gate n)) {c d : Finset (Fin n) → ℝ} (h : ∀ A, c A ≤ d A) :
-    act q S (fun x => ∑ A, c A * setBasis q A x) plus ≤ act q S (fun x => ∑ A, d A * setBasis q A x) plus := by
-  rw [act_sum_setBasis hq, act_sum_setBasis hq]
-  exact Finset.sum_le_sum fun A _ =>
-    mul_le_mul_of_nonneg_right (setAct_le hq S h A) (setBasis_plus_pos hq A).le
 
 /-- A schedule keeps the basis functions nonnegative at `plus`. -/
 theorem act_setBasis_plus_nonneg (hq : 1 < q) (S : List (Gate n)) (A : Finset (Fin n)) :
@@ -642,13 +617,14 @@ private theorem relDev_mul (hq : 1 < q) (S : List (Gate n)) :
   have h2 : piWeight q (plus : Config n) ≠ 0 := (piWeight_pos hq _).ne'
   have h3 : schedKernel q S (plus : Config n) plus / sectorWeight q (plus : Config n) *
       (sectorWeight q (plus : Config n) / piWeight q (plus : Config n)) =
-      schedKernel q S (plus : Config n) plus / piWeight q (plus : Config n) := 
+      schedKernel q S (plus : Config n) plus / piWeight q (plus : Config n) :=
     div_mul_div_cancel₀ h1
   rw [act_pointDensity hq, hs]
   unfold relDev
   rw [sub_mul, one_mul, h3]
 
-/-- Section 2.3 of `r2_conjI_prove.md`. -/
+/-- The values at `plus` of all basis functions of transient sets add up to at most a constant times the relative
+deviation at the labels that are all `plus`. -/
 theorem transient_sum_le (hq : 2 ≤ q) (hn : 2 ≤ n) (S : List (Gate n)) :
     (1 - q⁻¹ ^ 2)⁻¹ ^ n * ∑ A with Transient A, act q S (setBasis q A) plus ≤
       2 * relDev q S (plus : Config n) plus / ((1 - q⁻¹) * (1 - q⁻¹ ^ (n - 1))) := by

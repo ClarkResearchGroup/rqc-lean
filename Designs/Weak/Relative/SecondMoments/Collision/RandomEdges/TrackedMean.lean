@@ -12,9 +12,9 @@ averaged over the edge.
 * `posLaw w c z t`: a weight on tuples of sites. In one step the tuple stays or has the two sites of the edge exchanged,
   each with probability `1/2`, and the weight of the unmoved tuple is lowered by `c`. The total weight is `(1 - c) ^ t`
   (`sum_posLaw`).
-* `growth_mean` (Steps 2 and 3 of `r4_labels.md` for random edges): the mean weight of the surviving families, for start
-  labels that are almost forgotten, is at most the total weight of the start under `posLaw`, where
-  `c = (1 - κ) lam m/4` for `m` tracked sets and a factor `κ < 1` for each edge that leaves a tracked set.
+* `growth_mean`: the mean weight of the surviving families, for start labels that are almost forgotten, is at most the
+  total weight of the start under `posLaw`, where `c = (1 - κ) lam m/4` for `m` tracked sets and a factor `κ < 1` for
+  each edge that leaves a tracked set.
 * `tracked_mean`: the probability that `m` given sites lie in different small blocks after `t` random edges is at most
   `K θ ^ (- C m) (1 - c) ^ t`.
 -/
@@ -423,7 +423,7 @@ theorem growth_edge (hq : 1 < q) {ε κ : ℝ} (hε : 0 ≤ ε) (hκ : growRate 
     refine h2.trans (le_of_eq ?_)
     ring
 
-/-- **Tracked sets grow** (Steps 2 and 3 of `r4_labels.md`, random edges). -/
+/-- **Tracked sets grow**, random edges. -/
 theorem growth_mean (hq : 1 < q) (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {lam : ℝ}
     (hcut : ∀ A : Finset (Fin n), A ≠ ∅ → A ≠ univ → lam ≤ cutW w A) {ε κ c : ℝ} (hε : 0 ≤ ε)
     (hκ : growRate q * (1 + ε) ^ 2 ≤ κ) (hκ1 : κ ≤ 1) (hc : c = (1 - κ) * (lam * (Fintype.card ι : ℝ) / 2) / 2)

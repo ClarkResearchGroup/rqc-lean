@@ -5,10 +5,9 @@ import Designs.Weak.Relative.SecondMoments.Collision.UnitAverage
 /-!
 # From mixtures of unit states to coefficients of sets
 
-Step 7 of the plan, first half: everything between the expansion of a unit state along a path and a sum over sets of
-sites.
+Everything between the expansion of a unit state along a path and a sum over sets of sites.
 
-* `runs_pairwise`, `runs_nonempty`, `exists_run`, `misfitTotal_runs`: the maximal runs of a coloured list of disjoint
+* `runs_pairwise`, `runs_nonempty`, `exists_run`, `misfitSum_runs`: the maximal runs of a coloured list of disjoint
   blocks are disjoint, not empty, cover the blocks and have the same number of misfits as the blocks.
 * `abs_act_unitState_sub_le`: after any schedule, a unit state differs from the Haar density by at most
   `2 κⁿ ∑_B W(B) (e_B at plus)`, where `W(B)` is the weight of the colourings of the units, `κ = 1/(1 - q⁻²)`.
@@ -23,6 +22,8 @@ open Finset
 noncomputable section
 
 namespace BlockEquilibration.Collision.MainSteps
+
+open PathWeight (misfitSum misfitSum_coloured misfitSum_cons)
 
 variable {n : ℕ} {q : ℝ}
 
@@ -189,15 +190,6 @@ theorem runs_pairwise (L : List (Bool × Finset (Fin n))) (hL : DisjointBlocks L
       rw [h0] at h3 h4
       exact List.pairwise_cons.2 ⟨h4, h3⟩
 
-/-- The number of sites whose membership in `B` is not the colour of their block. -/
-def misfitTotal (B : Finset (Fin n)) (L : List (Bool × Finset (Fin n))) : ℕ :=
-  (L.map fun p => misfits B p.2 p.1).sum
-
-theorem misfitTotal_cons (B : Finset (Fin n)) (p : Bool × Finset (Fin n)) (L : List (Bool × Finset (Fin n))) :
-    misfitTotal B (p :: L) = misfits B p.2 p.1 + misfitTotal B L := by
-  unfold misfitTotal
-  rw [List.map_cons, List.sum_cons]
-
 theorem misfits_union_eq (B : Finset (Fin n)) {R R' : Finset (Fin n)} (h : Disjoint R R') (c : Bool) :
     misfits B (R ∪ R') c = misfits B R c + misfits B R' c := by
   have h1 : Disjoint (R.filter fun i => ¬(i ∈ B ↔ c = true)) (R'.filter fun i => ¬(i ∈ B ↔ c = true)) :=
@@ -206,25 +198,27 @@ theorem misfits_union_eq (B : Finset (Fin n)) {R R' : Finset (Fin n)} (h : Disjo
   unfold misfits
   rw [Finset.filter_union, Finset.card_union_of_disjoint h1]
 
-theorem misfitTotal_runs (B : Finset (Fin n)) (L : List (Bool × Finset (Fin n))) (hL : DisjointBlocks L) :
-    misfitTotal B (runs L) = misfitTotal B L := by
+theorem misfitSum_runs (B : Finset (Fin n)) (L : List (Bool × Finset (Fin n))) (hL : DisjointBlocks L) :
+    misfitSum B (runs L) = misfitSum B L := by
+  have hcons : ∀ (p : Bool × Finset (Fin n)) (L : List (Bool × Finset (Fin n))),
+      misfitSum B (p :: L) = misfits B p.2 p.1 + misfitSum B L := fun p L => misfitSum_cons B p.1 p.2 L
   induction L with
   | nil => rw [runs_nil]
   | cons r L ih =>
     obtain ⟨h1, h2⟩ := List.pairwise_cons.1 hL
-    have ih' : misfitTotal B (runs L) = misfitTotal B L := ih h2
+    have ih' : misfitSum B (runs L) = misfitSum B L := ih h2
     rcases runs_cons_cases r L with ⟨h0, h⟩ | ⟨p', L', h0, hc, h⟩ | ⟨p', L', h0, _, h⟩
-    · rw [h, misfitTotal_cons B r L, ← ih', h0, misfitTotal_cons B r []]
+    · rw [h, hcons r L, ← ih', h0, hcons r []]
     · have h4 := disjoint_runs h1
       rw [h0] at h4
       have hd : Disjoint r.2 p'.2 := h4 p' (List.mem_cons.2 (Or.inl rfl))
-      have e1 : misfitTotal B (runs (r :: L)) = misfits B (r.2 ∪ p'.2) r.1 + misfitTotal B L' := by
+      have e1 : misfitSum B (runs (r :: L)) = misfits B (r.2 ∪ p'.2) r.1 + misfitSum B L' := by
         rw [h]
-        exact misfitTotal_cons B (r.1, r.2 ∪ p'.2) L'
-      have e2 : misfitTotal B (r :: L) = misfits B r.2 r.1 + (misfits B p'.2 r.1 + misfitTotal B L') := by
-        rw [misfitTotal_cons B r L, ← ih', h0, misfitTotal_cons B p' L', hc]
+        exact hcons (r.1, r.2 ∪ p'.2) L'
+      have e2 : misfitSum B (r :: L) = misfits B r.2 r.1 + (misfits B p'.2 r.1 + misfitSum B L') := by
+        rw [hcons r L, ← ih', h0, hcons p' L', hc]
       rw [e1, e2, misfits_union_eq B hd, Nat.add_assoc]
-    · rw [h, misfitTotal_cons B r L, misfitTotal_cons B r (p' :: L'), ← h0, ih']
+    · rw [h, hcons r L, hcons r (p' :: L'), ← h0, ih']
 
 /-! ## The units of a partition, coloured -/
 
@@ -238,15 +232,6 @@ theorem exists_of_mem_coloured {U : List (Finset (Fin n))} {A : Fin U.length →
   obtain ⟨i, hi⟩ := List.mem_ofFn.1 h1
   exact ⟨i, hi⟩
 
-theorem misfitTotal_coloured (B : Finset (Fin n)) (U : List (Finset (Fin n))) (A : Fin U.length → Bool) :
-    misfitTotal B (coloured U A) = ∑ i, misfits B (U.get i) (A i) := by
-  have h : (coloured U A).map (fun p => misfits B p.2 p.1) = List.ofFn fun i => misfits B (U.get i) (A i) := by
-    unfold coloured
-    rw [List.map_ofFn]
-    rfl
-  unfold misfitTotal
-  rw [h, List.sum_ofFn]
-
 section Units
 
 variable {P : Finpartition (univ : Finset (Fin n))}
@@ -258,7 +243,7 @@ theorem part_eq {R R' : Finset (Fin n)} (hR : R ∈ P.parts) (hR' : R' ∈ P.par
   have h : Disjoint R R' := P.disjoint (Finset.mem_coe.2 hR) (Finset.mem_coe.2 hR') hne
   exact Finset.disjoint_left.1 h hi hi'
 
-theorem part_nonempty {R : Finset (Fin n)} (hR : R ∈ P.parts) : R.Nonempty := 
+theorem part_nonempty {R : Finset (Fin n)} (hR : R ∈ P.parts) : R.Nonempty :=
   P.nonempty_of_mem_parts hR
 
 theorem exists_part (P : Finpartition (univ : Finset (Fin n))) (i : Fin n) : ∃ R ∈ P.parts, i ∈ R :=
@@ -461,12 +446,6 @@ end UnitList
 
 /-! ## Constants -/
 
-theorem one_le_signCost (hq : 1 < q) : 1 ≤ signCost q := by
-  have h0 : 0 < q - 1 := by linarith only [hq]
-  unfold signCost
-  rw [one_le_div h0]
-  linarith only [hq]
-
 theorem one_le_cutCost (hq : 1 < q) : 1 ≤ cutCost q := by
   have h1 : q⁻¹ < 1 := inv_lt_one_of_one_lt₀ hq
   have h0 : 0 < q⁻¹ := inv_pos.2 (by linarith only [hq])
@@ -542,15 +521,15 @@ theorem abs_term_le (hq : 1 < q) (T : List (Gate n)) {P : Finpartition (univ : F
   have hs0 : 0 ≤ signCost q := zero_le_one.trans (one_le_signCost hq)
   have hcut0 : 0 ≤ cutCost q := zero_le_one.trans (one_le_cutCost hq)
   have hK0 : 0 ≤ runCost q := zero_le_one.trans (one_le_runCost hq)
-  have hmis : ∀ B : Finset (Fin n), misfitTotal B (runs (coloured U A)) = ∑ i, misfits B (U.get i) (A i) := fun B =>
-    (misfitTotal_runs B _ hdis).trans (misfitTotal_coloured B U A)
+  have hmis : ∀ B : Finset (Fin n), misfitSum B (runs (coloured U A)) = ∑ i, misfits B (U.get i) (A i) := fun B =>
+    (misfitSum_runs B _ hdis).trans (misfitSum_coloured B U A)
   -- the coefficient of a set is at most the weight of the colouring
   have hcB : ∀ B, 2 * runCost q ^ (runs (coloured U A)).length * c B ≤
       2 * kappaPow n q * pathTerm q (runCost q) U B A := by
     intro B
     by_cases hA : Agrees B (runs (coloured U A))
     · have h6 : c B ≤ kappaPow n q * q⁻¹ ^ ∑ i, misfits B (U.get i) (A i) := by
-        have h7 : c B ≤ kappaPow n q * q⁻¹ ^ misfitTotal B (runs (coloured U A)) := hc3 B
+        have h7 : c B ≤ kappaPow n q * q⁻¹ ^ misfitSum B (runs (coloured U A)) := hc3 B
         rw [hmis B] at h7
         exact h7
       have h8 : 0 ≤ 2 * runCost q ^ (runs (coloured U A)).length := mul_nonneg zero_le_two (pow_nonneg hK0 _)

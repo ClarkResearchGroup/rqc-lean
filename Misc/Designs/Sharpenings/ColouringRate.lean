@@ -36,8 +36,7 @@ This file uses private lemmas of `Designs/Weak/Relative/SecondMoments/CrossingRa
 open private mergeList_eq_comp sum_powerset_disjoint from Designs.Weak.Relative.SecondMoments.CrossingRate
 open private move_cases mergeList_le one_le_numLabels tilt tilt_append tilt_mono tilt_const_mul tilt_add tilt_h
   mean_tilt pPrime_nonneg mean_mul_const oneG oneG_le den_pos kernel_eq from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
-open private IsCPMap.smul isCPMap_sum isCPMap_mpMap mpMap_sub mpMap_smul mpMap_sum mean_kernel_parity
-  from Designs.Weak.Relative.SecondMoments.ChannelComparison
+open private mean_kernel_parity from Designs.Weak.Relative.SecondMoments.ChannelComparison
 open private channel_concat_append exists_split exp_sub_le exp_neg_le pPrime_pos from Designs.Weak.Relative.SecondMoments.CriterionProof
 
 open Finset

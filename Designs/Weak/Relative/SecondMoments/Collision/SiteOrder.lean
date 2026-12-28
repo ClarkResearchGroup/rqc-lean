@@ -345,20 +345,6 @@ theorem reach_of_connected {σ : Equiv.Perm (Fin n)} {W : List (Gate n)} (hW : (
 
 /-! ## One gate -/
 
-theorem moveRate_pos' (hq : 1 < q) : 0 < moveRate q := by
-  have hq0 : 0 < q := by linarith
-  have h1 : 0 < q ^ 2 + 1 := by positivity
-  unfold moveRate
-  exact div_pos hq0 h1
-
-theorem two_moveRate_le_one (q : ℝ) : 2 * moveRate q ≤ 1 := by
-  have h1 : 0 < q ^ 2 + 1 := by positivity
-  have h2 : 2 * moveRate q = 2 * q / (q ^ 2 + 1) := by
-    unfold moveRate
-    ring
-  rw [h2, div_le_one h1]
-  nlinarith [sq_nonneg (q - 1)]
-
 /-- Adding both sites of a conflict changes the membership of one site. -/
 theorem exists_insert_diff {A : Finset (Fin n)} {i j : Fin n} (h : ¬(i ∈ A ↔ j ∈ A)) :
     ∃ z, ∀ x, x ≠ z → (x ∈ insert i (insert j A) ↔ x ∈ A) := by
@@ -407,19 +393,6 @@ theorem erase_agree (A : Finset (Fin n)) (i j : Fin n) :
     i ∈ (A.erase i).erase j ↔ j ∈ (A.erase i).erase j :=
   iff_of_false (fun h => (mem_erase.1 (mem_erase.1 h).2).1 rfl) (fun h => (mem_erase.1 h).1 rfl)
 
-/-- Changing the membership of one site changes the distance to `E` by at most one. -/
-theorem card_symmDiff_le_add_one (E : Finset (Fin n)) {A B : Finset (Fin n)} (z : Fin n)
-    (h : ∀ x, x ≠ z → (x ∈ B ↔ x ∈ A)) : (symmDiff E B).card ≤ (symmDiff E A).card + 1 := by
-  have hsub : symmDiff E B ⊆ insert z (symmDiff E A) := by
-    intro x hx
-    by_cases hxz : x = z
-    · exact mem_insert.2 (Or.inl hxz)
-    · refine mem_insert.2 (Or.inr ?_)
-      rw [mem_symmDiff] at hx ⊢
-      rw [h x hxz] at hx
-      exact hx
-  exact (card_le_card hsub).trans (card_insert_le _ _)
-
 /-- The arithmetic of one outcome of a conflict. -/
 theorem half_step {u y P Y Y' R f : ℝ} (hu : 0 ≤ u) (hP : 0 ≤ P) (hY : 0 ≤ Y) (h1 : f ≤ P * Y')
     (h2 : Y' ≤ Y * y) (h3 : P * (2 * u * y) ≤ R) : u * f ≤ R * Y / 2 := by
@@ -439,7 +412,7 @@ theorem exists_perm (hq : 1 < q) (W : List (Gate n)) :
       ∀ y : ℝ, 1 ≤ y → 2 * moveRate q * y ≤ 1 → ∀ E A : Finset (Fin n),
         setAct q W (fun B => y ^ (symmDiff E B).card) A ≤
           (2 * moveRate q * y) ^ ((changes σ A + 1) / 2) * y ^ (symmDiff E A).card := by
-  have hu : 0 ≤ moveRate q := (moveRate_pos' hq).le
+  have hu : 0 ≤ moveRate q := (moveRate_pos hq).le
   induction W using List.reverseRecOn with
   | nil =>
     refine ⟨Equiv.refl (Fin n), fun e he => ?_, fun y _ _ E A => ?_⟩
@@ -578,7 +551,7 @@ theorem exists_order (hq : 1 < q) (W : List (Gate n)) (hW : ConnectedWord W) :
   obtain ⟨F, hF, hcut⟩ := SiteOrder.exists_orbit_order σ x (SiteOrder.reach_of_connected hW' hσ x)
   refine ⟨F, hF, fun y hy ht => ⟨setAct_mono hq W, fun E A m _ _ hmF => ?_⟩⟩
   have hy0 : 0 ≤ y := zero_le_one.trans hy
-  have hu : 0 ≤ moveRate q := (SiteOrder.moveRate_pos' hq).le
+  have hu : 0 ≤ moveRate q := (moveRate_pos hq).le
   have ht0 : 0 ≤ 2 * moveRate q * y := mul_nonneg (mul_nonneg zero_le_two hu) hy0
   have hle : (fun B : Finset (Fin n) => if Transient B then y ^ (symmDiff E B).card else 0) ≤
       fun B => y ^ (symmDiff E B).card := by
@@ -605,9 +578,9 @@ theorem setAct_transient_le (hq : 1 < q) (W : List (Gate n)) (hW : ConnectedWord
   by_cases hA : Transient A
   · have hW' : (gateGraph W).Connected := hW
     obtain ⟨σ, hσ, hb⟩ := SiteOrder.exists_perm hq W
-    have hu : 0 ≤ moveRate q := (SiteOrder.moveRate_pos' hq).le
+    have hu : 0 ≤ moveRate q := (moveRate_pos hq).le
     have ht0 : 0 ≤ 2 * moveRate q := mul_nonneg zero_le_two hu
-    have ht1 : 2 * moveRate q ≤ 1 := SiteOrder.two_moveRate_le_one q
+    have ht1 : 2 * moveRate q ≤ 1 := (two_mul_moveRate_lt hq).le
     have hch : 1 ≤ SiteOrder.changes σ A :=
       SiteOrder.one_le_changes (SiteOrder.reach_of_connected hW' hσ) hA
     have hle : c ≤ fun B => M * (1 : ℝ) ^ (symmDiff A B).card := by

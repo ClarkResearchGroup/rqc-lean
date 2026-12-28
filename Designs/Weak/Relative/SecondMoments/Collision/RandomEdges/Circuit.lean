@@ -29,7 +29,7 @@ the labels that are all `plus`, and `r = exp (- log⁺ (M/ε))`.
   its Haar value (`abs_middle_le`). This uses the label-chain theorem for `S` followed by `G₁`; the gates `G₀` act as a
   stochastic matrix.
 * The mean over `G₀` of `λ` to the power of the number of sites of `F` that `G₀` leaves untouched is at most
-  `(1 + (λ - 1) (1 - 1/(2E))^j)^|F|` (`mean_pow_untouched_le`), and `(λ - 1) (1 - 1/(2E))^j ≤ r (g - 1)`.
+  `(1 + (λ - 1) (1 - 1/(2E))^j)^|F|` (`mean_pow_untouched_iid_le`), and `(λ - 1) (1 - 1/(2E))^j ≤ r (g - 1)`.
 * So for fixed `S` the means over `G₁` and `G₀` of `λ^u K` and of `(2 - λ^u) K`, where `u` and `K` belong to the whole
   list, are at most `1 + r (W(S) - 1)` and at least `1 - r (W(S) - 1)` times the Haar value (`upper_block`,
   `lower_block`, `weight_le`).
@@ -112,12 +112,12 @@ theorem mean_affine (X : RandomSchedule n) (a b : ℝ) (f : List (Edge n) → �
 
 theorem untouched_nil : untouched ([] : List (Edge n)) = univ := by
   ext k
-  simp [mem_untouched_iff]
+  simp [mem_untouched]
 
 theorem inter_untouched_cons (F : Finset (Fin n)) (e : Edge n) (G : List (Edge n)) :
     F ∩ untouched (e :: G) = ((F.erase e.1.1).erase e.1.2) ∩ untouched G := by
   ext k
-  simp only [Finset.mem_inter, mem_untouched_iff, Finset.mem_erase, List.mem_cons, forall_eq_or_imp]
+  simp only [Finset.mem_inter, mem_untouched, Finset.mem_erase, List.mem_cons, forall_eq_or_imp]
   constructor
   · rintro ⟨hF, ⟨h1, h2⟩, h⟩
     exact ⟨⟨h2.symm, h1.symm, hF⟩, h⟩
@@ -125,7 +125,7 @@ theorem inter_untouched_cons (F : Finset (Fin n)) (e : Edge n) (G : List (Edge n
     exact ⟨hF, ⟨h1.symm, h2.symm⟩, h⟩
 
 /-- **Untouched sites of `j` independent gates**, if every gate acts on every site with probability at least `κ`. -/
-theorem mean_pow_untouched_le {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) {κ μ : ℝ} (hκ0 : 0 ≤ κ)
+theorem mean_pow_untouched_iid_le {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) {κ μ : ℝ} (hκ0 : 0 ≤ κ)
     (hκ1 : κ ≤ 1) (hμ : 0 ≤ μ)
     (hκ : ∀ z, κ ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0)) (j : ℕ) :
     ∀ F : Finset (Fin n), (iidSchedule w h0 h1 j).mean (fun G => (1 + μ) ^ (F ∩ untouched G).card) ≤
@@ -163,8 +163,8 @@ theorem gateList_blocks (S G₁ G₀ : List (Edge n)) :
 theorem card_untouched_blocks_le (S G₁ G₀ : List (Edge n)) :
     (untouched (S ++ (G₁ ++ G₀))).card ≤ (untouched S ∩ untouched G₀).card := by
   refine Finset.card_le_card fun k hk => ?_
-  rw [mem_untouched_iff] at hk
-  refine Finset.mem_inter.2 ⟨mem_untouched_iff.2 fun e he => ?_, mem_untouched_iff.2 fun e he => ?_⟩
+  rw [mem_untouched] at hk
+  refine Finset.mem_inter.2 ⟨mem_untouched.2 fun e he => ?_, mem_untouched.2 fun e he => ?_⟩
   · exact hk e (List.mem_append.2 (Or.inl he))
   · exact hk e (List.mem_append.2 (Or.inr (List.mem_append.2 (Or.inr he))))
 
@@ -370,10 +370,8 @@ theorem middle_rate {C E L s : ℝ} (hC : 1 ≤ C) (hE : 1 ≤ E) (hs : C * E * 
         ring
 
 /-- The rate of the last block. -/
-theorem last_rate {A E L δ₀ : ℝ} {j : ℕ} (hE : 1 ≤ E) (hδ₀ : 0 ≤ δ₀) (hA : 0 ≤ A) (hj : 2 * E * (A + L) ≤ j) :
+theorem last_rate {A E L δ₀ : ℝ} {j : ℕ} (hE : 1 ≤ E) (hδ₀ : 0 ≤ δ₀) (hj : 2 * E * (A + L) ≤ j) :
     δ₀ * A * (1 - 1 / E / 2) ^ j ≤ Real.exp (-L) * δ₀ := by
-  -- `A ≥ 0` holds in the application, but the proof does not need it
-  have _ := hA
   have hE0 : 0 < E := by linarith only [hE]
   have h1E : 1 / E ≤ 1 := (div_le_one hE0).2 hE
   have h1 : (1 - 1 / E / 2) ^ j ≤ Real.exp (-(1 / E / 2)) ^ j :=
@@ -474,7 +472,7 @@ end Chain
 
 /-- **From the label chain to circuits, random edges.** -/
 theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hG : G.Connected) {C A M ε : ℝ} (hC : 1 ≤ C) (hA : ((q : ℝ) - 1) / 2 * A = twirlConst q - 1) (hA0 : 0 ≤ A)
+    (hG : G.Connected) {C A M ε : ℝ} (hC : 1 ≤ C) (hA : ((q : ℝ) - 1) / 2 * A = twirlConst q - 1)
     (hM : 0 ≤ M) (hε : 0 < ε) (x : Reg n q) (T s j : ℕ)
     (h : ∀ (t : ℕ) (R : List (Gate n)), C * reE G ≤ t → ∀ a b : Config n, parity a = parity b →
       |(∑ γ : Fin t → Edge n, schedWeight (reW G) γ * schedKernel (q : ℝ)
@@ -515,7 +513,7 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
   have hθ0 : 0 ≤ C * Real.exp (-((s : ℝ) / (C * reE G))) := mul_nonneg hC0.le (Real.exp_pos _).le
   have hδ : (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j ≤ r * (((q : ℝ) - 1) / 2) := by
     rw [← hA]
-    exact last_rate hE hδ₀ hA0 hj
+    exact last_rate hE hδ₀ hj
   have hl := two_le_twirlConst hq
   have h1E : 1 / (reE G : ℝ) ≤ 1 := (div_le_one (by linarith only [hE])).2 hE
   have h1E0 : 0 ≤ 1 / (reE G : ℝ) := div_nonneg zero_le_one (by linarith only [hE])
@@ -529,7 +527,7 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
       (fun G₀ => twirlConst q ^ (untouched S ∩ untouched G₀).card) ≤
         (1 + (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j) ^ (untouched S).card := by
     intro S
-    have h2 := mean_pow_untouched_le h0 h1 h1E0 h1E (by linarith only [hl] : 0 ≤ twirlConst q - 1)
+    have h2 := mean_pow_untouched_iid_le h0 h1 h1E0 h1E (by linarith only [hl] : 0 ≤ twirlConst q - 1)
       (hcut.le_site hn) j (untouched S)
     rw [add_sub_cancel] at h2
     exact h2
@@ -651,7 +649,7 @@ theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdge
     rw [Nat.cast_add T (s + j)] at hT
     linarith only [hT]
   obtain ⟨h1, h2⟩ := lengths hA0 hC hE hL hk hs' hj'
-  exact relativeDesign_of_lengths hn hq G hG hC hA hA0 hM hε x T s j
+  exact relativeDesign_of_lengths hn hq G hG hC hA hM hε x T s j
     (fun t R ht a b hab => hmain n t G R hn hG ht a b hab) hcoll h1 h2
 
 end BlockEquilibration.Collision

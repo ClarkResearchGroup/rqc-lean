@@ -430,9 +430,6 @@ theorem prod_unitQ (P : Finpartition (univ : Finset (Fin n))) (q : ℝ) :
 
 /-! ## The Haar density -/
 
-theorem parity_cases (x : Config n) : parity x = 1 ∨ parity x = -1 :=
-  prod_pm univ (fun i => spin (x i)) fun _ => spin_cases _
-
 /-- The Haar density is `(1 + χ(a) χ(x))/(1 + χ(a) q^{-n})`. -/
 theorem haarDensity_eq (hq : 1 < q) (a x : Config n) :
     haarDensity q a x = (1 + parity a * parity x) / (1 + parity a * q⁻¹ ^ n) := by

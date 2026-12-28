@@ -5,7 +5,7 @@ import Designs.Weak.Relative.SecondMoments.Collision.BlockRules
 
 `abs_act_blockProd_le`: after any schedule, the value of a product of `k` coloured blocks at any label is at most
 `((q+1)/(q-1))^k` times its value at `plus`. A gate maps such a product to a combination, with nonnegative coefficients,
-of products with at most as many blocks (rules R1 to R5 of `r2_conjI_prove.md`, proved in `BlockRules.lean`).
+of products with at most as many blocks (rules R1 to R5, proved in `BlockRules.lean`).
 
 `BlockCone.act` extends this from one gate to a schedule, `BlockCone.abs_le` is the bound for one combination, and
 `exists_signedProd` writes a product of coloured blocks as a signed product.
@@ -53,12 +53,6 @@ theorem charF_at_plus (R : Finset (Fin n)) : charF R (plus : Config n) = 1 := by
   refine Finset.prod_eq_one fun i _ => ?_
   simp [plus, spin]
 
-theorem signCost_ge_one (hq : 1 < q) : 1 ≤ signCost q := by
-  have h0 : 0 < q - 1 := by linarith
-  unfold signCost
-  rw [le_div_iff₀ h0]
-  linarith
-
 theorem xFactor_empty (q : ℝ) (b : Config n) : xFactor q (∅ : Finset (Fin n)) b = 0 := by
   simp [xFactor, charF]
 
@@ -97,7 +91,7 @@ theorem abs_xFactor_le (hq : 1 < q) (R : Finset (Fin n)) (b : Config n) :
 
 theorem abs_xProd_le (hq : 1 < q) (b : Config n) (L : List (Finset (Fin n))) :
     |xProd q L b| ≤ signCost q ^ L.length * xProd q L plus ∧ 0 ≤ xProd q L (plus : Config n) := by
-  have hr : 0 ≤ signCost q := zero_le_one.trans (signCost_ge_one hq)
+  have hr : 0 ≤ signCost q := zero_le_one.trans (one_le_signCost hq)
   induction L with
   | nil =>
     have h : ∀ y : Config n, xProd q [] y = 1 := fun y => by simp [xProd]
@@ -120,7 +114,7 @@ theorem BlockCone.abs_le (hq : 1 < q) {k : ℕ} {f : Config n → ℝ} (h : Bloc
   induction h with
   | mk C L hL hk =>
     obtain ⟨h1, h2⟩ := abs_xProd_le hq b L
-    have h3 : signCost q ^ L.length ≤ signCost q ^ k := pow_le_pow_right₀ (signCost_ge_one hq) hk
+    have h3 : signCost q ^ L.length ≤ signCost q ^ k := pow_le_pow_right₀ (one_le_signCost hq) hk
     rw [signedProd_eq C L b, signedProd_eq C L plus, abs_mul, abs_charF, charF_at_plus, one_mul, one_mul]
     exact h1.trans (mul_le_mul_of_nonneg_right h3 h2)
   | @add f g _ _ ihf ihg =>
@@ -188,7 +182,8 @@ theorem exists_signedProd (L : List (Bool × Finset (Fin n))) (hd : L.Pairwise f
 end BlockRules
 
 open BlockRules in
-/-- Theorem 1 of `r2_conjI_prove.md`. The blocks may be empty and need not cover all sites. -/
+/-- After any schedule, the value of a product of coloured blocks at any label is at most `signCost q` to the number of
+blocks times its value at `plus`. The blocks may be empty and need not cover all sites. -/
 theorem abs_act_blockProd_le (hq : 1 < q) (S : List (Gate n)) (L : List (Bool × Finset (Fin n)))
     (hd : L.Pairwise fun p p' => Disjoint p.2 p'.2) (b : Config n) :
     |act q S (blockProd q L) b| ≤ signCost q ^ L.length * act q S (blockProd q L) plus := by

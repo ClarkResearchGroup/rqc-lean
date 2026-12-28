@@ -3,9 +3,9 @@ import Designs.Weak.Relative.SecondMoments.Collision.Defs
 /-!
 # Repeated steps win against the cuts
 
-Step 6 of the plan. `iterate_le`: let `f` be a function on sets that vanishes at the empty set and the set of all sites
-and satisfies `f B ≤ K R^(cuts F E) y^|E Δ B|` for every `E`. If one step satisfies `StepBound` with the factor `κ m`
-and `R^m (κ m)^k ≤ 2^(-m)` for all `m ≥ 1`, then `k` steps bring `f` below `K`.
+`iterate_le`: let `f` be a function on sets that vanishes at the empty set and the set of all sites and satisfies
+`f B ≤ K R^(cuts F E) y^|E Δ B|` for every `E`. If one step satisfies `StepBound` with the factor `κ m` and
+`R^m (κ m)^k ≤ 2^(-m)` for all `m ≥ 1`, then `k` steps bring `f` below `K`.
 
 `Walks.guarded F m T f j` is the part of `T^j f` that comes from walks on which every set has at least `m` cuts. The
 difference of these parts for `m` and `m + 1` comes from the walks whose smallest number of cuts is `m`. It is at most

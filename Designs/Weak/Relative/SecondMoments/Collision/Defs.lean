@@ -19,6 +19,9 @@ and `schedKernel q S` the transition kernel of a schedule `S` (the first gate of
 * `LooseRare q c η f`: `f` is a mixture of unit states whose parts are single sites, sets with at least `c` sites, or
   the set of all sites, and all sites of `Z` are single with probability at most `η ^ |Z|`.
 * `cuts F A`: how often the membership in `A` changes along the list `F` of sites.
+
+The last section has facts that several files use: bounds on the rates `moveRate` and `signCost`, and lemmas on
+concatenated and reversed schedules and on the distance `|E Δ A|` of two sets.
 -/
 
 open Finset
@@ -123,11 +126,65 @@ def ConnectedWord (W : List (Gate n)) : Prop := (gateGraph W).Connected
 /-- `m` copies of `W`, one after the other. -/
 def repeated (W : List (Gate n)) (m : ℕ) : List (Gate n) := (List.replicate m W).flatten
 
-/-- Condition (P) of the plan: a step `T` on coefficients is monotone, and from a transient set with at least `m` cuts
+/-- A step `T` on coefficients is monotone, and from a transient set with at least `m` cuts
 along `F` it has total weight at most `κ m`, also when every changed site is charged a factor `y`. -/
 def StepBound (F : List (Fin n)) (y : ℝ) (κ : ℕ → ℝ) (T : (Finset (Fin n) → ℝ) → Finset (Fin n) → ℝ) : Prop :=
   Monotone T ∧ ∀ (E A : Finset (Fin n)) (m : ℕ), 1 ≤ m → Transient A → m ≤ cuts F A →
     T (fun B => if Transient B then y ^ (symmDiff E B).card else 0) A ≤ κ m * y ^ (symmDiff E A).card
+
+/-! ## Facts that several files use -/
+
+theorem moveRate_pos {q : ℝ} (hq : 1 < q) : 0 < moveRate q :=
+  div_pos (zero_lt_one.trans hq) (add_pos_of_nonneg_of_pos (sq_nonneg q) one_pos)
+
+theorem two_mul_moveRate_lt {q : ℝ} (hq : 1 < q) : 2 * moveRate q < 1 := by
+  have h1 : 0 < q ^ 2 + 1 := add_pos_of_nonneg_of_pos (sq_nonneg q) one_pos
+  have h2 : 0 < (q - 1) ^ 2 := pow_pos (sub_pos.2 hq) 2
+  have h3 : (q - 1) ^ 2 = q ^ 2 + 1 - 2 * q := by ring
+  unfold moveRate
+  rw [← mul_div_assoc, div_lt_one h1]
+  linarith only [h2, h3]
+
+/-- `u (1 + q⁻²) = q⁻¹`. -/
+theorem moveRate_mul {q : ℝ} (hq : 1 < q) : moveRate q * (1 + q⁻¹ ^ 2) = q⁻¹ := by
+  have hq0 : q ≠ 0 := by linarith
+  have h1 : q ^ 2 + 1 ≠ 0 := by positivity
+  have h2 : q * q⁻¹ = 1 := mul_inv_cancel₀ hq0
+  unfold moveRate
+  rw [div_mul_eq_mul_div, div_eq_iff h1]
+  linear_combination (q⁻¹ - q) * h2
+
+theorem one_le_signCost {q : ℝ} (hq : 1 < q) : 1 ≤ signCost q := by
+  have h0 : 0 < q - 1 := by linarith only [hq]
+  unfold signCost
+  rw [one_le_div h0]
+  linarith only [hq]
+
+theorem act_append {q : ℝ} (S T : List (Gate n)) (f : Config n → ℝ) : act q (S ++ T) f = act q T (act q S f) := by
+  induction S generalizing f with
+  | nil => rfl
+  | cons e S ih => exact ih (gateAvg q e f)
+
+theorem connectedWord_reverse {W : List (Gate n)} (h : ConnectedWord W) : ConnectedWord W.reverse := by
+  have h1 : gateGraph W.reverse = gateGraph W := by
+    unfold gateGraph
+    simp only [List.mem_reverse]
+  unfold ConnectedWord
+  rw [h1]
+  exact h
+
+/-- Changing the membership of one site changes the distance to `E` by at most one. -/
+theorem card_symmDiff_le_add_one (E : Finset (Fin n)) {A B : Finset (Fin n)} (z : Fin n)
+    (h : ∀ x, x ≠ z → (x ∈ B ↔ x ∈ A)) : (symmDiff E B).card ≤ (symmDiff E A).card + 1 := by
+  have hsub : symmDiff E B ⊆ insert z (symmDiff E A) := by
+    intro x hx
+    by_cases hxz : x = z
+    · exact mem_insert.2 (Or.inl hxz)
+    · refine mem_insert.2 (Or.inr ?_)
+      rw [mem_symmDiff] at hx ⊢
+      rw [h x hxz] at hx
+      exact hx
+  exact (card_le_card hsub).trans (card_insert_le _ _)
 
 end BlockEquilibration.Collision
 

@@ -30,79 +30,20 @@ open StrongDesign
 
 variable {n q : ℕ}
 
-/-! ## The completely positive order -/
-
-theorem cp_add {L M : OpMap n q} (hL : IsCPMap L) (hM : IsCPMap M) : IsCPMap (L + M) := by
-  intro R _ _ X hX
-  have h : ancillaExt (L + M) X = ancillaExt L X + ancillaExt M X := rfl
-  rw [h]
-  exact (hL R X hX).add (hM R X hX)
-
-theorem cp_smul {L : OpMap n q} (hL : IsCPMap L) {c : ℝ} (hc : 0 ≤ c) : IsCPMap ((c : ℂ) • L) := by
-  intro R _ _ X hX
-  have h : ancillaExt ((c : ℂ) • L) X = (c : ℂ) • ancillaExt L X := rfl
-  rw [h]
-  exact (hL R X hX).smul (by exact_mod_cast hc)
-
-theorem cp_zero : IsCPMap (0 : OpMap n q) := by
-  intro R _ _ X _
-  have h : ancillaExt (0 : OpMap n q) X = 0 := rfl
-  rw [h]
-  exact Matrix.PosSemidef.zero
-
-theorem cp_sum {ι : Type*} (s : Finset ι) {L : ι → OpMap n q} (h : ∀ i ∈ s, IsCPMap (L i)) :
-    IsCPMap (∑ i ∈ s, L i) :=
-  Finset.sum_induction _ _ (fun _ _ => cp_add) cp_zero h
-
 /-! ## Measure-and-prepare maps -/
-
-theorem mpMap_eq (w : Config n → Config n → ℝ) (Z : Op n q) :
-    mpMap w Z = ∑ τ, ∑ σ, ((w σ τ : ℂ) * qCoeff τ Z) • Qop σ := rfl
-
-theorem ancillaExt_mpMap_eq {R : Type} (w : Config n → Config n → ℝ) (X : TwoCopyOp n q R) :
-    ancillaExt (mpMap w) X = mp X w := by
-  ext a b
-  simp only [ancillaExt, mpMap_eq, mp, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply]
-
-theorem cp_mpMap (hq : 2 ≤ q) {w : Config n → Config n → ℝ} (hw : ∀ σ τ, 0 ≤ w σ τ) :
-    IsCPMap (mpMap w : OpMap n q) := by
-  intro R _ _ X hX
-  rw [ancillaExt_mpMap_eq]
-  exact posSemidef_measurePrepare hq w hw hX
-
-theorem mpMap_sub_eq (u v : Config n → Config n → ℝ) :
-    (mpMap u - mpMap v : OpMap n q) = mpMap fun σ τ => u σ τ - v σ τ := by
-  ext1 Z
-  simp only [LinearMap.sub_apply, mpMap_eq, ← Finset.sum_sub_distrib, ← sub_smul, ← sub_mul]
-  push_cast
-  rfl
-
-theorem mpMap_smul_eq (c : ℝ) (u : Config n → Config n → ℝ) :
-    ((c : ℂ) • mpMap u : OpMap n q) = mpMap fun σ τ => c * u σ τ := by
-  ext1 Z
-  simp only [LinearMap.smul_apply, mpMap_eq, Finset.smul_sum, smul_smul]
-  push_cast
-  simp only [mul_assoc]
-
-theorem mpMap_sum_eq {ι : Type*} (s : Finset ι) (u : ι → Config n → Config n → ℝ) :
-    (∑ i ∈ s, mpMap (u i) : OpMap n q) = mpMap fun σ τ => ∑ i ∈ s, u i σ τ := by
-  ext1 Z
-  simp only [LinearMap.sum_apply, mpMap_eq, Complex.ofReal_sum, Finset.sum_mul, Finset.sum_smul]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun τ _ => Finset.sum_comm
 
 /-- The mean over a random schedule of measure-and-prepare maps minus the channel. -/
 theorem sum_smul_mpMap_sub (X : RandomSchedule n) (w : List (Edge n) → Config n → Config n → ℝ) :
     ∑ ω, (X.prob ω : ℂ) • ((mpMap (w (X.sched ω)) : OpMap n q) - schedMoment (gateList (X.sched ω))) =
       (mpMap fun σ τ => X.mean fun S => w S σ τ : OpMap n q) - X.channel q := by
-  simp only [smul_sub, Finset.sum_sub_distrib, mpMap_smul_eq, mpMap_sum_eq]
+  simp only [smul_sub, Finset.sum_sub_distrib, mpMap_smul, mpMap_sum]
   rfl
 
 /-- The channel minus the mean over a random schedule of measure-and-prepare maps. -/
 theorem sum_smul_sub_mpMap (X : RandomSchedule n) (w : List (Edge n) → Config n → Config n → ℝ) :
     ∑ ω, (X.prob ω : ℂ) • ((schedMoment (gateList (X.sched ω)) : OpMap n q) - mpMap (w (X.sched ω))) =
       X.channel q - (mpMap fun σ τ => X.mean fun S => w S σ τ : OpMap n q) := by
-  simp only [smul_sub, Finset.sum_sub_distrib, mpMap_smul_eq, mpMap_sum_eq]
+  simp only [smul_sub, Finset.sum_sub_distrib, mpMap_smul, mpMap_sum]
   rfl
 
 /-! ## The label chain -/
@@ -189,7 +130,7 @@ theorem cp_upper (hq : 2 ≤ q) (S : List (Edge n)) :
     IsCPMap ((mpMap fun σ τ => twirlConst q ^ (untouched S).card * schedKernel (q : ℝ) (gateList S) σ τ : OpMap n q) -
       schedMoment (gateList S)) := by
   have h := isCPMap_twirl_sub hq S
-  rw [allTwirl_comp_schedMoment hq, mpMap_smul_eq] at h
+  rw [allTwirl_comp_schedMoment hq, mpMap_smul] at h
   exact h
 
 /-- Lower bound for one schedule, by `2 - λ^u` times its label chain. -/
@@ -199,8 +140,8 @@ theorem cp_lower (hq : 2 ≤ q) (S : List (Edge n)) :
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hl := two_le_twirlConst hq
   rcases Finset.eq_empty_or_nonempty (untouched S) with h | h
-  · rw [schedMoment_eq_mpMap hq h, mpMap_sub_eq]
-    refine cp_mpMap hq fun σ τ => ?_
+  · rw [schedMoment_eq_mpMap hq h, mpMap_sub]
+    refine isCPMap_mpMap hq fun σ τ => ?_
     rw [h, Finset.card_empty, pow_zero]
     have e : schedKernel (q : ℝ) (gateList S) σ τ - (2 - 1) * schedKernel (q : ℝ) (gateList S) σ τ = 0 := by ring
     exact e.ge
@@ -208,12 +149,12 @@ theorem cp_lower (hq : 2 ≤ q) (S : List (Edge n)) :
       hl.trans (le_self_pow₀ (by linarith only [hl]) (Finset.card_pos.2 h).ne')
     have h2 : IsCPMap (mpMap fun σ τ =>
         (twirlConst q ^ (untouched S).card - 2) * schedKernel (q : ℝ) (gateList S) σ τ : OpMap n q) :=
-      cp_mpMap hq fun σ τ => mul_nonneg (sub_nonneg.2 hpow) (kernel_nonneg hq' _ σ τ)
+      isCPMap_mpMap hq fun σ τ => mul_nonneg (sub_nonneg.2 hpow) (kernel_nonneg hq' _ σ τ)
     have e : (mpMap fun σ τ =>
           (2 - twirlConst q ^ (untouched S).card) * schedKernel (q : ℝ) (gateList S) σ τ : OpMap n q) =
         ((-1 : ℝ) : ℂ) • mpMap fun σ τ =>
           (twirlConst q ^ (untouched S).card - 2) * schedKernel (q : ℝ) (gateList S) σ τ := by
-      rw [mpMap_smul_eq]
+      rw [mpMap_smul]
       refine congrArg mpMap (funext fun σ => funext fun τ => ?_)
       ring
     have key : ∀ A B : OpMap n q, A - ((-1 : ℝ) : ℂ) • B = A + B := fun A B => by
@@ -222,7 +163,7 @@ theorem cp_lower (hq : 2 ≤ q) (S : List (Edge n)) :
       rw [Complex.ofReal_neg, Complex.ofReal_one]
       ring
     exact (congrArg (fun X => IsCPMap ((schedMoment (gateList S) : OpMap n q) - X)) e).mpr
-      ((congrArg IsCPMap (key _ _)).mpr (cp_add (isCPMap_schedMoment (gateList S)) h2))
+      ((congrArg IsCPMap (key _ _)).mpr (IsCPMap.add (isCPMap_schedMoment (gateList S)) h2))
 
 /-! ## Random schedules -/
 
@@ -243,11 +184,11 @@ theorem momentLe_of_untouched (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule 
       twirlConst q ^ (untouched S).card * schedKernel (q : ℝ) (gateList S) σ τ : OpMap n q) - X.channel q) := by
     rw [← sum_smul_mpMap_sub X fun S σ τ =>
       twirlConst q ^ (untouched S).card * schedKernel (q : ℝ) (gateList S) σ τ]
-    exact cp_sum Finset.univ fun ω _ => cp_smul (cp_upper hq (X.sched ω)) (X.prob_nonneg ω)
+    exact isCPMap_sum Finset.univ fun ω _ => IsCPMap.smul (cp_upper hq (X.sched ω)) (X.prob_nonneg ω)
   have hrest : IsCPMap ((b : ℂ) • haarMap n q - mpMap fun σ τ => X.mean fun S =>
       twirlConst q ^ (untouched S).card * schedKernel (q : ℝ) (gateList S) σ τ) := by
-    rw [haarMap, mpMap_smul_eq, mpMap_sub_eq]
-    refine cp_mpMap hq fun σ τ => ?_
+    rw [haarMap, mpMap_smul, mpMap_sub]
+    refine isCPMap_mpMap hq fun σ τ => ?_
     by_cases hst : parity σ = parity τ
     · have e : sectorKernel (q : ℝ) σ τ = sectorWeight (q : ℝ) τ := by
         unfold sectorKernel
@@ -260,7 +201,7 @@ theorem momentLe_of_untouched (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule 
       have e' : X.mean (fun S => twirlConst q ^ (untouched S).card * schedKernel (q : ℝ) (gateList S) σ τ) = 0 :=
         mean_eq_zero X fun S => by rw [sched_parity hq' _ hst, mul_zero]
       rw [e, e', mul_zero, sub_zero]
-  have hall := cp_add hrest hsum
+  have hall := IsCPMap.add hrest hsum
   rw [sub_add_sub_cancel] at hall
   exact hall
 
@@ -276,12 +217,12 @@ theorem momentGe_of_untouched (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule 
       (2 - twirlConst q ^ (untouched S).card) * schedKernel (q : ℝ) (gateList S) σ τ) := by
     rw [← sum_smul_sub_mpMap X fun S σ τ =>
       (2 - twirlConst q ^ (untouched S).card) * schedKernel (q : ℝ) (gateList S) σ τ]
-    exact cp_sum Finset.univ fun ω _ => cp_smul (cp_lower hq (X.sched ω)) (X.prob_nonneg ω)
+    exact isCPMap_sum Finset.univ fun ω _ => IsCPMap.smul (cp_lower hq (X.sched ω)) (X.prob_nonneg ω)
   have hrest : IsCPMap ((mpMap fun σ τ => X.mean fun S =>
       (2 - twirlConst q ^ (untouched S).card) * schedKernel (q : ℝ) (gateList S) σ τ : OpMap n q) -
         (a : ℂ) • haarMap n q) := by
-    rw [haarMap, mpMap_smul_eq, mpMap_sub_eq]
-    refine cp_mpMap hq fun σ τ => ?_
+    rw [haarMap, mpMap_smul, mpMap_sub]
+    refine isCPMap_mpMap hq fun σ τ => ?_
     by_cases hst : parity σ = parity τ
     · have e : sectorKernel (q : ℝ) σ τ = sectorWeight (q : ℝ) τ := by
         unfold sectorKernel
@@ -295,7 +236,7 @@ theorem momentGe_of_untouched (hn : 1 ≤ n) (hq : 2 ≤ q) (X : RandomSchedule 
           schedKernel (q : ℝ) (gateList S) σ τ) = 0 :=
         mean_eq_zero X fun S => by rw [sched_parity hq' _ hst, mul_zero]
       rw [e, e', mul_zero, sub_zero]
-  have hall := cp_add hsum hrest
+  have hall := IsCPMap.add hsum hrest
   rw [sub_add_sub_cancel] at hall
   exact hall
 

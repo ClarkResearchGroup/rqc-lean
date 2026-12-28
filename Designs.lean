@@ -641,6 +641,7 @@ import Designs.Weak.Relative.SecondMoments.Collision.BlockRules
 import Designs.Weak.Relative.SecondMoments.Collision.Circuit
 import Designs.Weak.Relative.SecondMoments.Collision.CollisionProbability
 import Designs.Weak.Relative.SecondMoments.Collision.Cone
+import Designs.Weak.Relative.SecondMoments.Collision.Converse
 import Designs.Weak.Relative.SecondMoments.Collision.Defs
 import Designs.Weak.Relative.SecondMoments.Collision.Main
 import Designs.Weak.Relative.SecondMoments.Collision.MainSteps

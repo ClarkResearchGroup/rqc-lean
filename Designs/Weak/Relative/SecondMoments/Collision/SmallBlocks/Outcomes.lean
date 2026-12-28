@@ -49,13 +49,6 @@ theorem gateAvg_one (hq : 1 < q) (e : Gate n) : gateAvg q e (fun _ => 1) = fun _
 theorem act_cons (q : ℝ) (e : Gate n) (S : List (Gate n)) (f : Config n → ℝ) :
     act q (e :: S) f = act q S (gateAvg q e f) := rfl
 
-theorem act_append_list (q : ℝ) (S T : List (Gate n)) (f : Config n → ℝ) : act q (S ++ T) f = act q T (act q S f) := by
-  induction S generalizing f with
-  | nil => rfl
-  | cons e S ih =>
-    rw [List.cons_append, act_cons, act_cons]
-    exact ih _
-
 theorem act_nonneg (hq : 1 < q) (S : List (Gate n)) {f : Config n → ℝ} (hf : ∀ x, 0 ≤ f x) (x : Config n) :
     0 ≤ act q S f x := by
   induction S generalizing f with
@@ -80,7 +73,7 @@ theorem act_reverse (q : ℝ) (S : List (Gate n)) (f : Config n → ℝ) :
   | cons e S ih =>
     have h1 : schedKernel q (e :: S) = gateKernel q e * schedKernel q S := by simp [schedKernel]
     have h2 : act q (e :: S).reverse f = gateAvg q e (act q S.reverse f) := by
-      rw [List.reverse_cons, act_append_list]
+      rw [List.reverse_cons, act_append]
       rfl
     rw [h2, ih, h1, ← Matrix.mulVec_mulVec]
     rfl
@@ -141,24 +134,9 @@ theorem eq_sum_pointDensity (hq : 1 < q) (f : Config n → ℝ) :
 first site joins the block of the second, `none` that the two blocks merge. -/
 abbrev Outcome : Type := Option Bool
 
-theorem moveRate_pos (hq : 1 < q) : 0 < moveRate q := div_pos (by linarith) (by positivity)
-
-theorem two_mul_moveRate_lt (hq : 1 < q) : 2 * moveRate q < 1 := by
-  have h : 0 < q ^ 2 + 1 := by positivity
-  unfold moveRate
-  rw [← mul_div_assoc, div_lt_one h]
-  nlinarith [sq_nonneg (q - 1), mul_pos (sub_pos.2 hq) (sub_pos.2 hq)]
-
 theorem eta_eq (q : ℝ) : eta q = 2 * moveRate q := by
   unfold eta moveRate
   ring
-
-/-- `1/q = u (1 + 1/q²)`. -/
-theorem inv_eq_moveRate (hq : 1 < q) : q⁻¹ = moveRate q * (1 + q⁻¹ ^ 2) := by
-  have h0 : q ≠ 0 := by linarith
-  have h1 : q ^ 2 + 1 ≠ 0 := by positivity
-  unfold moveRate
-  field_simp
 
 /-- The probability that the site with label `t` joins the block of the site with label `s`. -/
 def joinRate (q : ℝ) (s t : Bool) : ℝ := if t then (if s then 2 * q / (q + 1) ^ 2 else 2 * moveRate q) else 0
@@ -330,9 +308,6 @@ def Outs.tail {e : Gate n} {W : List (Gate n)} (ω : Outs (e :: W)) : Outs W :=
 /-- Outcome `o` of the first gate and the outcomes `ω` of the others. -/
 def Outs.cons (e : Gate n) {W : List (Gate n)} (o : Outcome) (ω : Outs W) : Outs (e :: W) :=
   Prod.mk (α := Outcome) (β := Outs W) o ω
-
-theorem Outs.cons_head_tail {e : Gate n} {W : List (Gate n)} (ω : Outs (e :: W)) :
-    Outs.cons e (Outs.head ω) (Outs.tail ω) = ω := rfl
 
 theorem sum_outs_nil (f : Outs ([] : List (Gate n)) → ℝ) : ∑ ω, f ω = f () :=
   Fintype.sum_unique (fun p : Unit => f p)

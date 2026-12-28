@@ -5,10 +5,10 @@ import Designs.Weak.Relative.SecondMoments.Collision.SmallBlocks.Forget
 
 A site `y` is followed through a word as the set `track W ω {y}`. If a site lies in a small block at the end, it lies in
 one of these sets, which is small as well, and the sets that belong to different blocks are disjoint at all times
-(`exists_survives`, Step 1 of `r4_labels.md`). For labels with the product law the sets grow: with
+(`exists_survives`). For labels with the product law the sets grow: with
 `θ = (u/(1 - u))^{1/2}` the mean of `θ ^ size` falls by the factor `2 (u (1 - u))^{1/2} < 1` at every gate that leaves
-the set (`one_gate`, Step 3). Since the start labels are almost forgotten, the same holds for them up to a factor
-`(1 + ε) ^ 2` for each such gate (`growth`, Steps 2 and 3).
+the set (`one_gate`). Since the start labels are almost forgotten, the same holds for them up to a factor
+`(1 + ε) ^ 2` for each such gate (`growth`).
 
 * `tracked_prob`: after `t` connected words, the probability that given sites lie in different small blocks is at most
   `K (b ^ t θ ^ C) ^ (- number of sites)`, where `b > 1`.
@@ -800,7 +800,7 @@ theorem survives_of_end {ι : Type*} {z : ι → Fin n} {C : ℕ} : ∀ (W : Lis
       survives_of_end W (Outs.tail ω) (labStep e l (Outs.head ω)) (stepAll e (Outs.head ω) D)
         (fun a => oneBlock_step e (Outs.head ω) (h a)) hz hs⟩
 
-/-- **Step 1.** Sites in different small blocks come from a surviving family that starts with single sites. -/
+/-- Sites in different small blocks come from a surviving family that starts with single sites. -/
 theorem exists_survives {ι : Type*} {z : ι → Fin n} {C : ℕ} (W : List (Gate n)) (ω : Outs W)
     (hs : SmallApart C (endLabels W ω id) z) : ∃ y : ι → Fin n, Survives z C W ω fun a => {y a} := by
   have h1 : ∀ a, ∃ y : Fin n, z a ∈ track W ω ({y} : Finset (Fin n)) := fun a =>

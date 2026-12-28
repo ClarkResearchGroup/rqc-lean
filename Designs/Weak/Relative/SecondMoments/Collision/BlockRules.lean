@@ -10,7 +10,7 @@ such products over at most `k` pairwise disjoint blocks.
 
 `BlockCone.gate`: a gate maps `BlockCone q k` to itself. The proof distinguishes three cases.
 
-* No block separates the two sites of the gate (`gate_unsplit`, rule R1 of `r2_conjI_prove.md`).
+* No block separates the two sites of the gate (`gate_unsplit`, rule R1).
 * A block contains exactly one of the two sites and the other site is in no block (`gate_free`, rules R2 and R3).
 * The two sites are in two different blocks (`gate_pair`, rules R4 and R5).
 
@@ -27,21 +27,6 @@ variable {n : ℕ} {q : ℝ}
 
 /-! ## The rate of a gate -/
 
-private theorem rate_alg {q Q u : ℝ} (hQ : q * Q = 1) (hu : q = u * (q ^ 2 + 1)) : u * (1 + Q ^ 2) = Q := by
-  linear_combination (-Q ^ 2) * hu + (Q - u * (1 + q * Q)) * hQ
-
-/-- `u (1 + q⁻²) = q⁻¹`. -/
-theorem moveRate_mul (hq : 1 < q) : moveRate q * (1 + q⁻¹ ^ 2) = q⁻¹ := by
-  have h0 : q ≠ 0 := by linarith
-  have h1 : q ^ 2 + 1 ≠ 0 := by positivity
-  have hu : q = moveRate q * (q ^ 2 + 1) := (div_eq_iff h1).1 rfl
-  exact rate_alg (mul_inv_cancel₀ h0) hu
-
-theorem moveRate_nonneg (hq : 1 < q) : 0 ≤ moveRate q := by
-  have h0 : 0 < q := by linarith
-  unfold moveRate
-  positivity
-
 theorem inv_nonneg' (hq : 1 < q) : 0 ≤ q⁻¹ := inv_nonneg.2 (by linarith)
 
 theorem inv_le_one' (hq : 1 < q) : q⁻¹ ≤ 1 := by
@@ -53,7 +38,7 @@ theorem inv_le_one' (hq : 1 < q) : q⁻¹ ≤ 1 := by
 
 /-- `u / q ≤ 1/2`. -/
 theorem moveRate_mul_inv_le (hq : 1 < q) : moveRate q * q⁻¹ ≤ 1 / 2 := by
-  have h1 : 0 ≤ moveRate q * (1 - q⁻¹) ^ 2 := mul_nonneg (moveRate_nonneg hq) (sq_nonneg _)
+  have h1 : 0 ≤ moveRate q * (1 - q⁻¹) ^ 2 := mul_nonneg (moveRate_pos hq).le (sq_nonneg _)
   have h2 : moveRate q * (1 - q⁻¹) ^ 2 = moveRate q * (1 + q⁻¹ ^ 2) - 2 * (moveRate q * q⁻¹) := by ring
   have h3 := moveRate_mul hq
   have h4 := inv_le_one' hq
@@ -295,7 +280,7 @@ theorem gate_unsplit (hq : 1 < q) (e : Gate n) {k : ℕ} (C : Finset (Fin n)) {L
     (hL : L.Pairwise Disjoint) (hk : L.length ≤ k) (hs : ∀ R ∈ L, (e.fst ∈ R ↔ e.snd ∈ R)) :
     BlockCone q k (gateAvg q e (signedProd q C L)) := by
   obtain ⟨C0, hi0, hj0, hC⟩ := sign_cases C e.ne
-  have hu0 := moveRate_nonneg hq
+  have hu0 := (moveRate_pos hq).le
   have hP : ∀ x : Config n, xProd q L (e.flip x) = xProd q L x := fun x => xProd_flip e hs x
   rcases hC with hC | hC | hC | hC
   · have hinv : e.fst ∈ C ↔ e.snd ∈ C := by
@@ -358,7 +343,7 @@ theorem gate_free (hq : 1 < q) (e : Gate n) {k : ℕ} (C : Finset (Fin n)) {I : 
   have d2 : (insert e.snd I :: L).Pairwise Disjoint :=
     List.pairwise_cons.2 ⟨fun R hR => Finset.disjoint_insert_left.2 ⟨hjL R hR, hIL R hR⟩, hLL⟩
   have hu := moveRate_mul hq
-  have hu0 := moveRate_nonneg hq
+  have hu0 := (moveRate_pos hq).le
   have hu1 : 0 ≤ moveRate q * q⁻¹ := mul_nonneg hu0 (inv_nonneg' hq)
   have hu2 : 0 ≤ 1 - moveRate q * q⁻¹ := by
     have := moveRate_mul_inv_le hq
@@ -512,7 +497,7 @@ theorem gate_pair (hq : 1 < q) (e : Gate n) {k : ℕ} (C : Finset (Fin n)) {I J 
     pairwise_cons₂ (hY _ (fun h => hi' (Finset.mem_of_mem_erase h)) (Finset.notMem_erase _ _)) hYL hJe hLL
   have d5 : (({e.fst, e.snd} : Finset (Fin n)) :: L).Pairwise Disjoint := List.pairwise_cons.2 ⟨hYL, hLL⟩
   have hu := moveRate_mul hq
-  have hu0 := moveRate_nonneg hq
+  have hu0 := (moveRate_pos hq).le
   have hu3 : 0 ≤ 1 / 2 - moveRate q * q⁻¹ := by
     have := moveRate_mul_inv_le hq
     linarith

@@ -106,22 +106,6 @@ theorem reverse_repeated (W : List (Gate n)) (m : ℕ) : (repeated W m).reverse 
       rw [h, List.append_nil]
     rw [repeated_succ W m, List.reverse_append, ih, repeated_add W.reverse m 1, h1]
 
-theorem connectedWord_reverse {W : List (Gate n)} (hW : ConnectedWord W) : ConnectedWord W.reverse := by
-  have h : gateGraph W.reverse = gateGraph W := by
-    have hs : {z : Sym2 (Fin n) | ∃ e ∈ W.reverse, z = s(e.fst, e.snd)} =
-        {z : Sym2 (Fin n) | ∃ e ∈ W, z = s(e.fst, e.snd)} := by
-      ext z
-      constructor
-      · rintro ⟨e, he, hz⟩
-        exact ⟨e, List.mem_reverse.1 he, hz⟩
-      · rintro ⟨e, he, hz⟩
-        exact ⟨e, List.mem_reverse.2 he, hz⟩
-    unfold gateGraph
-    rw [hs]
-  unfold ConnectedWord
-  rw [h]
-  exact hW
-
 /-! ## A word acting on coefficients -/
 
 theorem setStep_add (e : Gate n) (f g : Finset (Fin n) → ℝ) : setStep q e (f + g) = setStep q e f + setStep q e g := by
