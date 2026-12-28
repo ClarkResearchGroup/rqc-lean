@@ -385,6 +385,16 @@ import Misc.Designs.Sharpenings.WallStatement
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.Matchings
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.MatchingsDepth
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.MatchingsReturn
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsCover
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsCoverCount
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsCoverRestrict
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsDefs
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsFinal
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsFinalHiding
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsFinalRestrict
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRate
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRateMoments
+import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRatePotential
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.Statement
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.CompleteK1
