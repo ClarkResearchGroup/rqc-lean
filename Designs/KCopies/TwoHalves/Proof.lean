@@ -2,12 +2,11 @@ import Designs.KCopies.TwoHalves.ChargeSectors
 import Designs.KCopies.TwoHalves.Hybrid
 import Designs.Model.ErrorStatement
 import Designs.Model.Segments
-import Results.Strong.Additive.HigherMoments.Criteria
 import RqcLean.Channel.Cascade.FiniteLaw
 import RqcLean.Channel.Cascade.Phases
 
 /-!
-# The two-block lift: proof
+# The two-block lift for prescribed query types and arbitrary laws
 
 `sErrLe_of_measure`: the two-block lift for any two laws. `A x` with `x ∼ m₁` fires first, then `B y` with `y ∼ m₂`;
 the product is `B y · A x = g₁ᴴ g₂` with the two factors `g₁ = (B y)†` and `g₂ = A x`. The proof replaces the laws
@@ -17,8 +16,9 @@ experiment does not see a global phase (`kProb_smul`), so the twirl changes neit
 `kProb` equal the true ones because `kProb` is a moment function in each factor. `A` and `B` need only be measurable:
 `kProb` is continuous on the compact group, hence bounded and integrable for every law.
 
-`cascadeLift` is the case `A = circU S`, `B = circU T` with i.i.d. Haar gates (`lawAvg_cat`); the inverse law of `T`
-is `lawInvAvg T`.
+Circuits satisfy more: their law is invariant under a global phase, and then the lift holds for coherent queries
+(`ApproxDesign.isCoherentDesign_of_measure`, `Designs/Operational/Coherent/Doubling.lean`). The theorems on `k`-designs
+use that version, through `Lift.lean`. The version of this file needs no invariance.
 
 Sources: `two-factor-cascade-strong-designs.pdf` (22 Dec 2026), Theorem 4.4; Anthropic note 000117, "Two weak make
 one strong, against quantum queries" (github.com/anthropics/crypto-notes, MIT / CC0), Theorem 4.2, whose use of a
@@ -28,7 +28,6 @@ finite cubature for both factors and for Haar (`TwoWeak/Background/Cubature.lean
 
 * `sErrLe_of_measure`: if the law of `A` and the inverse law of `B` have parallel errors at most `η₁` and `η₂` in
   every sector `p + p' ≤ k`, then `B y · A x` has strong `k`-error at most `(2k + 1)(√(2η₁) + √(2η₂))`.
-* `cascadeLift`: the statement `CascadeLift` of `Results/Strong/Additive/HigherMoments/Criteria.lean`.
 * `kProb_smul`: `kProb w c (ζ • U) = kProb w c U` for `|ζ| = 1`.
 -/
 
@@ -273,20 +272,6 @@ theorem sErrLe_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] 
   rw [add_comm (√(2 * η₂))]
   have hrk : (r : ℝ) ≤ k := by exact_mod_cast hr
   exact mul_le_mul_of_nonneg_right (by linarith only [hrk]) (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-
-/-- **The two-block lift** (`CascadeLift`): `sErrLe_of_measure` for the gate measures of `S` and `T`. -/
-theorem cascadeLift : CascadeLift := by
-  intro n q k a b S T η₁ η₂ h₁ h₂ r hr w α κ Ω _ _ _ _ _ c
-  have h := sErrLe_of_measure (gateMeasure q a) (gateMeasure q b) (circU (q := q) S) (circU (q := q) T)
-    (continuous_circU S).measurable (continuous_circU T).measurable h₁ h₂ r hr w α κ Ω c
-  have e : (fun o => lawAvg (q := q) (cat S T) fun U => kProb w c U o) =
-      fun o => ∫ p, kProb w c
-        ((circU (q := q) T p.2 : Matrix (Reg n q) (Reg n q) ℂ) * (circU (q := q) S p.1 : Matrix (Reg n q) (Reg n q) ℂ)) o
-        ∂(gateMeasure q a).prod (gateMeasure q b) :=
-    funext fun o => lawAvg_cat S T _
-  unfold wordErr at h ⊢
-  rw [e]
-  exact h
 
 end StrongKDesign
 

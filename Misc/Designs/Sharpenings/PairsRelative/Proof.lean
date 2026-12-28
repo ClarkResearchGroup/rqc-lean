@@ -29,8 +29,6 @@ open BlockEquilibration StrongKDesign
 
 open private tilt tilt_mono tilt_const_mul tilt_add tilt_h mean_tilt mean_mul_const oneG den_pos kernel_eq from
   Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
-open private isCPMap_sum IsCPMap.smul IsCPMap.add isCPMap_mpMap mpMap_sub mpMap_smul mpMap_sum mem_untouched
-  touched_gateList from Designs.Weak.Relative.SecondMoments.ChannelComparison
 open private BlockEquilibration.schedMoment_comm_siteE from Designs.TwoCopies.ConnectedBlocks.MomentChain
 
 variable {n q : ℕ}

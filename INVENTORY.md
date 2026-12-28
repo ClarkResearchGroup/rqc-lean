@@ -47,6 +47,10 @@ Code hygiene
 17. **Merging step of the weak relative-error designs.** `mergingBound` (`Misc/Designs/Sharpenings/Merge/`) could replace
     `SiteGap.lean` and `Potential.lean` in `Designs/Weak/Relative/HigherMoments/Merging/`, with the number of blocks as potential.
     Estimated saving 250 to 350 lines, not tried; `RandomEdges/OneGate.lean` and `Iterate.lean` would have to be adapted.
+18. **Anticoncentration and relative error: what is proved on paper only.** `AnticoncentrationRelative` adds copies of one
+    connected layout; layouts that connect all sites but are all different (sweeps in a changing order, on graphs of
+    unbounded degree) are not covered. Also not in Lean: gates that are present only with some probability, random edges
+    with `E` divided by the edge connectivity, and product inputs.
 
 ## Open decisions
 

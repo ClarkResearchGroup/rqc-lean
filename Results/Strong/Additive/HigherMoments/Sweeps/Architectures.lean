@@ -6,6 +6,7 @@ import Designs.Model.SweepStatement
 import Designs.Model.TwoQueries.Statement
 import Designs.Model.TwoQueries.WindowStatement
 import Results.Constants
+import Results.Definitions.CoherentDesigns
 import Results.Definitions.Designs
 import Results.Definitions.Laws
 
@@ -28,16 +29,16 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (IsStrongDesign circuitLaw)
+open ApproxDesign (IsCoherentDesign circuitLaw)
 
-/-- **Brickwork in `D` dimensions**, side `L`: `2 D s` layers with `s ≥ C (L + rowA k n ε)`, `n = L^D`, form a strong
+/-- **Brickwork in `D` dimensions**, side `L`: `2 D s` layers with `s ≥ C (L + rowA k n ε)`, `n = L^D`, form a coherent
 `ε`-approximate `k`-design. `C` depends only on `q` and `D`. -/
 def RowGrid : Prop :=
   ∀ (q D : ℕ), 2 ≤ q → 1 ≤ D → ∃ C : ℝ, 0 < C ∧
     ∀ (k L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
       2 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →
       List.ofFn S = brickwork L D (2 * D * s) σ →
-      C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → IsStrongDesign (circuitLaw q S) k ε
+      C * ((L : ℝ) + rowA k (L ^ D) ε) ≤ s → IsCoherentDesign (circuitLaw q S) k ε
 
 /-- **Paths and cycles** (connected graphs of degree at most `2`): `R ≥ C (n + rowA k n ε)` repetitions. `C` depends
 only on `q` and `χ`. -/
@@ -47,7 +48,7 @@ def RowPathCycle : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ 2) → LayeredSweep G χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((n : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
+      C * ((n : ℝ) + rowA k n ε) ≤ R → IsCoherentDesign (circuitLaw q S) k ε
 
 /-- **Trees of height `H`** and maximum degree at most `Δ ≤ q² + 1`: `R ≥ C (H + rowA k n ε)` repetitions. The
 statement is for every connected graph of this degree in which all sites are within distance `H` of one site `r`. `C`
@@ -58,7 +59,7 @@ def RowTree : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → (∀ v, G.dist r v ≤ H) →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * ((H : ℝ) + rowA k n ε) ≤ R → IsStrongDesign (circuitLaw q S) k ε
+      C * ((H : ℝ) + rowA k n ε) ≤ R → IsCoherentDesign (circuitLaw q S) k ε
 
 /-- The graph of the tree with parent map `par` and root `root`. -/
 def daryGraph {n : ℕ} (root : Fin n) (par : Fin n → Fin n) : SimpleGraph (Fin n) :=
@@ -72,7 +73,7 @@ def RowDaryTree : Prop :=
       (S : Fin M → Edge n),
       IsDaryTree b H root par ht → 2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → LayeredSweep (daryGraph root par) χ B₀ →
       HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      C * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
+      C * rowA k n ε ≤ R → IsCoherentDesign (circuitLaw q S) k ε
 
 /-- **Expanders**: for maximum degree at most `Δ` and edge expansion at least `h > 0`,
 `R ≥ (96 Δ / h + sweepC q (2Δ + 1)) · rowA k n ε` repetitions. The count does not depend on the number `χ` of layers. -/
@@ -82,7 +83,7 @@ def RowExpander : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ v, G.degree v ≤ Δ) → EdgeExpansionGe G h →
       LayeredSweep G χ B₀ → HasWindows S 1 (Tiled R (fun B => B = B₀)) →
-      (96 * Δ / h + sweepC q (2 * Δ + 1)) * rowA k n ε ≤ R → IsStrongDesign (circuitLaw q S) k ε
+      (96 * Δ / h + sweepC q (2 * Δ + 1)) * rowA k n ε ≤ R → IsCoherentDesign (circuitLaw q S) k ε
 
 end StrongKDesign
 

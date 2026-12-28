@@ -1,6 +1,7 @@
 import Misc.Designs.Architectures.RandomEdges.MatchedConstStatement
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeGraphFree
 import Misc.Designs.Architectures.RandomEdges.RandomEdgeSingleFree
+import Designs.Operational.Graph
 import Designs.Strong.Additive.HigherMoments.RandomEdges.BoundedDegree
 import Misc.Designs.StrongKDesign.Middle.PathGapPos
 import Misc.Designs.StrongKDesign.Graph.ExpanderSingleLogConst
@@ -1044,7 +1045,8 @@ theorem randomEdgeMatchedDeg : RandomEdgeMatchedDeg := by
       unfold mcF
       exact one_le_mul_of_one_le_of_one_le (by linarith) hUp
     have : (1 : ℝ) ≤ T := (one_le_mul_of_one_le_of_one_le hF h1').trans hT
-    exact mc_two_sites (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hθ.le (by exact_mod_cast this)
+    exact ApproxDesign.sErrLe_iidLawW_of_isStrongDesign (reW_nonneg G)
+      (mc_two_sites (reW_nonneg G) (sum_reW (reE_pos hn hconn)) hθ.le (by exact_mod_cast this)).isStrongDesign
   · refine randomEdgeUpperDeg n q k θ G T hn hq hk hconn hdeg hθ hθ4 (le_trans ?_ hT)
     have h3 := mc_lower hq hn3 hconn hdeg hθ4 hA
     push_cast at h3

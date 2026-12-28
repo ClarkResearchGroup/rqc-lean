@@ -3129,3 +3129,23 @@ Also deleted: `qsec_sweep_sharp`, `qsecLe_sweep_sharp`, `one_le_qsN`, `polyBdd_g
 
 Changed: `headline_seed_log` (`S/RepeatedSweep`) is about the seed accuracy `ε⁴/(160000 k⁶)`; `log_le_rowA` moved from
 `S/Architectures` to `S/RepeatedSweep`; `secLe_ordinary_sweepSharp` no longer states `24 ≤ ordSweepsC q g γ`.
+
+## `k`-designs with additive error are coherent designs (27 December 2026)
+
+`H/` is `Designs/Strong/Additive/HigherMoments/`. In `Results/Strong/Additive/HigherMoments/` every conclusion `IsStrongDesign ν k ε` about a
+`k`-design is now `IsCoherentDesign ν k ε`: the experiment may choose the type of each query in superposition. `.isStrongDesign` gives the old
+conclusion. The hypotheses on 2-designs are unchanged.
+
+| changed | new form |
+|---|---|
+| `CascadeLift` | `S` has at least one gate; the conclusion is `IsCoherentDesign (circuitLaw q (cat S T)) k _`. Proof now in `Designs/KCopies/TwoHalves/Lift` |
+| `RandomEdgeStrongOfParallel`, `RandomEdgeStrongTime` (`H/RandomEdges/CascadeStatement`) | `T' ≥ 1`; the conclusion is `IsCoherentDesign (randomEdgeLaw q w T') k _` |
+| `RandomEdgeMatchedErrDivN`, `matchedLogPoly_of_aFwdLe`, `matchedLogLogSum_of_aFwdLe`, `matchedLog_of_le_inv`, `mc_two_sites` | the conclusion is `IsCoherentDesign`; `ApproxDesign.sErrLe_iidLawW_of_isStrongDesign` gives `SErrLe` |
+
+| old | new |
+|---|---|
+| `sErrLe_of_middleWinAt` | `isCoherentDesign_of_middleWinAt` (`q ≥ 2`, `n ≥ 1`, `k ≥ 2`) |
+| `sErrLe_of_seed_polyK`, `sErrLe_of_seed_logLog` | `isCoherentDesign_of_seed_polyK`, `isCoherentDesign_of_seed_logLog` |
+| `sErrLe_matchLaw_of_aFwdLe` | `isCoherentDesign_matching_of_aFwdLe` |
+| `headline_lawAvg_congr` | deleted; `circuitLaw_congr` is the same for `circuitLaw` |
+| `ApproxDesign.avg_le_of_forall_le` | `Rqc.Cascade.FinLaw.avg_le_of_le` (`RqcLean/Channel/Cascade/SecondOrder`) |

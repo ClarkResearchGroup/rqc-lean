@@ -1,4 +1,4 @@
-import Designs.KCopies.TwoHalves.Proof
+import Designs.Operational.Coherent.Doubling
 import Designs.Model.ErrorStatement
 import Designs.Model.MatchingStatement
 import Designs.Operational.Strong
@@ -15,11 +15,11 @@ import Results.Strong.Additive.HigherMoments.Matchings
 `T` layers of independent uniform maximum matchings of the complete graph are split in two halves. Each half is a
 two-copy seed (`matchingSeed`) followed by the middle theorem (`middleMatching`) with accuracy `θ = ε² / (8(2k+1)²)`,
 so it has small parallel error in every sector `p + p' ≤ k`, also for its inverse law, which is the same law. The
-two-block lift (`sErrLe_of_measure`) joins them.
+two-block lift (`ApproxDesign.isCoherentDesign_of_measure`) joins them.
 
 ## Main results
 
-* **`matchingDesign : MatchingDesign`**: strong error `ε` for `T ≥ C k log(2k) log(2nk/ε)` layers.
+* **`matchingDesign : MatchingDesign`**: a coherent `k`-design with error `ε` for `T ≥ C k log(2k) log(2nk/ε)` layers.
 -/
 
 open Matrix MeasureTheory
@@ -30,13 +30,34 @@ namespace StrongKDesign
 
 open StrongDesign
 
+/-- At least one layer on at least two sites has a gate. -/
+theorem length_matchSched_pos {n T : ℕ} (hn : 2 ≤ n) (hT : 0 < T) (σ : Fin T → Equiv.Perm (Fin n)) :
+    0 < (matchSched σ).length := by
+  have h : (matchSched σ).length = T * (n / 2) := by
+    simp [matchSched, matchLayer, List.length_flatten, Function.comp_def]
+  rw [h]
+  exact Nat.mul_pos hT (by omega)
+
+/-- The law of at least one layer is invariant under a global phase. -/
+theorem matchLaw_phase {n q T : ℕ} (hn : 2 ≤ n) (hT : 0 < T) {ζ : ℂ} (hζ : star ζ * ζ = 1)
+    (f : Matrix (Reg n q) (Reg n q) ℂ → ℝ) : matchLaw n q T (fun U => f (ζ • U)) = matchLaw n q T f := by
+  unfold matchLaw matchAvg
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  beta_reduce
+  rw [ApproxDesign.lawAvg_phase (length_matchSched_pos hn hT σ) (matchSched σ).get hζ f]
+
 /-- The two-block lift for two independent halves of the matching circuit. -/
-theorem sErrLe_matchLaw_of_aFwdLe {n q k T₁ T₂ : ℕ} {θ : ℝ} (h₁ : AFwdLe (matchLaw n q T₁) k θ)
-    (h₂ : AFwdLe (matchLaw n q T₂) k θ) :
-    SErrLe (matchLaw n q (T₁ + T₂)) k ((2 * k + 1) * (√(2 * θ) + √(2 * θ))) := by
-  rw [sErrLe_matchLaw_add_iff]
-  exact sErrLe_of_measure (matchMeasure n q T₁) (matchMeasure n q T₂) matchA matchA measurable_matchA
-    measurable_matchA (aFwdLe_matchLaw_iff.1 h₁) (aFwdLe_matchLaw_iff_conjTranspose.1 h₂)
+theorem isCoherentDesign_matching_of_aFwdLe {n q k T₁ T₂ : ℕ} {θ : ℝ} (hn : 2 ≤ n) (hT₁ : 0 < T₁)
+    (h₁ : AFwdLe (matchLaw n q T₁) k θ) (h₂ : AFwdLe (matchLaw n q T₂) k θ) :
+    ApproxDesign.IsCoherentDesign (ApproxDesign.scheduleLaw q (matchingSchedule n (T₁ + T₂))) k
+      ((2 * k + 1) * (√(2 * θ) + √(2 * θ))) := by
+  refine ApproxDesign.isCoherentDesign_of_measure (m₁ := matchMeasure n q T₁) (m₂ := matchMeasure n q T₂) (A := matchA)
+    (B := matchA) measurable_matchA measurable_matchA (fun ζ hζ f hf => ?_) (aFwdLe_matchLaw_iff.1 h₁)
+    (aFwdLe_matchLaw_iff_conjTranspose.1 h₂) (fun f hf => ?_)
+  · have hc : Continuous fun U : Matrix (Reg n q) (Reg n q) ℂ => f (ζ • U) := hf.comp (continuous_id.const_smul ζ)
+    exact (matchLaw_eq_integral (fun U => f (ζ • U)) hc).symm.trans
+      ((matchLaw_phase hn hT₁ hζ f).trans (matchLaw_eq_integral f hf))
+  · exact (ApproxDesign.measureLaw_matchingSchedule (T₁ + T₂) hf).trans (matchLaw_add_eq_integral T₁ T₂ f hf)
 
 /-- **Strong `k`-designs from independent random matchings** in depth `O(k log(2k) log(nk/ε))`. -/
 theorem matchingDesign : MatchingDesign := by
@@ -45,7 +66,7 @@ theorem matchingDesign : MatchingDesign := by
   obtain ⟨Cs, hCs, Hs⟩ := matchingSeed q hq
   set C : ℝ := 2 * (Cs * (1 + Cm) + 5 * Cm) * 5 + 2 * Cs * (1 + Cm) * 5 + 5 with hC
   have hC0 : 0 < C := by positivity
-  refine ⟨C, hC0, fun k n ε hk hn hε hε1 T hT => (ApproxDesign.isStrongDesign_matchingSchedule_iff T k ε).2 ?_⟩
+  refine ⟨C, hC0, fun k n ε hk hn hε hε1 T hT => ?_⟩
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h2k1 : (0 : ℝ) < 2 * k + 1 := by positivity
@@ -149,8 +170,9 @@ theorem matchingDesign : MatchingDesign := by
     intro T' hT'
     obtain ⟨M, rfl⟩ : ∃ M, T' = a + M := ⟨T' - a, by omega⟩
     exact hmid a M (parErrLe_mono hseed le_rfl) (by omega)
-  have h := sErrLe_matchLaw_of_aFwdLe (key (T / 2) (by omega)) (key (T - T / 2) (by omega))
-  rw [show T / 2 + (T - T / 2) = T by omega] at h
+  have h := isCoherentDesign_matching_of_aFwdLe hn (by omega : 0 < T - T / 2) (key (T - T / 2) (by omega))
+    (key (T / 2) (by omega))
+  rw [show T - T / 2 + T / 2 = T by omega] at h
   have hs : (2 * k + 1) * (√(2 * θ) + √(2 * θ)) = ε := by
     have e : 2 * θ = (ε / (2 * (2 * k + 1))) ^ 2 := by
       rw [hθdef]

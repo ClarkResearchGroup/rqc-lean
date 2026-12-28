@@ -228,6 +228,36 @@ theorem isCoherentDesign_of_gain_le [IsProbabilityMeasure ν]
   rw [x.successProb_eq]
   linarith
 
+/-- A coherent design with error `ε` is one with every larger error. -/
+theorem IsCoherentDesign.mono {ε' : ℝ} (h : IsCoherentDesign ν t ε) (hε : ε ≤ ε') : IsCoherentDesign ν t ε' :=
+  ⟨h.1, fun x guess => (h.2 x guess).trans (by linarith only [hε])⟩
+
+theorem CoherentExperiment.prob_nonneg (x : CoherentExperiment ι t) (ν : Measure (UG ι)) (o : x.Outcome) :
+    0 ≤ x.prob ν o :=
+  integral_nonneg fun U => StrongDesign.re_trace_mul_nonneg (x.M_psd o) (x.run_posSemidef (U : Matrix ι ι ℂ))
+
+/-- Every ensemble is a coherent design with error `1`. -/
+theorem isCoherentDesign_of_one_le [IsProbabilityMeasure ν] (hε : 1 ≤ ε) : IsCoherentDesign ν t ε := by
+  refine (isCoherentDesign_iff_tv ν t ε).2 fun x => ?_
+  have h : ∑ o, |x.prob ν o - x.prob (haar ι) o| ≤ ∑ o, (x.prob ν o + x.prob (haar ι) o) :=
+    Finset.sum_le_sum fun o _ => abs_le.2
+      ⟨by linarith only [x.prob_nonneg ν o, x.prob_nonneg (haar ι) o],
+        by linarith only [x.prob_nonneg ν o, x.prob_nonneg (haar ι) o]⟩
+  rw [Finset.sum_add_distrib, x.sum_prob ν, x.sum_prob (haar ι)] at h
+  rw [tv]
+  linarith only [h, hε]
+
+/-- An ensemble with the averages of the Haar measure is a coherent design with error `0`. -/
+theorem isCoherentDesign_of_integral_eq [IsProbabilityMeasure ν]
+    (h : ∀ f : Matrix ι ι ℂ → ℝ, Continuous f → ∫ U, f (U : Matrix ι ι ℂ) ∂ν = ∫ U, f (U : Matrix ι ι ℂ) ∂haar ι)
+    (hε : 0 ≤ ε) : IsCoherentDesign ν t ε := by
+  refine (isCoherentDesign_iff_tv ν t ε).2 fun x => ?_
+  have e : x.prob ν = x.prob (haar ι) := funext fun o =>
+    h (fun U => (x.M o * x.run U).trace.re) (x.continuous_outcome o)
+  have h0 : tv (x.prob (haar ι)) (x.prob (haar ι)) = 0 := by simp [tv]
+  rw [e, h0]
+  exact hε
+
 /-- An experiment with prescribed query types, as a coherent one. -/
 abbrev Experiment.toCoherent (x : ApproxDesign.Experiment ι t) : CoherentExperiment ι t where
   Memory := x.Memory

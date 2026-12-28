@@ -195,16 +195,10 @@ private theorem trace_cProj (c : Bool) (σ : Fin n → Bool) : (cProj q c σ).tr
 /-! ## The integrand of `transfer` -/
 
 private theorem twoCopy_true_apply (U : Matrix (Reg n q) (Reg n q) ℂ) (X Y : RegPair n q) :
-    twoCopy true U X Y = U X.1 Y.1 * U X.2 Y.2 := by
-  first
-    | rfl
-    | simp [twoCopy]
+    twoCopy true U X Y = U X.1 Y.1 * U X.2 Y.2 := rfl
 
 private theorem twoCopy_false_apply (U : Matrix (Reg n q) (Reg n q) ℂ) (X Y : RegPair n q) :
-    twoCopy false U X Y = U X.1 Y.1 * star (U X.2 Y.2) := by
-  first
-    | rfl
-    | simp [twoCopy]
+    twoCopy false U X Y = U X.1 Y.1 * star (U X.2 Y.2) := rfl
 
 private theorem twoCopy_conjTranspose (c : Bool) (U : Matrix (Reg n q) (Reg n q) ℂ) :
     twoCopy c Uᴴ = (twoCopy c U)ᴴ := by

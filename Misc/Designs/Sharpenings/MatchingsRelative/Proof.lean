@@ -38,8 +38,7 @@ open BlockEquilibration StrongKDesign
 
 open private tilt tilt_append tilt_mono tilt_const_mul tilt_add tilt_h mean_tilt schedKernel_mulVec den_pos kernel_eq
   from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
-open private isCPMap_mpMap mpMap_sub mpMap_smul mpMap_sum mem_untouched mean_kernel_parity from
-  Designs.Weak.Relative.SecondMoments.ChannelComparison
+open private mean_kernel_parity from Designs.Weak.Relative.SecondMoments.ChannelComparison
 
 variable {n : ℕ} {q : ℝ}
 

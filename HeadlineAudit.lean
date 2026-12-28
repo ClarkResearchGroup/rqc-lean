@@ -104,6 +104,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Strong/Additive/HigherMoments/Criteria.lean` -/
 
 #print axioms StrongKDesign.cascadeLift
+#print axioms StrongKDesign.quadraticLift
 #print axioms StrongKDesign.windowsKDesign
 
 /-! ### `Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean` -/
@@ -165,6 +166,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms ApproxDesign.relativeImpliesWeak
 #print axioms ApproxDesign.coherentDoubling
 #print axioms ApproxDesign.coherentIffStrongTwo
+#print axioms ApproxDesign.coherentSeparation
 
 /-! ### `Results/Weak/Relative/SecondMoments.lean` -/
 
@@ -174,6 +176,13 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
 #print axioms StrongDesign.relativeDesignBrickwork1D
+
+/-! ### `Results/Weak/Relative/Anticoncentration.lean` -/
+
+#print axioms BlockEquilibration.Collision.meanCollisionHaar
+#print axioms BlockEquilibration.Collision.collisionOfRelativeDesign
+#print axioms BlockEquilibration.Collision.anticoncentrationRelative
+#print axioms BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
 
 /-! ### `Results/Weak/Relative/HigherMoments.lean` -/
 
@@ -185,6 +194,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.relRandomEdgeMatchedAdd
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
+
+/-! ### `Results/Weak/Relative/EntryMoments.lean` -/
+
+#print axioms StrongKDesign.entryMomentsOfRelative
+#print axioms StrongKDesign.entryMomentsCircuit
 
 /-! ### `Results/LowerBounds/ChainDepth.lean` -/
 
@@ -293,6 +307,7 @@ example : StrongDesign.StrongDesignTree := StrongDesign.strongDesignTree
 example : StrongDesign.TreeDesignLower := StrongDesign.treeDesignLower
 example : StrongKDesign.TreeSlowDesign := StrongDesign.TreeSlow.treeSlowDesign
 example : StrongKDesign.CascadeLift := StrongKDesign.cascadeLift
+example : StrongKDesign.QuadraticLift := StrongKDesign.quadraticLift
 example : StrongKDesign.WindowsKDesign := StrongKDesign.windowsKDesign
 example : StrongKDesign.SweepSharpDesign := StrongKDesign.sweepSharpDesign
 example : StrongKDesign.PeriodicDesign := StrongKDesign.periodicDesign
@@ -333,12 +348,18 @@ example : StrongKDesign.BrickworkRelOrder := StrongKDesign.brickworkRelOrder
 example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
 example : ApproxDesign.CoherentDoubling := ApproxDesign.coherentDoubling
 example : ApproxDesign.CoherentIffStrongTwo := ApproxDesign.coherentIffStrongTwo
+example : ApproxDesign.CoherentSeparation := ApproxDesign.coherentSeparation
 example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
 example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule
 example : StrongDesign.RelativeDesignEdges := StrongDesign.relativeDesignEdges
 example : StrongDesign.RelativeDesignTree := StrongDesign.relativeDesignTree
 example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignBrickwork1D
+example : ApproxDesign.MeanCollisionHaar := BlockEquilibration.Collision.meanCollisionHaar
+example : ApproxDesign.CollisionOfRelativeDesign := BlockEquilibration.Collision.collisionOfRelativeDesign
+example : ApproxDesign.AnticoncentrationRelative := BlockEquilibration.Collision.anticoncentrationRelative
+example : ApproxDesign.AnticoncentrationRelativeRandomEdges :=
+  BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelMatching := StrongKDesign.relMatching
@@ -347,6 +368,8 @@ example : StrongKDesign.RelMatchingLinear := StrongKDesign.relMatchingLinear
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
+example : StrongKDesign.EntryMomentsOfRelative := StrongKDesign.entryMomentsOfRelative
+example : StrongKDesign.EntryMomentsCircuit := StrongKDesign.entryMomentsCircuit
 example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower
 example : StrongKDesign.BrickworkDepthLower := StrongKDesign.brickworkDepthLower
 example : StrongKDesign.ChainRelLower := StrongKDesign.chainRelLower

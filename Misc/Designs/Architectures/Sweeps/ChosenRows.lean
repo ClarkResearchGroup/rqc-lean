@@ -208,7 +208,7 @@ theorem chosenRowTree : ChosenRowTree := by
   obtain ⟨C, hC, H'⟩ := chosenDesign q Δ hq
   refine ⟨2 * C, by positivity, fun k n H G _ r hk hn hconn hdeg hr ε hε hε1 => ?_⟩
   obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hconn hdeg ε hε hε1
-  refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
+  refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr.isStrongDesign⟩
   have hd : (G.diam : ℝ) ≤ 2 * H := by exact_mod_cast diam_le_two_mul hconn r hr
   have h1 := (chosenRow_logs hk hn hε hε1).1
   exact (mul_le_mul_of_nonneg_left (show _ ≤ 2 * ((H : ℝ) + (k : ℝ) * Real.log (2 * n * k / ε)) by linarith)
@@ -225,7 +225,7 @@ theorem chosenRowExpander : ChosenRowExpander := by
   have hc0 : 0 < c := by positivity
   refine ⟨C * c, mul_pos hC hc0, fun k n G _ hk hn hconn hdeg hexp ε hε hε1 => ?_⟩
   obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H' k n G hk hn hconn hdeg ε hε hε1
-  refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr⟩
+  refine ⟨L, R, S, hS, hadj, hR.trans ?_, herr.isStrongDesign⟩
   have hd := diam_le_of_expansion hn hΔ1 hh hconn (fun v => (hdeg v).trans (le_max_left _ _)) hexp
   obtain ⟨h1, h2⟩ := chosenRow_logs hk hn hε hε1
   set X := (k : ℝ) * Real.log (2 * n * k / ε) with hX

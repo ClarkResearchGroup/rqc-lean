@@ -207,6 +207,8 @@ theorem exists_joint_sign {W : Submodule ℂ (Perm α → ℂ)} (hcard : 6 ≤ F
   have hu : Injective ![a i₀, b i₀, a i₁, b i₁] := by
     have k1 := pair_ne_self hab i₀
     have k2 := pair_ne_self hab i₁
+    -- `simp_all` would rewrite `hab` and lose `k1`, `k2`
+    clear hab
     intro x y hxy
     fin_cases x <;> fin_cases y <;> simp_all
   have hu' : Injective ![A, B, C, D] := by

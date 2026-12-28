@@ -33,7 +33,6 @@ open ApproxDesign (IsRelativeDesign randomEdgeLaw)
 
 open private tilt tilt_const_mul mean_mul_const oneG den_pos kernel_eq from
   Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
-open private mem_untouched from Designs.Weak.Relative.SecondMoments.ChannelComparison
 open private tilt_mono_untouched final_le from Misc.Designs.Sharpenings.PairsRelative.Proof
 
 variable {n q T : ℕ} {w : Edge n → ℝ} {ε : ℝ}

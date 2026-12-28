@@ -22,7 +22,8 @@ Proofs of `MiddleGSweepGapP` (`Statement.lean`) and of `WindowsKDesign`
 ## Main results
 
 * `middleGSweepGapP : MiddleGSweepGapP`.
-* **`windowsKDesign : WindowsKDesign`**: two halves, each a 2-design and a middle part, joined by `cascadeLift`.
+* **`windowsKDesign : WindowsKDesign`**: two halves, each a 2-design and a middle part, joined by the
+  two-block lift `isCoherentDesign_cat_of_aFwdLe`.
 -/
 
 noncomputable section
@@ -37,7 +38,7 @@ theorem middleGSweepGapP : MiddleGSweepGapP := fun _ _ _ _ hq hk =>
 
 /-- **`WindowsKDesign`** (`Results/Strong/Additive/HigherMoments/Criteria.lean`). The windows are dealt out in order as
 seed, middle, middle, seed. The middle theorem `middleGSweepGapP` bounds the first half for the forward law and the
-second half for the inverse law, and `cascadeLift` joins the halves. -/
+second half for the inverse law, and the two-block lift joins the halves. -/
 theorem windowsKDesign : WindowsKDesign := by
   intro n q k g P R₂ ε R M S hn hq hg hk hε0 hε1 hK2 hP hS hR
   change 2 * ⌈R₂ (etaArbP n q k (headlineTheta ε k))⌉₊ +
@@ -66,17 +67,15 @@ theorem windowsKDesign : WindowsKDesign := by
     (hasWindows_get_iff _ _ _).2 (hasWindowsL_mono hw hP)
   have hA := (hmid _ _ l₁.get l₂.get (hseed _ h₁) (hwin _ h₂)).1
   have hB := (hmid _ _ l₄.get l₃.get (hseed _ h₄) (hwin _ h₃)).2
-  have h := cascadeLift n q k _ _ (cat l₁.get l₂.get) (cat l₃.get l₄.get) _ _ hA hB
+  have h := isCoherentDesign_cat_of_aFwdLe hq (by omega) hk (cat l₁.get l₂.get) (cat (cat l₃.get l₄.get) z.get) hA
+    (aFwdLe_inv_cat_right _ z.get hB)
   rw [headline_error hε0] at h
-  have h' := sErrLe_cat_sandwich ([] : List (Edge n)).get _ z.get h
-  have e : List.ofFn S =
-      List.ofFn (cat (cat ([] : List (Edge n)).get (cat (cat l₁.get l₂.get) (cat l₃.get l₄.get))) z.get) := by
+  have e : List.ofFn S = List.ofFn (cat (cat l₁.get l₂.get) (cat (cat l₃.get l₄.get) z.get)) := by
     simp only [cat, List.ofFn_fin_append, List.ofFn_get]
     rw [hl]
-    simp only [List.nil_append, List.append_assoc]
-  refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe S k ε).2 ?_
-  rw [headline_lawAvg_congr e]
-  exact h'
+    simp only [List.append_assoc]
+  rw [circuitLaw_congr e]
+  exact h
 
 end StrongKDesign
 

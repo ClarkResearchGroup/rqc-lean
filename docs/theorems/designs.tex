@@ -75,7 +75,7 @@ and any finite measurement at the end. \texttt{RelativeIffMomentOrder} and \text
 \texttt{IsCoherentDesign} (\texttt{Results/Definitions/CoherentDesigns.lean}) allows a superposition of types, and of querying and not
 querying. For two queries and circuits that touch every site the two notions are the same (\texttt{CoherentIffStrongTwo}); for $t$
 queries they agree up to a factor $2$ in the depth, with error $\varepsilon^2/(8(2t+1)^2)$ for the single circuit
-(\texttt{CoherentDoubling}). The general criteria (\texttt{wallBlocks},
+(\texttt{CoherentDoubling}). The bounds for $k\ge3$ with additive error are proved for \texttt{IsCoherentDesign}. The general criteria (\texttt{wallBlocks},
 \texttt{strongDesignUniversal}, \texttt{strongDesignBoundedDegree}), the bound \texttt{twoDesignWeak} for two queries in the
 same direction and most of the results in \texttt{Misc/} are stated for experiments whose intermediate channel is a single unitary and
 whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} shows this loses nothing, and

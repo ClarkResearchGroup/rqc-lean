@@ -19,6 +19,7 @@ import RqcLean.Channel.Cascade.FiniteLaw
 import RqcLean.Channel.Cascade.Moments
 import RqcLean.Channel.Cascade.Phases
 import RqcLean.Channel.Cascade.Register
+import RqcLean.Channel.Cascade.SecondOrder
 import RqcLean.Channel.Choi
 import RqcLean.Channel.CondExp
 import RqcLean.Channel.Dilation

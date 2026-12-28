@@ -1,5 +1,5 @@
 import Designs.KCopies.Step2GatesToRegion.PathGapValue
-import Designs.KCopies.TwoHalves.Proof
+import Designs.KCopies.TwoHalves.Lift
 import Designs.Model.ErrorStatement
 import Designs.Model.TwoQueries.LightConeStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.Chosen.Half
@@ -24,6 +24,7 @@ namespace StrongKDesign
 namespace Chosen
 
 open StrongDesign
+open ApproxDesign (circuitLaw)
 
 /-- **Strong `k`-designs from a designed schedule**, depth `C (diam G + k log (2 n k / ε))`. -/
 theorem chosenDesign : ChosenDesign := by
@@ -109,13 +110,13 @@ theorem chosenDesign : ChosenDesign := by
           List.ofFn_get, List.ofFn_get, List.reverse_reverse]
       rw [e]
       exact herr
-    have h := cascadeLift n q k _ _ l.get l.reverse.get θ θ herr hrev
-    have e : lawAvg (q := q) (cat l.get l.reverse.get) = lawAvg layers'.flatten.get := by
-      refine lawAvg_eq_of_ofFn_eq ?_
+    have h := isCoherentDesign_cat_of_aFwdLe hq (by omega) hk l.get l.reverse.get herr hrev
+    have e : circuitLaw q (cat l.get l.reverse.get) = circuitLaw q layers'.flatten.get := by
+      refine circuitLaw_congr ?_
       rw [show List.ofFn (cat l.get l.reverse.get) = List.ofFn l.get ++ List.ofFn l.reverse.get from
         List.ofFn_fin_append _ _, List.ofFn_get, List.ofFn_get, List.ofFn_get, hfl]
     rw [e] at h
-    refine (ApproxDesign.isStrongDesign_circuitLaw_iff_sErrLe _ k ε).2 (sErrLe_mono h ?_)
+    refine h.mono ?_
     have hs : Real.sqrt (2 * θ) = ε / (6 * k) := by
       rw [show 2 * θ = (ε / (6 * k)) ^ 2 by rw [hθdef]; ring, Real.sqrt_sq (by positivity)]
     rw [hs]

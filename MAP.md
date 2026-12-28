@@ -108,11 +108,13 @@ Projects with their own README describe their layout there.
   (`Designs/ApproxDesign/{Basic, Parallel, MomentOrder, Equivalence, StrongMono}.lean`) are the same files as in the public repository, except
   for import lines and for paths in docstrings, and are changed only together with it. The other notions of error (`SErrLe`, `MeasErrLe`,
   `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.
-  A theorem in `Results/` is stated with `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign` or `IsStrongRelativeDesign`; its proof ends with
-  an equivalence from `Designs/Operational/{Strong, Relative, Graph}.lean`. Exceptions, with the notion they use:
+  A theorem in `Results/` is stated with `IsStrongDesign`, `IsCoherentDesign`, `IsWeakDesign`, `IsRelativeDesign` or `IsStrongRelativeDesign`; its proof ends with
+  an equivalence from `Designs/Operational/{Strong, Relative, Graph}.lean`. The `k`-designs with additive error in
+  `Results/Strong/Additive/HigherMoments/` are coherent (`IsCoherentDesign`), and their proofs end with the two-block lift
+  `ApproxDesign.isCoherentDesign_of_measure`; the 2-designs that they assume are stated with the weaker `IsStrongDesign`. Exceptions, with the notion they use:
   - the criteria for two copies in `Results/Strong/Additive/SecondMoments/Criteria.lean`, and `TreeDesignLower`: the advantage of two-query
     experiments; `RelativeCriterion`, `RelativeConverse`: the two-copy channel;
-  - `CascadeLift`: `AFwdLe`, `SErrLe`; `WindowsKDesign`, `ProfileK2`, `SweepSharpDesign`: a condition on two copies (`K2Windows`, `K2Tiled`),
+  - `CascadeLift`: `AFwdLe`; `WindowsKDesign`, `ProfileK2`, `SweepSharpDesign`: a condition on two copies (`K2Windows`, `K2Tiled`),
     which is itself stated with `IsStrongDesign`;
   - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`, `ChainRelLower`: `SecRelUpper`, because they need less than a design;
     `GridDBrickworkDepthLower`: `tau`.

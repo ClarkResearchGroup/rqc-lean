@@ -20,7 +20,9 @@ open StrongDesign
 theorem chosenDesignGap : ChosenDesignGap := by
   intro q k Δ hq hk
   obtain ⟨C, hC, H⟩ := chosenDesign q Δ hq
-  exact ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => H k n G hk hn hconn hΔ ε hε hε1⟩
+  refine ⟨C, hC, fun n G _ hn hconn hΔ ε hε hε1 => ?_⟩
+  obtain ⟨L, R, S, hS, hadj, hR, herr⟩ := H k n G hk hn hconn hΔ ε hε hε1
+  exact ⟨L, R, S, hS, hadj, hR, herr.isStrongDesign⟩
 
 end Chosen
 

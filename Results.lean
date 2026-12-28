@@ -31,5 +31,7 @@ import Results.Strong.Additive.SecondMoments.Sweeps.Architectures
 import Results.Strong.Additive.SecondMoments.Trees
 import Results.Strong.Relative
 import Results.Weak.Additive
+import Results.Weak.Relative.Anticoncentration
+import Results.Weak.Relative.EntryMoments
 import Results.Weak.Relative.HigherMoments
 import Results.Weak.Relative.SecondMoments

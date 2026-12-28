@@ -22,8 +22,8 @@ folder; the first of the two is `Results/Strong/Additive/HigherMoments/RandomEdg
 ## Proof
 
 A strong 2-design with error `η = θ⁴/(160000 k⁶)`, `θ = min ε (1/4)`, is followed by the theorem for any connected
-graph, `sErrLe_of_seed_polyK` (`PolynomialInK/Design.lean`): `2 T₁ + randomEdgePolyC q (E/c) rowA k n θ` gates have
-strong `k`-error at most `θ`, if `T₁` gates have parallel `(1,1)`-error at most `η`. The 2-design counts are
+graph, `isCoherentDesign_of_seed_polyK` (`PolynomialInK/Design.lean`): `2 T₁ + randomEdgePolyC q (E/c) rowA k n θ` gates are a
+coherent `k`-design with error `θ`, if `T₁` gates have parallel `(1,1)`-error at most `η`. The 2-design counts are
 `k2_iidLawW_reW` for expansion and `mc_seed` for bounded degree. The lemmas of `GateCountTools.lean` bound the sum.
 -/
 
@@ -49,8 +49,7 @@ theorem randomEdgeExpansionConstCasc : RandomEdgeExpansionConstCasc := by
   have hθ4 : min ε (1 / 4) ≤ 1 / 4 := min_le_right _ _
   have hS := (k2_iidLawW_reW hq hn hh hconn hexp (ex_seedErr_pos hθ0 hk) (ex_seedErr_le_one hθ0 hθ4 hk)
     (le_refl (reT2 n q (reE G) h (min ε (1 / 4) ^ 4 / (160000 * (k : ℝ) ^ 6))))).2
-  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k ε).2
-    (sErrLe_mono (sErrLe_of_seed_polyK hq hk hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _))
+  refine (isCoherentDesign_of_seed_polyK hq hk hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)).mono (min_le_left _ _)
   exact ex_count_le (le_trans (by norm_num) (le_randomEdgePolyC hq)) (mul_nonneg hW0 (ex_rowA_nonneg hk hn hε hε1))
     (ex_two_mul_reT2_le hk hn hE hh hhE hθ0 hθ4)
     (mul_le_mul_of_nonneg_right hW (ex_rowA_nonneg hk hn hθ0 (by linarith)))
@@ -113,8 +112,7 @@ theorem randomEdgeDiamConstCasc : RandomEdgeDiamConstCasc := by
   have hη0 := ex_seedErr_pos hθ0 hk
   have hη1 := ex_seedErr_le_one hθ0 hθ4 hk
   have hS := (mc_seed hq hn hconn hdeg hη0 hη1 le_rfl).2
-  refine (ApproxDesign.isStrongDesign_reW_iff hn hconn T k ε).2
-    (sErrLe_mono (sErrLe_of_seed_polyK hq hk hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)) (min_le_left _ _))
+  refine (isCoherentDesign_of_seed_polyK hq hk hn hθ0 hθ4 hconn hc hS (le_trans ?_ hT)).mono (min_le_left _ _)
   -- the numbers
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hQ : (4 : ℝ) ≤ (q : ℝ) ^ 2 := by nlinarith only [hq2]

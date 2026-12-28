@@ -7,13 +7,14 @@ Namespace `StrongKDesign`. The proof shows that a circuit made of a strong 2-des
 
 ## Definitions and intermediate errors
 
-The theorems use the operational definitions of `Results/Definitions/`: `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign`
+The theorems use the operational definitions of `Results/Definitions/`: `IsCoherentDesign`, `IsStrongDesign`, `IsWeakDesign`, `IsRelativeDesign`
 and `IsStrongRelativeDesign`, applied to the law of a fixed circuit (`circuitLaw`), of random edges (`randomEdgeLaw`) or of a random
 schedule (`scheduleLaw`). The proofs use error bounds for expectation functionals (`Avg n q`, `Designs/Model/ErrorStatement`), which are stated for each word of queries or
 each sector. `Designs/Operational/` connects the two:
 
 | Definition | Error in the proofs | File |
 |---|---|---|
+| `IsCoherentDesign _ k ε` | proved from `AFwdLe` for the two halves of the circuit; implies `IsStrongDesign _ k ε` | `Designs/Operational/Coherent/Doubling`, `Designs/Operational/Coherent/Basic` |
 | `IsStrongDesign _ k ε` | equivalent to `SErrLe _ k ε` | `Designs/Operational/Strong`, `Designs/Operational/Graph` (random edges of a graph) |
 | `IsWeakDesign _ k ε` | implies `WeakErrLe _ k ε` (parallel queries) | `Designs/Operational/Strong` |
 | `IsRelativeDesign _ k ε` | equivalent to `WeakRelLe _ k ε` | `Designs/Operational/Relative` |
@@ -40,10 +41,14 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
      ordinary sectors, using that the 2-design block made the weight of such pairs small (`RqcLean/Haar/Mixed/Pairing`,
      `Designs/Strong/Additive/HigherMoments/Criteria/MixedSectors`). The parts with such pairs are put back together with further gates
      that contract the Hilbert–Schmidt distance to Haar (`Designs/KCopies/Step8PairsBack/Reassembly`).
-3. **Lift.** `cascadeLift` (stated in `Results/Strong/Additive/HigherMoments/Criteria.lean`, proved in `Designs/KCopies/TwoHalves/Proof`): if a circuit `S` has error at most `η₁` in every sector with
-   `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` has strong `k`-error at most
-   `(2k + 1)(√(2η₁) + √(2η₂))`. There is no condition on `n`, `q` or `k`. `sErrLe_of_measure` is the same statement for two independent
-   random circuits.
+3. **Lift.** `cascadeLift` (stated in `Results/Strong/Additive/HigherMoments/Criteria.lean`, proved in `Designs/KCopies/TwoHalves/Lift`): if a circuit `S` has error at most `η₁` in every sector with
+   `p + p' ≤ k`, and the inverse of a circuit `T` has error at most `η₂` there, then `S` followed by `T` is a coherent `k`-design with error
+   `(2k + 1)(√(2η₁) + √(2η₂))`: the experiment may choose the type of each query in superposition. `S` needs at least one gate; there is no
+   condition on `n`, `q` or `k`. `ApproxDesign.isCoherentDesign_of_measure` (`Designs/Operational/Coherent/Doubling`) is the same statement for
+   two independent random circuits. `sErrLe_of_measure` (`TwoHalves/Proof`) is the version for query types fixed in advance; it holds for
+   arbitrary laws, without invariance under a global phase. `quadraticLift` assumes the errors `η₁`, `η₂` in the sectors with
+   `p + p' ≤ 2k` and gives three times the square of the bound above, so an error of order `k² (η₁ + η₂)`. The design theorems do not use it:
+   their depth depends on `η` through a logarithm, so it would change constants only.
 4. **Layout.** `S` is a 2-design block followed by a middle part, and `T` is a middle part followed by a 2-design block, so its inverse has
    the form of step 2. A target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` (`Designs/KCopies/TwoHalves/Layout`). For random edges
    the two halves have the same law (`Designs/Strong/Additive/HigherMoments/RandomEdges/Cascade`).
@@ -98,17 +103,17 @@ theorem is `middleGSweepGapP`. Blocks of about `log n` sites cost a second facto
 `Designs/Constants/{AnyGraph, AnyGraphStatement}` and `Designs/Strong/Additive/HigherMoments/Criteria/RouteConstants`
 hold constants and lemmas that this theorem uses.
 
-**Random edges.** `randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) gives a strong
+**Random edges.** `randomEdgeSharpDesign` (`Designs/Strong/Additive/HigherMoments/RandomEdges/PolynomialInK/`) gives a coherent
 `k`-design after `2 T₂ + C(q) (E/c) k log(2k) log(2nk/θ)` gates, `T₂` the 2-design count at error `θ⁴/(160000 k⁶)`. The 2-design is used
 twice: as a first part of the circuit that makes the weight of every pair of copies small, and in the lift from forward queries to all
-queries. The proof needs only the parallel error of two copies for `T₂` (`sErrLe_of_seed_polyK`).
+queries. The proof needs only the parallel error of two copies for `T₂` (`isCoherentDesign_of_seed_polyK`).
 
 `randomEdgeMatchedLogPoly` is the version with the same error on both sides: `25 C(q) k log²(2k) (T₂ + (E/c) log n)` gates. The first part
 repeats the `T₂` gates. At maximum degree `D` a lower bound on `T₂` (`Designs/CutBounds/`) absorbs the second term, at the price of a
 constant that depends on `D` (`randomEdgeMatchedDegAnyPoly`).
 
 The gate counts for stars, expanders and graphs of degree at most `q²` (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCount`)
-combine a known 2-design count with `sErrLe_of_seed_polyK`. Uniformly random pairs are the complete graph, with expansion `n/2`. A separate
+combine a known 2-design count with `isCoherentDesign_of_seed_polyK`. Uniformly random pairs are the complete graph, with expansion `n/2`. A separate
 proof with a smaller constant is in `Misc/Designs/Sharpenings/PairsLargeK/`. All these constants are explicit.
 
 `randomEdgeMatchedErrDivNConst` (`Designs/Strong/Additive/HigherMoments/RandomEdges/ErrorOverN`) is the case of 2-design error `θ/n`, where the lower bound on `T₂` absorbs the

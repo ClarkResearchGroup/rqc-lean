@@ -14,6 +14,7 @@ The Lean statements of the design theorems below are in `Results/`; [Results/REA
 
 **Definitions of designs.** The design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). The exceptions are the general criteria for two copies, `cascadeLift` and a few lower bounds; [MAP.md](MAP.md) lists them under "Definitions of approximate designs". An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
 - *Strong k-design with error ε* (`IsStrongDesign`): the queries are to U, Uᵀ, U† or Ū, and the experimenter tells the two cases apart with probability at most 1/2 + ε/2.
+- *Coherent k-design with error ε* (`IsCoherentDesign`, file `CoherentDesigns.lean`): as for a strong design, but the experimenter may choose between U, Uᵀ, U†, Ū and no query in superposition. It is a strong k-design with the same error. The theorems for k ≥ 3 with additive error prove this.
 - *Weak k-design with error ε* (`IsWeakDesign`): the same for queries to U only.
 - *Weak k-design with relative error ε* (`IsRelativeDesign`): queries to U only, and the probability of every outcome is within a factor 1 ± ε of its value for a Haar-random unitary.
 - *Strong k-design with relative error ε* (`IsStrongRelativeDesign`): the same for queries to U, Uᵀ, U† or Ū.
@@ -69,7 +70,7 @@ These are in a separate folder, [`Designs/Strong/Additive/SecondMoments/Trees/`]
 ## k-designs for k ≥ 3
 
 In the proofs of the theorems below the circuit is cut into two halves. Each half contains a 2-design and a middle part, and
-`cascadeLift` joins the halves. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
+`cascadeLift` joins the halves into a coherent design. For fixed circuits the 2-design cost enters twice, whatever k is; for random edges the
 2-design count T₂ is multiplied by a constant that depends on q and k.
 
 Counts are for fixed q, k and ε unless ε appears. In the table below the constants are explicit functions of q and k (and of D or g where these appear). That of `windowsKDesign` contains the number (q−1)²/(q²+1), which is 1/5 for qubits. This is the spectral gap of the k-copy Hamiltonian on a path, uniform in the length of the path, for every q ≥ 2 and k ≥ 2 (`PathGap.pathGapTheorem`, `PathGap.Qubit.qubitPathGapTheorem`; the proofs use it through `pathGapGe_value`).

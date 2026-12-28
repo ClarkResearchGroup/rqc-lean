@@ -21,6 +21,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+open ApproxDesign (IsCoherentDesign randomEdgeLaw)
 
 variable {n q k : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 
@@ -59,10 +60,11 @@ theorem div_mul_log_le_of_inv (hq : 2 ≤ q) (hn : 2 ≤ n) (hconn : G.Connected
     linarith
 
 /-- **Constant loss at every error `δ ≤ min (1/n) (1/4)`**: if `T₂` gates have parallel 2-error at most `δ`, then
-`T ≥ 625 · randomEdgePolyC q · k log²(2k) · T₂` gates have strong `k`-error at most `δ`. -/
+`T ≥ 625 · randomEdgePolyC q · k log²(2k) · T₂` gates are a coherent `k`-design with error `δ`. -/
 theorem matchedLog_of_le_inv (hq : 2 ≤ q) (hk : 2 ≤ k) (hn : 2 ≤ n) (hconn : G.Connected) {T₂ T : ℕ} {δ : ℝ}
     (hδ : 0 < δ) (hδ4 : δ ≤ 1 / 4) (hδn : δ ≤ 1 / n) (h : AFwdLe (iidLawW n q (reW G) T₂) 2 δ)
-    (hT : 625 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) * (T₂ : ℝ) ≤ T) : SErrLe (iidLawW n q (reW G) T) k δ := by
+    (hT : 625 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) * (T₂ : ℝ) ≤ T) :
+    IsCoherentDesign (randomEdgeLaw q (reW G) T) k δ := by
   obtain ⟨c, hc⟩ := me_exists_minCut (G := G) hn
   refine matchedLogPoly_of_aFwdLe hq hk hn hδ hδ4 hconn hc h (le_trans ?_ hT)
   have hC : 0 ≤ 25 * randomEdgePolyC q * (k * Real.log (2 * k) ^ 2) :=
@@ -75,10 +77,9 @@ theorem randomEdgeMatchedErrDivNConst : RandomEdgeMatchedErrDivNConst := by
   intro q k hq hk n θ G _ T₂ T hn hθ hθ4 hconn hS hT
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hn0 : (0 : ℝ) < n := by linarith
-  exact (ApproxDesign.isStrongDesign_reW_iff hn hconn T k _).2
-    (matchedLog_of_le_inv hq hk hn hconn (div_pos hθ hn0) ((div_le_self hθ.le hn1).trans hθ4)
-      (div_le_div_of_nonneg_right (by linarith) hn0.le)
-      (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT)
+  exact matchedLog_of_le_inv hq hk hn hconn (div_pos hθ hn0) ((div_le_self hθ.le hn1).trans hθ4)
+    (div_le_div_of_nonneg_right (by linarith) hn0.le)
+    (ApproxDesign.aFwdLe_iidLawW_of_isStrongDesign (by omega) (reW_nonneg G) hS) hT
 
 /-- **Matched reduction at 2-design error `θ/n`, random edges of any connected graph.** -/
 theorem randomEdgeMatchedErrDivN : RandomEdgeMatchedErrDivN := fun q k hq hk =>
