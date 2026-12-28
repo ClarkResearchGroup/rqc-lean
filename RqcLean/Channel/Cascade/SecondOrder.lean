@@ -122,6 +122,7 @@ theorem vecNormSq_signedSum_mulVec_le {e : Ω → ℝ} (he : ∀ o, |e o| ≤ 1)
   rw [h1] at h0
   exact h0.trans ((norm_sum_le _ _).trans ((Finset.sum_le_sum fun o _ => h2 o).trans h3))
 
+omit [Fintype Z] in
 /-- A signed measurement beside a workspace. -/
 theorem signedSum_kronecker_one {E : Type} [Fintype E] [DecidableEq E] (e : Ω → ℝ) (S : Ω → Matrix Z' Z ℂ) :
     signedSum e (fun o => S o ⊗ₖ (1 : Matrix E E ℂ)) = signedSum e S ⊗ₖ (1 : Matrix E E ℂ) := by

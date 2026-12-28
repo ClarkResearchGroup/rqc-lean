@@ -102,8 +102,7 @@ theorem Experiment.run_smul_phase {t : ℕ} (x : ApproxDesign.Experiment ι t) {
   congr 1
   funext σ k
   obtain ⟨d, hd, e⟩ := StrongKDesign.Query.apply_smul_phase (x.query k) hζ U
-  have hd' : d * star d = 1 := by rw [mul_comm, hd]
-  simp only [e, smul_kronecker, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hd, hd', one_smul]
+  simp only [e, smul_kronecker, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hd, one_smul]
 
 /-! ## The coherent experiment -/
 
@@ -276,13 +275,13 @@ private theorem integral_normSq_entry (i0 : ι) :
       rw [Matrix.mul_apply]
       split_ifs with hk
       · rw [hk, Finset.sum_eq_single i0]
-        · simp [Matrix.single_apply]
+        · simp
         · intro j _ hj
-          simp [Matrix.single_apply, Ne.symm hj]
+          simp [Ne.symm hj]
         · intro h
           exact absurd (Finset.mem_univ i0) h
       · refine Finset.sum_eq_zero fun j _ => ?_
-        simp [Matrix.single_apply, Ne.symm hk]
+        simp [Ne.symm hk]
     rw [Matrix.mul_apply]
     simp only [hm, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj]
@@ -293,9 +292,7 @@ private theorem integral_normSq_entry (i0 : ι) :
       show ∫ U : UG ι, ((U : Matrix ι ι ℂ) * Matrix.single i0 i0 (1 : ℂ) * (U : Matrix ι ι ℂ)ᴴ) i0 i0 ∂haar ι = _
       simp only [hent]
     rw [h1]
-    first
-      | exact integral_ofReal
-      | exact integral_complex_ofReal
+    exact integral_ofReal
   rw [hl, Matrix.trace_single_eq_same, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at ht
   apply Complex.ofReal_injective
   rw [ht]

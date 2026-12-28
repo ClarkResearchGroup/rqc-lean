@@ -59,14 +59,14 @@ theorem integral_norm_entry_pow_le (k : ℕ) (r c : ι) :
     simp only [Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv, Matrix.submatrix_apply, id_eq,
       Equiv.symm_swap, Equiv.swap_apply_left]
   have h1 : ∫ U : UG ι, ‖(U : Matrix ι ι ℂ) r c‖ ^ (2 * k) ∂haar ι =
-      ∫ U : UG ι, ‖(U : Matrix ι ι ℂ) r r‖ ^ (2 * k) ∂Rqc.haarι ι := by
+      ∫ U : UG ι, ‖(U : Matrix ι ι ℂ) r r‖ ^ (2 * k) ∂(Rqc.haarι ι) := by
     have h := integral_mul_right_eq_self (μ := Rqc.haarι ι)
       (fun U : UG ι => ‖(U : Matrix ι ι ℂ) r r‖ ^ (2 * k)) (Rqc.permU (Equiv.swap r c))
     simp only [hperm] at h
     exact h
   -- reindex to `Fin (m + 1)` with `r` at `0`
-  have h2 : ∫ U : UG ι, ‖(U : Matrix ι ι ℂ) r r‖ ^ (2 * k) ∂Rqc.haarι ι =
-      ∫ V : Rqc.UG (m + 1), ‖(V : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) 0 0‖ ^ (2 * k) ∂Rqc.haarU := by
+  have h2 : ∫ U : UG ι, ‖(U : Matrix ι ι ℂ) r r‖ ^ (2 * k) ∂(Rqc.haarι ι) =
+      ∫ V : Rqc.UG (m + 1), ‖(V : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) 0 0‖ ^ (2 * k) ∂(Rqc.haarU) := by
     have h := Rqc.integral_reindexUG (E := ℝ) e
       (fun V : Rqc.UGι (Fin (m + 1)) => ‖(V : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) 0 0‖ ^ (2 * k))
     have h0 : ∀ U : Rqc.UGι ι,
@@ -86,8 +86,8 @@ theorem integral_norm_entry_pow_le (k : ℕ) (r c : ι) :
   have hfac : ∏ i, ((a i).factorial : ℝ) = (k.factorial : ℝ) := by
     rw [Finset.prod_eq_single (0 : Fin (m + 1)) (fun i _ hi => by simp [han i hi])
       (fun h => absurd (Finset.mem_univ _) h), ha0]
-  have h3 : ∫ V : Rqc.UG (m + 1), ‖(V : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) 0 0‖ ^ (2 * k) ∂Rqc.haarU =
-      ∫ V : Rqc.UG (m + 1), ∏ i, Rqc.HC.rowNormSq V i ^ a i ∂Rqc.haarU := by
+  have h3 : ∫ V : Rqc.UG (m + 1), ‖(V : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) 0 0‖ ^ (2 * k) ∂(Rqc.haarU) =
+      ∫ V : Rqc.UG (m + 1), ∏ i, Rqc.HC.rowNormSq V i ^ a i ∂(Rqc.haarU) := by
     refine integral_congr_ae (.of_forall fun V => ?_)
     have h : ∏ i, Rqc.HC.rowNormSq V i ^ a i = Rqc.HC.rowNormSq V 0 ^ k := by
       rw [Finset.prod_eq_single (0 : Fin (m + 1)) (fun i _ hi => by rw [han i hi, pow_zero])
@@ -131,7 +131,7 @@ theorem integral_normSq_entryMono_le {k : ℕ} (f g : Fin k → ι) :
     refine (integral_mono hi (integrable_const (1 : ℝ)) fun U => ?_).trans_eq (by simp)
     show Complex.normSq (entryMono f g (U : Matrix ι ι ℂ)) ≤ 1
     rw [heq]
-    exact Finset.prod_le_one (fun j _ => by positivity) fun j _ =>
+    exact Finset.prod_le_one₀ (fun j _ => by positivity) fun j _ =>
       pow_le_one₀ (norm_nonneg _) (entry_norm_bound_of_unitary U.2 _ _)
   refine le_min hone ?_
   rcases Nat.eq_zero_or_pos k with hk | hk
@@ -217,7 +217,7 @@ theorem entryMomentsOfRelative : EntryMomentsOfRelative := by
         refine (Fintype.sum_prod_type (fun p : (Fin k → ι) × (Fin k → ι) =>
           ApproxDesign.tensorPow k (U : Matrix ι ι ℂ) p.1 p.2 * star (z p))).symm.trans ?_
         rw [Finset.sum_congr rfl fun p _ => h1 p, Finset.sum_add_distrib, Finset.sum_ite_eq',
-          Finset.sum_ite_eq', if_pos (Finset.mem_univ _), if_pos (Finset.mem_univ _)]
+          Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _), ite_eq_left (Finset.mem_univ _)]
       rw [ApproxDesign.copyForm_entangled, Complex.ofReal_re, hlin]
     have h2 := hform (Fin k → ι) (ApproxDesign.entangled (Fin k → ι)) (ApproxDesign.entangled_posSemidef _) z
     simp only [hcf] at h2
