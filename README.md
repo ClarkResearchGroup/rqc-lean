@@ -10,6 +10,8 @@ A few of the results were found by humans, but most came from Claude making subs
 
 # Noteworthy results
 
+**Summary of the design results:** [Notes/27_12_design_summary.pdf](Notes/27_12_design_summary.pdf) has the highlights and tables of the main bounds in four pages. It includes some results that are not in Lean yet.
+
 The Lean statements of the design theorems below are in `Results/`; [Results/README.md](Results/README.md) is the index. Statements in ordinary mathematical language are in [docs/theorems/](docs/theorems/). Below, n is the number of qudits, q their dimension and ε the error; a constant C(…) depends only on the parameters in brackets.
 
 **Definitions of designs.** The design theorems are stated with definitions in terms of experiments ([`Results/Definitions/`](Results/Definitions/), files `Designs.lean` and `DesignVariants.lean`). The exceptions are the general criteria for two copies, `cascadeLift` and a few lower bounds; [MAP.md](MAP.md) lists them under "Definitions of approximate designs". An experimenter makes k adaptive queries to an unknown unitary, which is, with equal probability, the circuit or Haar-random.
