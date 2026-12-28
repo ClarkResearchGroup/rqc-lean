@@ -393,7 +393,6 @@ theorem half_bound (C : PairChain) {lam : ℝ} (h0 : 0 < lam) (v : (W → Bool) 
       (2 * C.ρ ^ 4 + lam * C.ρ ^ 2) * ∑ a, cw lam (deg a) * v a ^ 2 := by
   have e1 : ∀ z : (W → Bool) × (W → Bool), (∑ a, kh C z a * v a) ^ 2 = ∑ a, (kh C z a * v a) ^ 2 := fun z =>
     sq_sum_single (fun a => kh C z a * v a) (fun w => z.1 w || z.2 w) fun a ha => by
-      change kh C z a * v a = 0
       rw [kh_zero C ha, zero_mul]
   calc ∑ z : (W → Bool) × (W → Bool), cw lam (deg z.1 + deg z.2) * (∑ a, kh C z a * v a) ^ 2
       = ∑ z : (W → Bool) × (W → Bool), ∑ a, cw lam (deg z.1 + deg z.2) * kh C z a ^ 2 * v a ^ 2 := by
@@ -418,7 +417,7 @@ theorem half_bound (C : PairChain) {lam : ℝ} (h0 : 0 < lam) (v : (W → Bool) 
 def Theta (lam : ℝ) (F : (W → Bool) → ℝ) : ℝ := ∑ a, cw lam (deg a) * F a ^ 2
 
 theorem Theta_nonneg {lam : ℝ} (h0 : 0 ≤ lam) (F : (W → Bool) → ℝ) : 0 ≤ Theta lam F :=
-  Finset.sum_nonneg fun a _ => mul_nonneg (cw_nonneg h0 _) (sq_nonneg _)
+  Finset.sum_nonneg fun _ _ => mul_nonneg (cw_nonneg h0 _) (sq_nonneg _)
 
 /-- `F` without its value at the empty set. -/
 def cut (F : (W → Bool) → ℝ) (a : W → Bool) : ℝ := if a = zf W then 0 else F a
@@ -569,7 +568,6 @@ theorem merge_bound (C : PairChain) {lam e : ℝ} (h0 : 0 < lam) (h1 : lam ≤ 1
   have s1 : ∑ z : (W → Bool) × (W → Bool), cw lam (deg z.1 + deg z.2) * X z ^ 2 ≤
       (2 * C.ρ ^ 4 + lam * C.ρ ^ 2) * (2 * (Theta lam F₀ + Theta lam F₁)) := by
     have b1 := half_bound C h0 (fun a => cut F₀ a + cut F₁ a) (by
-      change cut F₀ (zf W) + cut F₁ (zf W) = 0
       rw [cut_zf, cut_zf, add_zero])
     have b2 : ∑ z : (W → Bool) × (W → Bool), cw lam (deg z.1 + deg z.2) * X z ^ 2 =
         ∑ z : (W → Bool) × (W → Bool), cw lam (deg z.1 + deg z.2) *

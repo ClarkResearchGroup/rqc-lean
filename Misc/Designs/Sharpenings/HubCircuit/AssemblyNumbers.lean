@@ -94,7 +94,7 @@ theorem gain_lt_one {η : ℝ} (hη : 0 < η) : gain η < 1 := by
   have hl := log_two_pos'
   have h : 0 < Real.log 2 * (η / 4) / (1 + η / 4) :=
     div_pos (mul_pos hl (by linarith only [hη])) (by linarith only [hη])
-  exact Real.exp_lt_one (neg_lt_zero.2 h)
+  exact Real.exp_lt_one_iff.2 (neg_lt_zero.2 h)
 
 theorem two_pow_mul_kap_le {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) {T m D : ℕ} (hTD : T + m ≤ D)
     (hT : (1 + η / 2) * (D * Real.log 2) / (2 * logRate q) ≤ T) : (2 : ℝ) ^ (T + m) * kap q η ^ T ≤ gain η ^ D := by
@@ -233,7 +233,7 @@ theorem exists_scale {J D : ℕ} (h : 2 ^ J ≤ D) : ∃ j : ℕ, J ≤ j ∧ 2 
   exact absurd (h2.trans_le (h4.trans h)) (lt_irrefl D)
 
 /-- The number of layers in the middle leaves room for the cells. -/
-theorem layers_le {η l L d : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hl : 0 < l) (hlL : l ≤ L) (hd : 0 ≤ d) :
+theorem layers_le {η l L d : ℝ} (hη1 : η ≤ 1) (hl : 0 < l) (hlL : l ≤ L) (hd : 0 ≤ d) :
     (1 + η / 2) * (d * l) / (2 * L) ≤ 3 / 4 * d := by
   rw [div_le_iff₀ (mul_pos two_pos (hl.trans_le hlL))]
   have h1 := mul_le_mul_of_nonneg_left hlL hd
@@ -297,7 +297,7 @@ theorem exists_params {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) (hη1 :
     exact div_pos (mul_pos (by linarith only [hη]) (mul_pos hD0' hl)) (mul_pos two_pos hL)
   have hw1 : w ≤ 3 / 4 * D := by
     rw [hw]
-    exact layers_le hη hη1 hl hlL hD0'.le
+    exact layers_le hη1 hl hlL hD0'.le
   obtain ⟨T, hT⟩ : ∃ T : ℕ, T = ⌈w⌉₊ := ⟨_, rfl⟩
   have hT1 : 1 ≤ T := by
     rw [hT]

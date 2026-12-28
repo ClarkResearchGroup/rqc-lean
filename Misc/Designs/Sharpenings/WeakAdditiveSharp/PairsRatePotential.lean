@@ -91,7 +91,6 @@ theorem gateMean_cutPot_le {κ η₁ θ : ℝ} (hq : 2 ≤ q) (P : PartWeight q 
   · have h2 : gateMean q (cutPot P η₁ θ) e X ≤
         gateMean q (fun Z => 1 / (1 + θ) * partProd (P.fac θ) Z + 0 * Z.h q) e X := by
       refine gateMean_mono_parts hq (fun Z hZ => ?_) e
-      change cutPot P η₁ θ Z ≤ 1 / (1 + θ) * partProd (P.fac θ) Z + 0 * Z.h q
       have hZ' : (Z.parts : ℝ) ≤ η₁ * n := (Nat.cast_le.2 hZ).trans hX
       rw [cutPot_of_le P hZ']
       exact le_of_eq (by ring)
@@ -103,7 +102,6 @@ theorem gateMean_cutPot_le {κ η₁ θ : ℝ} (hq : 2 ≤ q) (P : PartWeight q 
   · have h2 : gateMean q (cutPot P η₁ θ) e X ≤
         gateMean q (fun Z => (1 + 2 * P.B) ^ X.parts * Z.h q + 0 * Z.h q) e X := by
       refine gateMean_mono_parts hq (fun Z hZ => ?_) e
-      change cutPot P η₁ θ Z ≤ (1 + 2 * P.B) ^ X.parts * Z.h q + 0 * Z.h q
       have h3 := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_cutBase P) hZ) (Z.h_nonneg hq1)
       have h4 := cutPot_le hq P η₁ h0 h1 Z
       linarith only [h3, h4]

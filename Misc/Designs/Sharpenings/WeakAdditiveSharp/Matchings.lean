@@ -137,7 +137,7 @@ theorem matchingAdvantage_fwd_le [NeZero q] (hq : 2 ≤ q) (hn : Even n) (hn2 : 
 theorem weakDesignMatchingsSharp : WeakDesignMatchingsSharp := by
   intro q η ε hq hη hε
   have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  haveI : NeZero q := ⟨by omega⟩
+  have : NeZero q := ⟨by omega⟩
   obtain ⟨δ, hδ0, hδ1, hδε⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ δ ≤ ε :=
     ⟨min 1 ε, lt_min one_pos hε, min_le_left _ _, min_le_right _ _⟩
   obtain ⟨n₀, hn₀⟩ := exists_relativeDepth_le hq hη (pow_pos hδ0 2) (pow_le_one₀ hδ0.le hδ1)

@@ -508,7 +508,6 @@ theorem act_prod (C : PairChain) (l₀ : B) (i j : W) (ψ : B → (W → Bool) �
     refine (Finset.mul_prod_erase Finset.univ
       (fun l => if l = l₀ then act C (i, j) (ψ l) (fun v => x (l, v)) else ψ l fun v => x (l, v))
       (Finset.mem_univ l₀)).symm.trans ?_
-    beta_reduce
     rw [ite_eq_left rfl, hR]
     congr 1
     exact Finset.prod_congr rfl fun l hl => ite_eq_right (Finset.ne_of_mem_erase hl)
@@ -519,7 +518,6 @@ theorem act_prod (C : PairChain) (l₀ : B) (i j : W) (ψ : B → (W → Bool) �
     refine (Finset.mul_prod_erase Finset.univ
       (fun l => ψ l fun v => Function.update (Function.update x (l₀, i) a) (l₀, j) b (l, v))
       (Finset.mem_univ l₀)).symm.trans ?_
-    beta_reduce
     have h3 : (fun v => Function.update (Function.update x (l₀, i) a) (l₀, j) b (l₀, v)) =
         Function.update (Function.update (fun v => x (l₀, v)) i a) j b := by
       funext v
@@ -558,8 +556,6 @@ theorem run_prod (C : PairChain) (S : List ((B × W) × (B × W))) (hS : ∀ e �
       funext fun y => ih (fun e' he' => hS e' (List.mem_cons_of_mem _ he')) y
     rw [run_cons, h1]
     refine (act_prod C l₀ i j (fun l => run C (blockOf l S) (φ l)) x).trans (Finset.prod_congr rfl fun l _ => ?_)
-    change (if l = l₀ then act C (i, j) (run C (blockOf l S) (φ l)) (fun v => x (l, v)) else
-      run C (blockOf l S) (φ l) fun v => x (l, v)) = run C (blockOf l (((l₀, i), (l₀, j)) :: S)) (φ l) fun v => x (l, v)
     by_cases h : l = l₀
     · have h2 : blockOf l₀ (((l₀, i), (l₀, j)) :: S) = (i, j) :: blockOf l₀ S := by
         unfold blockOf
@@ -621,7 +617,7 @@ def activeChainOf (t j k r : ℝ) (ht : 0 < t) (hk : 0 < k) (hr : 0 ≤ r) (h1 :
   K_nonneg a b a' b' := by
     cases a <;> cases b <;> cases a' <;> cases b' <;>
       simp only [activeK, activeOut, activeStay, Bool.false_eq_true, ite_true, ite_false] <;>
-      first | positivity | norm_num
+      positivity
   K_sum a b := by
     cases a <;> cases b <;>
       simp only [Fintype.sum_bool, activeK, activeOut, activeStay, Bool.false_eq_true, ite_true, ite_false]
@@ -692,7 +688,7 @@ def labelChainOf (y t j k r : ℝ) (ht : 0 < t) (hk0 : 0 < k) (hk1 : k < 1) (hr 
   K_nonneg a b a' b' := by
     cases a <;> cases b <;> cases a' <;> cases b' <;>
       simp only [labelK, labelEven, labelOdd, Bool.false_eq_true, ite_true, ite_false] <;>
-      first | positivity | norm_num
+      positivity
   K_sum a b := by
     cases a <;> cases b <;>
       simp only [Fintype.sum_bool, labelK, labelEven, labelOdd, Bool.false_eq_true, ite_true, ite_false]
@@ -985,7 +981,7 @@ theorem siteFlip_involutive (j : Fin T) : Function.Involutive (siteFlip j : Site
   by_cases hk : k = j
   · rw [hk]
     simp [siteFlip]
-  · simp [siteFlip, Function.update_of_ne hk]
+  · simp [siteFlip]
 
 theorem two_mul_length_siteLayer (j : Fin T) :
     2 * (siteLayer j : List (Site T m N a × Site T m N a)).length = Fintype.card (Site T m N a) := by

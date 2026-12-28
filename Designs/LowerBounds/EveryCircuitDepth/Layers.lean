@@ -196,7 +196,7 @@ theorem ex_card_sq_layer (y : ℝ) (B : List (Edge n)) : ∀ D : Finset (Fin n),
 /-- A gate list of the voter model as an averaging operator. -/
 theorem isMarkov_ex (q : ℕ) (B : List (Edge n)) :
     IsMarkov (fun _ : Finset (Fin n) => True) (fun F D => Coins.ex q B D F) where
-  mono F G h D _ := Coins.ex_mono q B D fun D' => h D' trivial
+  mono _ _ h D _ := Coins.ex_mono q B D fun D' => h D' trivial
   const c D := Coins.ex_const q B D c
   linear a b F G D := (Coins.ex_add q B D (fun y => a * F y) (fun y => b * G y)).trans
     (congrArg₂ (· + ·) (Coins.ex_smul q B D a F) (Coins.ex_smul q B D b G))
@@ -343,7 +343,7 @@ theorem sq_layers (hq : 2 ≤ q) (c : ℝ) (Ls : List (List (Edge n))) : (∀ M 
 
 /-- **Two phases.** After `s` layers from one site the voter set has at most `n / 2` sites, except with probability of order
 `(2p)^s / n`. If `u^r n / 2 ≥ c`, then `r` more layers leave about `c` holes. -/
-theorem sq_two_phases (hq : 2 ≤ q) (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 ≤ c) {s r : ℕ} (hc : c ≤ holeRate q ^ r * (n / 2))
+theorem sq_two_phases (hq : 2 ≤ q) (hn : 1 ≤ n) {c : ℝ} {s r : ℕ} (hc : c ≤ holeRate q ^ r * (n / 2))
     {Ls : List (List (Edge n))} (hL : ∀ M ∈ Ls, M.Pairwise GateDisjoint) (hlen : Ls.length = s + r) (x : Fin n) :
     Coins.ex q Ls.flatten {x} (fun D => (max (c - holes D) 0) ^ 2) ≤
       c ^ 2 * (2 / n) * (2 * coefP q) ^ s + n := by

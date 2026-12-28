@@ -178,7 +178,7 @@ theorem two_halves_le (hn : 2 ≤ n) {Q ε : ℝ} (hQ : 2 ≤ Q) (hε0 : 0 ≤ �
     (hG : ∀ Y, 0 ≤ G Y) (h0 : ∀ e, 0 ≤ unifW n e) (h1 : ∑ e, unifW n e = 1) (T : ℕ) (X : SLab n) :
     (randomEdges (unifW n) h0 h1 T).mean (fun S' => (randomEdges (unifW n) h0 h1 T).mean fun S =>
       good ε univ S' * good ε univ S * tilt Q G (S' ++ S) X) ≤
-        covP T univ ^ 2 * (roughMean Q ε)^[2 * T] G X := by
+        covP (n := n) T univ ^ 2 * (roughMean Q ε)^[2 * T] G X := by
   have hQ1 : 1 < Q := by linarith only [hQ]
   have hB := iterate_roughMean_nonneg hQ hε0 hε1 hG T
   have hp := covP_nonneg T (univ : Finset (Fin n))
@@ -191,7 +191,7 @@ theorem two_halves_le (hn : 2 ≤ n) {Q ε : ℝ} (hQ : 2 ≤ Q) (hε0 : 0 ≤ �
   -- the second list
   have e1 : ∀ S' : List (Edge n), (randomEdges (unifW n) h0 h1 T).mean
       (fun S => good ε univ S' * good ε univ S * tilt Q G (S' ++ S) X) ≤
-        covP T univ * (good ε univ S' * tilt Q B S' X) := by
+        covP (n := n) T univ * (good ε univ S' * tilt Q B S' X) := by
     intro S'
     have s1 : (randomEdges (unifW n) h0 h1 T).mean
         (fun S => good ε univ S' * good ε univ S * tilt Q G (S' ++ S) X) =
@@ -211,9 +211,9 @@ theorem two_halves_le (hn : 2 ≤ n) {Q ε : ℝ} (hQ : 2 ≤ Q) (hε0 : 0 ≤ �
           tilt Q (fun Y => (randomEdges (unifW n) h0 h1 T).mean fun S => good ε univ S * tilt Q G S Y) S' X :=
       mean_tilt (randomEdges (unifW n) h0 h1 T) Q (fun S Y => good ε univ S * tilt Q G S Y) S' X
     have s4 : tilt Q (fun Y => (randomEdges (unifW n) h0 h1 T).mean fun S => good ε univ S * tilt Q G S Y) S' X ≤
-        tilt Q (fun Y => covP T univ * B Y) S' X := tilt_mono hQ1 S' X fun Y _ => h5 Y
-    have s5 : tilt Q (fun Y => covP T univ * B Y) S' X = covP T univ * tilt Q B S' X :=
-      tilt_const_mul Q (covP T univ) B S' X
+        tilt Q (fun Y => covP (n := n) T univ * B Y) S' X := tilt_mono hQ1 S' X fun Y _ => h5 Y
+    have s5 : tilt Q (fun Y => covP (n := n) T univ * B Y) S' X = covP (n := n) T univ * tilt Q B S' X :=
+      tilt_const_mul Q (covP (n := n) T univ) B S' X
     rw [s1, s2, s3]
     have s6 := mul_le_mul_of_nonneg_left (s4.trans_eq s5) (good_nonneg ε S' univ)
     refine s6.trans (le_of_eq ?_)
@@ -296,7 +296,7 @@ theorem return_le {Q : ℝ} (hQ : 2 ≤ Q) (hn : 2 ≤ n) {ε δ₁ : ℝ} (hε0
           (fun S => good ε univ S * schedKernel Q (S.reverse.map toGate) σ τ) *
         (randomEdges (unifW n) h0 h1 T).mean
           (fun S => good ε univ S * schedKernel Q (S.reverse.map toGate) τ σ) ≤
-      covP T univ ^ 2 * (1 + δ₁) * sectorWeight Q σ := by
+      covP (n := n) T univ ^ 2 * (1 + δ₁) * sectorWeight Q σ := by
   have hQ1 : 1 < Q := by linarith only [hQ]
   have hs := sectorWeight_pos hQ1 σ
   have hD := den_pos hQ1 σ
@@ -465,7 +465,7 @@ theorem sum_mean_good (X : RandomSchedule n) {r : ℝ} (hr : 1 < r) (g : List (E
 
 /-- **The label chain of a covering list of random pairs**, from the rough rate and the mass of the good lists. -/
 theorem rough_tv_le {q : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) {ε δ δ₁ ξ : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (hδ : 0 < δ)
-    (hgood : (1 - ξ) * covP T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ))
+    (hgood : (1 - ξ) * covP (n := n) T univ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ))
     (hR : ∀ X : SLab n, (roughMean (q : ℝ) ε)^[2 * T] (powParts (q : ℝ) 15) X ≤ (1 + δ₁) * X.h q)
     (h : δ₁ + 4 * ξ ≤ δ ^ 2) (σ : Config n) :
     ∑ τ, max (sectorKernel (q : ℝ) σ τ - labelKernel q (condCover (randomEdges (unifW n) h0 h1 T) hc) σ τ) 0 ≤ δ := by
@@ -482,19 +482,19 @@ theorem rough_tv_le {q : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) {ε δ δ₁ ξ : �
   have hc' := hc
   rw [hcov] at hc'
   have hKn : ∀ (R : List (Gate n)) (x y : Config n), 0 ≤ schedKernel (q : ℝ) R x y := schedKernel_nonneg hQ1
-  have hmass : 1 - ξ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) / covP T univ := by
+  have hmass : 1 - ξ ≤ (randomEdges (unifW n) h0 h1 T).mean (good ε univ) / covP (n := n) T univ := by
     rw [le_div_iff₀ hc']
     exact hgood
   -- the reversed good lists
   have pA : ∀ τ, (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP T univ ≤
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP (n := n) T univ ≤
         labelKernel q (condCover (randomEdges (unifW n) h0 h1 T) hc) σ τ := by
     intro τ
     rw [hform τ, hcov, ← mean_cover_reverse h0 h1 T fun S => schedKernel (q : ℝ) (S.map toGate) σ τ]
     refine div_le_div_of_nonneg_right ?_ hc'.le
     exact RandomSchedule.mean_mono _ fun S => good_mul_le ε S (hKn _ _ _)
   have pB : ∀ τ, (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP T univ ≤
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP (n := n) T univ ≤
         labelKernel q (condCover (randomEdges (unifW n) h0 h1 T) hc) σ τ := by
     intro τ
     rw [hform τ, hcov]
@@ -502,10 +502,10 @@ theorem rough_tv_le {q : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) {ε δ δ₁ ξ : �
     exact RandomSchedule.mean_mono _ fun S => good_mul_le ε S (hKn _ _ _)
   -- detailed balance
   have pD : ∀ τ, parity σ = parity τ → (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP T univ =
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP (n := n) T univ =
         sectorWeight (q : ℝ) τ * ((randomEdges (unifW n) h0 h1 T).mean
           (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) τ σ) /
-            (covP T univ * sectorWeight (q : ℝ) σ)) := by
+            (covP (n := n) T univ * sectorWeight (q : ℝ) σ)) := by
     intro τ hp
     have e1 : sectorWeight (q : ℝ) σ * (randomEdges (unifW n) h0 h1 T).mean
         (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) =
@@ -519,31 +519,31 @@ theorem rough_tv_le {q : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) {ε δ δ₁ ξ : �
     ring
   -- the masses
   have mA : 1 - ξ ≤ ∑ τ, (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP T univ := by
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP (n := n) T univ := by
     rw [← sum_div, sum_mean_good _ hQ1 (good ε univ) (fun S => S.reverse.map toGate) σ]
     exact hmass
   have mB : 1 - ξ ≤ ∑ τ, (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP T univ := by
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP (n := n) T univ := by
     rw [← sum_div, sum_mean_good _ hQ1 (good ε univ) (fun S => S.map toGate) σ]
     exact hmass
   -- the return probability
   have mAB : ∑ τ, (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP T univ *
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP (n := n) T univ *
         ((randomEdges (unifW n) h0 h1 T).mean
           (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) τ σ) /
-            (covP T univ * sectorWeight (q : ℝ) σ)) ≤ 1 + δ₁ := by
+            (covP (n := n) T univ * sectorWeight (q : ℝ) σ)) ≤ 1 + δ₁ := by
     simp only [div_mul_div_comm]
     rw [← sum_div, div_le_iff₀ (mul_pos hc' (mul_pos hc' hs))]
     refine hret.trans (le_of_eq ?_)
     ring
   exact tv_of_halves hQ1 σ (fun τ => labelKernel q (condCover (randomEdges (unifW n) h0 h1 T) hc) σ τ)
     (fun τ => (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP T univ)
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) σ τ) / covP (n := n) T univ)
     (fun τ => (randomEdges (unifW n) h0 h1 T).mean
-      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP T univ)
+      (fun S => good ε univ S * schedKernel (q : ℝ) (S.map toGate) σ τ) / covP (n := n) T univ)
     (fun τ => (randomEdges (unifW n) h0 h1 T).mean
       (fun S => good ε univ S * schedKernel (q : ℝ) (S.reverse.map toGate) τ σ) /
-        (covP T univ * sectorWeight (q : ℝ) σ))
+        (covP (n := n) T univ * sectorWeight (q : ℝ) σ))
     hδ (fun τ hp => labelKernel_parity hq _ hp) (sum_labelKernel hq _ σ)
     (fun τ => div_nonneg (RandomSchedule.mean_nonneg _ fun S => mul_nonneg (good_nonneg ε S univ) (hKn _ _ _)) hc'.le)
     pA
