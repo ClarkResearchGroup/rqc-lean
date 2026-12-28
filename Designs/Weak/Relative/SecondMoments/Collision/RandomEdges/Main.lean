@@ -131,7 +131,6 @@ theorem iterate_transient_le {F : List (Fin n)} (hF : IsOrder F) {κ : ℕ → �
 theorem abs_mean_le (X : RandomSchedule n) {f g : List (Edge n) → ℝ} (h : ∀ L, |f L| ≤ g L) :
     |X.mean f| ≤ X.mean g := by
   have h1 : X.mean (fun L => -1 * g L) ≤ X.mean f := X.mean_mono fun L => by
-    change -1 * g L ≤ f L
     have h2 := (abs_le.1 (h L)).1
     linarith only [h2]
   have h3 : X.mean (fun L => -1 * g L) = -1 * X.mean g := X.mean_const_mul (-1) g

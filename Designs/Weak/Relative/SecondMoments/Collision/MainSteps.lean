@@ -32,24 +32,17 @@ theorem runs_nil : runs ([] : List (Bool × Finset (Fin n))) = [] := rfl
 
 theorem runs_cons_nil {p : Bool × Finset (Fin n)} {L : List (Bool × Finset (Fin n))} (h : runs L = []) :
     runs (p :: L) = [p] := by
-  first
-    | (simp only [runs, h]; done)
-    | (rw [runs, h]; done)
-    | simp [runs, h]
+  simp only [runs, h]
 
 theorem runs_cons_same {p p' : Bool × Finset (Fin n)} {L L' : List (Bool × Finset (Fin n))} (h : runs L = p' :: L')
     (hc : p.1 = p'.1) : runs (p :: L) = (p.1, p.2 ∪ p'.2) :: L' := by
-  first
-    | (simp only [runs, h]; exact ite_eq_left hc)
-    | (rw [runs, h]; exact ite_eq_left hc)
-    | simp [runs, h, hc]
+  simp only [runs, h]
+  exact ite_eq_left hc
 
 theorem runs_cons_ne {p p' : Bool × Finset (Fin n)} {L L' : List (Bool × Finset (Fin n))} (h : runs L = p' :: L')
     (hc : p.1 ≠ p'.1) : runs (p :: L) = p :: p' :: L' := by
-  first
-    | (simp only [runs, h]; exact ite_eq_right hc)
-    | (rw [runs, h]; exact ite_eq_right hc)
-    | simp [runs, h, hc]
+  simp only [runs, h]
+  exact ite_eq_right hc
 
 /-- The three ways in which a block is added in front of a list. -/
 theorem runs_cons_cases (p : Bool × Finset (Fin n)) (L : List (Bool × Finset (Fin n))) :
@@ -265,18 +258,11 @@ theorem part_eq {R R' : Finset (Fin n)} (hR : R ∈ P.parts) (hR' : R' ∈ P.par
   have h : Disjoint R R' := P.disjoint (Finset.mem_coe.2 hR) (Finset.mem_coe.2 hR') hne
   exact Finset.disjoint_left.1 h hi hi'
 
-theorem part_nonempty {R : Finset (Fin n)} (hR : R ∈ P.parts) : R.Nonempty := by
-  first
-    | exact P.nonempty_of_mem_parts hR
-    | exact Finset.nonempty_iff_ne_empty.2 (P.ne_bot hR)
+theorem part_nonempty {R : Finset (Fin n)} (hR : R ∈ P.parts) : R.Nonempty := 
+  P.nonempty_of_mem_parts hR
 
-theorem exists_part (P : Finpartition (univ : Finset (Fin n))) (i : Fin n) : ∃ R ∈ P.parts, i ∈ R := by
-  first
-    | exact P.exists_mem (Finset.mem_univ i)
-    | (have h : i ∈ P.parts.sup id := by
-         rw [P.sup_parts]
-         exact Finset.mem_univ i
-       simpa using h)
+theorem exists_part (P : Finpartition (univ : Finset (Fin n))) (i : Fin n) : ∃ R ∈ P.parts, i ∈ R :=
+  P.exists_mem (Finset.mem_univ i)
 
 variable {U : List (Finset (Fin n))}
 
@@ -703,10 +689,7 @@ theorem exists_config (P : Finpartition (univ : Finset (Fin n))) (ζ : Finset (F
   have h2 : ∀ i ∈ R, i ≠ (s ⟨R, hR⟩ : Fin n) → spin ((pick P s i).elim true ζ) = 1 := by
     intro i hi hne
     cases h : pick P s i with
-    | none =>
-      first
-        | exact ite_eq_left rfl
-        | simp [spin]
+    | none => exact ite_eq_left rfl
     | some R' =>
       obtain ⟨hR', h3⟩ := of_pick h
       have h4 : (s ⟨R', hR'⟩ : Fin n) ∈ R' := (s ⟨R', hR'⟩).2

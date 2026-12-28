@@ -121,16 +121,6 @@ theorem exists_absorb {r C : ℝ} (hr : 2 ≤ r) (hC : 0 < C) : ∃ J : ℕ, C *
   have h := mul_le_mul_of_nonneg_left hJ.le hC.le
   rwa [mul_inv_cancel₀ hC.ne'] at h
 
-theorem posLog_nonneg' (y : ℝ) : 0 ≤ Real.posLog y := by
-  first
-    | exact Real.posLog_nonneg
-    | exact le_max_left 0 (Real.log y)
-
-theorem log_le_posLog' (y : ℝ) : Real.log y ≤ Real.posLog y := by
-  first
-    | exact le_max_right 0 (Real.log y)
-    | exact Real.log_le_posLog
-
 /-- The condition of `AnticoncentrationRelative` on the number `m` of copies. -/
 theorem exists_extra_copies {r M ε : ℝ} (hr : 2 ≤ r) (hM : 0 ≤ M) (hε : 0 < ε) {L m : ℕ}
     (h : (L : ℝ) + Real.posLog (M / ε) / Real.log ((r ^ 2 + 1) / (2 * r)) ≤ m) :
@@ -142,7 +132,7 @@ theorem exists_extra_copies {r M ε : ℝ} (hr : 2 ≤ r) (hM : 0 ≤ M) (hε : 
     rw [one_lt_div h2r]
     nlinarith only [mul_pos h1 h1]
   have hlog : 0 < Real.log ((r ^ 2 + 1) / (2 * r)) := Real.log_pos hgt
-  have hx : 0 ≤ Real.posLog (M / ε) / Real.log ((r ^ 2 + 1) / (2 * r)) := div_nonneg (posLog_nonneg' _) hlog.le
+  have hx : 0 ≤ Real.posLog (M / ε) / Real.log ((r ^ 2 + 1) / (2 * r)) := div_nonneg Real.posLog_nonneg hlog.le
   have hLm : L ≤ m := by
     have h' : (L : ℝ) ≤ m := by linarith only [h, hx]
     exact_mod_cast h'
@@ -157,7 +147,7 @@ theorem exists_extra_copies {r M ε : ℝ} (hr : 2 ≤ r) (hM : 0 ≤ M) (hε : 
     rw [div_le_iff₀ hlog] at hj
     have h3 : Real.log (M / ε) ≤ Real.log (((r ^ 2 + 1) / (2 * r)) ^ j) := by
       rw [Real.log_pow]
-      exact (log_le_posLog' _).trans hj
+      exact le_trans (show Real.log (M / ε) ≤ Real.posLog (M / ε) from le_max_right 0 _) hj
     have h4 : M / ε ≤ ((r ^ 2 + 1) / (2 * r)) ^ j :=
       (Real.log_le_log_iff (div_pos hMpos hε) (pow_pos (by linarith only [hgt]) j)).1 h3
     rw [div_le_iff₀ hε] at h4

@@ -240,10 +240,7 @@ theorem sum_unitPairs {F : List (Fin n)} (hF : IsOrder F) (P : Finpartition (uni
     ((unitPairs F P s).map f).sum = ∑ R : P.parts, f ((R : Finset (Fin n)), (s R : Fin n)) := by
   have hp := (unitPairs_perm hF P s).map f
   have h1 : ((unitPairs F P s).map f).sum = (((Finset.univ : Finset P.parts).toList.map
-      fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))).map f).sum := by
-    first
-      | exact hp.sum_eq
-      | exact hp.sum_nat
+      fun R : P.parts => ((R : Finset (Fin n)), (s R : Fin n))).map f).sum := hp.sum_eq
   rw [h1, List.map_map]
   exact Finset.sum_map_toList _ _
 

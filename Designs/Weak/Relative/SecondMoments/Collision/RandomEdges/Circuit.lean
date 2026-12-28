@@ -399,16 +399,6 @@ theorem last_rate {A E L δ₀ : ℝ} {j : ℕ} (hE : 1 ≤ E) (hδ₀ : 0 ≤ �
     _ ≤ δ₀ * Real.exp (-L) := mul_le_mul_of_nonneg_left h4 hδ₀
     _ = Real.exp (-L) * δ₀ := mul_comm _ _
 
-theorem posLog_nonneg_aux (y : ℝ) : 0 ≤ Real.posLog y := by
-  first
-    | exact Real.posLog_nonneg
-    | exact le_max_left 0 (Real.log y)
-
-theorem log_le_posLog_aux (y : ℝ) : Real.log y ≤ Real.posLog y := by
-  first
-    | exact le_max_right 0 (Real.log y)
-    | exact Real.log_le_posLog
-
 /-- `exp (- log⁺ (M/ε)) M ≤ ε`. -/
 theorem exp_neg_posLog_mul_le {M ε : ℝ} (hM : 0 ≤ M) (hε : 0 < ε) :
     Real.exp (-Real.posLog (M / ε)) * M ≤ ε := by
@@ -417,7 +407,8 @@ theorem exp_neg_posLog_mul_le {M ε : ℝ} (hM : 0 ≤ M) (hε : 0 < ε) :
     · rw [← h]
       exact (Real.exp_pos _).le
     · calc M / ε = Real.exp (Real.log (M / ε)) := (Real.exp_log h).symm
-        _ ≤ Real.exp (Real.posLog (M / ε)) := Real.exp_le_exp.2 (log_le_posLog_aux _)
+        _ ≤ Real.exp (Real.posLog (M / ε)) := Real.exp_le_exp.2
+            (show Real.log (M / ε) ≤ Real.posLog (M / ε) from le_max_right 0 _)
   have h2 : M ≤ Real.exp (Real.posLog (M / ε)) * ε := (div_le_iff₀ hε).1 h1
   have h3 : Real.exp (-Real.posLog (M / ε)) * Real.exp (Real.posLog (M / ε)) = 1 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
@@ -503,7 +494,7 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
   have h1 : ∑ e, reW G e = 1 := sum_reW hEpos
   have hC0 : 0 < C := by linarith only [hC]
   have hCE : 0 < C * (reE G : ℝ) := mul_pos hC0 (by linarith only [hE])
-  have hL : 0 ≤ Real.posLog (M / ε) := posLog_nonneg_aux _
+  have hL : 0 ≤ Real.posLog (M / ε) := Real.posLog_nonneg
   -- the deviations of the first block are nonnegative
   have hd : ∀ S : List (Edge n), 0 ≤ relDev (q : ℝ) (gateList S) (plus : Config n) plus := by
     intro S
@@ -646,7 +637,7 @@ theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdge
   refine ⟨2 * C * (1 + C) + 4 * A + 5, hB, ?_⟩
   intro n G _ x T T' M ε hn hG hM hε _ hcoll hT
   have hE : (1 : ℝ) ≤ reE G := by exact_mod_cast reE_pos hn hG
-  have hL : 0 ≤ Real.posLog (M / ε) := posLog_nonneg_aux _
+  have hL : 0 ≤ Real.posLog (M / ε) := Real.posLog_nonneg
   have hpos : 0 ≤ (2 * C * (1 + C) + 4 * A + 5) * reE G * (1 + Real.posLog (M / ε)) :=
     mul_nonneg (mul_nonneg hB.le (by linarith only [hE])) (by linarith only [hL])
   have hTT : T ≤ T' := by

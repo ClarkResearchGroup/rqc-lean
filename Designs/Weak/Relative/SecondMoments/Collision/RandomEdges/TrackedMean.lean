@@ -214,6 +214,7 @@ theorem posLaw_succ (w : Edge n → ℝ) (c : ℝ) (z : ι → Fin n) (t : ℕ) 
     posLaw w c z (t + 1) x =
       (1 / 2 - c) * posLaw w c z t x + 1 / 2 * ∑ e, w e * posLaw w c z t (exchAll (toGate e) x) := rfl
 
+omit [DecidableEq ι] in
 theorem posLaw_nonneg (hw0 : ∀ e, 0 ≤ w e) {c : ℝ} (hc : c ≤ 1 / 2) (z : ι → Fin n) (t : ℕ) :
     ∀ x : ι → Fin n, 0 ≤ posLaw w c z t x := by
   induction t with
