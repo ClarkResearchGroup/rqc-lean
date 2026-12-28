@@ -64,7 +64,7 @@ name = "StrongDesign"
 srcDir = "SecondMoment"
 
 # Operational definitions of approximate designs, their equivalence with the usual ones, and the design theorems restated
-# with them (SecondMoment/ApproxDesign/{Statement, EquivalenceStatement, CircuitStatement}.lean).
+# with them (SecondMoment/ApproxDesign/{Statement, EquivalenceStatement, AdditiveStatement, CircuitStatement}.lean).
 [[lean_lib]]
 name = "ApproxDesign"
 srcDir = "SecondMoment"

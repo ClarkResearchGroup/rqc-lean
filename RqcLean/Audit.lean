@@ -652,3 +652,10 @@ import RqcLean
 #print axioms Rqc.PauliLabel.exists_pathGroup_map_tuple
 #print axioms Rqc.QuadCert.bilin_nonneg_of_check
 #print axioms Rqc.Weingarten.le_casimir_of_weight
+
+-- fourth roots, Cauchy–Schwarz for the trace; convolution of measures
+#print axioms Rqc.exists_fourth_root
+#print axioms Rqc.re_trace_mul_sq_le
+#print axioms Rqc.sum_smul_mconv_sum_smul
+#print axioms Rqc.map_prod_mul
+#print axioms Rqc.map_inv_mconv

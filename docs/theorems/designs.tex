@@ -125,6 +125,43 @@ followed by $U^\dagger$ becomes $U^T$ and $U^\dagger$ in parallel. Copies of $U$
 error of strong designs in arXiv:2509.26310, do not suffice. For the gates $(1,2),(3,4),(2,3)$ on four qubits, half the
 largest diamond norm is $64/85$ with $U$ and $\bar U$ and $16/17$ with all four types (an exact computation, not in Lean).
 
+\paragraph{Additive error against relative error at twice the depth.} Relative error bounds every single outcome, and
+additive error an average over outcomes. The next theorem bounds the average by the root-mean-square, whose square is at
+most a relative error at twice the depth. Let $\nu_{\mathrm{rt}}$ be the law of the \emph{round trip} $V^{-1}U$, where
+$U$ and $V$ are independent with law $\nu$: first $U$ acts, then the inverse of an independent copy. For a schedule $S$
+let $S^{\mathrm{rev}}$ be the same pairs in reverse order. Here the additive error is the usual one, for queries to $U$
+only.
+
+\begin{theorem}[Additive error from relative error at twice the length]\label{thm:roundtrip}
+Let $t\ge0$ and $\varepsilon\ge0$.
+\begin{enumerate}
+\item[(a)] For every ensemble $\nu$: if $\nu_{\mathrm{rt}}$ is a relative-error $\varepsilon^2$ $t$-design, then
+  $\|\Phi_\nu-\Phi_{\mathrm{Haar}}\|_\diamond\le\varepsilon$.
+\item[(b)] For every schedule $S$: if the circuit with schedule $S$ followed by $S^{\mathrm{rev}}$, all gates being
+  independent, is a relative-error $\varepsilon^2$ $t$-design, then $C_S$ has additive error at most $\varepsilon$.
+\item[(c)] Let the gates act on independent random pairs of sites, drawn from any fixed distribution. If $T'$ gates give a
+  relative-error $\varepsilon^2$ $t$-design, then every number $T\ge T'/2$ of gates gives additive error at most
+  $\varepsilon$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean (\texttt{ApproxDesign/AdditiveStatement.lean}, namespace \texttt{ApproxDesign}):\\
+\texttt{additiveOfRelativeRoundTrip}, \texttt{additiveOfRelativeCircuit},
+\texttt{additiveOfRelativeDepth}.
+
+If $T_{\mathrm{add}}(\varepsilon)$ and $T_{\mathrm{rel}}(\varepsilon)$ are the smallest numbers of random gates with
+additive and relative error at most $\varepsilon$ ($\infty$ if there is none), then (c) says
+$T_{\mathrm{add}}(\varepsilon)\le\lceil\frac12T_{\mathrm{rel}}(\varepsilon^2)\rceil$.
+
+\emph{Proof idea for (a).} Let $\Delta=\Phi_\nu-\Phi_{\mathrm{Haar}}$, let $X$ be a state, and let
+$\sigma=\Phi_{\mathrm{Haar}}(X)$, which commutes with every $U^{\otimes t}$ (reference systems are suppressed). For
+$Y=\sigma^{-1/4}X\sigma^{-1/4}$, with the inverse taken on the support of $\sigma$, which contains that of $X$, this
+gives $\Delta(X)=\sigma^{1/4}\Delta(Y)\sigma^{1/4}$, and by Cauchy--Schwarz
+\[
+\|\Delta(X)\|_1^2\le\tr(\sigma)\,\tr\bigl(\Delta(Y)^2\bigr)
+=\tr\bigl(Y\,(\Phi_{\nu_{\mathrm{rt}}}-\Phi_{\mathrm{Haar}})(Y)\bigr)
+\le\varepsilon^2\tr\bigl(Y\,\Phi_{\mathrm{Haar}}(Y)\bigr)=\varepsilon^2 .
+\]
+
 \paragraph{Lean names.} The main theorems below are stated with Definition~\ref{def:designs} in
 \texttt{ApproxDesign/CircuitStatement.lean}. They are derived from theorems of \texttt{StrongDesign} and
 \texttt{BlockEquilibration}, which are stated for $t=2$ with the forms (a) and (b) of Theorem~\ref{thm:equiv} and are

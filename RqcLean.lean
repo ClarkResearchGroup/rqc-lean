@@ -65,6 +65,7 @@ import RqcLean.Matrix.Cholesky
 import RqcLean.Matrix.CommutingFamilies
 import RqcLean.Matrix.EntropyGrad
 import RqcLean.Matrix.FixedProj
+import RqcLean.Matrix.FourthRoot
 import RqcLean.Matrix.Frame
 import RqcLean.Matrix.Frobenius
 import RqcLean.Matrix.HSProjection
@@ -91,6 +92,7 @@ import RqcLean.Matrix.TwoProjections
 import RqcLean.Matrix.UnitaryInvariant
 import RqcLean.Matrix.Weyl
 import RqcLean.Probability.CauchySchwarz
+import RqcLean.Probability.Convolution
 import RqcLean.Probability.Integrable
 import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path

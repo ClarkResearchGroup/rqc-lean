@@ -130,6 +130,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Probability/Integrable` | `integrable_of_continuous` (continuous on a compact space ⇒ integrable for every finite Borel measure; Haar, `haarU.prod haarU`, path measures); `E g² - (E g)² = E (g - E g)²` |
 | `Probability/Path` | Fubini steps for i.i.d. path measures `Measure.pi`: peel first/last coordinate (`integral_pi_cons`, `integral_pi_snoc`), `splitPath` and `measurePreserving_splitPath` |
 | `Probability/Tail` | shifted Chebyshev: `tail_le_of_mean_var` (`E S` within `β` of `L`, `Var S ≤ V`, `β < x` ⇒ `P(x ≤ \|S - L\|) ≤ V/(x-β)²`) |
+| `Probability/Convolution` | convolution `μ ∗ₘ ν` on a group: `map_inv_mconv` (inversion reverses the order), `sum_smul_mconv_sum_smul` (bilinear in finite weighted sums) |
 | `Probability/CauchySchwarz` | `cauchy_schwarz_nonneg`: `∫ f g ≤ √∫f² √∫g²` for nonnegative `f, g` with integrable squares |
 | `Probability/Minkowski` | `integral_le_sq_sum_of_integral_sq_le`: `0 ≤ F ≤ (Σ yᵢ)²`, `∫ yᵢ² ≤ τᵢ²` ⇒ `∫ F ≤ (Σ τᵢ)²` |
 
@@ -157,6 +158,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `SchurTest`, `SqrtResolvent`, `Poly
 | `Matrix/SpecSumDeriv` | dominated differentiation of `n ↦ E[F tr Mⁿ]` (imports `Analysis/MellinDeriv`): `abs_specSum_le`, `abs_specSum_id_le`, `hasDerivAt_integral_mul_specSum_rpow` (continuous `M` with spectra in a window `[a,b]`, `0 < a`, bounded measurable weight `F`, every `n₀`) |
 | `Matrix/UnitaryInvariant` | `IsSpectral f` (unitary invariance), same charpoly ⇒ unitarily similar, `f(MM†) = f(M†M)`, `eig_mul_conj_eq` |
 | `Matrix/Frame` | spectral theorem `spec_eq`, `conjDiag U x = U diag(x) U*` (`conjDiag_mul_conjDiag`, `trace_conjDiag`, …), the frame `F` of a PSD matrix and Gram-word traces |
+| `Matrix/FourthRoot` | `exists_fourth_root`: `σ = P⁴` for positive definite `σ`, with `P` commuting with everything that commutes with `σ`; `re_trace_mul_sq_le`: `(re tr(CB))² ≤ tr(CC†) tr(B†B)` for any index type |
 | `Matrix/Loewner` | Loewner-order micro-lemmas: quadratic forms (Cauchy-Schwarz `abs_re_quad_le`), eigenvalue/diagonal bounds (`psd_sub_of_eig_ge/le`), `-c ⪯ H ⪯ c ⇒ H² ⪯ c²` |
 | `Matrix/TracePower` | Peierls-Jensen, monotonicity of `tr Xⁿ`, `tr Xⁿ = Σ λᵢⁿ`, PSD Minkowski/Hölder |
 | `Matrix/AffSq` | affine-invariant form `affSq X E = re tr(X⁻¹ E X⁻¹ E)` and its diagonal formula |

@@ -12,6 +12,7 @@ import ApproxDesign.MomentOrder
 import ApproxDesign.Parallel
 import ApproxDesign.ParallelTypes
 import ApproxDesign.Statement
+import ApproxDesign.RoundTrip
 import ApproxDesign.StrongMono
 import ApproxDesign.Teleport
 import ApproxDesign.TraceNorm
