@@ -94,11 +94,11 @@ theorem comm_of_pairwise {l : List (Edge n)} (hl : l.Pairwise fun e f => ¬ Touc
   | cons a l ih =>
     obtain ⟨h1, h2⟩ := List.pairwise_cons.1 hl
     intro e he f hf X
-    rcases List.mem_cons.1 he with rfl | he <;> rcases List.mem_cons.1 hf with rfl | hf
+    rcases List.mem_cons.1 he with rfl | he' <;> rcases List.mem_cons.1 hf with rfl | hf'
     · rfl
-    · exact edgeT_comm (h1 f hf) X
-    · exact (edgeT_comm (h1 e he) X).symm
-    · exact ih h2 e he f hf X
+    · exact edgeT_comm (h1 f hf') X
+    · exact (edgeT_comm (h1 e he') X).symm
+    · exact ih h2 e he' f hf' X
 
 theorem symT_comm_of_comm {l : List (Edge n)}
     (hl : ∀ e ∈ l, ∀ f ∈ l, ∀ X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ,

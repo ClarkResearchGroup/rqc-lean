@@ -254,6 +254,7 @@ theorem splitChoi_apply (u v : (Fin (h + t) → κ) × (Fin (h + t) → κ)) :
 
 variable [Fintype S] [DecidableEq S] [Fintype I] [DecidableEq I]
 
+omit [Fintype S] in
 /-- **The Choi matrix of the product of the approximate twirls** of the first `h` and of the last `t` copies. -/
 theorem choi_approxMap_split (e : I ≃ (Fin (h + t) → κ) × S) :
     choi (approxMap κ h (headE e) ∘ₗ approxMap κ t (tailE e)) = liftChoi e (splitChoi κ h t) := by

@@ -147,8 +147,8 @@ theorem norm_list_prod_sub_le (h1 : ‖(1 : R)‖ ≤ 1) {κ : Type*} {U V W : �
     | cons i l ih =>
       intro hF
       rw [List.map_cons, List.prod_cons]
-      exact (norm_mul_le _ _).trans (mul_le_one₀ (hF i List.mem_cons_self) (norm_nonneg _)
-        (ih fun k hk => hF k (List.mem_cons_of_mem i hk)))
+      exact (norm_mul_le _ _).trans ((mul_le_mul (hF i List.mem_cons_self)
+        (ih fun k hk => hF k (List.mem_cons_of_mem i hk)) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
   induction l with
   | nil =>
     simp only [List.map_nil, List.prod_nil, mul_one, sub_self, norm_zero, List.length_nil, Nat.cast_zero, zero_mul,
@@ -163,7 +163,8 @@ theorem norm_list_prod_sub_le (h1 : ‖(1 : R)‖ ≤ 1) {κ : Type*} {U V W : �
       obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
       exact hcomm i List.mem_cons_self k (hmem k hk) fun h' => hi (h' ▸ hk)
     have hUV : ‖(l.map U).prod * (l.map V).prod‖ ≤ 1 := (norm_mul_le _ _).trans
-      (mul_le_one₀ (hprod fun k hk => hU k (hmem k hk)) (norm_nonneg _) (hprod fun k hk => hV k (hmem k hk)))
+      ((mul_le_mul (hprod fun k hk => hU k (hmem k hk)) (hprod fun k hk => hV k (hmem k hk)) (norm_nonneg _)
+        zero_le_one).trans_eq (one_mul 1))
     have hWi := hW i List.mem_cons_self
     have hη := h i List.mem_cons_self
     simp only [List.map_cons, List.prod_cons, List.length_cons, Nat.cast_add, Nat.cast_one]

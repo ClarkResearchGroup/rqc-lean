@@ -238,8 +238,11 @@ theorem isTraceless_listComp {κ : Type*} {F : κ → Op n q t →ₗ[ℂ] Op n 
 theorem isTraceless_axisA {m : Fin D} {c : ℕ} {X : Op n q t} (hX : IsTraceless X) :
     IsTraceless (axisA E q t m c X) := by
   have h : ∀ p x (Y : Op n q t), IsTraceless Y → IsTraceless (lineAvg E q t m p x Y) := fun p x Y hY =>
-    isTraceless_listComp (fun e _ Z hZ => isTraceless_foldl [e] hZ) hY
-  exact isTraceless_listComp (fun x _ Y hY => h _ x _ (h _ x Y hY)) hX
+    isTraceless_listComp (F := PermSpaces.edgeT q t) (fun e _ Z hZ => isTraceless_foldl [e] hZ) hY
+  have hA : ∀ x (Y : Op n q t), IsTraceless Y → IsTraceless (lineA E q t m c x Y) := fun x Y hY => by
+    rw [lineA, LinearMap.comp_apply]
+    exact h _ x _ (h _ x Y hY)
+  exact isTraceless_listComp (F := lineA E q t m c) (fun x _ Y hY => hA x Y hY) hX
 
 /-- The projection of a set of sites that contains with a site its whole line in direction `m` commutes with the averages
 in direction `m`. -/
