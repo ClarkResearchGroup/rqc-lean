@@ -6,9 +6,10 @@ import Mathlib.Analysis.Calculus.Deriv.Star
 # The Casimir operator on the part of low degree, and the sum of all contractions
 
 The unitary group of a tensor factor `κ` of `ι ≃ κ × σ` acts on operators on `t` copies of `ℂ^ι` by
-`X ↦ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ` (`embTpowRep t e`). Let `N = |κ|`. On `s` copies the Casimir operator of this action
-is at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `t` copies for operators of degree at most
-`s`, and derives bounds for the sum over `r` and `r'` of all contractions of a row copy `r` with a column copy `r'`.
+`X ↦ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ` (`embTpowRep t e`). Let `N = |κ|`. On `s` copies the Casimir operator of this
+action is at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `t` copies for operators of degree
+at most `s`, and derives bounds for the sum over `r` and `r'` of all contractions of a row copy `r` with a column copy
+`r'`.
 
 ## Main results
 
@@ -27,8 +28,8 @@ is at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `
 
 An eigenvector `X ≠ 0` of the Casimir operator of degree at most `s` has a coefficient function `u ≠ 0` in the span of
 the products of entries of `s` copies. So some coefficient operator of `u` on `s` copies is not zero, and it is an
-eigenvector of the Casimir operator on `s` copies with the same eigenvalue. The other two bounds follow from the formula for
-the Casimir operator in terms of contractions and exchanges of copies (`hsRe_regionCas_eq`).
+eigenvector of the Casimir operator on `s` copies with the same eigenvalue. The other two bounds follow from the formula
+for the Casimir operator in terms of contractions and exchanges of copies (`hsRe_regionCas_eq`).
 -/
 
 open Matrix MeasureTheory
@@ -108,6 +109,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
 /-- `1 + (exp(iθ) - 1) p`. It is unitary if `p` is a Hermitian projection. -/
 def phaseMat (p : Matrix ι ι ℂ) (θ : ℝ) : Matrix ι ι ℂ := 1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • p
 
+omit [Fintype ι] in
 /-- The infinitesimal action of the zero matrix. -/
 theorem lieActι_zero (r : ℕ) : lieActι r (0 : Matrix ι ι ℂ) = 0 := by
   ext i j
@@ -158,6 +160,7 @@ theorem hasDerivAt_conj_tpowι {p : Matrix ι ι ℂ} (hp : pᴴ = p) (X : Matri
 variable {κ σ ι' σ' : Type*} [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] [Fintype ι'] [DecidableEq ι']
   [Fintype σ'] [DecidableEq σ'] {s : ℕ}
 
+omit [Fintype σ] [Fintype σ'] in
 /-- **A linear map that intertwines two actions of the unitary group intertwines the infinitesimal actions.** -/
 theorem lieCommL_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
     (T : Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin s → ι') (Fin s → ι') ℂ)
