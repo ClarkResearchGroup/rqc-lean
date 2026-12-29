@@ -9,7 +9,7 @@ A few of the results were initially found by humans, but most came from Claude m
 
 # Noteworthy results
 
-## Approximate unitary desigs
+## Approximate unitary designs
 We resolve a vast range of open questions about approximate unitary designs in circuits of Haar-random local gates. The results cover a wide class of architectures, several notions of approximate design, and all moment orders. Some key observations:
 - Weak designs are controlled by connectedness, and anticoncentration and weak relative-error $2$-design time are similar.
 - Strong additive-error designs are controlled by a particular notion of operator spreading
