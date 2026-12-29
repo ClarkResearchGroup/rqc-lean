@@ -1,4 +1,5 @@
 import RqcLean.Haar.DegreeFiltration
+import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # The part of low degree of a unitary representation
@@ -33,7 +34,7 @@ last result is a statement on `avgR ν`; there it follows from `norm_avgR_sq_le`
 -/
 
 open Matrix MeasureTheory
-open scoped InnerProductSpace
+open scoped InnerProductSpace ComplexOrder
 
 noncomputable section
 
@@ -60,7 +61,7 @@ theorem transL_mem_orthogonal {u : HaarFun ι} (h : UGι ι) (hu : u ∈ (degree
 /-- The projection to degree `s` of a sum of a function of degree `s` and one orthogonal to degree `s`. -/
 theorem starProjection_add_of_mem {a b : HaarFun ι} (ha : a ∈ degreeHaar ι s) (hb : b ∈ (degreeHaar ι s)ᗮ) :
     (degreeHaar ι s).starProjection (a + b) = a := by
-  rw [map_add, Submodule.starProjection_eq_self_iff.2 ha, Submodule.starProjection_apply_eq_zero_iff.2 hb, add_zero]
+  rw [map_add, Submodule.starProjection_eq_self_iff.2 ha, (Submodule.starProjection_apply_eq_zero_iff _).2 hb, add_zero]
 
 /-- The projection to functions of degree `s` commutes with left translations. -/
 theorem starProjection_transL (h : UGι ι) (u : HaarFun ι) :
@@ -178,6 +179,7 @@ theorem coefL_inv (A X : Matrix n n ℂ) (U : UGι ι) : coefL π A X U⁻¹ = s
   rw [← Matrix.mul_assoc Aᴴ, Matrix.trace_mul_comm]
   simp only [Matrix.mul_assoc]
 
+omit [DecidableEq n] in
 /-- Two matrices with the same Hilbert–Schmidt pairings are equal. -/
 theorem eq_of_trace_conjTranspose_mul {X Y : Matrix n n ℂ} (h : ∀ A : Matrix n n ℂ, (Aᴴ * X).trace = (Aᴴ * Y).trace) :
     X = Y := by
@@ -245,7 +247,7 @@ theorem lowDegree_eq_zero_iff {X : Matrix n n ℂ} :
     rw [← Submodule.starProjection_apply_eq_zero_iff, ← coefL_lowDegree, h, map_zero]
   · intro h
     refine eq_of_trace_conjTranspose_mul fun A => ?_
-    rw [← coefL_apply_one π, coefL_lowDegree, Submodule.starProjection_apply_eq_zero_iff.2 (h A), Matrix.mul_zero,
+    rw [← coefL_apply_one π, coefL_lowDegree, (Submodule.starProjection_apply_eq_zero_iff _).2 (h A), Matrix.mul_zero,
       Matrix.trace_zero]
     rfl
 
@@ -257,16 +259,19 @@ theorem isHSProjection_lowDegree : IsHSProjection (lowDegree s π) where
   trace_symm X Y := by
     have h1 : ((lowDegree s π X)ᴴ * Y).trace = star (Yᴴ * lowDegree s π X).trace := by
       rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    rw [h1, trace_conjTranspose_mul_lowDegree, trace_conjTranspose_mul_lowDegree, inner_def, inner_def,
-      Complex.star_def, ← integral_conj,
-      ← integral_inv_eq_self (fun U => star (degreeKernel ι s U) * coefL π X Y U) (haarι ι)]
+    have h2 : ⟪degreeKernel ι s, coefL π X Y⟫_ℂ =
+        ∫ U, star (degreeKernel ι s U⁻¹) * coefL π X Y U⁻¹ ∂haarι ι :=
+      (integral_inv_eq_self (fun U => star (degreeKernel ι s U) * coefL π X Y U) (haarι ι)).symm
+    have h3 : star ⟪degreeKernel ι s, coefL π Y X⟫_ℂ =
+        ∫ U, star (star (degreeKernel ι s U) * coefL π Y X U) ∂haarι ι := integral_conj.symm
+    rw [h1, trace_conjTranspose_mul_lowDegree, trace_conjTranspose_mul_lowDegree, h2, h3]
     refine integral_congr_ae (.of_forall fun U => ?_)
-    simp only [degreeKernel_inv, coefL_inv, map_mul, ← Complex.star_def, star_star]
+    simp only [degreeKernel_inv, coefL_inv, star_mul', star_star]
 
 /-! ## Special cases -/
 
 theorem apply_eq_of_mem_degreeHaar_zero {u : HaarFun ι} (hu : u ∈ degreeHaar ι 0) (x : UGι ι) : u x = u 1 := by
-  have h : (evalL x - evalL 1) u ∈ (⊥ : Submodule ℂ ℂ) := by
+  have h : (evalL x - evalL 1 : HaarFun ι →ₗ[ℂ] ℂ) u ∈ (⊥ : Submodule ℂ ℂ) := by
     refine map_mem_of_entryF _ (fun p q => ?_) hu
     simp [entryProd, tpowι_apply]
   rw [Submodule.mem_bot, LinearMap.sub_apply, sub_eq_zero] at h
@@ -384,14 +389,14 @@ theorem norm_trace_lowDegree_le {Y Z : Matrix n n ℂ} (hY : Y.PosSemidef) (hZ :
       Module.finrank ℂ (degreeFun ι s) * (Y * groupTwirl (haarι ι) π Z).trace.re := by
   set N : ℝ := (Module.finrank ℂ (degreeFun ι s) : ℝ)
   have hpos : ∀ U, ‖coefL π Y Z U‖ = (coefL π Y Z U).re := fun U => by
-    obtain ⟨B, hB⟩ := Matrix.posSemidef_iff_eq_conjTranspose_mul_self.1 hY
+    obtain ⟨B, hB⟩ := exists_eq_conjTranspose_mul_self_of_posSemidef hY
     have h1 : coefL π Y Z U = (B * ((π U : Matrix n n ℂ) * Z * (π U : Matrix n n ℂ)ᴴ) * Bᴴ).trace := by
       rw [coefL_apply, hY.1.eq, hB, Matrix.mul_assoc, Matrix.trace_mul_comm]
     have h2 := ((hZ.mul_mul_conjTranspose_same (π U : Matrix n n ℂ)).mul_mul_conjTranspose_same B).trace_nonneg
     rw [← h1] at h2
-    exact (Complex.norm_of_nonneg' h2).symm ▸ rfl
+    have h3 := congrArg Complex.re (Complex.norm_of_nonneg' h2)
+    rwa [Complex.ofReal_re] at h3
   have h0 : ∫ U, (coefL π Y Z U).re ∂haarι ι = (Y * groupTwirl (haarι ι) π Z).trace.re := by
-    have h1 := trace_conjTranspose_mul_lowDegree (s := 0) π Y Z
     have h2 : (Y * groupTwirl (haarι ι) π Z).trace = ∫ U, coefL π Y Z U ∂haarι ι := by
       rw [groupTwirl_apply, mint_mul_left _ (continuous_conj_rep π Z),
         trace_mint (continuous_const.matrix_mul (continuous_conj_rep π Z))]
@@ -429,7 +434,7 @@ theorem sum_norm_sq_coefL (X : Matrix n n ℂ) :
     ∑ p : n × n, ‖coefL π (Matrix.single p.1 p.2 1) X‖ ^ 2 = StrongKDesign.hsN X := by
   have h1 : ∀ (p : n × n) (U : UGι ι), coefL π (Matrix.single p.1 p.2 1) X U =
       ((π U : Matrix n n ℂ) * X * (π U : Matrix n n ℂ)ᴴ) p.1 p.2 := fun p U => by
-    rw [coefL_apply, Matrix.conjTranspose_single, star_one, Matrix.trace_single_mul, one_mul]
+    rw [coefL_apply, Matrix.conjTranspose_single, star_one, Matrix.trace_single_mul, one_smul]
   have h2 : ∀ U : UGι ι, ∑ p : n × n, ‖((π U : Matrix n n ℂ) * X * (π U : Matrix n n ℂ)ᴴ) p.1 p.2‖ ^ 2 =
       StrongKDesign.hsN X := fun U => by
     rw [← hsN_eq_sum_prod, StrongKDesign.hsN, StrongKDesign.hsN]

@@ -149,7 +149,7 @@ theorem one_sub_pow_le_one_div {δ x : ℝ} (hδ : δ ≤ 1) (hx : 0 < x) {N : �
     congr 1
     ring
   have h3 : Real.exp (-(δ * N)) ≤ Real.exp (-Real.log x) := Real.exp_le_exp.2 (neg_le_neg hN)
-  rw [Real.exp_neg, Real.exp_log hx, ← one_div] at h3
+  rw [Real.exp_neg (Real.log x), Real.exp_log hx, ← one_div] at h3
   exact h1.trans (h2.le.trans h3)
 
 /-- **The bound `exp (W + Z P)`** for `d < (r + 1) m` copies after `S r + N` steps, if `log 4 ≤ δ S` and

@@ -138,6 +138,7 @@ import RqcLean.Haar.Weingarten.LieAction
 import RqcLean.Haar.Weingarten.LieActionCopies
 import RqcLean.Haar.Weingarten.LieIndex
 import RqcLean.Haar.Weingarten.LieOverlap
+import RqcLean.Haar.Weingarten.LowDegreeCasimir
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
