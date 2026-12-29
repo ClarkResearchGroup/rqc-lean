@@ -229,14 +229,15 @@ theorem exists_alternating (A : Finset ℕ) : ∃ T ⊆ A, A.card ≤ 2 * T.card
         · exact haA hh.1
         · exact hh.2 h'
       refine ⟨insert a T, Finset.insert_subset_insert _ hT, fun g₁ h₁ g₂ h₂ hlt => ?_, Or.inr ?_⟩
-      · rcases Finset.mem_insert.1 h₁ with rfl | h₁
-        · rcases Finset.mem_insert.1 h₂ with rfl | h₂
-          · exact absurd hlt (lt_irrefl _)
-          · exact absurd (hlt.trans (ha g₂ (hT h₂))) (lt_irrefl _)
-        · rcases Finset.mem_insert.1 h₂ with rfl | h₂
-          · obtain ⟨h, hh, hgh⟩ := hlast g₁ h₁
-            exact ⟨h, hsub h hh, hgh, ha h (Finset.mem_sdiff.1 hh).1⟩
-          · obtain ⟨h, hh, hgh⟩ := hsep g₁ h₁ g₂ h₂ hlt
+      · rcases Finset.mem_insert.1 h₁ with e₁ | k₁
+        · rcases Finset.mem_insert.1 h₂ with e₂ | k₂
+          · omega
+          · have := ha g₂ (hT k₂)
+            omega
+        · rcases Finset.mem_insert.1 h₂ with e₂ | k₂
+          · obtain ⟨h, hh, hgh⟩ := hlast g₁ k₁
+            exact ⟨h, hsub h hh, hgh, e₂ ▸ ha h (Finset.mem_sdiff.1 hh).1⟩
+          · obtain ⟨h, hh, hgh⟩ := hsep g₁ k₁ g₂ k₂ hlt
             exact ⟨h, hsub h hh, hgh⟩
       · rw [Finset.card_insert_of_notMem haA, Finset.card_insert_of_notMem haT]
         omega
