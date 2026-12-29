@@ -7,8 +7,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Cuts of a chain and the blocks between them
 
-A cut `c` separates the sites `x < c` of a chain from the sites `x ≥ c`. A set `S` of cuts divides the chain into blocks.
-Layer `p` of the brickwork has the gates `(i, i + 1)` with `i % 2 = p`; its cells are the blocks of the cut set
+A cut `c` separates the sites `x < c` of a chain from the sites `x ≥ c`. A set `S` of cuts divides the chain into
+blocks. Layer `p` of the brickwork has the gates `(i, i + 1)` with `i % 2 = p`; its cells are the blocks of the cut set
 `cellCuts p` (pairs of neighbouring sites, and possibly single sites at the ends).
 
 This file has only combinatorics: the spreading of cuts under one more layer, and the deletion of cuts from a set that
@@ -20,7 +20,8 @@ is a union of groups of consecutive cuts.
 * `cellCuts p`: the cuts `c` with `c % 2 = p`;
 * `spread S`: the cuts at distance `0` or `2` from `S`;
 * `zone ℓ i A`: the cuts at distance at most `2 i` from the groups `[ℓ g, ℓ (g + 1))`, `g ∈ A`;
-* `trialSite n ℓ m g`: a site inside the group `g`, and `trialBlock ℓ i m p R x`: its block for the cuts in `zone ℓ i R`.
+* `trialSite n ℓ m g`: a site inside the group `g`. Its block for the cuts in `zone ℓ i R` is called the trial block of
+  `g`; here `R` is a set of groups that are not deleted.
 
 ## Main results
 
@@ -122,7 +123,7 @@ theorem blockAt_spread {p p' : ℕ} (hpp : p + p' = 1) (S : Set ℕ) (x : Fin n)
   rw [or_iff_not_imp_left, Finset.not_subset]
   rintro ⟨w, hw, hw'⟩ y hy z hz
   rw [mem_blockAt] at hw hw' hy hz ⊢
-  push_neg at hw'
+  push Not at hw'
   obtain ⟨c₀, hc₀, hsep⟩ := hw'
   rintro c ⟨hcS, hcp⟩
   have hcp' : c % 2 = p := hcp
@@ -205,8 +206,8 @@ theorem zone_subset_zone_neighbours (hi : 2 * i ≤ ℓ) (A : Finset ℕ) :
       exact hmem (g + 1) (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image.2 ⟨g, hg, rfl⟩)))
         (by omega) (by omega)
 
-/-- **At least half of `A` can be chosen without neighbours.** Any two chosen elements are separated by an element of `A`
-that was not chosen. -/
+/-- **At least half of `A` can be chosen without neighbours.** Any two chosen elements are separated by an element of
+`A` that was not chosen. -/
 theorem exists_alternating (A : Finset ℕ) : ∃ T ⊆ A, A.card ≤ 2 * T.card ∧
     ∀ g₁ ∈ T, ∀ g₂ ∈ T, g₁ < g₂ → ∃ h ∈ A \ T, g₁ < h ∧ h < g₂ := by
   suffices h : ∃ T ⊆ A, (∀ g₁ ∈ T, ∀ g₂ ∈ T, g₁ < g₂ → ∃ h ∈ A \ T, g₁ < h ∧ h < g₂) ∧
@@ -214,8 +215,8 @@ theorem exists_alternating (A : Finset ℕ) : ∃ T ⊆ A, A.card ≤ 2 * T.card
     obtain ⟨T, hT, hsep, h⟩ := h
     exact ⟨T, hT, by omega, hsep⟩
   induction A using Finset.induction_on_max with
-  | h0 => exact ⟨∅, Finset.Subset.refl _, by simp, Or.inl ⟨by simp, by simp⟩⟩
-  | step a A ha ih =>
+  | empty => exact ⟨∅, Finset.Subset.refl _, by simp, Or.inl ⟨by simp, by simp⟩⟩
+  | insert a A ha ih =>
     obtain ⟨T, hT, hsep, h⟩ := ih
     have haA : a ∉ A := fun h => lt_irrefl _ (ha a h)
     have haT : a ∉ T := fun h => haA (hT h)
@@ -257,8 +258,8 @@ def trialSite (n ℓ m : ℕ) (hn : 1 ≤ n) (g : ℕ) : Fin n := ⟨min (ℓ * 
 
 variable {m p : ℕ}
 
-/-- **Deletion of the groups `D`.** `R` are groups that are not deleted. A block for the remaining cuts is inside a block
-for the old cuts, or inside the block of the trial site of a deleted group for the cuts of `R`. -/
+/-- **Deletion of the groups `D`.** `R` are groups that are not deleted. A block for the remaining cuts is inside a
+block for the old cuts, or inside the block of the trial site of a deleted group for the cuts of `R`. -/
 theorem blockAt_zone_sdiff (hn : 1 ≤ n) (hm : 2 * i ≤ m) (hℓ : m + 2 * i + 1 ≤ ℓ) (hR : R ⊆ A \ D) (x : Fin n) :
     blockAt (zone ℓ i (A \ D) ∩ cellCuts p) x ⊆ blockAt (zone ℓ i A ∩ cellCuts p) x ∨
       ∃ g ∈ D ∩ A, blockAt (zone ℓ i (A \ D) ∩ cellCuts p) x ⊆
@@ -266,7 +267,7 @@ theorem blockAt_zone_sdiff (hn : 1 ≤ n) (hm : 2 * i ≤ m) (hℓ : m + 2 * i +
   rw [or_iff_not_imp_left, Finset.not_subset]
   rintro ⟨y, hy, hy'⟩
   rw [mem_blockAt] at hy hy'
-  push_neg at hy'
+  push Not at hy'
   obtain ⟨c, ⟨⟨g, hgA, hg1, hg2⟩, hcp⟩, hsep⟩ := hy'
   have hnot : c ∉ zone ℓ i (A \ D) := fun h => by
     have := hy c ⟨h, hcp⟩
