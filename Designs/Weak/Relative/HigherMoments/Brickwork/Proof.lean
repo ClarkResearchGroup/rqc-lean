@@ -3,6 +3,7 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.Periods
 import Designs.Weak.Relative.HigherMoments.Brickwork.Layers
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Strong.Relative.DegreeDecay.Theorem19
+import Results.Weak.Relative.HigherMomentsBrickwork
 
 /-!
 # Weak relative-error `k`-designs from one-dimensional brickwork in depth `k + log (n/ε)`: proofs
@@ -45,6 +46,9 @@ theorem eq_zero_of_hsN_haarCE {n q t : ℕ} {α : Type*} [Fintype α] [Decidable
   have h3 : Z = 0 := Matrix.conjTranspose_mul_self_eq_zero.1 h2
   refine hY.trace_eq_zero_iff.1 ?_
   rw [← (isCondExp_haarCE t 0 α).trace, ← hZ, h3, Matrix.trace_zero]
+
+theorem hsN_zero {m : Type*} [Fintype m] : hsN (0 : Matrix m m ℂ) = 0 := by
+  simp [hsN]
 
 /-! ## The full sets of groups -/
 
@@ -141,8 +145,8 @@ theorem hsN_brickwork_le {q : ℕ} {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc
   refine (hsN_chanList_le_hsN α _ _).trans ?_
   set N := hsN (haarCE d 0 α Y) with hN
   rcases (hsN_nonneg (haarCE d 0 α Y)).eq_or_lt with h0 | h0
-  · rw [eq_zero_of_hsN_haarCE hY h0.symm, map_zero, ← hN, ← h0.trans hN.symm, mul_zero]
-    simp [hsN]
+  · rw [eq_zero_of_hsN_haarCE hY h0.symm, map_zero, hsN_zero]
+    exact mul_nonneg (by linarith only [hε]) (hsN_nonneg _)
   -- the normalised operator after the first layer
   set a : ℝ := (Real.sqrt N)⁻¹
   have ha : a ^ 2 * N = 1 := by rw [inv_pow, Real.sq_sqrt h0.le, inv_mul_cancel₀ h0.ne']
@@ -195,7 +199,8 @@ theorem relBrickworkOfDegreeDecay : RelBrickworkOfDegreeDecay := by
   · rw [chanList_chainBrickwork_reverse]
     exact hbound hn hk hε hε1 hd (hhalf hb) _ Y hY
 
-/-- **Weak relative-error `k`-designs from qubit brickwork in depth of order `k + log n + log (1/ε)`.** -/
+/-- **Weak relative-error `k`-designs from qubit brickwork in depth of order `k + log n + log (1/ε)`**: the proof of
+`RelBrickworkQubits`. -/
 theorem relBrickworkQubits : RelBrickworkQubits := by
   obtain ⟨C, c, hC, hc, h⟩ := theorem19
   exact relBrickworkOfDegreeDecay 2 C c le_rfl hC hc h

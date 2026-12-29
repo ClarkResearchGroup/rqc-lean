@@ -19,6 +19,8 @@ orthogonal projection onto these matrices. For `s = 0` it is the Haar twirl.
 * **`isHSProjection_lowDegree`**, `lowDegree_eq_self_iff`, `lowDegree_eq_zero_iff`: it is an orthogonal projection, with
   range and kernel described by coefficient functions;
 * `lowDegree_zero`, `lowDegree_eq_self_of_repDegreeLE`: the cases `s = 0` and `s` at least the degree of `π`;
+* `lowDegree_conj`, `conjTranspose_lowDegree`, `lowDegree_lowDegree_of_le`: it commutes with the action and with the
+  adjoint, and the projection to a smaller degree absorbs the one to a larger degree;
 * `map_lowDegree`: it commutes with every linear map that intertwines the representations;
 * `lowDegree_comp_lowDegree`: restriction to a subgroup `U(κ)` whose entries have degree one can only enlarge the range;
 * `norm_trace_lowDegree_le`: `|tr (Y P_s Z)| ≤ dim (degreeFun ι s) tr (Y P_0 Z)` for `Y, Z ⪰ 0`;

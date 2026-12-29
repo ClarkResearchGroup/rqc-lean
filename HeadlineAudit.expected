@@ -116,6 +116,7 @@
 'StrongKDesign.relRandomEdgeMatchedAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.relRandomEdgeMatched' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.IntervalProj.weakRelSweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.relBrickworkQubits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.entryMomentsOfRelative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.entryMomentsCircuit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.chainDepthLower' depends on axioms: [propext, Classical.choice, Quot.sound]

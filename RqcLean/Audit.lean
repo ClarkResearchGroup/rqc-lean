@@ -1055,3 +1055,9 @@ import RqcLean
 #print axioms Rqc.Weingarten.exists_rowProj_threeBlock
 #print axioms Rqc.Weingarten.hsRe_rowProj_sites_sub_le
 #print axioms Rqc.Weingarten.IsTraceless.groupTwirl_haar_eq_zero
+-- Haar/LowDegree.lean, Haar/Weingarten/{LowDegreeCasimir, ContractionForm}.lean
+#print axioms Rqc.isHSProjection_lowDegree
+#print axioms Rqc.hsN_groupTwirl_le_of_lowDegree_eq_zero
+#print axioms Rqc.Weingarten.le_sum_regionPairProj_of_lowDegree
+#print axioms Rqc.Weingarten.sum_regionPairProj_le_of_twirl_eq
+#print axioms Rqc.Weingarten.hsRe_regionPairProj_eq

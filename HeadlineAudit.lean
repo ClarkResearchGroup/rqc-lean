@@ -195,6 +195,10 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
 
+/-! ### `Results/Weak/Relative/HigherMomentsBrickwork.lean` -/
+
+#print axioms StrongKDesign.relBrickworkQubits
+
 /-! ### `Results/Weak/Relative/EntryMoments.lean` -/
 
 #print axioms StrongKDesign.entryMomentsOfRelative
@@ -368,6 +372,7 @@ example : StrongKDesign.RelMatchingLinear := StrongKDesign.relMatchingLinear
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
+example : StrongKDesign.RelBrickworkQubits := StrongKDesign.relBrickworkQubits
 example : StrongKDesign.EntryMomentsOfRelative := StrongKDesign.entryMomentsOfRelative
 example : StrongKDesign.EntryMomentsCircuit := StrongKDesign.entryMomentsCircuit
 example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower

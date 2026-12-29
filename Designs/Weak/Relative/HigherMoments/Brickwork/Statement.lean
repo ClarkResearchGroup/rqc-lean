@@ -13,8 +13,10 @@ This file has definitions only. It imports other statement files.
 ## Main definitions
 
 * `RelBrickworkOfDegreeDecay`: for every `q ≥ 2`, the bound `BrickworkDegreeDecay q C c` implies weak relative-error
-  `k`-designs in depth of order `k + log n + log (1/ε)`;
-* `RelBrickworkQubits`: the consequence for qubits, where `theorem19` gives the hypothesis.
+  `k`-designs in depth of order `k + log n + log (1/ε)`.
+
+The consequence for qubits, `RelBrickworkQubits`, is stated in `Results/Weak/Relative/HigherMomentsBrickwork.lean`;
+`theorem19` gives the hypothesis.
 -/
 
 noncomputable section
@@ -33,12 +35,6 @@ def RelBrickworkOfDegreeDecay : Prop :=
     ∃ C' : ℝ, 0 < C' ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
       C' * (k + Real.log n + Real.log (1 / ε)) ≤ T →
       IsRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
-
-/-- **Weak relative-error `k`-designs from qubit brickwork in depth of order `k + log n + log (1/ε)`.** -/
-def RelBrickworkQubits : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
-    C * (k + Real.log n + Real.log (1 / ε)) ≤ T →
-    IsRelativeDesign (circuitLaw 2 (chainBrickwork n s T).get) k ε
 
 end StrongKDesign
 

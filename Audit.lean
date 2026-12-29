@@ -1019,6 +1019,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.relMatching
 #print axioms StrongKDesign.relMatchingRate
 #print axioms StrongKDesign.relMatchingLinear
+-- One-dimensional brickwork without the factor log k (statements in Results/Weak/Relative/HigherMomentsBrickwork.lean and
+-- Designs/Weak/Relative/HigherMoments/Brickwork/Statement.lean)
+#print axioms StrongKDesign.pairNorm_dropCopies_le
+#print axioms StrongKDesign.hsN_brickwork_le
+#print axioms StrongKDesign.relBrickworkOfDegreeDecay
+#print axioms StrongKDesign.relBrickworkQubits
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe

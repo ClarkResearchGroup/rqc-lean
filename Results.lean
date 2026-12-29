@@ -34,4 +34,5 @@ import Results.Weak.Additive
 import Results.Weak.Relative.Anticoncentration
 import Results.Weak.Relative.EntryMoments
 import Results.Weak.Relative.HigherMoments
+import Results.Weak.Relative.HigherMomentsBrickwork
 import Results.Weak.Relative.SecondMoments
