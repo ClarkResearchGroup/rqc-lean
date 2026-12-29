@@ -15,7 +15,7 @@ This file has definitions only. It imports other statement files.
 * `RelBrickworkOfDegreeDecay`: for every `q ≥ 2`, the bound `BrickworkDegreeDecay q C c` implies weak relative-error
   `k`-designs in depth of order `k + log n + log (1/ε)`.
 
-The consequence for qubits, `RelBrickworkQubits`, is stated in `Results/Weak/Relative/HigherMomentsBrickwork.lean`;
+The consequence, `RelBrickworkLinear`, is stated in `Results/Weak/Relative/HigherMomentsBrickwork.lean`;
 `theorem19` gives the hypothesis.
 -/
 

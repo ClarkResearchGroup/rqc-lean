@@ -12,7 +12,7 @@ import RqcLean.Haar.Weingarten.TracelessTwirl
 Suppose that two consecutive brickwork layers have Hilbert–Schmidt norm at most `C (1 + j)^(-c)` on traceless operators
 on `j` copies (`BrickworkDegreeDecay q C c`). Then brickwork of depth of order `n k / log (1 + k) + log (1/ε)` is a
 strong `k`-design with relative error `ε`. This is `StrongRelOfDegreeDecay` in
-`Designs/Strong/Relative/DegreeDecay/Statement.lean`. For qubits the hypothesis is `Theorem19`.
+`Designs/Strong/Relative/DegreeDecay/Statement.lean`. The hypothesis is `Theorem19`.
 
 ## Proof
 
@@ -35,7 +35,7 @@ strong `k`-design with relative error `ε`. This is `StrongRelOfDegreeDecay` in
   traceless operators;
 * `hsN_groupTwirl_chainBrickwork_le`: the norm of `T` layers on traceless operators is at most `b_j^(T - 1)`;
 * **`strongRelOfDegreeDecay : StrongRelOfDegreeDecay`**;
-* **`theorem19_imp`**: `Theorem19` implies `StrongRelBrickworkQubits`.
+* **`theorem19_imp`**: `Theorem19` implies `StrongRelBrickworkOrder`.
 -/
 
 open Matrix MeasureTheory
@@ -281,11 +281,11 @@ theorem strongRelOfDegreeDecay : StrongRelOfDegreeDecay := by
     (sum_pow_mul_pow_le_of_depth hq (by omega) (brickRate_pos hq) hC hc hε hε1 (fun j _ _ => degreeNorm_nonneg hC j)
       (fun j _ _ => min_le_left _ _) (fun j _ _ => min_le_right _ _) hT)
 
-/-- **Theorem 19 of Li implies strong designs**: if two layers of qubit brickwork have norm at most `C (1 + j)^(-c)` on
-traceless operators on `j` copies, then qubit brickwork of depth of order `n k / log (1 + k) + log (1/ε)` is a strong
+/-- **Theorem 19 of Li implies strong designs**: if two layers of brickwork have norm at most `C (1 + j)^(-c)` on
+traceless operators on `j` copies, then brickwork of depth of order `n k / log (1 + k) + log (1/ε)` is a strong
 `k`-design with relative error `ε`. -/
-theorem theorem19_imp : Theorem19 → StrongRelBrickworkQubits := fun h =>
-  strongRelBrickworkQubits_of_theorem19 h strongRelOfDegreeDecay
+theorem theorem19_imp : Theorem19 → StrongRelBrickworkOrder := fun h =>
+  strongRelBrickworkOrder_of_theorem19 h strongRelOfDegreeDecay
 
 end StrongKDesign
 

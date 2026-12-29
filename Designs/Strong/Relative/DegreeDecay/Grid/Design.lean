@@ -5,7 +5,7 @@ import Designs.Strong.Relative.DegreeDecay.Grid.Period
 import Designs.Strong.Relative.DegreeDecay.Theorem19
 
 /-!
-# Brickwork of qubits in `D` dimensions: strong relative error in depth of order `n k / log k`
+# Brickwork in `D` dimensions: strong relative error in depth of order `n k / log k`
 
 * `foldl_period`: the average over one period of the brickwork is `axisSeq`, if the two layers of every direction follow
   each other;
@@ -13,7 +13,7 @@ import Designs.Strong.Relative.DegreeDecay.Theorem19
 * `exists_strongRelGrid_of_degreeDecay`: if two brickwork layers of a chain have norm at most `C (1 + j)^(-c)` on traceless
   operators on `j` copies (`BrickworkDegreeDecay q C c`), then brickwork on a grid with `n = L^D` sites and side
   `L ≥ K (1 + log k)` is a strong `k`-design with relative error `ε` after `K (n k / log (1 + k) + log (1/ε))` periods;
-* **`strongRelGridQubits : StrongRelGridQubits`**: the case of qubits, where `Theorem19` gives the hypothesis.
+* **`strongRelGridOrder : StrongRelGridOrder`**: the same without the hypothesis, which is `Theorem19`.
 -/
 
 open Matrix MeasureTheory
@@ -333,12 +333,12 @@ theorem exists_strongRelGrid_of_degreeDecay {q : ℕ} {C a : ℝ} (hq : 2 ≤ q)
 
 end GridDecay
 
-/-- **Strong relative-error `k`-designs from qubit brickwork on grids** in depth of order `n k / log (1 + k) + log (1/ε)`,
+/-- **Strong relative-error `k`-designs from brickwork on grids** in depth of order `n k / log (1 + k) + log (1/ε)`,
 for `n = L^D` sites and `L` at least a multiple of `1 + log k`. -/
-theorem strongRelGridQubits : StrongRelGridQubits := by
-  intro D hD
-  obtain ⟨C, a, hC, ha, hdec⟩ := theorem19
-  exact GridDecay.exists_strongRelGrid_of_degreeDecay le_rfl hC ha hdec hD
+theorem strongRelGridOrder : StrongRelGridOrder := by
+  intro q D hq hD
+  obtain ⟨C, a, hC, ha, hdec⟩ := theorem19 q hq
+  exact GridDecay.exists_strongRelGrid_of_degreeDecay hq hC ha hdec hD
 
 end StrongKDesign
 

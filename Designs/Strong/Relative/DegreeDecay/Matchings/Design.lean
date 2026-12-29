@@ -3,7 +3,7 @@ import Designs.Strong.Relative.DegreeDecay.Matchings.LayerNorm
 import Designs.Strong.Relative.DegreeDecay.Theorem19
 
 /-!
-# Random matchings of qubits: strong relative error in depth of order `n k / log k`
+# Random matchings: strong relative error in depth of order `n k / log k`
 
 * `groupTwirl_scheduleLaw`: the average over a random schedule is the average over the schedules of the averages over
   their circuits;
@@ -11,7 +11,7 @@ import Designs.Strong.Relative.DegreeDecay.Theorem19
 * `exists_strongRelMatching_of_degreeDecay`: if two brickwork layers have norm at most `C (1 + j)^(-c)` on traceless
   operators on `j` copies (`BrickworkDegreeDecay q C c`), then `K (n k / log (1 + min n k) + log (1/ε))` random matchings
   form a strong `k`-design with relative error `ε`;
-* **`strongRelMatchingQubits : StrongRelMatchingQubits`**: the case of qubits, where `Theorem19` gives the hypothesis.
+* **`strongRelMatchingOrder : StrongRelMatchingOrder`**: the same without the hypothesis, which is `Theorem19`.
 -/
 
 open Matrix MeasureTheory
@@ -152,11 +152,12 @@ theorem exists_strongRelMatching_of_degreeDecay {C a : ℝ} (hq : 2 ≤ q) (hC :
 
 end PermSpaces
 
-/-- **Strong relative-error `k`-designs from random matchings of qubits** in depth of order
+/-- **Strong relative-error `k`-designs from random matchings** in depth of order
 `n k / log (1 + min n k) + log (1/ε)`. -/
-theorem strongRelMatchingQubits : StrongRelMatchingQubits := by
-  obtain ⟨C, a, hC, ha, hdec⟩ := theorem19
-  exact PermSpaces.exists_strongRelMatching_of_degreeDecay le_rfl hC ha hdec
+theorem strongRelMatchingOrder : StrongRelMatchingOrder := by
+  intro q hq
+  obtain ⟨C, a, hC, ha, hdec⟩ := theorem19 q hq
+  exact PermSpaces.exists_strongRelMatching_of_degreeDecay hq hC ha hdec
 
 end StrongKDesign
 

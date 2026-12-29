@@ -1051,6 +1051,9 @@ import RqcLean
 #print axioms Rqc.Weingarten.mul_norm_sq_le_re_inner_V
 #print axioms Rqc.Weingarten.LieAction.conj_V_qubit
 #print axioms Rqc.Weingarten.LieAction.exists_integral_conj_le
+#print axioms Rqc.Poincare.integral_deriv_path_eq_zero
+#print axioms Rqc.Weingarten.integral_site_ibp
+#print axioms Rqc.Weingarten.siteMoments_of_three_le
 #print axioms Rqc.Weingarten.sum_hsRe_sub_rowProj_le
 #print axioms Rqc.Weingarten.exists_rowProj_threeBlock
 #print axioms Rqc.Weingarten.hsRe_rowProj_sites_sub_le

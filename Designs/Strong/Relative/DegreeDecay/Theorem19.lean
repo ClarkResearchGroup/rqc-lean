@@ -2,6 +2,7 @@ import Designs.Strong.Relative.DegreeDecay.BlockBound
 import Designs.Strong.Relative.DegreeDecay.Proof
 import Designs.Strong.Relative.DegreeDecay.ShortChain
 import RqcLean.Analysis.BlockPartition
+import RqcLean.Haar.Weingarten.SiteMomentBound
 
 /-!
 # Two brickwork layers on traceless operators, and strong designs in depth `n k / log k`
@@ -13,9 +14,9 @@ import RqcLean.Analysis.BlockPartition
   `BrickworkDegreeDecay q C' c`;
 * **`exists_brickworkDegreeDecay_of_siteMoments`**: `BrickworkDegreeDecay q C c` holds, with some `C` and `c > 0`, for
   every `q` for which a random gate has a good negative moment;
-* **`theorem19`**: for qubits, two brickwork layers have norm at most `C (1 + j)^(-c)` on traceless operators on `j`
-  copies (Theorem 19 of Li, arXiv 2612.28380);
-* **`strongRelBrickworkQubits`**: qubit brickwork of depth `C (n k / log (1 + k) + log (1/ε))` is a strong `k`-design
+* **`theorem19`**: for every `q ≥ 2`, two brickwork layers have norm at most `C (1 + j)^(-c)` on traceless operators on
+  `j` copies (for qubits this is Theorem 19 of Li, arXiv 2612.28380);
+* **`strongRelBrickworkOrder`**: brickwork of depth `C (n k / log (1 + k) + log (1/ε))` is a strong `k`-design
   with relative error `ε`.
 
 ## Proof
@@ -24,6 +25,9 @@ Put `δ = (b - a) / (2 a)`, so `a (1 + δ) = (a + b) / 2 < b`, and choose an eve
 lies between `2^24` and `q^26`. For chains of `n < L` sites the bound for the whole chain as one interval suffices.
 Longer chains are cut into blocks of at least `6` sites such that the union of two neighbouring blocks has between `L`
 and `L + 12` sites; the bounds for these unions are combined by `hsRe_chainLayerTwirl_le_of_blocks`.
+
+The negative moment is `siteMoments_of_three_le` for `q ≥ 3`; for qubits `exists_intervalDecay` uses the exact computation
+in `RqcLean/Haar/NegativeMoment.lean`.
 -/
 
 open Matrix
@@ -266,8 +270,8 @@ theorem brickworkDegreeDecay_of_intervalDecay {q : ℕ} (hq : 2 ≤ q) {C a b : 
     exact mul_rpow_le_sq (Nat.cast_nonneg j) le_rfl hC'
 
 /-- **Two brickwork layers for every `q` with a good negative moment.** If the scalar functions `ξ` of a random gate on
-two sites of dimension `q` satisfy `SiteMoments` with a constant `lam > q^(-3)`, then two brickwork layers have norm at most
-`C (1 + j)^(-c)` on traceless operators on `j` copies, with `C ≥ 1` and `c > 0` that depend only on `q`. -/
+two sites of dimension `q` satisfy `SiteMoments` with a constant `lam > q^(-3)`, then two brickwork layers have norm at
+most `C (1 + j)^(-c)` on traceless operators on `j` copies, with `C ≥ 1` and `c > 0` that depend only on `q`. -/
 theorem exists_brickworkDegreeDecay_of_siteMoments {q : ℕ} (hq : 2 ≤ q) {W : Type} [Fintype W] [DecidableEq W]
     {e : W → Matrix (Fin q) (Fin q) ℂ} (he : Weingarten.IsTracelessBasis e) {lam M₄ : ℝ}
     (hmom : Weingarten.SiteMoments (fun a => Weingarten.siteEmb (Fin q) (e a)) lam M₄) (hlam : ((q : ℝ) ^ 3)⁻¹ < lam) :
@@ -277,13 +281,20 @@ theorem exists_brickworkDegreeDecay_of_siteMoments {q : ℕ} (hq : 2 ≤ q) {W :
 
 /-! ## The two theorems -/
 
-/-- **Theorem 19 of Li (arXiv 2612.28380).** -/
+/-- **Theorem 19 of Li (arXiv 2612.28380), for every local dimension `q ≥ 2`.** -/
 theorem theorem19 : Theorem19 := by
-  obtain ⟨C, a, b, hC, ha, hab, hb, hdec⟩ := exists_intervalDecay
-  exact brickworkDegreeDecay_of_intervalDecay le_rfl hC ha hab hb hdec
+  intro q hq
+  rcases hq.eq_or_lt with rfl | hq3
+  · obtain ⟨C, a, b, hC, ha, hab, hb, hdec⟩ := exists_intervalDecay
+    exact brickworkDegreeDecay_of_intervalDecay le_rfl hC ha hab hb hdec
+  · have : NeZero q := ⟨by omega⟩
+    obtain ⟨e, he⟩ := Weingarten.exists_isTracelessBasis (Fin q)
+    have h := Weingarten.siteMoments_of_three_le (by rw [Fintype.card_fin]; exact hq3) he
+    rw [Fintype.card_fin] at h
+    exact exists_brickworkDegreeDecay_of_siteMoments hq he h (Weingarten.lt_siteMomentConst hq3)
 
-/-- **Strong relative-error `k`-designs from qubit brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** -/
-theorem strongRelBrickworkQubits : StrongRelBrickworkQubits := theorem19_imp theorem19
+/-- **Strong relative-error `k`-designs from brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** -/
+theorem strongRelBrickworkOrder : StrongRelBrickworkOrder := theorem19_imp theorem19
 
 end StrongKDesign
 

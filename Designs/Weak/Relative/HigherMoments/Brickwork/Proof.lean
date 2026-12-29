@@ -13,7 +13,7 @@ import Results.Weak.Relative.HigherMomentsBrickwork
 * **`hsN_brickwork_le`**: `C' (k + log n + log (1/ε))` layers of brickwork bring the squared norm of every `Y ⪰ 0` on at
   most `k` copies within the factor `1 + ε` of its Haar value;
 * **`relBrickworkOfDegreeDecay`**: weak relative-error `k`-designs for every `q ≥ 2` with `BrickworkDegreeDecay q C c`;
-* **`relBrickworkQubits`**: weak relative-error `k`-designs from qubit brickwork, without a hypothesis.
+* **`relBrickworkLinear`**: weak relative-error `k`-designs from brickwork, for every `q ≥ 2`, without a hypothesis.
 
 ## Proof idea
 
@@ -199,11 +199,12 @@ theorem relBrickworkOfDegreeDecay : RelBrickworkOfDegreeDecay := by
   · rw [chanList_chainBrickwork_reverse]
     exact hbound hn hk hε hε1 hd (hhalf hb) _ Y hY
 
-/-- **Weak relative-error `k`-designs from qubit brickwork in depth of order `k + log n + log (1/ε)`**: the proof of
-`RelBrickworkQubits`. -/
-theorem relBrickworkQubits : RelBrickworkQubits := by
-  obtain ⟨C, c, hC, hc, h⟩ := theorem19
-  exact relBrickworkOfDegreeDecay 2 C c le_rfl hC hc h
+/-- **Weak relative-error `k`-designs from brickwork in depth of order `k + log n + log (1/ε)`**: the proof of
+`RelBrickworkLinear`. -/
+theorem relBrickworkLinear : RelBrickworkLinear := by
+  intro q hq
+  obtain ⟨C, c, hC, hc, h⟩ := theorem19 q hq
+  exact relBrickworkOfDegreeDecay q C c hq hC hc h
 
 end StrongKDesign
 

@@ -92,6 +92,7 @@ import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.GateRoot
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
+import RqcLean.Haar.IntegrationByParts
 import RqcLean.Haar.LowDegree
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.Mixed.Commutant
@@ -144,6 +145,8 @@ import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
 import RqcLean.Haar.Weingarten.SiteCasimir
+import RqcLean.Haar.Weingarten.SiteMoment
+import RqcLean.Haar.Weingarten.SiteMomentBound
 import RqcLean.Haar.Weingarten.SiteRegions
 import RqcLean.Haar.Weingarten.SplitCopies
 import RqcLean.Haar.Weingarten.TracelessTwirl

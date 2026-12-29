@@ -25,7 +25,7 @@ Multiply `c log (1 + j) - log C ≤ log (1 / b j)` by `g` and `g ≤ log (1 / b 
   `a`, and with the number of layers of `StrongRelOfDegreeDecay`;
 * **`exists_depth_const`**: for fixed `q`, `C` and `c`, a multiple of `n k / log (1 + k) + log (1/ε)` is at least the
   number of layers of `StrongRelOfDegreeDecay`;
-* `strongRelBrickworkQubits_of_theorem19`: `Theorem19` and `StrongRelOfDegreeDecay` imply `StrongRelBrickworkQubits`.
+* `strongRelBrickworkOrder_of_theorem19`: `Theorem19` and `StrongRelOfDegreeDecay` imply `StrongRelBrickworkOrder`.
 -/
 
 noncomputable section
@@ -242,13 +242,15 @@ theorem exists_depth_const {q : ℕ} (hq : 2 ≤ q) {C c : ℝ} (hC : 1 ≤ C) (
   have h2 := mul_nonneg (one_div_pos.2 hg).le (zero_le_one.trans hR)
   linarith only [hR, hE, h1, h2]
 
-/-- `Theorem19` together with the conditional statement `StrongRelOfDegreeDecay` implies the statement for qubits. -/
-theorem strongRelBrickworkQubits_of_theorem19 (h19 : Theorem19) (h : StrongRelOfDegreeDecay) :
-    StrongRelBrickworkQubits := by
-  obtain ⟨C, c, hC, hc, hdec⟩ := h19
-  obtain ⟨K, hK, hKle⟩ := exists_depth_const le_rfl hC hc
+/-- `Theorem19` together with the conditional statement `StrongRelOfDegreeDecay` implies
+`StrongRelBrickworkOrder`. -/
+theorem strongRelBrickworkOrder_of_theorem19 (h19 : Theorem19) (h : StrongRelOfDegreeDecay) :
+    StrongRelBrickworkOrder := by
+  intro q hq
+  obtain ⟨C, c, hC, hc, hdec⟩ := h19 q hq
+  obtain ⟨K, hK, hKle⟩ := exists_depth_const hq hC hc
   exact ⟨K, hK, fun n k s T ε hn hk hε hε1 hT =>
-    h 2 C c le_rfl hC hc hdec n k s T ε hn hk hε hε1 ((hKle n k ε (by omega) hk hε hε1).trans hT)⟩
+    h q C c hq hC hc hdec n k s T ε hn hk hε hε1 ((hKle n k ε (by omega) hk hε hε1).trans hT)⟩
 
 end StrongKDesign
 

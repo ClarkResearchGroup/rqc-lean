@@ -1,24 +1,21 @@
 import RqcLean.Haar.IntegrationByParts
+import RqcLean.Haar.Weingarten.CasimirRows
 import RqcLean.Haar.Weingarten.GateAverage
+import RqcLean.Matrix.PartialTrace
 
 /-!
-# Negative moments of the one-site part of a randomly rotated two-site operator, for every local dimension `q ≥ 3`
+# The part of a two-site operator on one site
 
-Let `ω` be a Hermitian traceless operator with `tr ω² = 1` on two sites of dimension `q`, let `g` be Haar distributed on
-the unitary group of the two sites and `M = g† ω g`. Let `u` be the squared Hilbert–Schmidt norm of the part `Z` of
-`M` that acts on the first site only, `Z = q⁻¹ (tr₂ M) ⊗ 1`, and `w` the same for the second site. For an orthonormal basis `e`
-of the traceless Hermitian matrices of one site, `u = ∑_a (tr (ω g E_a g†))²` with `E_a = q^(-1/2) e_a ⊗ 1`
-(`siteXi_eq_siteU`).
+Let `M` be a Hermitian traceless operator with `tr M² = 1` on two sites of dimension `q`. Its part on the first site is
+`Z = q⁻¹ (tr₂ M) ⊗ 1` (`siteProj`), with squared Hilbert–Schmidt norm `u` (`siteU`); `Y` and `w` (`siteW`) are the
+same for the second site. This file has the algebra for the negative moments of `u` in the case `M = g† ω g` with a Haar random
+gate `g` (`RqcLean/Haar/Weingarten/SiteMomentBound.lean`):
 
-* **`integral_site_ibp`**: `E [φ(u) (1 - w - q² u) + φ'(u) κ] = 0` for `κ = ‖[Z, M]‖²` and every differentiable `φ`.
-* `siteKappa_le`: `κ ≤ (2/q) u (1 - w)` and `κ ≤ (2/q) u (1 - u)`.
-* `integral_siteU_rpow_le`: `E (u + ε)^(-1/4) ≤ c` up to a term of order `√ε`, with `c² = 75 q / 44`.
-* **`siteMoments_of_three_le`**: `SiteMoments E lam (√(75 q / 44))` for `q ≥ 3`, with `lam = 1936 / (5625 q²) > q^(-3)`.
-
-The first statement is integration by parts on the unitary group. With `φ(x) = (x + ε)^(-1/2)` it bounds
-`E (1 - w) u^(-1/2)`, with `φ(x) = 1 / (1 - x + ε)` it bounds `E 1 / (1 - u)`, which equals `E 1 / (1 - w)` because the
-two sites can be exchanged, and the Cauchy–Schwarz inequality combines the two bounds. For `q = 2` the constant `2/q` is `1`
-and the argument gives nothing; there `RqcLean/Haar/NegativeMoment.lean` has an exact computation.
+* `sum_dSiteComm`: the sum over all matrix units `H = e_{ab}` of the `(a, b)` entry of the derivative of `i[Z, M]` in
+  the direction `M' = i[M, H]` is `2 (1 - w - q² u)`.
+* `hasDerivAt_siteU`, `hasDerivAt_siteComm`: the derivatives of `u` and of the entries of `i[Z, M]` along a curve.
+* **`siteKappa_le`**, `siteKappa_le_self`: `‖[Z, M]‖² ≤ (2/q) u (1 - w)` and `‖[Z, M]‖² ≤ (2/q) u (1 - u)`. For `q ≥ 3`
+  the factor `2/q` is below `1`; this is what makes the moment bound work for these `q`.
 -/
 
 open MeasureTheory Matrix Rqc.Poincare
@@ -89,8 +86,8 @@ theorem isHermitian_siteProj {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHe
 
 theorem isHermitian_siteComm {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (siteComm M).IsHermitian := by
   rw [Matrix.IsHermitian, siteComm, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
-    Matrix.conjTranspose_mul, hM.eq, (isHermitian_siteProj hM).eq, Complex.star_def, Complex.conj_I, neg_smul, ← smul_neg,
-    neg_sub]
+    Matrix.conjTranspose_mul, hM.eq, (isHermitian_siteProj hM).eq, Complex.star_def, Complex.conj_I, neg_smul,
+    ← smul_neg, neg_sub]
 
 theorem ofReal_siteU {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) :
     ((siteU M : ℝ) : ℂ) = (siteProj M * M).trace := by
@@ -109,26 +106,27 @@ section Units
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 theorem sum_sandwich_single (A B : Matrix n n ℂ) :
-    ∑ a, ∑ b, (A * Matrix.single a b (1 : ℂ) * B) a b = A.trace * B.trace := by
+    ∑ a : n, ∑ b : n, (A * Matrix.single a b (1 : ℂ) * B) a b = A.trace * B.trace := by
   have h : ∀ a b, (A * Matrix.single a b (1 : ℂ) * B) a b = A a a * B b b := fun a b => by
     rw [Matrix.mul_apply, Finset.sum_eq_single b]
     · rw [Matrix.mul_apply, Finset.sum_eq_single a]
       · simp
       · intro c _ hc
-        simp [Matrix.single_apply, hc.symm]
+        simp [hc.symm]
       · simp
     · intro c _ hc
       rw [Matrix.mul_apply, Finset.sum_eq_zero, zero_mul]
       intro d _
-      simp [Matrix.single_apply, hc.symm]
+      simp [hc.symm]
     · simp
   simp only [h, Matrix.trace, Matrix.diag, Finset.sum_mul_sum]
 
 theorem sum_trace_single_mul (S T : Matrix n n ℂ) :
-    ∑ a, ∑ b, (Matrix.single a b (1 : ℂ) * S).trace * T a b = (S * T).trace := by
+    ∑ a : n, ∑ b : n, (Matrix.single a b (1 : ℂ) * S).trace * T a b = (S * T).trace := by
   have h : ∀ a b, (Matrix.single a b (1 : ℂ) * S).trace = S b a := fun a b => by
     rw [Matrix.trace_single_mul, one_smul]
-  simp only [h, Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  simp only [h]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
   exact Finset.sum_comm
 
 end Units
@@ -149,10 +147,10 @@ theorem siteProj_eq_sum (X : Matrix (δ × δ) (δ × δ) ℂ) :
       · simp only [Matrix.single_apply, and_true, true_and]
         ring
       · intro c _ hc
-        simp [Matrix.single_apply, hc.symm]
+        simp [hc.symm]
       · simp
     · intro c _ hc
-      simp [Matrix.single_apply, hc.symm]
+      simp [hc.symm]
     · simp
   simp only [Matrix.sum_apply, h, ← Finset.mul_sum, Matrix.kroneckerMap_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single k]
@@ -164,7 +162,7 @@ theorem siteProj_eq_sum (X : Matrix (δ × δ) (δ × δ) ℂ) :
 
 /-- the sum over matrix units with the part on one site in the middle -/
 theorem sum_sandwich_siteProj (A B C D : Matrix (δ × δ) (δ × δ) ℂ) :
-    ∑ a, ∑ b, (A * siteProj (B * Matrix.single a b (1 : ℂ) * C) * D) a b =
+    ∑ a : δ × δ, ∑ b : δ × δ, (A * siteProj (B * Matrix.single a b (1 : ℂ) * C) * D) a b =
       (Fintype.card δ : ℂ)⁻¹ * (ptrL (B * A) * ptrL (D * C)).trace := by
   set F : δ → δ → Matrix (δ × δ) (δ × δ) ℂ := fun s t => (1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ) with hF
   have h1 : ∀ E : Matrix (δ × δ) (δ × δ) ℂ, A * siteProj (B * E * C) * D =
@@ -182,17 +180,19 @@ theorem sum_sandwich_siteProj (A B C D : Matrix (δ × δ) (δ × δ) ℂ) :
     rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hF, trace_one_kronecker_mul, Matrix.trace_single_mul,
       one_smul]
     rfl
-  calc _ = (Fintype.card δ : ℂ)⁻¹ * ∑ s, ∑ t, ∑ a, ∑ b,
+  calc _ = (Fintype.card δ : ℂ)⁻¹ * ∑ s, ∑ t, ∑ a : δ × δ, ∑ b : δ × δ,
         ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b := by
         simp only [h1, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, ← Finset.mul_sum]
         congr 1
-        calc _ = ∑ a, ∑ s, ∑ b, ∑ t, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
+        calc _ = ∑ a : δ × δ, ∑ s, ∑ b : δ × δ, ∑ t,
+              ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_congr rfl fun a _ => Finset.sum_comm
-          _ = ∑ s, ∑ a, ∑ b, ∑ t, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
+          _ = ∑ s, ∑ a : δ × δ, ∑ b : δ × δ, ∑ t, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_comm
           _ = _ := by
               refine Finset.sum_congr rfl fun s _ => ?_
-              calc _ = ∑ a, ∑ t, ∑ b, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
+              calc _ = ∑ a : δ × δ, ∑ t, ∑ b : δ × δ,
+                    ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
                     Finset.sum_congr rfl fun a _ => Finset.sum_comm
                 _ = _ := Finset.sum_comm
     _ = _ := by
@@ -211,11 +211,10 @@ theorem sum_dSiteComm [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ} (hM :
     ∑ a, ∑ b, dSiteComm M (gen M (Matrix.single a b 1)) a b =
       ((2 * (1 - siteW M - (Fintype.card δ : ℝ) ^ 2 * siteU M) : ℝ) : ℂ) := by
   have hq : (Fintype.card δ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  have hI : ∀ x : ℂ, Complex.I * (Complex.I * x) = -x := fun x => by
-    rw [← mul_assoc, Complex.I_mul_I, neg_one_mul]
   have e : ∀ H : Matrix (δ × δ) (δ × δ) ℂ, dSiteComm M (gen M H) =
       1 * siteProj (1 * H * M) * M - 1 * siteProj (M * H * 1) * M - siteProj M * M * H * 1 + siteProj M * H * M +
-        M * H * siteProj M - 1 * H * (M * siteProj M) + M * siteProj (M * H * 1) * 1 - M * siteProj (1 * H * M) * 1 := by
+        M * H * siteProj M - 1 * H * (M * siteProj M) + M * siteProj (M * H * 1) * 1 -
+          M * siteProj (1 * H * M) * 1 := by
     intro H
     simp only [dSiteComm, gen, map_smul, map_sub, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul,
       ← smul_add, ← smul_sub, smul_smul, Complex.I_mul_I, neg_smul, one_smul, Matrix.sub_mul, Matrix.mul_sub,
@@ -233,9 +232,10 @@ theorem sum_dSiteComm [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ} (hM :
   have hU' : (M * siteProj M).trace = ((siteU M : ℝ) : ℂ) := by rw [Matrix.trace_mul_comm, hU]
   have hW := ofReal_siteW hM
   have hT : (ptrL (M * M)).trace = 1 := (trace_ptraceLeft (M * M)).trans h1
-  simp only [e, Matrix.add_apply, Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    sum_sandwich_siteProj, sum_sandwich_single, Matrix.one_mul, Matrix.mul_one, ptrL_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul,
-    hT, hZ, h0, hU', ← hU, ← hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul, inv_mul_cancel₀ hq]
+  simp only [e, Matrix.add_apply, Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp only [sum_sandwich_siteProj, sum_sandwich_single]
+  simp only [Matrix.one_mul, Matrix.mul_one, ptrL_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, hT, hZ,
+    h0, hU', ← hU, ← hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul, inv_mul_cancel₀ hq]
   push_cast
   ring
 
@@ -262,8 +262,8 @@ theorem hasDerivAt_siteU (hX : HasDerivAt X D 0) (h0 : X 0 = M) :
   rw [h0] at h
   have h2 := (hasDerivAt_linear (Complex.reLm.comp ((Matrix.traceLinearMap δ ℂ ℂ).restrictScalars ℝ)) h).div_const
     (Fintype.card δ : ℝ)
-  convert h2 using 1
-  change _ = (ptrR D * ptrR M + ptrR M * ptrR D).trace.re / (Fintype.card δ : ℝ)
+  refine h2.congr_deriv ?_
+  change (ptrR D * ptrR M + ptrR M * ptrR D).trace.re / (Fintype.card δ : ℝ) = _
   rw [trace_siteProj_mul, Matrix.trace_add, Matrix.trace_mul_comm (ptrR D), Complex.add_re, ← Complex.ofReal_natCast,
     ← Complex.ofReal_inv, Complex.re_ofReal_mul]
   ring
@@ -277,7 +277,7 @@ theorem trace_siteProj_mul_gen (M H : Matrix (δ × δ) (δ × δ) ℂ) :
     Matrix.mul_sub, Matrix.trace_sub, Matrix.trace_sub]
   congr 2
   · rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
-  · rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
+  · rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
 
 /-! ## Bounds for one operator -/
 
@@ -314,10 +314,7 @@ theorem hsRe_comm_kronecker_le {z : Matrix δ δ ℂ} (hz : z.IsHermitian) (R : 
     have h1 : ∀ A B : Matrix (δ × δ) (δ × δ) ℂ, V * A * Vᴴ * (V * B * Vᴴ) = V * (A * B) * Vᴴ := fun A B => by
       calc _ = V * A * (Vᴴ * V) * B * Vᴴ := by simp only [Matrix.mul_assoc]
         _ = _ := by rw [hV1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    rw [hzV]
-    nth_rewrite 1 [hR]
-    nth_rewrite 2 [hR]
-    rw [h1, h1, ← Matrix.sub_mul, ← Matrix.mul_sub]
+    rw [hzV, hR, h1, h1, ← Matrix.sub_mul, ← Matrix.mul_sub]
   have hconj : ∀ A : Matrix (δ × δ) (δ × δ) ℂ, hsRe (V * A * Vᴴ) (V * A * Vᴴ) = hsRe A A := fun A => by
     rw [hsRe_mul_unitary hV', hsRe_unitary_mul hV]
   have hRS : hsRe R R = hsRe S S := by rw [hR, hconj]
@@ -325,12 +322,12 @@ theorem hsRe_comm_kronecker_le {z : Matrix δ δ ℂ} (hz : z.IsHermitian) (R : 
     have h1 : z * z = (U : Matrix δ δ ℂ) * (diagonal fun i => ((a i ^ 2 : ℝ) : ℂ)) * (U : Matrix δ δ ℂ)ᴴ := by
       calc z * z = (U : Matrix δ δ ℂ) * diagonal (fun i => (a i : ℂ)) * ((U : Matrix δ δ ℂ)ᴴ * (U : Matrix δ δ ℂ)) *
             diagonal (fun i => (a i : ℂ)) * (U : Matrix δ δ ℂ)ᴴ := by
-            nth_rewrite 1 2 [ha]
+            conv_lhs => rw [ha]
             simp only [Matrix.mul_assoc]
         _ = _ := by
             rw [conjTranspose_mul_self_of_mem_unitaryGroup U.2, Matrix.mul_one,
               Matrix.mul_assoc _ (diagonal _) (diagonal _), diagonal_mul_diagonal]
-            simp only [Complex.ofReal_pow, sq]
+            simp only [sq, Complex.ofReal_mul]
     rw [h1, trace_unitary_mul_conj, trace_diagonal, ← Complex.ofReal_sum, Complex.ofReal_re]
   rw [hc, hconj, hRS, htr, hsRe_self_eq_sum, hsRe_self_eq_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ => ?_

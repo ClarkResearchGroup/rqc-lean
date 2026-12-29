@@ -149,9 +149,9 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.matchingRelDesign
 #print axioms StrongKDesign.randomPairsRelDesign
 #print axioms StrongKDesign.brickworkRelDesign
-#print axioms StrongKDesign.strongRelBrickworkQubits
-#print axioms StrongKDesign.strongRelMatchingQubits
-#print axioms StrongKDesign.strongRelGridQubits
+#print axioms StrongKDesign.strongRelBrickworkOrder
+#print axioms StrongKDesign.strongRelMatchingOrder
+#print axioms StrongKDesign.strongRelGridOrder
 #print axioms StrongKDesign.weakToStrongRelative
 #print axioms StrongKDesign.strongRelKDesign
 #print axioms StrongKDesign.strongRelRandomEdge
@@ -197,7 +197,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 
 /-! ### `Results/Weak/Relative/HigherMomentsBrickwork.lean` -/
 
-#print axioms StrongKDesign.relBrickworkQubits
+#print axioms StrongKDesign.relBrickworkLinear
 
 /-! ### `Results/Weak/Relative/EntryMoments.lean` -/
 
@@ -338,9 +338,9 @@ example : StrongKDesign.MatchingDesign := StrongKDesign.matchingDesign
 example : StrongKDesign.MatchingRelDesign := StrongKDesign.matchingRelDesign
 example : StrongKDesign.RandomPairsRelDesign := StrongKDesign.randomPairsRelDesign
 example : StrongKDesign.BrickworkRelDesign := StrongKDesign.brickworkRelDesign
-example : StrongKDesign.StrongRelBrickworkQubits := StrongKDesign.strongRelBrickworkQubits
-example : StrongKDesign.StrongRelMatchingQubits := StrongKDesign.strongRelMatchingQubits
-example : StrongKDesign.StrongRelGridQubits := StrongKDesign.strongRelGridQubits
+example : StrongKDesign.StrongRelBrickworkOrder := StrongKDesign.strongRelBrickworkOrder
+example : StrongKDesign.StrongRelMatchingOrder := StrongKDesign.strongRelMatchingOrder
+example : StrongKDesign.StrongRelGridOrder := StrongKDesign.strongRelGridOrder
 example : StrongKDesign.WeakToStrongRelative := StrongKDesign.weakToStrongRelative
 example : StrongKDesign.StrongRelKDesign := StrongKDesign.strongRelKDesign
 example : StrongKDesign.StrongRelRandomEdge := StrongKDesign.strongRelRandomEdge
@@ -372,7 +372,7 @@ example : StrongKDesign.RelMatchingLinear := StrongKDesign.relMatchingLinear
 example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMatchedAdd
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
-example : StrongKDesign.RelBrickworkQubits := StrongKDesign.relBrickworkQubits
+example : StrongKDesign.RelBrickworkLinear := StrongKDesign.relBrickworkLinear
 example : StrongKDesign.EntryMomentsOfRelative := StrongKDesign.entryMomentsOfRelative
 example : StrongKDesign.EntryMomentsCircuit := StrongKDesign.entryMomentsCircuit
 example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower
