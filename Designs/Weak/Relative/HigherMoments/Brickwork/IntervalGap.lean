@@ -6,8 +6,8 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.LowPart
 # One brickwork layer inside an interval decreases the part of high degree
 
 Let `I` be an interval of the chain that is a union of cells of layer `p`, and let `V` be fixed by the averages over the
-gates of layer `p`. The averages over the gates of the other layer inside `I` (`innerCE`) do not increase the part of `V`
-of degree at most `s` in `I`, and they multiply the squared norm of the rest by at most `b²`, where `b` bounds the norm
+gates of layer `p` in `I`. The averages over the gates of the other layer inside `I` (`innerCE`) do not increase the
+part of `V` of degree at most `s` in `I`, and they multiply the squared norm of the rest by at most `b²`, where `b` bounds the norm
 of two brickwork layers on traceless operators on more than `s` copies.
 
 ## Main results
@@ -281,23 +281,28 @@ theorem gateCE_eq_self {e : Edge n} (he : e.1.2.1 = e.1.1.1 + 1) (hp : e.1.1.1 %
     have hc' : c % 2 = p := hc
     omega
 
-/-- **The gap on an interval.** Let `I` be a block for a subset of the cuts of layer `p` and let `V` be fixed by layer
-`p`. Then the averages over the cells of the other layer inside `I` satisfy
-`‖innerCE V‖² ≤ (1 - b²) ‖P V‖² + b² ‖V‖²`, where `P` projects to degree at most `s` in `I` and `b` bounds the norm of two
-layers on traceless operators on more than `s` copies. -/
+/-- **The gap on an interval.** Let `I` be a block for a subset of the cuts of layer `p` and let `V` be fixed by the
+averages over the cells of layer `p` inside `I`. Then the averages over the cells of the other layer inside `I` satisfy
+`‖innerCE V‖² ≤ (1 - b²) ‖P V‖² + b² ‖V‖²`, where `P` projects to degree at most `s` in `I` and `b` bounds the norm of
+two layers on traceless operators on more than `s` copies. -/
 theorem hsN_innerCE_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) {S : Set ℕ} (x : Fin n) {V : MatA} (hV : layerCE n q t α p V = V) :
+    (hpp : p + p' = 1) {S : Set ℕ} (x : Fin n) {V : MatA}
+    (hV : innerCE q t α p (blockAt (S ∩ cellCuts p) x) V = V) :
     hsN (innerCE q t α p' (blockAt (S ∩ cellCuts p) x) V) ≤
       (1 - degreeNorm q C c (s + 1) ^ 2) * hsN (regionLow s t (blockAt (S ∩ cellCuts p) x) α V) +
         degreeNorm q C c (s + 1) ^ 2 * hsN V := by
   have hq1 : 1 ≤ q := by omega
-  have hcell := cutProj_eq_self_iff.1 hV
+  have hcell : ∀ y ∈ blockAt (S ∩ cellCuts p) x, regionLow 0 t (blockAt (cellCuts p) y) α V = V := fun y hy =>
+    innerCE_eq_self_iff.1 hV y (by
+      rw [← blockAt_eq_of_mem hy]
+      exact blockAt_mono (fun c hc _ => hc.2) y)
   have hF := isHSProjection_innerCE (q := q) (t := t) (α := α) p' (blockAt (S ∩ cellCuts p) x)
   obtain ⟨a, m, ham, hm1, hmem⟩ := exists_interval (S ∩ cellCuts p) x
   rcases Nat.lt_or_ge m 2 with hm | hm
   · -- one site
     have h1 : regionLow s t (blockAt (S ∩ cellCuts p) x) α V = V := by
-      refine regionLow_eq_self_of_le hq1 (Nat.zero_le s) (regionLow_eq_self_of_subset hq1 (fun k hk => ?_) (hcell x))
+      refine regionLow_eq_self_of_le hq1 (Nat.zero_le s) (regionLow_eq_self_of_subset hq1 (fun k hk => ?_)
+        (hcell x (self_mem_blockAt _ x)))
       obtain ⟨i, hi⟩ := (hmem k).1 hk
       obtain ⟨j, hj⟩ := (hmem x).1 (self_mem_blockAt _ x)
       have hij : i = j := Fin.ext (by have := i.2; have := j.2; omega)
@@ -315,7 +320,8 @@ theorem hsN_innerCE_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) 
     have h1 := hsN_blockLayer_le (s := s) (t := t) (α := α) σ hσ hq hC hc h hm ((a + p) % 2) (V := V)
       (fun e he => by
         obtain ⟨he1, he2⟩ := mem_chainLayer he
-        refine gateCE_eq_self (p := p) (by rw [mapEdge, hσ1, hσ1, he1]; rfl) ?_ hq1 (hcell _)
+        refine gateCE_eq_self (p := p) (by rw [mapEdge, hσ1, hσ1, he1]; rfl) ?_ hq1
+          (hcell _ ((hσ _).2 ⟨_, rfl⟩))
         change (a + e.1.1.1) % 2 = p
         omega)
     refine le_trans ?_ h1

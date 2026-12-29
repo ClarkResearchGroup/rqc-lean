@@ -266,21 +266,17 @@ theorem cutProj_spread (hq : 1 ≤ q) {p p' : ℕ} (hpp : p + p' = 1) {X : MatA}
     rw [layerCE, regionLow_cutProj_comm fun w => blockAt_subset_or_disjoint (fun c hc _ => hc.2) w x]
     exact congrArg _ h5
 
-/-- Before the two layers it is enough to keep the part that is fixed for the spread cuts. -/
-theorem cutProj_layers (hq : 1 ≤ q) {p p' : ℕ} (hpp : p + p' = 1) (X : MatA) :
-    cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p X)) =
-      cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p
-        (cutProj s t α (spread S ∩ cellCuts p) X))) := by
+/-- Before the two layers it is enough to keep the part that is fixed for a cut set `T` that contains the spread cuts. -/
+theorem cutProj_layers (hq : 1 ≤ q) {p p' : ℕ} (hpp : p + p' = 1) (hT : ∀ c ∈ spread S ∩ cellCuts p, c < n → c ∈ T)
+    (X : MatA) : cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p (cutProj s t α T X))) =
+      cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p X)) := by
   have hE := isHSProjection_cutProj (n := n) (q := q) (s := s) (t := t) (α := α) (S ∩ cellCuts p)
-  have hL := isHSProjection_cutProj (n := n) (q := q) (s := 0) (t := t) (α := α) (cellCuts p)
-  have hL' := isHSProjection_cutProj (n := n) (q := q) (s := 0) (t := t) (α := α) (cellCuts p')
-  have hF := isHSProjection_cutProj (n := n) (q := q) (s := s) (t := t) (α := α) (spread S ∩ cellCuts p)
+  have hL : ∀ p, Rqc.IsHSProjection (layerCE n q t α p) := fun p => isHSProjection_cutProj (cellCuts p)
+  have hF := isHSProjection_cutProj (n := n) (q := q) (s := s) (t := t) (α := α) T
   refine Rqc.eq_of_trace_conjTranspose_mul fun A => ?_
-  have h1 := cutProj_spread hq hpp (hE.idem A)
-  rw [layerCE, layerCE, ← hE.trace_symm, ← hE.trace_symm, ← hL'.trace_symm, ← hL'.trace_symm, ← hL.trace_symm,
-    ← hL.trace_symm, ← hF.trace_symm]
-  rw [layerCE, layerCE] at h1
-  rw [h1]
+  have h1 := cutProj_eq_self_of_subset hq hT (cutProj_spread hq hpp (hE.idem A))
+  rw [← hE.trace_symm, ← hE.trace_symm, ← (hL p').trace_symm, ← (hL p').trace_symm, ← (hL p).trace_symm,
+    ← (hL p).trace_symm, ← hF.trace_symm, h1]
 
 end StrongKDesign
 
