@@ -324,8 +324,7 @@ theorem hsN_eq_sum_copiesBlock (t : ℕ) (X : Matrix (PReg n q t 0 × α) (PReg 
   refine Finset.sum_congr rfl fun a _ => ?_
   simp only [Rqc.hsN_eq_sum_prod, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun J _ => ?_
-  exact sum_preg_ref t _
+  exact Finset.sum_congr rfl fun J _ => sum_preg_ref t fun y => ‖X ((J, Fin.elim0), a) y‖ ^ 2
 
 /-- The blocks of `u^{⊗t} X (u^{⊗t})ᴴ`. -/
 theorem copiesBlock_conj (t : ℕ) (a b : α) (u : UG (↥B → Fin q)) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
@@ -443,7 +442,8 @@ theorem hsN_contractCopy_le (hN : 4 * (t + 1) ^ 2 ≤ Fintype.card (↥B → Fin
       (σ := embTpowRep (t + 1) (regionSplit B)) (copiesBlock (t + 1) a b)
       (fun u Y => copiesBlock_conj B α (t + 1) a b u Y) X).symm.trans ?_
     exact congrArg (copiesBlock (t + 1) a b) hX
-  have h2 := sum_regionPairProj_le_of_twirl_eq (regionSplit B) t.succ_pos (by omega) h1
+  have h2 := sum_regionPairProj_le_of_twirl_eq (regionSplit B) t.succ_pos
+    ((Nat.mul_le_mul_right _ (by norm_num)).trans hN) h1
   refine h2.trans (le_of_eq ?_)
   change _ = _ * Rqc.hsRe _ _
   push_cast
