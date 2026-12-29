@@ -79,7 +79,8 @@ theorem regionCE_univ (X : MatA) : regionCE t 0 α Finset.univ X = haarCE t 0 α
     have h3 : (parRepA t 0 α).comp (regionRep Finset.univ)
         (Rqc.reindexHom (blockConfEquiv (Function.Embedding.refl (Fin n)) hσ) U) = parRepA t 0 α U := by
       refine congrArg (parRepA t 0 α) (Subtype.ext ?_)
-      change embedRegion Finset.univ (Matrix.reindex _ _ (U : Matrix (Reg n q) (Reg n q) ℂ)) = U
+      change embedRegion Finset.univ (Matrix.reindex _ _ (U : Matrix (Reg n q) (Reg n q) ℂ)) =
+        (U : Matrix (Reg n q) (Reg n q) ℂ)
       rw [← embedBlock_eq_embedRegion]
       ext x y
       rw [embedBlock_apply', ite_eq_left fun o => absurd rfl (o.2 o.1), mul_one]
@@ -159,59 +160,87 @@ theorem blockPart_comm {B B' : Finset (Fin n)} (h : Disjoint B B') (X : MatA) :
   simp only [blockPart, LinearMap.comp_apply]
   rw [← a', c, b, a]
 
+theorem partCE_subBlocks_eq (S : Set ℕ) (B : Finset (Fin n)) :
+    partCE (q := q) t α (subBlocks S B) = Rqc.listComp (fun A => regionLow 0 t A α) (subBlocks S B) :=
+  LinearMap.ext (partCE_eq_listComp (pairwise_disjoint_subBlocks S B))
+
+theorem subBlocks_comm (S : Set ℕ) (B : Finset (Fin n)) :
+    ∀ A ∈ subBlocks S B, ∀ A' ∈ subBlocks S B, ∀ X : MatA,
+      regionLow 0 t A α (regionLow 0 t A' α X) = regionLow 0 t A' α (regionLow 0 t A α X) :=
+  fun A hA A' hA' => regionLow_blocksOf_comm S A (mem_blocksOf.2 (mem_subBlocks.1 hA).1) A'
+    (mem_blocksOf.2 (mem_subBlocks.1 hA').1)
+
+theorem isHSProjection_partCE_subBlocks (S : Set ℕ) (B : Finset (Fin n)) :
+    Rqc.IsHSProjection (partCE (q := q) t α (subBlocks S B)) := by
+  rw [partCE_subBlocks_eq]
+  exact Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (subBlocks_comm S B)
+
+theorem partCE_subBlocks_eq_self_iff {S : Set ℕ} {B : Finset (Fin n)} {X : MatA} :
+    partCE t α (subBlocks S B) X = X ↔ ∀ A ∈ subBlocks S B, regionLow 0 t A α X = X := by
+  rw [partCE_subBlocks_eq]
+  exact Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (subBlocks_comm S B) X
+
+theorem blockPart_eq_self_iff {B : Finset (Fin n)} {X : MatA} : blockPart s t α Sf B X = X ↔
+    regionLow s t B α X = X ∧ ∀ A ∈ subBlocks Sf B, regionLow 0 t A α X = X := by
+  have hc : ∀ Y : MatA, regionLow s t B α (partCE t α (subBlocks Sf B) Y) =
+      partCE t α (subBlocks Sf B) (regionLow s t B α Y) :=
+    regionLow_partCE_comm fun A hA => (mem_subBlocks.1 hA).2
+  have h1 := Rqc.comp_eq_self_iff_of_comm (E := regionLow s t B α) (F := partCE t α (subBlocks Sf B))
+    isHSProjection_regionLow (isHSProjection_partCE_subBlocks Sf B) hc X
+  rw [partCE_subBlocks_eq_self_iff] at h1
+  exact h1
+
+theorem isHSProjection_blockPart (h : ∀ c ∈ Sc, c < n → c ∈ Sf) :
+    ∀ B ∈ blocksOf n Sc, Rqc.IsHSProjection (blockPart (q := q) s t α Sf B) := by
+  intro B hB
+  obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
+  exact isHSProjection_regionLow_partCE (blockCover_subBlocks h x)
+
+theorem blockPart_blocksOf_comm (Sc Sf : Set ℕ) : ∀ B ∈ blocksOf n Sc, ∀ B' ∈ blocksOf n Sc, ∀ X : MatA,
+    blockPart s t α Sf B (blockPart s t α Sf B' X) = blockPart s t α Sf B' (blockPart s t α Sf B X) := by
+  intro B hB B' hB' X
+  obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
+  obtain ⟨y, rfl⟩ := mem_blocksOf.1 hB'
+  rcases blockAt_eq_or_disjoint Sc x y with e | e
+  · rw [e]
+  · exact blockPart_comm e X
+
+/-- The projection for the pair and the composition of its parts have the same fixed points. -/
+theorem listComp_blockPart_eq_self_iff (h : ∀ c ∈ Sc, c < n → c ∈ Sf) {X : MatA} :
+    Rqc.listComp (blockPart s t α Sf) (blocksOf n Sc) X = X ↔
+      (∀ y, regionLow 0 t (blockAt Sf y) α X = X) ∧ ∀ x, regionLow s t (blockAt Sc x) α X = X := by
+  rw [Rqc.listComp_eq_self_iff (isHSProjection_blockPart h) (blockPart_blocksOf_comm Sc Sf)]
+  constructor
+  · intro h1
+    refine ⟨fun y => ?_, fun x => (blockPart_eq_self_iff.1 (h1 _ (blockAt_mem_blocksOf Sc x))).1⟩
+    exact (blockPart_eq_self_iff.1 (h1 _ (blockAt_mem_blocksOf Sc y))).2 _
+      (mem_subBlocks.2 ⟨⟨y, rfl⟩, blockAt_mono h y⟩)
+  · rintro ⟨h1, h2⟩ B hB
+    obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
+    refine blockPart_eq_self_iff.2 ⟨h2 x, fun A hA => ?_⟩
+    obtain ⟨⟨y, rfl⟩, -⟩ := mem_subBlocks.1 hA
+    exact h1 y
+
+theorem isHSProjection_pair (h : ∀ c ∈ Sc, c < n → c ∈ Sf) :
+    Rqc.IsHSProjection (cutProj (n := n) (q := q) 0 t α Sf ∘ₗ cutProj s t α Sc) :=
+  Rqc.isHSProjection_comp_of_comm (isHSProjection_cutProj Sf) (isHSProjection_cutProj Sc)
+    fun X => (cutProj_comm h X).symm
+
+theorem pair_eq_self_iff (h : ∀ c ∈ Sc, c < n → c ∈ Sf) {X : MatA} :
+    cutProj 0 t α Sf (cutProj s t α Sc X) = X ↔
+      (∀ y, regionLow 0 t (blockAt Sf y) α X = X) ∧ ∀ x, regionLow s t (blockAt Sc x) α X = X := by
+  have h1 := Rqc.comp_eq_self_iff_of_comm (isHSProjection_cutProj (q := q) (s := 0) (t := t) (α := α) Sf)
+    (isHSProjection_cutProj (s := s) Sc) (fun X => (cutProj_comm h X).symm) X
+  rwa [cutProj_eq_self_iff, cutProj_eq_self_iff] at h1
+
 /-- The projection for the pair `Sc ⊆ Sf` is the composition of its parts in the blocks of `Sc`. -/
 theorem pair_eq_listComp (h : ∀ c ∈ Sc, c < n → c ∈ Sf) (X : MatA) :
     cutProj 0 t α Sf (cutProj s t α Sc X) = Rqc.listComp (blockPart s t α Sf) (blocksOf n Sc) X := by
-  have hcomm : ∀ B ∈ blocksOf n Sc, ∀ B' ∈ blocksOf n Sc, ∀ X : MatA,
-      blockPart s t α Sf B (blockPart s t α Sf B' X) = blockPart s t α Sf B' (blockPart s t α Sf B X) := by
-    intro B hB B' hB' X
-    obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
-    obtain ⟨y, rfl⟩ := mem_blocksOf.1 hB'
-    rcases blockAt_eq_or_disjoint Sc x y with e | e
-    · rw [e]
-    · exact blockPart_comm e X
-  have hproj : ∀ B ∈ blocksOf n Sc, Rqc.IsHSProjection (blockPart (q := q) s t α Sf B) := by
-    intro B hB
-    obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
-    exact isHSProjection_regionLow_partCE (blockCover_subBlocks h x)
-  have hE : Rqc.IsHSProjection (cutProj (n := n) (q := q) 0 t α Sf ∘ₗ cutProj s t α Sc) :=
-    Rqc.isHSProjection_comp_of_comm (isHSProjection_cutProj Sf) (isHSProjection_cutProj Sc)
-      fun X => (cutProj_comm h X).symm
-  have hF := Rqc.isHSProjection_listComp hproj hcomm
-  have hpart : ∀ (B : Finset (Fin n)) (X : MatA), Rqc.IsHSProjection (partCE (q := q) t α (subBlocks Sf B)) ∧
-      (partCE t α (subBlocks Sf B) X = X ↔ ∀ A ∈ subBlocks Sf B, regionLow 0 t A α X = X) := by
-    intro B X
-    have hc : ∀ A ∈ subBlocks Sf B, ∀ A' ∈ subBlocks Sf B, ∀ X : MatA,
-        regionLow 0 t A α (regionLow 0 t A' α X) = regionLow 0 t A' α (regionLow 0 t A α X) :=
-      fun A hA A' hA' => regionLow_blocksOf_comm Sf A (mem_blocksOf.2 (mem_subBlocks.1 hA).1) A'
-        (mem_blocksOf.2 (mem_subBlocks.1 hA').1)
-    have e : partCE (q := q) t α (subBlocks Sf B) = Rqc.listComp (fun B => regionLow 0 t B α) (subBlocks Sf B) :=
-      LinearMap.ext (partCE_eq_listComp (pairwise_disjoint_subBlocks _ _))
-    rw [e]
-    exact ⟨Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) hc,
-      Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) hc X⟩
-  -- both projections have the same fixed points
-  have hfix : ∀ X : MatA, cutProj 0 t α Sf (cutProj s t α Sc X) = X ↔
-      Rqc.listComp (blockPart s t α Sf) (blocksOf n Sc) X = X := by
-    intro X
-    rw [Rqc.comp_eq_self_iff_of_comm (isHSProjection_cutProj Sf) (isHSProjection_cutProj Sc)
-      (fun X => (cutProj_comm h X).symm), Rqc.listComp_eq_self_iff hproj hcomm, cutProj_eq_self_iff,
-      cutProj_eq_self_iff]
-    have hone : ∀ B, blockPart s t α Sf B X = X ↔ regionLow s t B α X = X ∧
-        partCE t α (subBlocks Sf B) X = X := fun B =>
-      Rqc.comp_eq_self_iff_of_comm isHSProjection_regionLow (hpart B X).1
-        (regionLow_partCE_comm fun A hA => (mem_subBlocks.1 hA).2) X
-    constructor
-    · rintro ⟨h1, h2⟩ B hB
-      obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
-      refine (hone _).2 ⟨h2 x, (hpart _ X).2.2 fun A hA => ?_⟩
-      obtain ⟨⟨y, rfl⟩, -⟩ := mem_subBlocks.1 hA
-      exact h1 y
-    · intro h1
-      refine ⟨fun y => ?_, fun x => ((hone _).1 (h1 _ (blockAt_mem_blocksOf Sc x))).1⟩
-      exact (hpart _ X).2.1 ((hone _).1 (h1 _ (blockAt_mem_blocksOf Sc y))).2 _
-        (mem_subBlocks.2 ⟨⟨y, rfl⟩, blockAt_mono h y⟩)
-  exact hE.ext_range hF (fun X => (hfix _).2 (hF.idem X)) (fun X => (hfix _).1 (hE.idem X)) X
+  have hE := isHSProjection_pair (q := q) (s := s) (t := t) (α := α) h
+  have hF := Rqc.isHSProjection_listComp (isHSProjection_blockPart (q := q) (s := s) (t := t) (α := α) h)
+    (blockPart_blocksOf_comm Sc Sf)
+  exact hE.ext_range hF (fun X => (pair_eq_self_iff h).2 ((listComp_blockPart_eq_self_iff h).1 (hF.idem X)))
+    (fun X => (listComp_blockPart_eq_self_iff h).2 ((pair_eq_self_iff h).1 (hE.idem X))) X
 
 /-- Every block of `Sf` is inside at most one block of `Sc`. -/
 theorem sum_nBlocks_subBlocks_le (Sc Sf : Set ℕ) :
@@ -250,8 +279,7 @@ theorem hsN_pair_le (hq : 1 ≤ q) (hs : 1 ≤ s) {k : ℕ} (htk : t ≤ k) (h :
     have e : Rqc.listComp (blockPart (q := q) s t α Sf) (blocksOf n Sc) =
         cutProj 0 t α Sf ∘ₗ cutProj s t α Sc := LinearMap.ext fun X => (pair_eq_listComp h X).symm
     rw [e]
-    exact Rqc.isHSProjection_comp_of_comm (isHSProjection_cutProj Sf) (isHSProjection_cutProj Sc)
-      fun X => (cutProj_comm h X).symm
+    exact isHSProjection_pair h
   rw [pair_eq_listComp h]
   refine (h1.hsN_le h3 (isCondExp_cutProj Sc) hY).trans (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg _))
   rw [blocksOf, Finset.prod_map_toList, Finset.prod_pow_eq_pow_sum]
@@ -272,7 +300,7 @@ theorem length_blocksOf_zone_le (ℓ p : ℕ) (A : Finset ℕ) :
   have hne : ∀ x : Fin n, (blockAt S x).Nonempty := fun x => ⟨x, self_mem_blockAt S x⟩
   let f : Finset (Fin n) → ℕ := fun B => if h : B.Nonempty then (B.min' h).1 else 0
   have hf : ∀ x : Fin n, ∃ y ∈ blockAt S x, f (blockAt S x) = y.1 ∧ ∀ z ∈ blockAt S x, y.1 ≤ z.1 := fun x =>
-    ⟨(blockAt S x).min' (hne x), Finset.min'_mem _ _, dif_pos (hne x), fun z hz => Finset.min'_le _ z hz⟩
+    ⟨(blockAt S x).min' (hne x), Finset.min'_mem _ _, dite_eq_left (hne x), fun z hz => Finset.min'_le _ z hz⟩
   have hcuts : ∀ B ∈ Finset.univ.image (blockAt (n := n) S),
       f B ∈ insert 0 (A.biUnion fun g => Finset.Ico (ℓ * g) (ℓ * (g + 1))) := by
     intro B hB
@@ -480,7 +508,7 @@ theorem pairNorm_dropCopies_le (hq : 1 ≤ q) (hn : 1 ≤ n) (hs : 1 ≤ s) (h�
   refine ⟨β, inferInstance, inferInstance, Y', hY', hY1', fun Ac Af j hA => ?_⟩
   have hM : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 (2 * k)
   have hexp : ∀ a : ℕ, ((2 * k + 1 : ℕ) : ℝ) ^ a = Real.exp (Real.log (2 * k + 1) * a) := fun a => by
-    rw [mul_comm, Real.exp_nat_mul, Real.exp_log (by positivity)]
+    rw [mul_comm (Real.log _), Real.exp_nat_mul, Real.exp_log (by positivity)]
     push_cast
     rfl
   set X := (twoLayers n q (d + h) α p p')^[j] Y
