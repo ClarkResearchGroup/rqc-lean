@@ -166,8 +166,11 @@ theorem hsN_blockLayer_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
           chanList_eq_self fun e he => by
             obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
             exact hV e' he'
-        rw [groupTwirl_block, e1, List.map_append, chanList_append, map_sub (chanList t 0 α _) V V₁, h7,
-          ← regionLow_chanList_comm (hin _), h7]
+        have h8 : chanList t 0 α ((chainLayer m (r % 2)).map (mapEdge σ)) V₁ = V₁ :=
+          (regionLow_chanList_comm (hin _) V).symm.trans (congrArg (regionLow s t B α) h7)
+        have h9 : chanList t 0 α ((chainLayer m (r % 2)).map (mapEdge σ)) (V - V₁) = V - V₁ := by
+          rw [map_sub, h7, h8]
+        rw [groupTwirl_block, e1, List.map_append, chanList_append, h9]
       have : Nonempty (Reg m q) := ⟨fun _ => ⟨0, by omega⟩⟩
       rw [h6]
       refine Rqc.hsN_groupTwirl_le_of_lowDegree_eq_zero _ hst (fun j hj _ X hX => ?_)
@@ -250,7 +253,7 @@ theorem isHSProjection_innerCE (p : ℕ) (I : Finset (Fin n)) : Rqc.IsHSProjecti
 theorem innerCE_eq_self_iff {X : MatA} : innerCE q t α p I X = X ↔
     ∀ x : Fin n, blockAt (cellCuts p) x ⊆ I → regionLow 0 t (blockAt (cellCuts p) x) α X = X := by
   rw [innerCE, Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (innerBlocks_comm p I)]
-  exact ⟨fun h x hx => h _ (mem_innerBlocks.2 ⟨⟨x, rfl⟩, hx⟩), fun h B hB => by
+  exact ⟨fun h x hx => h _ (mem_innerBlocks.2 ⟨⟨x, rfl⟩, hx⟩), fun h _ hB => by
     obtain ⟨⟨x, rfl⟩, hx⟩ := mem_innerBlocks.1 hB
     exact h x hx⟩
 
