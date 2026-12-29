@@ -326,7 +326,8 @@ theorem hsRe_regionTwirl_one_le {I κ S J : Type*} [Fintype I] [DecidableEq I] [
         change _ = ‖G (ψ p) (ψ p')‖ ^ 2
         rw [hG]
         simp only [hE, hg]
-    _ = ∑ z ∈ Finset.univ.map e, ‖G z.1 z.2‖ ^ 2 := (Finset.sum_map _ _ _).symm
+    _ = ∑ z ∈ Finset.univ.map e, ‖G z.1 z.2‖ ^ 2 :=
+        (Finset.sum_map Finset.univ e fun z : J × J => ‖G z.1 z.2‖ ^ 2).symm
     _ ≤ ∑ z : J × J, ‖G z.1 z.2‖ ^ 2 :=
         Finset.sum_le_sum_of_subset_of_nonneg (f := fun z : J × J => ‖G z.1 z.2‖ ^ 2) (Finset.subset_univ _)
           fun z _ _ => sq_nonneg ‖G z.1 z.2‖
@@ -746,8 +747,10 @@ theorem posDominated_lowDegree_partCE (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockC
   · rw [LinearMap.comp_apply, partCE_regionCE_of_cover hB, regionLow_regionCE hq]
   · rw [LinearMap.comp_apply, LinearMap.comp_apply, (isCondExp_partCE (q := q) t α hB.disjoint).map_conjTranspose]
     exact Rqc.conjTranspose_lowDegree _ _
-  · rw [← hε]
-    exact hsN_lowDegree_partCE_le hq hs hB htk hY
+  · have h2 := hsN_lowDegree_partCE_le hq hs hB htk hY
+    rw [hε] at h2
+    rw [LinearMap.comp_apply]
+    exact h2
 
 end Bounds
 
