@@ -20,7 +20,10 @@ For a more detailed human-readable summary, see [Notes/27_12_design_summary.pdf]
 
 Most of these results are as expected. However, a few surprises and questions that remain open:
 - Are there any architectures for which the asymptotic scaling in $n$ depends on $k$? For every case we've checked, the $k = 2$ asymptotics extend to all moment orders. We can prove this for some broad classes, but we have failed to prove that it holds universally. 
-- What is the tight k-scaling? Our lower and upper bounds mostly match in $n$, but not in $k$. 
+- What is the tight k-scaling? 
+    - Our lower and upper bounds mostly have the same asymptotics in $n$, but not in $k$.
+    - For every type of error except strong relative, even the leading-order constants are independent of $k$ in every known case.
+    - For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\left(\frac{k}{\log k} n\right)$ (for $k \leq n$). So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture. 
 - Strong additive error is much more sensitive to architecture than other notions of convergence. This shows up in several places:
     - The fastest architecture to form a strong additive-error 2-design is not the same as the fastest architecture for all other measures.
     - For high-degree trees, there is a phase transition from log depth to superpolylogarithmic as degree increases. 
