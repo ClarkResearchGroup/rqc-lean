@@ -82,14 +82,14 @@ variable (σ : Fin m ↪ Fin n) {B : Finset (Fin n)} (hB : ∀ k, k ∈ B ↔ �
 
 variable (q t α) in
 /-- The unitaries on `m` sites acting on `t` copies of the block `B = σ (Fin m)`. -/
-def blockRep : UG (Reg m q) →ₜ* unitaryGroup (PReg n q t 0 × α) ℂ :=
+def intervalRep : UG (Reg m q) →ₜ* unitaryGroup (PReg n q t 0 × α) ℂ :=
   ((parRepA t 0 α).comp (regionRep B)).comp (Rqc.reindexHom (blockConfEquiv σ hB))
 
-theorem lowDegree_blockRep (X : MatA) : Rqc.lowDegree s (blockRep q t α σ hB) X = regionLow s t B α X :=
+theorem lowDegree_intervalRep (X : MatA) : Rqc.lowDegree s (intervalRep q t α σ hB) X = regionLow s t B α X :=
   Rqc.lowDegree_comp_reindex _ _ X
 
-theorem blockRep_gateRep (e : Edge m) :
-    (blockRep q t α σ hB).comp (gateRep e) = (parRepA t 0 α).comp (gateRep (mapEdge σ e)) := by
+theorem intervalRep_gateRep (e : Edge m) :
+    (intervalRep q t α σ hB).comp (gateRep e) = (parRepA t 0 α).comp (gateRep (mapEdge σ e)) := by
   refine ContinuousMonoidHom.ext fun u => congrArg (parRepA t 0 α) (Subtype.ext ?_)
   change embedRegion B (Matrix.reindex (blockConfEquiv σ hB) (blockConfEquiv σ hB)
     (embedGate e (u : Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ))) = embedGate (mapEdge σ e) u
@@ -97,17 +97,17 @@ theorem blockRep_gateRep (e : Edge m) :
 
 /-- **The average over a circuit on a block** is the composition of the averages over its gates. -/
 theorem groupTwirl_block (l : List (Edge m)) (X : MatA) :
-    Rqc.groupTwirl (circuitLaw q l.get) (blockRep q t α σ hB) X = chanList t 0 α (l.map (mapEdge σ)) X := by
+    Rqc.groupTwirl (circuitLaw q l.get) (intervalRep q t α σ hB) X = chanList t 0 α (l.map (mapEdge σ)) X := by
   rw [groupTwirl_circuitLaw_rep]
   induction l generalizing X with
   | nil => rfl
   | cons e l ih =>
-    rw [List.foldl_cons, ih, List.map_cons, chanList_cons, blockRep_gateRep]
+    rw [List.foldl_cons, ih, List.map_cons, chanList_cons, intervalRep_gateRep]
     rfl
 
-theorem repDegreeLE_blockRep (hq : 1 ≤ q) : Rqc.RepDegreeLE (blockRep q t α σ hB) t :=
+theorem repDegreeLE_intervalRep (hq : 1 ≤ q) : Rqc.RepDegreeLE (intervalRep q t α σ hB) t :=
   Rqc.repDegreeLE_iff.2 fun X => by
-    rw [lowDegree_blockRep]
+    rw [lowDegree_intervalRep]
     exact regionLow_eq_self hq le_rfl X
 
 /-- The gates of a block commute with the projection of the block. -/
@@ -158,7 +158,7 @@ theorem hsN_blockLayer_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
       rw [h5, map_zero]
       simp [hsN]
     · have h6 : chanList t 0 α l (V - V₁) =
-          Rqc.groupTwirl (circuitLaw q (chainBrickwork m r 2).get) (blockRep q t α σ hB) (V - V₁) := by
+          Rqc.groupTwirl (circuitLaw q (chainBrickwork m r 2).get) (intervalRep q t α σ hB) (V - V₁) := by
         have e1 : chainBrickwork m r 2 = chainLayer m (r % 2) ++ chainLayer m ((r + 1) % 2) := by
           rw [show 2 = 0 + 1 + 1 from rfl, chainBrickwork_succ, chainBrickwork_succ, Nat.zero_add, Nat.add_zero]
           rfl
@@ -171,7 +171,7 @@ theorem hsN_blockLayer_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
       have : Nonempty (Reg m q) := ⟨fun _ => ⟨0, by omega⟩⟩
       rw [h6]
       refine Rqc.hsN_groupTwirl_le_of_lowDegree_eq_zero _ hst (fun j hj _ X hX => ?_)
-        (repDegreeLE_blockRep σ hB (by omega)) ?_
+        (repDegreeLE_intervalRep σ hB (by omega)) ?_
       · refine (hsN_groupTwirl_chainBrickwork_le hq h hm (by omega) r 2 hX).trans
           (mul_le_mul_of_nonneg_right ?_ (hsN_nonneg X))
         rw [show 2 - 1 = 1 from rfl, pow_one]
@@ -180,7 +180,7 @@ theorem hsN_blockLayer_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
         refine Real.rpow_le_rpow_of_nonpos (by positivity) ?_ (neg_nonpos.2 hc)
         have : ((s + 1 : ℕ) : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj
         linarith only [this]
-      · rw [lowDegree_blockRep, map_sub, sub_eq_zero]
+      · rw [lowDegree_intervalRep, map_sub, sub_eq_zero]
         exact (hP.idem V).symm
   rw [h2]
   have h8 : (1 - b ^ 2) * hsN V₁ + b ^ 2 * hsN V = hsN V₁ + b ^ 2 * hsN (V - V₁) := by rw [h1]; ring
@@ -235,7 +235,7 @@ def innerCE (p : ℕ) (I : Finset (Fin n)) : MatA →ₗ[ℂ] MatA :=
 
 variable {p p' : ℕ} {I J : Finset (Fin n)}
 
-theorem mem_innerBlocks {B : Finset (Fin n)} : (B ∈ (blocksOf n (cellCuts p)).filter fun B => B ⊆ I) ↔
+theorem mem_innerBlocks {B : Finset (Fin n)} : (B ∈ (blocksOf n (cellCuts p)).filter (· ⊆ I)) ↔
     (∃ x, blockAt (cellCuts p) x = B) ∧ B ⊆ I := by
   rw [List.mem_filter, mem_blocksOf, decide_eq_true_eq]
 
