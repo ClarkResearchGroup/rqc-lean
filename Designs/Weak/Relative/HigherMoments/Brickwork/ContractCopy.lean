@@ -322,9 +322,11 @@ theorem hsN_eq_sum_copiesBlock (t : ℕ) (X : Matrix (PReg n q t 0 × α) (PReg 
     hsN X = ∑ a : α, ∑ b : α, hsN (copiesBlock t a b X) := by
   rw [Rqc.hsN_eq_sum_prod, Fintype.sum_prod_type, sum_preg_ref]
   refine Finset.sum_congr rfl fun a _ => ?_
-  simp only [Rqc.hsN_eq_sum_prod, Fintype.sum_prod_type]
+  refine (Finset.sum_congr rfl fun J _ => sum_preg_ref α t fun y => ‖X ((J, Fin.elim0), a) y‖ ^ 2).trans ?_
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun J _ => sum_preg_ref _ t fun y => ‖X ((J, Fin.elim0), a) y‖ ^ 2
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Rqc.hsN_eq_sum_prod, Fintype.sum_prod_type]
+  rfl
 
 /-- The blocks of `u^{⊗t} X (u^{⊗t})ᴴ`. -/
 theorem copiesBlock_conj (t : ℕ) (a b : α) (u : UG (↥B → Fin q)) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
