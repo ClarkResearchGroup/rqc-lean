@@ -10,7 +10,7 @@ A few of the results were initially found by humans, but most came from Claude m
 # Noteworthy results
 
 ## Approximate unitary designs
-We resolve a vast range of open questions about approximate unitary designs in circuits of Haar-random local gates. The results cover a wide class of architectures, several notions of approximate design, and all moment orders. Some key observations:
+We resolve a wide range of open questions about approximate unitary designs in circuits of Haar-random local gates. The results cover a wide class of architectures, several notions of approximate design, and all moment orders. Some key observations:
 - Weak designs are controlled by connectedness, and anticoncentration and weak relative-error $2$-design time are similar.
 - Strong additive-error designs are controlled by a particular notion of operator spreading
 - $k$-design time is close to 2-design time under some mild conditions on the architecture
@@ -22,15 +22,15 @@ Most of these results are as expected. However, a few surprises and questions th
 - Are there any architectures for which the asymptotic scaling in $n$ depends on $k$? For every case we've checked, the $k = 2$ asymptotics extend to all moment orders. We can prove this for some broad classes, but we have failed to prove that it holds universally. 
 - What is the tight k-scaling? 
     - Our lower and upper bounds mostly have the same asymptotics in $n$, but not in $k$.
-    - For every type of error except strong relative, even the leading-order constants are independent of $k$ in every known case.
-    - For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\left(\frac{k}{\log k} n\right)$ (for $k \leq n$). So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture. 
+    - For every type of error except strong relative, for every known case, the leading-order constants at large $n$ are also independent of $k$.
+    - For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\left(\frac{k}{\log k} n\right)$. So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture. 
 - Strong additive error is much more sensitive to architecture than other notions of convergence. This shows up in several places:
-    - The fastest architecture to form a strong additive-error 2-design is not the same as the fastest architecture for all other measures.
-    - For high-degree trees, there is a phase transition from log depth to superpolylogarithmic as degree increases. 
+    - The architecture that forms a strong additive-error 2-design with the fewest gates is not the same as the fastest architecture for all other measures.
+    - For high-degree trees, there is a phase transition from log depth to superpolylogarithmic as degree increases. We do not know the exact depth at which this transition happens or whether there is another phase between.   
     - Depth does not always correspond to lightcone spreading. It seems instead to be determined by a less standard notion of operator spreading, which is usually the same as lightcone spreading but occasionally much slower. 
     
 ## Exact spectral gap of 1D random circuits
-The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension $q \geq 3$ is exactly $1-(2q/(q²+1)) \cos(π/n)$. The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. 
+The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension $q \geq 3$ is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of arXiv:2609.40164 to $q \ne 2$. 
 
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
