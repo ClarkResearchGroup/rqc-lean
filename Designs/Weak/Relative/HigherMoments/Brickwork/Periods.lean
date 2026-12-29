@@ -387,7 +387,9 @@ theorem exists_periods {q : ℕ} {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc :
   obtain ⟨m, s, hs, hm, hsm, hkm, hmk, hLs, hLm⟩ := copy_params hk
   obtain ⟨r, rfl⟩ : ∃ r, m = r + 1 := ⟨m - 1, by omega⟩
   set M : ℝ := ((r + 1 : ℕ) : ℝ)
-  have hM : 1 ≤ M := by exact_mod_cast hm
+  have hM : 1 ≤ M := by
+    change (1 : ℝ) ≤ ((r + 1 : ℕ) : ℝ)
+    exact_mod_cast hm
   set x := Real.log (2 + (s : ℝ))
   have hs' : (1 : ℝ) ≤ s := by exact_mod_cast hs
   have hx1 : 1 ≤ x := by
