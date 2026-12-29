@@ -324,7 +324,7 @@ theorem hsN_eq_sum_copiesBlock (t : ℕ) (X : Matrix (PReg n q t 0 × α) (PReg 
   refine Finset.sum_congr rfl fun a _ => ?_
   simp only [Rqc.hsN_eq_sum_prod, Fintype.sum_prod_type]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun J _ => sum_preg_ref t fun y => ‖X ((J, Fin.elim0), a) y‖ ^ 2
+  exact Finset.sum_congr rfl fun J _ => sum_preg_ref _ t fun y => ‖X ((J, Fin.elim0), a) y‖ ^ 2
 
 /-- The blocks of `u^{⊗t} X (u^{⊗t})ᴴ`. -/
 theorem copiesBlock_conj (t : ℕ) (a b : α) (u : UG (↥B → Fin q)) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :

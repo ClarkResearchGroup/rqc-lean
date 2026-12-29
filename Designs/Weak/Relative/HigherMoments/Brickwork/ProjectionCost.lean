@@ -4,8 +4,8 @@ import RqcLean.Channel.HSToRelativeError
 /-!
 # The cost of the projection to low degree
 
-A region `B` is divided into `r` blocks. `F` is the product of the Haar averages over the blocks, `E` the Haar average over
-`B`, and `P_s` the projection to degree at most `s` in `B`, all on `t ≤ k` copies and a reference. This file bounds
+A region `B` is divided into `r` blocks. `F` is the product of the Haar averages over the blocks, `E` the Haar average
+over `B`, and `P_s` the projection to degree at most `s` in `B`, all on `t ≤ k` copies and a reference. This file bounds
 `P_s F` by a multiple of `E` on positive semidefinite matrices. The logarithm of the constant is of order
 `r s log (2k)`; it does not depend on the size of `B` or on the local dimension.
 
@@ -21,9 +21,9 @@ A region `B` is divided into `r` blocks. `F` is the product of the Haar averages
 
 For at most `s` copies `P_s = 1`, and one copy after the other is removed with `hsN_le_contractCopy`. For more than `s`
 copies let `G = contractCopy`, which commutes with `P_s`, `F` and `E`. With `t + 1` copies
-`(t + 1/2 - s) ‖P_s F Z‖² ≤ ‖G P_s F Z‖² = ‖P_s F G Z‖²`, the bound for `t` copies gives `‖E G Z‖² = ‖G E Z‖²`, and this is
-at most `(t + 3/2) ‖E Z‖²`. The product of the factors `(t + 3/2) / (t + 1/2 - s)` is a power of `k` with exponent `s + 1`.
-This needs `4 k² ≤ q^|B|`. For smaller regions the reproducing kernel of the functions of degree `s` is at most
+`(t + 1/2 - s) ‖P_s F Z‖² ≤ ‖G P_s F Z‖² = ‖P_s F G Z‖²`, the bound for `t` copies gives `‖E G Z‖² = ‖G E Z‖²`, and this
+is at most `(t + 3/2) ‖E Z‖²`. The product of the factors `(t + 3/2) / (t + 1/2 - s)` is a power of `k` with exponent
+`s + 1`. This needs `4 k² ≤ q^|B|`. For smaller regions the reproducing kernel of the functions of degree `s` is at most
 `(2k)^(8s)`.
 -/
 
@@ -523,7 +523,8 @@ theorem hsN_partCE_le_pow (hB : BlockCover B L) (hN : 4 * k ^ 2 ≤ Fintype.card
 theorem copies_factor_le (s m : ℕ) : ((s + m : ℕ) + 3 / 2 : ℝ) * (2 * m + 1) ^ (s + 1) ≤
     (m + 1 / 2) * (2 * (m + 1 : ℕ) + 1) ^ (s + 1) := by
   have hm : (0 : ℝ) < 2 * m + 1 := by positivity
-  have h1 := one_add_mul_le_pow (a := 2 / (2 * (m : ℝ) + 1)) (by have := div_pos two_pos hm; linarith only [this]) (s + 1)
+  have h0 := div_pos two_pos hm
+  have h1 := one_add_mul_le_pow (a := 2 / (2 * (m : ℝ) + 1)) (by linarith only [h0]) (s + 1)
   have h2 : (2 * ((m + 1 : ℕ) : ℝ) + 1) = (2 * m + 1) * (1 + 2 / (2 * (m : ℝ) + 1)) := by
     push_cast
     field_simp
@@ -646,7 +647,8 @@ theorem posDominated_lowDegree_partCE (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockC
   have hE := isCondExp_regionCE (q := q) t 0 α B
   have hM : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 (2 * k)
   have h1 := one_le_pow₀ (n := (2 * nBlocks L + 8) * s) hM
-  obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ((2 * k + 1 : ℕ) : ℝ) ^ ((2 * nBlocks L + 8) * s) = 1 + ε := ⟨_, (add_sub_cancel _ _).symm⟩
+  obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ((2 * k + 1 : ℕ) : ℝ) ^ ((2 * nBlocks L + 8) * s) = 1 + ε :=
+    ⟨_, (add_sub_cancel _ _).symm⟩
   -- multiplication by matrices in the range of the average commutes with the action
   have hconj : ∀ M N : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M →
       regionCE t 0 α B N = N → ∀ (u : UG (↥B → Fin q)) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ),
