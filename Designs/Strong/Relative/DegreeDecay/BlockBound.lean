@@ -3,7 +3,7 @@ import Designs.Strong.Relative.DegreeDecay.BlockForm
 /-!
 # From eigenvectors of the Casimir operator to all operators
 
-Two consequences of the bound `IntervalDecay C a b` for eigenvectors of the Casimir operator of an interval.
+Two consequences of the bound `IntervalDecay q C a b` for eigenvectors of the Casimir operator of an interval.
 
 ## Main results
 
@@ -74,20 +74,21 @@ theorem regionTwirl_blockForm_comm (a b : ℕ) (X : Op n q j) :
       blockForm q j n a b (PathGap.regionTwirl q j (chainInterval n a b) X) := by
   simp only [blockForm_apply, map_add, map_smul, map_sub, regionCas_regionTwirl_comm]
 
-/-- The eigenvalue of an eigenvector of the Casimir operator of an interval of `m` qubits is `2^m v` with
-`0 ≤ v ≤ 2 j + 2 j (j - 1) / 2^m`. -/
-theorem exists_eigenvalue_regionCas {s m : ℕ} (hsm : s + m ≤ n) {L : ℝ} {X : Op n 2 j} (hX : X ≠ 0)
-    (hL : regionCas (splitReg (chainInterval n s (s + m)) 2) X = (L : ℂ) • X) :
-    ∃ v : ℝ, 0 ≤ v ∧ v ≤ 2 * j + 2 * j * ((j : ℝ) - 1) / 2 ^ m ∧
-      regionCas (splitReg (chainInterval n s (s + m)) 2) X = (((2 : ℝ) ^ m * v : ℝ) : ℂ) • X := by
-  have hN : (0 : ℝ) < 2 ^ m := by positivity
+/-- The eigenvalue of an eigenvector of the Casimir operator of an interval of `m` sites is `q^m v` with
+`0 ≤ v ≤ 2 j + 2 j (j - 1) / q^m`. -/
+theorem exists_eigenvalue_regionCas (hq : 2 ≤ q) {s m : ℕ} (hsm : s + m ≤ n) {L : ℝ} {X : Op n q j} (hX : X ≠ 0)
+    (hL : regionCas (splitReg (chainInterval n s (s + m)) q) X = (L : ℂ) • X) :
+    ∃ v : ℝ, 0 ≤ v ∧ v ≤ 2 * j + 2 * j * ((j : ℝ) - 1) / (q : ℝ) ^ m ∧
+      regionCas (splitReg (chainInterval n s (s + m)) q) X = (((q : ℝ) ^ m * v : ℝ) : ℂ) • X := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hN : (0 : ℝ) < (q : ℝ) ^ m := by positivity
   have hpos := hsRe_self_pos hX
-  have h0 := hsRe_regionCas_nonneg (splitReg (chainInterval n s (s + m)) 2) X
-  have h1 := hsRe_regionCas_le (splitReg (chainInterval n s (s + m)) 2) X
+  have h0 := hsRe_regionCas_nonneg (splitReg (chainInterval n s (s + m)) q) X
+  have h1 := hsRe_regionCas_le (splitReg (chainInterval n s (s + m)) q) X
   rw [hL, hsRe_smul_right] at h0 h1
-  rw [card_SiteReg, card_chainInterval hsm, Nat.add_sub_cancel_left, Nat.cast_pow, Nat.cast_ofNat] at h1
+  rw [card_SiteReg, card_chainInterval hsm, Nat.add_sub_cancel_left, Nat.cast_pow] at h1
   have h2 := le_of_mul_le_mul_right h1 hpos
-  refine ⟨L / 2 ^ m, div_nonneg (nonneg_of_mul_nonneg_left h0 hpos) hN.le, ?_, ?_⟩
+  refine ⟨L / (q : ℝ) ^ m, div_nonneg (nonneg_of_mul_nonneg_left h0 hpos) hN.le, ?_, ?_⟩
   · rw [div_le_iff₀ hN, add_mul, div_mul_cancel₀ _ hN.ne']
     exact h2
   · rw [mul_div_cancel₀ _ hN.ne', hL]
@@ -117,25 +118,27 @@ theorem blockForm_scalar_le {K b v j N x y : ℝ} (hK : 0 ≤ K) (hb1 : b ≤ 1)
       _ ≤ _ := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by nlinarith only [hj]) hN.le) hy
   linarith only [h4, h5]
 
-/-- **The product of `blockForm` with the two layers inside an interval of `m` qubits.** Under `IntervalDecay C a b`,
-`⟨X, D T X⟩ ≤ (C 2^(a m) (1 + 3 j)^(1 - b) + 2 j² / 2^m) ⟨X, X - F X⟩` for all `X`, if `32 j ≤ 2^m`. Here `D` is
+/-- **The product of `blockForm` with the two layers inside an interval of `m` sites.** Under `IntervalDecay q C a b`,
+`⟨X, D T X⟩ ≤ (C q^(a m) (1 + 3 j)^(1 - b) + 2 j² / q^m) ⟨X, X - F X⟩` for all `X`, if `32 j ≤ q^m`. Here `D` is
 `blockForm`, `T = L₀ L₁ L₀` for the layers inside the interval, and `F` is the Haar average over the interval. -/
-theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (hb1 : b ≤ 1) (hdec : IntervalDecay C a b) {n j s m : ℕ}
-    (hs : Even s) (hm : 2 ≤ m) (hsm : s + m ≤ n) (hj : 1 ≤ j) (hN : 32 * j ≤ 2 ^ m) (X : Op n 2 j) :
-    hsRe X (blockForm 2 j n s (s + m) (intervalSandwich 2 j n s (s + m) X)) ≤
-      (C * ((2 : ℝ) ^ m) ^ a * (1 + 3 * j) ^ (1 - b) + 2 * j ^ 2 / 2 ^ m) *
-        hsRe X (X - PathGap.regionTwirl 2 j (chainInterval n s (s + m)) X) := by
-  have hNpos : (0 : ℝ) < 2 ^ m := by positivity
+theorem hsRe_blockForm_sandwich_le {q : ℕ} (hq : 2 ≤ q) {C a b : ℝ} (hC : 0 ≤ C) (hb1 : b ≤ 1)
+    (hdec : IntervalDecay q C a b) {n j s m : ℕ} (hs : Even s) (hm : 2 ≤ m) (hsm : s + m ≤ n) (hj : 1 ≤ j)
+    (hN : 32 * j ≤ q ^ m) (X : Op n q j) :
+    hsRe X (blockForm q j n s (s + m) (intervalSandwich q j n s (s + m) X)) ≤
+      (C * ((q : ℝ) ^ m) ^ a * (1 + 3 * j) ^ (1 - b) + 2 * j ^ 2 / (q : ℝ) ^ m) *
+        hsRe X (X - PathGap.regionTwirl q j (chainInterval n s (s + m)) X) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hNpos : (0 : ℝ) < (q : ℝ) ^ m := by positivity
   have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hN' : 32 * (j : ℝ) ≤ 2 ^ m := by exact_mod_cast hN
-  set c : ℝ := C * ((2 : ℝ) ^ m) ^ a * (1 + 3 * j) ^ (1 - b) + 2 * j ^ 2 / 2 ^ m with hc
-  set D := blockForm 2 j n s (s + m) with hD
-  set T := intervalSandwich 2 j n s (s + m) with hT
-  set F := PathGap.regionTwirl 2 j (chainInterval n s (s + m)) with hF
-  set R : Op n 2 j →ₗ[ℂ] Op n 2 j := regionCas (splitReg (chainInterval n s (s + m)) 2) with hR
-  have hFp : IsHSProjection F := PathGap.isHSProjection_regionTwirl 2 j _
-  have hDs : ∀ Y Z, ((D Y)ᴴ * Z).trace = (Yᴴ * D Z).trace := trace_blockForm 2 j n s (s + m)
-  have hTs : ∀ Y Z, ((T Y)ᴴ * Z).trace = (Yᴴ * T Z).trace := trace_intervalSandwich 2 j n s (s + m)
+  have hN' : 32 * (j : ℝ) ≤ (q : ℝ) ^ m := by exact_mod_cast hN
+  set c : ℝ := C * ((q : ℝ) ^ m) ^ a * (1 + 3 * j) ^ (1 - b) + 2 * j ^ 2 / (q : ℝ) ^ m with hc
+  set D := blockForm q j n s (s + m) with hD
+  set T := intervalSandwich q j n s (s + m) with hT
+  set F := PathGap.regionTwirl q j (chainInterval n s (s + m)) with hF
+  set R : Op n q j →ₗ[ℂ] Op n q j := regionCas (splitReg (chainInterval n s (s + m)) q) with hR
+  have hFp : IsHSProjection F := PathGap.isHSProjection_regionTwirl q j _
+  have hDs : ∀ Y Z, ((D Y)ᴴ * Z).trace = (Yᴴ * D Z).trace := trace_blockForm q j n s (s + m)
+  have hTs : ∀ Y Z, ((T Y)ᴴ * Z).trace = (Yᴴ * T Z).trace := trace_intervalSandwich q j n s (s + m)
   have hDT : ∀ Y, D (T Y) = T (D Y) :=
     comm_intervalSandwich fun e h1 h2 Y => blockForm_edgeTwirlL_comm hsm (Or.inl ⟨h1, h2⟩) Y
   have hFT : ∀ Y, F (T Y) = T (F Y) :=
@@ -146,7 +149,7 @@ theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (hb1 : b ≤ 1) 
   have hFD : ∀ Y, F (D Y) = D (F Y) := regionTwirl_blockForm_comm s (s + m)
   have hRF : ∀ Y, R (F Y) = F (R Y) := regionCas_regionTwirl_comm _
   -- the map `D T - c (1 - F)`
-  let M : Op n 2 j →ₗ[ℂ] Op n 2 j := D ∘ₗ T - (c : ℂ) • (LinearMap.id - F)
+  let M : Op n q j →ₗ[ℂ] Op n q j := D ∘ₗ T - (c : ℂ) • (LinearMap.id - F)
   have hM : ∀ Y, M Y = D (T Y) - (c : ℂ) • (Y - F Y) := fun _ => rfl
   have hMs : ∀ Y Z, ((M Y)ᴴ * Z).trace = (Yᴴ * M Z).trace := fun Y Z => by
     simp only [hM, conjTranspose_sub, conjTranspose_smul, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
@@ -178,31 +181,31 @@ theorem hsRe_blockForm_sandwich_le {C a b : ℝ} (hC : 0 ≤ C) (hb1 : b ≤ 1) 
     by_cases hu : u = 0
     · -- `F W = 0`
       have hFW : F W = 0 := by rw [hWF, hu, Complex.ofReal_zero, zero_smul]
-      obtain ⟨v, hv0, hv1, hv⟩ := exists_eigenvalue_regionCas hsm hW0 hWR
-      have hDv : D W = ((v / 2 + 2 * j * ((j : ℝ) - 1) / 2 ^ m : ℝ) : ℂ) • W := by
-        have e1 : D W = ((1 / (2 * ((2 : ℕ) : ℝ) ^ (s + m - s)) : ℝ) : ℂ) • R W +
-            ((2 * j * ((j : ℝ) - 1) / ((2 : ℕ) : ℝ) ^ (s + m - s) : ℝ) : ℂ) • (W - F W) := rfl
+      obtain ⟨v, hv0, hv1, hv⟩ := exists_eigenvalue_regionCas hq hsm hW0 hWR
+      have hDv : D W = ((v / 2 + 2 * j * ((j : ℝ) - 1) / (q : ℝ) ^ m : ℝ) : ℂ) • W := by
+        have e1 : D W = ((1 / (2 * (q : ℝ) ^ (s + m - s)) : ℝ) : ℂ) • R W +
+            ((2 * j * ((j : ℝ) - 1) / (q : ℝ) ^ (s + m - s) : ℝ) : ℂ) • (W - F W) := rfl
         rw [e1, hFW, sub_zero, hR, hv, smul_smul, ← add_smul, ← Complex.ofReal_mul, ← Complex.ofReal_add,
-          Nat.add_sub_cancel_left, Nat.cast_ofNat]
+          Nat.add_sub_cancel_left]
         congr 3
         field_simp
       have hv3 : v ≤ 3 * j := by
         refine hv1.trans ?_
-        have h1 : 2 * (j : ℝ) * ((j : ℝ) - 1) / 2 ^ m ≤ j := by
+        have h1 : 2 * (j : ℝ) * ((j : ℝ) - 1) / (q : ℝ) ^ m ≤ j := by
           rw [div_le_iff₀ hNpos]
           nlinarith only [hN', hj1]
         linarith only [h1]
       rw [hDW, hDv, hsRe_smul_left, hFW, sub_zero, sub_nonpos]
       exact blockForm_scalar_le (mul_nonneg hC (Real.rpow_nonneg hNpos.le _)) hb1 hv0 hv3 hj1 hNpos hpos.le
-        (hsRe_intervalSandwich_le_self 2 j n s (s + m) W) (hdec n j s m hs hm hsm v hv0 W hv)
+        (hsRe_intervalSandwich_le_self q j n s (s + m) W) (hdec n j s m hs hm hsm v hv0 W hv)
     · -- `F W = W`
       have hFW : F W = W := by
         have h1 : (u : ℂ) • F W = (u : ℂ) • W := by rw [← map_smul, ← hWF, hFp.idem]
         exact smul_right_injective _ (Complex.ofReal_ne_zero.2 hu) h1
       have hR0 : R W = 0 := regionCas_of_twirl_eq (by rw [regionCopiesTwirl_splitReg]; exact hFW)
       have hD0 : D W = 0 := by
-        have e1 : D W = ((1 / (2 * ((2 : ℕ) : ℝ) ^ (s + m - s)) : ℝ) : ℂ) • R W +
-            ((2 * j * ((j : ℝ) - 1) / ((2 : ℕ) : ℝ) ^ (s + m - s) : ℝ) : ℂ) • (W - F W) := rfl
+        have e1 : D W = ((1 / (2 * (q : ℝ) ^ (s + m - s)) : ℝ) : ℂ) • R W +
+            ((2 * j * ((j : ℝ) - 1) / (q : ℝ) ^ (s + m - s) : ℝ) : ℂ) • (W - F W) := rfl
         rw [e1, hFW, hR0, sub_self, smul_zero, smul_zero, add_zero]
       rw [hDW, hD0, hFW, sub_self]
       simp [hsRe]
@@ -219,52 +222,53 @@ theorem intervalLayer_zero_self (q j n r : ℕ) : intervalLayer q j n 0 n r = la
   have h : i.1 + 1 < n := by omega
   simp [h]
 
-/-- **Two layers of a whole chain of qubits on traceless operators.** Under `IntervalDecay C a b`,
-`‖L₀ L₁ X‖² ≤ C 2^(a n) (1 + j)^(-b) ‖X‖²` for traceless `X` on `j` copies: the normalised Casimir operator of the chain
+/-- **Two layers of a whole chain on traceless operators.** Under `IntervalDecay q C a b`,
+`‖L₀ L₁ X‖² ≤ C q^(a n) (1 + j)^(-b) ‖X‖²` for traceless `X` on `j` copies: the normalised Casimir operator of the chain
 is at least `j` on traceless operators. -/
-theorem hsRe_chainLayerTwirl_le_short {C a b : ℝ} (hC : 0 ≤ C) (hb0 : 0 ≤ b) (hdec : IntervalDecay C a b) {n j : ℕ}
-    (hn : 2 ≤ n) (hj : 1 ≤ j) {X : Op n 2 j} (hX : IsTracelessR X) :
-    hsRe (chainLayerTwirl 2 j n 0 (chainLayerTwirl 2 j n 1 X)) (chainLayerTwirl 2 j n 0 (chainLayerTwirl 2 j n 1 X)) ≤
-      C * ((2 : ℝ) ^ n) ^ a * (1 + j) ^ (-b) * hsRe X X := by
-  have hNpos : (0 : ℝ) < 2 ^ n := by positivity
+theorem hsRe_chainLayerTwirl_le_short {q : ℕ} (hq : 2 ≤ q) {C a b : ℝ} (hC : 0 ≤ C) (hb0 : 0 ≤ b)
+    (hdec : IntervalDecay q C a b) {n j : ℕ} (hn : 2 ≤ n) (hj : 1 ≤ j) {X : Op n q j} (hX : IsTracelessR X) :
+    hsRe (chainLayerTwirl q j n 0 (chainLayerTwirl q j n 1 X)) (chainLayerTwirl q j n 0 (chainLayerTwirl q j n 1 X)) ≤
+      C * ((q : ℝ) ^ n) ^ a * (1 + j) ^ (-b) * hsRe X X := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  have hNpos : (0 : ℝ) < (q : ℝ) ^ n := by positivity
   have hj0 : (0 : ℝ) < 1 + j := by positivity
-  set K : ℝ := C * ((2 : ℝ) ^ n) ^ a with hK
+  set K : ℝ := C * ((q : ℝ) ^ n) ^ a with hK
   have hK0 : 0 ≤ K := mul_nonneg hC (Real.rpow_nonneg hNpos.le _)
-  have h0 := PathGap.isHSProjection_layerTwirlL 2 j n 0
-  have h1 := PathGap.isHSProjection_layerTwirlL 2 j n 1
-  have hS : ∀ r, ∀ Y ∈ tracelessOps 2 j n, layerTwirlL 2 j n r Y ∈ tracelessOps 2 j n :=
+  have h0 := PathGap.isHSProjection_layerTwirlL q j n 0
+  have h1 := PathGap.isHSProjection_layerTwirlL q j n 1
+  have hS : ∀ r, ∀ Y ∈ tracelessOps q j n, layerTwirlL q j n r Y ∈ tracelessOps q j n :=
     layerTwirlL_mem fun e _ hY => edgeTwirlL_mem_tracelessOps e hY
-  have hT : intervalSandwich 2 j n 0 n = layerTwirlL 2 j n 0 ∘ₗ layerTwirlL 2 j n 1 ∘ₗ layerTwirlL 2 j n 0 := by
+  have hT : intervalSandwich q j n 0 n = layerTwirlL q j n 0 ∘ₗ layerTwirlL q j n 1 ∘ₗ layerTwirlL q j n 0 := by
     rw [intervalSandwich, intervalLayer_zero_self, intervalLayer_zero_self]
-  have hTS : ∀ Y ∈ tracelessOps 2 j n, intervalSandwich 2 j n 0 n Y ∈ tracelessOps 2 j n := fun Y hY => by
+  have hTS : ∀ Y ∈ tracelessOps q j n, intervalSandwich q j n 0 n Y ∈ tracelessOps q j n := fun Y hY => by
     rw [hT]
     exact hS 0 _ (hS 1 _ (hS 0 _ hY))
-  have hRT : ∀ Y : Op n 2 j, regionCas (splitReg (chainInterval n 0 n) 2) (intervalSandwich 2 j n 0 n Y) =
-      intervalSandwich 2 j n 0 n (regionCas (splitReg (chainInterval n 0 n) 2) Y) :=
+  have hRT : ∀ Y : Op n q j, regionCas (splitReg (chainInterval n 0 n) q) (intervalSandwich q j n 0 n Y) =
+      intervalSandwich q j n 0 n (regionCas (splitReg (chainInterval n 0 n) q) Y) :=
     comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm (Or.inl ⟨h1, h2⟩) Y
-  have hcard : Fintype.card (SiteReg (chainInterval n 0 n) 2) = 2 ^ n := by
+  have hcard : Fintype.card (SiteReg (chainInterval n 0 n) q) = (q : ℝ) ^ n := by
     rw [card_SiteReg, card_chainInterval le_rfl, Nat.sub_zero]
   have : IsEmpty {i : Fin n // i ∉ chainInterval n 0 n} :=
     ⟨fun i => i.2 (mem_chainInterval.2 ⟨Nat.zero_le _, i.1.2⟩)⟩
   have hdec' := fun v hv => hdec n j 0 n Even.zero hn (by omega) v hv
   rw [zero_add] at hdec'
-  have key : ∀ Y ∈ tracelessOps 2 j n,
-      hsRe (layerTwirlL 2 j n 1 (layerTwirlL 2 j n 0 Y)) (layerTwirlL 2 j n 1 (layerTwirlL 2 j n 0 Y)) ≤
+  have key : ∀ Y ∈ tracelessOps q j n,
+      hsRe (layerTwirlL q j n 1 (layerTwirlL q j n 0 Y)) (layerTwirlL q j n 1 (layerTwirlL q j n 0 Y)) ≤
         K * (1 + j) ^ (-b) * hsRe Y Y := by
     intro Y hY
     rw [← hsRe_sandwich_eq h0 h1]
-    have h2 := hsRe_le_of_eigenvalue_le_on (T := intervalSandwich 2 j n 0 n) (trace_intervalSandwich 2 j n 0 n)
-      (S := tracelessOps 2 j n) hTS (C := K * (1 + j) ^ (-b)) (fun lam Z hZ hZ0 hlam => ?_) hY
+    have h2 := hsRe_le_of_eigenvalue_le_on (T := intervalSandwich q j n 0 n) (trace_intervalSandwich q j n 0 n)
+      (S := tracelessOps q j n) hTS (C := K * (1 + j) ^ (-b)) (fun lam Z hZ hZ0 hlam => ?_) hY
     · rwa [hT] at h2
     obtain ⟨L, W, hW, hW0, hWT, hWR⟩ := exists_joint_eigenvector
-      (B := regionCas (splitReg (chainInterval n 0 n) 2)) (fun V => (hRT V).symm) (trace_regionCas _)
+      (B := regionCas (splitReg (chainInterval n 0 n) q)) (fun V => (hRT V).symm) (trace_regionCas _)
       (fun V hV => IsTraceless.regionCas (mem_tracelessOps.1 hV) _) hZ hZ0 hlam
-    have hWR' : regionCas (splitReg (chainInterval n 0 n) 2) W = (((2 : ℝ) ^ n * (L / 2 ^ n) : ℝ) : ℂ) • W := by
+    have hWR' : regionCas (splitReg (chainInterval n 0 n) q) W = (((q : ℝ) ^ n * (L / (q : ℝ) ^ n) : ℝ) : ℂ) • W := by
       rw [mul_div_cancel₀ _ hNpos.ne', hWR]
-    have hv : (j : ℝ) ≤ L / 2 ^ n := by
-      refine le_of_V_eigenvector (splitReg (chainInterval n 0 n) 2) (mem_tracelessOps.1 hW) hW0
+    have hv : (j : ℝ) ≤ L / (q : ℝ) ^ n := by
+      refine le_of_V_eigenvector (splitReg (chainInterval n 0 n) q) (mem_tracelessOps.1 hW) hW0
         ((copiesAction_V_vecE_eq_smul_iff _ _ _).2 ?_)
-      rw [hWR', hcard, Nat.cast_pow, Nat.cast_ofNat]
+      rw [hWR', hcard, Nat.cast_pow]
     have h3 := hdec' _ ((Nat.cast_nonneg j).trans hv) W hWR'
     rw [hWT, hsRe_smul_right] at h3
     refine (le_of_mul_le_mul_right h3 (hsRe_self_pos hW0)).trans (mul_le_mul_of_nonneg_left ?_ hK0)

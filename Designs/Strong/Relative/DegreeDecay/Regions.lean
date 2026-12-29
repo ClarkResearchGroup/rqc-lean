@@ -10,8 +10,8 @@ region.
 
 ## Main definition
 
-* `IntervalDecay C a b`: on an eigenvector with eigenvalue `2^m v` of the Casimir operator of an interval of `m` qubits,
-  the quadratic form of the two layers inside the interval is at most `C 2^(a m) (1 + v)^(-b)`.
+* `IntervalDecay q C a b`: on an eigenvector with eigenvalue `q^m v` of the Casimir operator of an interval of `m`
+  sites, the quadratic form of the two layers inside the interval is at most `C q^(a m) (1 + v)^(-b)`.
 
 ## Main results
 
@@ -34,14 +34,14 @@ open PathGap (Op edgeTwirlL siteL siteR)
 
 variable {n q t : ℕ}
 
-/-- **The bound for one interval of a qubit chain**, with the other sites as spectators. The interval `[s, s + m)`
-starts at an even site. If `X` is an operator on `j` copies and an eigenvector of the Casimir operator of the interval
-with eigenvalue `2^m v`, then `⟨X, T X⟩ ≤ C 2^(a m) (1 + v)^(-b) ⟨X, X⟩`, where `T = L₀ L₁ L₀` for the two layers of
-gates inside the interval. -/
-def IntervalDecay (C a b : ℝ) : Prop :=
-  ∀ n j s m : ℕ, Even s → 2 ≤ m → s + m ≤ n → ∀ v : ℝ, 0 ≤ v → ∀ X : Op n 2 j,
-    regionCas (splitReg (chainInterval n s (s + m)) 2) X = (((2 : ℝ) ^ m * v : ℝ) : ℂ) • X →
-      hsRe X (intervalSandwich 2 j n s (s + m) X) ≤ C * ((2 : ℝ) ^ m) ^ a * (1 + v) ^ (-b) * hsRe X X
+/-- **The bound for one interval of a chain**, with the other sites as spectators. The interval `[s, s + m)` starts at
+an even site. If `X` is an operator on `j` copies and an eigenvector of the Casimir operator of the interval with
+eigenvalue `q^m v`, then `⟨X, T X⟩ ≤ C q^(a m) (1 + v)^(-b) ⟨X, X⟩`, where `T = L₀ L₁ L₀` for the two layers of gates
+inside the interval. -/
+def IntervalDecay (q : ℕ) (C a b : ℝ) : Prop :=
+  ∀ n j s m : ℕ, Even s → 2 ≤ m → s + m ≤ n → ∀ v : ℝ, 0 ≤ v → ∀ X : Op n q j,
+    regionCas (splitReg (chainInterval n s (s + m)) q) X = (((q : ℝ) ^ m * v : ℝ) : ℂ) • X →
+      hsRe X (intervalSandwich q j n s (s + m) X) ≤ C * ((q : ℝ) ^ m) ^ a * (1 + v) ^ (-b) * hsRe X X
 
 /-- The Haar average over the unitaries on the sites `S`, in the two notations. -/
 theorem regionCopiesTwirl_splitReg (q t : ℕ) (S : Finset (Fin n)) :
