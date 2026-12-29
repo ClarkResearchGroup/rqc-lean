@@ -36,7 +36,8 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 
 /-- A positive semidefinite operator whose Haar average has norm `0` is `0`. -/
 theorem eq_zero_of_hsN_haarCE {n q t : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-    {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hY : Y.PosSemidef) (h : hsN (haarCE t 0 α Y) = 0) : Y = 0 := by
+    {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hY : Y.PosSemidef)
+    (h : hsN (haarCE t 0 α Y) = 0) : Y = 0 := by
   set Z := haarCE t 0 α Y with hZ
   have h1 := Matrix.posSemidef_conjTranspose_mul_self Z
   have him : (Zᴴ * Z).trace.im = 0 := ((Complex.le_def.mp h1.trace_nonneg).2).symm
@@ -184,7 +185,7 @@ theorem relBrickworkOfDegreeDecay : RelBrickworkOfDegreeDecay := by
   have hhalf : ∀ {x : ℕ}, T ≤ 2 * x + 1 → C' * (k + Real.log n + Real.log (1 / ε)) ≤ x := fun {x} hx => by
     have h1 : (T : ℝ) ≤ 2 * x + 1 := by exact_mod_cast hx
     linarith only [h1, hT, hk', hln, hle]
-  refine (ApproxDesign.isRelativeDesign_circuitLaw_iff (by omega) _ k ε).2
+  refine (isRelativeDesign_circuitLaw_iff (by omega) _ k ε).2
     ((forall_relDesignLe_iff_weakRelLe _ k ε).1 fun d hd => ?_)
   refine relDesignLe_of_hsN (l₁ := chainBrickwork n r a) (l₂ := chainBrickwork n (r + a) b) (by
     rw [List.ofFn_get, hab, chainBrickwork_add]) hε.le fun l hl Y hY => ?_

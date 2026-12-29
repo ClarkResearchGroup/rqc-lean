@@ -5,9 +5,9 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.CopyRecursion
 # The number of periods
 
 The pairs of cut sets with the norm `pairNorm` form a `CutFamily`: 48 periods of the brickwork circuit halve the
-exponent (`pairNorm_step`), and `m` copies are removed at a cost linear in the numbers of groups (`pairNorm_dropCopies_le`). With
-`m` of order `√k` and degree `s` of order `√m` the recursion `CutFamily.le_exp_add` takes a number of periods of order
-`k`.
+exponent (`pairNorm_step`), and `m` copies are removed at a cost linear in the numbers of groups
+(`pairNorm_dropCopies_le`). With `m` of order `√k` and degree `s` of order `√m` the recursion `CutFamily.le_exp_add`
+takes a number of periods of order `k`.
 
 ## Main results
 
