@@ -117,7 +117,7 @@ theorem hsN_lowTrial_le (hq : 1 ≤ q) (hn : 1 ≤ n) (hℓ : 4 * i + 1 ≤ ℓ)
   refine (Rqc.isHSProjection_comp_of_comm hG hQ hcomm).hsN_le_of_range (isHSProjection_cutProj _) (fun X => ?_) W
   rw [LinearMap.comp_apply]
   refine cutProj_eq_self_iff.2 fun x => ?_
-  rcases blockAt_zone_sdiff (p := p) hn (le_refl (2 * i)) (by omega) hR x with h | ⟨g, hg, h⟩
+  rcases blockAt_zone_sdiff (ℓ := ℓ) (i := i) (p := p) hn (le_refl (2 * i)) (by omega) hR x with h | ⟨g, hg, h⟩
   · refine regionLow_eq_self_of_subset hq h (cutProj_eq_self_iff.1 ?_ x)
     rw [← hcomm, hQ.idem]
   · refine regionLow_eq_self_of_subset hq h ?_
@@ -155,6 +155,7 @@ theorem hsN_innerTrial_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
   induction L with
   | nil =>
     intro D hnd hD
+    replace hnd : D.Nodup := hnd
     have hDT : D.toFinset ⊆ T := fun g hg => hD g (List.mem_toFinset.1 hg)
     have h1 := (hsN_lowTrial_le (s := s) (p := p) (by omega) hn (by omega) (Finset.sdiff_subset_sdiff
       (Finset.Subset.refl A) hDT) W).trans (hb _ Finset.sdiff_subset)
@@ -188,7 +189,7 @@ theorem hsN_innerTrial_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
           lowTrial s t α p i ℓ hn (A \ T) D (innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g) X) :=
         fun X => Rqc.comm_listComp (F := innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g))
           (fun h _ Z => (regionLow_innerCE_comm (trialBlock_nested hn (A \ T) g h) Z).symm) X
-      rw [e1, e2, ← hV, innerCE_layerCE]
+      rw [e1, e2, ← hV, innerCE_layerCE, hV]
     have hlow : regionLow s t (trialBlock n ℓ i p hn (A \ T) g) α Y =
         innerTrial q t α p p' i ℓ hn (A \ T) L (lowTrial s t α p i ℓ hn (A \ T) (g :: D) V) :=
       Rqc.comm_listComp (F := regionLow s t (trialBlock n ℓ i p hn (A \ T) g) α)
@@ -269,7 +270,7 @@ most `s` between the cuts of the groups `Ac`. The cuts are widened by `2 i`. -/
 def pairNorm (p ℓ i : ℕ) (Ac Af : Finset ℕ) (W : MatA) : ℝ :=
   hsN (cutProj 0 t α (zone ℓ i Af ∩ cellCuts p) (cutProj s t α (zone ℓ i Ac ∩ cellCuts p) W))
 
-variable {ℓ i p p' : ℕ} {A Ac Af : Finset ℕ} {W : MatA}
+variable {ℓ i p p' : ℕ} {A Ac Af : Finset ℕ}
 
 theorem zone_cuts_subset {i j : ℕ} {A D : Finset ℕ} (h : A ⊆ D) (hij : i ≤ j) :
     ∀ c ∈ zone ℓ i A ∩ cellCuts p, c < n → c ∈ zone ℓ j D ∩ cellCuts p := by
@@ -279,12 +280,12 @@ theorem zone_cuts_subset {i j : ℕ} {A D : Finset ℕ} (h : A ⊆ D) (hij : i �
 theorem spread_cuts_subset : ∀ c ∈ spread (zone ℓ i A) ∩ cellCuts p, c < n → c ∈ zone ℓ (i + 1) A ∩ cellCuts p :=
   fun _ hc _ => ⟨spread_zone_subset ℓ i A hc.1, hc.2⟩
 
-theorem pairNorm_comm (h : Ac ⊆ Af) : pairNorm s p ℓ i Ac Af W =
+theorem pairNorm_comm {W : MatA} (h : Ac ⊆ Af) : pairNorm s p ℓ i Ac Af W =
     hsN (cutProj s t α (zone ℓ i Ac ∩ cellCuts p) (cutProj 0 t α (zone ℓ i Af ∩ cellCuts p) W)) := by
   rw [pairNorm, ← cutProj_comm (zone_cuts_subset h le_rfl)]
 
 /-- Larger cut sets give a larger norm. -/
-theorem pairNorm_mono (hq : 1 ≤ q) {i j : ℕ} {Bc Bf : Finset ℕ} (hA : Ac ⊆ Af)
+theorem pairNorm_mono {W : MatA} (hq : 1 ≤ q) {i j : ℕ} {Bc Bf : Finset ℕ} (hA : Ac ⊆ Af)
     (hc : ∀ c ∈ zone ℓ i Ac ∩ cellCuts p, c < n → c ∈ zone ℓ j Bc ∩ cellCuts p)
     (hf : ∀ c ∈ zone ℓ i Af ∩ cellCuts p, c < n → c ∈ zone ℓ j Bf ∩ cellCuts p) (hB : Bc ⊆ Bf) :
     pairNorm s p ℓ i Ac Af W ≤ pairNorm s p ℓ j Bc Bf W := by
@@ -294,7 +295,7 @@ theorem pairNorm_mono (hq : 1 ≤ q) {i j : ℕ} {Bc Bf : Finset ℕ} (hA : Ac �
   exact hsN_cutProj_le_of_subset hq hc _
 
 /-- Before a period only the part of `W` for the widened cuts matters. -/
-theorem pairNorm_twoLayers_le (hq : 1 ≤ q) (hpp : p + p' = 1) (hA : Ac ⊆ Af) :
+theorem pairNorm_twoLayers_le {W : MatA} (hq : 1 ≤ q) (hpp : p + p' = 1) (hA : Ac ⊆ Af) :
     pairNorm s p ℓ i Ac Af (twoLayers n q t α p p' W) ≤
       hsN (layerCE n q t α p' (cutProj 0 t α (zone ℓ (i + 1) Af ∩ cellCuts p)
         (cutProj s t α (zone ℓ (i + 1) Ac ∩ cellCuts p) W))) := by
@@ -314,8 +315,9 @@ theorem pairNorm_twoLayers_le (hq : 1 ≤ q) (hpp : p + p' = 1) (hA : Ac ⊆ Af)
 variable {C c : ℝ} {b u v ρ : ℝ}
 
 /-- **One round for the set `Ac`.** -/
-theorem pairNorm_coarse (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) (hn : 1 ≤ n) (hℓ : 4 * (i + 1) + 2 ≤ ℓ) (hAn : ∀ g ∈ Af, ℓ * g < n) (hA : Ac ⊆ Af)
+theorem pairNorm_coarse {W : MatA} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c)
+    (h : BrickworkDegreeDecay q C c) (hpp : p + p' = 1) (hn : 1 ≤ n) (hℓ : 4 * (i + 1) + 2 ≤ ℓ)
+    (hAn : ∀ g ∈ Af, ℓ * g < n) (hA : Ac ⊆ Af)
     (hu : 0 ≤ u) (hρ : ρ ≤ 1) (hd : degreeNorm q C c (s + 1) ^ 2 * Real.exp u ≤ ρ)
     (hb : ∀ A' ⊆ Ac, pairNorm s p ℓ (i + 1) A' Af W ≤ Real.exp (b + u * A'.card)) :
     pairNorm s p ℓ i Ac Af (twoLayers n q t α p p' W) ≤ Real.exp (b + (1 + ρ) / 2 * u * Ac.card) := by
@@ -330,8 +332,9 @@ theorem pairNorm_coarse (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : Brickw
     rwa [pairNorm_comm (hA'.trans hA)] at h1
 
 /-- **One round for the set `Af`.** -/
-theorem pairNorm_fine (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) (hn : 1 ≤ n) (hℓ : 4 * (i + 1) + 2 ≤ ℓ) (hAn : ∀ g ∈ Af, ℓ * g < n) (hA : Ac ⊆ Af)
+theorem pairNorm_fine {W : MatA} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c)
+    (h : BrickworkDegreeDecay q C c) (hpp : p + p' = 1) (hn : 1 ≤ n) (hℓ : 4 * (i + 1) + 2 ≤ ℓ)
+    (hAn : ∀ g ∈ Af, ℓ * g < n) (hA : Ac ⊆ Af)
     (hv : 0 ≤ v) (hρ : ρ ≤ 1) (hd : degreeNorm q C c 1 ^ 2 * Real.exp v ≤ ρ)
     (hb : ∀ A', Ac ⊆ A' → A' ⊆ Af → pairNorm s p ℓ (i + 1) Ac A' W ≤ Real.exp (b + v * A'.card)) :
     pairNorm s p ℓ i Ac Af (twoLayers n q t α p p' W) ≤ Real.exp (b + v * Ac.card + (1 + ρ) / 2 * v * Af.card) := by
@@ -351,9 +354,9 @@ theorem pairNorm_fine (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : Brickwor
 theorem half_add_nonneg (hρ0 : 0 ≤ ρ) : 0 ≤ (1 + ρ) / 2 := by linarith only [hρ0]
 
 /-- `r` rounds for the set `Ac`. -/
-theorem pairNorm_coarse_iterate (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) (hn : 1 ≤ n) (hAn : ∀ g ∈ Af, ℓ * g < n) (hu : 0 ≤ u) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1)
-    (hd : degreeNorm q C c (s + 1) ^ 2 * Real.exp u ≤ ρ) (r : ℕ) :
+theorem pairNorm_coarse_iterate {W : MatA} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c)
+    (h : BrickworkDegreeDecay q C c) (hpp : p + p' = 1) (hn : 1 ≤ n) (hAn : ∀ g ∈ Af, ℓ * g < n)
+    (hu : 0 ≤ u) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1) (hd : degreeNorm q C c (s + 1) ^ 2 * Real.exp u ≤ ρ) (r : ℕ) :
     ∀ i, 4 * (i + r) + 2 ≤ ℓ → ∀ Ac ⊆ Af,
       (∀ A' ⊆ Ac, pairNorm s p ℓ (i + r) A' Af W ≤ Real.exp (b + u * A'.card)) →
       pairNorm s p ℓ i Ac Af ((twoLayers n q t α p p')^[r] W) ≤ Real.exp (b + ((1 + ρ) / 2) ^ r * u * Ac.card) := by
@@ -376,8 +379,8 @@ theorem pairNorm_coarse_iterate (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h 
     rwa [← mul_assoc] at h2
 
 /-- `r` rounds for the set `Af`. -/
-theorem pairNorm_fine_iterate (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) (hn : 1 ≤ n) (hv : 0 ≤ v) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1)
+theorem pairNorm_fine_iterate {W : MatA} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c)
+    (h : BrickworkDegreeDecay q C c) (hpp : p + p' = 1) (hn : 1 ≤ n) (hv : 0 ≤ v) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1)
     (hd : degreeNorm q C c 1 ^ 2 * Real.exp v ≤ ρ) (r : ℕ) :
     ∀ i, 4 * (i + r) + 2 ≤ ℓ → ∀ Af, Ac ⊆ Af → (∀ g ∈ Af, ℓ * g < n) →
       (∀ A', Ac ⊆ A' → A' ⊆ Af → pairNorm s p ℓ (i + r) Ac A' W ≤ Real.exp (b + v * A'.card)) →
@@ -407,8 +410,9 @@ theorem pairNorm_fine_iterate (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : 
 
 /-- **`2 r` periods.** The bound `exp (b + u |Ac| + v |Af|)` for the neighbouring sets gives the bound
 `exp (b + 3 (u β^r + r v) |Ac| + 3 v β^r |Af|)`, `β = (1 + ρ)/2`. -/
-theorem pairNorm_step (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c) (h : BrickworkDegreeDecay q C c)
-    (hpp : p + p' = 1) (hn : 1 ≤ n) {r : ℕ} (hℓ : 8 * r + 2 ≤ ℓ) (hA : Ac ⊆ Af) (hAn : ∀ g ∈ Af, ℓ * g < n)
+theorem pairNorm_step {W : MatA} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ c)
+    (h : BrickworkDegreeDecay q C c) (hpp : p + p' = 1) (hn : 1 ≤ n) {r : ℕ} (hℓ : 8 * r + 2 ≤ ℓ)
+    (hA : Ac ⊆ Af) (hAn : ∀ g ∈ Af, ℓ * g < n)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1)
     (hdu : degreeNorm q C c (s + 1) ^ 2 * Real.exp (3 * u) ≤ ρ)
     (hdv : degreeNorm q C c 1 ^ 2 * Real.exp (3 * v) ≤ ρ)

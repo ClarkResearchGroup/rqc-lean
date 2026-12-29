@@ -4,7 +4,7 @@ import RqcLean.Entropy.Factorization.JensenShannon
 /-!
 # The cost of removing copies
 
-`pairNorm` for `d + h` copies is compared with `pairNorm` for `d` copies. The cost is a power of `2 k + 1` whose exponent
+`pairNorm` for `d + h` copies is compared with `pairNorm` for `d` copies. The cost is a power of `2 k + 1`. Its exponent
 is linear in the numbers of groups of cuts: of order `s` for every group in `Af`, and of order `h` for every group in
 `Ac`. There is no cost without cuts.
 
@@ -12,10 +12,11 @@ is linear in the numbers of groups of cuts: of order `s` for every group in `Af`
 
 * `PosDominated.listComp`: bounds in PSD order multiply over a list of maps;
 * **`hsN_pair_le`**: the Haar averages between the cuts `Sf` and the projections to degree at most `s` between the cuts
-  `Sc ⊆ Sf` cost at most `(2 k + 1)^((2 N_f + 8 N_c) s)` against the Haar averages between the cuts `Sc`, where `N_f` and
-  `N_c` are the numbers of blocks;
+  `Sc ⊆ Sf` cost at most `(2 k + 1)^((2 N_f + 8 N_c) s)` against the Haar averages between the cuts `Sc`. Here `N_f`
+  and `N_c` are the numbers of blocks;
 * `exists_dropCopies`: `h` copies are removed under the averages between the cuts `S` at the cost `(2 k + 1)^(2 N h)`;
-* **`pairNorm_dropCopies_le`**, **`pairNorm_le_exp`**: the two together, for the removal of `h` copies and of all copies.
+* **`pairNorm_dropCopies_le`**, **`pairNorm_le_exp`**: the two together, for the removal of `h` copies and of all
+  copies.
 -/
 
 open Matrix MeasureTheory

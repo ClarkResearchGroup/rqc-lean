@@ -266,7 +266,7 @@ theorem regionLow_innerCE_comm (h : I ⊆ J ∨ Disjoint I J) (X : MatA) :
 
 theorem innerCE_comm (h : Disjoint I J) (X : MatA) :
     innerCE q t α p I (innerCE q t α p' J X) = innerCE q t α p' J (innerCE q t α p I X) :=
-  Rqc.comm_listComp (F := innerCE q t α p I) (fun B hB Y =>
+  Rqc.comm_listComp (F := innerCE q t α p I) (fun _ hB Y =>
     (regionLow_innerCE_comm (Or.inr (Finset.disjoint_of_subset_right (mem_innerBlocks.1 hB).2 h)) Y).symm) X
 
 theorem innerCE_layerCE (X : MatA) : innerCE q t α p I (layerCE n q t α p X) = layerCE n q t α p X :=
