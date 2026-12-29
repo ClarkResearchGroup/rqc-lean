@@ -1,12 +1,13 @@
 import RqcLean.Haar.LowDegree
 import RqcLean.Haar.Weingarten.CasimirRows
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # The Casimir operator on the part of low degree, and the sum of all contractions
 
 The unitary group of a tensor factor `κ` of `ι ≃ κ × σ` acts on operators on `t` copies of `ℂ^ι` by
-`X ↦ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ` (`embTpowRep t e`). Let `N = |κ|`. On `s` copies the Casimir operator of this action is
-at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `t` copies for operators of degree at most
+`X ↦ (u ⊗ 1)^{⊗t} X ((u ⊗ 1)^{⊗t})ᴴ` (`embTpowRep t e`). Let `N = |κ|`. On `s` copies the Casimir operator of this action
+is at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `t` copies for operators of degree at most
 `s`, and derives bounds for the sum over `r` and `r'` of all contractions of a row copy `r` with a column copy `r'`.
 
 ## Main results
@@ -26,8 +27,8 @@ at most `2 s N + 2 s (s - 1)`. This file shows that the same bound holds on `t` 
 
 An eigenvector `X ≠ 0` of the Casimir operator of degree at most `s` has a coefficient function `u ≠ 0` in the span of
 the products of entries of `s` copies. So some coefficient operator of `u` on `s` copies is not zero, and it is an
-eigenvector of the Casimir operator on `s` copies with the same eigenvalue. The other two bounds follow from the formula for the
-Casimir operator in terms of contractions and exchanges of copies (`hsRe_regionCas_eq`).
+eigenvector of the Casimir operator on `s` copies with the same eigenvalue. The other two bounds follow from the formula for
+the Casimir operator in terms of contractions and exchanges of copies (`hsRe_regionCas_eq`).
 -/
 
 open Matrix MeasureTheory
@@ -104,17 +105,25 @@ section Intertwine
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
 
+/-- `1 + (exp(iθ) - 1) p`. It is unitary if `p` is a Hermitian projection. -/
+def phaseMat (p : Matrix ι ι ℂ) (θ : ℝ) : Matrix ι ι ℂ := 1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • p
+
+/-- The infinitesimal action of the zero matrix. -/
+theorem lieActι_zero (r : ℕ) : lieActι r (0 : Matrix ι ι ℂ) = 0 := by
+  ext i j
+  simp only [lieActι_apply, Matrix.zero_apply, mul_zero, Finset.sum_const_zero]
+
 /-- The derivative of the conjugation by `(1 + (exp(iθ) - 1) p)^{⊗t}` at `θ = 0`, for Hermitian `p`. -/
 theorem hasDerivAt_conj_tpowι {p : Matrix ι ι ℂ} (hp : pᴴ = p) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ)
     (i j : Fin t → ι) :
-    HasDerivAt (fun θ : ℝ => (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • p) * X *
-      (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • p))ᴴ) i j) (Complex.I * lieCommL t p X i j) 0 := by
-  let γ : ℝ → Matrix ι ι ℂ := fun θ => 1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • p
+    HasDerivAt (fun θ : ℝ => (tpowι t (phaseMat p θ) * X * (tpowι t (phaseMat p θ))ᴴ) i j)
+      (Complex.I * lieCommL t p X i j) 0 := by
+  let γ : ℝ → Matrix ι ι ℂ := phaseMat p
   have hexp : HasDerivAt (fun θ : ℝ => Complex.exp ((θ : ℂ) * Complex.I)) Complex.I 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const Complex.I).cexp
   have hγ : ∀ i j, HasDerivAt (fun θ => γ θ i j) ((Complex.I • p) i j) 0 := fun i j =>
     ((hexp.sub_const 1).mul_const (p i j)).const_add ((1 : Matrix ι ι ℂ) i j)
-  have h0 : γ 0 = 1 := by simp [γ]
+  have h0 : γ 0 = 1 := by simp [γ, phaseMat]
   have hT : ∀ i j : Fin t → ι, HasDerivAt (fun θ => tpowι t (γ θ) i j) (lieActι t (Complex.I • p) i j) 0 := by
     intro i j
     have h1 := HasDerivAt.fun_finsetProd (u := Finset.univ) (x := (0 : ℝ))
@@ -159,15 +168,14 @@ theorem lieCommL_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
   let L : Submodule ℂ (Matrix κ κ ℂ) :=
     { carrier := {M | T (lieCommL t (embFst e M) X) = lieCommL s (embFst e' M) (T X)}
       add_mem' := fun {M N} hM hN => by
-        simp only [Set.mem_setOf_eq, lieCommL_apply] at hM hN ⊢
+        simp only [Set.mem_ofPred_eq, lieCommL_apply] at hM hN ⊢
         rw [map_add, map_add, lieActι_add, lieActι_add, Matrix.add_mul, Matrix.mul_add, Matrix.add_mul,
           Matrix.mul_add, add_sub_add_comm, add_sub_add_comm, map_add, hM, hN]
       zero_mem' := by
-        simp only [Set.mem_setOf_eq, lieCommL_apply, map_zero]
-        ext i j
-        simp [lieActι_apply]
+        simp only [Set.mem_ofPred_eq, lieCommL_apply, map_zero, lieActι_zero, Matrix.zero_mul,
+          Matrix.mul_zero, sub_self]
       smul_mem' := fun c M hM => by
-        simp only [Set.mem_setOf_eq, lieCommL_apply] at hM ⊢
+        simp only [Set.mem_ofPred_eq, lieCommL_apply] at hM ⊢
         rw [map_smul, map_smul, lieActι_smul, lieActι_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul,
           Matrix.mul_smul, ← smul_sub, ← smul_sub, map_smul, hM] }
   refine mem_of_projections L (fun p hp hpp => ?_) M
@@ -181,8 +189,8 @@ theorem lieCommL_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
   have hp1 : (embFst e p)ᴴ = embFst e p := by rw [← embFst_conjTranspose, hp]
   have hp2 : (embFst e' p)ᴴ = embFst e' p := by rw [← embFst_conjTranspose, hp]
   ext i j
-  have h1 : HasDerivAt (fun θ : ℝ => T (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e p) * X *
-      (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e p))ᴴ) i j)
+  have h1 : HasDerivAt (fun θ : ℝ => T (tpowι t (phaseMat (embFst e p) θ) * X *
+      (tpowι t (phaseMat (embFst e p) θ))ᴴ) i j)
       (Complex.I * T (lieCommL t (embFst e p) X) i j) 0 := by
     have h2 : Complex.I * T (lieCommL t (embFst e p) X) i j =
         ∑ a, ∑ b, (Complex.I * lieCommL t (embFst e p) X a b) * T (Matrix.single a b 1) i j := by
@@ -196,13 +204,13 @@ theorem lieCommL_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
         (.of_forall fun θ => ?_)
     exact hTe _ i j
   have h3 := hasDerivAt_conj_tpowι hp2 (T X) i j
-  have h4 : (fun θ : ℝ => T (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e p) * X *
-      (tpowι t (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e p))ᴴ) i j) = fun θ : ℝ =>
-      (tpowι s (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e' p) * T X *
-        (tpowι s (1 + (Complex.exp ((θ : ℂ) * Complex.I) - 1) • embFst e' p))ᴴ) i j := by
+  have h4 : (fun θ : ℝ => T (tpowι t (phaseMat (embFst e p) θ) * X *
+      (tpowι t (phaseMat (embFst e p) θ))ᴴ) i j) = fun θ : ℝ =>
+      (tpowι s (phaseMat (embFst e' p) θ) * T X * (tpowι s (phaseMat (embFst e' p) θ))ᴴ) i j := by
     funext θ
     have h5 := h ⟨_, one_add_smul_mem_unitaryGroup hp hpp (Complex.norm_exp_ofReal_mul_I θ)⟩ X
     simp only [map_add, map_smul, embFst_one] at h5
+    simp only [phaseMat]
     exact congrFun (congrFun h5 i) j
   rw [h4] at h1
   exact mul_left_cancel₀ Complex.I_ne_zero (h1.unique h3)
@@ -247,9 +255,8 @@ theorem regionCas_eigenvalue_le_of_lowDegree (e : ι ≃ κ × σ) {X : Matrix (
     exact coeffMat_coefL_conj (embTpowRep t e) p A u X
   have h2 := hsRe_regionCas_le e' (coeffCoefL (embTpowRep t e) p A X)
   rw [h1, hsRe_smul_right] at h2
-  have h3 : 0 < hsRe (coeffCoefL (embTpowRep t e) p A X) (coeffCoefL (embTpowRep t e) p A X) := by
-    rw [← re_inner_vecE]
-    exact (inner_self_pos (𝕜 := ℂ)).2 fun h => hY (vecE.map_eq_zero_iff.1 h)
+  have h3 : 0 < hsRe (coeffCoefL (embTpowRep t e) p A X) (coeffCoefL (embTpowRep t e) p A X) :=
+    hsRe_self_pos hY
   exact le_of_mul_le_mul_right h2 h3
 
 /-- **The Casimir operator on operators of degree at most `s`** is at most `2 s N + 2 s (s - 1)`, for any number of
