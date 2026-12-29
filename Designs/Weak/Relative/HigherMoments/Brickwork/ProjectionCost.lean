@@ -327,7 +327,9 @@ theorem hsRe_regionTwirl_one_le {I κ S J : Type*} [Fintype I] [DecidableEq I] [
         rw [hG]
         simp only [hE, hg]
     _ = ∑ z ∈ Finset.univ.map e, ‖G z.1 z.2‖ ^ 2 := (Finset.sum_map _ _ _).symm
-    _ ≤ ∑ z, ‖G z.1 z.2‖ ^ 2 := Finset.sum_le_univ_sum_of_nonneg fun _ => sq_nonneg _
+    _ ≤ ∑ z : J × J, ‖G z.1 z.2‖ ^ 2 :=
+        Finset.sum_le_sum_of_subset_of_nonneg (f := fun z : J × J => ‖G z.1 z.2‖ ^ 2) (Finset.subset_univ _)
+          fun z _ _ => sq_nonneg ‖G z.1 z.2‖
     _ = hsN G := (Rqc.hsN_eq_sum_prod _).symm
 
 /-- The configurations outside the region `B` of the first copy, as an index of `contractCopy` with both labels `0`. -/
@@ -423,11 +425,9 @@ theorem regionLow_regionCE (hq : 1 ≤ q) (X : Matrix (PReg n q t 0 × α) (PReg
   rw [h]
   exact Rqc.lowDegree_lowDegree_of_le _ (Nat.zero_le s) X
 
-/-- On at most `s` copies every operator has degree at most `s`. -/
-theorem regionLow_eq_self (hq : 1 ≤ q) (hts : t ≤ s) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
-    regionLow s t B α X = X := by
-  have := nonempty_region hq B
-  refine Rqc.lowDegree_eq_self_of_repDegreeLE (t := t) ?_ hts X
+/-- The unitaries on `B` act on `t` copies with degree at most `t`. -/
+theorem repDegreeLE_region (B : Finset (Fin n)) (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] :
+    Rqc.RepDegreeLE ((parRepA (n := n) (q := q) t 0 α).comp (regionRep B)) t := by
   refine Rqc.repDegreeLE_of_entries _ (fun x i => restrictB B (x.1.1 i))
     (fun x y => (∏ i, (1 : Matrix (↥Bᶜ → Fin q) (↥Bᶜ → Fin q) ℂ) (restrictB Bᶜ (x.1.1 i)) (restrictB Bᶜ (y.1.1 i))) *
       (1 : Matrix α α ℂ) x.2 y.2) fun u x y => ?_
@@ -440,6 +440,12 @@ theorem regionLow_eq_self (hq : 1 ≤ q) (hts : t ≤ s) (X : Matrix (PReg n q t
     rwa [regionSplit_symm_restrictB, regionSplit_symm_restrictB] at h1
   simp only [h, Finset.prod_mul_distrib, Rqc.tpowι_apply]
   ring
+
+/-- On at most `s` copies every operator has degree at most `s`. -/
+theorem regionLow_eq_self (hq : 1 ≤ q) (hts : t ≤ s) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    regionLow s t B α X = X := by
+  have := nonempty_region hq B
+  exact Rqc.lowDegree_eq_self_of_repDegreeLE (repDegreeLE_region B t α) hts X
 
 /-- The projection to low degree in `B` commutes with the average over a region inside `B`. -/
 theorem regionLow_regionCE_comm {A : Finset (Fin n)} (hA : A ⊆ B)
@@ -473,6 +479,64 @@ theorem isHSProjection_regionLow_partCE {L : List (Finset (Fin n))} (hB : BlockC
   refine ⟨fun X => ?_, fun X Y => ?_⟩
   · rw [LinearMap.comp_apply, LinearMap.comp_apply, ← hc, hF.idem, isHSProjection_regionLow.idem]
   · rw [LinearMap.comp_apply, LinearMap.comp_apply, isHSProjection_regionLow.trace_symm, hFs, hc]
+
+/-! ### Multiplication by matrices in the range of the average -/
+
+/-- The map `X ↦ M X N`. -/
+def sandwichMap {ι : Type*} [Fintype ι] (M N : Matrix ι ι ℂ) : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ where
+  toFun X := M * X * N
+  map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]
+  map_smul' c X := by rw [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
+
+theorem sandwichMap_apply {ι : Type*} [Fintype ι] (M N X : Matrix ι ι ℂ) : sandwichMap M N X = M * X * N := rfl
+
+/-- `X ↦ M X N` commutes with conjugation by `U`, if `U` commutes with `M` and `N`. -/
+theorem sandwichMap_conj {ι : Type*} [Fintype ι] [DecidableEq ι] {M N U : Matrix ι ι ℂ}
+    (hU : U ∈ Matrix.unitaryGroup ι ℂ) (hM : U * M = M * U) (hN : U * N = N * U) (X : Matrix ι ι ℂ) :
+    sandwichMap M N (U * X * Uᴴ) = U * sandwichMap M N X * Uᴴ := by
+  have h3 := Rqc.mul_conjTranspose_comm_of_comm hU hN
+  rw [sandwichMap_apply, sandwichMap_apply]
+  calc M * (U * X * Uᴴ) * N = (M * U) * X * (Uᴴ * N) := by simp only [Matrix.mul_assoc]
+    _ = (U * M) * X * (N * Uᴴ) := by rw [hM, h3]
+    _ = U * (M * X * N) * Uᴴ := by simp only [Matrix.mul_assoc]
+
+/-- A matrix in the range of the average over `B` commutes with the unitaries on every region `A ⊆ B`. -/
+theorem comm_of_regionCE_eq {A : Finset (Fin n)} (hA : A ⊆ B) {M : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hM : regionCE t 0 α B M = M) (v : UG (↥A → Fin q)) :
+    ((parRepA t 0 α).comp (regionRep A) v : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) * M =
+      M * ((parRepA t 0 α).comp (regionRep A) v : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) := by
+  obtain ⟨u, hu⟩ := exists_regionRep_eq_of_subset hA v
+  have e : (parRepA t 0 α).comp (regionRep A) v = (parRepA t 0 α).comp (regionRep B) u :=
+    congrArg (parRepA t 0 α) hu.symm
+  rw [e]
+  exact (Rqc.groupTwirl_eq_self_iff (haar (↥B → Fin q))).1 hM u
+
+theorem regionCE_mul_mul {A : Finset (Fin n)} (hA : A ⊆ B) {M N : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hM : regionCE t 0 α B M = M) (hN : regionCE t 0 α B N = N) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    regionCE t 0 α A (M * X * N) = M * regionCE t 0 α A X * N := by
+  have h := Rqc.map_groupTwirl (haar (↥A → Fin q)) (π := (parRepA t 0 α).comp (regionRep A))
+    (σ := (parRepA t 0 α).comp (regionRep A)) (sandwichMap M N) (fun v Y => sandwichMap_conj (Subtype.property _)
+      (comm_of_regionCE_eq hA hM v) (comm_of_regionCE_eq hA hN v) Y) X
+  rw [sandwichMap_apply, sandwichMap_apply] at h
+  exact h.symm
+
+theorem regionLow_mul_mul {M N : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hM : regionCE t 0 α B M = M) (hN : regionCE t 0 α B N = N) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    regionLow s t B α (M * X * N) = M * regionLow s t B α X * N := by
+  have h := Rqc.map_lowDegree (s := s) (π := (parRepA t 0 α).comp (regionRep B))
+    (σ := (parRepA t 0 α).comp (regionRep B)) (sandwichMap M N) (fun v Y => sandwichMap_conj (Subtype.property _)
+      (comm_of_regionCE_eq subset_rfl hM v) (comm_of_regionCE_eq subset_rfl hN v) Y) X
+  rw [sandwichMap_apply, sandwichMap_apply] at h
+  exact h.symm
+
+theorem partCE_mul_mul {M N : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
+    (hM : regionCE t 0 α B M = M) (hN : regionCE t 0 α B N = N) {L : List (Finset (Fin n))} (hL : ∀ A ∈ L, A ⊆ B)
+    (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) : partCE t α L (M * X * N) = M * partCE t α L X * N := by
+  induction L generalizing X with
+  | nil => rfl
+  | cons A L ih =>
+    rw [siteTw_partCE_cons, regionCE_mul_mul (hL A List.mem_cons_self) hM hN,
+      ih fun A' hA' => hL A' (List.mem_cons_of_mem _ hA'), siteTw_partCE_cons]
 
 /-! ## The bound for the squared norms -/
 
@@ -670,48 +734,12 @@ theorem posDominated_lowDegree_partCE (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockC
   have h1 := one_le_pow₀ (n := (2 * nBlocks L + 8) * s) hM
   obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ((2 * k + 1 : ℕ) : ℝ) ^ ((2 * nBlocks L + 8) * s) = 1 + ε :=
     ⟨_, (add_sub_cancel _ _).symm⟩
-  -- multiplication by matrices in the range of the average commutes with the action
-  have hconj : ∀ M N : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M →
-      regionCE t 0 α B N = N → ∀ (u : UG (↥B → Fin q)) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ),
-        M * (((parRepA t 0 α).comp (regionRep B) u : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) * X *
-          ((parRepA t 0 α).comp (regionRep B) u : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)ᴴ) * N =
-        ((parRepA t 0 α).comp (regionRep B) u : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) * (M * X * N) *
-          ((parRepA t 0 α).comp (regionRep B) u : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)ᴴ := by
-    intro M N hMf hNf u X
-    have h2 := (Rqc.groupTwirl_eq_self_iff (haar (↥B → Fin q))).1 hMf u
-    have h3 := Rqc.mul_conjTranspose_comm_of_comm ((parRepA t 0 α).comp (regionRep B) u).2
-      ((Rqc.groupTwirl_eq_self_iff (haar (↥B → Fin q))).1 hNf u)
-    generalize ((parRepA t 0 α).comp (regionRep B) u : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) = U at h2 h3 ⊢
-    calc M * (U * X * Uᴴ) * N = (M * U) * X * (Uᴴ * N) := by simp only [Matrix.mul_assoc]
-      _ = (U * M) * X * (N * Uᴴ) := by rw [h2, h3]
-      _ = _ := by simp only [Matrix.mul_assoc]
-  let T : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ → Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →
-      Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →ₗ[ℂ] Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ := fun M N =>
-    { toFun := fun X => M * X * N
-      map_add' := fun X Y => by rw [Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c X => by rw [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply] }
-  have hpart : ∀ L' : List (Finset (Fin n)), (∀ A ∈ L', A ⊆ B) →
-      ∀ M N X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M →
-      regionCE t 0 α B N = N → partCE t α L' (M * X * N) = M * partCE t α L' X * N := by
-    intro L' hL' M N X hMf hNf
-    induction L' generalizing X with
-    | nil => rfl
-    | cons A L' ih =>
-      have h2 : regionCE t 0 α A (M * X * N) = M * regionCE t 0 α A X * N :=
-        (Rqc.map_groupTwirl (haar (↥A → Fin q)) (π := (parRepA t 0 α).comp (regionRep A))
-          (σ := (parRepA t 0 α).comp (regionRep A)) (T M N) (fun v Y => by
-            obtain ⟨u, hu⟩ := exists_regionRep_eq_of_subset (hL' A List.mem_cons_self) v
-            have e : (parRepA t 0 α).comp (regionRep A) v = (parRepA t 0 α).comp (regionRep B) u :=
-              congrArg (parRepA t 0 α) hu.symm
-            rw [e]
-            exact hconj M N hMf hNf u Y) X).symm
-      rw [siteTw_partCE_cons, h2, ih fun A' hA' => hL' A' (List.mem_cons_of_mem _ hA'), siteTw_partCE_cons]
-  have hbi : ∀ M N X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M → regionCE t 0 α B N = N →
-      (regionLow s t B α ∘ₗ partCE t α L) (M * X * N) = M * (regionLow s t B α ∘ₗ partCE t α L) X * N := by
-    intro M N X hMf hNf
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, hpart L (fun A hA => hB.subset hA) M N X hMf hNf]
-    exact (Rqc.map_lowDegree (π := (parRepA t 0 α).comp (regionRep B)) (σ := (parRepA t 0 α).comp (regionRep B))
-      (T M N) (fun u Y => hconj M N hMf hNf u Y) _).symm
+  have hbi : ∀ M N X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M →
+      regionCE t 0 α B N = N →
+        (regionLow s t B α ∘ₗ partCE t α L) (M * X * N) = M * (regionLow s t B α ∘ₗ partCE t α L) X * N := by
+    intro M N X hM hN
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, partCE_mul_mul hM hN (fun A hA => hB.subset hA),
+      regionLow_mul_mul hM hN]
   rw [hε]
   refine posDominated_of_hsN hE (isHSProjection_regionLow_partCE hB) (fun X => ?_) (fun X => ?_) hbi
     (by linarith only [h1, hε]) fun Y hY => ?_
