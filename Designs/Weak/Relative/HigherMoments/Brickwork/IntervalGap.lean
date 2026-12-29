@@ -7,8 +7,8 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.LowPart
 
 Let `I` be an interval of the chain that is a union of cells of layer `p`, and let `V` be fixed by the averages over the
 gates of layer `p` in `I`. The averages over the gates of the other layer inside `I` (`innerCE`) do not increase the
-part of `V` of degree at most `s` in `I`, and they multiply the squared norm of the rest by at most `b²`, where `b` bounds the norm
-of two brickwork layers on traceless operators on more than `s` copies.
+part of `V` of degree at most `s` in `I`. They multiply the squared norm of the rest by at most `b²`, where `b` bounds
+the norm of two brickwork layers on traceless operators on more than `s` copies.
 
 ## Main results
 
@@ -231,7 +231,7 @@ open Classical in
 variable (q t α) in
 /-- The average over the cells of layer `p` that are inside `I`. -/
 def innerCE (p : ℕ) (I : Finset (Fin n)) : MatA →ₗ[ℂ] MatA :=
-  Matrix.listComp (fun B => regionLow 0 t B α) ((blocksOf n (cellCuts p)).filter fun B => B ⊆ I)
+  Rqc.listComp (fun B => regionLow 0 t B α) ((blocksOf n (cellCuts p)).filter fun B => B ⊆ I)
 
 variable {p p' : ℕ} {I J : Finset (Fin n)}
 
@@ -245,11 +245,11 @@ theorem innerBlocks_comm (p : ℕ) (I : Finset (Fin n)) :
   fun A hA B hB => regionLow_blocksOf_comm _ A (List.mem_filter.1 hA).1 B (List.mem_filter.1 hB).1
 
 theorem isHSProjection_innerCE (p : ℕ) (I : Finset (Fin n)) : Rqc.IsHSProjection (innerCE q t α p I) :=
-  Matrix.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (innerBlocks_comm p I)
+  Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (innerBlocks_comm p I)
 
 theorem innerCE_eq_self_iff {X : MatA} : innerCE q t α p I X = X ↔
     ∀ x : Fin n, blockAt (cellCuts p) x ⊆ I → regionLow 0 t (blockAt (cellCuts p) x) α X = X := by
-  rw [innerCE, Matrix.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (innerBlocks_comm p I)]
+  rw [innerCE, Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (innerBlocks_comm p I)]
   exact ⟨fun h x hx => h _ (mem_innerBlocks.2 ⟨⟨x, rfl⟩, hx⟩), fun h B hB => by
     obtain ⟨⟨x, rfl⟩, hx⟩ := mem_innerBlocks.1 hB
     exact h x hx⟩
@@ -257,13 +257,13 @@ theorem innerCE_eq_self_iff {X : MatA} : innerCE q t α p I X = X ↔
 /-- `innerCE` commutes with the projection of a region that contains `I` or is disjoint from `I`. -/
 theorem regionLow_innerCE_comm (h : I ⊆ J ∨ Disjoint I J) (X : MatA) :
     regionLow s t J α (innerCE q t α p I X) = innerCE q t α p I (regionLow s t J α X) :=
-  Matrix.comm_listComp (F := regionLow s t J α) (fun B hB Y => by
+  Rqc.comm_listComp (F := regionLow s t J α) (fun B hB Y => by
     have hBI := (mem_innerBlocks.1 hB).2
     exact regionLow_regionLow_comm (h.imp hBI.trans fun hd => Finset.disjoint_of_subset_left hBI hd) Y) X
 
 theorem innerCE_comm (h : Disjoint I J) (X : MatA) :
     innerCE q t α p I (innerCE q t α p' J X) = innerCE q t α p' J (innerCE q t α p I X) :=
-  Matrix.comm_listComp (F := innerCE q t α p I) (fun B hB Y =>
+  Rqc.comm_listComp (F := innerCE q t α p I) (fun B hB Y =>
     (regionLow_innerCE_comm (Or.inr (Finset.disjoint_of_subset_right (mem_innerBlocks.1 hB).2 h)) Y).symm) X
 
 theorem innerCE_layerCE (X : MatA) : innerCE q t α p I (layerCE n q t α p X) = layerCE n q t α p X :=

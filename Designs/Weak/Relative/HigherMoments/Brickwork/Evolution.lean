@@ -5,9 +5,9 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 # Two brickwork layers remove a constant fraction of the cuts
 
 The state of the argument is a pair `Ac ⊆ Af` of finite sets of groups of `ℓ` consecutive cuts. `pairNorm Ac Af W` is
-the squared norm of `W` after the Haar averages over the blocks between the cuts of `Af` and the projections to degree at
-most `s` over the blocks between the cuts of `Ac`. This file bounds `pairNorm` after two more layers (`twoLayers`) by its
-values for smaller sets.
+the squared norm of `W` after the Haar averages over the blocks between the cuts of `Af` and the projections to degree
+at most `s` over the blocks between the cuts of `Ac`. This file bounds `pairNorm` after two more layers (`twoLayers`) by
+its values for smaller sets.
 
 ## Main results
 
@@ -79,12 +79,12 @@ def trialBlock (n ℓ i p : ℕ) (hn : 1 ≤ n) (R : Finset ℕ) (g : ℕ) : Fin
 variable (s t α) in
 /-- The projections to degree at most `s` in the intervals around the groups in `L`. -/
 def lowTrial (p i ℓ : ℕ) (hn : 1 ≤ n) (R : Finset ℕ) (L : List ℕ) : MatA →ₗ[ℂ] MatA :=
-  Matrix.listComp (fun g => regionLow s t (trialBlock n ℓ i p hn R g) α) L
+  Rqc.listComp (fun g => regionLow s t (trialBlock n ℓ i p hn R g) α) L
 
 variable (q t α) in
 /-- The averages over the cells of layer `p'` inside the intervals around the groups in `L`. -/
 def innerTrial (p p' i ℓ : ℕ) (hn : 1 ≤ n) (R : Finset ℕ) (L : List ℕ) : MatA →ₗ[ℂ] MatA :=
-  Matrix.listComp (fun g => innerCE q t α p' (trialBlock n ℓ i p hn R g)) L
+  Rqc.listComp (fun g => innerCE q t α p' (trialBlock n ℓ i p hn R g)) L
 
 theorem trialBlock_eq_or_disjoint (hn : 1 ≤ n) (R : Finset ℕ) (g h : ℕ) :
     trialBlock n ℓ i p hn R g = trialBlock n ℓ i p hn R h ∨
@@ -107,21 +107,21 @@ theorem hsN_lowTrial_le (hq : 1 ≤ q) (hn : 1 ≤ n) (hℓ : 4 * i + 1 ≤ ℓ)
       hsN (cutProj s t α (zone ℓ i (A \ D.toFinset) ∩ cellCuts p) W) := by
   have hQ := isHSProjection_cutProj (n := n) (q := q) (s := s) (t := t) (α := α) (zone ℓ i A ∩ cellCuts p)
   have hG : Rqc.IsHSProjection (lowTrial (q := q) s t α p i ℓ hn R D) :=
-    Matrix.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (lowTrial_comm hn R D)
+    Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (lowTrial_comm hn R D)
   have hRA : ∀ c ∈ zone ℓ i R ∩ cellCuts p, c < n → c ∈ zone ℓ i A ∩ cellCuts p := fun c hc _ =>
     ⟨zone_mono (hR.trans Finset.sdiff_subset) hc.1, hc.2⟩
   have hcomm : ∀ X : MatA, lowTrial s t α p i ℓ hn R D (cutProj s t α (zone ℓ i A ∩ cellCuts p) X) =
       cutProj s t α (zone ℓ i A ∩ cellCuts p) (lowTrial s t α p i ℓ hn R D X) := fun X =>
-    (Matrix.comm_listComp (F := cutProj s t α (zone ℓ i A ∩ cellCuts p)) (fun g _ Y =>
+    (Rqc.comm_listComp (F := cutProj s t α (zone ℓ i A ∩ cellCuts p)) (fun g _ Y =>
       (regionLow_cutProj_comm (fun x => blockAt_subset_or_disjoint hRA x _) Y).symm) X).symm
-  refine (Matrix.isHSProjection_comp_of_comm hG hQ hcomm).hsN_le_of_range (isHSProjection_cutProj _) (fun X => ?_) W
+  refine (Rqc.isHSProjection_comp_of_comm hG hQ hcomm).hsN_le_of_range (isHSProjection_cutProj _) (fun X => ?_) W
   rw [LinearMap.comp_apply]
   refine cutProj_eq_self_iff.2 fun x => ?_
   rcases blockAt_zone_sdiff (p := p) hn (le_refl (2 * i)) (by omega) hR x with h | ⟨g, hg, h⟩
   · refine regionLow_eq_self_of_subset hq h (cutProj_eq_self_iff.1 ?_ x)
     rw [← hcomm, hQ.idem]
   · refine regionLow_eq_self_of_subset hq h ?_
-    exact (Matrix.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (lowTrial_comm hn R D) _).1
+    exact (Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (lowTrial_comm hn R D) _).1
       (hG.idem _) g (List.mem_toFinset.1 (Finset.mem_inter.1 hg).1)
 
 /-- The intervals of the chosen groups are treated one after another. -/
@@ -181,17 +181,17 @@ theorem hsN_innerTrial_le {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤ 
       have e1 : ∀ X : MatA, innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g)
           (innerTrial q t α p p' i ℓ hn (A \ T) L X) =
           innerTrial q t α p p' i ℓ hn (A \ T) L (innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g) X) :=
-        fun X => Matrix.comm_listComp (F := innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g))
+        fun X => Rqc.comm_listComp (F := innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g))
           (fun h hh Z => innerCE_comm (hgL h hh) Z) X
       have e2 : ∀ X : MatA, innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g)
           (lowTrial s t α p i ℓ hn (A \ T) D X) =
           lowTrial s t α p i ℓ hn (A \ T) D (innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g) X) :=
-        fun X => Matrix.comm_listComp (F := innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g))
+        fun X => Rqc.comm_listComp (F := innerCE q t α p (trialBlock n ℓ i p hn (A \ T) g))
           (fun h _ Z => (regionLow_innerCE_comm (trialBlock_nested hn (A \ T) g h) Z).symm) X
       rw [e1, e2, ← hV, innerCE_layerCE]
     have hlow : regionLow s t (trialBlock n ℓ i p hn (A \ T) g) α Y =
         innerTrial q t α p p' i ℓ hn (A \ T) L (lowTrial s t α p i ℓ hn (A \ T) (g :: D) V) :=
-      Matrix.comm_listComp (F := regionLow s t (trialBlock n ℓ i p hn (A \ T) g) α)
+      Rqc.comm_listComp (F := regionLow s t (trialBlock n ℓ i p hn (A \ T) g) α)
         (fun h hh Z => regionLow_innerCE_comm (Or.inr (hgL h hh).symm) Z) _
     have h3 := hsN_innerCE_le (s := s) hq hC hc h hpp (trialSite n ℓ (2 * i) hn g) hfix
     change hsN (innerCE q t α p' (trialBlock n ℓ i p hn (A \ T) g) Y) ≤ _
@@ -224,13 +224,13 @@ theorem hsN_layerCE_le_exp {C c : ℝ} (hq : 2 ≤ q) (hC : 1 ≤ C) (hc : 0 ≤
   have h1 := hsN_innerTrial_le hq hC hc h hpp hn hℓ hTA hAn hsep hV hb T.toList [] (by simp [Finset.nodup_toList])
     (by simp)
   have hF : Rqc.IsHSProjection (innerTrial q t α p p' i ℓ hn (A \ T) T.toList) :=
-    Matrix.isHSProjection_listComp (fun _ _ => isHSProjection_innerCE _ _) fun g _ h _ X => by
+    Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_innerCE _ _) fun g _ h _ X => by
       rcases trialBlock_eq_or_disjoint (ℓ := ℓ) (i := i) (p := p) hn (A \ T) g h with e | e
       · rw [e]
       · exact innerCE_comm e X
   have h2 : hsN (layerCE n q t α p' V) ≤ hsN (innerTrial q t α p p' i ℓ hn (A \ T) T.toList V) :=
     (isHSProjection_cutProj (cellCuts p')).hsN_le_of_range hF (fun X =>
-      (Matrix.listComp_eq_self_iff (fun _ _ => isHSProjection_innerCE _ _) (fun g _ h _ X => by
+      (Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_innerCE _ _) (fun g _ h _ X => by
         rcases trialBlock_eq_or_disjoint (ℓ := ℓ) (i := i) (p := p) hn (A \ T) g h with e | e
         · rw [e]
         · exact innerCE_comm e X) _).2 fun g _ => innerCE_layerCE X) V

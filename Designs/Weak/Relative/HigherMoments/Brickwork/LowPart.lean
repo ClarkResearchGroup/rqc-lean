@@ -41,6 +41,7 @@ omit [DecidableEq ι] in
 theorem _root_.Rqc.IsHSProjection.hsN_le_self (hE : Rqc.IsHSProjection E) (X : Matrix ι ι ℂ) : hsN (E X) ≤ hsN X :=
   (Rqc.hsRe_proj_self hE X).le.trans (Rqc.hsRe_proj_le hE X)
 
+omit [DecidableEq ι] in
 /-- If `F` fixes the range of `E`, then `‖E X‖ ≤ ‖F X‖`. -/
 theorem _root_.Rqc.IsHSProjection.hsN_le_of_range (hE : Rqc.IsHSProjection E) (hF : Rqc.IsHSProjection F)
     (h : ∀ X, F (E X) = E X) (X : Matrix ι ι ℂ) : hsN (E X) ≤ hsN (F X) := by
@@ -85,9 +86,9 @@ def subLocalHom (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T) : UG (↥S �
     refine Continuous.subtype_mk (continuous_matrix fun a b => ?_) _
     simp only [subLocal, Matrix.of_apply]
     by_cases hc : ∀ k : ↥T, (k : Fin n) ∉ S → a k = b k
-    · simp only [if_pos hc]
+    · simp only [ite_eq_left hc]
       exact continuous_subtype_val.matrix_elem _ _
-    · simp only [if_neg hc]
+    · simp only [ite_eq_right hc]
       exact continuous_const
 
 theorem parRepA_regionRep_subLocalHom (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T) :
@@ -103,8 +104,8 @@ theorem regionLow_of_subset (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T) 
       change subLocal h (V : Matrix (↥S → Fin q) (↥S → Fin q) ℂ) a b = _
       rw [subLocal, Matrix.of_apply]
       by_cases hc : ∀ k : ↥T, (k : Fin n) ∉ S → a k = b k
-      · rw [if_pos hc, if_pos hc, one_mul]
-      · rw [if_neg hc, if_neg hc, zero_mul]) X
+      · rw [ite_eq_left hc, ite_eq_left hc, one_mul]
+      · rw [ite_eq_right hc, ite_eq_right hc, zero_mul]) X
   rw [parRepA_regionRep_subLocalHom hq h] at h1
   exact h1
 
@@ -160,7 +161,7 @@ end Subregion
 
 variable (s t α) in
 /-- The product of the projections to degree at most `s` over the blocks of the cut set `S`. -/
-def cutProj (S : Set ℕ) : MatA →ₗ[ℂ] MatA := Matrix.listComp (fun B => regionLow s t B α) (blocksOf n S)
+def cutProj (S : Set ℕ) : MatA →ₗ[ℂ] MatA := Rqc.listComp (fun B => regionLow s t B α) (blocksOf n S)
 
 variable (n q t α) in
 /-- The average over all cells of layer `p`: over its gates, and over the single sites that are in no gate. -/
@@ -178,10 +179,10 @@ theorem regionLow_blocksOf_comm (S : Set ℕ) : ∀ A ∈ blocksOf n S, ∀ B �
   · exact regionLow_regionLow_comm (Or.inr h.symm) X
 
 theorem isHSProjection_cutProj (S : Set ℕ) : Rqc.IsHSProjection (cutProj (n := n) (q := q) s t α S) :=
-  Matrix.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm S)
+  Rqc.isHSProjection_listComp (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm S)
 
 theorem cutProj_eq_self_iff {X : MatA} : cutProj s t α S X = X ↔ ∀ x, regionLow s t (blockAt S x) α X = X := by
-  rw [cutProj, Matrix.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm S)]
+  rw [cutProj, Rqc.listComp_eq_self_iff (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm S)]
   exact ⟨fun h x => h _ (blockAt_mem_blocksOf S x), fun h B hB => by
     obtain ⟨x, rfl⟩ := mem_blocksOf.1 hB
     exact h x⟩
@@ -189,14 +190,14 @@ theorem cutProj_eq_self_iff {X : MatA} : cutProj s t α S X = X ↔ ∀ x, regio
 /-- `cutProj` commutes with the projection of a region that contains or avoids every block. -/
 theorem regionLow_cutProj_comm {B : Finset (Fin n)} (h : ∀ x, blockAt S x ⊆ B ∨ Disjoint (blockAt S x) B) (X : MatA) :
     regionLow s t B α (cutProj s' t α S X) = cutProj s' t α S (regionLow s t B α X) :=
-  Matrix.comm_listComp (F := regionLow s t B α) (fun A hA Y => by
+  Rqc.comm_listComp (F := regionLow s t B α) (fun A hA Y => by
     obtain ⟨x, rfl⟩ := mem_blocksOf.1 hA
     exact regionLow_regionLow_comm (h x) Y) X
 
 /-- The products for nested cut sets commute. -/
 theorem cutProj_comm (h : ∀ c ∈ S, c < n → c ∈ T) (X : MatA) :
     cutProj s t α S (cutProj s' t α T X) = cutProj s' t α T (cutProj s t α S X) :=
-  (Matrix.comm_listComp (F := cutProj s' t α T) (fun B hB Y => by
+  (Rqc.comm_listComp (F := cutProj s' t α T) (fun B hB Y => by
     obtain ⟨y, rfl⟩ := mem_blocksOf.1 hB
     exact (regionLow_cutProj_comm (fun x => blockAt_subset_or_disjoint h x y) Y).symm) X).symm
 
@@ -217,13 +218,13 @@ theorem hsN_cutProj_le_of_subset (hq : 1 ≤ q) (h : ∀ c ∈ S, c < n → c �
     (fun Y => cutProj_eq_self_of_subset hq h ((isHSProjection_cutProj S).idem Y)) X
 
 /-- Without cuts and for degree `0` the product is the Haar average over all sites. -/
-theorem hsN_cutProj_zero_empty_le (X : MatA) (hn : 1 ≤ n) :
+theorem cutProj_zero_empty (X : MatA) (hn : 1 ≤ n) :
     cutProj 0 t α (∅ : Set ℕ) X = regionCE t 0 α Finset.univ X := by
   have h1 : ∀ B : Finset (Fin n), B ∈ blocksOf n ∅ ↔ B ∈ [Finset.univ] := fun B => by
     rw [mem_blocksOf, List.mem_singleton]
     exact ⟨fun ⟨x, hx⟩ => by rw [← hx, blockAt_empty], fun h => ⟨⟨0, hn⟩, by rw [h, blockAt_empty]⟩⟩
-  rw [cutProj, Matrix.listComp_eq_of_mem_iff (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm ∅) h1,
-    Matrix.listComp_cons]
+  rw [cutProj, Rqc.listComp_eq_of_mem_iff (fun _ _ => isHSProjection_regionLow) (regionLow_blocksOf_comm ∅) h1,
+    Rqc.listComp_cons]
   exact regionLow_zero _ X
 
 /-! ## One more layer -/
@@ -266,7 +267,8 @@ theorem cutProj_spread (hq : 1 ≤ q) {p p' : ℕ} (hpp : p + p' = 1) {X : MatA}
     rw [layerCE, regionLow_cutProj_comm fun w => blockAt_subset_or_disjoint (fun c hc _ => hc.2) w x]
     exact congrArg _ h5
 
-/-- Before the two layers it is enough to keep the part that is fixed for a cut set `T` that contains the spread cuts. -/
+/-- Before the two layers it is enough to keep the part that is fixed for a cut set `T` that contains the spread
+cuts. -/
 theorem cutProj_layers (hq : 1 ≤ q) {p p' : ℕ} (hpp : p + p' = 1) (hT : ∀ c ∈ spread S ∩ cellCuts p, c < n → c ∈ T)
     (X : MatA) : cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p (cutProj s t α T X))) =
       cutProj s t α (S ∩ cellCuts p) (layerCE n q t α p' (layerCE n q t α p X)) := by
