@@ -5,10 +5,10 @@ import Mathlib.Tactic.Ring
 /-!
 # One-dimensional brickwork: recursion in the number of copies, `m` copies at a time
 
-`F j P` stands for a normalised squared norm for `d` copies, after `j` steps of a circuit and averages over the blocks of a
-partition described by the state `P`. Two bounds are available. One step turns the bound `exp (b + Z)` into `exp (b + θ Z)`,
-where `Z P ≥ 0` is a weighted number of cuts of `P` and `θ < 1`. Removing `m` copies costs a factor `exp (A Z P)`. This file
-combines them. It uses only real numbers.
+`F j P` stands for a normalised squared norm for `d` copies, after `j` steps of a circuit and averages over the blocks
+of a partition described by the state `P`. Two bounds are available. One step turns the bound `exp (b + Z)` into
+`exp (b + θ Z)`, where `Z P ≥ 0` is a weighted number of cuts of `P` and `θ < 1`. Removing `m` copies costs a factor
+`exp (A Z P)`. This file combines them. It uses only real numbers.
 
 ## Main results
 
@@ -22,10 +22,10 @@ If `A` is of order `m` and `d ≤ m²`, then `S` is of order `m` and `r ≤ m`, 
 
 ## Proof idea
 
-Let `x = g₀ (1 - δ)^i W`. If `(1 - θ) Z P ≥ δ x`, one step replaces `x` by `(1 - δ) x`. Otherwise `A Z P ≤ x / 4`, so removing
-`m` copies costs at most `exp (x / 4)`, and the bound for the remaining copies, with the same number of steps, has an
-exponent that is smaller by the factor `4`, because one unit of `r` is worth `S` steps. If fewer than `m` copies are left,
-all of them are removed.
+Let `x = g₀ (1 - δ)^i W`. If `(1 - θ) Z P ≥ δ x`, one step replaces `x` by `(1 - δ) x`. Otherwise `A Z P ≤ x / 4`, so
+removing `m` copies costs at most `exp (x / 4)`, and the bound for the remaining copies, with the same number of steps,
+has an exponent that is smaller by the factor `4`, because one unit of `r` is worth `S` steps. If fewer than `m` copies
+are left, all of them are removed.
 -/
 
 noncomputable section
@@ -34,8 +34,9 @@ namespace StrongKDesign
 
 variable {σ : Type*}
 
-/-- Families of functions `F j P` of the number `j` of steps and a state `P`, for `d` copies. `Good j` is the set of states
-that are considered after `j` steps. `Z` is the weight of the cuts, `W` the unit in which the start bound `g₀ W` is measured. -/
+/-- Families of functions `F j P` of the number `j` of steps and a state `P`, for `d` copies. `Good j` is the set of
+states that are considered after `j` steps. `Z` is the weight of the cuts, `W` the unit in which the start bound `g₀ W`
+is measured. -/
 structure CutFamily (m : ℕ) (θ A W g₀ : ℝ) (Z : σ → ℝ) (Good : ℕ → σ → Prop) (Fam : ℕ → (ℕ → σ → ℝ) → Prop) :
     Prop where
   nonneg : ∀ P, 0 ≤ Z P
@@ -124,7 +125,7 @@ theorem CutFamily.le_decay (h : CutFamily m θ A W g₀ Z Good Fam) (hW : 0 ≤ 
         have hd' : d' < (r + 1) * m := by
           have h1 : (r + 1 + 1) * m = (r + 1) * m + m := by ring
           omega
-        have hidx : S * (r + 1) + i + 1 = S * r + (S + (i + 1)) := by ring
+        have hidx : S * (r + 1) + (i + 1) = S * r + (S + (i + 1)) := by ring
         have h1 := ihr d' F' hF' hd' (S + (i + 1)) P (by rw [← hidx]; exact hP)
         rw [← hidx] at h1
         refine (hle _ P hP).trans ((mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le).trans ?_)

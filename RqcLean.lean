@@ -92,6 +92,7 @@ import RqcLean.Haar.DiagMoments
 import RqcLean.Haar.GateRoot
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
+import RqcLean.Haar.LowDegree
 import RqcLean.Haar.MatrixIntegral
 import RqcLean.Haar.Mixed.Commutant
 import RqcLean.Haar.Mixed.IndependentTwirl
