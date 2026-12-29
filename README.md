@@ -14,7 +14,7 @@ We define approximate designs by what an experimenter can learn from black-box q
 These results rest only on general properties of the architectures. We also have a number of tighter bounds for specific architectures of interest. 
 
 ## Exact spectral gap of 1D random circuits
-The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension q ≥ 3 is exactly 1-(2q/(q²+1)) cos(π/n). The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. 
+The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension $q \geq 3$ is exactly $1-(2q/(q²+1)) \cos(π/n)$. The proof extends the ideas of arXiv:2609.40164 to q ≠ 2. 
 
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in arXiv:2411.13739 and arXiv:2511.12700. 
