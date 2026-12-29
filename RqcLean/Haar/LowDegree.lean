@@ -277,6 +277,147 @@ theorem apply_eq_of_mem_degreeHaar_zero {u : HaarFun ι} (hu : u ∈ degreeHaar 
   rw [Submodule.mem_bot, LinearMap.sub_apply, sub_eq_zero] at h
   exact h
 
+/-- Two orthogonal projections with the same range are equal. -/
+theorem IsHSProjection.ext_range {m : Type*} [Fintype m] {E F : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ}
+    (hE : IsHSProjection E) (hF : IsHSProjection F) (h1 : ∀ X, E (F X) = F X) (h2 : ∀ X, F (E X) = E X)
+    (X : Matrix m m ℂ) : E X = F X := by
+  rw [← h2 X, hE.comp_eq_of_comp_eq hF h1 X]
+
+/-- **The part of low degree commutes with the action.** -/
+theorem lowDegree_conj (V : UGι ι) (X : Matrix n n ℂ) :
+    lowDegree s π ((π V : Matrix n n ℂ) * X * (π V : Matrix n n ℂ)ᴴ) =
+      (π V : Matrix n n ℂ) * lowDegree s π X * (π V : Matrix n n ℂ)ᴴ := by
+  -- a right translation of a coefficient function
+  have hright : ∀ (W : UGι ι) (A Y : Matrix n n ℂ) (U : UGι ι),
+      coefL π A ((π W : Matrix n n ℂ) * Y * (π W : Matrix n n ℂ)ᴴ) U = coefL π A Y (U * W) := by
+    intro W A Y U
+    rw [coefL_apply, coefL_apply, coe_rep_mul, Matrix.conjTranspose_mul]
+    simp only [Matrix.mul_assoc]
+  have hmem : ∀ (W : UGι ι) (Y : Matrix n n ℂ), lowDegree s π Y = Y →
+      lowDegree s π ((π W : Matrix n n ℂ) * Y * (π W : Matrix n n ℂ)ᴴ) =
+        (π W : Matrix n n ℂ) * Y * (π W : Matrix n n ℂ)ᴴ := by
+    intro W Y hY
+    refine (lowDegree_eq_self_iff π).2 fun A => ?_
+    let R : HaarFun ι →ₗ[ℂ] HaarFun ι :=
+      { toFun := fun u => HaarFun.mk (fun U => u (U * W)) (u.continuous.comp (continuous_id.mul continuous_const))
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
+    have h1 : coefL π A ((π W : Matrix n n ℂ) * Y * (π W : Matrix n n ℂ)ᴴ) = R (coefL π A Y) :=
+      HaarFun.ext fun U => hright W A Y U
+    rw [h1]
+    refine map_mem_of_entryF R (fun p q => ?_) ((lowDegree_eq_self_iff π).1 hY A)
+    have h2 : R (entryF p q) = ∑ r, entryProd r q W • entryF p r := by
+      refine HaarFun.ext fun U => ?_
+      simp only [HaarFun.sum_apply, HaarFun.smul_apply, entryF_apply]
+      refine (entryProd_mul p q U W).trans (Finset.sum_congr rfl fun r _ => mul_comm _ _)
+    rw [h2]
+    exact Submodule.sum_mem _ fun r _ => Submodule.smul_mem _ _ (entryF_mem p r)
+  have hu1 := conjTranspose_mul_self_of_mem_unitaryGroup (π V).2
+  have hu2 := mul_conjTranspose_self_of_mem_unitaryGroup (π V).2
+  -- split `X` into its projection and the rest, and use that the conjugation preserves the pairing
+  refine eq_of_trace_conjTranspose_mul fun A => ?_
+  have hpair : ∀ Y Z : Matrix n n ℂ, (Yᴴ * ((π V : Matrix n n ℂ) * Z * (π V : Matrix n n ℂ)ᴴ)).trace =
+      (((π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ))ᴴ * Z).trace := by
+    intro Y Z
+    rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  have hE := isHSProjection_lowDegree (s := s) π
+  have hback : ∀ Y : Matrix n n ℂ, (π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ) =
+      (π V⁻¹ : Matrix n n ℂ) * Y * (π V⁻¹ : Matrix n n ℂ)ᴴ := fun Y => by
+    rw [coe_rep_inv, Matrix.conjTranspose_conjTranspose]
+  have hcancel : ∀ Y : Matrix n n ℂ, (π V : Matrix n n ℂ)ᴴ * ((π V : Matrix n n ℂ) * Y * (π V : Matrix n n ℂ)ᴴ) *
+      (π V : Matrix n n ℂ) = Y := fun Y => by
+    calc _ = ((π V : Matrix n n ℂ)ᴴ * (π V : Matrix n n ℂ)) * Y * ((π V : Matrix n n ℂ)ᴴ * (π V : Matrix n n ℂ)) := by
+          simp only [Matrix.mul_assoc]
+      _ = Y := by rw [hu1, Matrix.one_mul, Matrix.mul_one]
+  have hcancel' : ∀ Y : Matrix n n ℂ, (π V : Matrix n n ℂ) * ((π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ)) *
+      (π V : Matrix n n ℂ)ᴴ = Y := fun Y => by
+    calc _ = ((π V : Matrix n n ℂ) * (π V : Matrix n n ℂ)ᴴ) * Y * ((π V : Matrix n n ℂ) * (π V : Matrix n n ℂ)ᴴ) := by
+          simp only [Matrix.mul_assoc]
+      _ = Y := by rw [hu2, Matrix.one_mul, Matrix.mul_one]
+  -- the conjugated projection
+  let F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ :=
+    { toFun := fun Y => (π V : Matrix n n ℂ) * lowDegree s π ((π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ)) *
+        (π V : Matrix n n ℂ)ᴴ
+      map_add' := fun Y Z => by simp only [Matrix.mul_add, Matrix.add_mul, map_add]
+      map_smul' := fun c Y => by simp only [Matrix.mul_smul, Matrix.smul_mul, map_smul, RingHom.id_apply] }
+  have hFd : ∀ Y, F Y = (π V : Matrix n n ℂ) * lowDegree s π ((π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ)) *
+      (π V : Matrix n n ℂ)ᴴ := fun _ => rfl
+  have hF : IsHSProjection F :=
+    { idem := fun Y => by rw [hFd (F Y), hFd Y, hcancel, hE.idem]
+      trace_symm := fun Y Z => by
+        rw [hFd Z, hpair, ← hE.trace_symm, hFd Y]
+        have h1 := hpair ((π V : Matrix n n ℂ) *
+          lowDegree s π ((π V : Matrix n n ℂ)ᴴ * Y * (π V : Matrix n n ℂ)) * (π V : Matrix n n ℂ)ᴴ)
+            ((π V : Matrix n n ℂ)ᴴ * Z * (π V : Matrix n n ℂ))
+        rw [hcancel', hcancel] at h1
+        exact h1 }
+  have h1 : ∀ Y, lowDegree s π (F Y) = F Y := fun Y => hmem V _ (hE.idem _)
+  have h2 : ∀ Y, F (lowDegree s π Y) = lowDegree s π Y := fun Y => by
+    rw [hFd, hback, hmem V⁻¹ _ (hE.idem _), ← hback, hcancel']
+  rw [hE.ext_range hF h1 h2, hFd, hcancel]
+
+/-- **The part of low degree commutes with the adjoint.** -/
+theorem conjTranspose_lowDegree (X : Matrix n n ℂ) : (lowDegree s π X)ᴴ = lowDegree s π Xᴴ := by
+  have hmem : ∀ Y : Matrix n n ℂ, lowDegree s π Y = Y → lowDegree s π Yᴴ = Yᴴ := by
+    intro Y hY
+    refine (lowDegree_eq_self_iff π).2 fun A => ?_
+    have h1 : ∀ U, coefL π A Yᴴ U = star (coefL π Aᴴ Y U) := fun U => by
+      rw [coefL_apply, coefL_apply, ← Matrix.trace_conjTranspose, Matrix.trace_mul_comm]
+      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    have h2 : ∀ u ∈ degreeHaar ι s, ∀ v : HaarFun ι, (∀ U, v U = star (u U)) → v ∈ degreeHaar ι s := by
+      intro u hu
+      induction hu using Submodule.span_induction with
+      | mem u hu =>
+        obtain ⟨⟨p, q⟩, rfl⟩ := hu
+        intro v hv
+        have h3 : v = entryF (p.2, p.1) (q.2, q.1) := HaarFun.ext fun U => by
+          rw [hv U, entryF_apply, entryF_apply, entryProd, entryProd, star_mul', star_star, mul_comm]
+        rw [h3]
+        exact entryF_mem _ _
+      | zero =>
+        intro v hv
+        have h3 : v = 0 := HaarFun.ext fun U => by
+          rw [hv U]
+          exact star_zero ℂ
+        rw [h3]
+        exact Submodule.zero_mem _
+      | add u₁ u₂ _ _ ih₁ ih₂ =>
+        intro v hv
+        have h3 : v = HaarFun.mk (fun U => star (u₁ U)) u₁.continuous.star +
+            HaarFun.mk (fun U => star (u₂ U)) u₂.continuous.star := HaarFun.ext fun U => by
+          rw [hv U]
+          exact star_add _ _
+        rw [h3]
+        exact Submodule.add_mem _ (ih₁ _ fun _ => rfl) (ih₂ _ fun _ => rfl)
+      | smul c u _ ih =>
+        intro v hv
+        have h3 : v = star c • HaarFun.mk (fun U => star (u U)) u.continuous.star := HaarFun.ext fun U => by
+          rw [hv U]
+          exact star_mul' _ _
+        rw [h3]
+        exact Submodule.smul_mem _ _ (ih _ fun _ => rfl)
+    exact h2 _ ((lowDegree_eq_self_iff π).1 hY Aᴴ) _ h1
+  have hE := isHSProjection_lowDegree (s := s) π
+  let F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ :=
+    { toFun := fun Y => (lowDegree s π Yᴴ)ᴴ
+      map_add' := fun Y Z => by rw [Matrix.conjTranspose_add, map_add, Matrix.conjTranspose_add]
+      map_smul' := fun c Y => by
+        rw [Matrix.conjTranspose_smul, map_smul, Matrix.conjTranspose_smul, star_star, RingHom.id_apply] }
+  have hFd : ∀ Y, F Y = (lowDegree s π Yᴴ)ᴴ := fun _ => rfl
+  have hF : IsHSProjection F :=
+    { idem := fun Y => by rw [hFd (F Y), hFd Y, Matrix.conjTranspose_conjTranspose, hE.idem]
+      trace_symm := fun Y Z => by
+        have h1 := congrArg star (hE.trace_symm Yᴴ Zᴴ)
+        rw [← Matrix.trace_conjTranspose, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
+          Matrix.conjTranspose_mul, Matrix.trace_mul_comm] at h1
+        simp only [Matrix.conjTranspose_conjTranspose] at h1
+        rw [hFd, hFd, Matrix.conjTranspose_conjTranspose, h1, Matrix.trace_mul_comm] }
+  have h1 : ∀ Y, lowDegree s π (F Y) = F Y := fun Y => hmem _ (hE.idem _)
+  have h2 : ∀ Y, F (lowDegree s π Y) = lowDegree s π Y := fun Y => by
+    rw [hFd, hmem _ (hE.idem _), Matrix.conjTranspose_conjTranspose]
+  rw [hE.ext_range hF h1 h2 Xᴴ, hFd, Matrix.conjTranspose_conjTranspose]
+
 /-- **Degree zero is the commutant**: `lowDegree 0 π` is the Haar twirl. -/
 theorem lowDegree_zero (X : Matrix n n ℂ) : lowDegree 0 π X = groupTwirl (haarι ι) π X := by
   have h1 : ∀ Y : Matrix n n ℂ, lowDegree 0 π Y = Y → groupTwirl (haarι ι) π Y = Y := fun Y hY => by

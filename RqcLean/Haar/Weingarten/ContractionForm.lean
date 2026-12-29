@@ -11,7 +11,7 @@ form `⟨Y, contraction of Y⟩` is `1 / |κ|` times the squared norm of the tra
 ## Main results
 
 * `hsRe_contraction`: this formula, for two decompositions `I ≃ κ × P`, one for the rows and one for the columns;
-* `copySplit e u`: a configuration of `t + 1` copies of `ι ≃ κ × σ` is a value of `κ` in copy `u`, a configuration of
+* `splitCopy e u`: a configuration of `t + 1` copies of `ι ≃ κ × σ` is a value of `κ` in copy `u`, a configuration of
   `t` copies, and a value of `σ`; the `t` copies are the last ones after the exchange of the copies `0` and `u`;
 * **`hsRe_regionPairProj_eq`**: the quadratic form of the contraction of row copy `u` with column copy `v`.
 -/
@@ -60,7 +60,7 @@ variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] in
 /-- **Splitting off a tensor factor of copy `u`** of `t + 1` copies: exchange the copies `0` and `u`, and split copy
 `0`. -/
-def copySplit (e : ι ≃ κ × σ) (u : Fin (t + 1)) : (Fin (t + 1) → ι) ≃ κ × ((Fin t → ι) × σ) where
+def splitCopy (e : ι ≃ κ × σ) (u : Fin (t + 1)) : (Fin (t + 1) → ι) ≃ κ × ((Fin t → ι) × σ) where
   toFun J := ((e (J u)).1, (fun j => J (Equiv.swap 0 u j.succ), (e (J u)).2))
   invFun y j := (Fin.cons (e.symm (y.1, y.2.2)) y.2.1 : Fin (t + 1) → ι) (Equiv.swap 0 u j)
   left_inv J := by
@@ -88,36 +88,37 @@ def copySplit (e : ι ≃ κ × σ) (u : Fin (t + 1)) : (Fin (t + 1) → ι) ≃
       rw [h0, Equiv.apply_symm_apply]
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] in
-theorem copySplit_symm_apply (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c : κ) (p : (Fin t → ι) × σ) (j : Fin (t + 1)) :
-    (copySplit e u).symm (c, p) j = (Fin.cons (e.symm (c, p.2)) p.1 : Fin (t + 1) → ι) (Equiv.swap 0 u j) := rfl
+theorem splitCopy_symm_apply (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c : κ) (p : (Fin t → ι) × σ) (j : Fin (t + 1)) :
+    (splitCopy e u).symm (c, p) j = (Fin.cons (e.symm (c, p.2)) p.1 : Fin (t + 1) → ι) (Equiv.swap 0 u j) := rfl
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] in
-theorem copySplit_symm_apply_self (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c : κ) (p : (Fin t → ι) × σ) :
-    (copySplit e u).symm (c, p) u = e.symm (c, p.2) := by
-  rw [copySplit_symm_apply, Equiv.swap_apply_right, Fin.cons_zero]
+theorem splitCopy_symm_apply_self (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c : κ) (p : (Fin t → ι) × σ) :
+    (splitCopy e u).symm (c, p) u = e.symm (c, p.2) := by
+  rw [splitCopy_symm_apply, Equiv.swap_apply_right, Fin.cons_zero]
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] in
 /-- Changing the factor `κ` of copy `u`. -/
-theorem setRegion_copySplit_symm (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c d : κ) (p : (Fin t → ι) × σ) :
-    setRegion e ((copySplit e u).symm (d, p)) u c = (copySplit e u).symm (c, p) := by
+theorem setRegion_splitCopy_symm (e : ι ≃ κ × σ) (u : Fin (t + 1)) (c d : κ) (p : (Fin t → ι) × σ) :
+    setRegion e ((splitCopy e u).symm (d, p)) u c = (splitCopy e u).symm (c, p) := by
   funext j
   rcases eq_or_ne j u with rfl | hj
-  · rw [setRegion_self, copySplit_symm_apply_self, copySplit_symm_apply_self, Equiv.apply_symm_apply]
+  · rw [setRegion_self, splitCopy_symm_apply_self, splitCopy_symm_apply_self, Equiv.apply_symm_apply]
   · have hne : Equiv.swap 0 u j ≠ 0 := fun h => hj (by
       rw [← Equiv.swap_apply_self 0 u j, h, Equiv.swap_apply_left])
     obtain ⟨i, hi⟩ := Fin.exists_succ_eq.2 hne
-    rw [setRegion, Function.update_of_ne hj, copySplit_symm_apply, copySplit_symm_apply, ← hi, Fin.cons_succ,
+    rw [setRegion, Function.update_of_ne hj, splitCopy_symm_apply, splitCopy_symm_apply, ← hi, Fin.cons_succ,
       Fin.cons_succ]
 
+omit [DecidableEq ι] [DecidableEq σ] in
 /-- **The quadratic form of the contraction of row copy `u` with column copy `v`.** -/
 theorem hsRe_regionPairProj_eq (e : ι ≃ κ × σ) (u v : Fin (t + 1))
     (Y : Matrix (Fin (t + 1) → ι) (Fin (t + 1) → ι) ℂ) :
     hsRe Y (regionPairProj e u v Y) = (Fintype.card κ : ℝ)⁻¹ * ∑ p : (Fin t → ι) × σ, ∑ p' : (Fin t → ι) × σ,
-      ‖∑ c, Y ((copySplit e u).symm (c, p)) ((copySplit e v).symm (c, p'))‖ ^ 2 := by
-  refine hsRe_contraction (copySplit e u) (copySplit e v) Y _ _ fun c p c' p' => ?_
-  rw [regionPairProj_apply, copySplit_symm_apply_self, copySplit_symm_apply_self, Equiv.apply_symm_apply,
+      ‖∑ c, Y ((splitCopy e u).symm (c, p)) ((splitCopy e v).symm (c, p'))‖ ^ 2 := by
+  refine hsRe_contraction (splitCopy e u) (splitCopy e v) Y _ _ fun c p c' p' => ?_
+  rw [regionPairProj_apply, splitCopy_symm_apply_self, splitCopy_symm_apply_self, Equiv.apply_symm_apply,
     Equiv.apply_symm_apply]
-  simp only [setRegion_copySplit_symm, Complex.ofReal_inv, Complex.ofReal_natCast]
+  simp only [setRegion_splitCopy_symm, Complex.ofReal_inv, Complex.ofReal_natCast]
 
 end Copies
 

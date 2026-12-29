@@ -218,6 +218,7 @@ theorem lieCommL_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
   rw [h4] at h1
   exact mul_left_cancel₀ Complex.I_ne_zero (h1.unique h3)
 
+omit [Fintype σ] [Fintype σ'] in
 /-- **A linear map that intertwines two actions of the unitary group intertwines the Casimir operators.** -/
 theorem regionCas_of_intertwine (e : ι ≃ κ × σ) (e' : ι' ≃ κ × σ')
     (T : Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin s → ι') (Fin s → ι') ℂ)

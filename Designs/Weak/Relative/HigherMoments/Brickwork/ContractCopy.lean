@@ -5,10 +5,10 @@ import RqcLean.Haar.Weingarten.LowDegreeCasimir
 /-!
 # Removing one copy of a region, summed over all pairs of a row copy and a column copy
 
-Let `B` be a region with `N = q^|B|` configurations. `contractCopy B t α` maps matrices on `t + 1` copies with reference
-`α` to matrices on `t` copies. It exchanges copy `0` with copy `u` for the rows and with copy `v` for the columns, traces
-out `B` in copy `0`, and divides by `√N`. The other sites of copy `0` and the labels `u` and `v` become part of the
-reference.
+Let `B` be a region with `N = q^|B|` configurations. `contractCopy B t α` maps matrices on `t + 1` copies with
+reference `α` to matrices on `t` copies. It exchanges copy `0` with copy `u` for the rows and with copy `v` for the
+columns, traces out `B` in copy `0`, and divides by `√N`. The other sites of copy `0` and the labels `u` and `v` become
+part of the reference.
 
 ## Main results
 
@@ -78,13 +78,13 @@ section Contract
 
 variable (B : Finset (Fin n)) (t : ℕ) (α : Type*)
 
-/-- The reference after the removal of one copy of `B`: the other sites of that copy, the old reference, and the label of
-the copy. -/
+/-- The reference after the removal of one copy of `B`: the other sites of that copy, the old reference, and the label
+of the copy. -/
 abbrev ContractRef (q : ℕ) (B : Finset (Fin n)) (t : ℕ) (α : Type*) : Type _ := (↥Bᶜ → Fin q) × (α × Fin (t + 1))
 
 /-- Insert the configuration `c` of `B` into the removed copy. -/
 def insertCopy (c : ↥B → Fin q) (x : PReg n q t 0 × ContractRef q B t α) : PReg n q (t + 1) 0 × α :=
-  (((copySplit (regionSplit B) x.2.2.2).symm (c, (x.1.1, x.2.1)), Fin.elim0), x.2.2.1)
+  (((splitCopy (regionSplit B) x.2.2.2).symm (c, (x.1.1, x.2.1)), Fin.elim0), x.2.2.1)
 
 variable {B t α}
 
@@ -93,10 +93,10 @@ theorem insertCopy_injective {c c' : ↥B → Fin q} {x x' : PReg n q t 0 × Con
   obtain ⟨⟨J, z⟩, w, a, u⟩ := x
   obtain ⟨⟨J', z'⟩, w', a', u'⟩ := x'
   obtain rfl : u = u' := hs
-  have h1 : (copySplit (regionSplit B) u).symm (c, (J, w)) = (copySplit (regionSplit B) u).symm (c', (J', w')) :=
+  have h1 : (splitCopy (regionSplit B) u).symm (c, (J, w)) = (splitCopy (regionSplit B) u).symm (c', (J', w')) :=
     congrArg (fun y => y.1.1) h
   have h2 : a = a' := congrArg Prod.snd h
-  have h3 := (copySplit (regionSplit B) u).symm.injective h1
+  have h3 := (splitCopy (regionSplit B) u).symm.injective h1
   simp only [Prod.mk.injEq] at h3
   obtain ⟨rfl, rfl, rfl⟩ := h3
   obtain rfl := h2
@@ -104,9 +104,9 @@ theorem insertCopy_injective {c c' : ↥B → Fin q} {x x' : PReg n q t 0 × Con
 
 theorem exists_insertCopy_eq (u : Fin (t + 1)) (y : PReg n q (t + 1) 0 × α) :
     ∃ (c : ↥B → Fin q) (x : PReg n q t 0 × ContractRef q B t α), x.2.2.2 = u ∧ insertCopy B t α c x = y := by
-  let z := copySplit (regionSplit B) u y.1.1
+  let z := splitCopy (regionSplit B) u y.1.1
   refine ⟨z.1, ((z.2.1, Fin.elim0), (z.2.2, (y.2, u))), rfl, Prod.ext (Prod.ext ?_ (Subsingleton.elim _ _)) rfl⟩
-  exact (copySplit (regionSplit B) u).symm_apply_apply y.1.1
+  exact (splitCopy (regionSplit B) u).symm_apply_apply y.1.1
 
 variable (B t α) [Fintype α] [DecidableEq α]
 
@@ -130,6 +130,7 @@ theorem contractCopy_apply (X : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t +
   rw [Matrix.smul_apply, Matrix.sum_apply]
   rfl
 
+omit [Fintype α] [DecidableEq α] in
 /-- `contractCopy` maps positive semidefinite matrices to positive semidefinite matrices. -/
 theorem posSemidef_contractCopy {X : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ}
     (hX : X.PosSemidef) : (contractCopy B t α X).PosSemidef := by
@@ -185,7 +186,8 @@ theorem parRepA_insertCopy (u : UG (↥B → Fin q)) (c c' : ↥B → Fin q) (x 
       (1 : Matrix (↥Bᶜ → Fin q) (↥Bᶜ → Fin q) ℂ) w w' * (1 : Matrix α α ℂ) a a' := by
     simp only [Matrix.one_apply, Prod.mk.injEq, and_true]
     split_ifs <;> simp_all
-  change (∏ i, f (Equiv.swap 0 s i)) * (1 : Matrix α α ℂ) a a' = _ * ((∏ j : Fin t,
+  change (∏ i, f (Equiv.swap 0 s i)) * (1 : Matrix α α ℂ) a a' =
+    (u : Matrix (↥B → Fin q) (↥B → Fin q) ℂ) c c' * ((∏ j : Fin t,
     (regionRep B u : Matrix (Reg n q) (Reg n q) ℂ) (J j) (J' j)) *
       (1 : Matrix (ContractRef q B t α) (ContractRef q B t α) ℂ) (w, (a, s)) (w', (a', s)))
   rw [h1, h2, h4]
@@ -288,6 +290,7 @@ theorem contractCopy_lowDegree (s : ℕ) (X : Matrix (PReg n q (t + 1) 0 × α) 
 
 /-! ## Blocks for fixed values of the reference -/
 
+variable {α} in
 omit [Fintype α] [DecidableEq α] in
 /-- The block of a matrix on `t` copies for two fixed values of the reference. -/
 def copiesBlock (t : ℕ) (a b : α) : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →ₗ[ℂ]
@@ -296,6 +299,7 @@ def copiesBlock (t : ℕ) (a b : α) : Matrix (PReg n q t 0 × α) (PReg n q t 0
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+variable {α} in
 omit [Fintype α] [DecidableEq α] in
 theorem copiesBlock_apply (t : ℕ) (a b : α) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)
     (J K : Fin t → Reg n q) : copiesBlock t a b X J K = X ((J, Fin.elim0), a) ((K, Fin.elim0), b) := rfl
@@ -380,7 +384,7 @@ theorem hsN_contractCopy (X : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1
   let g : α → Fin (t + 1) → ((Fin t → Reg n q) × (↥Bᶜ → Fin q)) → α → Fin (t + 1) →
       ((Fin t → Reg n q) × (↥Bᶜ → Fin q)) → ℝ := fun a u p b v p' =>
     (Fintype.card (↥B → Fin q) : ℝ)⁻¹ * ‖∑ c, copiesBlock (t + 1) a b X
-      ((copySplit (regionSplit B) u).symm (c, p)) ((copySplit (regionSplit B) v).symm (c, p'))‖ ^ 2
+      ((splitCopy (regionSplit B) u).symm (c, p)) ((splitCopy (regionSplit B) v).symm (c, p'))‖ ^ 2
   have h1 : ∀ a u p b v p', ‖contractCopy B t α X (e ((a, u), p)) (e ((b, v), p'))‖ ^ 2 = g a u p b v p' := by
     intro a u p b v p'
     rw [contractCopy_apply, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow,
