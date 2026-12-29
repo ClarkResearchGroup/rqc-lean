@@ -72,14 +72,14 @@ theorem continuous_siteW : Continuous (siteW (δ := δ)) := by
 
 theorem continuous_siteComm : Continuous (siteComm (δ := δ)) := by
   have h : Continuous (siteProj (δ := δ)) := siteProj.continuous_of_finiteDimensional
-  exact ((h.matrix_mul continuous_id).sub (continuous_id.matrix_mul h)).const_smul _
+  exact ((h.matrix_mul continuous_id).sub (continuous_id.matrix_mul h)).const_smul Complex.I
 
 theorem continuous_dSiteComm_gen (H : Matrix (δ × δ) (δ × δ) ℂ) : Continuous fun M => dSiteComm M (gen M H) := by
   have h : Continuous (siteProj (δ := δ)) := siteProj.continuous_of_finiteDimensional
   have hg : Continuous fun M => gen M H :=
-    ((continuous_id.matrix_mul continuous_const).sub (continuous_const.matrix_mul continuous_id)).const_smul _
+    ((continuous_id.matrix_mul continuous_const).sub (continuous_const.matrix_mul continuous_id)).const_smul Complex.I
   exact ((((h.comp hg).matrix_mul continuous_id).add (h.matrix_mul hg)).sub
-    ((hg.matrix_mul h).add (continuous_id.matrix_mul (h.comp hg)))).const_smul _
+    ((hg.matrix_mul h).add (continuous_id.matrix_mul (h.comp hg)))).const_smul Complex.I
 
 /-! ## Integration by parts -/
 
@@ -144,6 +144,7 @@ theorem hasDerivAt_ibp (hω : IsUnitTraceless ω) (hφ : ∀ x ∈ Set.Icc (0 : 
   rw [h0, ibpTerm, trace_siteProj_mul_gen,
     ← site_ofReal_re_trace_mul hK (isHermitian_siteComm (hω.rot g).isHermitian)]
   push_cast
+  simp only [Complex.ofReal_re]
   ring
 
 /-- integration by parts for one matrix element and one direction -/
@@ -192,7 +193,7 @@ theorem integral_site_ibp (hω : IsUnitTraceless ω) (hφ : ∀ x ∈ Set.Icc (0
     push_cast
     ring
   simp only [h2] at h1
-  rw [integral_ofReal, Complex.ofReal_eq_zero, integral_const_mul] at h1
+  rw [integral_complex_ofReal, Complex.ofReal_eq_zero, integral_const_mul] at h1
   exact (mul_eq_zero.1 h1).resolve_left two_ne_zero
 
 /-! ## Exchange of the two sites -/
@@ -211,7 +212,7 @@ def siteSwap : UGι (δ × δ) :=
 
 omit [Nonempty δ] in
 theorem conj_siteSwap_apply (M : Matrix (δ × δ) (δ × δ) ℂ) (i j : δ × δ) :
-    ((siteSwap : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * M * (siteSwap : Matrix (δ × δ) (δ × δ) ℂ)) i j = M i.swap j.swap := by
+    (((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * M * ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)) i j = M i.swap j.swap := by
   rw [Matrix.mul_apply, Finset.sum_eq_single j.swap]
   · rw [Matrix.mul_apply, Finset.sum_eq_single i.swap]
     · simp [siteSwap]
@@ -226,7 +227,7 @@ omit [Nonempty δ] in
 theorem siteU_rot_mul_siteSwap (ω : Matrix (δ × δ) (δ × δ) ℂ) (g : UGι (δ × δ)) :
     siteU (rot ω (g * siteSwap)) = siteW (rot ω g) := by
   have h1 : rot ω (g * siteSwap) =
-      (siteSwap : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * rot ω g * (siteSwap : Matrix (δ × δ) (δ × δ) ℂ) := by
+      ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * rot ω g * ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ) := by
     simp only [rot, UnitaryGroup.mul_val, conjTranspose_mul, Matrix.mul_assoc]
   have h2 : ptrR (rot ω (g * siteSwap)) = ptrL (rot ω g) := by
     rw [h1]
@@ -256,16 +257,20 @@ theorem integral_siteU (hω : IsUnitTraceless ω) :
     continuousOn_const
   have hw : Integrable (fun g => siteW (rot ω g)) (haarι (δ × δ)) :=
     integrable_of_continuous _ (continuous_siteW.comp (continuous_rot ω))
+  have hi1 : Integrable (fun g => 1 - siteW (rot ω g)) (haarι (δ × δ)) := (integrable_const _).sub hw
+  have hi2 : Integrable (fun g => (Fintype.card δ : ℝ) ^ 2 * siteU (rot ω g)) (haarι (δ × δ)) :=
+    (integrable_siteU ω).const_mul _
+  have hsw : ∫ g, siteW (rot ω g) ∂haarι (δ × δ) = ∫ g, siteU (rot ω g) ∂haarι (δ × δ) :=
+    integral_comp_siteW ω fun x => x
   simp only [one_mul, zero_mul, add_zero] at h
-  rw [integral_sub ((integrable_const _).sub hw) ((integrable_siteU ω).const_mul _),
-    integral_sub (integrable_const _) hw, integral_const_mul, integral_comp_siteW ω fun x => x, integral_const,
+  rw [integral_sub hi1 hi2, integral_sub (integrable_const _) hw, integral_const_mul, hsw, integral_const,
     probReal_univ, one_smul] at h
   linarith only [h]
 
 /-- **First application**, with `φ(x) = (x + ε)^(-1/2)`. -/
 theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.card δ) {ε : ℝ} (hε : 0 < ε) :
     ∫ g, (1 - siteW (rot ω g)) * (siteU (rot ω g) + ε) ^ (-(1 / 2) : ℝ) ∂haarι (δ × δ) ≤ 3 * Fintype.card δ / 2 := by
-  set q : ℝ := Fintype.card δ with hqdef
+  set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   have hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < x + ε := fun x hx => add_pos_of_nonneg_of_pos hx.1 hε
@@ -277,6 +282,7 @@ theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
   have hc2 : ContinuousOn (fun x : ℝ => 1 * (-(1 / 2)) * (x + ε) ^ (-(1 / 2) - 1 : ℝ)) (Set.Icc 0 1) :=
     continuousOn_const.mul ((continuousOn_id.add continuousOn_const).rpow_const fun x hx => Or.inl (hpos x hx).ne')
   have hibp := integral_site_ibp hω hφ hc2
+  rw [← hqdef] at hibp
   have hU := continuous_siteU.comp (continuous_rot ω)
   have hW := continuous_siteW.comp (continuous_rot ω)
   have hC := continuous_siteComm.comp (continuous_rot ω)
@@ -294,6 +300,7 @@ theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
     have hu := siteU_nonneg hM.isHermitian
     have hw := siteW_le_one hM.isHermitian hM.trace_sq
     have hk := siteKappa_le hM.isHermitian hM.trace_sq
+    rw [← hqdef] at hk
     set u := siteU (rot ω g)
     set w := siteW (rot ω g)
     set κ := hsRe (siteComm (rot ω g)) (siteComm (rot ω g))
@@ -338,13 +345,15 @@ theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
         hsRe (siteComm (rot ω g)) (siteComm (rot ω g))) (haarι (δ × δ)) :=
     integrable_of_continuous _ ((hy.mul ((continuous_const.sub hW).sub (continuous_const.mul hU))).add
       ((continuous_comp_siteU hω hc2).mul hκ))
+  have hi4 : Integrable (fun g => q ^ 3 / 2 * siteU (rot ω g)) (haarι (δ × δ)) := (integrable_siteU ω).const_mul _
   have hi3 : Integrable (fun g => q ^ 3 / 2 * siteU (rot ω g) + q / 2) (haarι (δ × δ)) :=
-    ((integrable_siteU ω).const_mul _).add (integrable_const _)
+    hi4.add (integrable_const _)
   have h := integral_mono (hi1.const_mul (1 - 1 / q)) (hi2.add hi3) hpt
   simp only [Pi.add_apply] at h
-  rw [integral_const_mul, integral_add hi2 hi3, hibp, zero_add, integral_add ((integrable_siteU ω).const_mul _)
-    (integrable_const _), integral_const_mul, integral_const, probReal_univ, one_smul] at h
+  rw [integral_const_mul, integral_add hi2 hi3, hibp, zero_add, integral_add hi4 (integrable_const _),
+    integral_const_mul, integral_const, probReal_univ, one_smul] at h
   have hE := integral_siteU hω
+  rw [← hqdef] at hE
   set A := ∫ g, (1 - siteW (rot ω g)) * (siteU (rot ω g) + ε) ^ (-(1 / 2) : ℝ) ∂haarι (δ × δ)
   set Eu := ∫ g, siteU (rot ω g) ∂haarι (δ × δ)
   have hEu : q ^ 2 * Eu ≤ 1 := by
@@ -362,7 +371,7 @@ theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
 /-- **Second application**, with `φ(x) = 1 / (1 - x + ε)`. -/
 theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.card δ) {ε : ℝ} (hε : 0 < ε) :
     ∫ g, (1 - siteU (rot ω g) + ε)⁻¹ ∂haarι (δ × δ) ≤ 25 / 22 := by
-  set q : ℝ := Fintype.card δ with hqdef
+  set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   have hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < 1 - x + ε := fun x hx => by linarith only [hx.2, hε]
@@ -373,6 +382,7 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
   have hc2 : ContinuousOn (fun x : ℝ => -(-1) / (1 - x + ε) ^ 2) (Set.Icc 0 1) :=
     continuousOn_const.div (hc0.pow 2) fun x hx => (pow_pos (hpos x hx) 2).ne'
   have hibp := integral_site_ibp hω hφ hc2
+  rw [← hqdef] at hibp
   have hU := continuous_siteU.comp (continuous_rot ω)
   have hW := continuous_siteW.comp (continuous_rot ω)
   have hC := continuous_siteComm.comp (continuous_rot ω)
@@ -392,6 +402,7 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
     have hu1 := siteU_le_one hM.isHermitian hM.trace_sq
     have hw := siteW_nonneg hM.isHermitian
     have hk := siteKappa_le_self hM.isHermitian hM.trace_sq
+    rw [← hqdef] at hk
     set u := siteU (rot ω g)
     set w := siteW (rot ω g)
     set κ := hsRe (siteComm (rot ω g)) (siteComm (rot ω g))
@@ -418,9 +429,10 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
       -(-1) / (1 - siteU (rot ω g) + ε) ^ 2 * hsRe (siteComm (rot ω g)) (siteComm (rot ω g))) (haarι (δ × δ)) :=
     integrable_of_continuous _ ((hy.mul ((continuous_const.sub hW).sub (continuous_const.mul hU))).add
       ((continuous_comp_siteU hω hc2).mul hκ))
-  have h := integral_mono hi2 ((hi1.const_mul (1 - K)).add (integrable_const K)) hpt
+  have hi3 : Integrable (fun g => (1 - K) * (1 - siteU (rot ω g) + ε)⁻¹) (haarι (δ × δ)) := hi1.const_mul _
+  have h := integral_mono hi2 (hi3.add (integrable_const K)) hpt
   simp only [Pi.add_apply] at h
-  rw [hibp, integral_add (hi1.const_mul _) (integrable_const _), integral_const_mul, integral_const, probReal_univ,
+  rw [hibp, integral_add hi3 (integrable_const _), integral_const_mul, integral_const, probReal_univ,
     one_smul] at h
   set P := ∫ g, (1 - siteU (rot ω g) + ε)⁻¹ ∂haarι (δ × δ)
   by_contra hP
@@ -478,11 +490,14 @@ theorem integral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.ca
     rw [h3] at h2
     have h4 : s / 2 * (v * (z * z)) = s / 2 * ((1 - w) * (z * z)) + s / 2 * (ε * (z * z)) := by rw [hvdef]; ring
     linarith only [h2, h4, mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ s / 2)]
-  have h := integral_mono (integrable_of_continuous _ (hpow (-(1 / 4))))
-    ((hi1.const_mul (s / 2)).add ((hi2.const_mul (1 / (2 * s))).add (integrable_const (s / 2 * ε ^ (1 / 2 : ℝ))))) hpt
+  have hi3 : Integrable (fun g => s / 2 * ((1 - siteW (rot ω g)) * (siteU (rot ω g) + ε) ^ (-(1 / 2) : ℝ)))
+      (haarι (δ × δ)) := hi1.const_mul _
+  have hi4 : Integrable (fun g => 1 / (2 * s) * (1 - siteW (rot ω g) + ε)⁻¹) (haarι (δ × δ)) := hi2.const_mul _
+  have hi5 : Integrable (fun g => 1 / (2 * s) * (1 - siteW (rot ω g) + ε)⁻¹ + s / 2 * ε ^ (1 / 2 : ℝ))
+      (haarι (δ × δ)) := hi4.add (integrable_const _)
+  have h := integral_mono (integrable_of_continuous _ (hpow (-(1 / 4)))) (hi3.add hi5) hpt
   simp only [Pi.add_apply] at h
-  rw [integral_add (hi1.const_mul _) ((hi2.const_mul _).add (integrable_const _)),
-    integral_add (hi2.const_mul _) (integrable_const _), integral_const_mul, integral_const_mul, integral_const,
+  rw [integral_add hi3 hi5, integral_add hi4 (integrable_const _), integral_const_mul, integral_const_mul, integral_const,
     probReal_univ, one_smul] at h
   have h5 := mul_le_mul_of_nonneg_left hA (by positivity : 0 ≤ s / 2)
   have h6 := mul_le_mul_of_nonneg_left hB (by positivity : 0 ≤ 1 / (2 * s))
@@ -497,7 +512,7 @@ theorem integral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.ca
 theorem lintegral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.card δ) :
     ∫⁻ g, ENNReal.ofReal (siteU (rot ω g)) ^ (-(1 / 4) : ℝ) ∂haarι (δ × δ) ≤
       ENNReal.ofReal √(75 * Fintype.card δ / 44) := by
-  set q : ℝ := Fintype.card δ with hqdef
+  set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   set c : ℝ := √(75 * q / 44) with hc
@@ -519,6 +534,7 @@ theorem lintegral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.c
       ((hU.add continuous_const).rpow_const fun g => Or.inl (hup g).ne'))
         (Eventually.of_forall fun g => Real.rpow_nonneg (hup g).le _)]
     refine ENNReal.ofReal_le_ofReal ((integral_siteU_rpow_le hω hq hε hs0).trans_eq ?_)
+    rw [← hqdef]
     have h2 : s * (3 * q / 2) = c := div_mul_cancel₀ _ (by positivity)
     have h3 : 25 / 22 / s = c := by
       rw [div_eq_iff hs0.ne', hs, ← mul_div_assoc, hcc]
@@ -582,7 +598,8 @@ theorem siteXi_eq_siteU [Nonempty δ] {W : Type*} [Fintype W] [DecidableEq W] {e
       exact Finset.sum_congr rfl fun a _ => by rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
     rw [h4, Complex.re_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [← site_ofReal_re_trace_mul (he.isHermitian a) hTH, ← Complex.ofReal_mul, Complex.ofReal_re, sq]
+    conv_rhs => rw [← site_ofReal_re_trace_mul (he.isHermitian a) hTH]
+    rw [← Complex.ofReal_mul, Complex.ofReal_re, sq]
   rw [siteXi, siteU, ← hT, h3, Finset.sum_div]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [h1, mul_pow, inv_pow, Real.sq_sqrt hq0.le, inv_mul_eq_div]
@@ -606,7 +623,7 @@ theorem siteMoments_of_three_le (hq : 3 ≤ Fintype.card δ) {W : Type*} [Fintyp
   simp only [siteXi_eq_siteU he hω]
   have h4 := lintegral_siteU_rpow_le hω hq
   refine ⟨?_, h4⟩
-  set q : ℝ := Fintype.card δ with hqdef
+  set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
   have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
   have hc0 : (0 : ℝ) < 75 * q / 44 := by positivity
   have hm : Measurable fun g => ENNReal.ofReal (siteU (rot ω g)) ^ (-(1 / 512) : ℝ) :=
