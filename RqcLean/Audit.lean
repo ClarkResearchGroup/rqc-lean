@@ -1055,3 +1055,10 @@ import RqcLean
 #print axioms Rqc.Weingarten.exists_rowProj_threeBlock
 #print axioms Rqc.Weingarten.hsRe_rowProj_sites_sub_le
 #print axioms Rqc.Weingarten.IsTraceless.groupTwirl_haar_eq_zero
+
+-- fourth roots, Cauchy–Schwarz for the trace; convolution of measures
+#print axioms Rqc.exists_fourth_root
+#print axioms Rqc.re_trace_mul_sq_le
+#print axioms Rqc.sum_smul_mconv_sum_smul
+#print axioms Rqc.map_prod_mul
+#print axioms Rqc.map_inv_mconv

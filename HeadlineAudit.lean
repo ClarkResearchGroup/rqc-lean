@@ -168,6 +168,12 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms ApproxDesign.coherentIffStrongTwo
 #print axioms ApproxDesign.coherentSeparation
 
+/-! ### `Results/Weak/AdditiveFromRelative.lean` -/
+
+#print axioms ApproxDesign.additiveOfRelativeRoundTrip
+#print axioms ApproxDesign.additiveOfRelativeCircuit
+#print axioms ApproxDesign.additiveOfRelativeDepth
+
 /-! ### `Results/Weak/Relative/SecondMoments.lean` -/
 
 #print axioms StrongDesign.relativeCriterion
@@ -349,6 +355,9 @@ example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
 example : ApproxDesign.CoherentDoubling := ApproxDesign.coherentDoubling
 example : ApproxDesign.CoherentIffStrongTwo := ApproxDesign.coherentIffStrongTwo
 example : ApproxDesign.CoherentSeparation := ApproxDesign.coherentSeparation
+example : ApproxDesign.AdditiveOfRelativeRoundTrip := ApproxDesign.additiveOfRelativeRoundTrip
+example : ApproxDesign.AdditiveOfRelativeCircuit := ApproxDesign.additiveOfRelativeCircuit
+example : ApproxDesign.AdditiveOfRelativeDepth := ApproxDesign.additiveOfRelativeDepth
 example : StrongDesign.RelativeCriterion := StrongDesign.relativeCriterion
 example : StrongDesign.RelativeConverse := StrongDesign.relativeConverse
 example : StrongDesign.RelativeDesignFixedSchedule := StrongDesign.relativeDesignFixedSchedule

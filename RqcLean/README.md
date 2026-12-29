@@ -135,6 +135,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `Poly`, ...) are not core modules; 
 | `Probability/RandomPairing` | labels joined by a uniformly random pairing of `m` positions: `E x^G ≤ ((1 + x)/2)^(\|A\| - 1)` (`sum_perm_pow_hitLabels_le`); a random permutation takes a given value at a given position with probability `1/n` (`sum_perm_apply_eq`) |
 | `Probability/Bernoulli` | Hoeffding's lemma for one Bernoulli variable (`bernoulli_mgf_le`); products of Bernoulli laws `bernW`: moments `E ∏_{i∈T} Bᵢ = a ∏ cᵢ + b` determine the law (`sum_mul_eq_of_moments`), Hoeffding tails `exp(−2mδ²)` (`bernW_upper_tail`, `bernW_lower_tail`); greedy packing of a relation of bounded degree (`exists_large_indep`) |
 | `Probability/Tail` | shifted Chebyshev: `tail_le_of_mean_var` (`E S` within `β` of `L`, `Var S ≤ V`, `β < x` ⇒ `P(x ≤ \|S - L\|) ≤ V/(x-β)²`) |
+| `Probability/Convolution` | (Mathlib only) convolution `μ ∗ₘ ν` on a group: `map_inv_mconv` (inversion reverses the order), `sum_smul_mconv_sum_smul` (bilinear in finite weighted sums), `map_prod_mul` (the law of `a x * b y`) |
 | `Probability/CauchySchwarz` | `cauchy_schwarz_nonneg`: `∫ f g ≤ √∫f² √∫g²` for nonnegative `f, g` with integrable squares |
 | `Probability/Minkowski` | `integral_le_sq_sum_of_integral_sq_le`: `0 ≤ F ≤ (Σ yᵢ)²`, `∫ yᵢ² ≤ τᵢ²` ⇒ `∫ F ≤ (Σ τᵢ)²` |
 
@@ -178,6 +179,7 @@ Single-paper tools (`ChebSplit`, `DetFloor`, `Poly`, ...) are not core modules; 
 | `Matrix/Eigenvalues/KyFan` | (Mathlib only) Ky Fan's inequality for the sorted eigenvalues of a sum of Hermitian matrices (`sum_eigenvalues₀_add_le`), the Fiedler determinant bound `∏ (λ↓ᵢ(A) + λ↓ᵢ(B)) ≤ det(A + B)` for positive definite `A, B` (`prod_eigenvalues₀_add_le_det`) |
 | `Entropy/Klein` | von Neumann entropy `vnEntropy`, `vnGradSq`, Klein's inequality, `Drel`, two-sided Klein bound `klein2`, state-dependent Loewner modulus `vnEntropy_loewner` |
 | `Matrix/Functions/SquareRoot` | the square root `msqrt X = cfc √ X`: `√X √X = X`, `√X ⪰ 0`, uniqueness (`msqrt_eq_of_sq`), agreement with `CFC.sqrt` (`msqrt_eq_cfc_sqrt`), `commute_msqrt` |
+| `Matrix/Functions/FourthRoot` | (Mathlib only) `exists_fourth_root`: `σ = P⁴` for positive definite `σ`, with `P` commuting with everything that commutes with `σ`; `re_trace_mul_sq_le`: `(re tr(CB))² ≤ tr(CC†) tr(B†B)` for any index type |
 | `Matrix/Functions/OperatorJensen` | the square root is operator monotone and concave (`posSemidef_msqrt_sub_of_sq_le`, `posSemidef_msqrt_convex_sub`); Schwarz inequality for positive maps (`posSemidef_map_sq_sub`), `Ψ(√ρ) ⪯ √(Ψ ρ)` (`posSemidef_msqrt_map_sub`) |
 | `Matrix/BlockDiagonal` | matrices on a direct sum `Σ x, K x`: `M = Σ_x ι_x M_x ι_x†` (`blockDiagonal'_eq_sum_incl`), positivity and square root block by block (`msqrt_blockDiagonal'`) |
 | `Entropy/Gradient` | gradient `gradS` of the entropy, sandwich norm `sandwichNormSq`, Klein's inequality in gradient form `klein_grad`, Jensen for entrywise matrix integrals |

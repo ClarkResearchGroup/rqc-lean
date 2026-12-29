@@ -154,6 +154,7 @@ import RqcLean.Matrix.Eigenvalues.SpectralSum
 import RqcLean.Matrix.Eigenvalues.SpectralSumDeriv
 import RqcLean.Matrix.Eigenvalues.TracePower
 import RqcLean.Matrix.Eigenvalues.UnitaryInvariant
+import RqcLean.Matrix.Functions.FourthRoot
 import RqcLean.Matrix.Functions.Log
 import RqcLean.Matrix.Functions.NegativePart
 import RqcLean.Matrix.Functions.OperatorJensen
@@ -192,6 +193,7 @@ import RqcLean.Pauli.Weyl
 import RqcLean.Pauli.Witt
 import RqcLean.Probability.Bernoulli
 import RqcLean.Probability.CauchySchwarz
+import RqcLean.Probability.Convolution
 import RqcLean.Probability.IIDFibre
 import RqcLean.Probability.IIDPulse
 import RqcLean.Probability.IIDSkip
