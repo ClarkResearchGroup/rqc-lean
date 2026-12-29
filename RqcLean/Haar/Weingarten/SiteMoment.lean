@@ -7,9 +7,9 @@ import RqcLean.Matrix.PartialTrace
 # The part of a two-site operator on one site
 
 Let `M` be a Hermitian traceless operator with `tr M² = 1` on two sites of dimension `q`. Its part on the first site is
-`Z = q⁻¹ (tr₂ M) ⊗ 1` (`siteProj`), with squared Hilbert–Schmidt norm `u` (`siteU`); `Y` and `w` (`siteW`) are the
-same for the second site. This file has the algebra for the negative moments of `u` in the case `M = g† ω g` with a Haar random
-gate `g` (`RqcLean/Haar/Weingarten/SiteMomentBound.lean`):
+`Z = q⁻¹ (tr₂ M) ⊗ 1` (`siteProj`), with squared Hilbert–Schmidt norm `u` (`siteU`); `Y` and `w` (`siteW`) are the same
+for the second site. This file has the algebra for the negative moments of `u` in the case `M = g† ω g` with a Haar
+random gate `g` (`RqcLean/Haar/Weingarten/SiteMomentBound.lean`):
 
 * `sum_dSiteComm`: the sum over all matrix units `H = e_{ab}` of the `(a, b)` entry of the derivative of `i[Z, M]` in
   the direction `M' = i[M, H]` is `2 (1 - w - q² u)`.
@@ -235,9 +235,10 @@ theorem sum_dSiteComm [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ} (hM :
   simp only [e, Matrix.add_apply, Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   simp only [sum_sandwich_siteProj, sum_sandwich_single]
   simp only [Matrix.one_mul, Matrix.mul_one, ptrL_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, hT, hZ,
-    h0, hU', ← hU, ← hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul, inv_mul_cancel₀ hq]
+    h0, hU', ← hU, ← hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul]
   push_cast
-  ring
+  have hqq := mul_inv_cancel₀ hq
+  linear_combination 2 * hqq
 
 /-! ## Derivatives along a path -/
 
@@ -351,11 +352,13 @@ section Bounds
 
 variable [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ}
 
+omit [Nonempty δ] in
 theorem siteU_nonneg (hM : M.IsHermitian) : 0 ≤ siteU M := by
   have h := hsRe_self_nonneg (ptrR M)
   rw [hsRe, (isHermitian_ptrR hM).eq] at h
   exact div_nonneg h (Nat.cast_nonneg _)
 
+omit [Nonempty δ] in
 theorem siteW_nonneg (hM : M.IsHermitian) : 0 ≤ siteW M := by
   have h := hsRe_self_nonneg (ptrL M)
   rw [hsRe, (isHermitian_ptrL hM).eq] at h

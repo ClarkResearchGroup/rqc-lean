@@ -85,15 +85,15 @@ def BrickworkRelDesign : Prop :=
       IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
 /-- **Strong relative-error `k`-designs from brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** For every
-`q ≥ 2` there is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first layer,
-`T ≥ C (n k / log (1 + k) + log (1/ε))` layers form a strong `k`-design with relative error `ε`. -/
+`q ≥ 2` there is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first
+layer, `T ≥ C (n k / log (1 + k) + log (1/ε))` layers form a strong `k`-design with relative error `ε`. -/
 def StrongRelBrickworkOrder : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
     C * (n * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
-/-- **Strong relative-error `k`-designs from random matchings in depth of order
-`n k / log (1 + min n k) + log (1/ε)`.** For every `q ≥ 2` there is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1` and `0 < ε ≤ 1`,
+/-- **Strong relative-error `k`-designs from random matchings in depth of order `n k / log (1 + min n k) + log (1/ε)`.**
+For every `q ≥ 2` there is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1` and `0 < ε ≤ 1`,
 `T ≥ C (n k / log (1 + min n k) + log (1/ε))` independent uniformly random maximum matchings, with Haar gates on their
 edges, form a strong `k`-design with relative error `ε`. There is no restriction of `k` in terms of `n`. -/
 def StrongRelMatchingOrder : Prop :=
@@ -102,10 +102,10 @@ def StrongRelMatchingOrder : Prop :=
     IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **Strong relative-error `k`-designs from brickwork in `D` dimensions in depth of order
-`n k / log (1 + k) + log (1/ε)`.** For all `q ≥ 2` and `D ≥ 1` there is a constant `C > 0` such that, on the grid with `n = L^D` sites
-and side `L ≥ C (1 + log k)`, `2 D s` layers with `s ≥ C (n k / log (1 + k) + log (1/ε))` form a strong `k`-design with
-relative error `ε ≤ 1`. The order `σ` of the `2 D` layers can treat the directions in any order, but the two layers of a
-direction must follow each other. -/
+`n k / log (1 + k) + log (1/ε)`.** For all `q ≥ 2` and `D ≥ 1` there is a constant `C > 0` such that, on the grid with
+`n = L^D` sites and side `L ≥ C (1 + log k)`, `2 D s` layers with `s ≥ C (n k / log (1 + k) + log (1/ε))` form a strong
+`k`-design with relative error `ε ≤ 1`. The order `σ` of the `2 D` layers can treat the directions in any order, but the
+two layers of a direction must follow each other. -/
 def StrongRelGridOrder : Prop :=
   ∀ q D : ℕ, 2 ≤ q → 1 ≤ D → ∃ C : ℝ, 0 < C ∧ ∀ (L k s : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2),
     2 ≤ L → 1 ≤ k → C * (1 + Real.log k) ≤ L → 0 < ε → ε ≤ 1 →

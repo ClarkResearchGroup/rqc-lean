@@ -26,8 +26,8 @@ lies between `2^24` and `q^26`. For chains of `n < L` sites the bound for the wh
 Longer chains are cut into blocks of at least `6` sites such that the union of two neighbouring blocks has between `L`
 and `L + 12` sites; the bounds for these unions are combined by `hsRe_chainLayerTwirl_le_of_blocks`.
 
-The negative moment is `siteMoments_of_three_le` for `q ≥ 3`; for qubits `exists_intervalDecay` uses the exact computation
-in `RqcLean/Haar/NegativeMoment.lean`.
+The negative moment is `siteMoments_of_three_le` for `q ≥ 3`; for qubits `exists_intervalDecay` uses the exact
+computation in `RqcLean/Haar/NegativeMoment.lean`.
 -/
 
 open Matrix

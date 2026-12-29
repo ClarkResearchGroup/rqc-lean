@@ -21,8 +21,8 @@ namespace StrongKDesign
 
 open ApproxDesign (IsRelativeDesign circuitLaw)
 
-/-- **Weak relative-error `k`-designs from brickwork in depth of order `k + log n + log (1/ε)`.** For every `q ≥ 2` there
-is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first layer,
+/-- **Weak relative-error `k`-designs from brickwork in depth of order `k + log n + log (1/ε)`.** For every `q ≥ 2`
+there is a constant `C > 0` such that for all `n ≥ 2`, `k ≥ 1`, `0 < ε ≤ 1` and either parity `s` of the first layer,
 `T ≥ C (k + log n + log (1/ε))` layers form a weak `k`-design with relative error `ε`. -/
 def RelBrickworkLinear : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧ ∀ (n k s T : ℕ) (ε : ℝ), 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →

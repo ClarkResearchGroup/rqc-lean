@@ -6,12 +6,12 @@ import Results.Strong.Relative
 /-!
 # Two brickwork layers on traceless operators, and strong designs in depth `n k / log k`: statements
 
-Let `X` be an operator on `j` copies of a chain of `n` sites of dimension `q`. It is called traceless if every contraction
-of one row copy with one column copy vanishes. One brickwork layer averages `V^{⊗j} X (V^{⊗j})†` over independent Haar
-gates on its edges. For every `q ≥ 2` two consecutive layers shrink the Hilbert–Schmidt norm of a traceless `X` at least by
-the factor `C (1 + j)^(-c)`, with constants that do not depend on `n` or `j`. For qubits this is Theorem 19 of Li (arXiv
-2612.28380). It follows that brickwork of depth of order `n k / log (1 + k) + log (1/ε)` is a strong `k`-design with relative
-error `ε`.
+Let `X` be an operator on `j` copies of a chain of `n` sites of dimension `q`. It is called traceless if every
+contraction of one row copy with one column copy vanishes. One brickwork layer averages `V^{⊗j} X (V^{⊗j})†` over
+independent Haar gates on its edges. For every `q ≥ 2` two consecutive layers shrink the Hilbert–Schmidt norm of a
+traceless `X` at least by the factor `C (1 + j)^(-c)`, with constants that do not depend on `n` or `j`. For qubits this
+is Theorem 19 of Li (arXiv 2612.28380). It follows that brickwork of depth of order `n k / log (1 + k) + log (1/ε)` is a
+strong `k`-design with relative error `ε`.
 
 This file has definitions only. It imports Mathlib, other statement files and files of `Results/`.
 

@@ -3149,3 +3149,16 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `sErrLe_matchLaw_of_aFwdLe` | `isCoherentDesign_matching_of_aFwdLe` |
 | `headline_lawAvg_congr` | deleted; `circuitLaw_congr` is the same for `circuitLaw` |
 | `ApproxDesign.avg_le_of_forall_le` | `Rqc.Cascade.FinLaw.avg_le_of_le` (`RqcLean/Channel/Cascade/SecondOrder`) |
+
+## Theorem 19 and its consequences for every local dimension (29 December 2026)
+
+`Theorem19` and the four statements below were for qubits only. They now hold for every `q ≥ 2`; the constants depend on
+`q`.
+
+| old | new |
+|---|---|
+| `StrongRelBrickworkQubits`, `strongRelBrickworkQubits` | `StrongRelBrickworkOrder`, `strongRelBrickworkOrder` |
+| `strongRelBrickworkQubits_of_theorem19` | `strongRelBrickworkOrder_of_theorem19` |
+| `StrongRelMatchingQubits`, `strongRelMatchingQubits` | `StrongRelMatchingOrder`, `strongRelMatchingOrder` |
+| `StrongRelGridQubits`, `strongRelGridQubits` | `StrongRelGridOrder`, `strongRelGridOrder` |
+| `RelBrickworkQubits`, `relBrickworkQubits` | `RelBrickworkLinear`, `relBrickworkLinear` |

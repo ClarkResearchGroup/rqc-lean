@@ -1,9 +1,11 @@
 import Designs.KCopies.Averages.Circuit
 import Designs.LowerBounds.AdditiveInK.Proof
+import Designs.LowerBounds.ErrorDependence.Proof
 import Designs.LowerBounds.RelativeInK.CutStatement
 import Designs.LowerBounds.RelativeInK.Proof
 import Designs.Model.RandomSchedule
 import Designs.Operational.Relative
+import Designs.Operational.Strong
 import Designs.Strong.Relative.BrickworkNorm
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Results.LowerBounds.RelativeErrorBrickwork
@@ -463,13 +465,35 @@ theorem relBrickworkOrderLower : RelBrickworkOrderLower := by
   have hq4 : 0 < (q : ℝ) ^ 4 - 1 := by
     have := pow_le_pow_left₀ (by norm_num) hqR 4
     linarith only [this]
-  refine ⟨?_, fun hk120 hε => ?_⟩
+  have hkT : 120 ≤ k → ε ≤ 1 → ((k : ℝ) - 1) / ((q : ℝ) ^ 4 - 1) - 1 ≤ T := by
+    intro hk120 hε
+    have h3 := h2 hk120 hε
+    rw [mul_comm (2 : ℝ), ← div_div, div_le_iff₀ (by norm_num : (0 : ℝ) < 2)] at h3
+    linarith only [h3, hT]
+  refine ⟨?_, hkT, fun hn hk2 hε0 hε => ?_⟩
   · have hl : 0 ≤ Real.log ((k : ℝ) + 1) := Real.log_nonneg (by linarith only [Nat.cast_nonneg (α := ℝ) k])
     have h3 := mul_le_mul_of_nonneg_left hT (mul_nonneg hq4.le hl)
     linarith only [h1, h3]
-  · have h3 := h2 hk120 hε
-    rw [mul_comm (2 : ℝ), ← div_div, div_le_iff₀ (by norm_num : (0 : ℝ) < 2)] at h3
-    linarith only [h3, hT]
+  · have hT0 : (0 : ℝ) ≤ T := Nat.cast_nonneg T
+    -- growth with `k`
+    have hkle : (k : ℝ) ≤ ((q : ℝ) ^ 4 - 1) * ((T : ℝ) + 1) + 119 := by
+      rcases le_or_gt 120 k with h120 | h120
+      · have h3 := hkT h120 (hε.trans (by norm_num))
+        rw [sub_le_iff_le_add, div_le_iff₀ hq4] at h3
+        linarith only [h3]
+      · have h3 : (k : ℝ) ≤ 119 := by exact_mod_cast Nat.lt_succ_iff.1 h120
+        have h4 := mul_nonneg hq4.le (by linarith only [hT0] : (0 : ℝ) ≤ (T : ℝ) + 1)
+        linarith only [h3, h4]
+    -- growth with `n` and `ε`
+    have hw := (weakDepthError_fixed n q k _ T _ (ε / 2) hq hn hk2 (isLayered_chainBrickwork n s T)
+      (ApproxDesign.relativeImpliesWeak _ _ k ε hD)).2 (by linarith only [hε])
+    have hL : 0 < Real.log ((q : ℝ) ^ 2 + 1) := Real.log_pos (by nlinarith only [hqR])
+    rw [div_le_iff₀ (by linarith only [hL])] at hw
+    have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+    have hlog : Real.log (n / ε) ≤ Real.log (n / (ε / 2)) := by
+      refine Real.log_le_log (div_pos hn0 hε0) ?_
+      exact div_le_div_of_nonneg_left hn0.le (by linarith only [hε0]) (by linarith only [hε0])
+    linarith only [hkle, hw, hlog, hT0, hL]
 
 end StrongKDesign.RelativeOrder
 
