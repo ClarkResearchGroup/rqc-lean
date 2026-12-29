@@ -50,7 +50,7 @@ structure PosDominated (Λ : ℝ) (P A : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι 
   sub : ∀ Z, Z.PosSemidef → ((Λ : ℂ) • P Z - A Z).PosSemidef
   add : ∀ Z, Z.PosSemidef → ((Λ : ℂ) • P Z + A Z).PosSemidef
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 theorem PosDominated.id : PosDominated 1 (LinearMap.id : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) LinearMap.id where
   pos _ h := h
   sub Z _ := by
@@ -60,7 +60,7 @@ theorem PosDominated.id : PosDominated 1 (LinearMap.id : Matrix ι ι ℂ →ₗ
     rw [LinearMap.id_apply, Complex.ofReal_one, one_smul]
     exact h.add h
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- **The bounds multiply under composition.** -/
 theorem PosDominated.comp {Λ₁ Λ₂ : ℝ} {P₁ A₁ P₂ A₂ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h₁ : PosDominated Λ₁ P₁ A₁)
     (h₂ : PosDominated Λ₂ P₂ A₂) : PosDominated (Λ₁ * Λ₂) (P₁ ∘ₗ P₂) (A₁ ∘ₗ A₂) := by
@@ -151,8 +151,10 @@ theorem actsOff_of_comm (A : Finset (Fin n)) (m : Matrix (Reg n q) (Reg n q) ℂ
     have h1 := hc (restrictB A x) (restrictB A y)
     have h2 := hc (restrictB A x') (restrictB A y')
     rw [extendB_restrictB A (AgreeOff.refl x), extendB_restrictB A (AgreeOff.refl y),
-      ite_eq_left (funext fun k => hxy k k.2)] at h1
-    rw [extendB_restrictB A hx, extendB_restrictB A hy, ite_eq_left (funext fun k => hxy' k k.2)] at h2
+      
+      ite_eq_left (show restrictB A x = restrictB A y from funext fun k => hxy k k.2)] at h1
+    rw [extendB_restrictB A hx, extendB_restrictB A hy,
+      ite_eq_left (show restrictB A x' = restrictB A y' from funext fun k => hxy' k k.2)] at h2
     rw [h1, h2]
 
 theorem ActsOff.union {A A' : Finset (Fin n)} {m : Matrix (Reg n q) (Reg n q) ℂ} (h : ActsOff A m)
@@ -193,8 +195,8 @@ theorem ActsOff.comm {A : Finset (Fin n)} {m : Matrix (Reg n q) (Reg n q) ℂ} (
   · rw [extendB_restrictB A (AgreeOff.refl y), Finset.sum_eq_single (restrictB A x)] at h2
     · rw [h1, h2, mul_comm]
       refine congrArg (· * _) (h.2 _ _ _ _ (agreeOff_extendB A x _).symm (agreeOff_extendB A y _) ?_ ?_)
-      · exact fun k hk => hin x _ k hk
-      · exact fun k hk => (hin y _ k hk).symm
+      · exact fun k hk => hin x (restrictB A y) k hk
+      · exact fun k hk => (hin y (restrictB A x) k hk).symm
     · intro c _ hc
       obtain ⟨k, hk⟩ := Function.ne_iff.1 hc
       rw [h.1 x (extendB A y c) ⟨k, k.2, by rw [hin y c k k.2]; exact hk.symm⟩, zero_mul]
@@ -299,63 +301,80 @@ section OneCopy
 
 variable (B : Finset (Fin n)) (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
-/-- The quadratic form of the average over `B` in the first copy is one of the terms of `‖contractCopy Y‖²`. -/
-theorem hsRe_firstCopy_le (Y : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ) :
-    Rqc.hsRe Y (regionTwirl (↥B → Fin q) 1 (firstCopyE (regionCopiesEquiv α (t + 1) B)) Y) ≤
-      hsN (contractCopy B t α Y) := by
-  let S := (Fin t → (↥B → Fin q)) × ((Fin (t + 1) → (↥Bᶜ → Fin q)) × α)
-  let f : PReg n q (t + 1) 0 × α ≃ (Fin 1 → (↥B → Fin q)) × S := firstCopyE (regionCopiesEquiv α (t + 1) B)
-  let E : PReg n q (t + 1) 0 × α ≃ (↥B → Fin q) × S :=
-    f.trans ((constEquiv (↥B → Fin q)).symm.prodCongr (Equiv.refl S))
-  let ψ : S → PReg n q t 0 × ContractRef q B t α := fun s =>
-    ((fun j => (regionSplit B).symm (s.1 j, s.2.1 j.succ), Fin.elim0), (s.2.1 0, (s.2.2, 0)))
-  have hψ : ∀ c s, insertCopy B t α c (ψ s) = E.symm (c, s) := by
-    intro c s
-    refine Prod.ext (Prod.ext (funext fun m => ?_) (Subsingleton.elim _ _)) rfl
-    change (Fin.cons ((regionSplit B).symm (c, s.2.1 0)) (fun j : Fin t => (regionSplit B).symm (s.1 j, s.2.1 j.succ)) :
-      Fin (t + 1) → Reg n q) (Equiv.swap 0 0 m) =
-        (regionSplit B).symm ((Fin.cons c s.1 : Fin (t + 1) → (↥B → Fin q)) m, s.2.1 m)
-    rw [Equiv.swap_self, Equiv.refl_apply]
-    refine Fin.cases ?_ (fun j => ?_) m
-    · rw [Fin.cons_zero, Fin.cons_zero]
-    · rw [Fin.cons_succ, Fin.cons_succ]
-  have hinj : Function.Injective ψ := by
-    intro s s' h
-    have h1 : ∀ j, (s.1 j, s.2.1 j.succ) = (s'.1 j, s'.2.1 j.succ) := fun j =>
-      (regionSplit B).symm.injective (congrFun (congrArg (fun y => y.1.1) h) j)
-    have h2 : s.2.1 0 = s'.2.1 0 := congrArg (fun y => y.2.1) h
-    have h3 : s.2.2 = s'.2.2 := congrArg (fun y => y.2.2.1) h
-    refine Prod.ext (funext fun j => congrArg Prod.fst (h1 j)) (Prod.ext (funext fun m => ?_) h3)
-    exact Fin.cases h2 (fun j => congrArg Prod.snd (h1 j)) m
-  have h1 := hsRe_contraction E E Y (regionTwirl (↥B → Fin q) 1 f Y) (Fintype.card (↥B → Fin q) : ℝ)⁻¹
-    fun c p c' p' => by
-      refine (regionTwirl_one_apply f Y (fun _ => c) (fun _ => c') p p').trans ?_
-      by_cases hc : c = c'
-      · rw [ite_eq_left hc, ite_eq_left hc, mul_one, div_eq_inv_mul, Complex.ofReal_inv, Complex.ofReal_natCast]
-        rfl
-      · rw [ite_eq_right hc, ite_eq_right hc, mul_zero]
-  have h2 : ∀ p p', ‖contractCopy B t α Y (ψ p) (ψ p')‖ ^ 2 =
-      (Fintype.card (↥B → Fin q) : ℝ)⁻¹ * ‖∑ c, Y (E.symm (c, p)) (E.symm (c, p'))‖ ^ 2 := by
-    intro p p'
-    rw [contractCopy_apply, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow,
-      Real.sq_sqrt (Nat.cast_nonneg _)]
-    simp only [hψ]
-  let e : S × S ↪ (PReg n q t 0 × ContractRef q B t α) × (PReg n q t 0 × ContractRef q B t α) :=
-    ⟨Prod.map ψ ψ, hinj.prodMap hinj⟩
-  calc Rqc.hsRe Y (regionTwirl (↥B → Fin q) 1 f Y)
-      = ∑ w : S × S, ‖contractCopy B t α Y (e w).1 (e w).2‖ ^ 2 := by
+omit [Fintype α] [DecidableEq α] in
+/-- Let the insertions `g c : J → I` contain the insertion of `c` into the only copy. Then the quadratic form of the
+average over this copy is a part of the squared norm of the contraction along `g`. -/
+theorem hsRe_regionTwirl_one_le {I κ S J : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [DecidableEq κ] [Nonempty κ]
+    [Fintype S] [DecidableEq S] [Fintype J] (f : I ≃ (Fin 1 → κ) × S) {ψ : S → J} (hinj : Function.Injective ψ)
+    (g : κ → J → I) (hg : ∀ c s, g c (ψ s) = f.symm (fun _ => c, s)) (Y : Matrix I I ℂ) (G : Matrix J J ℂ)
+    (hG : ∀ x y, ‖G x y‖ ^ 2 = (Fintype.card κ : ℝ)⁻¹ * ‖∑ c, Y (g c x) (g c y)‖ ^ 2) :
+    Rqc.hsRe Y (regionTwirl κ 1 f Y) ≤ hsN G := by
+  let E : I ≃ κ × S := f.trans ((constEquiv κ).symm.prodCongr (Equiv.refl S))
+  have hE : ∀ c s, E.symm (c, s) = f.symm (fun _ => c, s) := fun _ _ => rfl
+  have h1 := hsRe_contraction E E Y (regionTwirl κ 1 f Y) (Fintype.card κ : ℝ)⁻¹ fun c p c' p' => by
+    simp only [hE]
+    refine (regionTwirl_one_apply f Y (fun _ => c) (fun _ => c') p p').trans ?_
+    by_cases hc : c = c'
+    · rw [ite_eq_left hc, ite_eq_left hc, mul_one, div_eq_inv_mul, Complex.ofReal_inv, Complex.ofReal_natCast]
+    · rw [ite_eq_right hc, ite_eq_right hc, mul_zero]
+  let e : S × S ↪ J × J := ⟨Prod.map ψ ψ, hinj.prodMap hinj⟩
+  calc Rqc.hsRe Y (regionTwirl κ 1 f Y) = ∑ w : S × S, ‖G (e w).1 (e w).2‖ ^ 2 := by
         rw [h1, Fintype.sum_prod_type, Finset.mul_sum]
         refine Finset.sum_congr rfl fun p _ => ?_
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun p' _ => (h2 p p').symm
-    _ = ∑ z ∈ Finset.univ.map e, ‖contractCopy B t α Y z.1 z.2‖ ^ 2 := (Finset.sum_map _ _ _).symm
-    _ ≤ ∑ z, ‖contractCopy B t α Y z.1 z.2‖ ^ 2 := Finset.sum_le_univ_sum_of_nonneg fun _ => sq_nonneg _
-    _ = hsN (contractCopy B t α Y) := (Rqc.hsN_eq_sum_prod _).symm
+        refine Finset.sum_congr rfl fun p' _ => ?_
+        change _ = ‖G (ψ p) (ψ p')‖ ^ 2
+        rw [hG]
+        simp only [hE, hg]
+    _ = ∑ z ∈ Finset.univ.map e, ‖G z.1 z.2‖ ^ 2 := (Finset.sum_map _ _ _).symm
+    _ ≤ ∑ z, ‖G z.1 z.2‖ ^ 2 := Finset.sum_le_univ_sum_of_nonneg fun _ => sq_nonneg _
+    _ = hsN G := (Rqc.hsN_eq_sum_prod _).symm
+
+/-- The configurations outside the region `B` of the first copy, as an index of `contractCopy` with both labels `0`. -/
+def firstLabel (s : (Fin t → (↥B → Fin q)) × ((Fin (t + 1) → (↥Bᶜ → Fin q)) × α)) :
+    PReg n q t 0 × ContractRef q B t α :=
+  ((fun j => (regionSplit B).symm (s.1 j, s.2.1 j.succ), Fin.elim0), (s.2.1 0, (s.2.2, 0)))
+
+omit [Fintype α] [DecidableEq α] in
+theorem firstLabel_injective : Function.Injective (firstLabel (q := q) B t α) := by
+  intro s s' h
+  have h1 : ∀ j, (s.1 j, s.2.1 j.succ) = (s'.1 j, s'.2.1 j.succ) := fun j =>
+    (regionSplit B).symm.injective (congrFun (congrArg (fun y => y.1.1) h) j)
+  have h2 : s.2.1 0 = s'.2.1 0 := congrArg (fun y => y.2.1) h
+  have h3 : s.2.2 = s'.2.2 := congrArg (fun y => y.2.2.1) h
+  refine Prod.ext (funext fun j => congrArg Prod.fst (h1 j)) (Prod.ext (funext fun m => ?_) h3)
+  exact Fin.cases h2 (fun j => congrArg Prod.snd (h1 j)) m
+
+omit [Fintype α] [DecidableEq α] in
+theorem insertCopy_firstLabel (c : ↥B → Fin q) (s : (Fin t → (↥B → Fin q)) × ((Fin (t + 1) → (↥Bᶜ → Fin q)) × α)) :
+    insertCopy B t α c (firstLabel B t α s) =
+      (firstCopyE (regionCopiesEquiv α (t + 1) B)).symm (fun _ => c, s) := by
+  have h1 : (insertCopy B t α c (firstLabel B t α s)).1.1 =
+      fun m => (regionSplit B).symm ((Fin.cons c s.1 : Fin (t + 1) → (↥B → Fin q)) m, s.2.1 m) := by
+    funext m
+    refine Fin.cases ?_ (fun j => ?_) m
+    · rw [Fin.cons_zero]
+      exact splitCopy_symm_apply_self (regionSplit B) 0 c _
+    · rw [Fin.cons_succ]
+      refine (splitCopy_symm_apply (regionSplit B) 0 c _ j.succ).trans ?_
+      rw [Equiv.swap_self, Equiv.refl_apply, Fin.cons_succ]
+      rfl
+  exact Prod.ext (Prod.ext h1 (Subsingleton.elim _ _)) rfl
+
+/-- The quadratic form of the average over `B` in the first copy is one of the terms of `‖contractCopy Y‖²`. -/
+theorem hsRe_firstCopy_le (hq : 1 ≤ q) (Y : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ) :
+    Rqc.hsRe Y (regionTwirl (↥B → Fin q) 1 (firstCopyE (regionCopiesEquiv α (t + 1) B)) Y) ≤
+      hsN (contractCopy B t α Y) := by
+  have : Nonempty (↥B → Fin q) := ⟨fun _ => ⟨0, hq⟩⟩
+  refine hsRe_regionTwirl_one_le _ (firstLabel_injective B t α) (insertCopy B t α) (insertCopy_firstLabel B t α) Y _
+    fun x y => ?_
+  rw [contractCopy_apply, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow,
+    Real.sq_sqrt (Nat.cast_nonneg _)]
 
 variable {B t α}
 
 /-- **Removing one copy costs `(t+1)²` per block**, for `Y ⪰ 0` in the range of the averages over the blocks. -/
-theorem hsN_le_contractCopy {L : List (Finset (Fin n))} (hB : BlockCover B L)
+theorem hsN_le_contractCopy (hq : 1 ≤ q) {L : List (Finset (Fin n))} (hB : BlockCover B L)
     {Y : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ} (hY : Y.PosSemidef)
     (hfix : ∀ A ∈ L, regionCE (t + 1) 0 α A Y = Y) :
     hsN Y ≤ (((t + 1 : ℕ) : ℝ) ^ 2) ^ nBlocks L * hsN (contractCopy B t α Y) := by
@@ -367,7 +386,7 @@ theorem hsN_le_contractCopy {L : List (Finset (Fin n))} (hB : BlockCover B L)
   have h3 := Rqc.re_trace_mul_nonneg hY h1
   rw [Matrix.mul_sub, Matrix.mul_smul, trace_sub, trace_smul, Complex.sub_re, Complex.real_smul,
     Complex.re_ofReal_mul] at h3
-  have h4 := hsRe_firstCopy_le B t α Y
+  have h4 := hsRe_firstCopy_le B t α hq Y
   rw [Rqc.hsRe, hY.1.eq] at h4
   have h5 : hsN Y = (Y * Y).trace.re := by
     unfold hsN
@@ -476,7 +495,7 @@ section Bounds
 variable {B : Finset (Fin n)} {L : List (Finset (Fin n))} {k s : ℕ}
 
 /-- **All copies, one after the other.** -/
-theorem hsN_partCE_le_pow (hB : BlockCover B L) (hN : 4 * k ^ 2 ≤ Fintype.card (↥B → Fin q)) (t : ℕ) :
+theorem hsN_partCE_le_of_large (hq : 1 ≤ q) (hB : BlockCover B L) (hN : 4 * k ^ 2 ≤ Fintype.card (↥B → Fin q)) (t : ℕ) :
     ∀ {α : Type*} [Fintype α] [DecidableEq α], t ≤ k → ∀ {Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
       Z.PosSemidef → hsN (partCE t α L Z) ≤
         ((2 * k + 1 : ℕ) : ℝ) ^ ((2 * nBlocks L + 1) * t) * hsN (regionCE t 0 α B Z) := by
@@ -492,7 +511,7 @@ theorem hsN_partCE_le_pow (hB : BlockCover B L) (hN : 4 * k ^ 2 ≤ Fintype.card
   | succ t ih =>
     intro α _ _ htk Z hZ
     have hF := isCondExp_partCE (q := q) (t + 1) α hB.disjoint
-    have h1 := hsN_le_contractCopy hB (hF.posSemidef Z hZ) fun A hA =>
+    have h1 := hsN_le_contractCopy hq hB (hF.posSemidef Z hZ) fun A hA =>
       regionCE_partCE (t + 1) α hB.disjoint hA (Finset.Subset.refl A) Z
     rw [contractCopy_partCE B t α (fun A hA => hB.subset hA)] at h1
     have h2 := ih (α := ContractRef q B t α) (Nat.le_of_succ_le htk) (posSemidef_contractCopy B t α hZ)
@@ -551,14 +570,14 @@ theorem hsN_regionLow_partCE_le_of_large (hq : 1 ≤ q) (hB : BlockCover B L)
   induction m with
   | zero =>
     intro α _ _ hk Z hZ
-    rw [regionLow_eq_self hq le_rfl, Nat.cast_zero, mul_zero, zero_add, one_pow, mul_one]
-    exact hsN_partCE_le_pow hB hN s hk hZ
+    rw [regionLow_eq_self hq (Nat.add_zero s).le, Nat.cast_zero, mul_zero, zero_add, one_pow, mul_one]
+    exact hsN_partCE_le_of_large hq hB hN (s + 0) hk hZ
   | succ m ih =>
     intro α _ _ hk Z hZ
     have hk' : s + m + 1 ≤ k := hk
     have hN' : 4 * (s + m + 1) ^ 2 ≤ Fintype.card (↥B → Fin q) :=
       (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_left hk' 2)).trans hN
-    have h1 := le_hsN_contractCopy (t := s + m) (α := α) (by omega) hN'
+    have h1 := le_hsN_contractCopy (t := s + m) (α := α) (show s ≤ s + m + 1 by omega) hN'
       (isHSProjection_regionLow.idem (partCE (s + m + 1) α L Z))
     have h2 : contractCopy B (s + m) α (regionLow s (s + m + 1) B α (partCE (s + m + 1) α L Z)) =
         regionLow s (s + m) B (ContractRef q B (s + m) α)
@@ -601,7 +620,7 @@ theorem hsN_lowDegree_partCE_le (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockCover B
   rcases le_or_gt (4 * k ^ 2) (Fintype.card (↥B → Fin q)) with hN | hN
   · rcases le_total t s with hts | hst
     · rw [regionLow_eq_self hq hts]
-      refine (hsN_partCE_le_pow hB hN t htk hZ).trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM ?_) h0)
+      refine (hsN_partCE_le_of_large hq hB hN t htk hZ).trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM ?_) h0)
       exact Nat.mul_le_mul (by omega) hts
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hst
       refine (hsN_regionLow_partCE_le_of_large hq hB hN m htk hZ).trans (mul_le_mul_of_nonneg_right ?_ h0)
@@ -632,7 +651,9 @@ theorem hsN_lowDegree_partCE_le (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockCover B
         ((2 * k + 1 : ℕ) : ℝ) ^ ((2 * nBlocks L + 8) * s) := by
       have h8 : Fintype.card (↥B → Fin q) ^ (4 * s) ≤ (2 * k + 1) ^ ((2 * nBlocks L + 8) * s) := by
         calc Fintype.card (↥B → Fin q) ^ (4 * s) ≤ ((2 * k + 1) ^ 2) ^ (4 * s) :=
-              Nat.pow_le_pow_left (hN.le.trans (by nlinarith only [])) _
+              Nat.pow_le_pow_left (hN.le.trans (by
+                have h9 : (2 * k + 1) ^ 2 = 4 * k ^ 2 + (4 * k + 1) := by ring
+                omega)) _
           _ = (2 * k + 1) ^ (8 * s) := by rw [← pow_mul]; ring_nf
           _ ≤ _ := Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul_right s (by omega))
       exact_mod_cast (Rqc.finrank_degreeFun_le_pow (ι := ↥B → Fin q) (k := s)).trans h8
@@ -669,7 +690,8 @@ theorem posDominated_lowDegree_partCE (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockC
     { toFun := fun X => M * X * N
       map_add' := fun X Y => by rw [Matrix.mul_add, Matrix.add_mul]
       map_smul' := fun c X => by rw [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply] }
-  have hpart : ∀ L' : List (Finset (Fin n)), (∀ A ∈ L', A ⊆ B) → ∀ M N X, regionCE t 0 α B M = M →
+  have hpart : ∀ L' : List (Finset (Fin n)), (∀ A ∈ L', A ⊆ B) →
+      ∀ M N X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M →
       regionCE t 0 α B N = N → partCE t α L' (M * X * N) = M * partCE t α L' X * N := by
     intro L' hL' M N X hMf hNf
     induction L' generalizing X with
@@ -684,7 +706,7 @@ theorem posDominated_lowDegree_partCE (hq : 1 ≤ q) (hs : 1 ≤ s) (hB : BlockC
             rw [e]
             exact hconj M N hMf hNf u Y) X).symm
       rw [siteTw_partCE_cons, h2, ih fun A' hA' => hL' A' (List.mem_cons_of_mem _ hA'), siteTw_partCE_cons]
-  have hbi : ∀ M N X, regionCE t 0 α B M = M → regionCE t 0 α B N = N →
+  have hbi : ∀ M N X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, regionCE t 0 α B M = M → regionCE t 0 α B N = N →
       (regionLow s t B α ∘ₗ partCE t α L) (M * X * N) = M * (regionLow s t B α ∘ₗ partCE t α L) X * N := by
     intro M N X hMf hNf
     rw [LinearMap.comp_apply, LinearMap.comp_apply, hpart L (fun A hA => hB.subset hA) M N X hMf hNf]

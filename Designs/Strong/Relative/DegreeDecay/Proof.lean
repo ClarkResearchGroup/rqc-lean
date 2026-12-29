@@ -29,7 +29,8 @@ strong `k`-design with relative error `ε`. This is `StrongRelOfDegreeDecay` in
 
 ## Main results
 
-* `groupTwirl_circuitLaw`: the average over a circuit is the composition of the averages over its gates;
+* `groupTwirl_circuitLaw_rep`, `groupTwirl_circuitLaw`: the average over a circuit, in any representation of the unitary
+  group or in `U^{⊗j}`, is the composition of the averages over its gates;
 * `isStrongRelativeDesign_of_isTraceless_bound`: strong relative error of any law on the unitary group from its norms on
   traceless operators;
 * `hsN_groupTwirl_chainBrickwork_le`: the norm of `T` layers on traceless operators is at most `b_j^(T - 1)`;
@@ -54,53 +55,67 @@ section Circuit
 
 variable {n q : ℕ}
 
-/-- The average over the gates of the schedule `S` is the composition of the averages over the single gates. -/
-theorem mint_circuit (j : ℕ) : ∀ {L : ℕ} (S : Fin L → Edge n) (X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ),
-    Rqc.mint (gateMeasure q L) (fun g => tpowι j (circuit S g) * X * (tpowι j (circuit S g))ᴴ) =
-      (List.ofFn S).foldl (fun Y e => edgeTwirlR q j e Y) X
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The average over the gates of the schedule `S`, in a representation `ρ` of the unitary group, is the composition of
+the averages over the single gates. -/
+theorem mint_circuit (ρ : UG (Reg n q) →ₜ* unitaryGroup ι ℂ) : ∀ {L : ℕ} (S : Fin L → Edge n) (X : Matrix ι ι ℂ),
+    Rqc.mint (gateMeasure q L) (fun g => (ρ (circuitUnitary S g) : Matrix ι ι ℂ) * X *
+      (ρ (circuitUnitary S g) : Matrix ι ι ℂ)ᴴ) =
+      (List.ofFn S).foldl (fun Y e => groupTwirl (haar (Fin q × Fin q)) (ρ.comp (gateRep e)) Y) X
   | 0, S, X => by
-    simp only [circuit_zero, Rqc.tpowι_one, Matrix.one_mul, conjTranspose_one, Matrix.mul_one, List.ofFn_zero,
-      List.foldl_nil]
+    have h : ∀ g : Fin 0 → UG (Fin q × Fin q), (ρ (circuitUnitary S g) : Matrix ι ι ℂ) = 1 := fun g => by
+      rw [show circuitUnitary S g = 1 from Subtype.ext (circuit_zero S g), map_one]
+      rfl
+    simp only [h, Matrix.one_mul, conjTranspose_one, Matrix.mul_one, List.ofFn_zero, List.foldl_nil]
     exact Rqc.mint_const _ X
   | L + 1, S, X => by
     have hc : ∀ {M : ℕ} (S : Fin M → Edge n), Continuous fun g : Fin M → UG (Fin q × Fin q) =>
-        tpowι j (circuit S g) := fun S => (Rqc.continuous_tpowι j).comp (continuous_circuitUnitary S)
-    rw [List.ofFn_succ, List.foldl_cons, ← mint_circuit j (fun k => S k.succ)]
+        (ρ (circuitUnitary S g) : Matrix ι ι ℂ) := fun S =>
+      (Rqc.continuous_rep ρ).comp (continuous_circuitUnitary S)
+    rw [List.ofFn_succ, List.foldl_cons, ← mint_circuit ρ (fun k => S k.succ)]
     ext I J
     simp only [Rqc.mint, Matrix.of_apply, gateMeasure]
     rw [Rqc.integral_pi_cons (haar (Fin q × Fin q)) L (integrable_gate_of_continuous
       ((((hc S).matrix_mul continuous_const).matrix_mul (hc S).matrix_conjTranspose).matrix_elem I J))]
     refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
     beta_reduce
-    set A := tpowι j (circuit (fun k => S k.succ) V) with hA
-    have hB := Rqc.continuous_conj_rep ((tpowRepι j (Reg n q)).comp (gateRep (S 0))) X
-    have hgate : A * edgeTwirlR q j (S 0) X * Aᴴ = Rqc.mint (haar (Fin q × Fin q)) fun u : UG (Fin q × Fin q) =>
-        A * (((tpowRepι j (Reg n q)).comp (gateRep (S 0)) u : Matrix _ _ ℂ) * X *
-          ((tpowRepι j (Reg n q)).comp (gateRep (S 0)) u : Matrix _ _ ℂ)ᴴ) * Aᴴ := by
-      have he : edgeTwirlR q j (S 0) X = groupTwirl (haar (Fin q × Fin q))
-          ((tpowRepι j (Reg n q)).comp (gateRep (S 0))) X := rfl
-      rw [he, Rqc.groupTwirl_apply, Rqc.mint_mul_left A hB,
-        Rqc.mint_mul_right _ (continuous_const.matrix_mul hB)]
+    set A := (ρ (circuitUnitary (fun k => S k.succ) V) : Matrix ι ι ℂ) with hA
+    have hB := Rqc.continuous_conj_rep (ρ.comp (gateRep (S 0))) X
+    have hgate : A * groupTwirl (haar (Fin q × Fin q)) (ρ.comp (gateRep (S 0))) X * Aᴴ =
+        Rqc.mint (haar (Fin q × Fin q)) fun u : UG (Fin q × Fin q) =>
+          A * ((ρ.comp (gateRep (S 0)) u : Matrix ι ι ℂ) * X * (ρ.comp (gateRep (S 0)) u : Matrix ι ι ℂ)ᴴ) * Aᴴ := by
+      rw [Rqc.groupTwirl_apply, Rqc.mint_mul_left A hB, Rqc.mint_mul_right _ (continuous_const.matrix_mul hB)]
     rw [hgate]
     simp only [Rqc.mint, Matrix.of_apply]
     refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
     beta_reduce
-    rw [circuit_cons, Rqc.tpowι_mul, conjTranspose_mul]
+    have hmul : (ρ (circuitUnitary S (Fin.cons u V)) : Matrix ι ι ℂ) =
+        A * (ρ.comp (gateRep (S 0)) u : Matrix ι ι ℂ) := by
+      rw [show circuitUnitary S (Fin.cons u V) = circuitUnitary (fun k => S k.succ) V * gateRep (S 0) u from
+        Subtype.ext (circuit_cons S V u), map_mul]
+      rfl
+    rw [hmul, conjTranspose_mul]
     simp only [Matrix.mul_assoc]
-    rfl
 
-/-- **The average over a circuit** of `U^{⊗j} X (U^{⊗j})ᴴ` is the composition of the averages over its gates, in firing
+/-- **The average over a circuit in a representation `ρ`** is the composition of the averages over its gates, in firing
 order. -/
-theorem groupTwirl_circuitLaw (j : ℕ) (l : List (Edge n)) (X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) :
-    groupTwirl (circuitLaw q l.get) (tpowRepι j (Reg n q)) X = l.foldl (fun Y e => edgeTwirlR q j e Y) X := by
-  have h := mint_circuit j l.get X
+theorem groupTwirl_circuitLaw_rep (ρ : UG (Reg n q) →ₜ* unitaryGroup ι ℂ) (l : List (Edge n)) (X : Matrix ι ι ℂ) :
+    groupTwirl (circuitLaw q l.get) ρ X =
+      l.foldl (fun Y e => groupTwirl (haar (Fin q × Fin q)) (ρ.comp (gateRep e)) Y) X := by
+  have h := mint_circuit ρ l.get X
   rw [List.ofFn_get] at h
   rw [← h, Rqc.groupTwirl_apply]
   ext I J
   simp only [Rqc.mint, Matrix.of_apply]
   rw [circuitLaw_eq_map, integral_map (continuous_circuitUnitary _).aemeasurable
-    ((Rqc.continuous_conj_rep (tpowRepι j (Reg n q)) X).matrix_elem I J).aestronglyMeasurable]
-  rfl
+    ((Rqc.continuous_conj_rep ρ X).matrix_elem I J).aestronglyMeasurable]
+
+/-- **The average over a circuit** of `U^{⊗j} X (U^{⊗j})ᴴ` is the composition of the averages over its gates, in firing
+order. -/
+theorem groupTwirl_circuitLaw (j : ℕ) (l : List (Edge n)) (X : Matrix (Fin j → Reg n q) (Fin j → Reg n q) ℂ) :
+    groupTwirl (circuitLaw q l.get) (tpowRepι j (Reg n q)) X = l.foldl (fun Y e => edgeTwirlR q j e Y) X :=
+  groupTwirl_circuitLaw_rep (tpowRepι j (Reg n q)) l X
 
 end Circuit
 
