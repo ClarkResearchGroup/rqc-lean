@@ -118,6 +118,7 @@ import RqcLean.Haar.Weingarten.Casimir
 import RqcLean.Haar.Weingarten.CasimirBound
 import RqcLean.Haar.Weingarten.CasimirRows
 import RqcLean.Haar.Weingarten.CasimirWeights
+import RqcLean.Haar.Weingarten.ContractionForm
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
