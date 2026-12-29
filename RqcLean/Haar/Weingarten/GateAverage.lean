@@ -159,6 +159,7 @@ theorem quadQ_mem_casSpace {c v' : ℝ} (h k : Matrix (δ₁ × δ₂) (δ₁ ×
     ∀ x ∈ P.casSpace c v', P.quadQ c h k x ∈ P.casSpace c v' :=
   mem_jointEigenspace_of_commute (P.commute_quadQ_cas c h k) (P.commute_quadQ_casOn_fst c h k).lieAction_V
 
+omit [DecidableEq W] in
 theorem siteQ_mem_casSpace {c v' : ℝ} (E : W → Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) (g : UGι (δ₁ × δ₂)) :
     ∀ x ∈ P.casSpace c v', P.siteQ c E g x ∈ P.casSpace c v' :=
   mem_jointEigenspace_of_commute (P.commute_siteQ_cas _ g) (P.commute_siteQ_casOn _ g).lieAction_V
@@ -368,8 +369,8 @@ theorem LieAction.integral_conj_le_of_gateForm {α δ₁ δ₂ W H : Type} [Fint
   have hGC : Commute (P.V (Equiv.refl (α × (δ₁ × δ₂)))) P.cas := (P.commute_casOn_cas _).smul_left _
   have hXC : Commute (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) P.cas := (P.commute_casOn_cas _).smul_left _
   have hGX : Commute (P.V (Equiv.refl (α × (δ₁ × δ₂)))) (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) := by
-    have h := P.commute_casOn_casOn_of_nested (Equiv.prodAssoc α δ₁ δ₂).symm (Equiv.refl (α × Fin 2))
-    rw [show nestEquiv (Equiv.prodAssoc α δ₁ δ₂).symm (Equiv.refl (α × Fin 2)) = Equiv.refl (α × (δ₁ × δ₂)) from
+    have h := P.commute_casOn_casOn_of_nested (Equiv.prodAssoc α δ₁ δ₂).symm (Equiv.refl (α × δ₁))
+    rw [show nestEquiv (Equiv.prodAssoc α δ₁ δ₂).symm (Equiv.refl (α × δ₁)) = Equiv.refl (α × (δ₁ × δ₂)) from
       Equiv.ext fun _ => rfl] at h
     exact (h.smul_right _).smul_left _
   have hWC : Commute W P.cas := (Commute.refl P.cas).smul_left _

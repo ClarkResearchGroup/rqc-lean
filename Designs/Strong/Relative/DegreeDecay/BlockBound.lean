@@ -247,7 +247,8 @@ theorem hsRe_chainLayerTwirl_le_short {q : ℕ} (hq : 2 ≤ q) {C a b : ℝ} (hC
       intervalSandwich q j n 0 n (regionCas (splitReg (chainInterval n 0 n) q) Y) :=
     comm_intervalSandwich fun e h1 h2 Y => regionCas_edgeTwirlL_comm (Or.inl ⟨h1, h2⟩) Y
   have hcard : Fintype.card (SiteReg (chainInterval n 0 n) q) = (q : ℝ) ^ n := by
-    rw [card_SiteReg, card_chainInterval le_rfl, Nat.sub_zero]
+    rw [card_SiteReg, card_chainInterval le_rfl, Nat.sub_zero, Nat.cast_pow]
+  have : NeZero q := ⟨by omega⟩
   have : IsEmpty {i : Fin n // i ∉ chainInterval n 0 n} :=
     ⟨fun i => i.2 (mem_chainInterval.2 ⟨Nat.zero_le _, i.1.2⟩)⟩
   have hdec' := fun v hv => hdec n j 0 n Even.zero hn (by omega) v hv
@@ -268,7 +269,7 @@ theorem hsRe_chainLayerTwirl_le_short {q : ℕ} (hq : 2 ≤ q) {C a b : ℝ} (hC
     have hv : (j : ℝ) ≤ L / (q : ℝ) ^ n := by
       refine le_of_V_eigenvector (splitReg (chainInterval n 0 n) q) (mem_tracelessOps.1 hW) hW0
         ((copiesAction_V_vecE_eq_smul_iff _ _ _).2 ?_)
-      rw [hWR', hcard, Nat.cast_pow]
+      rw [hWR', hcard]
     have h3 := hdec' _ ((Nat.cast_nonneg j).trans hv) W hWR'
     rw [hWT, hsRe_smul_right] at h3
     refine (le_of_mul_le_mul_right h3 (hsRe_self_pos hW0)).trans (mul_le_mul_of_nonneg_left ?_ hK0)

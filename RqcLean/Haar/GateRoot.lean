@@ -681,7 +681,6 @@ theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D 
     have e : b * (1 - v' / (G.A * G.B * v)) = (G.B * v - v' / G.A) / y ^ 512 := by
       rw [hb]
       field_simp
-      ring
     rw [e, ha, ← mul_div_assoc, ← add_div, ← hscale, div_self hpow.ne']
   have hvA : 0 ≤ v' / G.A := by positivity
   have hvy : G.B * v ≤ G.lam⁻¹ * y ^ 512 := by

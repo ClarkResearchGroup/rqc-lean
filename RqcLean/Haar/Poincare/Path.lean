@@ -11,11 +11,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # One-parameter unitary paths
 
-* `pathU U K θ = U exp(θ·iK)` and `pathUG` (the same path inside `UG d` for Hermitian `K`): `pathU_add`, `pathU_zero`,
+* `pathU U K θ = U exp(θ·iK)` and `pathUG` (the same path inside `U(ι)` for Hermitian `K`): `pathU_add`, `pathU_zero`,
   `hasDerivAt_pathU`, `continuous_pathUG`, the adjoint `conjTranspose_exp_path` and conjugation `exp_conj_unitary_I`.
 * `reTrCLM`: `X ↦ Re tr X` as a continuous real-linear map, for derivatives along the paths.
 
-Upper gradients along the paths are in `Misc/RqcLean/Haar/Poincare/UpperGradientPath.lean`.  All declarations are in the namespace `Rqc.Poincare`.
+The index type `ι` is any finite type. Upper gradients along the paths are in
+`Misc/RqcLean/Haar/Poincare/UpperGradientPath.lean`.  All declarations are in the namespace `Rqc.Poincare`.
 -/
 
 section PathDefs
@@ -24,16 +25,16 @@ open Matrix NormedSpace
 
 namespace Rqc.Poincare
 
-variable {d : ℕ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-local notation "𝕄" => Matrix (Fin d) (Fin d) ℂ
+local notation "𝕄" => Matrix ι ι ℂ
 
 /-- `U exp(θ (i K))`, for an arbitrary matrix `U`. -/
 noncomputable def pathU (U K : 𝕄) (θ : ℝ) : 𝕄 :=
   U * exp ((θ : ℂ) • (Complex.I • K))
 
 theorem exp_smul_I_mem_unitary {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    exp ((θ : ℂ) • (Complex.I • K)) ∈ unitaryGroup (Fin d) ℂ := by
+    exp ((θ : ℂ) • (Complex.I • K)) ∈ unitaryGroup ι ℂ := by
   have hs : ((θ : ℂ) • (Complex.I • K))ᴴ = -((θ : ℂ) • (Complex.I • K)) := by
     have : Kᴴ = K := hK
     simp [this, smul_neg]
@@ -61,13 +62,13 @@ theorem conjTranspose_exp_path {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
   rw [← hs]
   exact (Matrix.exp_conjTranspose _).symm
 
-/-- `pathU` with a Hermitian generator, as an element of `UG d`. -/
-noncomputable def pathUG (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    Rqc.UG d :=
+/-- `pathU` with a Hermitian generator, as an element of `U(ι)`. -/
+noncomputable def pathUG (U : Rqc.UGι ι) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
+    Rqc.UGι ι :=
   ⟨pathU (U : 𝕄) K θ, Submonoid.mul_mem _ U.2 (exp_smul_I_mem_unitary hK θ)⟩
 
-theorem coe_pathUG (U : Rqc.UG d) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
-    ((pathUG U hK θ : Rqc.UG d) : 𝕄) = pathU (U : 𝕄) K θ := rfl
+theorem coe_pathUG (U : Rqc.UGι ι) {K : 𝕄} (hK : K.IsHermitian) (θ : ℝ) :
+    ((pathUG U hK θ : Rqc.UGι ι) : 𝕄) = pathU (U : 𝕄) K θ := rfl
 
 theorem pathU_add (U K : 𝕄) (s t : ℝ) :
     pathU (pathU U K s) K t = pathU U K (s + t) := by
@@ -79,7 +80,7 @@ theorem pathU_add (U K : 𝕄) (s t : ℝ) :
 theorem pathU_zero (U K : 𝕄) : pathU U K 0 = U := by
   simp [pathU]
 
-theorem exp_conj_unitary {Q : 𝕄} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (X : 𝕄) :
+theorem exp_conj_unitary {Q : 𝕄} (hQ : Q ∈ unitaryGroup ι ℂ) (X : 𝕄) :
     Q * exp X * Qᴴ = exp (Q * X * Qᴴ) := by
   have h1 : Q * Qᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hQ
   have h2 : Q⁻¹ = Qᴴ := Matrix.inv_eq_right_inv h1
@@ -88,7 +89,7 @@ theorem exp_conj_unitary {Q : 𝕄} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (X : �
   rw [h2] at this
   exact this.symm
 
-theorem exp_conj_unitary_I {Q : 𝕄} (hQ : Q ∈ unitaryGroup (Fin d) ℂ) (H : 𝕄) :
+theorem exp_conj_unitary_I {Q : 𝕄} (hQ : Q ∈ unitaryGroup ι ℂ) (H : 𝕄) :
     Q * exp (Complex.I • H) * Qᴴ = exp (Complex.I • (Q * H * Qᴴ)) := by
   rw [exp_conj_unitary hQ]
   congr 1
@@ -118,14 +119,14 @@ theorem continuous_pathU (K : 𝕄) : Continuous fun p : ℝ × 𝕄 => pathU p.
   fun_prop
 
 theorem continuous_pathUG {K : 𝕄} (hK : K.IsHermitian) :
-    Continuous fun p : ℝ × Rqc.UG d => pathUG p.2 hK p.1 := by
+    Continuous fun p : ℝ × Rqc.UGι ι => pathUG p.2 hK p.1 := by
   refine Continuous.subtype_mk ?_ _
-  exact (continuous_pathU K).comp (continuous_fst.prodMk (Rqc.continuous_coe.comp continuous_snd))
+  exact (continuous_pathU K).comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
 
 /-- `X ↦ Re tr X` as a continuous `ℝ`-linear map -/
 noncomputable def reTrCLM : 𝕄 →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
-    (Complex.reLm.comp ((Matrix.traceLinearMap (Fin d) ℂ ℂ).restrictScalars ℝ))
+    (Complex.reLm.comp ((Matrix.traceLinearMap ι ℂ ℂ).restrictScalars ℝ))
 
 end deriv
 
