@@ -55,7 +55,7 @@ theorem exp_neg_defect_le {L r c x : ℝ} (hL : 0 ≤ L) (hr : 0 ≤ r) (hc : 1 
     linarith only [hx0, h1, he]
 
 /-- Two uses of the Cauchy–Schwarz inequality. -/
-theorem le_exp_mul_of_sq_le {x p z A B K h : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) (hA : 0 ≤ A) (hK : 0 ≤ K)
+theorem le_exp_mul_of_sq_le {x p z A B K h : ℝ} (hx : 0 ≤ x) (_hz : 0 ≤ z) (hA : 0 ≤ A) (hK : 0 ≤ K)
     (h1 : Real.exp (-h) * x ≤ p) (h2 : p ^ 2 ≤ x * z) (h3 : z ^ 2 ≤ A * B) (h4 : B ≤ K * x) :
     x ≤ Real.exp (4 * h) * (K * A) := by
   rcases hx.eq_or_lt with h0 | h0
@@ -264,11 +264,11 @@ theorem posSemidef_listComp_pairOv_sub (hq : 1 ≤ q) (S : GroupState n) {X : Ma
     (hε : ∀ g, ε g = Real.exp (-(2 * Real.log ((t + 1 : ℕ) : ℝ) * blockCount S g))) {l : List (Finset (Fin n))}
     (hl : l.Sublist S.groups) :
     (Rqc.listComp (fun g => pairOv (t + 1) α g 0 + (ε g : ℂ) • LinearMap.id)
-        (l.filter fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X).PosSemidef ∧
+        (l.filter fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X).PosSemidef ∧
       (Rqc.listComp (fun g => pairOv (t + 1) α g 0) l X).PosSemidef ∧
       (((((2 * ((t + 1 : ℕ) : ℝ)) ^ 4) ^ nBlocks l : ℝ) : ℂ) • Rqc.listComp (fun g => pairOv (t + 1) α g 0) l X -
         Rqc.listComp (fun g => pairOv (t + 1) α g 0 + (ε g : ℂ) • LinearMap.id)
-          (l.filter fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X).PosSemidef := by
+          (l.filter fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X).PosSemidef := by
   induction l with
   | nil =>
     refine ⟨hX, hX, ?_⟩
@@ -283,7 +283,7 @@ theorem posSemidef_listComp_pairOv_sub (hq : 1 ≤ q) (S : GroupState n) {X : Ma
     obtain ⟨hU, hV, hUV⟩ := ih ((List.sublist_cons_self g l).trans hl)
     obtain ⟨V, hVdef⟩ : ∃ V : MatI, V = Rqc.listComp (fun g => pairOv (t + 1) α g 0) l X := ⟨_, rfl⟩
     obtain ⟨U, hUdef⟩ : ∃ U : MatI, U = Rqc.listComp (fun g => pairOv (t + 1) α g 0 + (ε g : ℂ) • LinearMap.id)
-      (l.filter fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X := ⟨_, rfl⟩
+      (l.filter fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) X := ⟨_, rfl⟩
     obtain ⟨C, hC⟩ : ∃ C : ℝ, C = ((2 * ((t + 1 : ℕ) : ℝ)) ^ 4) ^ nBlocks l := ⟨_, rfl⟩
     have hVfix : ∀ A ∈ S.blocks, A ⊆ g → regionCE (t + 1) 0 α A V = V := fun A hA hAg => by
       rw [hVdef]
@@ -306,8 +306,8 @@ theorem posSemidef_listComp_pairOv_sub (hq : 1 ≤ q) (S : GroupState n) {X : Ma
         rw [hcard, Finset.card_empty, pow_zero] at hlarge
         have h1 : 1 ≤ (t + 1) ^ 2 := Nat.succ_le_of_lt (by positivity)
         linarith only [h1, hlarge]
-      have hfil : (g :: l).filter (fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) =
-          g :: l.filter fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q)) :=
+      have hfil : (g :: l).filter (fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) =
+          g :: l.filter fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q)) :=
         List.filter_cons_of_pos (decide_eq_true hlarge)
       rw [hfil, Rqc.listComp_cons, ← hUdef, ite_eq_right hg0, pow_one]
       have hε0 : 0 ≤ ε g := by rw [hε]; exact (Real.exp_pos _).le
@@ -321,7 +321,7 @@ theorem posSemidef_listComp_pairOv_sub (hq : 1 ≤ q) (S : GroupState n) {X : Ma
       have hCK : 0 ≤ C * K - 2 * C := by
         have h4 := mul_le_mul_of_nonneg_left hK hC0
         linarith only [h4]
-      have hstep : (pairOv (t + 1) α g 0 + (ε g : ℂ) • LinearMap.id) U =
+      have hstep : (pairOv (t + 1) α g 0 + (ε g : ℂ) • LinearMap.id : MatI →ₗ[ℂ] MatI) U =
           pairOv (t + 1) α g 0 U + (ε g : ℂ) • U := rfl
       rw [hstep]
       refine ⟨hEU.add (hU.smul (Complex.zero_le_real.2 hε0)), hEV, ?_⟩
@@ -339,8 +339,8 @@ theorem posSemidef_listComp_pairOv_sub (hq : 1 ≤ q) (S : GroupState n) {X : Ma
       rw [h6]
       exact h5
     · -- a small group
-      have hfil : (g :: l).filter (fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) =
-          l.filter fun g => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q)) :=
+      have hfil : (g :: l).filter (fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q))) =
+          l.filter fun g : Finset (Fin n) => decide (4 * (t + 1) ^ 2 ≤ Fintype.card (↥g → Fin q)) :=
         List.filter_cons_of_neg fun h => hlarge (of_decide_eq_true h)
       rw [hfil, ← hUdef]
       refine ⟨hU, hEV, ?_⟩
@@ -383,7 +383,11 @@ theorem hsN_listComp_largeGroups_le (hq : 1 ≤ q) (S : GroupState n) {X : MatI}
   obtain ⟨h1, h2, h3⟩ := posSemidef_listComp_pairOv_sub hq S hX hfix
     (ε := fun g => Real.exp (-(2 * Real.log ((t + 1 : ℕ) : ℝ) * blockCount S g))) (fun _ => rfl)
     (List.Sublist.refl S.groups)
-  rw [pullMap_haarCE_eq_listComp S.validP_groups, ← hsN_csmul]
+  have h4 : ∀ (c : ℝ) (Z : MatI), hsN ((c : ℂ) • Z) = c ^ 2 * hsN Z := fun c Z => by
+    change hsRe _ _ = _ * hsRe _ _
+    rw [Rqc.hsRe_smul_left, Rqc.hsRe_smul_right]
+    ring
+  rw [pullMap_haarCE_eq_listComp S.validP_groups, ← h4]
   exact hsN_le_of_sub h1 (h2.smul (Complex.zero_le_real.2 (by positivity))) h3
 
 end FirstCopy
