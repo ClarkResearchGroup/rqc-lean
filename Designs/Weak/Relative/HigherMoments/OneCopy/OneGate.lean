@@ -237,7 +237,7 @@ theorem exists_gate_shiftRpow_le {q : ℕ} (hq : 2 ≤ q) : ∃ L C r₀ : ℝ, 
   have hκc : 1 ≤ κ ^ (-(1 / 512) : ℝ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hκ hκ1 (by norm_num)
   refine ⟨L, κ ^ (-(1 / 512) : ℝ), 1 / 512, hL, hκc, by norm_num, by norm_num, fun {n t} α _ _ {S e} he r hr hr' => ?_⟩
   have hE : IsStarProjection (hsCLM (gateCE (q := q) t 0 α e)) :=
-    Rqc.IsHSProjection.isStarProjection_hsCLM (isHSProjection_gateCE e)
+    Rqc.IsHSProjection.isStarProjection_hsCLM (Rqc.isHSProjection_groupTwirl _ _)
   have hEW : Commute (hsCLM (gateCE t 0 α e)) (regionV q t α (S ∪ {e.1.1, e.1.2})) := by
     rw [gateCE_eq_regionCE_pair]
     exact (commute_regionV_regionCE (Or.inl Finset.subset_union_right)).symm
@@ -262,7 +262,7 @@ theorem exists_norm_gate_leaving_le {q : ℕ} (hq : 2 ≤ q) : ∃ C c : ℝ, 1 
   obtain ⟨L, C, r, hL, hC, hr, -, h⟩ := exists_gate_shiftRpow_le hq
   refine ⟨C * L ^ r, r, one_le_mul_of_one_le_of_one_le hC (Real.one_le_rpow hL hr.le), hr,
     fun {n t} α _ _ {S e} he τ w hτ hw => ?_⟩
-  refine Rqc.norm_sq_mul_specLow_mul_le hL (Rqc.IsHSProjection.isStarProjection_hsCLM (isHSProjection_gateCE e))
+  refine Rqc.norm_sq_mul_specLow_mul_le hL (Rqc.IsHSProjection.isStarProjection_hsCLM (Rqc.isHSProjection_groupTwirl _ _))
     (regionV_nonneg S) (regionV_nonneg _) (commute_regionV (Or.inl Finset.subset_union_left)) ?_
     (zero_le_one.trans hC) hr.le (h α he r hr le_rfl) hτ hw
   rw [gateCE_eq_regionCE_pair]
