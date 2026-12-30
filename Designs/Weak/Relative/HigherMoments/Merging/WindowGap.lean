@@ -220,6 +220,23 @@ theorem le_of_pow_two_pow_le {y μ C : ℝ} (hμ : 0 < μ) (h : ∀ r : ℕ, y ^
     exact h m
   linarith only [hm, h2, h3]
 
+/-- **The constant disappears, for numbers.** Let `y r ≥ 0` with `y r ^ 2 ≤ x * y (r + 1)` and
+`y r ≤ C lam^(2^r) x` for every `r`. Then `y 0 ≤ lam x`. -/
+theorem le_mul_of_sq_le_mul_succ {x lam C : ℝ} (hlam : 0 < lam) (hx : 0 < x) {y : ℕ → ℝ} (hy0 : ∀ r, 0 ≤ y r)
+    (hs : ∀ r, y r ^ 2 ≤ x * y (r + 1)) (h : ∀ r, y r ≤ C * lam ^ 2 ^ r * x) : y 0 ≤ lam * x := by
+  have hp : ∀ r, (y 0 / x) ^ 2 ^ r ≤ y r / x := by
+    intro r
+    induction r with
+    | zero => rw [pow_zero, pow_one]
+    | succ r ih =>
+      have h1 := pow_le_pow_left₀ (pow_nonneg (div_nonneg (hy0 0) hx.le) _) ih 2
+      rw [pow_succ, pow_mul]
+      refine h1.trans ?_
+      rw [div_pow, div_le_div_iff₀ (pow_pos hx 2) hx]
+      have h2 := mul_le_mul_of_nonneg_right (hs r) hx.le
+      linarith only [h2]
+  exact (div_le_iff₀ hx).1 (le_of_pow_two_pow_le (C := C) hlam fun r => (hp r).trans ((div_le_iff₀ hx).2 (h r)))
+
 section Channel
 
 variable {n q : ℕ} (t : ℕ) {t' : ℕ} (α : Type*) [Fintype α] [DecidableEq α]
@@ -244,29 +261,8 @@ theorem hsN_chanList_le_of_mirrorPow {lam C : ℝ} (hlam : 0 < lam) (W : List (E
   · have h1 := hsN_chanList_le_hsN α W X
     rw [← hx] at h1 ⊢
     rwa [mul_zero]
-  · obtain ⟨y, hy⟩ : ∃ y : ℕ → ℝ, ∀ r, y r = hsN (chanList t t' α (mirrorPow W r) X) := ⟨_, fun _ => rfl⟩
-    have hy0 : ∀ r, 0 ≤ y r := fun r => by
-      rw [hy]
-      exact hsN_nonneg _
-    have hs : ∀ r, y r ^ 2 ≤ hsN X * y (r + 1) := fun r => by
-      rw [hy, hy, mirrorPow_succ]
-      exact hsN_chanList_sq_le t α _ X
-    have hp : ∀ r, (y 0 / hsN X) ^ 2 ^ r ≤ y r / hsN X := by
-      intro r
-      induction r with
-      | zero => rw [pow_zero, pow_one]
-      | succ r ih =>
-        have h1 := pow_le_pow_left₀ (pow_nonneg (div_nonneg (hy0 0) hx.le) _) ih 2
-        rw [pow_succ, pow_mul]
-        refine h1.trans ?_
-        rw [div_pow, div_le_div_iff₀ (pow_pos hx 2) hx]
-        have h2 := mul_le_mul_of_nonneg_right (hs r) hx.le
-        linarith only [h2]
-    have h1 : y 0 / hsN X ≤ lam := le_of_pow_two_pow_le (C := C) hlam fun r =>
-      (hp r).trans ((div_le_iff₀ hx).2 (by rw [hy]; exact h r))
-    have h2 := (div_le_iff₀ hx).1 h1
-    rw [hy] at h2
-    exact h2
+  · exact le_mul_of_sq_le_mul_succ (y := fun r => hsN (chanList t t' α (mirrorPow W r) X)) hlam hx
+      (fun r => hsN_nonneg _) (fun r => hsN_chanList_sq_le t α _ X) h
 
 /-! ## The contraction of a word of gates -/
 
@@ -380,44 +376,59 @@ theorem blockGain_mirrorPow (hlam : 0 ≤ lam) {W : List (Edge n)} (h : BlockGai
     rw [mirrorPow_succ, List.reverse_append, List.reverse_reverse]
     exact h1
 
+/-- Every `X` satisfies the bound with a constant that depends only on `φ` and `n`, times `‖X‖²`. -/
+theorem exists_blockBound (hφ : ∀ a, 0 < φ a) (X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
+    ∃ C, 0 ≤ C ∧ BlockBound φ (C * hsN X) X := by
+  have hs : ∀ a ∈ Finset.range (n + 1), 0 ≤ 1 / φ a := fun a _ => (one_div_pos.2 (hφ a)).le
+  refine ⟨∑ a ∈ Finset.range (n + 1), 1 / φ a, Finset.sum_nonneg hs, fun A _ => ?_⟩
+  have h1 : 1 / φ A.card ≤ ∑ a ∈ Finset.range (n + 1), 1 / φ a :=
+    Finset.single_le_sum (f := fun a => 1 / φ a) hs
+      (Finset.mem_range.2 (Nat.lt_succ_of_le ((Finset.card_le_univ A).trans_eq (Fintype.card_fin n))))
+  rw [div_le_iff₀ (hφ _)] at h1
+  refine (hsN_map_le (isCondExp_regionCE t t' α A) X).trans ?_
+  rw [mul_right_comm]
+  exact le_mul_of_one_le_left (hsN_nonneg X) h1
+
 /-- **One window contracts.** If `E X = 0` and `φ` is a weight with the factor `lam`, then `‖M X‖² ≤ lam ‖X‖²` for the
 average `M` of a window. -/
 theorem hsN_chanList_le_of_blockWeight (hq : 2 ≤ q) (hn : 2 ≤ n) (hlam : 0 < lam) (hlam1 : lam ≤ 1)
     (w : BlockWeight (regionOp (n := n) (q := q) t t' α) lam φ) {W : List (Edge n)} (hW : IsWindow W)
     {X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
     hsN (chanList t t' α W X) ≤ lam * hsN X := by
-  have hs : ∀ a ∈ Finset.range (n + 1), 0 ≤ 1 / φ a := fun a _ => (one_div_pos.2 (w.pos a)).le
-  have hb : BlockBound φ ((∑ a ∈ Finset.range (n + 1), 1 / φ a) * hsN X) X := fun A _ => by
-    have h1 : 1 / φ A.card ≤ ∑ a ∈ Finset.range (n + 1), 1 / φ a :=
-      Finset.single_le_sum (f := fun a => 1 / φ a) hs
-        (Finset.mem_range.2 (Nat.lt_succ_of_le ((Finset.card_le_univ A).trans_eq (Fintype.card_fin n))))
-    rw [div_le_iff₀ (w.pos _)] at h1
-    refine (hsN_map_le (isCondExp_regionCE t t' α A) X).trans ?_
-    rw [mul_right_comm]
-    exact le_mul_of_one_le_left (hsN_nonneg X) h1
+  obtain ⟨C, hC, hb⟩ := exists_blockBound w.pos X
   let k : Fin n := ⟨0, by omega⟩
   obtain ⟨e, he, hek⟩ := exists_gate_of_isWindow hn hW k
-  refine hsN_chanList_le_of_mirrorPow t α (C := (∑ a ∈ Finset.range (n + 1), 1 / φ a) * φ 1) hlam W X fun r => ?_
+  refine hsN_chanList_le_of_mirrorPow t α (C := C * φ 1) hlam W X fun r => ?_
   have h := (blockGain_mirrorPow hlam.le (blockGain_of_isWindow hq hlam.le hlam1 w hW)
     (blockGain_of_isWindow hq hlam.le hlam1 w (isWindow_reverse hW)) r).1 _ X
-    (mul_nonneg (Finset.sum_nonneg hs) (hsN_nonneg X)) hX hb {k} (Finset.singleton_nonempty k)
+    (mul_nonneg hC (hsN_nonneg X)) hX hb {k} (Finset.singleton_nonempty k)
   rw [siteTw_regionCE_singleton_chanList t α _ ⟨e, mem_mirrorPow he r, hek⟩ X, Finset.card_singleton] at h
   exact h.trans (le_of_eq (by ring))
+
+/-- For every `q ≥ 2` and every number of copies there is a weight with the factor `2q/(q² + 1)`. -/
+theorem exists_blockWeight (n t t' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) :
+    ∃ φ, BlockWeight (regionOp (n := n) (q := q) t t' α) (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) φ := by
+  rcases hq.eq_or_lt with rfl | h3
+  · have hB := blockBounds_regionOp_qubit (n := n) t t' α
+    have w := blockWeight_of_corner_two (hB.corner_half 1 le_rfl) fun l hl => (hB.corner l hl).mono (by norm_num)
+    rw [show (2 * ((2 : ℕ) : ℝ) / (((2 : ℕ) : ℝ) ^ 2 + 1)) = 4 / 5 by norm_num]
+    exact ⟨_, w⟩
+  · exact ⟨_, blockWeight_of_corner hq (blockBounds_regionOp (n := n) t t' α h3).corner⟩
+
+/-- `0 < 2q/(q² + 1) ≤ 1`. -/
+theorem windowFactor_mem (hq : 2 ≤ q) :
+    0 < 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ∧ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) ≤ 1 := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+  refine ⟨by positivity, (div_le_one (by positivity)).2 ?_⟩
+  nlinarith only [sq_nonneg ((q : ℝ) - 1)]
 
 /-- **One window contracts by the factor `2q/(q² + 1)`.** If `E X = 0`, then `‖M X‖² ≤ 2q/(q² + 1) ‖X‖²` for the average
 `M` of a window, for every number of copies. -/
 theorem hsN_chanList_le_of_isWindow (hq : 2 ≤ q) (hn : 2 ≤ n) {W : List (Edge n)} (hW : IsWindow W)
     {X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
     hsN (chanList t t' α W X) ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) * hsN X := by
-  rcases hq.eq_or_lt with rfl | h3
-  · have hB := blockBounds_regionOp_qubit (n := n) t t' α
-    have w := blockWeight_of_corner_two (hB.corner_half 1 le_rfl) fun l hl => (hB.corner l hl).mono (by norm_num)
-    exact (hsN_chanList_le_of_blockWeight le_rfl hn (by norm_num) (by norm_num) w hW hX).trans (le_of_eq (by norm_num))
-  · have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have h2 : (0 : ℝ) < (q : ℝ) ^ 2 + 1 := by positivity
-    refine hsN_chanList_le_of_blockWeight hq hn (by positivity) ((div_le_one h2).2 ?_)
-      (blockWeight_of_corner hq (blockBounds_regionOp (n := n) t t' α h3).corner) hW hX
-    nlinarith only [sq_nonneg ((q : ℝ) - 1)]
+  obtain ⟨φ, w⟩ := exists_blockWeight n t t' α hq
+  exact hsN_chanList_le_of_blockWeight hq hn (windowFactor_mem hq).1 (windowFactor_mem hq).2 w hW hX
 
 /-- **Many windows.** Let every window bring `‖X‖²` down by the factor `lam` if `E X = 0`. Then a word with `T`
 disjoint windows brings it down by the factor `lam^T`. -/

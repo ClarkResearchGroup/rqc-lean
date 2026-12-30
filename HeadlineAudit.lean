@@ -61,6 +61,8 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
+#print axioms StrongKDesign.randomGateGap
+#print axioms StrongKDesign.randomGateGapUpper
 #print axioms StrongKDesign.twoCopyWindowGap
 #print axioms StrongKDesign.twoCopyWindowProductGap
 #print axioms StrongKDesign.brickworkTwoCopyNorm
@@ -323,6 +325,8 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 example : StrongKDesign.WindowGap := StrongKDesign.windowGap
 example : StrongKDesign.WindowProductGap := StrongKDesign.windowProductGap
+example : StrongKDesign.RandomGateGap := StrongKDesign.randomGateGap
+example : StrongKDesign.RandomGateGapUpper := StrongKDesign.randomGateGapUpper
 example : StrongKDesign.TwoCopyWindowGap := StrongKDesign.twoCopyWindowGap
 example : StrongKDesign.TwoCopyWindowProductGap := StrongKDesign.twoCopyWindowProductGap
 example : StrongKDesign.BrickworkTwoCopyNorm := StrongKDesign.brickworkTwoCopyNorm

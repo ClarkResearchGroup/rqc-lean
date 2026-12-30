@@ -546,6 +546,7 @@ import Designs.Strong.Relative.Matchings.LayerNorm
 import Designs.Strong.Relative.Matchings.PairLayer
 import Designs.Strong.Relative.Matchings.RandomPair
 import Designs.Strong.Relative.Matchings.RegionTwirls
+import Designs.Strong.Relative.RandomGateGap
 import Designs.Strong.Relative.RandomPairsDesign
 import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
 import Designs.TwoCopies.ConflictCounts.BlockCriterionStatement

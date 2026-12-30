@@ -1022,6 +1022,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
 #print axioms StrongKDesign.hsN_chanList_le_of_isWindow
+-- The spectral gap of random gates is the smallest cut up to a constant (statements in Results/SpectralGap.lean, proofs
+-- in Designs/Strong/Relative/RandomGateGap.lean)
+#print axioms StrongKDesign.randomGateGap
+#print axioms StrongKDesign.randomGateGapUpper
+#print axioms StrongKDesign.hsN_annChanW_sub_haarCE_le_of_cut
 -- The best constant for two copies, which one-dimensional brickwork attains (statements in Results/SpectralGap.lean,
 -- proofs in Designs/Weak/Relative/SecondMoments/{WindowGap, BrickworkExtremal}.lean)
 #print axioms StrongKDesign.twoCopyWindowGap
