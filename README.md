@@ -43,5 +43,27 @@ Consider a d-dimensional system undergoing alternate rounds of random unitary ev
 
 We also give a nice description of the evolution of spectral properties in a version of this model with noise. 
 
-## Acknowledgments
-TODO
+# Acknowledgments
+The most defensible contributors list for this project contains either all humans or none. Nevertheless it seems useful to mention a few concrete contributions. 
+- LLMs:
+    - Claude models, primarily Opus 5.5/5.6, wrote all Lean code and developed most of the proof ideas (85 main instances and ~3,000 subagents)
+    - Astra 6.2/6.3 was responsible for the key steps in the $k > 2$ results
+- Humans who contributed non-public text, either prompts or research notes:
+    - Daniel Belkin (~1400 prompts, in total ~24,000 words)
+    - James Allen
+    - Antonio Mele
+    - Niklas Ziereis 
+    - Salvatore F.E. Oliviero
+- Those who contributed to discussions about the shape and goals of the repository:
+    - Júlia Barberà
+    - Teo Parella
+    - Jens Eisert
+    - Bryan Clark
+- Those whose conversations with me substantially influenced these results:
+    - Marcus Heinrich
+    - Jonas Haferkamp
+    - Nicholas LaRacuente
+    - Felix Leditzky
+    - Tianci Zhou
+- Public papers which were used very directly as ingredients in the Lean proofs:
+    - TODO: Fill in
