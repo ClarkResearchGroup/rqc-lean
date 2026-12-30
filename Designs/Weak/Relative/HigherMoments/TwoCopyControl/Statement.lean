@@ -16,12 +16,13 @@ inner product. The theorems bound `‖M - E‖_k` by `‖M - E‖_2`, the norm o
 about the circuit enters.
 
 * `GapOfTwoCopies`: `‖M - E‖_k ≤ ‖M - E‖_2^(1/2)` for `q ≥ 3` and every `k`, and for `q = 2` and `k ≤ 3`.
-* `GapOfTwoCopiesQubit`: `‖M - E‖_k ≤ ‖M - E‖_2^(1/3)` for qubits and every `k`.
+* `GapOfTwoCopiesQubit`: `‖M - E‖_k ≤ ‖M - E‖_2^0.42` for qubits and every `k`.
 * `ChainGapEqTwoCopies`: if all gates act on neighbouring sites of an open chain, then `‖M - E‖_k = ‖M - E‖_2` for
   `k ≥ 2`, in the range of `GapOfTwoCopies`.
 
 If a circuit is repeated `T` times, then `M^T - E = (M - E)^T`. So the time after which `‖M^T - E‖` is small is, up to
-the factor `2` (or `3`), the same for all `k ≥ 2`, and on a chain it is the same without a factor.
+the factor `2` (or `1/0.42 < 2.4` for qubits and `k ≥ 4`), the same for all `k ≥ 2`, and on a chain it is the same
+without a factor.
 -/
 
 open Matrix
@@ -46,13 +47,13 @@ def GapOfTwoCopies : Prop :=
       sqNorm (moment (scheduleLaw q S) k X - moment (haar (Reg n q)) k X) ≤ δ * sqNorm X
 
 /-- **Two copies control `k` copies, for qubits and every `k`.** As `GapOfTwoCopies`, for `q = 2` and every number `k`
-of copies, with the cube root `δ^(1/3)` in place of `√δ`. -/
+of copies, with `δ^0.42` in place of `√δ`. The statement is for squared norms, so the exponent is `21/25 = 2 · 0.42`. -/
 def GapOfTwoCopiesQubit : Prop :=
   ∀ (n k : ℕ) (S : RandomSchedule n) (δ : ℝ), 2 ≤ n → 0 ≤ δ →
     (∀ Z : Matrix ((Fin 2 → Reg n 2) × Unit) ((Fin 2 → Reg n 2) × Unit) ℂ,
       sqNorm (moment (scheduleLaw 2 S) 2 Z - moment (haar (Reg n 2)) 2 Z) ≤ δ ^ 2 * sqNorm Z) →
     ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n 2) × R) ((Fin k → Reg n 2) × R) ℂ),
-      sqNorm (moment (scheduleLaw 2 S) k X - moment (haar (Reg n 2)) k X) ≤ δ ^ (2 / 3 : ℝ) * sqNorm X
+      sqNorm (moment (scheduleLaw 2 S) k X - moment (haar (Reg n 2)) k X) ≤ δ ^ (21 / 25 : ℝ) * sqNorm X
 
 /-- **On an open chain `k` copies and two copies have the same norm.** Let `S` be a random list of gates on `n ≥ 2`
 sites of dimension `q`, with any distribution, and let every gate act on two neighbouring sites of the open chain. Let

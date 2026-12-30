@@ -6,10 +6,11 @@ import Designs.Strong.Relative.FromTwoDesigns.SwapDecay
 
 The proofs of `StrongRelOfStrongTwoDesigns` and `StrongRelOfStrongTwoDesignsGeneral`.
 
-1. A strong 2-design with relative error `a` reduces the purities by the factor `θ = n a / (q^n + 1 - n)`. The factors of
-   independent circuits multiply (`purityDecay_concat`).
-2. The purities control every number of copies: after `T` circuits, `‖Φ - E‖ ≤ θ^(T/3)` for all choices of queries to `U`
-   and `Ū`, and the relative error is at most `q^(2nk) θ^(T/3)` (`isStrongRelativeDesign_scheduleLaw_of_decay`).
+1. A strong 2-design with relative error `a` reduces the purities by the factor `θ = n a / (q^n + 1 - n)`. The factors
+   of independent circuits multiply (`purityDecay_concat`).
+2. The purities control every number of copies: after `T` circuits, `‖Φ - E‖ ≤ θ^(0.42 T)` for all choices of queries to
+   `U` and `Ū`, and the relative error is at most `q^(2nk) θ^(0.42 T)` (`isStrongRelativeDesign_scheduleLaw_of_decay`).
+   It is at most `ε` if `T log (1/θ) ≥ 2.4 (2 n k log q + log (1/ε))`, because `0.42 · 2.4 ≥ 1`.
 3. `θ` is exponentially small in `n`: `θ ≤ q^(-2n/3)` for `a = 1/2` (`rate_half_le`). So the number of circuits that
    compensates `q^(2nk)` is proportional to `k` and does not depend on `n`.
 
@@ -38,7 +39,6 @@ theorem lt_pow_add_one_sub (hq : 2 ≤ q) (n : ℕ) : (0 : ℝ) < (q : ℝ) ^ n 
 `StrongRelOfStrongTwoDesignsGeneral`. -/
 theorem strongRelOfStrongTwoDesignsGeneral : StrongRelOfStrongTwoDesignsGeneral := by
   intro q n k Bs a ε hq hn hk ha hna hε hε1 hB hT
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hD := lt_pow_add_one_sub hq n
   have hd := purityDecay_concat hq (by omega) ha.le Bs hB
@@ -47,20 +47,13 @@ theorem strongRelOfStrongTwoDesignsGeneral : StrongRelOfStrongTwoDesignsGeneral 
   have hθ1 : θ < 1 := by rw [hθ, div_lt_one hD]; exact hna
   have hinv : ((q : ℝ) ^ n + 1 - n) / (n * a) = θ⁻¹ := by rw [hθ, inv_div]
   rw [← hθ] at hd
-  rw [hinv, Real.log_inv, div_le_iff₀ (neg_pos.2 (Real.log_neg hθ0 hθ1)), one_div, Real.log_inv] at hT
-  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = Real.exp (Bs.length * Real.log θ / 3) := ⟨_, rfl⟩
-  have hx3 : x ^ 3 = θ ^ Bs.length := by
-    rw [hx, ← Real.exp_nat_mul, Nat.cast_ofNat, mul_div_cancel₀ _ (three_ne_zero' ℝ), Real.exp_nat_mul, Real.exp_log hθ0]
-  have hx1 : x ≤ 1 := by
-    rw [hx, Real.exp_le_one_iff]
-    have h1 : (Bs.length : ℝ) * Real.log θ ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (Real.log_neg hθ0 hθ1).le
-    linarith only [h1]
-  refine isStrongRelativeDesign_scheduleLaw_of_decay hq hn (hx ▸ (Real.exp_pos _).le) hx1 (hx3 ▸ hd) ?_
-  have hQ : (q : ℝ) ^ (k * n) = Real.exp ((k * n : ℕ) * Real.log q) := by rw [Real.exp_nat_mul, Real.exp_log hq0]
-  rw [hQ, hx, ← Real.exp_add, ← Real.exp_add, ← Real.le_log_iff_exp_le hε]
-  push_cast
-  linarith only [hT]
+  rw [hinv, Real.log_inv, div_le_iff₀ (neg_pos.2 (Real.log_neg hθ0 hθ1))] at hT
+  have hδ0 : 0 < θ ^ Bs.length := pow_pos hθ0 _
+  have hδ1 : θ ^ Bs.length ≤ 1 := pow_le_one₀ hθ0.le hθ1.le
+  refine isStrongRelativeDesign_scheduleLaw_of_decay hq hn hδ0.le hδ1 hd
+    (pow_mul_rpow_le_of_log_le (by omega) hδ0 hδ1 hε ?_)
+  rw [one_div (θ ^ _), Real.log_inv, Real.log_pow]
+  exact hT.trans_eq (mul_neg _ _)
 
 /-- For `a = 1/2` the rate is at most `q^(-2n/3)`, in integers. -/
 theorem cube_mul_sq_le (hq : 2 ≤ q) (hn : 2 ≤ n) :
@@ -113,7 +106,7 @@ theorem rate_half_le (hq : 2 ≤ q) (hn : 2 ≤ n) :
   push_cast at h2
   linarith only [h2]
 
-/-- **`9 k` strong 2-designs form a strong `k`-design**: the proof of `StrongRelOfStrongTwoDesigns`. -/
+/-- **`7.2 k` strong 2-designs form a strong `k`-design**: the proof of `StrongRelOfStrongTwoDesigns`. -/
 theorem strongRelOfStrongTwoDesigns : StrongRelOfStrongTwoDesigns := by
   intro q n k Bs ε hq hn hk hε hε1 hB hT
   have hq1 : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
@@ -123,15 +116,13 @@ theorem strongRelOfStrongTwoDesigns : StrongRelOfStrongTwoDesigns := by
   have hpos : 0 < Real.log (((q : ℝ) ^ n + 1 - n) / (n * (1 / 2))) := lt_of_lt_of_le (by linarith only [hL]) hr
   have hD := lt_pow_add_one_sub hq n
   have hnp : (0 : ℝ) < n * (1 / 2) := by linarith only [hn2]
-  have hε0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (one_le_one_div hε hε1)
   refine strongRelOfStrongTwoDesignsGeneral q n k Bs (1 / 2) ε hq hn hk one_half_pos
     ((one_lt_div hnp).1 ((Real.log_pos_iff (div_pos hD hnp).le).1 hpos)) hε hε1 hB ?_
   rw [div_le_iff₀ hpos]
   refine le_trans (le_of_eq ?_) (mul_le_mul hT hr (by linarith only [hL]) (Nat.cast_nonneg _))
-  have hn0 : (n : ℝ) ≠ 0 := by linarith only [hn2]
-  have hl0 : Real.log q ≠ 0 := (Real.log_pos hq1).ne'
-  field_simp
-  ring
+  have h1 : 3.6 * Real.log (1 / ε) / (n * Real.log q) * (n * Real.log q) = 3.6 * Real.log (1 / ε) :=
+    div_mul_cancel₀ _ hL.ne'
+  linear_combination (-(2 / 3) : ℝ) * h1
 
 end StrongKDesign
 

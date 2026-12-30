@@ -4,12 +4,13 @@ import Designs.Weak.Relative.HigherMoments.TwoCopyControl.AnyGraph
 /-!
 # Circuits of independent blocks, and a criterion for a strong `k`-design on two copies
 
-* `schedCE_append`, `schedCE_reversed_append`: the average over a circuit followed by an independent one is the composition
-  of the averages.
+* `schedCE_append`, `schedCE_reversed_append`: the average over a circuit followed by an independent one is the
+  composition of the averages.
 * `measChoi_scheduleLaw`: the Choi matrix of a random circuit is the image of the entangled state under the average.
-* **`isStrongRelativeDesign_scheduleLaw_of_decay`**: if the purities decay with the rate `x³`, then the circuit is a strong
-  `k`-design with relative error `q^(2nk) x`. This is where the gates have to be Haar random: two copies control all others
-  (`hsN_schedCE_le_of_decay`, `hsN_schedCE_le_of_decay_qubit`).
+* **`isStrongRelativeDesign_scheduleLaw_of_decay`**: if the purities decay with the rate `δ ≤ 1`, then the circuit is a
+  strong `k`-design with relative error `q^(2nk) δ^0.42`. This is where the gates have to be Haar random: two copies
+  control all others (`hsN_schedCE_le_of_decay`, `hsN_schedCE_le_of_decay_qubit`).
+* `pow_mul_rpow_le_of_log_le`: `q^(2nk) δ^0.42 ≤ ε` follows from `2.4 (2 n k log q + log (1/ε)) ≤ log (1/δ)`.
 -/
 
 open Matrix MeasureTheory
@@ -96,29 +97,46 @@ theorem hsN_bellOmega (X : Type*) [Fintype X] [DecidableEq X] : hsN (bellOmega X
 
 /-! ## The criterion -/
 
-/-- **Strong relative error from two copies**: if the purities decay with the rate `x³ ≤ 1`, then the circuit is a strong
-`k`-design with relative error `q^(2nk) x`. -/
-theorem isStrongRelativeDesign_scheduleLaw_of_decay (hq : 2 ≤ q) (hn : 2 ≤ n) {S : RandomSchedule n} {x ε : ℝ}
-    (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hd : PurityDecay q S (x ^ 3)) {k : ℕ}
-    (hε : (q : ℝ) ^ (k * n) * (x * (q : ℝ) ^ (k * n)) ≤ ε) :
+/-- **Strong relative error from two copies**: if the purities decay with the rate `δ ≤ 1`, then the circuit is a strong
+`k`-design with relative error `q^(2nk) δ^0.42`. -/
+theorem isStrongRelativeDesign_scheduleLaw_of_decay (hq : 2 ≤ q) (hn : 2 ≤ n) {S : RandomSchedule n} {δ ε : ℝ}
+    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hd : PurityDecay q S δ) {k : ℕ}
+    (hε : (q : ℝ) ^ (k * n) * (δ ^ (21 / 50 : ℝ) * (q : ℝ) ^ (k * n)) ≤ ε) :
     ApproxDesign.IsStrongRelativeDesign (scheduleLaw q S) k ε := by
-  have hδ : 0 ≤ x ^ 3 := pow_nonneg hx0 3
+  have hx0 : 0 ≤ δ ^ (21 / 50 : ℝ) := Real.rpow_nonneg hδ0 _
+  have hx2 : (δ ^ (21 / 50 : ℝ)) ^ 2 = δ ^ (21 / 25 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hδ0, show (21 / 50 : ℝ) * ((2 : ℕ) : ℝ) = 21 / 25 by norm_num]
   have hsec : ∀ p p' : ℕ, ∀ Y : Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ,
-      haarCE p p' (PReg n q p p') Y = 0 → hsN (schedCE p p' (PReg n q p p') S Y) ≤ x ^ 2 * hsN Y := by
+      haarCE p p' (PReg n q p p') Y = 0 →
+      hsN (schedCE p p' (PReg n q p p') S Y) ≤ (δ ^ (21 / 50 : ℝ)) ^ 2 * hsN Y := by
     intro p p' Y hY
+    rw [hx2]
     rcases hq.eq_or_lt with rfl | hq3
-    · have h := hsN_schedCE_le_of_decay_qubit hn hδ hd hY
-      rwa [← Real.rpow_natCast x 3, ← Real.rpow_mul hx0, show ((3 : ℕ) : ℝ) * (2 / 3) = (2 : ℕ) by norm_num,
-        Real.rpow_natCast] at h
-    · exact (hsN_schedCE_le_of_decay hq hn (threeSiteBound_of (k := p + p') (.inl hq3)) hδ hd hY).trans
-        (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hx0 hx1 (by norm_num)) (hsN_nonneg Y))
+    · exact hsN_schedCE_le_of_decay_qubit hn hδ0 hd hY
+    · have h1 := Real.rpow_le_rpow_of_exponent_ge' hδ0 hδ1 (by norm_num : (0 : ℝ) ≤ 21 / 25)
+        (by norm_num : (21 / 25 : ℝ) ≤ 1)
+      rw [Real.rpow_one] at h1
+      exact (hsN_schedCE_le_of_decay hq hn (threeSiteBound_of (k := p + p') (.inl hq3)) hδ0 hd hY).trans
+        (mul_le_mul_of_nonneg_right h1 (hsN_nonneg Y))
   refine isStrongRelativeDesign_of_hsN (by omega) (by positivity) (fun p p' hp => ?_) hε
   have h := hsec p p' _ (haarCE_sub_haarCE p p' (PReg n q p p') (bellOmega (PReg n q p p')))
   rw [map_sub, schedCE_haarCE] at h
   rw [measChoi_scheduleLaw, measChoi_haar, mul_pow]
-  refine h.trans (mul_le_mul_of_nonneg_left ((hsN_sub_haarCE_le _ _ _ _).trans ?_) (sq_nonneg x))
+  refine h.trans (mul_le_mul_of_nonneg_left ((hsN_sub_haarCE_le _ _ _ _).trans ?_) (sq_nonneg _))
   rw [hsN_bellOmega]
   exact pow_le_pow_left₀ (Nat.cast_nonneg _) (card_preg_le (by omega) hp) 2
+
+/-- The condition of the criterion in logarithms. It uses `0.42 · 2.4 ≥ 1`. -/
+theorem pow_mul_rpow_le_of_log_le (hq : 1 ≤ q) {δ ε : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hε : 0 < ε) {k : ℕ}
+    (h : 2.4 * (2 * (n * k * Real.log q) + Real.log (1 / ε)) ≤ Real.log (1 / δ)) :
+    (q : ℝ) ^ (k * n) * (δ ^ (21 / 50 : ℝ) * (q : ℝ) ^ (k * n)) ≤ ε := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+  have h0 : Real.log δ ≤ 0 := Real.log_nonpos hδ0.le hδ1
+  have hQ : (q : ℝ) ^ (k * n) = Real.exp ((k * n : ℕ) * Real.log q) := by rw [Real.exp_nat_mul, Real.exp_log hq0]
+  rw [one_div, one_div, Real.log_inv, Real.log_inv, show (2.4 : ℝ) = 12 / 5 by norm_num] at h
+  rw [hQ, Real.rpow_def_of_pos hδ0, ← Real.exp_add, ← Real.exp_add, ← Real.le_log_iff_exp_le hε]
+  push_cast
+  linarith only [h, h0]
 
 end StrongKDesign
 

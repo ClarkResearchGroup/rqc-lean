@@ -744,10 +744,15 @@ import Designs.Weak.Relative.HigherMoments.Steps.Laws
 import Designs.Weak.Relative.HigherMoments.Steps.Proof
 import Designs.Weak.Relative.HigherMoments.Steps.RunGain
 import Designs.Weak.Relative.HigherMoments.TwoCopyControl.AnyGraph
+import Designs.Weak.Relative.HigherMoments.TwoCopyControl.Concave
 import Designs.Weak.Relative.HigherMoments.TwoCopyControl.FewerCopies
+import Designs.Weak.Relative.HigherMoments.TwoCopyControl.FourQubits
 import Designs.Weak.Relative.HigherMoments.TwoCopyControl.Line
+import Designs.Weak.Relative.HigherMoments.TwoCopyControl.QubitTwirls
+import Designs.Weak.Relative.HigherMoments.TwoCopyControl.QubitWeight
 import Designs.Weak.Relative.HigherMoments.TwoCopyControl.Schedules
 import Designs.Weak.Relative.HigherMoments.TwoCopyControl.Statement
+import Designs.Weak.Relative.HigherMoments.TwoCopyControl.Weight
 import Designs.Weak.Relative.MatchingLabels
 import Designs.Weak.Relative.SecondMoments.Architectures
 import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement
