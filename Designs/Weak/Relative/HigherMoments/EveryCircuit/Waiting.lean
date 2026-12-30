@@ -74,7 +74,7 @@ structure Frontier (P : List (Finset (Fin n))) (O : Finset (Fin n)) (W' : List (
 theorem SameBlock.refl {P : List (Finset (Fin n))} (hP : ValidP P) (x : Fin n) : SameBlock P x x :=
   (hP.2 x).imp fun _ hB => ⟨hB.1, hB.2, hB.2⟩
 
-theorem SameBlock.symm {P : List (Finset (Fin n))} {x y : Fin n} (h : SameBlock P x y) : SameBlock P y x := by
+theorem SameBlock.swap {P : List (Finset (Fin n))} {x y : Fin n} (h : SameBlock P x y) : SameBlock P y x := by
   obtain ⟨B, hB, hx, hy⟩ := h
   exact ⟨B, hB, hy, hx⟩
 
@@ -87,7 +87,7 @@ theorem ValidP.eq_of_mem {P : List (Finset (Fin n))} (hP : ValidP P) {A B : Fins
 theorem linked_symm {P : List (Finset (Fin n))} {Λ : Fin 5 → List (Edge n)} :
     ∀ x y, Linked P Λ x y → Linked P Λ y x := by
   rintro x y (h | ⟨c, l, hl, h⟩)
-  · exact Or.inl h.symm
+  · exact Or.inl h.swap
   · exact Or.inr ⟨c, l, hl, h.elim (fun h' => Or.inr ⟨h'.2, h'.1⟩) fun h' => Or.inl ⟨h'.2, h'.1⟩⟩
 
 theorem Linked.mono {P : List (Finset (Fin n))} {Λ Λ' : Fin 5 → List (Edge n)} (h : ∀ c, ∀ l ∈ Λ c, l ∈ Λ' c)

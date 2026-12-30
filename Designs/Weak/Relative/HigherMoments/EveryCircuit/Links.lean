@@ -128,7 +128,7 @@ theorem exists_links {W : List (Edge n)} (hW : IsWindow W) {P : List (Finset (Fi
         exact F.partner x (hDZ c x hx) (hsame hzO hzy)
       · intro x hx y hy hxy
         rcases List.mem_cons.1 hy with rfl | hy
-        · exact hΛO c x hx (hsame hzO hxy.symm)
+        · exact hΛO c x hx (hsame hzO hxy.swap)
         · exact h6 x hx y hy hxy
   -- all sites are connected with `o`
   have hall : ∀ x, Relation.ReflTransGen (Linked P fun c => Λ c ++ L c) x o := fun x => by

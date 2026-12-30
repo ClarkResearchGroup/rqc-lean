@@ -189,7 +189,7 @@ theorem exists_sideLinks_all (hP : ValidP P) (Sd : Fin n → List (Fin n)) (cl c
     choose E' hE1 hE2 hE3 using hE'
     -- sites of `Sd a` are not in the blocks of `A`
     have hne : ∀ x ∈ A, ∀ y z, SameBlock P x y → SameBlock P a z → ¬ SameBlock P y z := fun x hx y z hy hz hyz =>
-      hA1 x hx ((hz.trans hP hyz.symm).trans hP hy.symm)
+      hA1 x hx ((hz.trans hP hyz.swap).trans hP hy.swap)
     refine ⟨fun c => L' c ++ L c, fun c => D' c ++ D c, fun c => E' c ++ E c, fun c => Q' c ++ Q c,
       fun c => (H'.waiting c).append (H.waiting c), fun c => ?_, fun c z hz => ?_, fun c => ?_, fun c => ?_,
       fun c => ?_, fun c x hx => ?_, fun x hx z hz => ?_⟩
@@ -209,7 +209,7 @@ theorem exists_sideLinks_all (hP : ValidP P) (Sd : Fin n → List (Fin n)) (cl c
       omega
     · refine List.pairwise_append.2 ⟨hE2 c, H.separated c, fun x hx y hy hxy => ?_⟩
       obtain ⟨a', ha', hy', -⟩ := H.ends_mem c y hy
-      exact hne a' ha' y x hy' (hE3 c x hx).1 hxy.symm
+      exact hne a' ha' y x hy' (hE3 c x hx).1 hxy.swap
     · rcases List.mem_append.1 hx with hx | hx
       · exact ⟨a, List.mem_cons_self, hE3 c x hx⟩
       · obtain ⟨a', ha', hx'⟩ := H.ends_mem c x hx

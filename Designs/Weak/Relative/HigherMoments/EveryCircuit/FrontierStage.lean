@@ -189,7 +189,7 @@ theorem partners (c : Fin 5) {Y : List (Fin n)} (hY : Y.Nodup)
       fun x y => ¬ SameBlock P x y := h.rest.separated c
   obtain ⟨Y', h2, h3⟩ := List.subperm_of_subset hY fun z hz =>
     List.mem_filter.2 ⟨(hY' z hz).1, decide_eq_true (hY' z hz).2⟩
-  exact (((List.Perm.refl _).append (h2.map b')).pairwise_iff fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.symm).1
+  exact (((List.Perm.refl _).append (h2.map b')).pairwise_iff fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.swap).1
     (h1.sublist ((List.Sublist.refl _).append (h3.map b')))
 
 theorem partners_nodup (c : Fin 5) : ((waitAt w D c).map b').Nodup :=
@@ -333,7 +333,7 @@ theorem size (c : Fin 5) : (threadSites (T' c ++ (Q c ++ atLevel 0 (tourIn (bare
 
 theorem A_unique {a a' : Fin n} (ha : a ∈ A) (ha' : a' ∈ A) (haa : SameBlock P a a') : a = a' := by
   by_contra hne
-  exact rel_of_pairwise (R := fun x y => ¬ SameBlock P x y) (fun h' h'' => h' h''.symm) h.sep a ha a' ha' hne haa
+  exact rel_of_pairwise (R := fun x y => ¬ SameBlock P x y) (fun h' h'' => h' h''.swap) h.sep a ha a' ha' hne haa
 
 /-- The ends of the links of a class in the new blocks of this stage. -/
 theorem ends_separated (c : Fin 5) :
@@ -346,7 +346,7 @@ theorem ends_separated (c : Fin 5) :
     · exact (List.not_mem_nil hy).elim
   refine List.pairwise_append.2 ⟨h.side.separated c, List.pairwise_append.2 ⟨?_, ?_, ?_⟩, ?_⟩
   · obtain ⟨Y, h1, h2⟩ := List.subperm_of_subset (entries_nodup (h.tour_nodup c)) fun a ha => (h.mem_entries_used ha).1
-    exact (h1.pairwise_iff fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.symm).1 (h.sep.sublist h2)
+    exact (h1.pairwise_iff fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.swap).1 (h.sep.sublist h2)
   · split_ifs
     · exact List.pairwise_singleton _ _
     · exact .nil
@@ -412,8 +412,8 @@ theorem separated {TL : Fin 5 → List (Edge n)} (hTL : ∀ c, linkEnds (TL c) =
       · exact (h.mem_waitAt hz).1
       · exact (mem_oldSites.1 (List.mem_of_mem_filter hz)).1
   have h4 := List.pairwise_append.2 ⟨h2, h.ends_separated c, fun x hx y hy hxy => h.same_ne (h.ends_mem hy) (h3 x hx)
-    hxy.symm⟩
-  refine (List.Perm.pairwise_iff (fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.symm) ?_).1 h4
+    hxy.swap⟩
+  refine (List.Perm.pairwise_iff (fun {x y} (hxy : ¬ SameBlock P x y) h' => hxy h'.swap) ?_).1 h4
   rw [h.map_partners c, linkEnds_append, linkEnds_append, hTL c]
   refine List.Perm.trans ?_ ((((List.Perm.refl _).append ((h.side.ends c).symm.append
     (tourSite_perm b' (used c w)).symm))).append_right _)
@@ -466,7 +466,7 @@ theorem connected {TL : Fin 5 → List (Edge n)}
       refine ⟨z, List.mem_cons_of_mem _ h2, ?_⟩
       rwa [h.update_old h2]
     · obtain ⟨a, ha, hza⟩ := h.cover z (h.waits z hz).1 hzO
-      have h2 := h.side.connected a ha z (mem_sideSites.2 ⟨⟨hz, hzO, hzp⟩, hza.symm⟩)
+      have h2 := h.side.connected a ha z (mem_sideSites.2 ⟨⟨hz, hzO, hzp⟩, hza.swap⟩)
       refine ⟨u, List.mem_cons_self, ?_⟩
       rw [Function.update_self]
       exact (h1.trans (linked_path_mono (fun c l hl => List.mem_append_right _ (List.mem_append_left _ hl)) h2)).trans

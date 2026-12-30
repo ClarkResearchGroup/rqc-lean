@@ -89,7 +89,7 @@ theorem grown_closed (hP : ValidP P) (hO : ∀ B ∈ P, B ⊆ O ∨ Disjoint B O
     (hx : x ∈ grown P O p) : y ∈ grown P O p := by
   rcases mem_grown.1 hx with h1 | ⟨z, hz, hzp⟩
   · exact mem_grown.2 (Or.inl (mem_of_sameBlock hO h h1))
-  · exact mem_grown.2 (Or.inr ⟨z, h.symm.trans hP hz, hzp⟩)
+  · exact mem_grown.2 (Or.inr ⟨z, h.swap.trans hP hz, hzp⟩)
 
 theorem grown_blocks (hP : ValidP P) (hO : ∀ B ∈ P, B ⊆ O ∨ Disjoint B O) :
     ∀ B ∈ P, B ⊆ grown P O p ∨ Disjoint B (grown P O p) := by
@@ -211,12 +211,10 @@ theorem TourStage.pair {p : List (Edge n)} {u v : Fin n} (h : TourStage p u) (hv
   · obtain ⟨k, f', hk, hr⟩ := hrun (fun _ => []) (fun x => if x = u then t.reverse else []) id (by
       intro a _
       refine ⟨Even.zero, ?_, fun x hx => ?_⟩
-      · dsimp only
-        split_ifs
+      · split_ifs
         · exact ht'
         · exact Even.zero
-      · dsimp only at hx
-        split_ifs at hx
+      · split_ifs at hx
         · exact htu x (by simpa using hx)
         · exact (List.not_mem_nil hx).elim) (by simp) c F i hi hF f
     refine ⟨k, f', t.reverse, by simpa using hk, Or.inr rfl, ?_⟩
@@ -231,12 +229,10 @@ theorem TourStage.pair {p : List (Edge n)} {u v : Fin n} (h : TourStage p u) (hv
   · obtain ⟨k, f', hk, hr⟩ := hrun (fun x => if x = u then t else []) (fun _ => []) id (by
       intro a _
       refine ⟨?_, Even.zero, fun x hx => ?_⟩
-      · dsimp only
-        split_ifs
+      · split_ifs
         · exact ht
         · exact Even.zero
-      · dsimp only at hx
-        rw [List.append_nil] at hx
+      · rw [List.append_nil] at hx
         split_ifs at hx
         · exact htu x hx
         · exact (List.not_mem_nil hx).elim) (by simp) c F i hi hF f
@@ -258,10 +254,10 @@ theorem exists_other_classes {a b : Fin 5} (hab : a ≠ b) : ∃ g : Fin 3 → F
   have hs : (Finset.univ \ {a, b} : Finset (Fin 5)).card = 3 := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_pair hab]
     rfl
-  refine ⟨(Finset.univ \ {a, b} : Finset (Fin 5)).orderEmbOfFin hs, OrderEmbedding.injective _, fun i => ?_,
+  refine ⟨(Finset.univ \ {a, b} : Finset (Fin 5)).orderEmbOfFin hs, RelEmbedding.injective _, fun i => ?_,
     fun c hc => ?_⟩
   · have h1 := Finset.orderEmbOfFin_mem (Finset.univ \ {a, b} : Finset (Fin 5)) hs i
-    simpa using h1
+    simpa only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert, Finset.mem_singleton] using h1
   · have h1 : c ∈ Set.range ((Finset.univ \ {a, b} : Finset (Fin 5)).orderEmbOfFin hs) := by
       rw [Finset.range_orderEmbOfFin]
       simpa using hc
@@ -331,8 +327,8 @@ theorem frontier_step {P : List (Finset (Fin n))} (hP : ValidP P) {O : Finset (F
     · obtain ⟨a, ha, haz⟩ := h1
       refine ⟨a, fun a' ha' haz' => ?_⟩
       by_contra hne
-      exact rel_of_pairwise (R := fun x y => ¬ SameBlock P x y) (fun h' h'' => h' h''.symm) hAsep a ha a' ha' hne
-        (haz.trans hP haz'.symm)
+      exact rel_of_pairwise (R := fun x y => ¬ SameBlock P x y) (fun h' h'' => h' h''.swap) hAsep a ha a' ha' hne
+        (haz.trans hP haz'.swap)
     · exact ⟨z, fun a' ha' haz' => (h1 ⟨a', ha', haz'⟩).elim⟩
   choose rep hrep using hrep
   obtain ⟨pr', hpr', hold, hexit, hside⟩ : ∃ pr' : Fin n → Fin 5 × Fin 5, (∀ z, (pr' z).1 ≠ (pr' z).2) ∧
@@ -365,7 +361,7 @@ theorem frontier_step {P : List (Finset (Fin n))} (hP : ValidP P) {O : Finset (F
         obtain ⟨h1, h2⟩ := hsideA a ha x hx
         obtain ⟨h3, h4⟩ := hsideA a ha y hy
         have h5 := List.pairwise_map.1 (List.pairwise_append.1 (F'.separated (cl a))).2.1
-        refine rel_of_pairwise (R := fun x y => ¬ SameBlock P (b' x) (b' y)) (fun h' h'' => h' h''.symm) h5 x
+        refine rel_of_pairwise (R := fun x y => ¬ SameBlock P (b' x) (b' y)) (fun h' h'' => h' h''.swap) h5 x
           (List.mem_filter.2 ⟨h1, by simp [h2]⟩) y (List.mem_filter.2 ⟨h3, by simp [h4]⟩) hxy ?_
         rw [hbb]
         exact .refl hP _
@@ -448,7 +444,8 @@ theorem frontier_step {P : List (Finset (Fin n))} (hP : ValidP P) {O : Finset (F
     obtain ⟨c₃, rfl⟩ := hgs c hc
     rw [tourIn_map _ hg, tourOut_map _ hg]
     exact hrun (fun _ => []) (fun _ => []) b'
-      (fun a _ => ⟨Even.zero, Even.zero, fun x hx => (List.not_mem_nil hx).elim⟩) (fun z hz => hb z (mem_exitSites.1 hz).1) c₃ F 0 (by norm_num) hFu f)
+      (fun a _ => ⟨Even.zero, Even.zero, fun x hx => (List.not_mem_nil hx).elim⟩)
+      (fun z hz => hb z (mem_exitSites.1 hz).1) c₃ F 0 (by norm_num) hFu f)
     fun i t F hi ht htu hFu f => hst.pair hvu hvp i t F hi ht htu hFu f
   exact ⟨_, Λ, T, h1⟩
 
@@ -484,7 +481,7 @@ theorem exists_frontier (P : List (Finset (Fin n))) (hP : ValidP P) (W : List (E
           obtain rfl := hw.eq_nil
           obtain ⟨f', h1⟩ := Run.pass_all (T := []) (W := W) (fun x hx => (List.not_mem_nil hx).elim) none f
           exact ⟨0, f', Nat.zero_le _, h1⟩ }
-  · push_neg at hall
+  · push Not at hall
     obtain ⟨B, hB, hBO⟩ := hall
     obtain ⟨x, hxB, hxO⟩ := Finset.not_subset.1 hBO
     obtain ⟨o, ho, hxo⟩ := hW x
