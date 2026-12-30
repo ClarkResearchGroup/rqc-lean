@@ -246,6 +246,12 @@ theorem siteMass_zero : siteMass (0 : TwoMat n q) = 0 := by
   have h := siteMass_smul 0 (0 : TwoMat n q)
   rwa [Complex.ofReal_zero, zero_smul, zero_mul] at h
 
+theorem re_wallPair_le_siteMass {X : TwoMat n q} (h : ∀ A, 0 ≤ (wallPair X A).re) (x : Fin n) :
+    (wallPair X {x}).re ≤ siteMass X :=
+  (le_add_of_nonneg_right (h {x}ᶜ)).trans (Finset.single_le_sum
+    (f := fun y : Fin n => (wallPair X {y}).re + (wallPair X {y}ᶜ).re) (fun _ _ => add_nonneg (h _) (h _))
+    (Finset.mem_univ x))
+
 /-- For sites in `B` and for sites outside `B`: the size of `{x} ∆ B`. -/
 theorem q_pow_symmDiff (hq : 1 ≤ q) (x : Fin n) (B : Finset (Fin n)) :
     (q : ℝ) ^ (symmDiff {x} B).card = (if x ∈ B then (q : ℝ) ^ B.card / q else (q : ℝ) ^ B.card * q) ∧
@@ -259,17 +265,13 @@ theorem q_pow_symmDiff (hq : 1 ≤ q) (x : Fin n) (B : Finset (Fin n)) :
   · have h1 : symmDiff {x} B = B.erase x := by
       ext y
       by_cases hy : y = x <;> simp [Finset.mem_symmDiff, hy, hx]
-    have h2 : (symmDiff {x} B)ᶜ = insert x Bᶜ := by
-      ext y
-      by_cases hy : y = x <;> simp [Finset.mem_symmDiff, hy, hx]
+    have h2 : (symmDiff {x} B)ᶜ = insert x Bᶜ := by rw [h1, Finset.compl_erase]
     rw [ite_eq_left hx, ite_eq_left hx, h2, h1, key B hx, key' Bᶜ (by simpa using hx)]
     exact ⟨rfl, rfl⟩
   · have h1 : symmDiff {x} B = insert x B := by
       ext y
       by_cases hy : y = x <;> simp [Finset.mem_symmDiff, hy, hx]
-    have h2 : (symmDiff {x} B)ᶜ = Bᶜ.erase x := by
-      ext y
-      by_cases hy : y = x <;> simp [Finset.mem_symmDiff, hy, hx]
+    have h2 : (symmDiff {x} B)ᶜ = Bᶜ.erase x := by rw [h1, Finset.compl_insert]
     rw [ite_eq_right hx, ite_eq_right hx, h2, h1, key' B hx, key Bᶜ (by simpa using hx)]
     exact ⟨rfl, rfl⟩
 
@@ -472,8 +474,7 @@ theorem siteMass_schedSq_pow_le (hq : 2 ≤ q) {S : RandomSchedule n} {θ : ℝ}
   induction m with
   | zero =>
     refine ⟨hX, le_of_eq ?_⟩
-    rw [Nat.mul_zero, pow_zero, one_mul]
-    rfl
+    rw [Nat.mul_zero, pow_zero, pow_zero, one_mul, Module.End.one_apply]
   | succ m ih =>
     rw [schedSq_pow_succ]
     have h1 := ih.1.schedCE hq S
@@ -497,9 +498,11 @@ theorem wallPair_allSwaps (q : ℕ) (A : Finset (Fin n)) : wallPair (allSwaps n 
     ((∑ B : Finset (Fin n), (q : ℝ) ^ n * (q : ℝ) ^ B.card : ℝ) : ℂ) := by
   have h1 : Function.Involutive fun B : Finset (Fin n) => (symmDiff A B)ᶜ := fun B => by
     ext x
-    by_cases hx : x ∈ A <;> by_cases hx' : x ∈ B <;> simp [Finset.mem_symmDiff, hx, hx']
-  rw [wallPair, allSwaps, Finset.mul_sum, trace_sum, Complex.ofReal_sum, ← h1.bijective.sum_comp]
-  exact Finset.sum_congr rfl fun B _ => wallPair_wallOp A B
+    simp only [Finset.mem_compl, Finset.mem_symmDiff]
+    tauto
+  have h2 := h1.bijective.sum_comp fun B : Finset (Fin n) => (((q : ℝ) ^ n * (q : ℝ) ^ B.card : ℝ) : ℂ)
+  rw [wallPair, allSwaps, Finset.mul_sum, trace_sum, Complex.ofReal_sum]
+  exact (Finset.sum_congr rfl fun B _ => wallPair_wallOp A B).trans h2
 
 /-- The pairings of the sum of all swaps, without its Haar average, are those of a product state up to a constant. -/
 theorem re_wallPair_allSwaps_sub [NeZero q] (hq : 2 ≤ q) (hn : 1 ≤ n) (A : Finset (Fin n)) :
@@ -564,13 +567,9 @@ theorem purityDecay_concat (hq : 2 ≤ q) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 ≤
   · rw [hZ]
     exact mul_pos hc0 (wallPair_purityExcess_pos hq hA)
   · have h3 := (siteMass_schedSq_pow_le hq (pow_nonneg hθ _) h1 h2 hsum m).2
-    rw [← hfix m, ← map_sub, mul_comm] at h3
-    refine le_trans ?_ h3
-    exact (le_add_of_nonneg_right (hm0 m _)).trans (Finset.single_le_sum
-      (f := fun x : Fin n => (wallPair ((schedSq 2 0 Unit (RandomSchedule.concat Bs) ^ m)
-        (allSwaps n q - haarCE 2 0 Unit (allSwaps n q))) {x}).re + (wallPair ((schedSq 2 0 Unit (RandomSchedule.concat Bs) ^ m)
-          (allSwaps n q - haarCE 2 0 Unit (allSwaps n q))) {x}ᶜ).re)
-      (fun y _ => add_nonneg (hm0 m _) (hm0 m _)) (Finset.mem_univ x))
+    have h4 := (map_sub (schedSq 2 0 Unit (RandomSchedule.concat Bs) ^ m) (allSwaps n q)
+      (haarCE 2 0 Unit (allSwaps n q))).trans (congrArg _ (hfix m))
+    exact ((re_wallPair_le_siteMass (hm0 m) x).trans_eq (congrArg siteMass h4)).trans (h3.trans_eq (mul_comm _ _))
 
 end StrongKDesign
 

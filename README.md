@@ -28,6 +28,8 @@ For random gates, where each gate acts on a random pair of qudits, the spectral 
 
 For every random circuit of two-qudit Haar gates, two copies control $t$ copies. Let $\|M-E\|_t$ be the norm of the $t$-th moment operator $M$ minus its Haar value $E$. Then $\|M-E\|_t\le\|M-E\|_2^{1/2}$ if $q\ge3$ or $t\le3$, and $\|M-E\|_t\le\|M-E\|_2^{1/3}$ for qubits and every $t$ (`gapOfTwoCopies`, `gapOfTwoCopiesQubit`). If all gates act on neighbouring sites of an open chain, then $\|M-E\|_t=\|M-E\|_2$ for every $t\ge2$, if $q\ge3$ or $t\le3$ (`chainGapEqTwoCopies`). For qubits this was known for brickwork and for one random gate per step ([arXiv:2609.40164](https://arxiv.org/abs/2609.40164)).
 
+Consequently strong $k$-designs can be built from strong 2-designs. Take independent random circuits of two-qudit Haar gates, each of which is a strong 2-design with relative error $1/2$, and run them one after the other. Then $9k$ of them form a strong $k$-design with constant relative error, whatever the circuits are; for relative error $\varepsilon$ add $\frac{9\log(1/\varepsilon)}{2n\log q}$ (`strongRelOfStrongTwoDesigns`). The gates must be Haar random: random Clifford gates have the same second moments and never form a $k$-design for large $k$.
+
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in [arXiv:2411.13739](https://arxiv.org/abs/2411.13739) and [arXiv:2511.12700](https://arxiv.org/abs/2511.12700). 
 

@@ -12,7 +12,8 @@ Take independent random circuits of two-site Haar gates, each of which is an app
 other. How many of them form a `k`-design with relative error `ε` for all queries to `U, Uᵀ, U†, Ū`?
 
 * `StrongRelOfStrongTwoDesigns`: if each one is a strong 2-design with relative error `1/2`, then `9 k` of them, plus
-  `9 log (1/ε) / (2 n log q)`. So the depth of a strong `k`-design is at most `9 k` times the depth of a strong 2-design.
+  `9 log (1/ε) / (2 n log q)`. So for a circuit that is repeated with fresh gates, the number of repetitions for a strong
+  `k`-design is at most `9 k` times the number for a strong 2-design.
 * `StrongRelOfStrongTwoDesignsGeneral`: the same for any relative error `a` of the 2-designs.
 * `StrongRelOfTwoDesigns`: if each one is only a 2-design with an additive error `a < 1`, in the weakest sense (the diamond
   norm for two parallel queries to `U`), then about `(8 n k log q + 3 log (1/ε)) / log (1/a)` of them.

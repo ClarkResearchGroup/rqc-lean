@@ -536,6 +536,13 @@ import Designs.Strong.Relative.DegreeDecay.ShortChain
 import Designs.Strong.Relative.DegreeDecay.Statement
 import Designs.Strong.Relative.DegreeDecay.Theorem19
 import Designs.Strong.Relative.EveryArchitecture
+import Designs.Strong.Relative.FromTwoDesigns.AdditiveProof
+import Designs.Strong.Relative.FromTwoDesigns.Blocks
+import Designs.Strong.Relative.FromTwoDesigns.Statement
+import Designs.Strong.Relative.FromTwoDesigns.StrongProof
+import Designs.Strong.Relative.FromTwoDesigns.SwapDecay
+import Designs.Strong.Relative.FromTwoDesigns.SwapMoments
+import Designs.Strong.Relative.FromTwoDesigns.TraceBound
 import Designs.Strong.Relative.FromWeak
 import Designs.Strong.Relative.MatchingDesign
 import Designs.Strong.Relative.MatchingNorm
