@@ -53,6 +53,7 @@ theorem trace_single_one (i j : δ) : (Matrix.single i j (1 : ℂ)).trace = if i
 theorem trace_single_mul_single_one (i j : δ) : (Matrix.single i j (1 : ℂ) * Matrix.single j i 1).trace = 1 := by
   rw [Matrix.trace_single_mul, one_smul, Matrix.single_apply_same]
 
+omit [DecidableEq δ] [DecidableEq δ₁] in
 theorem trace_embFst (f : δ ≃ δ₁ × δ₂) (M : Matrix δ₁ δ₁ ℂ) :
     (embFst f M).trace = M.trace * Fintype.card δ₂ := by
   have h : (embFst f M).trace = (M ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)).trace :=
@@ -76,6 +77,7 @@ theorem sum_units_form (a b : ℂ) :
     Finset.card_univ, nsmul_eq_mul]
   ring
 
+omit [DecidableEq δ] in
 /-- The same for the matrix units of a tensor factor. -/
 theorem sum_units_form_embFst (f : δ ≃ δ₁ × δ₂) (a b : ℂ) :
     ∑ i : δ₁, ∑ j : δ₁, (a * ((embFst f (Matrix.single i j (1 : ℂ))).trace *
@@ -136,7 +138,9 @@ theorem sum_four_comm {A B M : Type*} [Fintype A] [Fintype B] [AddCommMonoid M] 
 /-- A sum of nonnegative terms over the image of an injective map is at most the full sum. -/
 theorem sum_comp_le_of_injective {A B : Type*} [Fintype A] [Fintype B] {j : A → B} (hj : Function.Injective j)
     {f : B → ℝ} (hf : ∀ b, 0 ≤ f b) : ∑ a, f (j a) ≤ ∑ b, f b := by
-  have h : ∑ a, f (j a) = ∑ b ∈ Finset.univ.map ⟨j, hj⟩, f b := (Finset.sum_map _ _ _).symm
+  have h : ∑ a, f (j a) = ∑ b ∈ Finset.univ.map ⟨j, hj⟩, f b := by
+    rw [Finset.sum_map]
+    rfl
   rw [h]
   exact Finset.sum_le_univ_sum_of_nonneg hf
 
@@ -162,8 +166,18 @@ theorem exists_bilin_eq_trace {δ : Type*} [Fintype δ] [DecidableEq δ] (hδ : 
       have ek : k = ∑ i, ∑ j, k i j • Matrix.single i j (1 : ℂ) := by
         conv_lhs => rw [Matrix.matrix_eq_sum_single k]
         simp only [Matrix.smul_single, smul_eq_mul, mul_one]
-      conv_lhs => rw [eh, ek]
-      simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Finset.mul_sum]
+      have e4 : φ h = ∑ i, ∑ j, h i j • φ (Matrix.single i j 1) := by
+        conv_lhs => rw [eh]
+        simp only [map_sum, map_smul]
+      have e5 : ∀ ψ : Matrix δ δ ℂ →ₗ[ℂ] ℂ, ψ k = ∑ m, ∑ n, k m n * ψ (Matrix.single m n 1) := fun ψ => by
+        conv_lhs => rw [ek]
+        simp only [map_sum, map_smul, smul_eq_mul]
+      rw [e4, LinearMap.sum_apply]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [LinearMap.sum_apply]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [LinearMap.smul_apply, smul_eq_mul, e5, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun m _ => Finset.mul_sum _ _ _
     have e2 : (T * (h ⊗ₖ k)).trace = ∑ j, ∑ n, ∑ i, ∑ m,
         φ (Matrix.single i j 1) (Matrix.single m n 1) * (h i j * k m n) := by
       simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kronecker_apply]
@@ -323,9 +337,9 @@ that turn conjugation by `w` into conjugation by the unitary `Lu w`, and let `Z`
 the sum of `⟨Z, pairB (L r h) (L' r k) Y⟩` over `r` is `a tr h tr k + b tr (h k)`. -/
 theorem exists_form {δ ρ : Type*} [Fintype δ] [DecidableEq δ] [Fintype ρ] (hδ : 2 ≤ Fintype.card δ) {Z Y : H}
     (L L' : ρ → Matrix δ δ ℂ →ₗ[ℂ] Matrix κ κ ℂ) (Lu : Matrix.unitaryGroup δ ℂ → Matrix.unitaryGroup κ ℂ)
-    (hL : ∀ r w h, L r ((w : Matrix δ δ ℂ) * h * (w : Matrix δ δ ℂ)ᴴ) =
+    (hL : ∀ r (w : Matrix.unitaryGroup δ ℂ) h, L r ((w : Matrix δ δ ℂ) * h * (w : Matrix δ δ ℂ)ᴴ) =
       (Lu w : Matrix κ κ ℂ) * L r h * (Lu w : Matrix κ κ ℂ)ᴴ)
-    (hL' : ∀ r w h, L' r ((w : Matrix δ δ ℂ) * h * (w : Matrix δ δ ℂ)ᴴ) =
+    (hL' : ∀ r (w : Matrix.unitaryGroup δ ℂ) h, L' r ((w : Matrix δ δ ℂ) * h * (w : Matrix δ δ ℂ)ᴴ) =
       (Lu w : Matrix κ κ ℂ) * L' r h * (Lu w : Matrix κ κ ℂ)ᴴ)
     (hZ : ∀ w, (P.R (embSndU (Equiv.refl (σ × κ)) (Lu w)) : H →L[ℂ] H) Z = Z)
     (hY : ∀ w, (P.R (embSndU (Equiv.refl (σ × κ)) (Lu w)) : H →L[ℂ] H) Y = Y) :
@@ -658,7 +672,8 @@ theorem permU_conj_single (π : Equiv.Perm κ) (a b : κ) :
     (permU π.symm : Matrix κ κ ℂ) * Matrix.single a b 1 * (permU π.symm : Matrix κ κ ℂ)ᴴ =
       Matrix.single (π a) (π b) 1 := by
   ext i j
-  have h : ((permU π.symm : Matrix κ κ ℂ) * Matrix.single a b 1 * (permU π.symm : Matrix κ κ ℂ)ᴴ) i j =
+  have h : ((permU π.symm : Matrix κ κ ℂ) * Matrix.single a b 1 * (permU π.symm : Matrix κ κ ℂ)ᴴ :
+      Matrix κ κ ℂ) i j =
       Matrix.single a b (1 : ℂ) (π.symm i) (π.symm j) := by
     simp only [permU, Matrix.conjTranspose_permMatrix, Equiv.Perm.permMatrix, PEquiv.mul_toMatrix_toPEquiv,
       PEquiv.toMatrix_toPEquiv_mul, Matrix.submatrix_apply, id, Equiv.Perm.inv_def, Equiv.symm_symm]
@@ -669,13 +684,13 @@ theorem phaseU_conj_single (k a b : κ) :
     (phaseU k : Matrix κ κ ℂ) * Matrix.single a b 1 * (phaseU k : Matrix κ κ ℂ)ᴴ =
       ((if a = k then Complex.I else 1) * star (if b = k then Complex.I else 1)) • Matrix.single a b 1 := by
   ext i j
-  have h : ((phaseU k : Matrix κ κ ℂ) * Matrix.single a b 1 * (phaseU k : Matrix κ κ ℂ)ᴴ) i j =
+  have h : ((phaseU k : Matrix κ κ ℂ) * Matrix.single a b 1 * (phaseU k : Matrix κ κ ℂ)ᴴ :
+      Matrix κ κ ℂ) i j =
       (if i = k then Complex.I else 1) * Matrix.single a b (1 : ℂ) i j * star (if j = k then Complex.I else 1) := by
     simp only [phaseU, Matrix.diagonal_conjTranspose, Matrix.mul_diagonal, Matrix.diagonal_mul, Pi.star_apply]
   rw [h, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
   by_cases hij : a = i ∧ b = j
-  · obtain ⟨rfl, rfl⟩ := hij
-    rw [ite_eq_left ⟨rfl, rfl⟩]
+  · rw [ite_eq_left hij, hij.1, hij.2]
     ring
   · rw [ite_eq_right hij]
     ring
@@ -737,7 +752,7 @@ theorem offDiag_apply_eq_sum (Y : H) : Q.offDiag g₀ g₁ Y = ∑ m, ∑ n, Q.o
     exact Finset.sum_congr rfl fun m _ => single_kronecker_single_one a b m m
   rw [offDiag, h, h]
   simp only [map_sum, LinearMap.sum_apply, _root_.sum_apply]
-  rfl
+  exact Finset.sum_comm
 
 variable {g₀ g₁}
 
@@ -812,8 +827,10 @@ theorem norm_sq_offDiag_le (hg : g₀ ≠ g₁) (hδ : 2 ≤ Fintype.card δ) (h
       ‖Q.pairB (Matrix.single g.1 g.2 1) (Matrix.single g'.1 g'.2 1) Y‖ ^ 2 ≤ 7 * c ^ 2) :
     ‖Q.offDiag g₀ g₁ Y‖ ^ 2 * (Fintype.card δ : ℝ) ^ 2 ≤ 43 * c ^ 2 := by
   obtain ⟨m, n, hmn⟩ := Fintype.one_lt_card_iff.mp (by omega : 1 < Fintype.card δ)
-  set M : ℝ := Fintype.card δ with hMdef
-  have hM : 2 ≤ M := by exact_mod_cast hδ
+  set M : ℝ := (Fintype.card δ : ℝ) with hMdef
+  have hM : 2 ≤ M := by
+    rw [hMdef]
+    exact_mod_cast hδ
   set F : H := Q.offDiag g₀ g₁ Y with hF
   set x : ℝ := ‖Q.offDiagPart g₀ g₁ Y m n‖ ^ 2 with hx
   -- the form `⟨F Y, pairB (e₀₁ ⊗ h) (e₁₀ ⊗ k) Y⟩`
@@ -1004,12 +1021,12 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
           (((Fintype.card ν * ((Fintype.card γ * Fintype.card μ : ℝ) ^ 2 - 1) * t +
             c₀ / (Fintype.card γ * Fintype.card μ) : ℝ) : ℝ) : ℂ) • Y‖ ^ 2 ≤
         (Fintype.card γ : ℝ) ^ 4 * ‖Q.offDiag g₀ g₁ Y‖ ^ 2 := by
-  set x : ℝ := Fintype.card γ with hxdef
-  set y : ℝ := Fintype.card μ with hydef
-  set z : ℝ := Fintype.card ν with hzdef
-  have hx : 1 < x := by exact_mod_cast hγ
-  have hy : 1 ≤ y := by exact_mod_cast Nat.one_le_iff_ne_zero.2 Fintype.card_ne_zero
-  have hz : 1 < z := by exact_mod_cast hν
+  set x : ℝ := (Fintype.card γ : ℝ) with hxdef
+  set y : ℝ := (Fintype.card μ : ℝ) with hydef
+  set z : ℝ := (Fintype.card ν : ℝ) with hzdef
+  have hx : 1 < x := hxdef ▸ Nat.one_lt_cast.2 hγ
+  have hy : 1 ≤ y := hydef ▸ Nat.one_le_cast.2 Fintype.card_pos
+  have hz : 1 < z := hzdef ▸ Nat.one_lt_cast.2 hν
   have hx0 : 0 < x := by linarith only [hx]
   have hy0 : 0 < y := by linarith only [hy]
   have hz0 : 0 < z := by linarith only [hz]
@@ -1062,8 +1079,8 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
   have e3 : ⟪Y, F⟫_ℂ = b₁ * (y * z) := by
     have h := h₁ (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ))
       (Matrix.single g₁ g₀ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ))
-    rw [← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, Matrix.trace_kronecker, trace_single_mul_single_one,
-      trace_single_one, ite_eq_right hg, zero_mul, zero_mul, mul_zero, zero_add, one_mul, Matrix.one_mul,
+    rw [← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, Matrix.trace_kronecker, Matrix.trace_kronecker,
+      trace_single_mul_single_one, trace_single_one, ite_eq_right hg, zero_mul, zero_mul, mul_zero, zero_add, one_mul, Matrix.one_mul,
       Matrix.trace_one, Fintype.card_prod, Nat.cast_mul, ← hyC, ← hzC] at h
     exact h
   have e4 : ⟪Y, Q.casOn (blockHat σ (blockFst γ μ ν)) Y⟫_ℂ = a₁ * (x * y * z ^ 2) + b₁ * ((x * y) ^ 2 * z) := by
@@ -1117,19 +1134,22 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
       (Matrix.single (j, m') (i, m) 1) Y⟫_ℂ).trans ?_
     refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun m' _ => Finset.sum_congr rfl fun i _ =>
       Finset.sum_congr rfl fun j _ => ?_
-    rw [← single_kronecker_single_one, ← single_kronecker_single_one]
+    rw [← single_kronecker_single_one i j m m', ← single_kronecker_single_one j i m' m]
     rfl
   -- the two values of the trace identity
   have hfa : embFst (blockFst γ μ ν) (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix μ μ ℂ)) =
       Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ) := by
     rw [embFst_blockFst, Matrix.one_kronecker_one]
-  have hstar : ∀ {ω : Type _} [Fintype ω] [DecidableEq ω], (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix ω ω ℂ))ᴴ =
-      Matrix.single g₁ g₀ (1 : ℂ) ⊗ₖ (1 : Matrix ω ω ℂ) := fun {ω} _ _ => by
+  have hstar₁ : (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix μ μ ℂ))ᴴ =
+      Matrix.single g₁ g₀ (1 : ℂ) ⊗ₖ (1 : Matrix μ μ ℂ) := by
+    rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_single, star_one, Matrix.conjTranspose_one]
+  have hstar : (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ))ᴴ =
+      Matrix.single g₁ g₀ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ) := by
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_single, star_one, Matrix.conjTranspose_one]
   have k1 : (y : ℂ) * ((‖Ta‖ ^ 2 : ℝ) : ℂ) = ((x * y : ℂ) ^ 2 - 1) * ⟪Ta, F⟫_ℂ := by
     have h := Q.trace_mul_inner_blockT hγμ (blockFst γ μ ν) hY (h₀ := Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix μ μ ℂ))
       (by rw [Matrix.trace_kronecker, trace_single_one, ite_eq_right hg, zero_mul])
-    rw [hfa, hstar, hstar, ← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, trace_single_mul_single_one, one_mul,
+    rw [hfa, hstar₁, hstar, ← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, trace_single_mul_single_one, one_mul,
       Matrix.one_mul, Matrix.trace_one, hself, Fintype.card_prod, Nat.cast_mul, ← hxC, ← hyC] at h
     exact h
   have k2 : ((‖Tc‖ ^ 2 : ℝ) : ℂ) = ((x : ℂ) ^ 2 - 1) * ⟪Tc, F⟫_ℂ := by
@@ -1250,12 +1270,12 @@ theorem exists_mean_variance_le [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (hν
     have h := mul_le_mul_of_nonneg_right hsc hc.le
     linarith only [h])
   rw [Fintype.card_prod, Nat.cast_mul] at hF
-  set x : ℝ := Fintype.card γ with hxdef
-  set y : ℝ := Fintype.card μ with hydef
-  set z : ℝ := Fintype.card ν with hzdef
-  have hx : 1 < x := by exact_mod_cast hγ
-  have hy : 1 ≤ y := by exact_mod_cast Nat.one_le_iff_ne_zero.2 Fintype.card_ne_zero
-  have hz : 1 < z := by exact_mod_cast hν
+  set x : ℝ := (Fintype.card γ : ℝ) with hxdef
+  set y : ℝ := (Fintype.card μ : ℝ) with hydef
+  set z : ℝ := (Fintype.card ν : ℝ) with hzdef
+  have hx : 1 < x := hxdef ▸ Nat.one_lt_cast.2 hγ
+  have hy : 1 ≤ y := hydef ▸ Nat.one_le_cast.2 Fintype.card_pos
+  have hz : 1 < z := hzdef ▸ Nat.one_lt_cast.2 hν
   have hx0 : 0 < x := by linarith only [hx]
   have hy0 : 0 < y := by linarith only [hy]
   have hz0 : 0 < z := by linarith only [hz]
@@ -1270,8 +1290,17 @@ theorem exists_mean_variance_le [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (hν
         c * ((x * y) ^ 2 - 1) / ((x * y * z) ^ 2 * z * ((x * y * z) ^ 2 - 1)) * z ^ 2 +
         c₀ / (x * y) * (((x * y * z) ^ 2 - (x * y) ^ 2) / ((x * y * z) ^ 2 - 1)) := by
       rw [h1]
-      have hN2' := hN2.ne'
+      have hu0 : x * y ≠ 0 := by positivity
+      have hz0' : z ≠ 0 := hz0.ne'
+      obtain ⟨u, hu⟩ : ∃ u, u = x * y := ⟨_, rfl⟩
+      obtain ⟨w, hw⟩ : ∃ w, w = (u * z) ^ 2 - 1 := ⟨_, rfl⟩
+      have hw0 : w ≠ 0 := by
+        rw [hw, hu]
+        exact hN2.ne'
+      rw [← hu] at hu0
+      rw [← hu, ← hw]
       field_simp
+      rw [hw]
       ring
     have h3 : 0 ≤ (x * y * z) ^ 2 - (x * y) ^ 2 := by
       have h4 : (x * y * z) ^ 2 - (x * y) ^ 2 = (x * y) ^ 2 * (z ^ 2 - 1) := by ring
