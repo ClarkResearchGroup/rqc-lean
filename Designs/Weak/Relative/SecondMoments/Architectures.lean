@@ -38,9 +38,8 @@ variable {n q : ℕ}
 /-- **Connected windows, on every architecture**: the proof of `RelativeDesignFixedSchedule`. -/
 theorem relativeDesignFixedSchedule : RelativeDesignFixedSchedule := by
   intro n q L R S ε hq hn hε hε1 hW hR
-  have h : sameTypeCount n q ε ≤ R := hR
   exact (isRelativeDesign_circuitLaw_iff (by omega) S 2 ε).2
-    ((relErr_iff_weakRelLe (q := q) (by omega) S ε).1 (relErr_of_windows hn hq hε hε1 hW h))
+    ((relErr_iff_weakRelLe (q := q) (by omega) S ε).1 (relErr_of_windows hn hq hε hε1 hW hR))
 
 /-- `log (2 n μ²/ε) + ((q+1)/(q-1))² log (5.4 q² n²/((q-1)² ε)) + 2 ≤ 10 log (16 q n²/ε)`, with `x = q`, `y = n`. -/
 private theorem rate_le {x y ε : ℝ} (hx : 2 ≤ x) (hy : 2 ≤ y) (hε : 0 < ε) (hε1 : ε ≤ 1) :

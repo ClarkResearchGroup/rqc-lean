@@ -21,7 +21,7 @@ gives `RelErr S ε`, and `theorem1Same` turns it into the bound on the advantage
 * `circuit_gateEquiv`, `gateEquiv_measurePreserving`: the circuits and the gate laws agree;
 * `circuitMoment_Xchoi`, `haarMoment_Xchoi`: the moments at `Xchoi` are the Choi matrices of `RelErr`;
 * `relErr_of_momentBetween`: `MomentBetween (toGateList S) (1 − ε) (1 + ε)` gives `RelErr S ε`;
-* `relErr_of_windows`: `R ≥ sameTypeCount n q ε` windows give `RelErr S ε`;
+* `relErr_of_windows`: `R ≥ log (2n/ε) / log ((q+1)²/(4q))` windows give `RelErr S ε`;
 * `sameTypeWindows : SameTypeWindows`.
 -/
 
@@ -147,17 +147,37 @@ theorem relErr_of_momentBetween {L : ℕ} {S : Fin L → Edge n} {ε : ℝ}
   rw [circuitMoment_Xchoi, haarMoment_Xchoi] at h1 h2
   exact ⟨h1, h2⟩
 
-/-- **The bridge**: `R ≥ sameTypeCount n q ε` windows give relative error `ε`. -/
+/-- **The bridge**: `R ≥ log (2n/ε) / log ((q+1)²/(4q))` windows give relative error `ε`. -/
 theorem relErr_of_windows {L R : ℕ} {S : Fin L → Edge n} {ε : ℝ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hε : 0 < ε)
-    (hε1 : ε ≤ 1) (hW : HasWindows S R IsWindow) (hR : sameTypeCount n q ε ≤ R) : RelErr (q := q) S ε := by
+    (hε1 : ε ≤ 1) (hW : HasWindows S R IsWindow)
+    (hR : Real.log (2 * n / ε) / Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) ≤ R) : RelErr (q := q) S ε := by
   refine relErr_of_momentBetween (BlockEquilibration.designCorollary n q ε (toGateList S) hn hq hε hε1 ?_)
   have hK : (R : ℝ) ≤ BlockEquilibration.windowNumber (toGateList S) := by
     exact_mod_cast le_windowNumber_of_hasWindows hn hW
-  exact (show sameTypeCount n q ε ≤ R from hR).trans hK
+  exact hR.trans hK
+
+/-- `sameTypeCount n q ε` is at least the number of windows that `relErr_of_windows` needs. -/
+private theorem windows_le_sameTypeCount {ε : ℝ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    Real.log (2 * n / ε) / Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) ≤ sameTypeCount n q ε := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hL : 0 ≤ Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) := by
+    refine Real.log_nonneg ?_
+    rw [one_le_div (by linarith)]
+    nlinarith only [sq_nonneg ((q : ℝ) - 1)]
+  have h1 : Real.log (2 * n / ε) = Real.log 2 + Real.log n + Real.log (1 / ε) := by
+    rw [Real.log_div (mul_pos two_pos hn0).ne' hε.ne', Real.log_mul two_ne_zero hn0.ne', one_div, Real.log_inv]
+    ring
+  have h2 := Real.log_le_log two_pos hn2
+  have h3 := Real.log_nonneg ((one_le_div hε).2 hε1)
+  rw [sameTypeCount, div_mul_eq_mul_div, h1]
+  exact div_le_div_of_nonneg_right (by linarith) hL
 
 /-- Same-type experiments: `R ≥ sameTypeCount n q ε` windows give advantage `≤ ε`. -/
 theorem sameTypeWindows : SameTypeWindows := by
   intro n q _ L R S ε hn hq hε hε1 hW hR Q₁ Q₂ hQ α _ _ x
-  exact theorem1Same n q L S ε hε.le (relErr_of_windows hn hq hε hε1 hW hR) Q₁ Q₂ hQ α x
+  have h := relErr_of_windows hn hq hε hε1 hW ((windows_le_sameTypeCount hn hq hε hε1).trans hR)
+  exact theorem1Same n q L S ε hε.le h Q₁ Q₂ hQ α x
 
 end StrongDesign

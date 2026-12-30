@@ -281,44 +281,23 @@ private theorem theta_lt_one' {q : ℝ} (hq : 1 < q) : theta q < 1 := by
 
 /-- The arithmetic of the corollary: enough windows give `1 ≤ K` and `δ ≤ ε/2`. -/
 private theorem window_arith {q ε : ℝ} (hn : 2 ≤ n) (hq : 1 < q) (hε : 0 < ε) (hε1 : ε ≤ 1) {K : ℕ}
-    (hK : 2 / Real.log ((q + 1) ^ 2 / (4 * q)) * (Real.log n + Real.log (1 / ε)) ≤ K) :
+    (hK : Real.log (2 * n / ε) / Real.log ((q + 1) ^ 2 / (4 * q)) ≤ K) :
     1 ≤ K ∧ delta n q K ≤ ε / 2 := by
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hnpos : (0 : ℝ) < n := by linarith
   have hθ0 := theta_pos' hq
-  have hθ1 := theta_lt_one' hq
   have hL : Real.log ((q + 1) ^ 2 / (4 * q)) = -Real.log (theta q) := by
     rw [theta, ← Real.log_inv, inv_div]
-  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log ((q + 1) ^ 2 / (4 * q)) := ⟨_, rfl⟩
-  rw [← hLdef] at hK hL
-  have hLpos : 0 < L := by
-    rw [hL]
-    linarith [Real.log_neg hθ0 hθ1]
-  have hlogn : Real.log 2 ≤ Real.log n := Real.log_le_log (by norm_num) hn2
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hA : 0 ≤ Real.log (1 / ε) :=
-    Real.log_nonneg (by rw [le_div_iff₀ hε]; linarith)
-  have hKL : 2 * (Real.log n + Real.log (1 / ε)) ≤ K * L := by
-    have := mul_le_mul_of_nonneg_right hK hLpos.le
-    have e : 2 / L * (Real.log n + Real.log (1 / ε)) * L =
-        2 * (Real.log n + Real.log (1 / ε)) := by
-      field_simp
-    rwa [e] at this
+  rw [hL, div_le_iff₀ (neg_pos.2 (Real.log_neg hθ0 (theta_lt_one' hq)))] at hK
+  have hlog : 0 < Real.log (2 * n / ε) := Real.log_pos (by rw [one_lt_div hε]; linarith)
   have hK1 : 1 ≤ K := by
     rcases Nat.eq_zero_or_pos K with h | h
-    · rw [h] at hKL
-      simp only [Nat.cast_zero, zero_mul] at hKL
+    · rw [h, Nat.cast_zero, zero_mul] at hK
       linarith
     · exact h
   have hθK : theta q ^ K ≤ ε / (2 * n) := by
     apply (Real.log_le_log_iff (pow_pos hθ0 K) (by positivity)).mp
-    rw [Real.log_pow, Real.log_div hε.ne' (by positivity), Real.log_mul (by norm_num) hnpos.ne']
-    have h1 : Real.log (1 / ε) = -Real.log ε := by rw [one_div, Real.log_inv]
-    have hc : (K : ℝ) * Real.log (theta q) = -(K * L) := by
-      rw [hL]
-      ring
-    rw [hc]
-    rw [h1] at hKL hA
+    rw [Real.log_pow, ← inv_div, Real.log_inv]
     linarith
   have hθKpos : 0 ≤ theta q ^ K := (pow_pos hθ0 K).le
   refine ⟨hK1, ?_⟩

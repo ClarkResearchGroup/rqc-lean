@@ -64,11 +64,12 @@ open StrongKDesign
 open ApproxDesign (IsRelativeDesign circuitLaw scheduleLaw)
 
 /-- **Connected windows, on every architecture.** A fixed schedule that contains
-`R ≥ (2/log ((q+1)²/(4q))) (log n + log (1/ε))` disjoint blocks of consecutive gates, each of which connects all sites,
-is a weak 2-design with relative error `ε`. The gates between the blocks are arbitrary. -/
+`R ≥ log (2n/ε) / log ((q+1)²/(4q))` disjoint blocks of consecutive gates, each of which connects all sites, is a weak
+2-design with relative error `ε`. The gates between the blocks are arbitrary. For qubits `8.5 log (2n/ε)` blocks are
+enough. -/
 def RelativeDesignFixedSchedule : Prop :=
   ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → HasWindows S R IsWindow →
-    2 / log (((q : ℝ) + 1) ^ 2 / (4 * q)) * (log n + log (1 / ε)) ≤ R → IsRelativeDesign (circuitLaw q S) 2 ε
+    log (2 * n / ε) / log (((q : ℝ) + 1) ^ 2 / (4 * q)) ≤ R → IsRelativeDesign (circuitLaw q S) 2 ε
 
 /-- **One-dimensional brickwork** in depth `(log n + log (1/ε)) / log ((q² + 1)/(2q)) + 30`, for either first layer `s`.
 The coefficient of `log (n/ε)` cannot be improved: the lower bound for brickwork on an even number of sites,
