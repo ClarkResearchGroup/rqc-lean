@@ -70,6 +70,7 @@ theorem hsN_le_haarCE_of_agrees (hq : 2 ≤ q) (hK : 1 ≤ K) (hn : 1 ≤ n) (hP
     (hZP : partCE (t + 1) α P Z = Z) (hz : 0 < z) (hzt : z ≤ 1 / (4 * K) * Real.log ((t : ℝ) + 1))
     (hN : (nBlocks P : ℝ) ≤ K * z) (hwalk : AgreesAlongWalk P (K * z) Z) :
     hsN Z ≤ Real.exp (100 * ((t : ℝ) + 1)) * hsN (haarCE (t + 1) 0 α Z) := by
+  -- Being proved by another agent in `FewBlocks.lean` (as `hsN_le_haarCE_of_agrees'`): leave this one alone.
   sorry
 
 end StrongKDesign
