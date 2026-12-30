@@ -94,9 +94,9 @@ def RelRandomEdgeBoundaryLower : Prop :=
     IsRelativeDesign (randomEdgeLaw q w T) k ε → c * (k * cutCap k A) ≤ cutW w A * T
 
 /-- **Every fixed or random schedule: the size of the set counts.** There are absolute constants `c > 0` and `k₀` with
-the following property. Let the circuit with random schedule `X` be a weak `k`-design with relative error `ε ≤ 1`, `k₀ ≤ k`
-and `k² ≤ q^n`. Then for every set `A` of sites the mean number `m` of gates with exactly one end in `A` satisfies
-`c k min(|A|, |Aᶜ|, log (2k)) ≤ (q⁴ − 1) log (k + 1) m`. -/
+the following property. Let the circuit with random schedule `X` be a weak `k`-design with relative error `ε ≤ 1`,
+`k₀ ≤ k` and `k² ≤ q^n`. Then for every set `A` of sites the mean number `m` of gates with exactly one end in `A`
+satisfies `c k min(|A|, |Aᶜ|, log (2k)) ≤ (q⁴ − 1) log (k + 1) m`. -/
 def RelCutSizeOrderLower : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ k₀ : ℕ, ∀ (n q k : ℕ) (X : RandomSchedule n) (A : Finset (Fin n)) (ε : ℝ),
     2 ≤ q → k₀ ≤ k → k ^ 2 ≤ q ^ n → 0 < ε → ε ≤ 1 → IsRelativeDesign (scheduleLaw q X) k ε →
