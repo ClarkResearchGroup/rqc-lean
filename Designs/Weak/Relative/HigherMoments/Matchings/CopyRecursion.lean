@@ -151,8 +151,8 @@ theorem dropChan_matchOut (s : ℕ) : DropChan fun t α _ _ => matchOut (q := q)
 /-- **The gain of one random matching** for the potential `crossPot / 200000` is `1 / (200000 · 20000)`, for every cap
 `m`. -/
 theorem capGain_matchOut (hq : 2 ≤ q) (hn : 1 ≤ n) (m s : ℕ) :
-    CapGain m (1 / 4000000000) (fun P => 1 / 200000 * crossPot P) (fun t α _ _ => matchOut (q := q) t 0 α n s)
-      fun t α _ _ => matchOut t 0 α n (s + 1) := by
+    CapGain m (1 / 4000000000) (fun P => 1 / 200000 * crossPot P) (fun P => 1 / 200000 * crossPot P)
+      (fun t α _ _ => matchOut (q := q) t 0 α n s) fun t α _ _ => matchOut t 0 α n (s + 1) := by
   intro t α _ _ Y _ b N hN h P hP B hB hmax
   refine (hsN_partCE_matchOut_succ_le t α hq hn Y s (by norm_num) le_rfl hN h hP).trans
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hN.le)
@@ -168,9 +168,9 @@ theorem exists_hsN_partCE_matchOut_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ �
         Real.exp (C * k + 1 / 200000 * crossPot P) * hsN (haarCE t 0 α Y) := by
   obtain ⟨C, hC, h⟩ := exists_start_of_gain hq
   refine ⟨4000000000 * C, by linarith only [hC], fun n k s hn hk hkn hs t ht α _ _ Y hY P hP => ?_⟩
-  have h1 := h n k (Nat.clog q (2 * k ^ 2)) s (1 / 4000000000) (fun P => 1 / 200000 * crossPot P)
+  have h1 := h n k (Nat.clog q (2 * k ^ 2)) s (1 / 4000000000) (fun _ P => 1 / 200000 * crossPot P)
     (fun s t α _ _ => matchOut t 0 α n s) hn hk hkn (Nat.le_pow_clog (by omega) _) (by norm_num) (by norm_num)
-    (fun P _ => mul_nonneg (by norm_num) (crossPot_nonneg P)) dropChan_matchOut
+    (fun _ P _ => mul_nonneg (by norm_num) (crossPot_nonneg P)) dropChan_matchOut
     (fun j _ => capGain_matchOut hq (by omega) _ j) (by linarith only [hs]) t ht α Y hY P hP
   refine h1.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hsN_nonneg _))
   have h2 := mul_nonneg hC.le (Nat.cast_nonneg k : (0 : ℝ) ≤ k)

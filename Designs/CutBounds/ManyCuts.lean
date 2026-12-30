@@ -547,12 +547,12 @@ theorem card_filter_big_le {ι : Type*} [Fintype ι] (hE : 0 < reE G) {B : ι �
   have h4 : (4 : ℝ) ≤ S.card := by exact_mod_cast (by omega : 4 ≤ S.card)
   nlinarith only [h1, h2, h3, h4, hEr]
 
-theorem exp_neg_two_mul_le {w : ℝ} (hw0 : 0 ≤ w) (hw : w ≤ 1 / 2) : Real.exp (-(2 * w)) ≤ 1 - w := by
-  have h1 : 1 + 2 * w ≤ Real.exp (2 * w) := by linarith [Real.add_one_le_exp (2 * w)]
+theorem exp_neg_two_mul_le {w : ℝ} (hw0 : 0 ≤ w) (hw : w ≤ 2 / 3) : Real.exp (-(2 * w)) ≤ 1 - w := by
+  have h1 := Real.quadratic_le_exp_of_nonneg (mul_nonneg zero_le_two hw0)
   rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by linarith)]
   refine le_trans ?_ h1
   rw [inv_le_iff_one_le_mul₀ (by linarith)]
-  nlinarith only [mul_nonneg hw0 (sub_nonneg.2 hw)]
+  nlinarith only [hw0, mul_nonneg hw0 (sub_nonneg.2 hw), mul_nonneg (mul_nonneg hw0 hw0) (sub_nonneg.2 hw)]
 
 /-- **Lower bound from disjoint sets.** If `T` gates have sector-`(2, 0)` error at most `1/4` and there are `r` disjoint
 nonempty proper sets of sites with at most `b` boundary edges each, then `T ≥ (E/(4b)) (log r − 9)`. -/
@@ -579,7 +579,7 @@ theorem manyCuts_lower (hq : 2 ≤ q) (hn : 2 ≤ n) (hE : 0 < reE G) {r b T : �
       have h4 : ((bd G (B i)).card : ℝ) / reE G ≤ 1 / 2 := by
         rw [div_le_iff₀ hEr]
         linarith
-      refine le_trans ?_ (pow_le_pow_left₀ (Real.exp_pos _).le (exp_neg_two_mul_le (by positivity) h4) T)
+      refine le_trans ?_ (pow_le_pow_left₀ (Real.exp_pos _).le (exp_neg_two_mul_le (by positivity) (by linarith)) T)
       rw [← Real.exp_nat_mul]
       refine Real.exp_le_exp.2 ?_
       have h5 := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h3 hEr.le) (Nat.cast_nonneg (α := ℝ) T)

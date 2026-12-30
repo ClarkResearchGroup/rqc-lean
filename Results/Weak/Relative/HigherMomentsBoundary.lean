@@ -15,9 +15,8 @@ import Results.Definitions.Laws
 `RelKDesign` and `RelRandomEdge` (`Results/Weak/Relative/HigherMoments.lean`) use only that every set of sites is
 crossed, and their counts contain `k log (2k)`. This file uses that larger sets are crossed more often. A set `A`
 counts with `cutCap k A = min(|A|, |Aᶜ|, log (2k))`, and `h` is a constant with `h · cutCap k A ≤` (weight of the edges
-across `A`) for every `A`. The count is `(k + log n) / h`, times the largest degree for fixed circuits, plus a term for
-`ε`; it has no factor `log (2k)`. All statements assume `k⁸ ≤ qⁿ`, and their constants depend on `q` only (and on the
-dimension of the grid).
+across `A`) for every `A`. The count is `(k + log n) / h` plus a term for `ε`; it has no factor `log (2k)`. All
+statements assume `k⁸ ≤ qⁿ`, and their constants depend on `q` only (and on the dimension of the grid).
 
 * `RelRandomEdgeBoundary`: random gates with any distribution of the pairs.
 * `RelRandomEdgeOrder`: for `k ≥ log n` this count has the exact order, for every distribution of the pairs:
@@ -29,9 +28,9 @@ dimension of the grid).
   this bound for qubits and large `n`, without the condition `k⁸ ≤ 2ⁿ`.
 * `RelGridRandomEdge`: random edges of a grid in `D` dimensions, `C n ((k + log n) (log 2k)^(1/D) + log (1/ε))` gates.
   The factor `(log 2k)^(1/D)` is necessary: apply `RelRandomEdgeBoundaryLower` to a cube of about `log (2k)` sites.
-* `RelWindowsBoundary`: fixed circuits in which every window contains all edges of a graph `G`, in any order; the graph
-  may change from window to window. For graphs of bounded degree with `cutEdges G A ≥ η min(|A|, |Aᶜ|)` (expanders)
-  order `k + log (n/ε)` windows are enough.
+* `RelWindowsBoundary`: fixed circuits. A window is good if enough of its gates lead out of every set of sites, compared
+  with the number of gates at a site; repeated gates count separately, and the windows may be different. For graphs of
+  bounded degree with `cutEdges G A ≥ η min(|A|, |Aᶜ|)` (expanders) order `k + log (n/ε)` windows are enough.
 * `RelGridBrickwork`: brickwork on a grid in `D` dimensions with any order of the layers, depth of order
   `(k + log n) (log 2k)^(1/D) + log (1/ε)`. For `D = 1` the theorem `RelBrickworkLinear`
   (`Results/Weak/Relative/HigherMomentsBrickwork.lean`) is better.
@@ -97,21 +96,27 @@ def RelGridRandomEdge : Prop :=
         Real.log (1 / ε))) ≤ T →
       IsRelativeDesign (randomEdgeLaw q (reW G) T) k ε
 
-/-- **Fixed circuits whose windows contain every edge of a graph.** Call a list of gates good if it contains every edge
-of some connected graph `G` with degrees at most `Δ`, `Δ ≥ 1`, in which at least `h · min(|A|, |Aᶜ|, log (2k))` edges,
-`h > 0`, lead out of every nonempty proper set `A` of sites. If `k⁸ ≤ qⁿ`, then every fixed schedule with
-`K ≥ C (Δ (k + log n) / h + log(1/ε))` disjoint good windows is a weak `k`-design with relative error `ε ≤ 1`. The graph
-may be different for every window, the order of the gates in a window is arbitrary, and there may be any other gates in
-and between the windows. `C` depends on `q` only. -/
+/-- The gate list `W` has boundary at least `h`: the gates of `W` can be given weights `x i ≥ 0` such that the gates at
+every site have total weight at most `1`, and the gates with exactly one end in `A` have total weight at least
+`h · min(|A|, |Aᶜ|, log (2k))`, for every nonempty proper set `A` of sites. Repeated gates count separately. If every
+site has at most `Δ ≥ 1` gates, then the weights `1/Δ` satisfy the condition on the sites. -/
+def HasBoundary {n : ℕ} (k : ℕ) (h : ℝ) (W : List (Edge n)) : Prop :=
+  ∃ x : Fin W.length → ℝ, (∀ i, 0 ≤ x i) ∧
+    (∀ v : Fin n, ∑ i with (W.get i).1.1 = v ∨ (W.get i).1.2 = v, x i ≤ 1) ∧
+    ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ ∑ i with IsConflict A (W.get i), x i
+
+/-- **Fixed circuits, in terms of the gates across the boundaries of small sets.** If `k⁸ ≤ qⁿ`, then every fixed
+schedule with `K ≥ C ((k + log n) / h + log(1/ε))` disjoint windows, each of which has boundary at least `h > 0`
+(`HasBoundary`), is a weak `k`-design with relative error `ε ≤ 1`. The windows may be different from each other, the
+order of the gates in a window is arbitrary, and there may be any other gates in and between the windows. `C` depends on
+`q` only.
+
+Example: if every window contains every edge of a connected graph with degrees at most `Δ`, in which at least
+`η · min(|A|, |Aᶜ|, log (2k))` edges lead out of every `A`, then `h = η / Δ`. -/
 def RelWindowsBoundary : Prop :=
-  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
-    ∀ (n k Δ L K : ℕ) (S : Fin L → Edge n) (h ε : ℝ),
-      2 ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 0 < ε → ε ≤ 1 → 1 ≤ Δ → 0 < h →
-      HasWindows S K (fun W => ∃ (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj), G.Connected ∧
-        (∀ v, G.degree v ≤ Δ) ∧
-        (∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ cutEdges G A) ∧ CoversG G W) →
-      C * (Δ * (k + Real.log n) / h + Real.log (1 / ε)) ≤ K →
-      IsRelativeDesign (circuitLaw q S) k ε
+  ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧ ∀ (n k L K : ℕ) (S : Fin L → Edge n) (h ε : ℝ),
+    2 ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 0 < ε → ε ≤ 1 → 0 < h → HasWindows S K (HasBoundary k h) →
+    C * ((k + Real.log n) / h + Real.log (1 / ε)) ≤ K → IsRelativeDesign (circuitLaw q S) k ε
 
 /-- **Brickwork on a grid.** On the `D`-dimensional grid with `n = L^D` sites, if `k⁸ ≤ qⁿ`, then `2 D s` layers with
 `s ≥ C ((k + log n) (log 2k)^(1/D) + log(1/ε))` form a weak `k`-design with relative error `ε ≤ 1`, for every order `σ`

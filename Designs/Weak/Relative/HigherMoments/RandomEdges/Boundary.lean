@@ -51,6 +51,7 @@ theorem capGain_annChanW (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {w : Edge n →
     (hw1 : ∑ e, w e = 1) {h : ℝ} (hh : 0 ≤ h)
     (hcut : ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ cutW w A) (s : ℕ) :
     CapGain (q := q) (capLen q k) (h / (2 * 10 ^ 9)) (fun P => 1 / 200000 * potPhi P)
+      (fun P => 1 / 200000 * potPhi P)
       (fun t α _ _ => annChanW t 0 α w s) fun t α _ _ => annChanW t 0 α w (s + 1) := by
   intro t α _ _ Y _ b N hN hb P hP B hB hmax
   have h1 := annK_succ_le_exp t α hq hw0 hw1 Y s (x := N⁻¹) (y := 0) (a := 1 / 200000) (b := b)
@@ -178,9 +179,9 @@ theorem exists_hsN_annChanW_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k 
   -- the start
   have h0 : ∀ P, ValidP P → hsN (partCE t α P (annChanW t 0 α w (a + 0) Y)) ≤
       Real.exp (C₀ * k + 1 / 200000 * potPhi P) * hsN (haarCE t 0 α Y) := by
-    refine hstart n k (capLen q k) a (h / (2 * 10 ^ 9)) (fun P => 1 / 200000 * potPhi P)
+    refine hstart n k (capLen q k) a (h / (2 * 10 ^ 9)) (fun _ P => 1 / 200000 * potPhi P)
       (fun j t α _ _ => annChanW t 0 α w j) hn hk hkn (le_pow_capLen hq k) (by positivity) ?_
-      (fun P _ => mul_nonneg (by norm_num) (iter_potPhi_nonneg P)) (fun j => dropChan_annChanW hw.1 hw.2.1 j)
+      (fun _ P _ => mul_nonneg (by norm_num) (iter_potPhi_nonneg P)) (fun j => dropChan_annChanW hw.1 hw.2.1 j)
       (fun j _ => capGain_annChanW hq hk hw.1 hw.2.1 hh.le hcut j) ?_ t ht α Y hY
     · rw [div_le_one (by norm_num)]
       linarith only [hh2]

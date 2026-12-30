@@ -198,14 +198,14 @@ theorem relGridBrickwork : RelGridBrickwork := by
   have hY : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
   have hwin := GridDBrick.hasWindows_brickwork (T := 2 * D * s) hσ (List.ofFn_get (brickwork L D (2 * D * s) σ))
   rw [Nat.mul_div_cancel_left s (by omega)] at hwin
-  refine H (L ^ D) k (2 * D) _ s (gridDGraph L D) _
-    ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹)) ε (GridD.two_le_pow hD hL) hk hkn hε hε1
-    (gridD_connected (by omega) hG) (gridD_degree_le hG) (div_pos hr hl)
-    (fun A hA hA' => cutCap_le_grid hD (by omega) hk hG hA hA')
-    (StrongDesign.hasWindows_mono (fun B hB x y hxy => hB.2 x y hxy) hwin) (le_trans ?_ hs)
+  refine H (L ^ D) k _ s _ ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / ((2 * D : ℕ) : ℝ)) ε
+    (GridD.two_le_pow hD hL) hk hkn hε hε1 (div_pos (div_pos hr hl) (zero_lt_one.trans_le hD2))
+    (StrongDesign.hasWindows_mono (fun B hB => hasBoundary_of_coversG (by omega) (gridD_degree_le hG)
+      (fun A hA hA' => cutCap_le_grid hD (by omega) hk hG hA hA') hB.2) hwin) (le_trans ?_ hs)
   have h1 := grid_count_le (l := Real.log (2 * k) ^ ((D : ℝ)⁻¹)) (X := (k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ))
     hC.le hr hr1 hY (zero_le_one.trans hD2)
   refine le_trans (mul_le_mul_of_nonneg_left ?_ hC.le) h1
+  rw [div_div_eq_mul_div, mul_comm ((k : ℝ) + _)]
   have := le_mul_of_one_le_right hY hD2
   linarith only [this]
 

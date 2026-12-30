@@ -3171,3 +3171,16 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `hsN_partCE_add_le`, `hsN_regionCE_add_le`, `regionCE_cpLe_headTail`, `hsN_pullMap_head_tail`, `partCE_eq_regionCE_erase` (`Merging/LowerCopies`) | deleted; `exists_removal_const` (`Merging/CappedCopies`) replaces the first |
 | `pullMap_eq_comp`, `isCP_pullMap`, `cpLe_pullMap`, `pullMap_smul`, `pullMap_id` in `StrongKDesign` (`Misc/Designs/StrongKDesign/BlockMiddle/GlueChain`) | in `Rqc` (`RqcLean/Channel/PullTwirl`) |
 | `hsN_smul_real` (`Misc/Designs/StrongKDesign/IntervalProj/RegionBounds`) | `hsN_csmul` (`RqcLean/Entropy/Factorization/JensenShannon`) |
+| `cutGates` in `Designs/LowerBounds/RelativeMixed/Statement` | same name, in `Results/LowerBounds/RelativeError` |
+| `RelativeOrder.{flip, sum_filter_reW, card_adj, card_cross}` (`Designs/LowerBounds/RelativeInK/Proof`) | deleted; `sum_reW` and `cutW_reW` are taken from `Designs/Graphs/EdgeWeight` |
+| `leftE`, `crossE`, `edgePot`, `window_claim_edges`, `window_claim_covers`, `mul_restCap_le_crossE`, `hsN_covers_le` (`Designs/Weak/Relative/HigherMoments/Criteria/Boundary`) | `gateWt`, `JoinsBlocks`, `gatePot`, `window_claim_weights`, `mul_restCap_le_gateWt`, `hsN_window_le`: weights of gates in place of edges of a graph |
+| `sum_cutEdges_le`, `le_two_mul_degree`, `exists_covers_of_window`, `edgePot_nonneg` (same file) | `sum_gateWt_le`, `GateWeights.le_two`, `exists_window_weights`, `gatePot_nonneg` |
+| `mem_leftE`, `card_leftE_nil`, `leftE_perm`, `leftE_eq_empty`, `leftE_inside`, `leftE_merge`, `card_leftE_split` (same file) | removed |
+
+| changed | new form |
+|---|---|
+| `RelWindowsBoundary` | the condition on a window is `HasBoundary k h` (weights of its gates) in place of a graph `G` with `CoversG G`; the count has no factor `Δ`. The old form follows with `h / Δ` in place of `h` (`hasBoundary_of_coversG`) |
+| `RelRandomEdgeBoundaryLower` | `n ≥ 3` in place of `cutW w A ≤ 1/2` |
+| `RelMatchingOrderLower` | a second bound, `2 T log n`, for `n ≥ 3` |
+| `CapGain`, `exists_start_of_gain` (`Merging/CappedRecursion`) | the potential may be different after every step |
+| `exp_neg_two_mul_le` (`Designs/CutBounds/ManyCuts`) | for `w ≤ 2/3` in place of `w ≤ 1/2` |

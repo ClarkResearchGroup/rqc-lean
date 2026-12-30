@@ -442,15 +442,37 @@ $s_k(A)=\min\bigl(|A|,\,n-|A|,\,\log2k\bigr)$.
 \item[(a)] Let each gate act on a random pair drawn from a distribution for which a pair crosses $A$ with probability at least $c>0$ and
 at least $h\,s_k(A)$, $h>0$, for every nonempty proper set $A$. Then $C(q)\bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\bigr)$ gates form a
 weak $k$-design with relative error $\varepsilon$.
-\item[(b)] Let $G$ be a connected graph with degrees at most $\Delta$ in which at least $h\,s_k(A)$ edges, $h>0$, leave every nonempty proper
-set $A$. Then every fixed circuit that contains $C(q)\bigl(\frac{\Delta(k+\log n)}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates,
-each of which contains every edge of $G$ in some order, is a weak $k$-design with relative error $\varepsilon$.
+\item[(b)] Let $h>0$. Say that a list of gates has \emph{boundary at least $h$} if its gates can be given weights $x_i\ge0$ such that the
+gates at every site have total weight at most $1$ and the gates that cross $A$ have total weight at least $h\,s_k(A)$, for every nonempty
+proper set $A$. Repeated gates count separately. Then every fixed circuit that contains
+$C(q)\bigl(\frac{k+\log n}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates, each with boundary at least $h$, is a weak
+$k$-design with relative error $\varepsilon$. The runs may be different from each other.
+\item[(c)] Let $n\ge3$, and let $T_2$ random gates as in (a) form a weak $2$-design with additive error $\varepsilon\le\frac14$. Then
+$C(q)\bigl(\frac{k+\log n}h+T_2\bigr)$ gates form a weak $k$-design with relative error $\varepsilon$.
 \end{enumerate}
-Conversely, let $T$ random gates as in (a) form a weak $k$-design with relative error at most $1$, let $k^2\le q^n$ and let $k$ be larger than an
-absolute constant. If a gate crosses $A$ with probability $p\le\frac12$, then $pT\ge c_0\,k\,s_k(A)$ with an absolute constant $c_0>0$.
+For example, let every run in (b) contain every edge of a connected graph with degrees at most $\Delta\ge1$, in which at least $\eta\,s_k(A)$
+edges leave every $A$. Then the weights $1/\Delta$ give $h=\eta/\Delta$.
 \end{theorem}
-{\raggedright\noindent Lean: \lean{relRandomEdgeBoundary}, \lean{relWindowsBoundary}
-(\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}); \lean{relRandomEdgeBoundaryLower} (\lean{Results/LowerBounds/RelativeError.lean}).
-The constants are existential.\par}
+{\raggedright\noindent Lean: \lean{relRandomEdgeBoundary}, \lean{relWindowsBoundary} (with the definition \lean{HasBoundary}),
+\lean{relRandomEdgeMatchedCut} (\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}). The constants are existential.\par}
+
+\begin{theorem}[Boundaries of small sets, lower bounds]\label{t:relboundarylower}
+There are absolute constants $c_0,c_1>0$ and $k_0$ with the following properties. Let $q\ge2$, $k\ge k_0$, $k^2\le q^n$ and
+$0<\varepsilon\le1$, and let $s_k(A)$ be as in Theorem~\ref{t:relboundary}.
+\begin{enumerate}
+\item[(a)] Let $n\ge3$ and let $T$ independent random gates with one distribution of the pairs form a weak $k$-design with relative error
+$\varepsilon$. If a gate crosses $A$ with probability $p$, then $pT\ge c_0\,k\,s_k(A)$.
+\item[(b)] Let any fixed or random circuit be a weak $k$-design with relative error $\varepsilon$, and let $m$ be the mean number of gates
+that cross $A$. Then $(q^4-1)\log(k+1)\,m\ge c_0\,k\,s_k(A)$.
+\item[(c)] Let $n\ge3$, $k\ge\log n$ and $k^8\le q^n$, and let the gates be random as in (a). Let $c>0$ be the smallest probability that a
+gate crosses a nonempty proper set $A$, and $h$ the smallest value of this probability divided by $s_k(A)$. Then
+$C(q)\bigl(\frac kh+\frac1c\log\frac1\varepsilon\bigr)$ gates form a weak $k$-design with relative error $\varepsilon$, and fewer than
+$c_1\bigl(\frac kh+\frac1c\log\frac1\varepsilon\bigr)$ gates do not.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: \lean{RelativeOrder.relRandomEdgeBoundaryLower}, \lean{RelativeOrder.relCutSizeOrderLower}
+(\lean{Results/LowerBounds/RelativeError.lean}); \lean{RelativeOrder.relRandomEdgeOrder}
+(\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}). For random matchings \lean{RelativeOrder.relMatchingOrderLower}
+(\lean{Results/LowerBounds/RelativeError.lean}) gives order $k/\log(1+\min(n,k))$ layers.\par}
 
 \end{document}

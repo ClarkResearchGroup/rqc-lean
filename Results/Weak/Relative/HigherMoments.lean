@@ -32,7 +32,7 @@ number of layers `χ`. The dependence on `k` is explicit: through
   sites.
 * `RelMatchingLinear`: for `k⁸ ≤ qⁿ`, of order `k + log n` random matchings, without the factor `log (2k)`.
   One-dimensional brickwork does not need this factor either, for any `k`: `RelBrickworkLinear` in
-  `HigherMomentsBrickwork.lean`. For random gates, and for fixed circuits that repeat all edges of a graph,
+  `HigherMomentsBrickwork.lean`. For random gates and for fixed circuits,
   `HigherMomentsBoundary.lean` replaces it by a factor that depends on the boundaries of small sets of sites.
 * `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched`: random edges of a connected graph, from a 2-design count for the
   same graph with a factor of order `log(2k) (k + log log n)`. The 2-design may have additive or relative error.

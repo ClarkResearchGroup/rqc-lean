@@ -21,8 +21,10 @@ import Designs.LowerBounds.RandomEdgeSharp.Relative
 import Designs.LowerBounds.RandomEdgeSharp.SiteMatrix
 import Designs.LowerBounds.RelativeDepth.MeanGates
 import Designs.LowerBounds.RelativeDepth.Proof
+import Designs.LowerBounds.RelativeInK.BoundaryProof
 import Designs.LowerBounds.RelativeInK.CutProof
 import Designs.LowerBounds.RelativeInK.CutStatement
+import Designs.LowerBounds.RelativeInK.ExactOrder
 import Designs.LowerBounds.RelativeInK.Haar
 import Designs.LowerBounds.RelativeInK.Proof
 import Designs.LowerBounds.RelativeInK.SiteProof
@@ -35,10 +37,15 @@ import Designs.LowerBounds.SharpTwoDesign.Experiment
 import Designs.LowerBounds.SharpTwoDesign.MatchingMoments
 import Designs.LowerBounds.SharpTwoDesign.Matchings
 import Designs.LowerBounds.SharpTwoDesign.Pairs
+import Designs.LowerBounds.StarSweeps.Proof
+import Designs.LowerBounds.StrongRelativeOrder.CutProof
+import Designs.LowerBounds.StrongRelativeOrder.CutStatement
 import Designs.LowerBounds.StrongRelativeOrder.Haar
 import Designs.LowerBounds.StrongRelativeOrder.Proof
 import Designs.LowerBounds.StrongRelativeOrder.SiteTest
 import Designs.LowerBounds.StrongRelativeOrder.Statement
+import Designs.LowerBounds.WeakAdditiveBrickwork.Cuts
+import Designs.LowerBounds.WeakAdditiveBrickwork.Proof
 import Designs.LowerBounds.WeakDepth.Proof
 import Designs.LowerBounds.WeakDepth.Statement
 import Designs.LowerBounds.WeakRelative.Characters

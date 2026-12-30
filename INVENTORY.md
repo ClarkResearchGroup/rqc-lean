@@ -29,16 +29,29 @@ Mathematics
    additive error. A constant factor on every connected graph is open; it is proved at bounded degree
    (`randomEdgeMatchedDegAnyPoly`, with a factor `k log²(2k)` and a constant that depends on the degree). The weak relative version
    `relRandomEdgeMatched` has the factor `C(q) log(2k) (k + log(1 + log n))`, and there too a factor without `log log n` is open. Both are for
-   uniformly random edges of a graph, not for general laws of the pairs of sites.
+   uniformly random edges of a graph. For general distributions of the pairs `relRandomEdgeMatchedCut` gives weak relative error `ε`
+   after order `(k + log n) / h + T₂` gates, if `k⁸ ≤ qⁿ`; `T₂` is the count of a weak 2-design with additive error `ε`, and `h` measures
+   the boundaries of small sets as in `RelRandomEdgeBoundary`. Open: a strong version for general distributions, and
+   larger `k`.
 9. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `ε⁴/(160000 k⁶)`; error `c ε/k⁴` would need a two-block lift
     whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
     `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
     diameter, for brickwork and for matchings they are only shown to exist.
     **Weak relative error without `log (2k)`.** Order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
     `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders. On a grid in `D` dimensions a factor
-    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. For random edges these factors
-    are necessary (`relRandomEdgeBoundaryLower`, `k² ≤ qⁿ`), so there the order in `k` is settled for `k ≥ log n`. Open:
-    larger `k`, and whether the factors are necessary for fixed circuits.
+    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. For independent random gates the
+    order is settled for every distribution of the pairs, if `log n ≤ k` and `k⁸ ≤ qⁿ`: `k / h + log(1/ε) / c`
+    (`relRandomEdgeOrder`), so there these factors are necessary. For fixed circuits order
+    `(k + log n) / h + log(1/ε)` windows are enough (`relWindowsBoundary`), where `h` compares the gates across small sets with
+    the gates at a site. Open:
+    * larger `k`, except for one-dimensional brickwork;
+    * random gates with `k < log n`, where the necessity of `(log n) / h` is not proved in general;
+    * fixed circuits: whether a factor `log (2k)` is ever necessary. For gates between neighbours on a path every
+      window has `h` at most `1 / log (2k)` for large `n`, although brickwork needs no such factor. So `relWindowsBoundary`
+      does not give the right order for graphs with bottlenecks. The lower bound for every circuit, `relCutSizeOrderLower`,
+      has a factor `1 / log k`;
+    * random matchings: the lower bound is of order `k / log(1 + min(n, k)) + log (n/ε)`, the second term for even `n` and `ε` not exponentially small in `n` (`relMatchingOrderLower`,
+      `relativeDepthLowerMatchings`), the upper bound of order `k + log (n/ε)` (`relMatchingLinear`).
 
 Code hygiene
 

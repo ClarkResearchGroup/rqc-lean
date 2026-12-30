@@ -195,8 +195,8 @@ In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/Hi
 than the largest one costs `min(|A|, m)` constant factors per copy, with `q^m ≥ 2 k²`. If one step of the circuit lowers the exponent in
 proportion to the sum of these numbers, order `k + log n` steps suffice (`exists_start_of_gain`, `Merging/CappedRecursion`).
 `Merging/CappedCuts` derives this gain from lower bounds on the boundaries of sets. The applications are random matchings
-(`Matchings/LinearProof`), random gates with any distribution (`RandomEdges/Boundary`), fixed circuits whose windows contain all edges
-of a graph (`Criteria/Boundary`), and random pairs and grids (`BoundaryExamples`). One-dimensional brickwork (`Brickwork/`,
+(`Matchings/LinearProof`), random gates with any distribution (`RandomEdges/Boundary`), fixed circuits whose windows have
+enough gates across every small set (`Criteria/Boundary`), and random pairs and grids (`BoundaryExamples`). One-dimensional brickwork (`Brickwork/`,
 `relBrickworkLinear`, every `k`) has a separate proof from Theorem 19 of Li (`Designs/Strong/Relative/DegreeDecay/`).
 
 The merging inequality, the iteration and the idea of lowering the number of copies one at a time are due to Li (arXiv:2612.28380), who

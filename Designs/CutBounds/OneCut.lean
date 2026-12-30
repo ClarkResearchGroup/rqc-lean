@@ -326,17 +326,24 @@ theorem sum_cutW_singleton_le {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1
     _ = ∑ e, (w e + w e) := by simp [Finset.sum_add_distrib]
     _ = 2 := by rw [Finset.sum_add_distrib, hw1]; norm_num
 
+/-- Some site is hit by a gate with probability at most `2/n`. -/
+theorem exists_mul_cutW_singleton_le (hn : 1 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) :
+    ∃ v : Fin n, (n : ℝ) * cutW w {v} ≤ 2 := by
+  by_contra hcon
+  push Not at hcon
+  have h1 := mul_le_mul_of_nonneg_left (sum_cutW_singleton_le hw0 hw1) (Nat.cast_nonneg (α := ℝ) n)
+  have h2 : ∑ _x : Fin n, (2 : ℝ) < ∑ x : Fin n, (n : ℝ) * cutW w {x} :=
+    Finset.sum_lt_sum_of_nonempty ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ fun x _ => hcon x
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum] at h2
+  exact absurd h2 h1.not_gt
+
 /-- On `n ≥ 3` sites some site is hit by a gate with probability at most `2/3`. -/
 theorem exists_cutW_singleton_le (hn : 3 ≤ n) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) :
     ∃ x : Fin n, cutW w {x} ≤ 2 / 3 := by
-  by_contra hcon
-  push Not at hcon
-  have h1 := sum_cutW_singleton_le hw0 hw1
-  have h2 : ∑ _x : Fin n, (2 / 3 : ℝ) < ∑ x : Fin n, cutW w {x} :=
-    Finset.sum_lt_sum_of_nonempty ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ fun x _ => hcon x
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
+  obtain ⟨x, hx⟩ := exists_mul_cutW_singleton_le (by omega) hw0 hw1
+  have hx0 : 0 ≤ cutW w {x} := Finset.sum_nonneg fun e _ => hw0 e
   have h3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  linarith
+  exact ⟨x, by linarith only [hx, mul_le_mul_of_nonneg_right h3 hx0]⟩
 
 /-- **Cut lower bound for `k = 2`, logarithmic form.** On `n ≥ 3` sites, if `t` i.i.d. gates of edge law `w` have
 sector-`(2, 0)` error at most `ε ≤ 1/4`, then `log (1/ε) ≤ 4 · cutW w S · t` for every nonempty proper `S`. If

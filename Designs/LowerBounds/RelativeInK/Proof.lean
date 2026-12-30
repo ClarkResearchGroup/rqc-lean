@@ -475,77 +475,14 @@ theorem relIidCutBound : RelIidCutBound := by
 
 /-! ## The uniform weight on the edges of a graph -/
 
-/-- Exchange of the two sites of an ordered pair. -/
-def flip : Edge n ≃ Edge n :=
-  Function.Involutive.toPerm (fun e => ⟨(e.1.2, e.1.1), e.2.symm⟩) fun _ => rfl
+/-- `StrongKDesign.sum_reW` with the graph as an explicit argument. -/
+theorem sum_reW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hE : 1 ≤ reE G) : ∑ e, reW G e = 1 :=
+  StrongKDesign.sum_reW hE
 
-/-- Summing `reW G` over a set of ordered pairs counts its adjacent pairs, each with weight `1/(2E)`. -/
-theorem sum_filter_reW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (P : Edge n → Prop) [DecidablePred P] :
-    ∑ e ∈ Finset.univ.filter P, reW G e
-      = ((Finset.univ.filter fun e : Edge n => P e ∧ G.Adj e.1.1 e.1.2).card : ℝ) * (1 / (2 * (reE G : ℝ))) := by
-  unfold reW
-  rw [← Finset.sum_filter, Finset.filter_filter, Finset.sum_const, nsmul_eq_mul]
-
-/-- There are `2E` ordered adjacent pairs. -/
-theorem card_adj (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    (Finset.univ.filter fun e : Edge n => True ∧ G.Adj e.1.1 e.1.2).card = 2 * reE G := by
-  have h1 : (Finset.univ.filter fun e : Edge n => True ∧ G.Adj e.1.1 e.1.2).filter (fun e => e.1.1 < e.1.2)
-      = reEdges G := by
-    rw [reEdges, Finset.filter_filter]
-    exact Finset.filter_congr fun e _ => by rw [true_and, and_comm]
-  have h2 : ((Finset.univ.filter fun e : Edge n => True ∧ G.Adj e.1.1 e.1.2).filter (fun e => ¬ e.1.1 < e.1.2)).card
-      = (reEdges G).card := by
-    refine Finset.card_equiv flip fun e => ?_
-    have hlt : ¬ e.1.1 < e.1.2 ↔ e.1.2 < e.1.1 := by
-      rw [not_lt, le_iff_lt_or_eq, or_iff_left e.2.symm]
-    simp only [reEdges, Finset.mem_filter, Finset.mem_univ, true_and, hlt]
-    change G.Adj e.1.1 e.1.2 ∧ e.1.2 < e.1.1 ↔ e.1.2 < e.1.1 ∧ G.Adj e.1.2 e.1.1
-    rw [G.adj_comm, and_comm]
-  rw [← Finset.card_filter_add_card_filter_not (fun e : Edge n => e.1.1 < e.1.2), h1, h2, reE, two_mul]
-
-/-- There are `2m` ordered adjacent pairs with exactly one end in `A`. -/
-theorem card_cross (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) :
-    (Finset.univ.filter fun e : Edge n => IsConflict A e ∧ G.Adj e.1.1 e.1.2).card = 2 * cutEdges G A := by
-  have h1 : (Finset.univ.filter fun e : Edge n => (IsConflict A e ∧ G.Adj e.1.1 e.1.2) ∧ e.1.1 ∈ A).card
-      = cutEdges G A := by
-    refine Finset.card_bij (fun e _ => e.1) ?_ (fun _ _ _ _ h => Subtype.ext h) ?_
-    · intro e he
-      rw [Finset.mem_filter] at he
-      rw [Finset.mem_filter, Finset.mem_product, Finset.mem_compl]
-      unfold IsConflict at he
-      tauto
-    · intro x hx
-      rw [Finset.mem_filter, Finset.mem_product, Finset.mem_compl] at hx
-      have hne : x.1 ≠ x.2 := fun h => hx.1.2 (h ▸ hx.1.1)
-      refine ⟨⟨x, hne⟩, ?_, rfl⟩
-      rw [Finset.mem_filter]
-      unfold IsConflict
-      exact ⟨Finset.mem_univ _, ⟨Or.inl hx.1, hx.2⟩, hx.1.1⟩
-  have h2 : (Finset.univ.filter fun e : Edge n => (IsConflict A e ∧ G.Adj e.1.1 e.1.2) ∧ e.1.1 ∉ A).card
-      = (Finset.univ.filter fun e : Edge n => (IsConflict A e ∧ G.Adj e.1.1 e.1.2) ∧ e.1.1 ∈ A).card := by
-    refine Finset.card_equiv flip fun e => ?_
-    rw [Finset.mem_filter, Finset.mem_filter]
-    change _ ∧ ((IsConflict A e ∧ G.Adj e.1.1 e.1.2) ∧ e.1.1 ∉ A) ↔
-      _ ∧ ((((e.1.2 ∈ A ∧ e.1.1 ∉ A) ∨ (e.1.2 ∉ A ∧ e.1.1 ∈ A)) ∧ G.Adj e.1.2 e.1.1) ∧ e.1.2 ∈ A)
-    rw [G.adj_comm e.1.2 e.1.1]
-    simp only [Finset.mem_univ, true_and, IsConflict]
-    tauto
-  rw [← Finset.card_filter_add_card_filter_not (fun e : Edge n => e.1.1 ∈ A), Finset.filter_filter,
-    Finset.filter_filter, h2, h1, two_mul]
-
-theorem sum_reW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hE : 1 ≤ reE G) : ∑ e, reW G e = 1 := by
-  have hE' : (reE G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have h := sum_filter_reW G (fun _ => True)
-  rw [Finset.filter_true, card_adj] at h
-  rw [h]
-  push_cast
-  field_simp
-
+/-- `StrongKDesign.cutW_reW` in terms of `cutEdges`. -/
 theorem cutW_reW (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) :
-    cutW (reW G) A = (cutEdges G A : ℝ) / (reE G : ℝ) := by
-  rw [cutW, sum_filter_reW, card_cross]
-  push_cast
-  ring
+    cutW (reW G) A = (cutEdges G A : ℝ) / (reE G : ℝ) :=
+  StrongKDesign.cutW_reW G A
 
 /-! ## The consequences -/
 
@@ -636,10 +573,7 @@ theorem relIidDesignOrderLower : RelIidDesignOrderLower := by
 
 theorem relRandomEdgeOrderLower : RelRandomEdgeOrderLower := by
   intro n q k T G _ A C hq hk hkn hA hAu hE hC
-  have hw0 : ∀ e, 0 ≤ reW G e := fun e => by
-    unfold reW
-    split_ifs <;> positivity
-  have h := relIidOrderLower n q k T (reW G) A C hq hk hkn hA hAu hw0 (sum_reW G hE) hC
+  have h := relIidOrderLower n q k T (reW G) A C hq hk hkn hA hAu (reW_nonneg G) (sum_reW G hE) hC
   have hER : (0 : ℝ) < (reE G : ℝ) := by exact_mod_cast hE
   rw [cutW_reW] at h
   have h' := mul_le_mul_of_nonneg_left h hER.le

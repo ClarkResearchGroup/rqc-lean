@@ -9,18 +9,19 @@ Let `Ψ 0, Ψ 1, …` be channels that act in the same way on every number of co
 matchings, `j` windows of a fixed circuit). Suppose that every step lowers an exponential bound on the squared norms
 after the twirls of the blocks of a partition `P` by the factor `exp (-g · restCap m B P)`, where `B` is a largest
 block. This file proves that `O((k + log n) / g)` steps bring the squared norms to at most `exp (C k + ψ P)` times the
-squared norm after the global twirl, where `ψ` is the potential in the exponential bounds. The factor `log (2k)` of the
-general theorem `hsN_partCE_singlesP_le` does not occur.
+squared norm after the global twirl, where `ψ` is the potential in the exponential bound after the last step. The
+potential may be different after every step. The factor `log (2k)` of the general theorem `hsN_partCE_singlesP_le` does
+not occur.
 
 ## Main results
 
 * `DropChan Ψ`: the channel is positive, is absorbed by the global twirl, and commutes with `dropCopies`.
-* `CapGain m g ψ Ψ Ψ'`: the gain of the step from `Ψ` to `Ψ'`.
+* `CapGain m g ψ ψ' Ψ Ψ'`: the gain of the step from `Ψ`, with the potential `ψ`, to `Ψ'`, with the potential `ψ'`.
 * `two_mul_sq_le_pow_card_of_restCap`: a largest block `B` with `4 restCap m B P ≤ n` has `2 k² ≤ q^|B|`.
 * `gainH`: the excess `H(s)` in the exponent that is allowed when `s` steps remain, for the gain `g`.
 * `dropCopies_chanList`: removing copies commutes with the gates of a circuit.
-* `hsN_partCE_le_of_profile`: for `d` copies and `l` steps the bound is `exp (C d + H(L + J d - l) + ψ P)`.
-* **`exists_start_of_gain`**: the bound `exp (C k + ψ P)` after `C (k + log n) / g` steps.
+* `hsN_partCE_le_of_profile`: for `d` copies and `l` steps the bound is `exp (C d + H(L + J d - l) + ψ l P)`.
+* **`exists_start_of_gain`**: the bound `exp (C k + ψ N P)` after `N ≥ C (k + log n) / g` steps.
 * **`hsN_partCE_singlesP_le_of_start`**: from the bound `exp (B + potPhi P / 200000)` to the factor `1 + ε` at the
   partition into single sites, in `1100000 (B + 1 + log n + log (1/ε)) / r` steps with the rate `r`.
 
@@ -54,14 +55,14 @@ structure DropChan (Ψ : CopyMaps n q) : Prop where
     (Y : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ),
     dropCopies h t α (Ψ (h + t) α Y) = Ψ t ((Fin h → Reg n q) × α) (dropCopies h t α Y)
 
-/-- The step from `Ψ` to `Ψ'` has the gain `g`: every bound `exp (b + ψ P) N` on the squared norms after the twirls of
-the blocks of all partitions `P` improves by the factor `exp (-g · restCap m B P)`, where `B` is a largest block of `P`.
--/
-def CapGain (m : ℕ) (g : ℝ) (ψ : List (Finset (Fin n)) → ℝ) (Ψ Ψ' : CopyMaps n q) : Prop :=
+/-- The step from `Ψ` to `Ψ'` has the gain `g` for the potentials `ψ` and `ψ'`: if the squared norms after `Ψ` and the
+twirls of the blocks are at most `exp (b + ψ P) N` for all partitions `P`, then after `Ψ'` they are at most
+`exp (b + ψ' P - g · restCap m B P) N`, where `B` is a largest block of `P`. -/
+def CapGain (m : ℕ) (g : ℝ) (ψ ψ' : List (Finset (Fin n)) → ℝ) (Ψ Ψ' : CopyMaps n q) : Prop :=
   ∀ (t : ℕ) (α : Type) [Fintype α] [DecidableEq α] (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ),
     Y.PosSemidef → ∀ b N : ℝ, 0 < N → (∀ P, ValidP P → hsN (partCE t α P (Ψ t α Y)) ≤ Real.exp (b + ψ P) * N) →
     ∀ P, ValidP P → ∀ B ∈ P, (∀ A ∈ P, A.card ≤ B.card) →
-      hsN (partCE t α P (Ψ' t α Y)) ≤ Real.exp (b + ψ P - g * restCap m B P) * N
+      hsN (partCE t α P (Ψ' t α Y)) ≤ Real.exp (b + ψ' P - g * restCap m B P) * N
 
 /-! ## Large blocks -/
 
@@ -227,11 +228,13 @@ theorem exists_removal {k d T : ℕ} (hd : 1 ≤ d) (hdk : d ≤ k) (hT : 1 ≤ 
 /-- **The recursion in the number of copies.** Suppose that the removal of `h` of `h + t ≤ k` copies costs at most
 `exp (C τ h)` (`exists_removal_const`). Let `k^8 ≤ q^n`, `2 k² ≤ q^m`, `2^E ≤ n / 4`, `2 C ≤ g J` and let the excess for
 `L` remaining steps be at least `2 n k log q`. Then for every `d ≤ k`, every number `l ≤ N` of steps and every partition
-the squared norm after the twirls of the blocks is at most `exp (C d + H(L + J d - l) + ψ P)` times the squared norm
+the squared norm after the twirls of the blocks is at most `exp (C d + H(L + J d - l) + ψ l P)` times the squared norm
 after the global twirl. -/
-theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Finset (Fin n)) → ℝ} {Ψ : ℕ → CopyMaps n q}
-    (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : k ^ 8 ≤ q ^ n) (hm : 2 * k ^ 2 ≤ q ^ m) (hg : 0 < g) (hψ : ∀ P, ValidP P → 0 ≤ ψ P)
-    (hΨ : ∀ j, DropChan (Ψ j)) (hgain : ∀ j < N, CapGain m g ψ (Ψ j) (Ψ (j + 1))) (hC : 0 < C)
+theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : ℕ → List (Finset (Fin n)) → ℝ}
+    {Ψ : ℕ → CopyMaps n q}
+    (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : k ^ 8 ≤ q ^ n) (hm : 2 * k ^ 2 ≤ q ^ m) (hg : 0 < g)
+    (hψ : ∀ j P, ValidP P → 0 ≤ ψ j P) (hΨ : ∀ j, DropChan (Ψ j))
+    (hgain : ∀ j < N, CapGain m g (ψ j) (ψ (j + 1)) (Ψ j) (Ψ (j + 1))) (hC : 0 < C)
     (hrem : ∀ (h t : ℕ) (τ : ℝ) (α : Type) [Fintype α] [DecidableEq α] (P : List (Finset (Fin n)))
       (B : Finset (Fin n)) (Z : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ),
       h + t ≤ k → 1 ≤ h → 1 ≤ τ → ((h + t : ℕ) : ℝ) ≤ τ * h → ValidP P → B ∈ P → 2 * k ^ 2 ≤ q ^ B.card →
@@ -241,7 +244,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
     ∀ d ≤ k, ∀ (α : Type) [Fintype α] [DecidableEq α] (Y : Matrix (PReg n q d 0 × α) (PReg n q d 0 × α) ℂ),
       Y.PosSemidef → ∀ l ≤ N, ∀ P : List (Finset (Fin n)), ValidP P →
       hsN (partCE d α P (Ψ l d α Y)) ≤
-        Real.exp (C * d + gainH g k J E (L + J * d - l) + ψ P) * hsN (haarCE d 0 α Y) := by
+        Real.exp (C * d + gainH g k J E (L + J * d - l) + ψ l P) * hsN (haarCE d 0 α Y) := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   intro d
   induction d using Nat.strong_induction_on with
@@ -261,7 +264,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
       have e : (q : ℝ) ^ (2 * n * d) = 1 := by rw [hd0, mul_zero, pow_zero]
       rw [e] at h
       refine h.trans (mul_le_mul_of_nonneg_right (Real.one_le_exp ?_) hH0)
-      linarith only [hCd, gainH_nonneg hg k J E (L + J * d - l), hψ P hP]
+      linarith only [hCd, gainH_nonneg hg k J E (L + J * d - l), hψ l P hP]
     -- a vanishing norm
     rcases hH0.eq_or_lt with hN | hN
     · intro l _ P hP
@@ -280,7 +283,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
         refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg q)
         exact mul_le_mul_of_nonneg_left (by exact_mod_cast hd) (by positivity)
       push_cast
-      linarith only [hCd, h2, h3, hL, hψ P hP]
+      linarith only [hCd, h2, h3, hL, hψ 0 P hP]
     | succ l ih =>
       intro hlN P hP
       obtain ⟨s, hs⟩ : ∃ s, s = L + J * d - (l + 1) := ⟨_, rfl⟩
@@ -371,15 +374,16 @@ theorem exists_linProfile {g : ℝ} (hg : 0 < g) (q k J : ℕ) (hn : 4 ≤ n) :
 
 /-- **The recursion in the number of copies.** There is a constant `C > 0`, which depends on `q` only, such that for
 `k⁸ ≤ qⁿ` and `2 k² ≤ q^m`, any `N ≥ C (k + log n) / g` steps with the gain `g ≤ 1` bring the squared norm after the
-twirls of the blocks of any partition `P` to at most `exp (C k + ψ P)` times the squared norm after the global twirl,
+twirls of the blocks of any partition `P` to at most `exp (C k + ψ N P)` times the squared norm after the global twirl,
 for every number `t ≤ k` of copies. -/
 theorem exists_start_of_gain (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k m N : ℕ) (g : ℝ)
-    (ψ : List (Finset (Fin n)) → ℝ) (Ψ : ℕ → CopyMaps n q),
-    4 ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 2 * k ^ 2 ≤ q ^ m → 0 < g → g ≤ 1 → (∀ P, ValidP P → 0 ≤ ψ P) →
-    (∀ j, DropChan (Ψ j)) → (∀ j < N, CapGain m g ψ (Ψ j) (Ψ (j + 1))) → C * ((k + Real.log n) / g) ≤ N →
+    (ψ : ℕ → List (Finset (Fin n)) → ℝ) (Ψ : ℕ → CopyMaps n q),
+    4 ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 2 * k ^ 2 ≤ q ^ m → 0 < g → g ≤ 1 → (∀ j P, ValidP P → 0 ≤ ψ j P) →
+    (∀ j, DropChan (Ψ j)) → (∀ j < N, CapGain m g (ψ j) (ψ (j + 1)) (Ψ j) (Ψ (j + 1))) →
+    C * ((k + Real.log n) / g) ≤ N →
     ∀ t ≤ k, ∀ (α : Type) [Fintype α] [DecidableEq α] (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ),
       Y.PosSemidef → ∀ P, ValidP P →
-      hsN (partCE t α P (Ψ N t α Y)) ≤ Real.exp (C * k + ψ P) * hsN (haarCE t 0 α Y) := by
+      hsN (partCE t α P (Ψ N t α Y)) ≤ Real.exp (C * k + ψ N P) * hsN (haarCE t 0 α Y) := by
   obtain ⟨D, hD, hrem⟩ := exists_removal_const hq
   have hlq := Real.log_natCast_nonneg q
   refine ⟨4 * D + 3 + 16 * Real.log q, by linarith only [hD, hlq], ?_⟩

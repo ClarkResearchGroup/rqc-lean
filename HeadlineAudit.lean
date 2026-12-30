@@ -8,16 +8,17 @@ import Results
 /-!
 # Headline audit
 
-The headline theorems of the main-line projects with their axioms. For unitary designs these are the proofs of all statements in
-`Results/`, in the order of its files; a statement that is added to or removed from `Results/` is added or removed here as well.
-`theorem4` is proved in `EntropyRates`, hence the import.  Every
-`#print axioms` line must read `[propext, Classical.choice, Quot.sound]`.  `Results/` and the Statement files of the
-other projects fix the statements (they are the audit surface); the `example` lines check that the proofs of the design
-theorems prove the Props of `Results/`.  Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
+The headline theorems of the main-line projects with their axioms. For unitary designs these are the proofs of all
+statements in `Results/`, in the order of its files; a statement that is added to or removed from `Results/` is added
+or removed here as well. `theorem4` is proved in `EntropyRates`, hence the import. Every `#print axioms` line must
+read `[propext, Classical.choice, Quot.sound]`. `Results/` and the Statement files of the other projects fix the
+statements (they are the audit surface); the `example` lines check that the proofs of the design theorems prove the
+Props of `Results/`. Headline theorems in `Misc/` are audited in `MiscAudit.lean`.
 
 This file is a non-default target (`lake build HeadlineAudit`).  To compare against the recorded output, run
-`lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and `diff HeadlineAudit.expected /tmp/headline.txt`;
-the diff must be empty (the output must match `HeadlineAudit.expected`).
+`lake env lean HeadlineAudit.lean > /tmp/headline.txt` after a build and
+`diff HeadlineAudit.expected /tmp/headline.txt`; the diff must be empty (the output must match
+`HeadlineAudit.expected`).
 -/
 
 /-! ### Monitored circuits and the spectral gap in one dimension -/
@@ -198,6 +199,8 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Weak/Relative/HigherMomentsBoundary.lean` -/
 
 #print axioms StrongKDesign.relRandomEdgeBoundary
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrder
+#print axioms StrongKDesign.relRandomEdgeMatchedCut
 #print axioms StrongKDesign.relRandomPairsLinear
 #print axioms StrongKDesign.relGridRandomEdge
 #print axioms StrongKDesign.relWindowsBoundary
@@ -258,6 +261,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
+#print axioms StrongKDesign.RelativeOrder.relCutSizeOrderLower
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower
 #print axioms StrongKDesign.RelativeOrder.relSiteOrderLower
 #print axioms StrongKDesign.RelativeOrder.relMatchingOrderLower
@@ -383,6 +387,8 @@ example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatch
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
 example : StrongKDesign.RelBrickworkLinear := StrongKDesign.relBrickworkLinear
 example : StrongKDesign.RelRandomEdgeBoundary := StrongKDesign.relRandomEdgeBoundary
+example : StrongKDesign.RelRandomEdgeOrder := StrongKDesign.RelativeOrder.relRandomEdgeOrder
+example : StrongKDesign.RelRandomEdgeMatchedCut := StrongKDesign.relRandomEdgeMatchedCut
 example : StrongKDesign.RelRandomPairsLinear := StrongKDesign.relRandomPairsLinear
 example : StrongKDesign.RelGridRandomEdge := StrongKDesign.relGridRandomEdge
 example : StrongKDesign.RelWindowsBoundary := StrongKDesign.relWindowsBoundary
@@ -421,6 +427,7 @@ example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
 example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 example : StrongKDesign.RelRandomEdgeBoundaryLower := StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
+example : StrongKDesign.RelCutSizeOrderLower := StrongKDesign.RelativeOrder.relCutSizeOrderLower
 example : StrongKDesign.RelCutOrderLower := StrongKDesign.RelativeOrder.relCutOrderLower
 example : StrongKDesign.RelSiteOrderLower := StrongKDesign.RelativeOrder.relSiteOrderLower
 example : StrongKDesign.RelMatchingOrderLower := StrongKDesign.RelativeOrder.relMatchingOrderLower

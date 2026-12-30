@@ -971,8 +971,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.ConeLower.cone_lower_diam_quarter
 #print axioms StrongKDesign.diam_add_log_le
 
--- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement in
--- Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean)
+-- StrongKDesign matched reduction from k to 2 with a factor log log n, random edges of any connected graph (statement
+-- in Results/Strong/Additive/HigherMoments/RandomEdges/AnyGraph.lean)
 #print axioms StrongKDesign.manyCuts_lower
 #print axioms StrongKDesign.lowDegree_lower
 #print axioms StrongKDesign.classes_log_le
@@ -1019,13 +1019,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.relMatching
 #print axioms StrongKDesign.relMatchingRate
 #print axioms StrongKDesign.relMatchingLinear
--- One-dimensional brickwork without the factor log k (statements in Results/Weak/Relative/HigherMomentsBrickwork.lean and
--- Designs/Weak/Relative/HigherMoments/Brickwork/Statement.lean)
+-- One-dimensional brickwork without the factor log k (statements in Results/Weak/Relative/HigherMomentsBrickwork.lean
+-- and Designs/Weak/Relative/HigherMoments/Brickwork/Statement.lean)
 #print axioms StrongKDesign.pairNorm_dropCopies_le
 #print axioms StrongKDesign.hsN_brickwork_le
 #print axioms StrongKDesign.relBrickworkOfDegreeDecay
 #print axioms StrongKDesign.relBrickworkLinear
 #print axioms StrongKDesign.relRandomEdgeBoundary
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrder
+#print axioms StrongKDesign.relRandomEdgeMatchedCut
 #print axioms StrongKDesign.relRandomPairsLinear
 #print axioms StrongKDesign.relGridRandomEdge
 #print axioms StrongKDesign.relWindowsBoundary
@@ -1167,6 +1169,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
+#print axioms StrongKDesign.RelativeOrder.relCutSizeOrderLower
 #print axioms StrongKDesign.RelativeOrder.relCutBound
 #print axioms StrongKDesign.RelativeOrder.relCutMean
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower
@@ -1229,14 +1232,15 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms ApproxDesign.weakErrLe_of_isWeakDesign
 #print axioms ApproxDesign.relativeImpliesWeak
 
--- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally invariant law
+-- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally
+-- invariant law
 #print axioms ApproxDesign.coherent_tv_le_of_measure
 #print axioms ApproxDesign.isCoherentDesign_of_measure
 #print axioms ApproxDesign.isCoherentDesign_append
 #print axioms ApproxDesign.isCoherentDesign_two_of_locallyInvariant
 
--- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the hypothesis
--- of the theorem in Results/, which includes adaptive queries.
+-- Forms of theorems in Results/ that assume only a small error against parallel queries. This is implied by the
+-- hypothesis of the theorem in Results/, which includes adaptive queries.
 #print axioms StrongKDesign.siteGatesError_of_weakErrLe
 #print axioms StrongKDesign.depthError_of_weakErrLe
 #print axioms StrongKDesign.gateCountError_of_weakErrLe
