@@ -34,10 +34,6 @@ variable {n : ℕ}
 
 /-! ## The potential -/
 
-theorem log_potZ_le_one (m : ℕ) : Real.log (potZ m) ≤ 1 := by
-  have h := Real.log_le_log (potZ_pos m) ((potZ_le m).trans (by linarith only [Real.exp_one_gt_d9] : _ ≤ Real.exp 1))
-  rwa [Real.log_exp] at h
-
 theorem log_potZ_nonneg (m : ℕ) : 0 ≤ Real.log (potZ m) := Real.log_nonneg (one_le_potZ m)
 
 theorem log_potZ_one_le : Real.log (potZ 1) ≤ 1 / 2 := by
@@ -134,7 +130,7 @@ theorem form_gate_free_le (h : Fits (M :: D :: R₀) m l) (hxy : x ≠ y) (hx : 
   simp only [pow_exp_zero hO, hO.av_empty, abs_zero, mul_zero, add_zero, mul_one, one_mul] at h1
   refine form_step_le (P₀ := [M, D]) (P₁ := [M ∪ D]) (P₂ := [M.erase x, {x, y}, D.erase y]) (l₀ := []) (l₁ := [])
     (l₂ := []) (R₀ := R₀) (R := l) (S := M ∪ D) hO h (h.merge_fits hM' hD') (h.keep_fits hxy hx hy hM' hD') ?_ ?_ ?_ ?_
-    ?_ ?_ ?_ ?_ (hO.sys.proj _).isSelfAdjoint (ActsOn.of_av hO hgate) ?_ w
+    ?_ ?_ ?_ ?_ (hO.sys.proj _).isSelfAdjoint (ActsIn.of_av hO hgate) ?_ w
   · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
     exact ⟨Finset.subset_union_left, Finset.subset_union_right⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq]
@@ -250,7 +246,7 @@ theorem form_gate_moving_le (h : Fits (M :: D :: R₀) m l) (hxy : x ≠ y) (hx 
       · exact hzR (Option.some.inj (hmz.symm.trans (hM t ht' h')) ▸ ht)
       · exact hD t ht' h'
       · exact hrR (h' ▸ ht)) (hO.sys.proj _).isSelfAdjoint
-      (ActsOn.of_av hO (hgate.trans Finset.subset_union_left)) (by
+      (ActsIn.of_av hO (hgate.trans Finset.subset_union_left)) (by
       simp only [factorsOp_cons, factorsOp_nil, avgs_cons, avgs_nil, mul_one, factorOp, b0, b1, b2]
       simpa only [mul_assoc] using h1) w
   -- back to the original order
@@ -587,7 +583,7 @@ theorem meet_last_step {τ : ℝ} (F0 : Fits ([{x}, {y}] ++ R₀) none ([(x, y, 
     exact h1.le
   refine form_step_le_one (S := {x, y}) hO F0 F1 (by simp) (by simp) ?_ ?_
     (fun t ht => absurd ht List.not_mem_nil) ?_ (hO.sys.proj _).isSelfAdjoint
-    (ActsOn.of_av hO (Finset.Subset.refl _)) hle w
+    (ActsIn.of_av hO (Finset.Subset.refl _)) hle w
   · intro t ht
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl
@@ -683,7 +679,7 @@ theorem meet_step {s s' s'' : ℝ} (hxr : x ≠ r) (hxr' : x ≠ r') (hyr : y �
     simp only [factorsOp_cons, factorsOp_nil, avgs_cons, avgs_nil, mul_one, factorOp, b1, b2, b3]
     exact h2
   refine form_step_le_one (S := {x, y, r, r'}) hO F0 F1 (by simp) ?_ ?_ ?_ ?_ hR (hO.sys.proj _).isSelfAdjoint
-    (ActsOn.of_av hO fun t ht => ?_) hle w
+    (ActsIn.of_av hO fun t ht => ?_) hle w
   · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
     refine ⟨fun t ht => ?_, by simp, by simp⟩
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht ⊢

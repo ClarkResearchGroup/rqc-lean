@@ -316,24 +316,24 @@ theorem linkForm_step_le (hP : Fits (B :: B' :: R₀) none l) (h₁ : e.1.1 ∈ 
   have h1 := hO.start hs1 (Finset.singleton_nonempty _) hs2 (Finset.singleton_nonempty _) hBB τ hτ
   rw [Finset.sdiff_singleton_eq_erase, Finset.sdiff_singleton_eq_erase] at h1
   -- the operators on the two blocks
-  have aB : ActsOn av V L (B ∪ B') (av B) := .of_av hO Finset.subset_union_left
-  have aB' : ActsOn av V L (B ∪ B') (av B') := .of_av hO Finset.subset_union_right
-  have ae : ActsOn av V L (B ∪ B') (shiftRpow L (V ({e.1.1} ∪ {e.1.2})) τ) :=
+  have aB : ActsIn av V L (B ∪ B') (av B) := .of_av hO Finset.subset_union_left
+  have aB' : ActsIn av V L (B ∪ B') (av B') := .of_av hO Finset.subset_union_right
+  have ae : ActsIn av V L (B ∪ B') (shiftRpow L (V ({e.1.1} ∪ {e.1.2})) τ) :=
     .of_pow hO (Finset.union_subset_union hs1 hs2) τ
-  have aq : ActsOn av V L (B ∪ B') (av (B.erase e.1.1) * av {e.1.1} * (av (B'.erase e.1.2) * av {e.1.2})) :=
-    ((ActsOn.of_av hO ((Finset.erase_subset _ _).trans Finset.subset_union_left)).mul
+  have aq : ActsIn av V L (B ∪ B') (av (B.erase e.1.1) * av {e.1.1} * (av (B'.erase e.1.2) * av {e.1.2})) :=
+    ((ActsIn.of_av hO ((Finset.erase_subset _ _).trans Finset.subset_union_left)).mul
       (.of_av hO (hs1.trans Finset.subset_union_left))).mul
-      ((ActsOn.of_av hO ((Finset.erase_subset _ _).trans Finset.subset_union_right)).mul
+      ((ActsIn.of_av hO ((Finset.erase_subset _ _).trans Finset.subset_union_right)).mul
         (.of_av hO (hs2.trans Finset.subset_union_right)))
   -- the other operators
   have hR₀ : R₀.Pairwise Disjoint := (List.pairwise_cons.1 (List.pairwise_cons.1 hP.valid.1).2).2
   have hQ := hO.isStarProjection_avgs hR₀
-  have cK : ∀ {X : H →L[ℂ] H}, ActsOn av V L (B ∪ B') X → Commute X (factorsOp V L (B :: B' :: R₀) l) := fun hX =>
+  have cK : ∀ {X : H →L[ℂ] H}, ActsIn av V L (B ∪ B') X → Commute X (factorsOp V L (B :: B' :: R₀) l) := fun hX =>
     hX.commute_factorsOp fun t ht => by
       rw [hP.blockAt_rest ht (hm t), Finset.disjoint_singleton_left, Finset.mem_union, not_or]
       exact hlt t ht
-  have cQ : ∀ {X : H →L[ℂ] H}, ActsOn av V L (B ∪ B') X → Commute X (avgs av R₀) := fun hX => hX.commute_avgs hoff
-  have cW : ∀ {X : H →L[ℂ] H}, ActsOn av V L (B ∪ B') X → Commute X (linksOp V L τ d) := fun hX =>
+  have cQ : ∀ {X : H →L[ℂ] H}, ActsIn av V L (B ∪ B') X → Commute X (avgs av R₀) := fun hX => hX.commute_avgs hoff
+  have cW : ∀ {X : H →L[ℂ] H}, ActsIn av V L (B ∪ B') X → Commute X (linksOp V L τ d) := fun hX =>
     Commute.list_prod_right _ _ fun Y hY => by
       obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hY
       refine (hX _ (Finset.disjoint_left.2 fun t ht ht' => ?_)).2 _
@@ -361,7 +361,7 @@ theorem linkForm_step_le (hP : Fits (B :: B' :: R₀) none l) (h₁ : e.1.1 ∈ 
     refine Commute.mul_nonneg (hO.factorsOp_nonneg hP) ?_ ((cKQ.mul_right cKW).mul_right cKQ)
     have h2 := hQ.isSelfAdjoint.conjugate_le_conjugate (linksOp_nonneg hO τ hnd1)
     rwa [mul_zero, zero_mul] at h2
-  have hcomm : ∀ {X : H →L[ℂ] H}, ActsOn av V L (B ∪ B') X →
+  have hcomm : ∀ {X : H →L[ℂ] H}, ActsIn av V L (B ∪ B') X →
       Commute X (factorsOp V L (B :: B' :: R₀) l * (avgs av R₀ * linksOp V L τ d * avgs av R₀)) := fun hX =>
     (cK hX).mul_right (((cQ hX).mul_right (cW hX)).mul_right (cQ hX))
   have key := re_inner_frame_le (G := 1) (.one _) hKn (.one_left _) (hcomm (((aB.mul aB').mul ae).mul (aB.mul aB')))

@@ -420,63 +420,63 @@ end ReadBounds
 
 variable (av V L) in
 /-- `X` commutes with the averages and the powers for all sets off `S`. -/
-def ActsOn (S : Finset (Fin n)) (X : H →L[ℂ] H) : Prop :=
+def ActsIn (S : Finset (Fin n)) (X : H →L[ℂ] H) : Prop :=
   ∀ A, Disjoint A S → Commute X (av A) ∧ ∀ r, Commute X (shiftRpow L (V A) r)
 
-namespace ActsOn
+namespace ActsIn
 
 variable {S : Finset (Fin n)} {X Y : H →L[ℂ] H}
 
-theorem one : ActsOn av V L S 1 := fun _ _ => ⟨.one_left _, fun _ => .one_left _⟩
+theorem one : ActsIn av V L S 1 := fun _ _ => ⟨.one_left _, fun _ => .one_left _⟩
 
-theorem mul (hX : ActsOn av V L S X) (hY : ActsOn av V L S Y) : ActsOn av V L S (X * Y) := fun A hA =>
+theorem mul (hX : ActsIn av V L S X) (hY : ActsIn av V L S Y) : ActsIn av V L S (X * Y) := fun A hA =>
   ⟨(hX A hA).1.mul_left (hY A hA).1, fun r => ((hX A hA).2 r).mul_left ((hY A hA).2 r)⟩
 
-theorem add (hX : ActsOn av V L S X) (hY : ActsOn av V L S Y) : ActsOn av V L S (X + Y) := fun A hA =>
+theorem add (hX : ActsIn av V L S X) (hY : ActsIn av V L S Y) : ActsIn av V L S (X + Y) := fun A hA =>
   ⟨(hX A hA).1.add_left (hY A hA).1, fun r => ((hX A hA).2 r).add_left ((hY A hA).2 r)⟩
 
-theorem smul (hX : ActsOn av V L S X) (k : ℝ) : ActsOn av V L S (k • X) := fun A hA =>
+theorem smul (hX : ActsIn av V L S X) (k : ℝ) : ActsIn av V L S (k • X) := fun A hA =>
   ⟨Rqc.commute_real_smul (hX A hA).1 k, fun r => Rqc.commute_real_smul ((hX A hA).2 r) k⟩
 
-theorem prod {l : List (H →L[ℂ] H)} (h : ∀ X ∈ l, ActsOn av V L S X) : ActsOn av V L S l.prod := by
+theorem prod {l : List (H →L[ℂ] H)} (h : ∀ X ∈ l, ActsIn av V L S X) : ActsIn av V L S l.prod := by
   induction l with
   | nil => exact one
   | cons X l ih =>
     rw [List.prod_cons]
     exact (h X (by simp)).mul (ih fun Y hY => h Y (by simp [hY]))
 
-theorem of_av (hO : ReadBounds av V L C c b s₀) {A : Finset (Fin n)} (hA : A ⊆ S) : ActsOn av V L S (av A) :=
+theorem of_av (hO : ReadBounds av V L C c b s₀) {A : Finset (Fin n)} (hA : A ⊆ S) : ActsIn av V L S (av A) :=
   fun _ hB => ⟨hO.sys.comm (hB.symm.mono_left hA),
     fun r => (hO.comm_pow_av (Or.inr (hB.symm.mono_left hA)) r).symm⟩
 
 theorem of_pow (hO : ReadBounds av V L C c b s₀) {A : Finset (Fin n)} (hA : A ⊆ S) (r : ℝ) :
-    ActsOn av V L S (shiftRpow L (V A) r) :=
+    ActsIn av V L S (shiftRpow L (V A) r) :=
   fun _ hB => ⟨hO.comm_pow_av (Or.inr (hB.mono_right hA)) r, fun s => hO.comm_pow (hB.symm.mono_left hA) r s⟩
 
 theorem avgs (hO : ReadBounds av V L C c b s₀) {P : List (Finset (Fin n))} (h : ∀ A ∈ P, A ⊆ S) :
-    ActsOn av V L S (avgs av P) := prod fun X hX => by
+    ActsIn av V L S (avgs av P) := prod fun X hX => by
   obtain ⟨A, hA, rfl⟩ := List.mem_map.1 hX
   exact of_av hO (h A hA)
 
 theorem factorsOp (hO : ReadBounds av V L C c b s₀) {P : List (Finset (Fin n))} {l : List (Factor n)}
-    (h : ∀ x ∈ factorSites l, blockAt P x ⊆ S) : ActsOn av V L S (factorsOp V L P l) := prod fun X hX => by
+    (h : ∀ x ∈ factorSites l, blockAt P x ⊆ S) : ActsIn av V L S (factorsOp V L P l) := prod fun X hX => by
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hX
   exact of_pow hO (Finset.union_subset (h _ (mem_factorSites.2 ⟨f, hf, Or.inl rfl⟩))
     (h _ (mem_factorSites.2 ⟨f, hf, Or.inr rfl⟩))) _
 
-theorem commute_avgs (hX : ActsOn av V L S X) {R : List (Finset (Fin n))} (h : ∀ A ∈ R, Disjoint A S) :
+theorem commute_avgs (hX : ActsIn av V L S X) {R : List (Finset (Fin n))} (h : ∀ A ∈ R, Disjoint A S) :
     Commute X (StrongKDesign.avgs av R) := Commute.list_prod_right _ _ fun Y hY => by
   obtain ⟨A, hA, rfl⟩ := List.mem_map.1 hY
   exact (hX A (h A hA)).1
 
-theorem commute_factorsOp (hX : ActsOn av V L S X) {P : List (Finset (Fin n))} {l : List (Factor n)}
+theorem commute_factorsOp (hX : ActsIn av V L S X) {P : List (Finset (Fin n))} {l : List (Factor n)}
     (h : ∀ x ∈ factorSites l, Disjoint (blockAt P x) S) : Commute X (StrongKDesign.factorsOp V L P l) :=
   Commute.list_prod_right _ _ fun Y hY => by
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hY
     exact (hX _ (Finset.disjoint_union_left.2 ⟨h _ (mem_factorSites.2 ⟨f, hf, Or.inl rfl⟩),
       h _ (mem_factorSites.2 ⟨f, hf, Or.inr rfl⟩)⟩)).2 _
 
-end ActsOn
+end ActsIn
 
 /-! ## One step with other blocks and factors -/
 
@@ -521,7 +521,7 @@ theorem form_step_le (hO : ReadBounds av V L C c b s₀) (h0 : Fits (P₀ ++ R�
     (h1 : Fits (P₁ ++ R₀) m₁ (l₁ ++ R)) (h2 : Fits (P₂ ++ R₀) m₂ (l₂ ++ R)) (hS₀ : ∀ A ∈ P₀, A ⊆ S)
     (hS₁ : ∀ A ∈ P₁, A ⊆ S) (hS₂ : ∀ A ∈ P₂, A ⊆ S) (hc : ∀ x ∈ S, ∃ A ∈ P₀, x ∈ A) (hl₀ : ∀ x ∈ factorSites l₀, x ∈ S)
     (hl₁ : ∀ x ∈ factorSites l₁, x ∈ S) (hl₂ : ∀ x ∈ factorSites l₂, x ∈ S) (hR : ∀ x ∈ factorSites R, x ∉ S)
-    (hG : IsSelfAdjoint G) (sG : ActsOn av V L S G)
+    (hG : IsSelfAdjoint G) (sG : ActsIn av V L S G)
     (hle : G * (factorsOp V L (P₀ ++ R₀) l₀ * avgs av P₀) * G ≤
       k₁ • (factorsOp V L (P₁ ++ R₀) l₁ * avgs av P₁) + k₂ • (factorsOp V L (P₂ ++ R₀) l₂ * avgs av P₂)) (w : H) :
     form av V L (P₀ ++ R₀) (l₀ ++ R) (G w) ≤
@@ -554,20 +554,20 @@ theorem form_step_le (hO : ReadBounds av V L C c b s₀) (h0 : Fits (P₀ ++ R�
     refine Commute.list_prod_left _ _ fun X hX => ?_
     obtain ⟨f, -, rfl⟩ := List.mem_map.1 hX
     exact hO.comm_factorOp_av h0.valid (List.mem_append_right _ hA) f
-  have hcomm : ∀ {X : H →L[ℂ] H}, ActsOn av V L S X → Commute X K := fun {X} hX => by
+  have hcomm : ∀ {X : H →L[ℂ] H}, ActsIn av V L S X → Commute X K := fun {X} hX => by
     rw [hK]
     exact (hX.commute_factorsOp hRoff).mul_right (hX.commute_avgs hoff)
   -- every mean value has this factor
   have hform : ∀ {P : List (Finset (Fin n))} {m' : Option (Fin n)} {l : List (Factor n)}, Fits (P ++ R₀) m' (l ++ R) →
       (∀ A ∈ P, A ⊆ S) → factorsOp V L (P ++ R₀) (l ++ R) * avgs av (P ++ R₀) =
         factorsOp V L (P ++ R₀) l * avgs av P * K := fun {P _ l} hP hS => by
-    have h3 := (ActsOn.avgs hO hS).commute_factorsOp hRoff
+    have h3 := (ActsIn.avgs hO hS).commute_factorsOp hRoff
     rw [factorsOp_append, avgs_append, factorsOp_congr (hblk hP.valid), hK, mul_assoc, mul_assoc,
       ← mul_assoc (avgs av P), h3.eq, mul_assoc]
   have hact : ∀ {P : List (Finset (Fin n))} {m' : Option (Fin n)} {l : List (Factor n)}, Fits (P ++ R₀) m' (l ++ R) →
       (∀ A ∈ P, A ⊆ S) → (∀ x ∈ factorSites l, x ∈ S) →
-        ActsOn av V L S (factorsOp V L (P ++ R₀) l * avgs av P) := fun hP hS hl =>
-    (ActsOn.factorsOp hO fun x hx => blockAt_subset hP.valid hS hoff (hl x hx)).mul (ActsOn.avgs hO hS)
+        ActsIn av V L S (factorsOp V L (P ++ R₀) l * avgs av P) := fun hP hS hl =>
+    (ActsIn.factorsOp hO fun x hx => blockAt_subset hP.valid hS hoff (hl x hx)).mul (ActsIn.avgs hO hS)
   have key := re_inner_frame_le hG hKn (hcomm sG) (hcomm (hact h0 hS₀ hl₀))
     (hcomm (((hact h1 hS₁ hl₁).smul k₁).add ((hact h2 hS₂ hl₂).smul k₂))) hle w
   unfold form
@@ -582,7 +582,7 @@ theorem form_step_le_one (hO : ReadBounds av V L C c b s₀) (h0 : Fits (P₀ ++
     (h1 : Fits (P₁ ++ R₀) m₁ (l₁ ++ R)) (hS₀ : ∀ A ∈ P₀, A ⊆ S)
     (hS₁ : ∀ A ∈ P₁, A ⊆ S) (hc : ∀ x ∈ S, ∃ A ∈ P₀, x ∈ A) (hl₀ : ∀ x ∈ factorSites l₀, x ∈ S)
     (hl₁ : ∀ x ∈ factorSites l₁, x ∈ S) (hR : ∀ x ∈ factorSites R, x ∉ S)
-    (hG : IsSelfAdjoint G) (sG : ActsOn av V L S G)
+    (hG : IsSelfAdjoint G) (sG : ActsIn av V L S G)
     (hle : G * (factorsOp V L (P₀ ++ R₀) l₀ * avgs av P₀) * G ≤
       k₁ • (factorsOp V L (P₁ ++ R₀) l₁ * avgs av P₁)) (w : H) :
     form av V L (P₀ ++ R₀) (l₀ ++ R) (G w) ≤ k₁ * form av V L (P₁ ++ R₀) (l₁ ++ R) w := by
