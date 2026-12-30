@@ -8,8 +8,6 @@ Part D of the plan, Lemma 5. Let `R` and `S` have a common site. If the Casimir 
 most `τ` and `v`, then that of `R ∪ S` is at most of order `(1 + τ) (1 + v)^C₃`, up to a part whose norm decays with a
 power of the excess.
 
-* `norm_smallRotation_sub_le`: a rotation by a small angle inside `S` moves an operator of degree at most `d` on `S`
-  by at most `4 d θ`.
 * `exists_integral_smallRotation_region_le`: `exists_integral_rotation_le` for a region `R`, a site of `R` and a set
   of sites outside `R`.
 * **`exists_norm_overlap_le`**: the overlap lemma.
@@ -18,7 +16,7 @@ power of the excess.
 is the value on `R ∪ S`. In each step a small rotation of the new portion and a common site of `R` and `S` almost
 fixes the operator, because its degree on `S` is small, but raises the Casimir operator of the region almost to the
 value on the larger region. So the value on the larger region cannot be much larger. After a bounded number of steps
-the common part is so large that `exists_regionV_union_le` applies.
+the common part is so large that `regionV_union_le` applies.
 -/
 
 open Matrix MeasureTheory
@@ -30,13 +28,6 @@ namespace StrongKDesign
 
 open StrongDesign Rqc.Weingarten
 open Rqc (hsCLM shiftRpow)
-
-/-- A small rotation inside `S` moves an operator of degree at most `d` on `S` by at most `4 d θ` times its norm. -/
-theorem norm_smallRotation_sub_le {n q t d : ℕ} (α : Type) [Fintype α] [DecidableEq α] (hq : 1 ≤ q)
-    {A S : Finset (Fin n)} (hAS : A ⊆ S) {θ : ℝ} (hθ : 0 ≤ θ) {h : UG (A → Fin q)} (hh : IsSmallRotation θ h)
-    {x : OpSpace n q t α} (hx : hsCLM (regionLow d t S α) x = x) :
-    ‖((refAction n q t α).R (regionRep A h) : OpSpace n q t α →L[ℂ] OpSpace n q t α) x - x‖ ≤ 4 * d * θ * ‖x‖ := by
-  sorry
 
 /-- **Growth of a region under a small rotation.** Let `R` be a region, `a ∈ R` a site and `A` a nonempty set of sites
 outside `R`. For every `θ ∈ (0, 1]` there is a law of small rotations of `{a} ∪ A` such that on every eigenvector of

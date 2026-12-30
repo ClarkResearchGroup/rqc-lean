@@ -154,8 +154,10 @@ import RqcLean.Haar.Weingarten.SiteCasimir
 import RqcLean.Haar.Weingarten.SiteMoment
 import RqcLean.Haar.Weingarten.SiteMomentBound
 import RqcLean.Haar.Weingarten.SiteRegions
+import RqcLean.Haar.Weingarten.SmallRotationCopies
 import RqcLean.Haar.Weingarten.SplitCopies
 import RqcLean.Haar.Weingarten.TracelessTwirl
+import RqcLean.Haar.Weingarten.TwoRegions
 import RqcLean.Matrix.Adjoint
 import RqcLean.Matrix.Basic
 import RqcLean.Matrix.BlockDiagonal
@@ -200,6 +202,7 @@ import RqcLean.Matrix.Projections.ShiftedPower
 import RqcLean.Matrix.Projections.SpectralStep
 import RqcLean.Matrix.Projections.SpinTriangle
 import RqcLean.Matrix.Projections.ThreeProjections
+import RqcLean.Matrix.Projections.Transfer
 import RqcLean.Matrix.Projections.TwoLayers
 import RqcLean.Matrix.Projections.TwoProjections
 import RqcLean.Matrix.Projections.WeightedChain

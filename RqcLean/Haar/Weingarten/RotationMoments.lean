@@ -123,6 +123,16 @@ theorem isSmallRotation_rotProd {r : Fin 4 → UGι δ} (hr : ∀ j, r j * r j =
   rw [hh, h1]
   rfl
 
+/-- A small rotation of a tensor factor is a small rotation. -/
+theorem IsSmallRotation.embFstU {κ σ : Type*} [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] (e : δ ≃ κ × σ)
+    {θ : ℝ} {h : UGι κ} (hh : IsSmallRotation θ h) : IsSmallRotation θ (embFstU e h) := by
+  obtain ⟨p, φ, hp, hprod⟩ := hh
+  refine ⟨fun j => embFst e (p j), φ, fun j => ?_, ?_⟩
+  · obtain ⟨h1, h2, h3, h4⟩ := hp j
+    exact ⟨by rw [← embFst_conjTranspose, h1], by rw [← embFst_mul, h2], h3, h4⟩
+  · rw [coe_embFstU, hprod, List.prod_ofFn, List.prod_ofFn, Fin.prod_univ_four, Fin.prod_univ_four]
+    simp only [embFst_mul, map_add, map_smul, embFst_one]
+
 /-! ### The squared norm as a function of one angle -/
 
 /-- For `|z| = 1` the number `re tr (X (G₀ + z G₁) Y (G₀ + z G₁)†)` has the form `α + re (ζ z)`. -/

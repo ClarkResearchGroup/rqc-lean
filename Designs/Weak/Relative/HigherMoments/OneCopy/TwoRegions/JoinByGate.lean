@@ -19,8 +19,8 @@ region gives low degree on the union.
 
 **Proof idea.** Let `y ∈ S` be an end of the gate, and `R' = R ∪ {y}`. By `exists_norm_gate_leaving_le` the Casimir
 operator of `R'` is small after the gate. The regions `R'` and `S` have the common site `y`, so
-`exists_norm_overlap_le` applies. The threshold for `R'` is `(1 + τ) / √Z - 1` with `Z = (1 + τ) (1 + v)^C₃ / (1 + w)`, so
-both facts give a power of `√Z`. The exponent depends on `q` because that of `exists_norm_gate_leaving_le` does.
+`exists_norm_overlap_le` applies. The threshold for `R'` is `(1 + τ) / √Z - 1` with `Z = (1 + τ) (1 + v)^C₃ / (1 + w)`,
+so both facts give a power of `√Z`. The exponent depends on `q` because that of `exists_norm_gate_leaving_le` does.
 -/
 
 open Matrix
