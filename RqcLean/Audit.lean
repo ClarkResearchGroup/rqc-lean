@@ -1072,18 +1072,16 @@ import RqcLean
 #print axioms Rqc.map_prod_mul
 #print axioms Rqc.map_inv_mconv
 
--- Probability/MeasurableSection.lean, Haar/{FourSymmetries, RandomAngle}.lean, Haar/Weingarten/{SiteMomentBound,
--- RotationMoments, RegionGrowth, SmallRotationCopies, TwoRegions}.lean,
--- Matrix/Projections/{Transfer, RandomStep, AlmostCommuting}.lean
-#print axioms Rqc.exists_measurable_section
-#print axioms Rqc.exists_measurable_four_symmetries
-#print axioms Rqc.lintegral_negPow_angle_le
+-- Haar/GateRoot.lean, Haar/Weingarten/{SiteMomentBound, GateAverage, DegreeEigenvalue, RowOverlap}.lean,
+-- Matrix/HilbertSchmidt/OffDiagonal.lean, Matrix/Projections/{CommutingProducts, Resolvent, ShiftedPower}.lean
+#print axioms Rqc.gate_root_const_site
 #print axioms Rqc.Weingarten.lintegral_siteXi_rpow_neg_quarter_le
-#print axioms Rqc.Weingarten.exists_smallRotation_moments
-#print axioms Rqc.Weingarten.LieAction.exists_integral_rotation_le
-#print axioms Rqc.Weingarten.norm_conj_tpowι_sub_le_of_isSmallRotation
-#print axioms Rqc.Weingarten.re_inner_normCas_union_le
-#print axioms Rqc.Weingarten.norm_commutator_normCas_le
-#print axioms Rqc.norm_apply_le_of_intertwines
-#print axioms Rqc.norm_specLow_mul_one_sub_specLow_le
-#print axioms Rqc.norm_sq_specLow_apply_le_of_almost_commute
+#print axioms Rqc.Weingarten.LieAction.integral_conj_le_site
+#print axioms Rqc.Weingarten.lowDegree_eq_self_of_regionCas_eigenvalue
+#print axioms Rqc.Weingarten.hsRe_rowOverlap_le
+#print axioms Rqc.Weingarten.le_sum_hsRe_rowOverlap
+#print axioms Rqc.GramTriple.sq_hsRe_le
+#print axioms Rqc.exp_mul_le_hsRe_listComp
+#print axioms Rqc.IsPosGenerator.exists_smoothing
+#print axioms Rqc.conj_shiftRpow_le_of_le
+#print axioms Rqc.norm_sq_mul_specLow_mul_le
