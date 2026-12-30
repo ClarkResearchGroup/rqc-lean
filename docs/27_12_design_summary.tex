@@ -55,7 +55,7 @@ Once a circuit is a 2-design, it does not take much longer to become a $k$-desig
 1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
 \[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps^4/k^6\bigr)+C\,k\log k\,\log(nk/\eps). \]
 For strong relative error and any periodic circuit, counted in periods, or random edges of any connected graph,
-\[ T_k(\eps)\;\le\;\bigl\lceil 7.2\,k+C\log(1/\eps)/n\bigr\rceil\,T_2(1/2). \]
+\[ T_k(\eps)\;\le\;\Bigl\lceil 4.8\,\Bigl(1+\frac{\log_q n}{n}\Bigr)\Bigl(k+\frac{\log_q(1/\eps)}{2n}\Bigr)\Bigr\rceil\,T_2(1/2). \]
 For random edges the factor $k$ is necessary. For the other errors and random edges, with $\ell$ as above,
 \begin{align*}
 T_k(\eps)&\;\le\;C\,\bigl(T_2(\eps)+\ell\,(k+\log n)\log k\bigr)&&\text{(weak relative)},\\
