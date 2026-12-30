@@ -4,7 +4,7 @@ import Results.ConstantsInternal
 # The constants and counts that occur in the bounds
 
 * `randomEdgePolyC q = 2 · 10⁹ (1 + log q)²` occurs in the theorems on strong `k`-designs from random edges of a graph.
-* `sweepC q g = 2 · 10¹³ (1 + log q)³ (g (1 + log g))²` occurs in the theorems on strong `k`-designs from consecutive
+* `sweepC q g = 8 · 10¹³ (1 + log q)³ (g (1 + log g))²` occurs in the theorems on strong `k`-designs from consecutive
   sweeps, where `g` bounds the number of earlier and of later gates of a sweep that share a site with a gate.
 * `mcS q` is a factor of the constant in the theorems for random edges of a graph of maximum degree at most `q²`.
 * `NarbP`, `etaArbP` occur in the general theorem on fixed circuits (`WindowsKDesign`,
@@ -31,8 +31,8 @@ open StrongDesign
 def randomEdgePolyC (q : ℕ) : ℝ := 2 * 10 ^ 9 * (1 + Real.log q) ^ 2
 
 /-- The constant `8 · 10¹³ (1 + log q)³ (g (1 + log g))²` of the theorems on strong `k`-designs from consecutive
-sweeps, in which every gate of a sweep shares a site with at most `g` earlier and at most `g` later gates of the sweep. For a sweep
-that has every edge of a graph of maximum degree `Δ` once, `g = 2Δ` is enough. -/
+sweeps, in which every gate of a sweep shares a site with at most `g` earlier and at most `g` later gates of the sweep. For a
+sweep that has every edge of a graph of maximum degree `Δ` once, `g = 2Δ` is enough. -/
 def sweepC (q g : ℕ) : ℝ := 8 * 10 ^ 13 * (1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2
 
 /-- For a connected graph with `E` edges and maximum degree at most `q²`, `mcS q · E · (diam G + log (n/η))` uniformly

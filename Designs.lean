@@ -69,6 +69,7 @@ import Designs.KCopies.Averages.GateRules
 import Designs.KCopies.Averages.Independent
 import Designs.KCopies.Averages.IndependentRules
 import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Averages.OverlapError
 import Designs.KCopies.Averages.RandomEdge
 import Designs.KCopies.Averages.Region
 import Designs.KCopies.Averages.RegionSplit
@@ -400,6 +401,7 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringBurnIn
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringSites
 import Designs.Strong.Additive.HigherMoments.Sweeps.Design
 import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
+import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleOverlap
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeedStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.Ordinary

@@ -1,16 +1,17 @@
 import Designs.KCopies.TwoHalves.Layout
-import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
+import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleOverlap
 import Results.Strong.Additive.HigherMoments.Sweeps.AnyGraph
 
 /-!
-# Strong `k`-designs from strong 2-designs at accuracy `ε⁴ / (160000 k⁶)`
+# Strong `k`-designs from strong 2-designs at accuracy `ε / (10000 k⁴)`
 
-`SweepSharpDesign` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) from the middle theorem with a seed
-of constant accuracy.
+`SweepSharpDesign` (`Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean`) from the middle theorem in
+overlap, `MiddleSweepOverlap`. The seed error is linear in `ε`, because the overlap error of the middle part is linear in that
+of the seed, and the error of the two-block lift is linear in the overlap error of the halves.
 
 ## Main results
 
-* `sweepSharpDesign_of`: `MiddleSweepSeed → SweepSharpDesign`;
+* `sweepSharpDesign_of`: `MiddleSweepOverlap → SweepSharpDesign`;
 * **`sweepSharpDesign`**: `SweepSharpDesign`.
 -/
 
@@ -44,54 +45,58 @@ theorem sweepC_add_le {q g : ℕ} (hq : 1 ≤ q) (hg : 1 ≤ g) : sweepC q g + 1
   have h2 := pow_le_pow_left₀ (by linarith only [h0]) h1 2
   have h3 : ((g : ℝ) * (1 + Real.log g)) ^ 2 + 1 ≤ (((g + 1 : ℕ) : ℝ) * (1 + Real.log ((g + 1 : ℕ) : ℝ))) ^ 2 := by
     linarith only [h2, h0]
-  have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 2 * 10 ^ 13 * (1 + Real.log q) ^ 3 by positivity)
+  have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 8 * 10 ^ 13 * (1 + Real.log q) ^ 3 by positivity)
   unfold sweepC
   linarith only [h4, hl]
 
-/-- `SweepSharpDesign` from the middle theorem with a seed of error `θ² / (64 k²)`. -/
-theorem sweepSharpDesign_of (hm : MiddleSweepSeed) : SweepSharpDesign := by
+/-- A sweep of a connected graph on at least two sites has a gate. -/
+theorem graphSweep_ne_nil {n g : ℕ} {G : SimpleGraph (Fin n)} (hn : 2 ≤ n) (hconn : G.Connected) {B : List (Edge n)}
+    (h : GraphSweep G g B) : B ≠ [] := by
+  rintro rfl
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+  obtain ⟨y, hy⟩ := hconn.preconnected.exists_adj_of_nontrivial (⟨0, by omega⟩ : Fin n)
+  obtain ⟨e, he, -⟩ := h.1.2 _ _ hy
+  simp at he
+
+/-- `SweepSharpDesign` from the middle theorem in overlap at order `2k`, with target `η = ε / (24 (2k+1)²)` and a seed of
+error `η / (16 (2k)²)`. -/
+theorem sweepSharpDesign_of (hm : MiddleSweepOverlap) : SweepSharpDesign := by
   intro q g hq hg k n ε G Pw R₂ R M S hk hn hε hε1 hconn hPw hK hS hR
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith
-  have hθ := headlineTheta_pos (k := k) hε
-  obtain ⟨N, hN, hmid⟩ :=
-    hm q g hq hg k n (headlineTheta ε k) G hk hn hθ (headlineTheta_le_half hε hε1) hconn
-  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  obtain ⟨N, hN1, hN, hmid⟩ := hm q g hq hg (2 * k) n (headlineEta ε k) G (by omega) hn (headlineEta_pos hε)
+    (headlineEta_le_half hε1) hconn
+  set ε' := ε / (10000 * (k : ℝ) ^ 4) with hε'
   have h0 : 0 < ε' := by positivity
   have h1 : ε' ≤ 1 := by
-    have h4 : ε ^ 4 ≤ 1 := pow_le_one₀ hε.le hε1
-    have h6 : (1 : ℝ) ≤ (k : ℝ) ^ 6 := one_le_pow₀ (by linarith)
+    have h4 : (1 : ℝ) ≤ (k : ℝ) ^ 4 := one_le_pow₀ (by linarith)
     rw [hε', div_le_iff₀ (by positivity), one_mul]
-    linarith only [h4, h6]
-  have hη : ε' ≤ headlineTheta ε k ^ 2 / (64 * (k : ℝ) ^ 2) := by
-    have h25 : (2 * (k : ℝ) + 1) ^ 4 ≤ (5 / 2 * k) ^ 4 :=
-      pow_le_pow_left₀ (by positivity) (by linarith) 4
-    have hD : 4096 * (2 * (k : ℝ) + 1) ^ 4 * k ^ 2 ≤ 160000 * k ^ 6 := by
-      have := mul_le_mul_of_nonneg_left h25 (by positivity : (0 : ℝ) ≤ 4096 * (k : ℝ) ^ 2)
-      linear_combination this
-    have hA : headlineTheta ε k ^ 2 / (64 * (k : ℝ) ^ 2) = ε ^ 4 / (4096 * (2 * (k : ℝ) + 1) ^ 4 * k ^ 2) := by
-      unfold headlineTheta
-      field_simp
-      ring
-    rw [hA]
+    linarith only [hε1, h4]
+  have hδ : ε' ≤ headlineEta ε k / (16 * ((2 * k : ℕ) : ℝ) ^ 2) := by
+    have h25 : (2 * (k : ℝ) + 1) ^ 2 ≤ (5 / 2 * k) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) (by linarith) 2
+    have hD : 24 * (2 * (k : ℝ) + 1) ^ 2 * (16 * (2 * (k : ℝ)) ^ 2) ≤ 10000 * (k : ℝ) ^ 4 := by
+      have h := mul_le_mul_of_nonneg_left h25 (by positivity : (0 : ℝ) ≤ 1536 * (k : ℝ) ^ 2)
+      have h4 : (0 : ℝ) ≤ (k : ℝ) ^ 4 := by positivity
+      linear_combination h + 400 * h4
+    unfold headlineEta
+    rw [div_div, Nat.cast_mul, Nat.cast_ofNat]
     exact div_le_div_of_nonneg_left (by positivity) (by positivity) hD
-  refine isCoherentDesign_of_middleWinAt hq (by omega) hk (R := R) (N := N) hK
-    (hmid.anti fun _ h => Tiled.mono h hPw) hε h0 h1 hη hS ?_
-  have hlog := headline_log hk hn hε hε1
-  have hl2k := (headline_logs hk hn hε hε1).1
-  have hNle : (N : ℝ) ≤ sweepC q g / 2 * rowA k n ε := by
-    refine hN.trans ?_
+  refine isCoherentDesign_of_middleOvl (R := R) (N := N) hK (fun B hB => graphSweep_ne_nil hn hconn (hPw B hB)) hN1
+    (fun a b W T hW hT => hmid a b W T hW (hasWindows_mono hT fun _ h => Tiled.mono h hPw)) hε h0 h1 hδ hS ?_
+  have hNle : 2 * (N : ℝ) ≤ sweepC q g * rowA k n ε := by
     have hC := (sweepC_pos (q := q) (by omega) hg).le
-    have := mul_le_mul_of_nonneg_left hlog
-      (show 0 ≤ sweepC q g / 10 * (k * Real.log (2 * k)) from
-        mul_nonneg (by linarith only [hC]) (mul_nonneg hk0.le (zero_le_one.trans hl2k)))
-    unfold rowA
-    linear_combination this
+    have h := mul_le_mul_of_nonneg_left (rowA_headlineEta_le hk hn hε hε1)
+      (show 0 ≤ sweepC q g / 40 by linarith only [hC])
+    obtain ⟨hl2k, hL⟩ := headline_logs hk hn hε hε1
+    have hA : 0 ≤ rowA k n ε :=
+      mul_nonneg (mul_nonneg hk0.le (by linarith only [hl2k])) (by linarith only [hL])
+    linarith only [hN, h, mul_nonneg hC hA]
   have : (2 * (⌈R₂ ε'⌉₊ : ℝ) + 2 * N) ≤ R := by linarith only [hR, hNle]
   exact_mod_cast this
 
 /-- **`SweepSharpDesign` holds.** -/
-theorem sweepSharpDesign : SweepSharpDesign := sweepSharpDesign_of middleSweepSeed
+theorem sweepSharpDesign : SweepSharpDesign := sweepSharpDesign_of middleSweepOverlap
 
 end StrongKDesign
 

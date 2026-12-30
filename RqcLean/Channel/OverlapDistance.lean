@@ -89,7 +89,7 @@ theorem re_trace_add_le {P Q : Matrix m ι ℂ} {a b : ℝ} (ha : 0 ≤ a) (hb :
     mul_le_mul hP hQ (re_trace_mul_conjTranspose_self_nonneg Q) (by positivity)
   have hab : 0 ≤ 2 * (a * b) := mul_nonneg zero_le_two (mul_nonneg ha hb)
   have hr : (P * Qᴴ).trace.re ≤ 2 * (a * b) := by
-    refine le_of_abs_le (abs_le_of_sq_le_sq ?_ hab)
+    refine (abs_le_of_sq_le_sq' ?_ hab).2
     calc (P * Qᴴ).trace.re ^ 2 ≤ (2 * a ^ 2) * (2 * b ^ 2) := hc.trans hpq
       _ = (2 * (a * b)) ^ 2 := by ring
   rw [re_trace_add_mul_conjTranspose_add]
@@ -116,8 +116,17 @@ theorem exists_amp_of_posSemidef_fromBlocks {X Z Z' Y : Matrix κ κ ℂ} (h : (
     rw [hy]
     ext i j
     simp only [Matrix.mul_apply, submatrix_apply, conjTranspose_apply, id_eq, star_star]
-  exact ⟨(yᴴ).submatrix Sum.inl id, (yᴴ).submatrix Sum.inr id, (hs Sum.inl Sum.inl).trans rfl,
-    (hs Sum.inr Sum.inr).trans rfl, (hs Sum.inl Sum.inr).trans rfl⟩
+  have h11 : (fromBlocks X Z Z' Y).submatrix Sum.inl Sum.inl = X := by
+    ext i j
+    rfl
+  have h22 : (fromBlocks X Z Z' Y).submatrix Sum.inr Sum.inr = Y := by
+    ext i j
+    rfl
+  have h12 : (fromBlocks X Z Z' Y).submatrix Sum.inl Sum.inr = Z := by
+    ext i j
+    rfl
+  exact ⟨(yᴴ).submatrix Sum.inl id, (yᴴ).submatrix Sum.inr id, (hs Sum.inl Sum.inl).trans h11,
+    (hs Sum.inr Sum.inr).trans h22, (hs Sum.inl Sum.inr).trans h12⟩
 
 omit [DecidableEq κ] in
 /-- Amplitudes with any index type suffice. -/

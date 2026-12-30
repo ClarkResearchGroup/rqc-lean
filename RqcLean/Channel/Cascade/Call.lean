@@ -32,7 +32,7 @@ then the middle hybrid with the second factor ideal, then ideal) is adapted.
 * `hdist_mulVec`: a fixed isometry does not change the distance; `hdist_const_le`: a constant family starts at
   distance at most `√(2η₁) + √(2η₂)`.
 * `hdist_call₂₁_le`, `hdist_call₁₂_le`: one query, two calls, adds at most `2√(2η₁) + 2√(2η₂)`; `CloseReg` bundles
-  the conclusion of `exists_commonRegister` (`TestBound.exists_closeReg`).
+  the conclusion of `exists_commonRegister` (`OverlapBound.exists_closeReg`).
 * `half_sum_abs_sub_le`: two unit vectors give outcome distributions at total variation distance at most their
   distance; `sum_vecNormSq_kronecker`, `exists_povm_factor`: measurements beside a workspace.
 -/
@@ -432,8 +432,8 @@ structure CloseReg {I J L : Type} [Fintype I] [DecidableEq I] [Fintype J] [Decid
   close : ∀ (H : Type) [Fintype H] (φ : G → H → ℂ), Equivariant φ → IsCoeff τ φ →
     vecNormSq (μ.purify R φ - ν.purify K φ) ≤ 2 * η * vecNormSq (φ 1)
 
-theorem TestBound.exists_closeReg {τ : G →* unitaryGroup Y ℂ} {I J : Type} [Fintype I] [DecidableEq I] [Fintype J]
-    [DecidableEq J] {μ : FinLaw G I} {ν : FinLaw G J} {η : ℝ} (h : TestBound τ μ ν η) :
+theorem OverlapBound.exists_closeReg {τ : G →* unitaryGroup Y ℂ} {I J : Type} [Fintype I] [DecidableEq I] [Fintype J]
+    [DecidableEq J] {μ : FinLaw G I} {ν : FinLaw G J} {η : ℝ} (h : OverlapBound τ μ ν η) :
     ∃ (R : Matrix (I ⊕ J) I ℂ) (K : Matrix (I ⊕ J) J ℂ), CloseReg τ μ ν η R K :=
   let ⟨R, K, hR, hK, hc⟩ := exists_commonRegister h
   ⟨R, K, hR, hK, hc⟩
