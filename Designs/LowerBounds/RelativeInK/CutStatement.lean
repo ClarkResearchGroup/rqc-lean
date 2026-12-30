@@ -25,8 +25,8 @@ polynomials of degree `k` in the entries of one gate (`Designs/LowerBounds/Addit
 
 A fixed schedule is a random schedule with one value. The statements for designs are `RelCutOrderLower`,
 `RelSiteOrderLower`, `RelMatchingOrderLower` (`Results/LowerBounds/RelativeError.lean`) and `RelBrickworkOrderLower`
-(`Results/LowerBounds/RelativeErrorBrickwork.lean`). For independent random edges `RelIidCutBound` is stronger: there
-the schedules without a gate across the cut are enough.
+(`Results/LowerBounds/RelativeErrorBrickwork.lean`). For independent random edges, `RelCutBound` implies
+`RelIidCutBound` (`Statement.lean`): keep only the schedules without a gate across the cut in the mean.
 -/
 
 noncomputable section
