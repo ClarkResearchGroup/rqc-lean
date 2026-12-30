@@ -12,8 +12,8 @@ with all maps that commute with `W`.
 
 ## Main results
 
-* `IsPosGenerator W`: the assumptions on `W`; they hold for sums (`IsPosGenerator.add`) and for nonnegative multiples
-  (`IsPosGenerator.smul`);
+* `IsPosGenerator W`: the assumptions on `W`; they hold for sums (`IsPosGenerator.add`), for nonnegative multiples
+  (`IsPosGenerator.smul`) and for `T X = 2 ∑ S_p X S_pᴴ` (`IsPosGenerator.of_kraus`);
 * **`IsPosGenerator.posSemidef_of_add_smul`**: if `Z + b W Z ⪰ 0`, then `Z ⪰ 0`;
 * `hsRe_map_le_sq_of_form_le`: a bound `W ≤ M` for quadratic forms gives `‖W U‖ ≤ M ‖U‖`;
 * **`IsPosGenerator.exists_smoothing`**: let `Q` be a projection that commutes with `W`, let `W ≤ M` on its range, and
@@ -133,6 +133,29 @@ theorem smul (h : IsPosGenerator W) {c : ℝ} (hc : 0 ≤ c) : IsPosGenerator ((
     · rw [LinearMap.smul_apply]
       exact (hTp X hX).smul (Complex.zero_le_real.2 hc)
     · rw [LinearMap.smul_apply, LinearMap.smul_apply, hW, smul_sub, smul_add, Matrix.smul_mul, Matrix.mul_smul]
+
+/-- A nonnegative self-adjoint map of the form `W X = K X + X K - 2 ∑ S_p X S_pᴴ` with Hermitian `K` is a generator. -/
+theorem of_kraus {κ : Type*} [Fintype κ] {K : Matrix ι ι ℂ} (hK : Kᴴ = K) (S : κ → Matrix ι ι ℂ)
+    (hW : ∀ X, W X = K * X + X * K - (2 : ℂ) • ∑ p, S p * X * (S p)ᴴ)
+    (hs : ∀ X Y, ((W X)ᴴ * Y).trace = (Xᴴ * W Y).trace) (h0 : ∀ X, 0 ≤ hsRe X (W X)) : IsPosGenerator W := by
+  let T : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ :=
+    { toFun := fun X => (2 : ℂ) • ∑ p, S p * X * (S p)ᴴ
+      map_add' := fun X Y => by
+        simp only [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib, smul_add]
+      map_smul' := fun c X => by
+        simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, RingHom.id_apply]
+        rw [smul_comm] }
+  have h2 : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
+  refine ⟨hs, h0, K, T, hK, fun X => ?_, fun X hX => ?_, hW⟩
+  · change (2 : ℂ) • ∑ p, S p * Xᴴ * (S p)ᴴ = ((2 : ℂ) • ∑ p, S p * X * (S p)ᴴ)ᴴ
+    rw [h2, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.conjTranspose_sum]
+    congr 1
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  · change ((2 : ℂ) • ∑ p, S p * X * (S p)ᴴ).PosSemidef
+    rw [h2]
+    exact (Matrix.posSemidef_sum _ fun p _ => hX.mul_mul_conjTranspose_same (S p)).smul
+      (Complex.zero_le_real.2 zero_le_two)
 
 /-- A generator maps `Xᴴ` to `(W X)ᴴ`. -/
 theorem map_conjTranspose (h : IsPosGenerator W) (X : Matrix ι ι ℂ) : W Xᴴ = (W X)ᴴ := by
