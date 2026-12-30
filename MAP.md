@@ -119,6 +119,8 @@ Projects with their own README describe their layout there.
     which is itself stated with `IsStrongDesign`;
   - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`, `ChainRelLower`: `SecRelUpper`, because they need less than a design;
     `GridDBrickworkDepthLower`: `tau`.
+  - `WindowGap`, `WindowProductGap` (`Results/SpectralGap.lean`): the average `moment` and the Hilbert–Schmidt norm, because they bound a
+    spectral gap and are not statements about designs.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Strong/Additive/SecondMoments/Trees/`; tree bounds that follow directly from a
   general theorem stay with that theorem.
 - **Lower bounds.** The proof of a lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem, and its statement in
