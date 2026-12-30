@@ -52,7 +52,22 @@ theorem IsStarSweep.touches {n : ℕ} (hn : 2 ≤ n) {c : Fin n} {B : List (Edge
 
 /-- A sweep connects all sites. -/
 theorem IsStarSweep.isWindow {n : ℕ} {c : Fin n} {B : List (Edge n)} (h : IsStarSweep c B) : IsWindow B := by
-  sorry
+  have key : ∀ x, (gateGraph B).Reachable c x := by
+    intro x
+    by_cases hx : x = c
+    · rw [hx]
+    · obtain ⟨e, he, hex⟩ := h.2 x hx
+      have hs : s(c, x) = edgeSym e := by
+        rcases h.1 e he with h1 | h1 <;> rcases hex with h2 | h2
+        · exact absurd (h2.symm.trans h1) hx
+        · rw [edgeSym, h1, h2]
+        · rw [edgeSym, h1, h2, Sym2.eq_swap]
+        · exact absurd (h2.symm.trans h1) hx
+      have h2 : (gateGraph B).Adj c x := (SimpleGraph.fromEdgeSet_adj _).2 ⟨⟨e, he, hs⟩, Ne.symm hx⟩
+      exact h2.reachable
+  have : Nonempty (Fin n) := ⟨c⟩
+  show (gateGraph B).Connected
+  exact ⟨fun x y => (key x).symm.trans (key y)⟩
 
 /-- **One sweep makes groups** (Proposition 3 of the paper proof). -/
 theorem exists_makesGroups_starSweep {q : ℕ} (hq : 2 ≤ q) {a : ℝ} (ha : 0 < a) : ∃ (v c : ℝ) (s₀ : ℕ), 0 < v ∧ v ≤ a ∧
