@@ -756,11 +756,10 @@ theorem isTrunc_of_projection (hq : 1 ≤ q) {x : ℝ}
     rw [h2] at h1
     linarith only [h1]
 
-/-- **The projection exists** for small `δ` and large `n`. -/
-theorem exists_isTrunc {q : ℕ} (hq : 2 ≤ q) (r r' : ℕ) : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      ∃ P : Matrix (PReg n q (r + 1) (r' + 1)) (PReg n q (r + 1) (r' + 1)) ℂ, IsTrunc (δ * n) P := by
-  refine ⟨1 / 64, by norm_num, fun δ hδ hδ1 => ⟨(r + 1) * (r' + 1) * 4, fun n hn => ?_⟩⟩
+/-- **The projection exists** for `δ ≤ 1/64` and `n ≥ 4 (r + 1) (r' + 1)`. -/
+theorem exists_isTrunc_of_le {q : ℕ} (hq : 2 ≤ q) {r r' n : ℕ} {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 64)
+    (hn : (r + 1) * (r' + 1) * 4 ≤ n) :
+    ∃ P : Matrix (PReg n q (r + 1) (r' + 1)) (PReg n q (r + 1) (r' + 1)) ℂ, IsTrunc (δ * n) P := by
   have hq1 : 1 ≤ q := le_trans one_le_two hq
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hx0 : 0 ≤ δ * n := mul_nonneg hδ.le hn0
@@ -780,6 +779,12 @@ theorem exists_isTrunc {q : ℕ} (hq : 2 ≤ q) (r r' : ℕ) : ∃ δ₀ : ℝ, 
     (fun a : Fin (r + 1) × Fin (r' + 1) => smallProj (n := n) (q := q) (δ * n) a) (fun a => conjTranspose_smallProj _ a)
     (fun a => smallProj_mul_self hq1 _ a) (Real.exp_nonneg _) hcard (fun a b hab => smallProj_pair hq hx0 hx1 hab)
   exact ⟨P, isTrunc_of_projection hq1 hPh hPP hPR hP0 hPle⟩
+
+/-- The projection exists for small `δ` and large `n`. -/
+theorem exists_isTrunc {q : ℕ} (hq : 2 ≤ q) (r r' : ℕ) : ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      ∃ P : Matrix (PReg n q (r + 1) (r' + 1)) (PReg n q (r + 1) (r' + 1)) ℂ, IsTrunc (δ * n) P :=
+  ⟨1 / 64, by norm_num, fun _ hδ hδ1 => ⟨(r + 1) * (r' + 1) * 4, fun _ hn => exists_isTrunc_of_le hq hδ hδ1 hn⟩⟩
 
 /-! ## Compression with a projection -/
 

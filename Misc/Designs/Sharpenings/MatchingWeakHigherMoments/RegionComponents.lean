@@ -468,12 +468,10 @@ end Bridge
 
 /-! ## The bound -/
 
-/-- **The twirl of a large region.** The size `m` that is needed depends on `q` and `t` only. -/
-theorem exists_hsN_regionCE_le {q : ℕ} (hq : 2 ≤ q) (t : ℕ) :
-    ∃ m : ℕ, ∀ (n : ℕ) (α : Type) [Fintype α] [DecidableEq α] (A : Finset (Fin n)), m ≤ A.card →
-      ∀ Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ,
-        hsN (regionCE t 0 α A Z) ≤ 2 * ∑ π : Equiv.Perm (Fin t), ∑ B ∈ Aᶜ.powerset, compNorm π B Z ^ 2 := by
-  refine ⟨2 * t ^ 2, fun n α _ _ A hA Z => ?_⟩
+/-- **The twirl of a large region**, with the explicit size `2 t^2`. -/
+theorem hsN_regionCE_le {q n : ℕ} (hq : 2 ≤ q) (t : ℕ) {α : Type} [Fintype α] [DecidableEq α] (A : Finset (Fin n))
+    (hA : 2 * t ^ 2 ≤ A.card) (Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    hsN (regionCE t 0 α A Z) ≤ 2 * ∑ π : Equiv.Perm (Fin t), ∑ B ∈ Aᶜ.powerset, compNorm π B Z ^ 2 := by
   have hq1 : 1 ≤ q := by omega
   have : Nonempty (Fin q) := ⟨⟨0, hq1⟩⟩
   have hcard : Fintype.card (↥A → Fin q) = q ^ A.card := by
@@ -496,6 +494,13 @@ theorem exists_hsN_regionCE_le {q : ℕ} (hq : 2 ≤ q) (t : ℕ) :
     exact Finset.sum_congr rfl fun B _ => (hsNorm_sq _).symm
   exact (Finset.sum_congr rfl fun τ _ => h1 τ).trans
     (Equiv.sum_comp (Equiv.inv (Equiv.Perm (Fin t))) fun π => ∑ B ∈ Aᶜ.powerset, compNorm π B Z ^ 2)
+
+/-- **The twirl of a large region.** The size `m` that is needed depends on `q` and `t` only. -/
+theorem exists_hsN_regionCE_le {q : ℕ} (hq : 2 ≤ q) (t : ℕ) :
+    ∃ m : ℕ, ∀ (n : ℕ) (α : Type) [Fintype α] [DecidableEq α] (A : Finset (Fin n)), m ≤ A.card →
+      ∀ Z : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ,
+        hsN (regionCE t 0 α A Z) ≤ 2 * ∑ π : Equiv.Perm (Fin t), ∑ B ∈ Aᶜ.powerset, compNorm π B Z ^ 2 :=
+  ⟨2 * t ^ 2, fun _ _ _ _ A hA Z => hsN_regionCE_le hq t A hA Z⟩
 
 end StrongKDesign.MatchWeak
 
