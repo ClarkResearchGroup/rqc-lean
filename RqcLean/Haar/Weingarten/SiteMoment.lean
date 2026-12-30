@@ -190,7 +190,8 @@ theorem sum_sandwich_siteProj (A B C D : Matrix (δ₁ × δ₂) (δ₁ × δ₂
         calc _ = ∑ a : δ₁ × δ₂, ∑ s, ∑ b : δ₁ × δ₂, ∑ t,
               ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_congr rfl fun a _ => Finset.sum_comm
-          _ = ∑ s, ∑ a : δ₁ × δ₂, ∑ b : δ₁ × δ₂, ∑ t, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
+          _ = ∑ s, ∑ a : δ₁ × δ₂, ∑ b : δ₁ × δ₂, ∑ t,
+              ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_comm
           _ = _ := by
               refine Finset.sum_congr rfl fun s _ => ?_
@@ -325,8 +326,8 @@ theorem hsRe_comm_kronecker_le {z : Matrix δ₁ δ₁ ℂ} (hz : z.IsHermitian)
   have hRS : hsRe R R = hsRe S S := by rw [hR, hconj]
   have htr : (z * z).trace.re = ∑ i, a i ^ 2 := by
     have h1 : z * z = (U : Matrix δ₁ δ₁ ℂ) * (diagonal fun i => ((a i ^ 2 : ℝ) : ℂ)) * (U : Matrix δ₁ δ₁ ℂ)ᴴ := by
-      calc z * z = (U : Matrix δ₁ δ₁ ℂ) * diagonal (fun i => (a i : ℂ)) * ((U : Matrix δ₁ δ₁ ℂ)ᴴ * (U : Matrix δ₁ δ₁ ℂ)) *
-            diagonal (fun i => (a i : ℂ)) * (U : Matrix δ₁ δ₁ ℂ)ᴴ := by
+      calc z * z = (U : Matrix δ₁ δ₁ ℂ) * diagonal (fun i => (a i : ℂ)) *
+            ((U : Matrix δ₁ δ₁ ℂ)ᴴ * (U : Matrix δ₁ δ₁ ℂ)) * diagonal (fun i => (a i : ℂ)) * (U : Matrix δ₁ δ₁ ℂ)ᴴ := by
             conv_lhs => rw [ha]
             simp only [Matrix.mul_assoc]
         _ = _ := by

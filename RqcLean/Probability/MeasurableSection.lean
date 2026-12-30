@@ -3,8 +3,8 @@ import Mathlib
 /-!
 # Measurable sections of continuous surjections
 
-* **`exists_measurable_section`**: a continuous surjective map from a compact space with a countable basis to a Hausdorff
-  space has a Borel measurable right inverse.
+* **`exists_measurable_section`**: a continuous surjective map from a compact space with a countable basis to a
+  Hausdorff space has a Borel measurable right inverse.
 
 **Proof idea.** Fix a dense sequence `d` in the compact space, and let `y` be a point of the target. Choose the first
 index `i₀` for which the fibre of `y` meets the closed ball of radius `R` at `d i₀`, then the first index `i₁` for which

@@ -528,7 +528,8 @@ theorem integral_siteU_rpow_le (hω : IsUnitTraceless ω) {ε c₁ c₂ s : ℝ}
 `b = |δ₂|` and `K = a² - 2/b`. -/
 theorem lintegral_siteU_rpow_le (hω : IsUnitTraceless ω) (h₁ : 2 ≤ Fintype.card δ₁) (h₂ : 2 ≤ Fintype.card δ₂)
     {c₁ c₂ : ℝ} (hc₁ : (Fintype.card δ₂ : ℝ) ≤ (1 - 1 / (Fintype.card δ₁ : ℝ)) * c₁)
-    (hc₂ : (Fintype.card δ₁ : ℝ) ^ 2 - 2 / Fintype.card δ₂ ≤ ((Fintype.card δ₁ : ℝ) ^ 2 - 2 / Fintype.card δ₂ - 1) * c₂) :
+    (hc₂ : (Fintype.card δ₁ : ℝ) ^ 2 - 2 / Fintype.card δ₂ ≤
+      ((Fintype.card δ₁ : ℝ) ^ 2 - 2 / Fintype.card δ₂ - 1) * c₂) :
     ∫⁻ g, ENNReal.ofReal (siteU (rot ω g)) ^ (-(1 / 4) : ℝ) ∂haarι (δ₁ × δ₂) ≤ ENNReal.ofReal √(c₁ * c₂) := by
   have ha : (2 : ℝ) ≤ Fintype.card δ₁ := by exact_mod_cast h₁
   have hb : (2 : ℝ) ≤ Fintype.card δ₂ := by exact_mod_cast h₂
@@ -612,7 +613,8 @@ theorem siteXi_eq_siteU [Nonempty δ₁] [Nonempty δ₂] {W : Type*} [Fintype W
   set T := ptrR (rot ω g) with hT
   have hTH : T.IsHermitian := isHermitian_ptrR hM.isHermitian
   have hT0 : T.trace = 0 := (trace_ptraceRight _).trans hM.trace_eq_zero
-  have h1 : ∀ a, (ω * (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) * siteEmb δ₂ (e a) * (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ)ᴴ).trace.re =
+  have h1 : ∀ a, (ω * (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) * siteEmb δ₂ (e a) *
+      (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ)ᴴ).trace.re =
       (√(Fintype.card δ₂ : ℝ))⁻¹ * (e a * T).trace.re := by
     intro a
     have h2 : (ω * (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) * siteEmb δ₂ (e a) * (g : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ)ᴴ).trace =
@@ -666,8 +668,8 @@ theorem siteMoments_of_quarter {W δ : Type*} [Fintype W] [Fintype δ] [Decidabl
 
 /-- **The negative moments of a random gate on two sites of any dimensions at least two**, with the constant
 `√(3 |δ₂|)` in the moment of order `-1/4`. -/
-theorem lintegral_siteXi_rpow_neg_quarter_le (h₁ : 2 ≤ Fintype.card δ₁) (h₂ : 2 ≤ Fintype.card δ₂) {W : Type*} [Fintype W]
-    [DecidableEq W] {e : W → Matrix δ₁ δ₁ ℂ} (he : IsTracelessBasis e) {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
+theorem lintegral_siteXi_rpow_neg_quarter_le (h₁ : 2 ≤ Fintype.card δ₁) (h₂ : 2 ≤ Fintype.card δ₂)
+    {W : Type*} [Fintype W] [DecidableEq W] {e : W → Matrix δ₁ δ₁ ℂ} (he : IsTracelessBasis e) {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
     (hω : ω.IsHermitian) (hω0 : ω.trace = 0) (hω1 : (ω * ω).trace = 1) :
     ∫⁻ g, ENNReal.ofReal (siteXi (fun a => siteEmb δ₂ (e a)) ω g) ^ (-(1 / 4) : ℝ) ∂haarι (δ₁ × δ₂) ≤
       ENNReal.ofReal √(3 * Fintype.card δ₂) := by
