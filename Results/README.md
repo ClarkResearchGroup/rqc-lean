@@ -304,7 +304,7 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 | `MixedRandomBound` | Random schedules. If, for a circuit with random schedule `X`, the channel of one copy of `U` and one of `Ū` is at most `C` times that of Haar, then the expected number of gates at every site is at least `((n−1) log q² − log C)/log(q²+1)`, and the expected total number of gates is at least `n/2` times this. | `Designs/LowerBounds/RelativeMixed/Proof.lean` |
 | `MixedFixedBound` | Fixed schedules. | `Designs/LowerBounds/RelativeMixed/Proof.lean` |
 | `RelRandomEdgeOrderLower` | Random edges of a graph: the number of gates grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/Proof.lean` |
-| `RelRandomEdgeBoundaryLower` | Random gates: the size of the set counts. A set that is crossed with probability `p ≤ 1/2` needs `p T ≥ c k min(\|A\|, \|Aᶜ\|, log(2k))`. | `Designs/LowerBounds/RelativeInK/Proof.lean` |
+| `RelRandomEdgeBoundaryLower` | Random gates: the size of the set counts. A set that is crossed with probability `p ≤ 1/2` needs `p T ≥ c k min(\|A\|, \|Aᶜ\|, log(2k))`. | `Designs/LowerBounds/RelativeInK/BoundaryProof.lean` |
 | `RelCutOrderLower` | Fixed circuits: the number of gates across a cut grows linearly in `k`. | `Designs/LowerBounds/RelativeInK/CutProof.lean` |
 | `RelSiteOrderLower` | Gates at every site: growth with `k`, order `k / log k` for fixed `q`, for every fixed or random schedule. | `Designs/LowerBounds/RelativeInK/SiteProof.lean` |
 | `RelMatchingOrderLower` | Random matchings: growth with `k`, order `k / log k` layers for fixed `q`. | `Designs/LowerBounds/RelativeInK/SiteProof.lean` |
