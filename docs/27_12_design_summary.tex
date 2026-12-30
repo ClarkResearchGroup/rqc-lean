@@ -75,11 +75,11 @@ We find the 2-design depth of several standard circuits exactly, to leading orde
 \highlight{5}{The fastest and slowest architectures}
 No circuit of Haar-random two-site gates without ancillas becomes a 2-design in fewer layers than the perfect matching ensemble, to leading order. For qubits it needs $0.55\log n$ layers (weak additive), $1.09\log n$ (weak relative), $2.67\log n$ (strong additive) and $1.51\,n$ (strong relative). If we want the fewest gates instead of the fewest layers, a different random circuit is best for strong additive error: a hypercube circuit on all sites, placed between two deeper circuits that act mostly on a small hub of $n/\log n$ sites. It needs only $0.27\,n\log n$ gates, and no random circuit with fewer gates is even a weak additive design.
 
-If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster$\paper$ to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
+If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
 
 
 \smallskip
-\textbf{Status.} Tables 1 to 3 are proved in Lean 4, except for the entries marked $\dagger$, which so far have only written proofs by AI agents, and for what the notes under the tables say. Table 4 is heuristic and numerical.
+\textbf{Status.} Tables 1 to 3 are proved in Lean 4, except for the two entries marked $\dagger$ in Table 1, which so far have only written proofs by AI agents, and for what the notes under the tables say. Table 4 is heuristic and numerical.
 
 \newpage
 {\Large Tables}
@@ -156,7 +156,7 @@ The weak relative bounds for all fixed circuits and for random edges extend the 
 The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1] for $k\le2^n$. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
 
 \newpage
-\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.\papernote
+\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.
 
 {\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}L{1.95cm}L{1.45cm}C{3.45cm}C{3.55cm}C{4.15cm}C{3.1cm}@{}}
@@ -173,8 +173,8 @@ Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n}
 $D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
 \midrule
 Perfect & $k=2$ & \plainval{0.55\log n} & \plainval{1.09\log n} & \plainval{2.67\log n} & \plainval{1.51\,n}\\
-matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\log n}{5.35\log n\paper} & \plainval{''}\\
- & $k\ge6$ & \plainval{''} & \plainval{''} & $''\paper$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
+matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\log n}{5.35\log n} & \plainval{''}\\
+ & $k\ge6$ & \plainval{''} & \plainval{''} & $''$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
 \midrule
 Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \plainval{1.25\,n\log n} & \plainval{1.16\,n^2}\\
 (gates) & $k\ge3$ & ? & ? & ? & \rng{0.31\,kn^2}{0.58\,kn^2}\\
@@ -182,7 +182,7 @@ Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \pl
 \multicolumn{6}{@{}l}{\textbf{Fastest and slowest architectures}}\\[2pt]
 Fastest circuit\newline (layers) & $k=2$ & \by{0.55\log n}{perfect matching} & \by{1.09\log n}{perfect matching} & \by{2.67\log n}{perfect matching} & \by{1.51\,n}{perfect matching}\\\addlinespace[3.5pt]
 Fastest circuit\newline (gates) & $k=2$ & \by{0.27\,n\log n}{perfect matching} & \by{0.55\,n\log n}{perfect matching} & \by{0.27\,n\log n}{\surptext{hub circuit}} & \by{0.76\,n^2}{perfect matching}\\\addlinespace[3.5pt]
-Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n\paper}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
+Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
 Slowest circuit\newline (blocks) & $k=2$ & \by{2.24\log n}{mirrored brickwork} & \by{4.48\log n}{mirrored brickwork} & \rng{1.67\,n}{3.11\,n} & \by{6.21\,n}{mirrored brickwork}\\\addlinespace[3.5pt]
 Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5\,n^2\log n}{lollipop} & \by{0.12\,n^3}{lollipop} & \by{3.47\,n^3}{lollipop}\\\addlinespace[3.5pt]
  & $k\ge3$ & ? & ? & $0.12\,n^3\le{?}\le0.25\,n^3$ & \rng{3.47\,n^3}{3.47\,kn^3}\\
