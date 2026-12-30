@@ -3,8 +3,8 @@ import Misc.Designs.Sharpenings.TorusWeakRel.Values
 /-!
 # The set process on a half plane: definitions
 
-* `lineStep`, `halfStep`: the layers on a line and on a half line. `cutBlock p` is the pair of layers across the side of the
-  half plane `x ≥ 0`, `freeBlock p` the pair of layers along the side.
+* `lineStep`, `halfStep`: the layers on a line and on a half line. `cutBlock p` is the pair of layers across the side of
+  the half plane `x ≥ 0`, `freeBlock p` the pair of layers along the side.
 * `row`, `col`: the lines of a set in the plane. `rowPairs p`: the number of pairs of rows that meet it.
 * `tot`, `emp`, `edg`: the weight of all sets, of the empty set and of the subsets of `{0}`, for a set on a line.
 -/
@@ -22,8 +22,8 @@ open TorusWeak (run hop run_nonneg run_mono run_one_le)
 /-- The partner of `x` in the layer of parity `p` on the line. -/
 def lineStep (p : Fin 2) (x : ℤ) : ℤ := if x % 2 = (p.1 : ℤ) then x + 1 else x - 1
 
-/-- The same on the half line `x ≥ 0`: in the layer of parity `1` the site `0` has no partner. The sites `x < 0` form a second
-half line. -/
+/-- The same on the half line `x ≥ 0`: in the layer of parity `1` the site `0` has no partner. The sites `x < 0` form a
+second half line. -/
 def halfStep (p : Fin 2) (x : ℤ) : ℤ := if p = 1 ∧ (x = 0 ∨ x = -1) then x else lineStep p x
 
 /-- The two layers across the side, on one line. -/
