@@ -79,11 +79,12 @@ def CircuitTheorem : Prop :=
     HasDisjointWindows S K → delta n q K < 1 →
     MomentBetween (q := q) S (1 - delta n q K) (1 / (1 - delta n q K))
 
-/-- **Circuit form of Corollary 2**: `C_q (log n + log (1/ε))` connected blocks of Haar gates form a
-relative-error `ε` approximate unitary 2-design, for every architecture. -/
+/-- **Circuit form of Corollary 2**: `log (2n/ε) / log ((q+1)²/(4q))` connected blocks of Haar gates form a
+relative-error `ε` approximate unitary 2-design, for every architecture. (`DepthCorollary` is stated with twice the
+coefficient of `log (n/ε)`.) -/
 def DesignCorollary : Prop :=
   ∀ (n q : ℕ) (ε : ℝ) (S : List (Gate n)), 2 ≤ n → 2 ≤ q → 0 < ε → ε ≤ 1 →
-    2 / Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) * (Real.log n + Real.log (1 / ε)) ≤ windowNumber S →
+    Real.log (2 * n / ε) / Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) ≤ windowNumber S →
     MomentBetween (q := q) S (1 - ε) (1 + ε)
 
 end BlockEquilibration

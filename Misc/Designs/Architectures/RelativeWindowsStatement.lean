@@ -6,8 +6,8 @@ import Designs.Graphs.GridDStatement
 
 This file imports only Mathlib (through the Statement files it imports). The main-line theorem for these schedules is
 `RelativeDesignFixedSchedule` (`Results/Weak/Relative/SecondMoments.lean`), with
-`(2/log ((q+1)²/(4q))) log (n/ε)` connected windows: for qubits about `17 log (n/ε)`, and fewer for larger `q`. The
-count here has a smaller coefficient of `log (1/ε)` for `q = 2`, a larger one of `log n`, and grows with `log q`.
+`log (2n/ε) / log ((q+1)²/(4q))` connected windows: for qubits `8.5 log (2n/ε)`, and fewer for larger `q`. The count
+here is larger for all `n`, `q` and `ε`.
 
 The conclusion is `X.IsRelativeTwoDesign q ε`, which compares the two-copy channels. It is the same as
 `WeakRelLe (randLaw q X) 2 ε` of the main line (`isRelativeTwoDesign_iff_weakRelLe`).

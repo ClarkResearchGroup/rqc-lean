@@ -26,7 +26,8 @@ noncomputable section
 
 namespace StrongDesign
 
-/-- The number of windows that the relative-error bound needs: `(2/log((q+1)²/(4q))) (log n + log(1/ε))`. -/
+/-- A number of windows that is enough for the relative-error bound: `(2/log((q+1)²/(4q))) (log n + log(1/ε))`. The
+bound itself (`BlockEquilibration.DesignCorollary`) needs only `log(2n/ε)/log((q+1)²/(4q))`. -/
 def sameTypeCount (n q : ℕ) (ε : ℝ) : ℝ :=
   2 / Real.log (((q : ℝ) + 1) ^ 2 / (4 * q)) * (Real.log n + Real.log (1 / ε))
 

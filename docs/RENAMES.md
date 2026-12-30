@@ -3271,6 +3271,13 @@ variables, and `2 ≤ q` (and `1 ≤ D`) among the hypotheses.
 | `CopyChan.*`, `copyChan_{id, gateCE, chanList}`, `normFam_mk`, `copyFamily_normFam` (`HM/Merging/CopyChannels`) | deleted with the file; `DropChan` replaces them |
 | `siteGap_*`, `two_mul_overlap_le` (`HM/Merging/SiteGap`) | deleted with the file; `RegionProj.merge` (`HM/Merging/BlockGap`) replaces them |
 
+## Windows of a fixed circuit, two copies (30 December 2026)
+
+| statement | change |
+|---|---|
+| `RelativeDesignFixedSchedule` (`Results/Weak/Relative/SecondMoments`), `BlockEquilibration.DesignCorollary` | `log (2n/ε) / log ((q+1)²/(4q))` windows are enough; before, `(2/log ((q+1)²/(4q))) (log n + log (1/ε))` |
+| `relErr_of_windows` (`Designs/TwoCopies/VoterReduction/ConnectedBlocksBridge`) | same change in the hypothesis; `sameTypeCount` and `SameTypeWindows` are as before |
+
 ## One-site twirls on two copies (30 December 2026)
 
 | old | new |
