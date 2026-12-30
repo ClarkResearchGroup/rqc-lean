@@ -8,8 +8,12 @@ The squared norm `procK Y l P` after the gates of `l` and the twirls of the bloc
 `MergeRecC` with the weight `1 - mergeLoss q > 1/2` of the merged partition. After a failed merge the two ends of the
 gate form one block (`keepGateP`), so the number of blocks increases by at most one.
 
-`mergeRecursionBound` proves `MergeRecursionBound`. The proof is that of `mergeRec_procK`
-(`Designs/Weak/Relative/HigherMoments/Merging/Merge.lean`), with another bound for the gap.
+## Main results
+
+* **`mergeRecursionBound`**: the proof of `MergeRecursionBound`. It is that of `mergeRec_procK`
+  (`Designs/Weak/Relative/HigherMoments/Merging/Merge.lean`), with another bound for the gap.
+* `nBlocks_merge`, `nBlocks_keepGateP_le`: a merge decreases the number of blocks by one, and a failed merge increases
+  it by at most one.
 -/
 
 open Matrix
@@ -19,6 +23,22 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
+
+/-- A merge of two nonempty blocks decreases the number of blocks by one. -/
+theorem nBlocks_merge {n : ℕ} {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
+    (h₂ : e.1.2 ∈ B) : nBlocks ((A ∪ B) :: R) + 1 = nBlocks (A :: B :: R) := by
+  have hA := Finset.ne_empty_of_mem h₁
+  have hB := Finset.ne_empty_of_mem h₂
+  have hAB := Finset.ne_empty_of_mem (Finset.mem_union_left B h₁)
+  simp only [nBlocks_cons, hA, hB, hAB, ite_false]
+
+/-- A failed merge increases the number of blocks by at most one. -/
+theorem nBlocks_keepGateP_le {n : ℕ} {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
+    (h₂ : e.1.2 ∈ B) : nBlocks (keepGateP e A B R) ≤ nBlocks (A :: B :: R) + 1 := by
+  have hA := Finset.ne_empty_of_mem h₁
+  have hB := Finset.ne_empty_of_mem h₂
+  simp only [keepGateP, nBlocks_cons, hA, hB, ite_false]
+  split_ifs <;> omega
 
 /-- **The merge recursion with the weight `1 - mergeLoss q`**: the proof of `MergeRecursionBound`. -/
 theorem mergeRecursionBound : MergeRecursionBound := fun n q t α _ _ Y hq => {

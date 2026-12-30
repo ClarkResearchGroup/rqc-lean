@@ -207,14 +207,6 @@ theorem relWindowsBoundary_of_steps (H : RelIndependentSteps) : RelWindowsBounda
 
 /-! ## Random gates -/
 
-/-- The weight of the pairs with exactly one end in `A`, in the form of `IsCutBoundE`. -/
-theorem cutW_eq_sum_ite (w : Edge n → ℝ) (A : Finset (Fin n)) :
-    cutW w A = ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := by
-  unfold cutW
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
-
 /-- **One random gate** satisfies `IsCrossingRun`, if `c` and `h · cutCap k A` are lower bounds for the weight of the
 pairs across `A`. The selection is `w` itself. -/
 theorem isCrossingRun_randomEdge {ι : Type*} {k : ℕ} {w : Edge n → ℝ} {c h : ℝ} (h0 : ∀ e, 0 ≤ w e)

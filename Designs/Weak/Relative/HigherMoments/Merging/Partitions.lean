@@ -32,8 +32,6 @@ of words and partitions, so that the iteration is arithmetic of real numbers.
 
 * `ValidP.perm`, `ValidP.merge`, `ValidP.split`, `ValidP.keepGate`, `validP_singlesP`: the operations on partitions
   give partitions.
-* `nBlocks_merge`, `nBlocks_keepGateP_le`: a merge decreases the number of blocks by one, and a failed merge increases
-  it by at most one.
 * `ValidP.one_le_nBlocks`, `ValidP.nBlocks_le`: a partition of `n ≥ 1` sites has between `1` and `n` nonempty blocks.
 * `ValidP.card_blocks`: the nonempty blocks are distinct as sets, because a nonempty set is not disjoint from itself.
 * `ValidP.not_absorbed`: if there are two nonempty blocks, then no nonempty block contains all sites.
@@ -163,22 +161,6 @@ theorem validP_singlesP (n : ℕ) : ValidP (singlesP n) := by
 theorem nBlocks_cons (A : Finset (Fin n)) (P : List (Finset (Fin n))) :
     nBlocks (A :: P) = nBlocks P + if A = ∅ then 0 else 1 := by
   by_cases h : A = ∅ <;> simp [nBlocks, h]
-
-/-- A merge of two nonempty blocks decreases the number of blocks by one. -/
-theorem nBlocks_merge {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
-    (h₂ : e.1.2 ∈ B) : nBlocks ((A ∪ B) :: R) + 1 = nBlocks (A :: B :: R) := by
-  have hA := Finset.ne_empty_of_mem h₁
-  have hB := Finset.ne_empty_of_mem h₂
-  have hAB := Finset.ne_empty_of_mem (Finset.mem_union_left B h₁)
-  simp only [nBlocks_cons, hA, hB, hAB, ite_false]
-
-/-- A failed merge increases the number of blocks by at most one. -/
-theorem nBlocks_keepGateP_le {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
-    (h₂ : e.1.2 ∈ B) : nBlocks (keepGateP e A B R) ≤ nBlocks (A :: B :: R) + 1 := by
-  have hA := Finset.ne_empty_of_mem h₁
-  have hB := Finset.ne_empty_of_mem h₂
-  simp only [keepGateP, nBlocks_cons, hA, hB, ite_false]
-  split_ifs <;> omega
 
 /-- A partition of at least one site has a nonempty block. -/
 theorem ValidP.one_le_nBlocks {P : List (Finset (Fin n))} (h : ValidP P) (hn : 1 ≤ n) : 1 ≤ nBlocks P := by

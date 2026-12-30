@@ -3,22 +3,22 @@ import Designs.KCopies.Averages.RandomEdge
 import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 
 /-!
-# Relative-error `k`-designs from random edges: sites that no gate has touched
+# Relative-error `k`-designs: sites that no gate has touched
+
+The twirls of all single sites can be replaced by gates at the end of the circuit. The cost depends on how often each
+site has a gate. This file contains the parts of the proof for one gate and for the average over one gate; the
+induction over the gates is `hsN_stepChan_le_singles` (`Designs/Weak/Relative/HigherMoments/Steps/Channel.lean`).
 
 ## Main results
 
-* `hsN_annChanW_le_singles`: after `s` further random gates the squared norm is at most `∏ x, (1 + R (1 - d x / 2) ^ s)`
-  times the squared norm after the twirls of all single sites, with `R = q ^ (2 k)`, if a random gate acts on the site
-  `x` with probability at least `d x`.
-
-## Lemmas used in the proof
-
 * `offP F`: the list of the single sites outside `F`, so that `partCE (offP F)` twirls every site outside `F`.
-* `hsN_partCE_offP_le`: `‖E_(offP F) V‖² ≤ R ^ |F| ‖E_(singlesP n) V‖²`.
+* `hsN_partCE_offP_le`: `‖E_(offP F) V‖² ≤ R ^ |F| ‖E_(singlesP n) V‖²`, with `R = q ^ (2 k)`.
 * `hsN_partCE_offP_gateCE_le`: a gate removes its two ends from the set `F` of sites without a twirl.
-* `sum_mul_prod_erase_le`: the average of `∏ x ∈ F \ e, (1 + y x)` is at most `∏ x ∈ F, (1 + (1 - d x / 2) y x)`.
+* `step_mul_prod_erase_le`: the average of `∏ x ∈ F \ e, (1 + y x)` over one step is at most
+  `∏ x ∈ F, (1 + (1 - d x / 2) y x)`, if the step has a gate at the site `x` with probability at least `d x`.
+  `sum_mul_prod_erase_le`: the case of a step that always has a gate.
 
-**Proof idea.** Let `J s F` be the squared norm after `s` random gates and the single-site twirls outside `F`. Without
+**Proof idea.** Let `J s F` be the squared norm after `s` steps and the single-site twirls outside `F`. Without
 gates `J 0 F ≤ R ^ |F| J 0 ∅`, because the identity on one site is at most `R` times the twirl in completely positive
 order. A gate on `e` contains the twirls of its two ends, so `J (s + 1) F` is at most the average of `J s (F \ e)`. The
 site `x` is an end of `e` with probability at least `d x`, which gives
@@ -214,6 +214,51 @@ theorem prod_erase_le {n : ℕ} {y : Fin n → ℝ} (hy : ∀ x, 0 ≤ y x) (F :
   · rw [Finset.erase_eq_of_notMem h1, Finset.erase_eq_of_notMem h2]
     simp [h1, h2]
 
+/-- The average of `∏ x ∈ F \ e, (1 + y x)` over the gate `e` of a step, with the set `F` itself if there is no gate, is
+at most `∏ x ∈ F, (1 + (1 - d x / 2) y x)`, if the step has a gate at the site `x` with probability at least `d x`. -/
+theorem step_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e ≤ 1) {d y : Fin n → ℝ}
+    (hd0 : ∀ x, 0 ≤ d x) (hd1 : ∀ x, d x ≤ 1)
+    (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
+    (hy : ∀ x, 0 ≤ y x) (F : Finset (Fin n)) :
+    (1 - ∑ e, w e) * ∏ x ∈ F, (1 + y x) + ∑ e : Edge n, w e * ∏ x ∈ (F.erase e.1.1).erase e.1.2, (1 + y x) ≤
+      ∏ x ∈ F, (1 + y x * (1 - d x / 2)) := by
+  have hy1 : ∀ x, 0 < 1 + y x := fun x => by linarith only [hy x]
+  obtain ⟨u, hu⟩ : ∃ u : Fin n → ℝ, u = fun x => y x / (1 + y x) := ⟨_, rfl⟩
+  have hu' : ∀ x, y x / (1 + y x) = u x := fun x => by rw [hu]
+  have hu0 : ∀ x, 0 ≤ u x := fun x => by rw [← hu']; exact div_nonneg (hy x) (hy1 x).le
+  have hu1 : ∀ x, u x ≤ 1 := fun x => by
+    rw [← hu']
+    exact (div_le_one (hy1 x)).2 (by linarith only)
+  have hpt := Finset.sum_le_sum fun e (_ : e ∈ Finset.univ) =>
+    mul_le_mul_of_nonneg_left (prod_erase_le hy F e) (h0 e)
+  simp only [hu'] at hpt
+  have hsum := sum_le_sum_ends hu0 hd F
+  set N : Edge n → ℝ := fun e => (if e.1.1 ∈ F then u e.1.1 else 0) + if e.1.2 ∈ F then u e.1.2 else 0
+  have hP : 0 ≤ ∏ x ∈ F, (1 + y x) := Finset.prod_nonneg fun x _ => (hy1 x).le
+  have hB := one_sub_sum_le_prod F (a := fun x => d x * u x / 2)
+    (fun x => div_nonneg (mul_nonneg (hd0 x) (hu0 x)) two_pos.le)
+    (fun x => by
+      have h := mul_le_mul (hd1 x) (hu1 x) (hu0 x) zero_le_one
+      linarith only [h])
+  rw [← Finset.sum_div] at hB
+  have e1 : ∑ e, w e * ((∏ x ∈ F, (1 + y x)) * (1 - N e / 2)) =
+      (∏ x ∈ F, (1 + y x)) * (∑ e, w e - (∑ e, w e * N e) / 2) := by
+    rw [mul_sub, Finset.mul_sum, Finset.sum_div, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun e _ => by ring
+  have e2 : (∏ x ∈ F, (1 + y x)) * ∏ x ∈ F, (1 - d x * u x / 2) =
+      ∏ x ∈ F, (1 + y x * (1 - d x / 2)) := by
+    rw [← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun x _ => ?_
+    rw [← hu']
+    have := (hy1 x).ne'
+    field_simp
+    ring
+  rw [← e2]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_trans (by linarith only [hsum] :
+    1 - (∑ e, w e * N e) / 2 ≤ _) hB) hP)
+  rw [e1] at hpt
+  linarith only [hpt]
+
 /-- The average of `∏ x ∈ F \ e, (1 + y x)` over a random edge `e` is at most `∏ x ∈ F, (1 + (1 - d x / 2) y x)`, if the
 site `x` is an end of `e` with probability at least `d x`. -/
 theorem sum_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {d y : Fin n → ℝ}
@@ -221,75 +266,8 @@ theorem sum_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤
     (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
     (hy : ∀ x, 0 ≤ y x) (F : Finset (Fin n)) :
     ∑ e : Edge n, w e * ∏ x ∈ (F.erase e.1.1).erase e.1.2, (1 + y x) ≤ ∏ x ∈ F, (1 + y x * (1 - d x / 2)) := by
-  have hy1 : ∀ x, 0 < 1 + y x := fun x => by linarith [hy x]
-  obtain ⟨u, hu⟩ : ∃ u : Fin n → ℝ, u = fun x => y x / (1 + y x) := ⟨_, rfl⟩
-  have hu' : ∀ x, y x / (1 + y x) = u x := fun x => by rw [hu]
-  have hu0 : ∀ x, 0 ≤ u x := fun x => by rw [← hu']; exact div_nonneg (hy x) (hy1 x).le
-  have hu1 : ∀ x, u x ≤ 1 := fun x => by rw [← hu']; exact (div_le_one (hy1 x)).2 (by linarith)
-  have hpt := Finset.sum_le_sum fun e (_ : e ∈ Finset.univ) =>
-    mul_le_mul_of_nonneg_left (prod_erase_le hy F e) (hw0 e)
-  simp only [hu'] at hpt
-  have hsum := sum_le_sum_ends hu0 hd F
-  refine hpt.trans ?_
-  set N : Edge n → ℝ := fun e => (if e.1.1 ∈ F then u e.1.1 else 0) + if e.1.2 ∈ F then u e.1.2 else 0
-  have hP : 0 ≤ ∏ x ∈ F, (1 + y x) := Finset.prod_nonneg fun x _ => (hy1 x).le
-  have hB := one_sub_sum_le_prod F (a := fun x => d x * u x / 2)
-    (fun x => by have := mul_nonneg (hd0 x) (hu0 x); linarith)
-    (fun x => by have := mul_le_mul (hd1 x) (hu1 x) (hu0 x) zero_le_one; linarith)
-  rw [← Finset.sum_div] at hB
-  calc ∑ e, w e * ((∏ x ∈ F, (1 + y x)) * (1 - N e / 2))
-      = ∑ e, ((∏ x ∈ F, (1 + y x)) * w e - (∏ x ∈ F, (1 + y x)) / 2 * (w e * N e)) :=
-        Finset.sum_congr rfl fun e _ => by ring
-    _ = (∏ x ∈ F, (1 + y x)) * (1 - (∑ e, w e * N e) / 2) := by
-        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hw1]
-        ring
-    _ ≤ (∏ x ∈ F, (1 + y x)) * ∏ x ∈ F, (1 - d x * u x / 2) := by
-        refine mul_le_mul_of_nonneg_left (le_trans ?_ hB) hP
-        linarith
-    _ = _ := by
-        rw [← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun x _ => ?_
-        rw [← hu']
-        have := (hy1 x).ne'
-        field_simp
-        ring
-
-/-! ## The bound after `s` gates -/
-
-/-- After `s` random gates the squared norm of a PSD matrix is at most `∏ x, (1 + q ^ (2 k) (1 - d x / 2) ^ s)` times
-the squared norm after all single-site twirls, if a random gate acts on the site `x` with probability at least `d x`. -/
-theorem hsN_annChanW_le_singles {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q)
-    (ht : t ≤ k) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {d : Fin n → ℝ}
-    (hd0 : ∀ x, 0 ≤ d x) (hd1 : ∀ x, d x ≤ 1)
-    (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
-    {V : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hV : V.PosSemidef) (s : ℕ) :
-    hsN (annChanW t 0 α w s V) ≤
-      (∏ x, (1 + (q : ℝ) ^ (2 * k) * (1 - d x / 2) ^ s)) * hsN (partCE t α (singlesP n) V) := by
-  have hM := hsN_nonneg (partCE t α (singlesP n) V)
-  have hR : (0 : ℝ) ≤ (q : ℝ) ^ (2 * k) := by positivity
-  suffices h : ∀ F : Finset (Fin n), hsN (partCE t α (offP F) (annChanW t 0 α w s V)) ≤
-      (∏ x ∈ F, (1 + (q : ℝ) ^ (2 * k) * (1 - d x / 2) ^ s)) * hsN (partCE t α (singlesP n) V) by
-    have h := h Finset.univ
-    rwa [offP_univ] at h
-  induction s with
-  | zero =>
-    intro F
-    simp only [annChanW_zero, pow_zero, mul_one, Finset.prod_const]
-    refine (hsN_partCE_offP_le t α (by omega) ht hV F).trans (mul_le_mul_of_nonneg_right ?_ hM)
-    exact pow_le_pow_left₀ hR (by linarith) _
-  | succ s ih =>
-    intro F
-    have hy : ∀ x, 0 ≤ (q : ℝ) ^ (2 * k) * (1 - d x / 2) ^ s := fun x =>
-      mul_nonneg hR (pow_nonneg (by linarith [hd1 x]) s)
-    rw [annChanW_succ, avgGateCEw_apply, map_sum]
-    simp only [LinearMap.map_smul]
-    refine (hsN_sum_smul_le hw0 hw1 _).trans ?_
-    refine (Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left
-      ((hsN_partCE_offP_gateCE_le t α F e _).trans (ih _)) (hw0 e)).trans ?_
-    simp only [← mul_assoc]
-    rw [← Finset.sum_mul]
-    simp only [pow_succ, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (sum_mul_prod_erase_le hw0 hw1 hd0 hd1 hd hy F) hM
+  have h := step_mul_prod_erase_le hw0 hw1.le hd0 hd1 hd hy F
+  rwa [hw1, sub_self, zero_mul, zero_add] at h
 
 end StrongKDesign
 

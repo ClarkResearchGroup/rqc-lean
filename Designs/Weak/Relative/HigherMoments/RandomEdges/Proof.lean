@@ -30,6 +30,9 @@ This file assembles the proofs of `RelRandomEdge` (`Results/Weak/Relative/Higher
 * `hsN_annChanW_le`: `11 · 10⁵` times the same quantity is enough to bring the squared norm of every PSD matrix within
   the factor `1 + ε` of its value after the global Haar twirl.
 * `annK_singlesP_le`: the factor `1 + ε / 3` for the random gates followed by the twirls of all single sites.
+* `hsN_annChanW_le_singles`: after `s` further random gates the squared norm is at most
+  `∏ x, (1 + q ^ (2 k) (1 - d x / 2) ^ s)` times the squared norm after the twirls of all single sites, if a random gate
+  acts on the site `x` with probability at least `d x`. This is a case of `hsN_stepChan_le_singles`.
 * `dropChan_annChanW`: the average over `s` random gates commutes with the removal of copies.
 
 **Proof idea for scales.** Each random gate improves exponential bounds on the squared norm at the rate of each scale
@@ -193,24 +196,34 @@ private theorem exists_split_count {A B L : ℝ} {T : ℕ} (hA : 0 ≤ A) (hB : 
     exact_mod_cast (by linarith : (⌈A * L⌉₊ : ℝ) ≤ T)
   exact ⟨⌈A * L⌉₊, T - ⌈A * L⌉₊, by omega, Nat.le_ceil _, by rwa [Nat.cast_sub h4]⟩
 
-/-- Removing `h` copies commutes with the average over `s` random gates. -/
-theorem dropCopies_annChanW {n q : ℕ} (h t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (w : Edge n → ℝ) (s : ℕ)
-    (Y : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ) :
-    dropCopies h t α (annChanW (h + t) 0 α w s Y) =
-      annChanW t 0 ((Fin h → Reg n q) × α) w s (dropCopies h t α Y) := by
-  induction s with
-  | zero => rw [annChanW_zero, annChanW_zero]
-  | succ s ih =>
-    rw [annChanW_succ, annChanW_succ, ← ih, avgGateCEw_apply, avgGateCEw_apply, map_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [LinearMap.map_smul, dropCopies_gateCE]
-
 /-- The average over `s` random gates acts in the same way on every number of copies. -/
 theorem dropChan_annChanW {n q : ℕ} {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (s : ℕ) :
     DropChan (n := n) (q := q) fun t α _ _ => annChanW t 0 α w s where
-  pos := fun t α _ _ _ hY => posSemidef_annChanW t 0 α w hw0 s hY
-  haar := fun t α _ _ Y => haarCE_annChanW t 0 α w hw1 s Y
-  drop := fun h t α _ _ Y => dropCopies_annChanW h t α w s Y
+  pos t α _ _ Y hY := posSemidef_annChanW t 0 α w hw0 s hY
+  haar t α _ _ Y := haarCE_annChanW t 0 α w hw1 s Y
+  drop h t α _ _ Y := by
+    rw [annChanW_eq_stepChan (h + t) α hw1, annChanW_eq_stepChan t _ hw1]
+    exact (dropChan_stepChan (fun _ => hw0) (fun _ => hw1.le) s).drop h t α Y
+
+/-- After `s` random gates the squared norm of a PSD matrix is at most `∏ x, (1 + q ^ (2 k) (1 - d x / 2) ^ s)` times
+the squared norm after all single-site twirls, if a random gate acts on the site `x` with probability at least `d x`. -/
+theorem hsN_annChanW_le_singles {n q k t : ℕ} (α : Type) [Fintype α] [DecidableEq α] (hq : 2 ≤ q)
+    (ht : t ≤ k) {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {d : Fin n → ℝ}
+    (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
+    {V : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hV : V.PosSemidef) (s : ℕ) :
+    hsN (annChanW t 0 α w s V) ≤
+      (∏ x, (1 + (q : ℝ) ^ (2 * k) * (1 - d x / 2) ^ s)) * hsN (partCE t α (singlesP n) V) := by
+  have hR : (0 : ℝ) ≤ (q : ℝ) ^ (2 * k) := by positivity
+  have h1 : ∀ x, siteLoad w x ≤ 1 := siteLoad_le_one hw0 hw1.le
+  have h2 : ∀ x, d x ≤ siteLoad w x := fun x => (hd x).trans_eq (siteLoad_eq_sum w x).symm
+  have h := hsN_stepChan_le_singles (w := fun _ => w) α hq ht (fun _ => hw0) (fun _ => hw1.le) hV 0 s
+  rw [zero_add, stepChan_zero, ← annChanW_eq_stepChan t α hw1] at h
+  refine h.trans (mul_le_mul_of_nonneg_right (Finset.prod_le_prod (fun x _ => ?_) fun x _ => ?_) (hsN_nonneg _))
+  · exact add_nonneg zero_le_one (mul_nonneg hR (Finset.prod_nonneg fun _ _ => by linarith only [h1 x]))
+  · rw [Finset.prod_const, Finset.card_range]
+    refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ?_ ?_ s) hR)
+    · linarith only [h1 x]
+    · linarith only [h2 x]
 
 /-- After `10⁶ log(q) (k min(L, n) / r 0 + L (J + 1) X + log (1 / ε) / r 0)` random gates, `L = log (2 k)`, and the
 twirls of all single sites the squared norm of a PSD matrix is at most `1 + ε / 3` times the squared norm after the
@@ -245,8 +258,7 @@ theorem hsN_annChanW_le {q k n J : ℕ} {w : Edge n → ℝ} {R : ℕ → ℕ} {
   obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_count (T := T) (A := 5 * 10 ^ 5) (B := 10) (by norm_num) (by norm_num)
     hunit (by linarith only [hT, hunit])
   have h1 := annK_singlesP_le (T := a) hq hk hn hε hε1 hw (by linarith only [ha]) ht hY
-  have h2 := hsN_annChanW_le_singles _ hq ht hw.nonneg hw.sum_one
-    (fun z => (mul_pos two_pos hr).le.trans (hw.site_ge z)) hw.site_le_one hw.site_le
+  have h2 := hsN_annChanW_le_singles _ hq ht hw.nonneg hw.sum_one hw.site_le
     (posSemidef_annChanW t 0 _ w hw.nonneg a hY) b
   have hb' : Real.log (4 * (q : ℝ) ^ (2 * k)) / r 0 + (J + 1) * X + Real.log (1 / ε) / r 0 ≤ b := by
     refine le_trans ?_ hb

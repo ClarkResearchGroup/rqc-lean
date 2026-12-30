@@ -70,10 +70,7 @@ theorem sum_map_conflict_le {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) {P : Li
     (P.map fun A => ∑ e with IsConflict A e, w e).sum ≤ 2 * acrossWt w P := by
   classical
   have e1 : ∀ A : Finset (Fin n), ∑ e with IsConflict A e, w e =
-      ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := fun A => by
-    rw [Finset.sum_filter]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
+      ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := cutW_eq_sum_ite w
   rw [sum_map_eq_sum_blocks hP.1 (by simp [IsConflict]), Finset.sum_congr rfl fun A _ => e1 A,
     ← sum_conflictBlocks_eq, acrossWt, Finset.mul_sum]
   refine Finset.sum_le_sum fun e _ => ?_
@@ -221,7 +218,7 @@ theorem hsN_stepChan_run_claim (hq : 2 ≤ q) {w : ℕ → Edge n → ℝ} (h0 :
       linarith only [h5]
 
 /-- **A run removes the sum over the blocks from the exponent.** -/
-theorem hsN_stepChan_run_le (hq : 2 ≤ q) {k : ℕ} (_hk : 1 ≤ k) {w : ℕ → Edge n → ℝ} (h0 : ∀ i e, 0 ≤ w i e)
+theorem hsN_stepChan_run_le (hq : 2 ≤ q) {k : ℕ} {w : ℕ → Edge n → ℝ} (h0 : ∀ i e, 0 ≤ w i e)
     (h1 : ∀ i, ∑ e, w i e ≤ 1) {c h : ℝ} (hh : 0 ≤ h) {a b : ℕ} (hab : a ≤ b)
     (hJ : IsCrossingRun k c h w (Finset.Ico a b)) {t : ℕ} (α : Type) [Fintype α] [DecidableEq α]
     (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) {β N : ℝ} (hN : 0 < N)
@@ -257,7 +254,7 @@ theorem capGain_stepChan_run (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {w : ℕ �
     CapGain (q := q) (capLen q k) (h / 580) (runPot k h) (runPot k h)
       (fun t α _ _ => stepChan t α w a) fun t α _ _ => stepChan t α w b := by
   intro t α _ _ Y _ β N hN hY P hP B hB hmax
-  refine (hsN_stepChan_run_le hq hk h0 h1 hh hab hJ α Y hN hY P hP).trans
+  refine (hsN_stepChan_run_le hq h0 h1 hh hab hJ α Y hN hY P hP).trans
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hN.le)
   have hcap : ∀ A : Finset (Fin n), 0 ≤ h * cutCap k A := fun A =>
     mul_nonneg hh (le_min (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (log_two_mul_pos hk).le)
@@ -378,7 +375,7 @@ theorem stepChan_run_gain_claim (hq : 2 ≤ q) {w : ℕ → Edge n → ℝ} (h0 
 
 /-- **The gain of a run for partitions with at least two blocks**: the rate `c / 4`. -/
 theorem stepGain_stepChan_run (hq : 2 ≤ q) (hn : 2 ≤ n) {k : ℕ} {w : ℕ → Edge n → ℝ} (h0 : ∀ i e, 0 ≤ w i e)
-    (h1 : ∀ i, ∑ e, w i e ≤ 1) {c h : ℝ} (_hc : 0 ≤ c) {a b : ℕ} (hab : a ≤ b)
+    (h1 : ∀ i, ∑ e, w i e ≤ 1) {c h : ℝ} {a b : ℕ} (hab : a ≤ b)
     (hJ : IsCrossingRun k c h w (Finset.Ico a b)) {t : ℕ} (α : Type) [Fintype α] [DecidableEq α]
     (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
     StepGain (c / 4) 2 (fun P => hsN (partCE t α P (stepChan t α w a Y)))

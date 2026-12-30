@@ -106,9 +106,7 @@ theorem hsN_stepChan_le_of_start (hq : 2 ≤ q) (hn : 2 ≤ n) {k : ℕ} (hk : 1
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hln : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hlε : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
-  have hlq : (69 : ℝ) / 100 ≤ Real.log q := by
-    have h2 := Real.log_le_log two_pos (by exact_mod_cast hq : (2 : ℝ) ≤ q)
-    linarith only [h2, Real.log_two_gt_d9]
+  have hlq := log_natCast_ge hq
   -- the quantities in the number of runs
   obtain ⟨p, hp⟩ : ∃ p : ℝ, p = k / h := ⟨_, rfl⟩
   obtain ⟨l, hl⟩ : ∃ l : ℝ, l = Real.log n / h := ⟨_, rfl⟩
@@ -179,7 +177,7 @@ theorem hsN_stepChan_le_of_start (hq : 2 ≤ q) (hn : 2 ≤ n) {k : ℕ} (hk : 1
       (fun j => (dropChan_stepChan h0 h1 _).pos t α Y hY) (fun j => (dropChan_stepChan h0 h1 _).haar t α Y)
       hB0 (r := c' / 4) (by linarith only [hc0]) (by linarith only [hc1]) (by linarith only [hε])
       (by linarith only [hε1]) hstart
-      (fun j hj => stepGain_stepChan_run hq hn h0 h1 hc0.le (hs (by omega)) (hJ' (b₀ + j) (by omega)) α Y)
+      (fun j hj => stepGain_stepChan_run hq hn h0 h1 (hs (by omega)) (hJ' (b₀ + j) (by omega)) α Y)
       (le_trans ?_ hK₂1)
     have h3 : Real.log (1 / (ε / 9)) = Real.log 9 + Real.log (1 / ε) := by
       rw [one_div_div, div_eq_mul_one_div 9 ε, Real.log_mul (by norm_num) (one_div_pos.2 hε).ne']
@@ -242,9 +240,7 @@ theorem trivial_exponent_div_le (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {c h : �
     2 * n * k * Real.log q / max c (h / 2) ≤ 24 * (k * Real.log q / h) := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith only [hk1]
-  have hlq : (69 : ℝ) / 100 ≤ Real.log q := by
-    have h2 := Real.log_le_log two_pos (by exact_mod_cast hq : (2 : ℝ) ≤ q)
-    linarith only [h2, Real.log_two_gt_d9]
+  have hlq := log_natCast_ge hq
   have hlq0 : 0 < Real.log q := by linarith only [hlq]
   have hkq : 0 < k * Real.log q := mul_pos hk0 hlq0
   rcases Nat.lt_or_ge n 4 with hn | hn
@@ -291,9 +287,7 @@ theorem hsN_stepChan_le (hq : 2 ≤ q) (hn : 2 ≤ n) {k : ℕ} (hk : 1 ≤ k) {
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hln : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hlε : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
-  have hlq : (69 : ℝ) / 100 ≤ Real.log q := by
-    have h2 := Real.log_le_log two_pos (by exact_mod_cast hq : (2 : ℝ) ≤ q)
-    linarith only [h2, Real.log_two_gt_d9]
+  have hlq := log_natCast_ge hq
   have hlq0 : 0 < Real.log q := by linarith only [hlq]
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.log q * ((k + Real.log n) / h) := ⟨_, rfl⟩
   obtain ⟨v, hv⟩ : ∃ v : ℝ, v = Real.log q * (Real.log (1 / ε) / c) := ⟨_, rfl⟩
@@ -343,7 +337,7 @@ theorem hsN_stepChan_le (hq : 2 ≤ q) (hn : 2 ≤ n) {k : ℕ} (hk : 1 ≤ k) {
         rw [hhaar, ← h00, mul_zero] at h2
         rw [← h00, mul_zero]
         exact h2
-      refine hsN_stepChan_run_le hq hk h0 h1 hh.le (hs K₁.le_succ) (hJ K₁ (by omega)) α Y h00 fun P hP => ?_
+      refine hsN_stepChan_run_le hq h0 h1 hh.le (hs K₁.le_succ) (hJ K₁ (by omega)) α Y h00 fun P hP => ?_
       refine start_of_capGain (N := K₁) (g := h / 580) (ψ := fun _ => runPot k h)
         (Ψ := fun j t α _ _ => stepChan t α w (s j)) hq hcase.1 hk hcase.2 (le_pow_capLen hq k) (by positivity)
         (by linarith only [hh2]) (fun _ P _ => runPot_nonneg hk hh.le P) (fun j => dropChan_stepChan h0 h1 (s j))
@@ -378,23 +372,12 @@ theorem relIndependentSteps : RelIndependentSteps := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hln : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hlε : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [one_le_div hε])
-  have hlq : (69 : ℝ) / 100 ≤ Real.log q := by
-    have h2 := Real.log_le_log two_pos (by exact_mod_cast hq : (2 : ℝ) ≤ q)
-    linarith only [h2, Real.log_two_gt_d9]
+  have hlq := log_natCast_ge hq
   -- the steps as a sequence on the natural numbers
-  obtain ⟨W, hW⟩ : ∃ W : ℕ → Edge n → ℝ, W = fun i => if hi : i < T then w ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
-  have hw : ∀ i : Fin T, W i = w i := fun i => by rw [hW]; exact dite_eq_left i.2
-  have h0' : ∀ i e, 0 ≤ W i e := fun i e => by
-    rw [hW]
-    beta_reduce
-    split_ifs
-    exacts [h0 _ e, le_rfl]
-  have h1' : ∀ i, ∑ e, W i e ≤ 1 := fun i => by
-    rw [hW]
-    beta_reduce
-    split_ifs
-    · exact h1 _
-    · simp
+  obtain ⟨W, hW⟩ : ∃ W, W = stepExt w := ⟨_, rfl⟩
+  have hw : ∀ i : Fin T, W i = w i := fun i => by rw [hW, stepExt_val]
+  have h0' : ∀ i e, 0 ≤ W i e := fun i e => by rw [hW]; exact stepExt_nonneg h0 i e
+  have h1' : ∀ i, ∑ e, W i e ≤ 1 := fun i => by rw [hW]; exact sum_stepExt_le h1 i
   -- two halves of the runs
   obtain ⟨x, hx⟩ : ∃ x : ℝ, x = Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) := ⟨_, rfl⟩
   have hU0 : 0 < (k + Real.log n) / h := by positivity

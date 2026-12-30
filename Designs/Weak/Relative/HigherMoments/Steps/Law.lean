@@ -14,6 +14,7 @@ import RqcLean.Channel.HSToRelativeError
 * **`isRelativeDesign_stepSchedule_of`**: if the first `a` steps, and the last `b` steps in reversed order, bring the
   squared norm of every positive semidefinite matrix within the factor `1 + ε` of its value after the global twirl,
   then the circuit with the `a + b` independent steps is a weak `k`-design with relative error `ε`.
+* `stepExt w`: the distributions of finitely many steps, continued to all natural numbers by steps without a gate.
 * `secChoi_stepSchedule`: the Choi matrix of the circuit is the image of the entangled state under the averaged channel
   of its steps.
 -/
@@ -29,6 +30,28 @@ open StrongDesign
 open ApproxDesign (IsRelativeDesign scheduleLaw)
 
 variable {n q : ℕ}
+
+/-! ## The steps as an infinite sequence -/
+
+/-- The distributions of `T` steps, continued by steps without a gate. -/
+def stepExt {T : ℕ} (w : Fin T → Edge n → ℝ) (i : ℕ) : Edge n → ℝ := if hi : i < T then w ⟨i, hi⟩ else 0
+
+theorem stepExt_val {T : ℕ} (w : Fin T → Edge n → ℝ) (i : Fin T) : stepExt w i = w i := dite_eq_left i.2
+
+theorem stepExt_nonneg {T : ℕ} {w : Fin T → Edge n → ℝ} (h0 : ∀ i e, 0 ≤ w i e) (i : ℕ) (e : Edge n) :
+    0 ≤ stepExt w i e := by
+  unfold stepExt
+  split_ifs
+  exacts [h0 _ e, le_rfl]
+
+theorem sum_stepExt_le {T : ℕ} {w : Fin T → Edge n → ℝ} (h1 : ∀ i, ∑ e, w i e ≤ 1) (i : ℕ) :
+    ∑ e, stepExt w i e ≤ 1 := by
+  unfold stepExt
+  split_ifs
+  · exact h1 _
+  · simp
+
+/-! ## The Choi matrix of the circuit -/
 
 /-- The average of a real linear functional of the output of the circuit is its value at the output of the averaged
 channel. -/
@@ -107,20 +130,11 @@ theorem isRelativeDesign_stepSchedule_of (hq : 1 ≤ q) {T a b k : ℕ} (hT : T 
       Y.PosSemidef → hsN (stepChan t α (fun i => W (T - 1 - i)) b Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y)) :
     IsRelativeDesign (scheduleLaw q (stepSchedule w h0 h1)) k ε := by
   subst hT
-  obtain ⟨W', hW'⟩ : ∃ W' : ℕ → Edge n → ℝ, W' = fun i => if hi : i < a + b then w ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
-  have hw : ∀ i : Fin (a + b), W' i = w i := fun i => by rw [hW']; exact dite_eq_left i.2
+  obtain ⟨W', hW'⟩ : ∃ W', W' = stepExt w := ⟨_, rfl⟩
+  have hw : ∀ i : Fin (a + b), W' i = w i := fun i => by rw [hW', stepExt_val]
   have hWW : ∀ i < a + b, W i = W' i := fun i hi => (hW ⟨i, hi⟩).trans (hw ⟨i, hi⟩).symm
-  have h0' : ∀ i e, 0 ≤ W' i e := fun i e => by
-    rw [hW']
-    beta_reduce
-    split_ifs
-    exacts [h0 _ e, le_rfl]
-  have h1' : ∀ i, ∑ e, W' i e ≤ 1 := fun i => by
-    rw [hW']
-    beta_reduce
-    split_ifs
-    · exact h1 _
-    · simp
+  have h0' : ∀ i e, 0 ≤ W' i e := fun i e => by rw [hW']; exact stepExt_nonneg h0 i e
+  have h1' : ∀ i, ∑ e, W' i e ≤ 1 := fun i => by rw [hW']; exact sum_stepExt_le h1 i
   refine (isRelativeDesign_scheduleLaw_iff hq _ k ε).2 fun t ht => ?_
   have hH : secChoi t 0 (cAvg (haarLaw : Avg n q)) = haarCE t 0 (PReg n q t 0) (bellOmega (PReg n q t 0)) :=
     (secChoi_haarLaw t 0).trans (secChoi_haarAvgC n q t 0)

@@ -3212,11 +3212,12 @@ follow from it (`HM/Steps/Corollaries`).
 |---|---|
 | `HM/Merging/PathPair` | `Misc/Designs/Sharpenings/Merge/PathPair` |
 | `relKappa_log_le` (`HM/Merging/InitialCost`), `le_two_mul_log`, `one_add_log_le` (`HM/Merging/Count`) | `Misc/Designs/Sharpenings/Merge/InitialCost`; the main line uses `log_relKappa_le` |
-| `keepGateP`, `ValidP.keepGate`, `nBlocks_merge`, `nBlocks_keepGateP_le` (`Misc/Designs/Sharpenings/Merge/{Statement, Recursion}`) | `HM/Merging/Partitions` |
+| `keepGateP`, `ValidP.keepGate` (`Misc/Designs/Sharpenings/Merge/{Statement, Recursion}`) | `HM/Merging/Partitions` |
 | `symProj_inner_sub_ge`, `ProdSqLe.merge`, `RegionProj.corner`, `RegionProj.merge` (`Misc/Designs/Sharpenings/Merge/Merging`), `pairGapAt_mergeP` (`HM/Merging/SiteGap`) | `HM/Merging/BlockGap` |
 | `CopyMaps` (`HM/Merging/CopyChannels`) | `HM/Merging/CappedRecursion` |
-| `dropCopies_annChanW`, `dropChan_annChanW` (`HM/RandomEdges/Boundary`) | `HM/RandomEdges/Proof` |
-| `cutW_eq_sum_ite`, `div_max_half_le` (`HM/RandomEdges/Boundary`) | `HM/Steps/Corollaries`, `HM/Steps/Proof` |
+| `dropChan_annChanW` (`HM/RandomEdges/Boundary`), `hsN_annChanW_le_singles` (`HM/RandomEdges/UntouchedSites`) | `HM/RandomEdges/Proof`; both follow from the lemmas for `stepChan` by `annChanW_eq_stepChan` (`HM/Steps/Channel`) |
+| `dropCopies_annChanW` (`HM/RandomEdges/Boundary`) | deleted; `(dropChan_annChanW ..).drop` |
+| `cutW_eq_sum_ite`, `div_max_half_le` (`HM/RandomEdges/Boundary`) | `HM/Merging/CappedCuts`, `HM/Steps/Proof` |
 | `iter_potPhi_perm`, `iter_potPhi_nonneg` (`HM/Merging/Iterate`) | `iter_potPhi_perm`, `potPhi_nonneg` (`HM/Merging/Potential`) |
 | `matchOut_sandwich_of_counts` (`HM/Matchings/Proof`) | `matchOut_sandwich_of_hsN`; the hypotheses are the two norm bounds |
 | `exists_removal_const` (`HM/Merging/CappedCopies`) | `hsN_partCE_le_dropCopies`, explicit constant |
@@ -3227,3 +3228,14 @@ follow from it (`HM/Steps/Corollaries`).
 | `gateWt`, `GateWeights`, `Across`, `gatePot`, `window_claim_weights`, `hsN_window_le`, `capGain_window`, `exists_hsN_chanList_le` (`HM/Criteria/Boundary`) | deleted; `IsCrossingRun`, `crossMin`, `runPot`, `hsN_stepChan_run_le`, `capGain_stepChan_run`, `hsN_stepChan_le` (`HM/Steps/`) |
 | `capGain_annChanW`, `exists_hsN_annChanW_le` (`HM/RandomEdges/Boundary`), `hsN_chanList_le` (`HM/Criteria/Proof`) | deleted; `hsN_stepChan_le` |
 | `MergeRec.stepGain`, `iter_window_step`, `exists_window_prefixes`, `mul_nBlocks_le_sum_conflictBlocks`, `IsCutBoundE.lawScales`, `singleScale_count_le`, `relCount_le_of_le_three`, `relCount_nonneg`, `mul_min_le_relCount` | deleted, no users |
+| `gateWt_*`, `exists_of_gateWt_pos`, `GateWeights.{pad, reverse, le_two, isWindow}`, `HasBoundary.exists_gateWeights`, `across_merge`, `across_split`, `sum_gateWt_le`, `mul_restCap_le_gateWt`, `exists_window_weights` (`HM/Criteria/Boundary`) | deleted; `IsCrossingRun` with `isCrossingRun_fixed`, `crossMin` and `mul_restCap_le_sum` (`HM/Steps/{Corollaries, CrossingWeight}`, `HM/Merging/CappedCuts`) replace the weights of the gates of a window |
+| `gatePot_nonneg`, `gatePot_perm`, `merge_step_add` (`HM/Criteria/Boundary`) | deleted; `runPot_nonneg`, `hsN_partCE_stepAvg_le_of_merge` (`HM/Steps/RunGain`) |
+| `dropChan_chanList` (`HM/Criteria/Boundary`) | deleted; `dropChan_stepChan` (`HM/Steps/Channel`) |
+| `exists_split_half`, `IsCutBoundE.max_half` (`HM/RandomEdges/Boundary`) | deleted; `isRelativeDesign_stepSchedule_of` (`HM/Steps/Law`) for the two halves, `IsCrossingRun.max_half` |
+| `potPsi`, `potPsi_*`, `one_le_potPsi`, `mergeP_comm`, `potPhi_singlesP` (`HM/Merging/Potential`), `potPsi_le_card` (`HM/Matchings/CopyRecursion`) | deleted; the table `potZ` with `one_le_potZ`, `le_potZ`, `potZ_le`, `potZ_merge_le` replaces `potPsi` |
+| `removal_block_cost`, `removal_total_cost` (`HM/Merging/CappedCopies`) | `copies_block_cost`, `copies_total_cost`, explicit constants |
+| `profLev_le`, `le_profLev`, `profS_profLev_le`, `profS_le`, `gainH_*` (`HM/Merging/CappedRecursion`) | `levelAt_le`, `le_levelAt`, `levelSteps_levelAt_le`, `levelSteps_le`, `levelExcess_*` (`HM/Merging/LevelRecursion`) |
+| `sepInd_le_split`, `sepInd_split_le`, `sepSum_le_split`, `sepSum_split_univ_le` (`HM/Matchings/CrossingGain`) | `sepInd_le_keep`, `sepInd_keep_le`, `sepSum_le_keep`, `sepSum_keep_univ_le`, for the partition `keepGateP` |
+| `RateDecay.*`, `exists_rateDecay`, `CopyFamily.{le_exp, le_decay, exists_start}`, `copy_pow_le`, `half_le_log_two_mul` (`HM/Merging/CopyRecursion`) | deleted with the file; `hsN_partCE_singlesP_le_of_rates` (`HM/Merging/ManyRates`) replaces the recursion they served |
+| `CopyChan.*`, `copyChan_{id, gateCE, chanList}`, `normFam_mk`, `copyFamily_normFam` (`HM/Merging/CopyChannels`) | deleted with the file; `DropChan` replaces them |
+| `siteGap_*`, `two_mul_overlap_le` (`HM/Merging/SiteGap`) | deleted with the file; `RegionProj.merge` (`HM/Merging/BlockGap`) replaces them |

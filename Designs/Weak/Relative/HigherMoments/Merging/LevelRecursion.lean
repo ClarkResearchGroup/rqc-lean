@@ -24,7 +24,7 @@ the squared norm after the global twirl.
 **Proof idea.** Induction over the number of copies and, for each number, over the steps. While `s` steps remain, an
 excess `H(s)` in the exponent is allowed, and a threshold `2^e` depends on `s` (`levelAt`). If `restCap m B P ≥ 2^e`,
 the last step lowers the exponent by `g e · 2^e = H(s + 1) - H(s)`. Otherwise a largest block has so many sites that
-`h ≈ k / 2^e` copies can be removed at the cost `100 log(q) 2^e h` 
+`h ≈ k / 2^e` copies can be removed at the cost `100 log(q) 2^e h`
 (`hsN_partCE_le_dropCopies`). In exchange `J 0 · h` more steps are counted for the
 remaining copies, and with `J e ≈ 200 log(q) / g e` the decrease of `H` over these steps pays for this cost. For the
 threshold `2^(e+1)` this takes `J e · (k / 2^(e+1) + 1)` steps. The sum over `e` is at most

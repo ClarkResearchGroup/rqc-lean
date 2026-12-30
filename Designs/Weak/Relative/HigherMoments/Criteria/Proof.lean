@@ -1,8 +1,5 @@
-import Designs.Graphs.ReverseSweeps
 import Designs.Graphs.Staircase
 import Designs.Model.ChoiAdaptive
-import Designs.Model.RandomEdgeErrors
-import Designs.Model.TwoQueries.WindowLists
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
 import Designs.TwoCopies.ConflictCounts.WindowTools

@@ -20,6 +20,7 @@ probability.
   copies.
 * `hsN_partCE_stepAvg_le`: the squared norm after one step is at most the average of the squared norms.
 * `hsN_stepChan_le_singles`: the cost of leaving out the twirls of the single sites at the end of the circuit.
+* `annChanW_eq_stepChan`: the averaged channel `annChanW` of random gates with one distribution is a special case.
 * `stepChan_add`, `hsRe_stepChan`: the channel of two parts of the circuit, and the adjoint, which is the channel of the
   same steps in reversed order.
 -/
@@ -157,49 +158,6 @@ theorem siteLoad_nonneg {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (x : Fin n)
 theorem siteLoad_le_one {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e ≤ 1) (x : Fin n) : siteLoad w x ≤ 1 :=
   (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun e _ _ => h0 e).trans h1
 
-/-- The average of `∏ x ∈ F \ e, (1 + y x)` over the gate `e` of a step, with the set `F` itself if there is no gate, is
-at most `∏ x ∈ F, (1 + (1 - siteLoad w x / 2) y x)`. -/
-theorem step_mul_prod_erase_le {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e ≤ 1) {y : Fin n → ℝ}
-    (hy : ∀ x, 0 ≤ y x) (F : Finset (Fin n)) :
-    (1 - ∑ e, w e) * ∏ x ∈ F, (1 + y x) + ∑ e : Edge n, w e * ∏ x ∈ (F.erase e.1.1).erase e.1.2, (1 + y x) ≤
-      ∏ x ∈ F, (1 + y x * (1 - siteLoad w x / 2)) := by
-  have hy1 : ∀ x, 0 < 1 + y x := fun x => by linarith only [hy x]
-  obtain ⟨u, hu⟩ : ∃ u : Fin n → ℝ, u = fun x => y x / (1 + y x) := ⟨_, rfl⟩
-  have hu' : ∀ x, y x / (1 + y x) = u x := fun x => by rw [hu]
-  have hu0 : ∀ x, 0 ≤ u x := fun x => by rw [← hu']; exact div_nonneg (hy x) (hy1 x).le
-  have hu1 : ∀ x, u x ≤ 1 := fun x => by
-    rw [← hu']
-    exact (div_le_one (hy1 x)).2 (by linarith only)
-  have hpt := Finset.sum_le_sum fun e (_ : e ∈ Finset.univ) =>
-    mul_le_mul_of_nonneg_left (prod_erase_le hy F e) (h0 e)
-  simp only [hu'] at hpt
-  have hsum := sum_le_sum_ends hu0 (fun z => (siteLoad_eq_sum w z).le) F
-  set N : Edge n → ℝ := fun e => (if e.1.1 ∈ F then u e.1.1 else 0) + if e.1.2 ∈ F then u e.1.2 else 0
-  have hP : 0 ≤ ∏ x ∈ F, (1 + y x) := Finset.prod_nonneg fun x _ => (hy1 x).le
-  have hB := one_sub_sum_le_prod F (a := fun x => siteLoad w x * u x / 2)
-    (fun x => div_nonneg (mul_nonneg (siteLoad_nonneg h0 x) (hu0 x)) two_pos.le)
-    (fun x => by
-      have h := mul_le_mul (siteLoad_le_one h0 h1 x) (hu1 x) (hu0 x) zero_le_one
-      linarith only [h])
-  rw [← Finset.sum_div] at hB
-  have e1 : ∑ e, w e * ((∏ x ∈ F, (1 + y x)) * (1 - N e / 2)) =
-      (∏ x ∈ F, (1 + y x)) * (∑ e, w e - (∑ e, w e * N e) / 2) := by
-    rw [mul_sub, Finset.mul_sum, Finset.sum_div, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun e _ => by ring
-  have e2 : (∏ x ∈ F, (1 + y x)) * ∏ x ∈ F, (1 - siteLoad w x * u x / 2) =
-      ∏ x ∈ F, (1 + y x * (1 - siteLoad w x / 2)) := by
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun x _ => ?_
-    rw [← hu']
-    have := (hy1 x).ne'
-    field_simp
-    ring
-  rw [← e2]
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_trans (by linarith only [hsum] :
-    1 - (∑ e, w e * N e) / 2 ≤ _) hB) hP)
-  rw [e1] at hpt
-  linarith only [hpt]
-
 /-- **Leaving out the twirls of the single sites.** The last `s` of `b + s` steps replace these twirls, at the cost of
 the factor `∏ x, (1 + q^(2k) ∏ i, (1 - d i x / 2))` in the squared norm, where `d i x` is the probability that the
 step `b + i` has a gate at the site `x`. -/
@@ -235,7 +193,20 @@ theorem hsN_stepChan_le_singles {k t : ℕ} (α : Type) [Fintype α] [DecidableE
     simp only [← mul_assoc]
     rw [← Finset.sum_mul, ← add_mul]
     simp only [Finset.prod_range_succ, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (step_mul_prod_erase_le (h0 _) (h1 _) hy F) hM
+    exact mul_le_mul_of_nonneg_right (step_mul_prod_erase_le (h0 (b + s)) (h1 (b + s)) (siteLoad_nonneg (h0 (b + s)))
+      (siteLoad_le_one (h0 (b + s)) (h1 (b + s))) (fun z => (siteLoad_eq_sum (w (b + s)) z).le) hy F) hM
+
+/-! ## Steps with the same distribution -/
+
+/-- `s` random gates with the distribution `w` are `s` steps with this distribution, if its weights add to one. -/
+theorem annChanW_eq_stepChan (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] {w : Edge n → ℝ} (hw : ∑ e, w e = 1)
+    (s : ℕ) (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    annChanW t 0 α w s Y = stepChan t α (fun _ => w) s Y := by
+  induction s with
+  | zero => rw [annChanW_zero, stepChan_zero]
+  | succ s ih =>
+    rw [annChanW_succ, stepChan_succ, ih, avgGateCEw_apply, stepAvg_apply, hw, sub_self, Complex.ofReal_zero, zero_smul,
+      zero_add]
 
 /-! ## Two parts of the circuit, and the adjoint -/
 
