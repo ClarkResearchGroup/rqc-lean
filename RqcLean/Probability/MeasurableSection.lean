@@ -58,11 +58,11 @@ theorem exists_measurable_section {X Y : Type*} [TopologicalSpace X] [CompactSpa
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X] [TopologicalSpace Y] [T2Space Y] [MeasurableSpace Y]
     [BorelSpace Y] {F : X → Y} (hF : Continuous F) (hs : Function.Surjective F) :
     ∃ s : Y → X, Measurable s ∧ ∀ y, F (s y) = y := by
-  rcases isEmpty_or_nonempty Y with hY | ⟨y₀⟩
+  rcases isEmpty_or_nonempty Y with hY | hY
   · exact ⟨fun y => hY.elim y, measurable_of_empty _, fun y => hY.elim y⟩
-  have : Nonempty X := ⟨(hs y₀).choose⟩
+  have : Nonempty X := ⟨(hs hY.some).choose⟩
   have : TopologicalSpace.MetrizableSpace X := TopologicalSpace.metrizableSpace_of_t3_secondCountable X
-  letI : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
+  let : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
   let d : ℕ → X := TopologicalSpace.denseSeq X
   have hd : DenseRange d := TopologicalSpace.denseRange_denseSeq X
   obtain ⟨R, hR0, hR⟩ : ∃ R : ℝ, 0 < R ∧ ∀ x x' : X, dist x x' ≤ R := by

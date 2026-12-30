@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Real.Pi.Bounds
 import RqcLean.Haar.NegativeMoment
 
 /-!
@@ -216,12 +217,12 @@ theorem lintegral_negPow_sub_sq_le (s₀ : ℝ) :
         refine lintegral_mono_ae (ae_restrict_of_ae ?_)
         filter_upwards [Measure.ae_ne volume s₀] with s hs
         exact hpt _ (sub_ne_zero.2 hs)
-    _ = 1 + (∫⁻ s in Ioc (0 : ℝ) 1, G (s - s₀) + ∫⁻ s in Ioc (0 : ℝ) 1, G (-(s - s₀))) := by
+    _ = 1 + ((∫⁻ s in Ioc (0 : ℝ) 1, G (s - s₀)) + ∫⁻ s in Ioc (0 : ℝ) 1, G (-(s - s₀))) := by
         rw [lintegral_add_left measurable_const, lintegral_add_left hG1, setLIntegral_const, Real.volume_Ioc]
         norm_num
     _ ≤ 1 + (ENNReal.ofReal 2 + ENNReal.ofReal 2) :=
-        add_le_add le_rfl (add_le_add ((setLIntegral_le_lintegral _ _).trans_eq i1)
-          ((setLIntegral_le_lintegral _ _).trans_eq i2))
+        add_le_add le_rfl (add_le_add ((setLIntegral_le_lintegral (Ioc (0 : ℝ) 1) fun s => G (s - s₀)).trans_eq i1)
+          ((setLIntegral_le_lintegral (Ioc (0 : ℝ) 1) fun s => G (-(s - s₀))).trans_eq i2))
     _ = ENNReal.ofReal 5 := by
         rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add (by norm_num) (by norm_num),
           ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
@@ -294,9 +295,10 @@ theorem lintegral_negPow_angle_le {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (�
         · calc a * b ≤ a * a := by gcongr
             _ = a ^ 2 := (sq a).symm
             _ ≤ _ := le_self_add
-    _ = (∫⁻ s in Ioc (0 : ℝ) 1, negPow (1 / 4) (Real.sin ((θ * s + c₁) / 2) ^ 2) +
+    _ = ((∫⁻ s in Ioc (0 : ℝ) 1, negPow (1 / 4) (Real.sin ((θ * s + c₁) / 2) ^ 2)) +
           ∫⁻ s in Ioc (0 : ℝ) 1, negPow (1 / 4) (Real.sin ((θ * s + c₂) / 2) ^ 2)) * N := by
-        rw [lintegral_mul_const _ ((hms c₁).add (hms c₂)), lintegral_add_left (hms c₁)]
+        rw [← lintegral_add_left (hms c₁)]
+        exact lintegral_mul_const _ ((hms c₁).add (hms c₂))
     _ ≤ (ENNReal.ofReal (15 * θ ^ (-(1 / 2) : ℝ)) + ENNReal.ofReal (15 * θ ^ (-(1 / 2) : ℝ))) * N := by
         gcongr
         · exact lintegral_negPow_sin_sq_le hθ hθ1 c₁
@@ -321,7 +323,8 @@ theorem lintegral_negPow_sum_angle_le {W : Type*} [Fintype W] {θ : ℝ} (hθ : 
   set C := ENNReal.ofReal (30 * θ ^ (-(1 / 2) : ℝ)) with hC
   have hC0 : C ≠ 0 := (ENNReal.ofReal_pos.2 (by positivity)).ne'
   rcases (Finset.sum_nonneg fun a _ => hF0 ψ a : 0 ≤ S).eq_or_lt with h0 | h0
-  · rw [← h0, negPow_zero (by norm_num), ENNReal.mul_top hC0]
+  · have h1 : negPow (1 / 8) S = ⊤ := by rw [show S = 0 from h0.symm, negPow_zero (by norm_num)]
+    rw [h1, ENNReal.mul_top hC0]
     exact le_top
   -- a convex combination with the weights `F ψ a / S`
   let p : W → ℝ := fun a => F ψ a / S

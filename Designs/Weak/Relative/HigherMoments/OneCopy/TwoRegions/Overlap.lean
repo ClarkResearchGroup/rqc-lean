@@ -161,7 +161,7 @@ theorem norm_sq_regionVLow_last_le (hq : 1 ≤ q) {R S : Finset (Fin n)} {T v la
       _ ≤ (1 + lam) ^ 4 := pow_le_pow_right₀ (by linarith only [hlam]) (by norm_num)
   have h1 := Rqc.norm_sq_specLow_apply_le_of_almost_commute (A := regionV q t α R) (B := regionV q t α S)
     (W := regionV q t α (R ∪ S)) (T := T) (v := v) (ε := 8 * (d : ℝ) ^ 2 / M) (ε' := 40 * (d : ℝ) ^ 4 / M)
-    (regionV_nonneg R) (commute_regionV (Or.inr (Or.inl Finset.subset_union_left))) hT hv (by positivity)
+    (regionV_nonneg R) (commute_regionV (Or.inr (Or.inl Finset.subset_union_left))) hT (by positivity)
     (by positivity)
     (fun z hz => by
       rw [hM]

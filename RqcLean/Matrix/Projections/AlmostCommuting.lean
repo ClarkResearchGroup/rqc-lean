@@ -27,7 +27,7 @@ namespace Rqc
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- `T + A` increases the norm at least by the factor `T`, if `A ≥ 0`. -/
-theorem mul_norm_le_norm_smul_add {A : H →L[ℂ] H} (hA : ∀ y, 0 ≤ (⟪y, A y⟫_ℂ).re) {T : ℝ} (hT : 0 ≤ T) (y : H) :
+theorem mul_norm_le_norm_smul_add {A : H →L[ℂ] H} (hA : ∀ y, 0 ≤ (⟪y, A y⟫_ℂ).re) (T : ℝ) (y : H) :
     T * ‖y‖ ≤ ‖(T : ℂ) • y + A y‖ := by
   rcases eq_or_ne y 0 with rfl | hy
   · rw [norm_zero, mul_zero]
@@ -75,7 +75,8 @@ theorem norm_apply_le_of_specLow_eq {A : H →L[ℂ] H} (hA : 0 ≤ A) {T : ℝ}
   -- compare `A²` with `T²` on the eigenvectors of `A`
   have h1 := re_inner_le_of_eigenvectors (S := specLow A T * (A * A) * specLow A T)
     (T := (T ^ 2 : ℝ) • (1 : H →L[ℂ] H)) hAs
-    (by rw [IsSelfAdjoint, star_mul, star_mul, star_mul, hP.isSelfAdjoint.star_eq, hAs.star_eq, mul_assoc])
+    (by rw [IsSelfAdjoint, star_mul, star_mul, star_mul, hP.isSelfAdjoint.star_eq, hAs.star_eq, ← mul_assoc, ← mul_assoc,
+      mul_assoc _ A A])
     ((IsSelfAdjoint.all _).smul (IsSelfAdjoint.one _))
     ((hPA.mul_left ((Commute.refl A).mul_left (Commute.refl A))).mul_left hPA) ((Commute.one_left A).smul_left _)
     (fun c u hu0 hu => by
@@ -107,7 +108,7 @@ theorem norm_apply_le_of_specLow_eq {A : H →L[ℂ] H} (hA : 0 ≤ A) {T : ℝ}
 
 /-- **Small parts of two almost commuting operators.** See the header of the file. -/
 theorem norm_sq_specLow_apply_le_of_almost_commute {A B W : H →L[ℂ] H} (hA : 0 ≤ A) (hWA : Commute W A)
-    {T v ε ε' lam : ℝ} (hT : 1 ≤ T) (hv : 0 ≤ v) (hε : 0 ≤ ε) (hε' : 0 ≤ ε')
+    {T v ε ε' lam : ℝ} (hT : 1 ≤ T) (hε : 0 ≤ ε) (hε' : 0 ≤ ε')
     (h1 : ∀ z, W z = (lam : ℂ) • z → (⟪z, W z⟫_ℂ).re ≤ (⟪z, A z⟫_ℂ).re + (⟪z, B z⟫_ℂ).re + ε * ‖z‖ ^ 2)
     (h2 : ∀ z, W z = (lam : ℂ) • z → ‖(A * B - B * A) z‖ ≤ ε' * ‖z‖)
     {x : H} (hx : W x = (lam : ℂ) • x) (hBx : ‖B x‖ ≤ v * ‖x‖) (hlam : 0 ≤ lam) :
@@ -128,7 +129,7 @@ theorem norm_sq_specLow_apply_le_of_almost_commute {A B W : H →L[ℂ] H} (hA :
   have hWz : W z = (lam : ℂ) • z := by
     rw [hz, ← mul_apply_eq_comp, (hFc W hWA).eq, mul_apply_eq_comp, hx, map_smul]
   have hzx : ‖z‖ ≤ ‖x‖ := by
-    have h3 := mul_norm_le_norm_smul_add hA0 hT0.le z
+    have h3 := mul_norm_le_norm_smul_add hA0 T z
     rw [hFx, hnT] at h3
     exact le_of_mul_le_mul_left h3 hT0
   -- the quadratic form of `A` at `z`
@@ -149,7 +150,7 @@ theorem norm_sq_specLow_apply_le_of_almost_commute {A B W : H →L[ℂ] H} (hA :
       rw [map_add, map_smul, map_smul] at h5
       rw [h4, ← h5]
       abel
-    have h4 := mul_norm_le_norm_smul_add hA0 hT0.le (B z)
+    have h4 := mul_norm_le_norm_smul_add hA0 T (B z)
     rw [h3] at h4
     have h5 := norm_add_le ((T : ℂ) • B x) ((A * B - B * A) z)
     rw [hnT] at h5

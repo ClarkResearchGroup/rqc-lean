@@ -103,7 +103,7 @@ theorem norm_specLow_mul_one_sub_specLow_le {G : Type*} [TopologicalSpace G] [Co
   have hFs : ∀ g, IsSelfAdjoint (F g) := fun g => by
     rw [IsSelfAdjoint, hF]
     change star (star (U g) * shiftRpow 1 A (-r) * U g) = _
-    rw [star_mul, star_mul, star_star, (isSelfAdjoint_shiftRpow A (-r)).star_eq, mul_assoc]
+    rw [star_mul, star_mul, star_star, (isSelfAdjoint_shiftRpow A (-r)).star_eq, ← mul_assoc]
   have hFf : ∀ g y, (⟪y, F g y⟫_ℂ).re = (⟪U g y, shiftRpow 1 A (-r) (U g y)⟫_ℂ).re := fun g y => by
     rw [hF]
     change (⟪y, star (U g) (shiftRpow 1 A (-r) (U g y))⟫_ℂ).re = _

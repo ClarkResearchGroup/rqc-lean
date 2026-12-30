@@ -732,13 +732,13 @@ theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D 
       (hct _) (hct _)) ψ
     rw [e1] at e2
     simpa only [map_smul, map_add, smul_eq_mul] using e2
-  have hi1 := integrable_quadForm_cfc hD hac hb0 (-(1 / 512)) ψ
-  have hi2 := integrable_quadForm_cfc hD hac hb0 (-(1 / 4)) ψ
+  have hi1 := integrable_quadForm_cfc hD hac hb0 (-(1 / 512)) ψ (μ := haarι ι)
+  have hi2 := integrable_quadForm_cfc hD hac hb0 (-(1 / 4)) ψ (μ := haarι ι)
   have hi0 := integrable_quadForm_cfc hD (c := L + v' / G.A) (b := G.B * v) (by positivity) (by positivity)
-    (-(1 / 512)) ψ
+    (-(1 / 512)) ψ (μ := haarι ι)
   have hle : ∫ g, quadForm ψ (cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g)) ∂haarι ι ≤
       y⁻¹ * ((1 + D₀ / y) + y⁻¹ * (G.M₄ + D₀ / y)) := by
-    refine (integral_mono hi0 ((hi1.add (hi2.const_mul _)).const_mul _) hop).trans ?_
+    refine (integral_mono hi0 ((hi1.add (hi2.const_mul y⁻¹)).const_mul y⁻¹) hop).trans ?_
     rw [integral_const_mul]
     refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hy0.le)
     calc _ = (∫ g, quadForm ψ (cfc (fun u : ℝ => (a + h + b * u) ^ (-(1 / 512) : ℝ)) (Q g)) ∂haarι ι) +
