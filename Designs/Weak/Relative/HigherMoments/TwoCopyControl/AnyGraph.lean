@@ -109,7 +109,6 @@ theorem purityWeight_of_corner {q : ℕ} (hq : 2 ≤ q)
       have h3 : ((q : ℝ) ^ 2) ^ 2 - 1 = ((q : ℝ) ^ 2 - 1) * ((q : ℝ) ^ 2 + 1) := by ring
       rw [h3, pow_one, pow_one]
       field_simp
-    beta_reduce
     rw [Real.rpow_one, Real.rpow_one, e, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hv) (mul_nonneg (hpos 1 le_rfl).le (by positivity))
   · obtain ⟨m, rfl⟩ : ∃ m, a = m + 1 := ⟨a - 1, by omega⟩

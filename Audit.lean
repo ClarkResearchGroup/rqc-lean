@@ -1038,6 +1038,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.chainWindowGap
 #print axioms StrongKDesign.chainWindowProductGap
 #print axioms StrongKDesign.brickworkExtremalChain
+-- Two copies control k copies, for every random circuit: with an exponent on every graph, with equality on an open chain
+-- (statements in Designs/Weak/Relative/HigherMoments/TwoCopyControl/Statement.lean)
+#print axioms StrongKDesign.gapOfTwoCopies
+#print axioms StrongKDesign.gapOfTwoCopiesQubit
+#print axioms StrongKDesign.chainGapEqTwoCopies
 -- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge

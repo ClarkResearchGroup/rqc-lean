@@ -181,37 +181,51 @@ theorem chainDefect_schedCE_le (S : RandomSchedule n) (X : Matrix (PReg n q t t'
   rw [map_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (S.prob_nonneg ω)]
   exact le_rfl
 
+/-- In finite dimension, linear maps without a common zero in the kernel of `F` bound the norm there, up to a
+constant. -/
+theorem exists_norm_le_sum_of_injective {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    {N : ℕ} (g : Fin N → V →ₗ[ℂ] V) (F : V →ₗ[ℂ] V) (h : ∀ x, (∀ i, g i x = 0) → F x = 0 → x = 0) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x, F x = 0 → ‖x‖ ≤ K * ∑ i, ‖g i x‖ := by
+  have hker : LinearMap.ker ((LinearMap.pi g).prod F) = ⊥ := by
+    rw [LinearMap.ker_eq_bot']
+    intro x hx
+    exact h x (fun i => congrFun (congrArg Prod.fst hx) i) (congrArg Prod.snd hx)
+  obtain ⟨K, -, hK⟩ := ((LinearMap.pi g).prod F).exists_antilipschitzWith hker
+  refine ⟨K, K.2, fun x hx => ?_⟩
+  have h1 := hK.le_mul_dist x 0
+  rw [map_zero, dist_zero_right, dist_zero_right] at h1
+  refine h1.trans (mul_le_mul_of_nonneg_left ?_ K.2)
+  have h0 : 0 ≤ ∑ i, ‖g i x‖ := Finset.sum_nonneg fun i _ => norm_nonneg _
+  refine max_le ((pi_norm_le_iff_of_nonneg h0).2 fun i => ?_) ?_
+  · exact Finset.single_le_sum (f := fun i => ‖g i x‖) (fun i _ => norm_nonneg _) (Finset.mem_univ i)
+  · show ‖F x‖ ≤ _
+    rw [hx, norm_zero]
+    exact h0
+
 /-- The defects bound the norm of every `Y` with `E Y = 0`, up to a constant. -/
 theorem exists_norm_le_sum_chainDefect (hq : 2 ≤ q) (hn : 2 ≤ n) (t t' : ℕ) (α : Type*) [Fintype α] [DecidableEq α] :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ Y : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ, haarCE t t' α Y = 0 →
       ‖vecE Y‖ ≤ K * ∑ i, chainDefect t t' α Y i := by
-  let f : EuclideanSpace ℂ ((PReg n q t t' × α) × (PReg n q t t' × α)) →ₗ[ℂ]
-      (Fin (n - 1) → EuclideanSpace ℂ ((PReg n q t t' × α) × (PReg n q t t' × α))) ×
-        EuclideanSpace ℂ ((PReg n q t t' × α) × (PReg n q t t' × α)) :=
-    (LinearMap.pi fun i => LinearMap.id - hsOp (gateCE t t' α (pathEdge n i))).prod (hsOp (haarCE t t' α))
-  have hf : ∀ Y, f (vecE Y) = (fun i => vecE (Y - gateCE t t' α (pathEdge n i) Y), vecE (haarCE t t' α Y)) := fun Y => by
-    refine Prod.ext (funext fun i => ?_) (hsOp_vecE _ _)
-    show vecE Y - hsOp (gateCE t t' α (pathEdge n i)) (vecE Y) = _
-    rw [hsOp_vecE, map_sub]
-  have hker : LinearMap.ker f = ⊥ := by
-    rw [LinearMap.ker_eq_bot']
-    intro x hx
-    obtain ⟨Y, rfl⟩ := vecE.surjective x
-    rw [hf] at hx
-    have h1 : ∀ i, gateCE t t' α (pathEdge n i) Y = Y := fun i => by
-      have h2 := congrFun (congrArg Prod.fst hx) i
-      exact (sub_eq_zero.1 ((map_eq_zero_iff _ vecE.injective).1 h2)).symm
-    have h3 : haarCE t t' α Y = 0 := (map_eq_zero_iff _ vecE.injective).1 (congrArg Prod.snd hx)
-    rw [← (haarCE_eq_self_iff_pathEdge t t' α hq hn Y).2 h1, h3, map_zero]
-  obtain ⟨K, -, hK⟩ := f.exists_antilipschitzWith hker
-  refine ⟨K, K.2, fun Y hY => ?_⟩
-  have h1 := hK.le_mul_dist (vecE Y) 0
-  rw [map_zero, dist_zero_right, dist_zero_right, hf, hY, map_zero] at h1
-  refine h1.trans (mul_le_mul_of_nonneg_left ?_ K.2)
-  have h0 : 0 ≤ ∑ i, chainDefect t t' α Y i := Finset.sum_nonneg fun i _ => chainDefect_nonneg Y i
-  refine max_le ((pi_norm_le_iff_of_nonneg h0).2 fun i => ?_) (by rw [norm_zero]; exact h0)
-  exact Finset.single_le_sum (f := fun i => chainDefect t t' α Y i) (fun i _ => chainDefect_nonneg Y i)
-    (Finset.mem_univ i)
+  have hg : ∀ (i : Fin (n - 1)) (Y : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ),
+      (LinearMap.id - hsOp (gateCE t t' α (pathEdge n i)) : EuclideanSpace ℂ ((PReg n q t t' × α) × (PReg n q t t' × α))
+        →ₗ[ℂ] EuclideanSpace ℂ ((PReg n q t t' × α) × (PReg n q t t' × α))) (vecE Y) =
+          vecE (Y - gateCE t t' α (pathEdge n i) Y) :=
+    fun i Y => by rw [LinearMap.sub_apply, LinearMap.id_apply, hsOp_vecE, map_sub]
+  obtain ⟨K, hK, h⟩ := exists_norm_le_sum_of_injective
+    (fun i : Fin (n - 1) => LinearMap.id - hsOp (gateCE (q := q) t t' α (pathEdge n i))) (hsOp (haarCE t t' α))
+    (fun x hx hx' => by
+      obtain ⟨Y, rfl⟩ := vecE.surjective x
+      have h1 : ∀ i, gateCE t t' α (pathEdge n i) Y = Y := fun i => by
+        have h2 := hx i
+        rw [hg] at h2
+        exact (sub_eq_zero.1 ((map_eq_zero_iff _ vecE.injective).1 h2)).symm
+      rw [hsOp_vecE] at hx'
+      have h3 : haarCE t t' α Y = 0 := (map_eq_zero_iff _ vecE.injective).1 hx'
+      rw [← (haarCE_eq_self_iff_pathEdge t t' α hq hn Y).2 h1, h3, map_zero])
+  refine ⟨K, hK, fun Y hY => ?_⟩
+  have h1 := h (vecE Y) (by rw [hsOp_vecE, hY, map_zero])
+  simp only [hg] at h1
+  exact h1
 
 /-! ## The pairing of the two sides -/
 

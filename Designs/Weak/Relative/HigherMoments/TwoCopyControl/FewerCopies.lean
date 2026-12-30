@@ -33,12 +33,13 @@ def headCopyEquiv (k : ℕ) (ι R : Type) : (Fin (k + 1) → ι) × R ≃ ι × 
   left_inv x := Prod.ext (Fin.cons_self_tail x.1) rfl
   right_inv _ := rfl
 
+omit [Fintype ι] [DecidableEq ι] [Fintype R] in
 theorem tensorPow_succ_kronecker_one (U : Matrix ι ι ℂ) :
     tensorPow (k + 1) U ⊗ₖ (1 : Matrix R R ℂ) =
       (U ⊗ₖ (tensorPow k U ⊗ₖ (1 : Matrix R R ℂ))).submatrix (headCopyEquiv k ι R) (headCopyEquiv k ι R) := by
   ext a b
-  simp only [tensorPow, kroneckerMap_apply, Matrix.of_apply, Matrix.submatrix_apply, headCopyEquiv, Equiv.coe_fn_mk,
-    Fin.prod_univ_succ, Fin.tail, mul_assoc]
+  simp only [tensorPow, kroneckerMap_apply, Matrix.of_apply, Matrix.submatrix_apply, Fin.prod_univ_succ, mul_assoc]
+  rfl
 
 /-- The average of `1 ⊗ Y` over `k + 1` copies is `1 ⊗` the average of `Y` over `k` copies. -/
 theorem moment_succ_one_kronecker (ν : Measure (UG ι)) (Y : Matrix ((Fin k → ι) × R) ((Fin k → ι) × R) ℂ) :
@@ -55,6 +56,7 @@ theorem moment_succ_one_kronecker (ν : Measure (UG ι)) (Y : Matrix ((Fin k →
     conjTranspose_kronecker, ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.mul_one, hU, Matrix.submatrix_apply,
     kroneckerMap_apply]
 
+omit [DecidableEq R] in
 theorem sqNorm_one_kronecker {κ : Type} [Fintype κ] (Y : Matrix κ κ ℂ) (e : (Fin (k + 1) → ι) × R ≃ ι × κ) :
     sqNorm (((1 : Matrix ι ι ℂ) ⊗ₖ Y).submatrix e e) = Fintype.card ι * sqNorm Y := by
   unfold sqNorm
