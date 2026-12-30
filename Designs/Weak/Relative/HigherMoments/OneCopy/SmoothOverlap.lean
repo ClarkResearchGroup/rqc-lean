@@ -48,7 +48,7 @@ theorem eq_or_disjoint_of_mem {l : List (Finset (Fin n))} (hl : l.Pairwise Disjo
       · exact Or.inl rfl
       · exact Or.inr (hC B hB)
     · rcases List.mem_cons.1 hB with rfl | hB
-      · exact Or.inr (hC A hA).symm
+      · exact Or.inr (hC A (by assumption)).symm
       · exact ih hl hA hB
 
 /-- At most one of several disjoint sets contains a given nonempty set. -/
@@ -119,7 +119,7 @@ theorem mem_largeGroups {t : ℕ} {S : GroupState n} {g : Finset (Fin n)} (hg : 
 theorem sum_blockCount_largeGroups_le (t : ℕ) (S : GroupState n) :
     ((largeGroups q t S).map fun g => (blockCount S g : ℝ)).sum ≤ nBlocks S.blocks := by
   have h1 := sum_blockCount_le S (S.validP_groups.1.sublist
-    (List.filter_sublist (p := fun g => decide (4 * t ^ 2 ≤ Fintype.card (↥g → Fin q)))))
+    (List.filter_sublist (p := fun g : Finset (Fin n) => decide (4 * t ^ 2 ≤ Fintype.card (↥g → Fin q)))))
   have h2 : ∀ l : List (Finset (Fin n)),
       (l.map fun g => (blockCount S g : ℝ)).sum = (((l.map (blockCount S)).sum : ℕ) : ℝ) := by
     intro l
@@ -264,7 +264,7 @@ theorem exists_smoothed_operator (hs : 1 ≤ s) (hst : s ≤ t) {Λ : ℝ} (S : 
   have hmΛ : 100 * Λ ≤ m := by
     rw [hm, Nat.cast_add, Nat.cast_one]
     exact (Nat.le_ceil _).trans (le_add_of_nonneg_right zero_le_one)
-  obtain ⟨b, hb⟩ : ∃ b : ℝ, b = (5 * s * m)⁻¹ := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b : ℝ, b = (5 * (s : ℝ) * m)⁻¹ := ⟨_, rfl⟩
   have h5 : (0 : ℝ) < 5 * s * m := by positivity
   have hb0 : 0 ≤ b := by rw [hb]; exact inv_nonneg.2 h5.le
   have hb1 : b * (5 * s * m) = 1 := by rw [hb]; exact inv_mul_cancel₀ h5.ne'
@@ -316,7 +316,7 @@ theorem exists_smoothed_operator (hs : 1 ≤ s) (hst : s ≤ t) {Λ : ℝ} (S : 
     rw [← hE, hNz]
     rw [← hzdef] at hz
     have h1 := hZ2.trans (mul_le_mul_of_nonneg_right he hz)
-    have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 5 * s * m / 2)
+    have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 5 * s * m / 2)
     have h3 : 5 * s * m / 2 * (2 * b * E) = E := by
       calc 5 * s * m / 2 * (2 * b * E) = b * (5 * s * m) * E := by ring
         _ = E := by rw [hb1, one_mul]
