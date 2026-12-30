@@ -156,7 +156,7 @@ theorem removeCopy_constant_le {d N sΛ : ℝ} (hd : 1 ≤ d) (hN : 0 ≤ N) (hN
     rw [h7, Real.exp_nat_mul, Real.exp_log (by positivity)]
     calc 256 ^ m * (((d ^ 2 + 1) ^ 2) ^ m * (((2 * d) ^ 4) ^ G) ^ 2) =
           (256 * (d ^ 2 + 1) ^ 2) ^ m * (((2 * d) ^ 4) ^ G) ^ 2 := by
-        rw [mul_pow (256 : ℝ) ((d ^ 2 + 1) ^ 2) m, mul_assoc]
+          rw [mul_pow (256 : ℝ) ((d ^ 2 + 1) ^ 2) m, mul_assoc]
       _ ≤ ((2 * d) ^ 12) ^ G * (((2 * d) ^ 4) ^ G) ^ 2 := mul_le_mul_of_nonneg_right h6 (by positivity)
       _ = (2 * d) ^ (20 * G) := by
         rw [← pow_mul, ← pow_mul, ← pow_mul, ← pow_add]
@@ -235,7 +235,7 @@ theorem hsN_groupCE_le_or_exists_dropCopyAt (hq : 2 ≤ q) {s t : ℕ} (hs : 1 �
     have h1 : hsN X' = hsRe X' X' := rfl
     rw [h1] at hX2
     linarith only [hX2]
-  have hA := hsN_le_hsN_listComp_pairOv hX'psd 0
+  have hA := hsN_le_hsN_listComp_pairOv (l := largeGroups q (t + 1) S) hX'psd 0
     (S.validP_groups.1.sublist (List.filter_sublist : (largeGroups q (t + 1) S).Sublist S.groups))
     (fun g hg => lt_of_lt_of_le (by positivity) (mem_largeGroups hg).2) (b := fun g => (blockCount S g : ℝ))
     (fun g => Nat.cast_nonneg _) hdef
