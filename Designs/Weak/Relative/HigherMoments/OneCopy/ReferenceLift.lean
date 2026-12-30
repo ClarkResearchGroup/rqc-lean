@@ -108,7 +108,8 @@ theorem hsRe_eq_sum_copiesBlock (X Y : MatA) :
 theorem trace_blockLift {Φ : MatC →ₗ[ℂ] MatC} (h : ∀ M N, ((Φ M)ᴴ * N).trace = (Mᴴ * Φ N).trace) (X Y : MatA) :
     ((blockLift α Φ X)ᴴ * Y).trace = (Xᴴ * blockLift α Φ Y).trace := by
   rw [trace_eq_sum_copiesBlock, trace_eq_sum_copiesBlock]
-  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => h _ _
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+    h (copiesBlock t a b X) (copiesBlock t a b Y)
 
 theorem isHSProjection_blockLift {Φ : MatC →ₗ[ℂ] MatC} (h : Rqc.IsHSProjection Φ) :
     Rqc.IsHSProjection (blockLift α Φ) where
@@ -437,8 +438,8 @@ theorem hsRe_rowOv_submatrix_swapCopies (g : Finset (Fin n)) (c c' r : Fin t) (X
 /-- One step of `gramTriple_listComp`. -/
 theorem gramTriple_step {A Z B : MatA} (h : Rqc.GramTriple A Z B) (g : Finset (Fin n)) (r : Fin t) {ε : ℝ}
     (hε : 0 ≤ ε) :
-    Rqc.GramTriple ((pairOv t α g r + (ε : ℂ) • LinearMap.id) A) ((rowOv t α g r + (ε : ℂ) • LinearMap.id) Z)
-      ((allOv t α g + (ε : ℂ) • LinearMap.id) B) := by
+    Rqc.GramTriple ((pairOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) A) ((rowOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Z)
+      ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) B) := by
   have hc : (Fintype.card (↥g → Fin q) : ℂ)⁻¹ = (((Fintype.card (↥g → Fin q) : ℝ)⁻¹ : ℝ) : ℂ) := by
     rw [Complex.ofReal_inv, Complex.ofReal_natCast]
   have h1 : pairOv t α g r A = (((Fintype.card (↥g → Fin q) : ℝ)⁻¹ : ℝ) : ℂ) • ∑ p : (↥g → Fin q) × (↥g → Fin q),
@@ -475,7 +476,7 @@ theorem gramTriple_listComp {X : MatA} (hX : X.PosSemidef) (r : Fin t) {ε : Fin
 omit [DecidableEq α] in
 /-- The sum of all contractions has norm at most `t²`. -/
 theorem hsN_allOv_add_le (g : Finset (Fin n)) {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1) (X : MatA) :
-    hsN ((allOv t α g + (ε : ℂ) • LinearMap.id) X) ≤ ((t : ℝ) ^ 2 + 1) ^ 2 * hsN X := by
+    hsN ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) X) ≤ ((t : ℝ) ^ 2 + 1) ^ 2 * hsN X := by
   have hs : ∀ M N : MatC, (((∑ r, rowOverlap (regionSplit g) r) M)ᴴ * N).trace =
       (Mᴴ * (∑ r, rowOverlap (regionSplit g) r) N).trace := fun M N => by
     simp only [LinearMap.sum_apply, Matrix.conjTranspose_sum, Finset.sum_mul, Finset.mul_sum, Matrix.trace_sum,
@@ -494,10 +495,10 @@ theorem hsN_allOv_add_le (g : Finset (Fin n)) {ε : ℝ} (hε : 0 ≤ ε) (hε1 
       Rqc.hsRe_proj_le (isHSProjection_regionPairProj (regionSplit g) r s) M).trans (le_of_eq ?_)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
-  have hform : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id) Y) =
+  have hform : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Y) =
       hsRe Y (allOv t α g Y) + ε * hsRe Y Y := fun Y => by
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply, Rqc.hsRe_add_right, Rqc.hsRe_smul_right]
-  have hle : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id) Y) ≤ ((t : ℝ) ^ 2 + 1) * hsRe Y Y :=
+  have hle : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Y) ≤ ((t : ℝ) ^ 2 + 1) * hsRe Y Y :=
     fun Y => by
       have h2 := mul_le_mul_of_nonneg_right hε1 (Rqc.hsRe_self_nonneg Y)
       rw [hform]
