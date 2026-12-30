@@ -440,8 +440,9 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.GridWeak.gridWeakRel
 #print axioms StrongDesign.GridAdditive.gridWeakAdditive
 #print axioms StrongDesign.GridAdditive.torusWeakAdditiveSharp
-#print axioms StrongDesign.GridAdditive.gridWeakAdditiveLower
 #print axioms StrongDesign.GridAdditive.gridWeakAdditiveSharp
+#print axioms StrongDesign.GridAdditive.gridWeakRelativeSharp
+#print axioms StrongDesign.GridAdditive.tendsto_one_site
 #print axioms StrongDesign.GridSharp.isStrongRelativeDesign_of_rowLe
 #print axioms StrongDesign.GridSharp.gridStrongRelSharp
 #print axioms StrongDesign.GridFront.gridStrongAddSharp

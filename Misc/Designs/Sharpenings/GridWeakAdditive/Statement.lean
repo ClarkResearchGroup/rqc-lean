@@ -6,12 +6,12 @@ import Results.Definitions.DesignVariants
 import Results.Definitions.Laws
 
 /-!
-# Brickwork on a `D`-dimensional grid, weak additive error of order two (statements)
+# Brickwork on a `D`-dimensional grid, weak error of order two (statements)
 
 This file imports only Mathlib (through the Statement files it imports).
 
-The upper bounds are for `IsWeakDesign`: all experiments with two queries to `U`, adaptive or in parallel. The lower
-bounds already hold for the error against parallel queries, `WeakErrLe`.
+The upper bounds for additive error are for `IsWeakDesign`: all experiments with two queries to `U`, adaptive or in
+parallel. The lower bounds already hold for the error against parallel queries, `WeakErrLe`.
 
 * `GridWeakAdditive`: the open grid of side `L` in `D ≥ 2` dimensions, `n = L ^ D` sites. Depth
   `log n / (4 log ((q² + 1)/(2 q)))`, up to terms of order `log (1/ε)` and `log log (n/ε)`, is enough. For qubits the
@@ -20,9 +20,11 @@ bounds already hold for the error against parallel queries, `WeakErrLe`.
   with the decay rate `b` of `TorusWeakRelSharp`: half the depth for relative error. This is an upper bound for `k = 2`
   and a lower bound for every `k ≥ 2`. The value of `b` is not computed; for qubits in two dimensions the numerical
   value `b ≈ 0.403` gives `0.55 log n`.
-* `GridWeakAdditiveSharp`: the open grid in two dimensions. The sharp depth is `log n / (2 log (1/b))` as on the
-  periodic grid, for errors down to a small power of `1/n`.
-* `GridWeakAdditiveLower`: the lower bound on the open grid in every dimension.
+* `GridWeakAdditiveSharp`: the open grid, every `D ≥ 2`. The sharp depth is `log n / (2 log (1/b))` as on the periodic
+  grid, for errors down to a small power of `1/n`. For smaller errors the corners of the grid decide, and the depth is
+  not claimed to be optimal. Numerical values for qubits are `b ≈ 0.4032`, `0.4001`, `0.4000` in `D = 2, 3, 4`
+  dimensions; they are not part of the theorems.
+* `GridWeakRelativeSharp`: the open grid, weak relative error. The sharp depth is `log n / log (1/b)`.
 -/
 
 noncomputable section
@@ -31,7 +33,7 @@ namespace StrongKDesign
 
 open Real
 open StrongDesign (Edge brickwork IsBrickOrder)
-open ApproxDesign (IsWeakDesign circuitLaw)
+open ApproxDesign (IsWeakDesign IsRelativeDesign circuitLaw)
 
 /-- **Weak additive-error 2-designs from brickwork on the open `D`-dimensional grid.** `T` layers of brickwork on the
 grid of side `L` in `D ≥ 2` dimensions with independent Haar gates on `U(q²)`, `q ≥ 2`, form a weak 2-design with
@@ -68,32 +70,39 @@ def TorusWeakAdditiveSharp : Prop :=
         WeakErrLe (lawAvg (q := q) (torusBrickwork L D T σ).get) k ε →
           (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
 
-/-- **The lower bound of `TorusWeakAdditiveSharp` on the open grid.** For no `k ≥ 2` and no constant `ε < 1` brickwork
-of depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k` parallel queries, once the side is
-large. The decay rate `b` is the one of the infinite grid. -/
-def GridWeakAdditiveLower : Prop :=
-  ∀ (q D : ℕ) (σ : ℕ → Fin D × Fin 2), 2 ≤ q → 2 ≤ D → IsBrickOrder D σ →
-    (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
-    ∃ b : ℝ, IsDecayRate q σ b ∧ 2 / ((q : ℝ) ^ 2 + 1) ≤ b ∧ b < 1 ∧
-      ∀ η ε : ℝ, 0 < η → ε < 1 → ∃ L₀ : ℕ, ∀ L T k : ℕ, L₀ ≤ L → 2 ≤ k →
-        WeakErrLe (lawAvg (q := q) (brickwork L D T σ).get) k ε →
-          (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
-
-/-- **The sharp depth of weak additive-error 2-designs from brickwork on the open two-dimensional grid**, `n = L²`. The
-number `b` is the decay rate of the infinite grid.
+/-- **The sharp depth of weak additive-error 2-designs from brickwork on the open grid** in `D ≥ 2` dimensions,
+`n = L ^ D`. The number `b` is the decay rate of the infinite grid.
 * For every `η > 0` depth `(1 + η) log n / (2 log (1/b))` gives a weak 2-design with additive error `ε` once `L` is
   large, for all `ε ≤ 1` with `ε ≥ L ^ (-δ)`, where `δ > 0` depends on `q`, `σ` and `η`.
 * For no `k ≥ 2` and no constant `ε < 1` a depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k`
   parallel queries, once `L` is large. -/
 def GridWeakAdditiveSharp : Prop :=
-  ∀ (q : ℕ) (σ : ℕ → Fin 2 × Fin 2), 2 ≤ q → IsBrickOrder 2 σ → (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
+  ∀ (q D : ℕ) (σ : ℕ → Fin D × Fin 2), 2 ≤ q → 2 ≤ D → IsBrickOrder D σ →
+    (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
     ∃ b : ℝ, IsDecayRate q σ b ∧ 2 / ((q : ℝ) ^ 2 + 1) ≤ b ∧ b < 1 ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∃ L₀ : ℕ, ∀ (L T : ℕ) (ε : ℝ), L₀ ≤ L → 0 < ε → ε ≤ 1 →
-        log (1 / ε) ≤ δ * log L → (1 + η) * (log ((L : ℝ) ^ 2) / (2 * log (1 / b))) ≤ T →
-          IsWeakDesign (circuitLaw q (brickwork L 2 T σ).get) 2 ε) ∧
+        log (1 / ε) ≤ δ * log L → (1 + η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T →
+          IsWeakDesign (circuitLaw q (brickwork L D T σ).get) 2 ε) ∧
       ∀ η ε : ℝ, 0 < η → ε < 1 → ∃ L₀ : ℕ, ∀ L T k : ℕ, L₀ ≤ L → 2 ≤ k →
-        WeakErrLe (lawAvg (q := q) (brickwork L 2 T σ).get) k ε →
-          (1 - η) * (log ((L : ℝ) ^ 2) / (2 * log (1 / b))) ≤ T
+        WeakErrLe (lawAvg (q := q) (brickwork L D T σ).get) k ε →
+          (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
+
+/-- **The sharp depth of weak relative-error 2-designs from brickwork on the open grid** in `D ≥ 2` dimensions,
+`n = L ^ D`. The number `b` is the decay rate of the infinite grid.
+* For every `η > 0` depth `(1 + η) log n / log (1/b)` gives a weak 2-design with relative error `ε` once `L` is large,
+  for all `ε ≤ 1` with `ε ≥ L ^ (-δ)`, where `δ > 0` depends on `q`, `σ` and `η`.
+* For no `k ≥ 2` a depth below `(1 - η) log (n/ε) / log (1/b)` gives a weak `k`-design with relative error `ε`, once `L`
+  is large, for all `ε ≤ 1` with `log (1/ε) ≤ L ^ (1/3)`. -/
+def GridWeakRelativeSharp : Prop :=
+  ∀ (q D : ℕ) (σ : ℕ → Fin D × Fin 2), 2 ≤ q → 2 ≤ D → IsBrickOrder D σ →
+    (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
+    ∃ b : ℝ, IsDecayRate q σ b ∧ 2 / ((q : ℝ) ^ 2 + 1) ≤ b ∧ b < 1 ∧
+      (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∃ L₀ : ℕ, ∀ (L T : ℕ) (ε : ℝ), L₀ ≤ L → 0 < ε → ε ≤ 1 →
+        log (1 / ε) ≤ δ * log L → (1 + η) * (log ((L : ℝ) ^ D) / log (1 / b)) ≤ T →
+          IsRelativeDesign (circuitLaw q (brickwork L D T σ).get) 2 ε) ∧
+      ∀ η : ℝ, 0 < η → ∃ L₀ : ℕ, ∀ (L T k : ℕ) (ε : ℝ), L₀ ≤ L → 2 ≤ k → 0 < ε → ε ≤ 1 →
+        log (1 / ε) ^ 3 ≤ L → IsRelativeDesign (circuitLaw q (brickwork L D T σ).get) k ε →
+          (1 - η) * (log ((L : ℝ) ^ D / ε) / log (1 / b)) ≤ T
 
 end StrongKDesign
 
