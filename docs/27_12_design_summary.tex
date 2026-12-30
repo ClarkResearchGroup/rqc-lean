@@ -221,7 +221,7 @@ Most of these results are as expected. However, a few surprises and questions th
 \item What is the tight $k$-scaling?
 \begin{itemize}
 \item For strong additive error, our lower and upper bounds mostly have the same asymptotics in $n$, but not in $k$.
-\item For every type of error except strong relative, for every known case, the leading-order constants at large $n$ are also independent of $k$.
+\item The leading-order constants at large $n$ may also be independent of $k$. We know of no counterexample except for strong relative error.
 \item For weak relative error, every fixed circuit needs at most order $k + \log(n/\varepsilon)$ blocks. 1D brickwork needs that many, for $k \le q^{n/2}$. In higher dimensions we do not know whether order $k$ is necessary.
 \item For weak relative error and random gates the $k$-scaling depends on the architecture: order $nk$ gates for uniformly random pairs of sites and order $nk \log k$ for random edges of a path, for $\log n \le k \le q^{n/8}$. Brickwork on the same path does not need the $\log k$, so it comes from the random positions of the gates.
 \item For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\bigl(\frac{k}{\log k} n\bigr)$. So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture.
