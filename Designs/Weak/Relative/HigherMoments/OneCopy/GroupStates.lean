@@ -29,6 +29,7 @@ circuit.
 -/
 
 open Matrix
+open scoped ComplexOrder
 
 noncomputable section
 
