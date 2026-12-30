@@ -35,6 +35,9 @@ edges of a graph still apply to it.
 | hypercube, one layer per dimension | `twoDesignHypercube` | - | - | - |
 | layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`, `relMatchingLinear` (order `k + log n`); strong: `matchingRelDesign`, `matchingRelOrder`, `strongRelMatchingOrder` | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
 
+Not a statement about designs: `windowGap` and `windowProductGap` in `SpectralGap.lean` bound the spectral gap of every circuit that connects
+all sites below by an absolute constant, for every `q`, `n` and `k`.
+
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean` and
 `LowerBounds/WeakAdditiveBrickwork.lean`, and
 `randomEdgeLower`, `randomEdgeLowerComplete` and `randomEdgeLowerStar` in `LowerBounds/Geometry.lean`, hold already for weak designs with
@@ -46,6 +49,13 @@ additive error. `gridDBrickworkDepthLower`, `randomEdgeLowerPath`, `nestedCuts_d
 The proof of each statement has the same name with a small first letter, except `nestedCuts_design` for `NestedCutsDesign`. Seven proofs are in a
 namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLower`, `OrderLower.orderMatchingLower`,
 `RelativeOrder.relRandomEdgeOrderLower`, `RelativeOrder.relCutOrderLower`, `RelativeOrder.relBrickworkOrderLower` and `StrongDesign.TreeSlow.treeSlowDesign`.
+
+### `SpectralGap.lean`
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `WindowGap` | The spectral gap of every circuit that connects all sites. For every list of gates on `n ≥ 2` sites with connected graph, every `q ≥ 2` and every `k`, the `k`-copy average of the circuit differs from that of a Haar random unitary by at most `√(28/29)` in the operator norm for the Hilbert–Schmidt inner product. | `Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean` |
+| `WindowProductGap` | The gap of a product of different windows: with `T` disjoint blocks of gates, each of which connects all sites, the squared norm is at most `(28/29)^T`. | `Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean` |
 
 ### `Strong/Additive/SecondMoments/Criteria.lean`
 

@@ -661,6 +661,7 @@ import Designs.Weak.Relative.HigherMoments.Merging.Merge
 import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 import Designs.Weak.Relative.HigherMoments.Merging.Potential
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
+import Designs.Weak.Relative.HigherMoments.Merging.WindowGap
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Boundary
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Choi
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels

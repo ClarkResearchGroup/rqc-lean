@@ -301,6 +301,8 @@ import Misc.Designs.Sharpenings.Merge.PathPair
 import Misc.Designs.Sharpenings.Merge.Recursion
 import Misc.Designs.Sharpenings.Merge.Statement
 import Misc.Designs.Sharpenings.Merge.Walls
+import Misc.Designs.Sharpenings.Merge.WindowGap
+import Misc.Designs.Sharpenings.Merge.WindowGapStatement
 import Misc.Designs.Sharpenings.PairsLargeK.Constants
 import Misc.Designs.Sharpenings.PairsLargeK.Count
 import Misc.Designs.Sharpenings.PairsLargeK.Decay
