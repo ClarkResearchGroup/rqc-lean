@@ -116,7 +116,7 @@ theorem isRelativeDesign_circuitLaw_of_steps (H : RelIndependentSteps) {k L K : 
     (hP : ∀ B, P B → ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → ∃ x : Fin B.length → ℝ,
       (∀ m, 0 ≤ x m ∧ x m ≤ 1) ∧ (∀ v : Fin n, ∑ m with (B.get m).1.1 = v ∨ (B.get m).1.2 = v, x m ≤ 1) ∧
       max c (h * cutCap k A) ≤ ∑ m with IsConflict A (B.get m), x m)
-    (hK : 10 ^ 14 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ K) :
+    (hK : 2 * 10 ^ 6 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ K) :
     IsRelativeDesign (circuitLaw q S) k ε := by
   obtain ⟨t, ht, htK, hj⟩ := exists_runs_of_hasWindowsL K _ ((hasWindows_iff S K P).1 hS)
   rw [List.length_ofFn] at htK
@@ -192,7 +192,7 @@ theorem relKDesign_of_steps (H : RelIndependentSteps) : RelKDesign := by
 `RelIndependentSteps` with `c = 1`. If `h · cutCap k A < 1`, then one gate across `A` gets the weight `1`. -/
 theorem relWindowsBoundary_of_steps (H : RelIndependentSteps) : RelWindowsBoundary := by
   intro q hq
-  refine ⟨10 ^ 14 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
+  refine ⟨2 * 10 ^ 6 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
     fun n k L K S h ε hn hk hkn hε hε1 hh hS hK => ?_⟩
   refine isRelativeDesign_circuitLaw_of_steps H (c := 1) (h := h) hq hn hk hε hε1 one_pos hh (Or.inl hkn) hS
     (fun B hB A hA hA' => ?_) (by rwa [div_one (Real.log (1 / ε))])
@@ -233,7 +233,7 @@ theorem isRelativeDesign_randomEdgeLaw_of_steps (H : RelIndependentSteps) {k T :
     (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 1 ≤ k) (hε : 0 < ε) (hε1 : ε ≤ 1) (hc : 0 < c) (hh : 0 < h)
     (hkn : k ^ 8 ≤ q ^ n ∨ h * min (Real.log (2 * k)) n ≤ c) (hw : IsCutBoundE w c)
     (hcut : ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ cutW w A)
-    (hT : 10 ^ 14 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ T) :
+    (hT : 2 * 10 ^ 6 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ T) :
     IsRelativeDesign (randomEdgeLaw q w T) k ε := by
   have hw1 : ∀ _ : Fin T, ∑ e, w e ≤ 1 := fun _ => hw.2.1.le
   rw [← scheduleLaw_stepSchedule_const hw.1 hw.2.1 T (fun _ => hw.1) hw1]
@@ -264,7 +264,7 @@ theorem relRandomEdge_of_steps (H : RelIndependentSteps) : RelRandomEdge := by
 `RelIndependentSteps`. -/
 theorem relRandomEdgeBoundary_of_steps (H : RelIndependentSteps) : RelRandomEdgeBoundary := by
   intro q hq
-  refine ⟨10 ^ 14 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
+  refine ⟨2 * 10 ^ 6 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
     fun n k T w c h ε hn hk hkn hε hε1 hc hw hh hcut hT => ?_⟩
   exact isRelativeDesign_randomEdgeLaw_of_steps H hq hn hk hε hε1 hc hh (Or.inl hkn) hw hcut hT
 

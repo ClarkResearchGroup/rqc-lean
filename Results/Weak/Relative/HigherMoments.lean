@@ -17,9 +17,8 @@ Bob queries only `U`, `k` times, and every outcome has the right probability up 
 (`ApproxDesign.IsRelativeDesign`).
 
 The constants of `RelIndependentSteps`, `RelKDesign`, `RelRandomEdge`, `RelMatching` and `RelMatchingRate` are
-explicit; the numerical factors in front of `log q` are far from optimal, and smaller ones for the last four are in
-`Misc/Designs/Sharpenings/RelativeConstants/`. `RelMatchingRate` holds for `n ≥ n₀(q, r)`, with `n₀` not explicit. The
-constant of `RelMatchingLinear` depends on `q` only and is not explicit. In the two
+explicit; the numerical factors in front of `log q` are far from optimal. `RelMatchingRate` holds for `n ≥ n₀(q, r)`,
+with `n₀` not explicit. The constant of `RelMatchingLinear` depends on `q` only and is not explicit. In the two
 matched statements `C` depends on the local dimension `q` only, and in `WeakRelSweep` also on the degree bound `Δ` and
 the number of layers `χ`. The dependence on `k` is explicit: through
 `relCount k n ε = k min(L, n) + L log n + log(1/ε)` with `L = log(2k)`, or, in the two matched statements, through the
@@ -30,10 +29,10 @@ of order `log n` for fixed `k`, and of order `k` for fixed `n`.
   with a given distribution of its pair of sites. It uses how often small sets of sites are crossed, and its count is
   `(k + log n) / h + log(1/ε) / c`. Fixed circuits and random gates are special cases: `RelKDesign`, `RelRandomEdge` and
   the upper bounds in `HigherMomentsBoundary.lean` follow from it.
-* `RelKDesign`: every fixed schedule that contains `10¹⁴ log(q) relCount k n ε` disjoint windows. A window is a block of
-  consecutive gates that connects all sites.
+* `RelKDesign`: every fixed schedule that contains `2 · 10⁶ log(q) relCount k n ε` disjoint windows. A window is a block
+  of consecutive gates that connects all sites.
 * `RelRandomEdge`: random gates with any distribution of the pairs, in terms of the least weight of a cut.
-* `RelMatching`: `5 · 10¹⁴ log(q) relCount k n ε` independent random matchings of all sites.
+* `RelMatching`: `2 · 10⁷ log(q) relCount k n ε` independent random matchings of all sites.
 * `RelMatchingRate`: the same with the coefficient `1 / log (1/r)` of `log (1/ε)`, for every `r > 2 / (q² + 1)` and many
   sites.
 * `RelMatchingLinear`: for `k⁸ ≤ qⁿ`, of order `k + log n` random matchings, without the factor `log (2k)`.
@@ -66,7 +65,7 @@ Suppose that for every run and every nonempty proper set `A` of sites one can se
 probabilities, which may depend on `A`, such that the selected gates of the run have total weight at most `1` at every
 site, and those with exactly one end in `A` have total weight at least `c > 0` and at least `h · min(|A|, |Aᶜ|, L)`,
 where `h > 0` and `L = log(2k)` (`IsCrossingRun`). Suppose also that `k⁸ ≤ qⁿ` or `h · min(L, n) ≤ c`. Then
-`K ≥ 10¹⁴ log(q) ((k + log n) / h + log(1/ε) / c)` runs form a weak `k`-design with relative error `ε ≤ 1`.
+`K ≥ 2 · 10⁶ log(q) ((k + log n) / h + log(1/ε) / c)` runs form a weak `k`-design with relative error `ε ≤ 1`.
 
 For a fixed circuit whose runs connect all sites one can take `c = 1` and `h = 1 / min(L, n)` (`RelKDesign`). For a
 run of one random gate, `y = w` is allowed (`RelRandomEdge`, `RelRandomEdgeBoundary`). -/
@@ -75,42 +74,42 @@ def RelIndependentSteps : Prop :=
     (c h ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 → 0 < c → 0 < h →
     (k ^ 8 ≤ q ^ n ∨ h * min (Real.log (2 * k)) n ≤ c) → Monotone t → t K ≤ T →
     (∀ j < K, IsCrossingRun k c h w {i | t j ≤ i.1 ∧ i.1 < t (j + 1)}) →
-    10 ^ 14 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ K →
+    2 * 10 ^ 6 * Real.log q * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ K →
     IsRelativeDesign (scheduleLaw q (stepSchedule w h0 h1)) k ε
 
 /-- **Weak relative-error `k`-designs on every architecture.** For `q ≥ 2` and `k ≥ 1`, every fixed schedule on `n ≥ 2`
-sites that contains `K ≥ 10¹⁴ log(q) (k min(L, n) + L log n + log(1/ε))` disjoint windows, where `L = log(2k)`, is a
+sites that contains `K ≥ 2 · 10⁶ log(q) (k min(L, n) + L log n + log(1/ε))` disjoint windows, where `L = log(2k)`, is a
 weak `k`-design with relative error `ε ≤ 1`. A window is a block of consecutive gates that connects all `n` sites; the
 gates between the windows are arbitrary. -/
 def RelKDesign : Prop :=
   ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    HasWindows S K IsWindow → 10 ^ 14 * Real.log q * relCount k n ε ≤ K →
+    HasWindows S K IsWindow → 2 * 10 ^ 6 * Real.log q * relCount k n ε ≤ K →
     IsRelativeDesign (circuitLaw q S) k ε
 
 /-- **Weak relative-error `k`-designs from random edges.** Each gate acts on a pair of sites drawn independently from
 a probability distribution `w`. Let `q ≥ 2` and `k ≥ 1`. If for every nonempty proper set of sites a gate has exactly
-one end in the set with probability at least `c > 0`, then `T ≥ (10¹⁴ log(q) / c) (k min(L, n) + L log n + log(1/ε))`
+one end in the set with probability at least `c > 0`, then `T ≥ (2 · 10⁶ log(q) / c) (k min(L, n) + L log n + log(1/ε))`
 gates, where `L = log(2k)`, form a weak `k`-design with relative error `ε ≤ 1`. -/
 def RelRandomEdge : Prop :=
   ∀ (q k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c →
-    IsCutBoundE w c → 10 ^ 14 * Real.log q / c * relCount k n ε ≤ T → IsRelativeDesign (randomEdgeLaw q w T) k ε
+    IsCutBoundE w c → 2 * 10 ^ 6 * Real.log q / c * relCount k n ε ≤ T → IsRelativeDesign (randomEdgeLaw q w T) k ε
 
 /-- **Weak relative-error `k`-designs from independent random matchings.** Each layer is a uniformly random maximum
 matching of the `n` sites with independent Haar gates; one site is idle when `n` is odd. For `q ≥ 2`, `k ≥ 1` and
-`n ≥ 2`, `T ≥ 5 · 10¹⁴ log(q) (k min(L, n) + L log n + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design
+`n ≥ 2`, `T ≥ 2 · 10⁷ log(q) (k min(L, n) + L log n + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design
 with relative error `ε ≤ 1`. -/
 def RelMatching : Prop :=
   ∀ (q k n T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    5 * 10 ^ 14 * Real.log q * relCount k n ε ≤ T →
+    2 * 10 ^ 7 * Real.log q * relCount k n ε ≤ T →
     IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **The dependence on `ε` for random matchings.** For every `r > 2 / (q² + 1)` and all large `n`,
-`10¹⁵ log(q) (k min(L, n) + L log n) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with
+`2 · 10⁷ log(q) (k min(L, n) + L log n) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with
 relative error `ε ≤ 1`. How large `n` must be depends on `q` and `r` only, not on `k` or `ε`. -/
 def RelMatchingRate : Prop :=
   ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
     ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 → ∀ T : ℕ,
-      10 ^ 15 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
+      2 * 10 ^ 7 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
       IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **Random matchings without the factor `log (2k)`.** For every `r > 2 / (q² + 1)` and all large `n`,

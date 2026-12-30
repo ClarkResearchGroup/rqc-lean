@@ -164,7 +164,8 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
   have hn0 : (0 : ℝ) < n := by linarith only [hnR]
   have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  have hQ : 0 ≤ n * k * Real.log q := mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  have hQ : 0 ≤ n * k * Real.log q :=
+    mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
   -- the weight
   rw [← me_reW_top hn2]
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
@@ -176,15 +177,14 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
   rw [hc] at hcut
   set w := reW (⊤ : SimpleGraph (Fin n)) with hw
   -- the burn-in
-  set T₀ := ⌈10 ^ 14 * Real.log q / (2 / n) * relCount k n 1⌉₊ with hT₀
+  set T₀ := ⌈2 * 10 ^ 6 * Real.log q / (2 / n) * relCount k n 1⌉₊ with hT₀
   have hburn : IsRelativeDesign (randomEdgeLaw q w T₀) k 1 :=
     relRandomEdge q k n w (2 / n) T₀ 1 hq hk hn2 one_pos le_rfl (by positivity) hcut (Nat.le_ceil _)
-  rw [show 10 ^ 14 * Real.log q / (2 / (n : ℝ)) * relCount k n 1 = n * (5 * 10 ^ 13 * (Real.log q * relCount k n 1)) by
-    field_simp
-    ring] at hT₀
-  rw [mul_assoc (10 ^ 14)] at hT
+  rw [show 2 * 10 ^ 6 * Real.log q / (2 / (n : ℝ)) * relCount k n 1 = n * (10 ^ 6 * (Real.log q * relCount k n 1)) by
+    field_simp] at hT₀
+  rw [mul_assoc (2 * 10 ^ 6)] at hT
   set W := Real.log q * relCount k n 1 with hWdef
-  have hT₀1 : (T₀ : ℝ) < n * (5 * 10 ^ 13 * W) + 1 :=
+  have hT₀1 : (T₀ : ℝ) < n * (10 ^ 6 * W) + 1 :=
     hT₀ ▸ Nat.ceil_lt_add_one (mul_nonneg hn0.le (by linarith only [hW]))
   have hmain : n * ((n * k * Real.log q + Real.log (1 / ε) + 6 * W) / (2 * γ)) + T₀ ≤ T := by
     refine le_trans ?_ hT

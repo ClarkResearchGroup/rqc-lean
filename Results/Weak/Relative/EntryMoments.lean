@@ -37,7 +37,7 @@ def entryErr (q k n : ℕ) (ε : ℝ) : ℝ := ε * max (1 / (k.factorial : ℝ)
 `ε q^(-nk)` of its Haar value. -/
 def EntryMomentsCircuit : Prop :=
   ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    HasWindows S K IsWindow → 10 ^ 14 * Real.log q * relCount k n (entryErr q k n ε) ≤ K →
+    HasWindows S K IsWindow → 2 * 10 ^ 6 * Real.log q * relCount k n (entryErr q k n ε) ≤ K →
     ∀ r c r' c' : Fin k → Reg n q,
       ‖(∫ U : UG (Reg n q), (∏ j, (U : Matrix (Reg n q) (Reg n q) ℂ) (r j) (c j)) *
             ∏ j, star ((U : Matrix (Reg n q) (Reg n q) ℂ) (r' j) (c' j)) ∂circuitLaw q S) -

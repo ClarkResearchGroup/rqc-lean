@@ -13,8 +13,8 @@ and `9/20` for qubits. It depends neither on the sizes of the blocks, nor on the
 
 * `MergingBound`: the twirl of the gate contracts the squared Hilbert-Schmidt norm by `f` on matrices that are fixed by
   the twirls of both blocks and killed by the twirl of their union.
-* `keepGateP`: the partition after a failed merge.
-* `MergeRecC c K`: the merge recursion with the constant weight `c` of the merged partition.
+* `MergeRecC c K`: the merge recursion with the constant weight `c` of the merged partition. After a failed merge the
+  partition is `keepGateP`.
 * `MergeRecursionBound`: `procK Y` satisfies the merge recursion with the weight `1 - f`.
 -/
 
@@ -36,11 +36,6 @@ twirls of `A` and of `B` and killed by the twirl of `A ∪ B`, the twirl of `e` 
 def MergingBound : Prop :=
   ∀ (n q t : ℕ) (α : Type) [Fintype α] [DecidableEq α] (A B : Finset (Fin n)) (e : Edge n), 2 ≤ q → Disjoint A B →
     e.1.1 ∈ A → e.1.2 ∈ B → PairGapAt t α q A B e (1 - mergeLoss q)
-
-/-- The partition `A :: B :: R` after a failed merge at the gate `e`: the two ends of `e` are taken out of `A` and `B`
-and form one block. The remainders of `A` and `B` may be empty. -/
-def keepGateP {n : ℕ} (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) : List (Finset (Fin n)) :=
-  A.erase e.1.1 :: {e.1.1, e.1.2} :: B.erase e.1.2 :: R
 
 /-- The recursion in the last gate for a real function `K` of gate words and partitions, with the constant weight `c` of
 the merged partition and `keepGateP` for a failed merge. -/

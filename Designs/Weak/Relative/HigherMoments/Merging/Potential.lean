@@ -4,20 +4,25 @@ import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 /-!
 # Relative-error `k`-designs: the potential
 
-A partition of the sites changes at random: a gate that joins two blocks either merges them (with probability
-`mergeP a b`, where `a` and `b` are the block sizes) or splits its two end sites off as single-site blocks. This file
-defines a potential `potPhi` on partitions and proves that it decreases on average by at least `1/250` at every such
-step.
+A partition of the sites changes at random: a gate that joins two blocks of `a` and `b` sites either merges them (with
+probability `mergeP a b`) or takes its two ends out of their blocks and leaves them as one block of two sites. This file
+defines a potential `potPhi` on partitions, the logarithm of a product of one factor `potZ m` per block of `m` sites,
+and proves that `exp (a Φ)`, `0 ≤ a ≤ 1`, decreases on average by the factor `1 - a / 29` at every such step.
 
-Main results:
+## Main results
 
-* `potPsi_drift`: the average decrease in one step;
-* `nBlocks_le_potPhi`, `potPhi_le`: the potential is between the number of blocks and `20` times that number;
-* `exp_potPhi_merge_le`: the average decrease for `exp (a Φ)` with a small `a ≥ 0`.
+* `potZ_merge_le`: the decrease of the product of the factors in one step. It is a finite table of inequalities,
+  because `potZ m` and `splitLoss m` are constant for `m ≥ 5`.
+* `exp_potPhi_merge_le_add`: the average decrease of `exp (a Φ)` for `0 ≤ a ≤ 1`. It still holds if a failed merge
+  costs an additional `2 a / 58` for a gate with an end in a block of one site, and `4 a / 58` for other gates.
+  `exp_potPhi_merge_le` is the case without this cost.
+* `potPhi_nonneg`, `nBlocks_le_potPhi`, `potPhi_le`: the potential is between a quarter of the number of blocks and the
+  number of blocks.
 
-Idea: a block of `a` sites contributes `20 (1 - r ^ a)` with `r = 19/20`. With `u = r ^ a` and `v = r ^ b`, a merge of
-blocks of sizes `a` and `b` gains `20 (1 - u) (1 - v)`, and a split costs `2 - u / r - v / r`. The average gain is
-affine in `u` and in `v`, so it is enough to compare it with `1/250` at the ends of their ranges.
+**Proof idea.** The factors `1.33, 1.70, 2.00, 2.19, 2.57` for blocks of `1, 2, 3, 4` and at least `5` sites satisfy `(1
+− f) z(a + b) + f e^(g / 58) z(a − 1) z(2) z(b − 1) ≤ (1 − 2 / 58) z(a) z(b)`, where `f = splitLoss a + splitLoss b` is
+the weight of a failed merge and `g` is `2` or `4` as above. This is the case `a = 1`. The other values of `a` follow,
+because `x ↦ x ^ a` is concave.
 -/
 
 open Matrix MeasureTheory
@@ -31,176 +36,244 @@ open StrongDesign
 
 variable {n : ℕ}
 
-/-- The contribution of a block of `a` sites to the potential: `0` for the empty block, `1` for a single site, and at
-most `20`. -/
-def potPsi (a : ℕ) : ℝ := ∑ j ∈ Finset.range a, (19 / 20 : ℝ) ^ j
+/-! ## The factor of a block -/
 
-/-- The potential of a partition: the sum of the contributions of its blocks. -/
-def potPhi (P : List (Finset (Fin n))) : ℝ := (P.map fun A => potPsi A.card).sum
+/-- The factor of a block of `m` sites: `1` for the empty block, and `1.33, 1.70, 2.00, 2.19, 2.57` for `1, 2, 3, 4` and
+at least `5` sites. -/
+def potZ : ℕ → ℝ
+  | 0 => 1
+  | 1 => 133 / 100
+  | 2 => 170 / 100
+  | 3 => 2
+  | 4 => 219 / 100
+  | _ => 257 / 100
 
-/-- The contribution of a block in closed form. -/
-theorem potPsi_eq (a : ℕ) : potPsi a = 20 * (1 - (19 / 20) ^ a) := by
-  rw [potPsi, geom_sum_eq (by norm_num)]
-  ring
+/-- The potential of a partition: the sum of the logarithms of the factors of its blocks. -/
+def potPhi (P : List (Finset (Fin n))) : ℝ := (P.map fun A => Real.log (potZ A.card)).sum
 
-/-- The empty block contributes nothing. -/
-theorem potPsi_zero : potPsi 0 = 0 := by simp [potPsi]
+/-- Above five sites the factor does not depend on the size. -/
+theorem potZ_eq {m : ℕ} (hm : 5 ≤ m) : potZ m = 257 / 100 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hm
+  rfl
 
-/-- A single site contributes `1`. -/
-theorem potPsi_one : potPsi 1 = 1 := by simp [potPsi]
+/-- The factor of a block is at least `1`. -/
+theorem one_le_potZ (m : ℕ) : 1 ≤ potZ m := by
+  unfold potZ
+  split <;> norm_num
 
-/-- The contribution of a block is nonnegative. -/
-theorem potPsi_nonneg (a : ℕ) : 0 ≤ potPsi a := Finset.sum_nonneg fun _ _ => by positivity
+/-- The factor of a block is positive. -/
+theorem potZ_pos (m : ℕ) : 0 < potZ m := one_pos.trans_le (one_le_potZ m)
 
-/-- The contribution of a block is at most `20`, whatever its size. -/
-theorem potPsi_le (a : ℕ) : potPsi a ≤ 20 := by
-  have h : (0 : ℝ) ≤ (19 / 20) ^ a := by positivity
-  rw [potPsi_eq]
-  linarith only [h]
+/-- The factor of a nonempty block is at least `1.33`. -/
+theorem le_potZ {m : ℕ} (hm : 1 ≤ m) : 133 / 100 ≤ potZ m := by
+  unfold potZ
+  split <;> first | omega | norm_num
 
-/-- A nonempty block contributes at least `1`. -/
-theorem one_le_potPsi {a : ℕ} (ha : 1 ≤ a) : 1 ≤ potPsi a := by
-  have h : (19 / 20 : ℝ) ^ a ≤ (19 / 20) ^ 1 := pow_le_pow_of_le_one (by norm_num) (by norm_num) ha
-  rw [potPsi_eq]
-  linarith only [h]
+/-- The factor of a block is at most `2.57`. -/
+theorem potZ_le (m : ℕ) : potZ m ≤ 257 / 100 := by
+  unfold potZ
+  split <;> norm_num
 
 /-- The weight of a merge is symmetric in the two block sizes. -/
-theorem mergeP_comm (a b : ℕ) : mergeP a b = mergeP b a := by rw [mergeP, mergeP, min_comm]
+theorem mergeP_comm (a b : ℕ) : mergeP a b = mergeP b a := by rw [mergeP, mergeP, add_comm]
 
 /-- The weight of a merge is a probability. -/
 theorem mergeP_mem (a b : ℕ) : 0 ≤ mergeP a b ∧ mergeP a b ≤ 1 := by
-  unfold mergeP
+  unfold mergeP splitLoss
   split_ifs <;> norm_num
 
-/-- The drift for a single site against a block of `a` sites. -/
-theorem potPsi_drift_one {a : ℕ} (ha : 1 ≤ a) :
-    mergeP a 1 * potPsi (a + 1) + (1 - mergeP a 1) * (potPsi (a - 1) + 1 + (potPsi (1 - 1) + 1)) ≤
-      potPsi a + potPsi 1 - 1 / 250 := by
-  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' ha
-  have hu : (0 : ℝ) ≤ (19 / 20) ^ a := by positivity
-  have hu1 : (19 / 20 : ℝ) ^ a ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  rw [mergeP, ite_eq_left (min_le_right _ _), Nat.add_sub_cancel, Nat.sub_self, potPsi_zero, potPsi_one, potPsi_eq,
-    potPsi_eq, potPsi_eq, pow_succ, pow_succ]
-  linarith only [hu, hu1]
+/-! ## One step -/
 
-/-- The average change of the potential in one step, for blocks of `a` and `b` sites, is at most `-1/250`. -/
-theorem potPsi_drift {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    mergeP a b * potPsi (a + b) + (1 - mergeP a b) * (potPsi (a - 1) + 1 + (potPsi (b - 1) + 1)) ≤
-      potPsi a + potPsi b - 1 / 250 := by
-  rcases hb.eq_or_lt with rfl | hb2
-  · exact potPsi_drift_one ha
-  rcases ha.eq_or_lt with rfl | ha2
-  · have h := potPsi_drift_one hb
-    rw [mergeP_comm, Nat.add_comm 1 b]
-    linarith only [h]
-  · obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.succ_le_of_lt ha2)
-    obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.succ_le_of_lt hb2)
-    obtain ⟨u, hu⟩ : ∃ u : ℝ, u = (19 / 20) ^ a := ⟨_, rfl⟩
-    obtain ⟨v, hv⟩ : ∃ v : ℝ, v = (19 / 20) ^ b := ⟨_, rfl⟩
-    have hu0 : 0 ≤ u := by rw [hu]; positivity
-    have hv0 : 0 ≤ v := by rw [hv]; positivity
-    have hu1 : u ≤ 1 := by rw [hu]; exact pow_le_one₀ (by norm_num) (by norm_num)
-    have hv1 : v ≤ 1 := by rw [hv]; exact pow_le_one₀ (by norm_num) (by norm_num)
-    have e1 : potPsi (a + 2) = 20 * (1 - 361 / 400 * u) := by rw [potPsi_eq, pow_add, hu]; ring
-    have e2 : potPsi (b + 2) = 20 * (1 - 361 / 400 * v) := by rw [potPsi_eq, pow_add, hv]; ring
-    have e3 : potPsi (a + 2 - 1) = 20 * (1 - 19 / 20 * u) := by
-      rw [show a + 2 - 1 = a + 1 by omega, potPsi_eq, pow_succ, hu]; ring
-    have e4 : potPsi (b + 2 - 1) = 20 * (1 - 19 / 20 * v) := by
-      rw [show b + 2 - 1 = b + 1 by omega, potPsi_eq, pow_succ, hv]; ring
-    have e5 : potPsi (a + 2 + (b + 2)) = 20 * (1 - 361 / 400 * u * (361 / 400 * v)) := by
-      rw [potPsi_eq, show a + 2 + (b + 2) = a + b + 4 by ring, pow_add, pow_add, hu, hv]; ring
-    rw [mergeP, ite_eq_right (by omega), e1, e2, e3, e4, e5]
-    have h1 := mul_nonneg (sub_nonneg.2 hu1) (sub_nonneg.2 hv1)
-    have h2 := mul_nonneg hu0 (sub_nonneg.2 hv1)
-    have h3 := mul_nonneg hv0 (sub_nonneg.2 hu1)
-    have h4 := mul_nonneg hu0 hv0
-    linarith only [h1, h2, h3, h4]
+/-- The additional cost of a failed merge in units of `1/58`: `2` if one of the blocks is a single site, `4`
+otherwise. -/
+def splitCost (a b : ℕ) : ℝ := if min a b ≤ 1 then 2 else 4
 
-/-- The potential is at least the number of blocks. -/
-theorem nBlocks_le_potPhi (P : List (Finset (Fin n))) : (nBlocks P : ℝ) ≤ potPhi P := by
-  induction P with
-  | nil => simp [nBlocks, potPhi]
-  | cons A P ih =>
-    have e : potPhi (A :: P) = potPsi A.card + potPhi P := by simp [potPhi]
-    rw [nBlocks_cons, e]
-    push_cast
-    split_ifs with hA
-    · linarith only [ih, potPsi_nonneg A.card]
-    · linarith only [ih, one_le_potPsi (Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hA))]
+theorem splitCost_nonneg (a b : ℕ) : 0 ≤ splitCost a b := by
+  unfold splitCost
+  split_ifs <;> norm_num
 
-/-- The potential is at most `20` times the number of blocks. -/
-theorem potPhi_le (P : List (Finset (Fin n))) : potPhi P ≤ 20 * nBlocks P := by
-  induction P with
-  | nil => simp [nBlocks, potPhi]
-  | cons A P ih =>
-    have e : potPhi (A :: P) = potPsi A.card + potPhi P := by simp [potPhi]
-    rw [nBlocks_cons, e]
-    push_cast
-    split_ifs with hA
-    · rw [hA, Finset.card_empty, potPsi_zero]
-      linarith only [ih]
-    · linarith only [ih, potPsi_le A.card]
+/-- The table of inequalities behind `potZ_merge_le`, for blocks of at most six sites. -/
+theorem potZ_merge_le_table {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (ha' : a ≤ 6) (hb' : b ≤ 6) :
+    mergeP a b * potZ (a + b) +
+        (1 - mergeP a b) * (Real.exp (splitCost a b / 58) * (potZ (a - 1) * potZ 2 * potZ (b - 1))) ≤
+      (1 - 1 / 29) * (potZ a * potZ b) := by
+  have h2 : Real.exp (2 / 58) ≤ 1036 / 1000 := by
+    refine (Real.exp_bound' (by norm_num) (by norm_num) (n := 3) (by norm_num)).trans ?_
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have h4 : Real.exp (4 / 58) ≤ 10716 / 10000 := by
+    refine (Real.exp_bound' (by norm_num) (by norm_num) (n := 3) (by norm_num)).trans ?_
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hE : Real.exp (splitCost a b / 58) ≤ if min a b ≤ 1 then 1036 / 1000 else 10716 / 10000 := by
+    unfold splitCost
+    split_ifs
+    exacts [h2, h4]
+  generalize Real.exp (splitCost a b / 58) = E at hE ⊢
+  have z0 : potZ 0 = 1 := rfl
+  have z1 : potZ 1 = 133 / 100 := rfl
+  have z2 : potZ 2 = 170 / 100 := rfl
+  have z3 : potZ 3 = 2 := rfl
+  have z4 : potZ 4 = 219 / 100 := rfl
+  interval_cases a <;> interval_cases b <;> norm_num [mergeP, splitLoss, z0, z1, z2, z3, z4, potZ_eq] at hE ⊢ <;>
+    linarith only [hE]
 
-/-- The potential of the partition into single sites is the number of sites. -/
-theorem potPhi_singlesP (n : ℕ) : potPhi (singlesP n) = n := by
-  unfold potPhi singlesP
-  rw [List.map_map, List.map_congr_left (g := fun _ => (1 : ℝ)) fun x _ => by simp [potPsi_one]]
-  simp
+/-- **The decrease of the product of the factors in one step**, for blocks of `a` and `b` sites. -/
+theorem potZ_merge_le {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    mergeP a b * potZ (a + b) +
+        (1 - mergeP a b) * (Real.exp (splitCost a b / 58) * (potZ (a - 1) * potZ 2 * potZ (b - 1))) ≤
+      (1 - 1 / 29) * (potZ a * potZ b) := by
+  -- a block of more than six sites is like one of six sites
+  have hz : ∀ m, potZ m = potZ (min m 6) := fun m => by
+    rcases le_total m 6 with h | h
+    · rw [min_eq_left h]
+    · rw [min_eq_right h, potZ_eq (by omega), potZ_eq (by omega)]
+  have hz1 : ∀ m, potZ (m - 1) = potZ (min m 6 - 1) := fun m => by
+    rcases le_total m 6 with h | h
+    · rw [min_eq_left h]
+    · rw [min_eq_right h, potZ_eq (by omega), potZ_eq (by omega)]
+  have hz2 : potZ (a + b) = potZ (min a 6 + min b 6) := by
+    by_cases h : a ≤ 6 ∧ b ≤ 6
+    · rw [min_eq_left h.1, min_eq_left h.2]
+    · rw [potZ_eq (by omega), potZ_eq (by omega)]
+  have hf : ∀ m, splitLoss m = splitLoss (min m 6) := fun m => by
+    rcases le_total m 6 with h | h
+    · rw [min_eq_left h]
+    · rw [min_eq_right h, splitLoss, splitLoss, ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), ite_eq_right (by omega)]
+  have hc : splitCost a b = splitCost (min a 6) (min b 6) := by
+    unfold splitCost
+    exact ite_congr (propext (by omega)) (fun _ => rfl) fun _ => rfl
+  rw [hz a, hz b, hz1 a, hz1 b, hz2, hc, mergeP, hf a, hf b, ← mergeP]
+  exact potZ_merge_le_table (by omega) (by omega) (min_le_right _ _) (min_le_right _ _)
 
-/-- One step in exponential form: for `0 ≤ a ≤ 1/200000` the average of `exp (a Φ)` after the step is at most its value
-before the step times `exp (-a / 500)`. -/
-theorem exp_potPhi_merge_le {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))}
-    (hP : ValidP (A :: B :: R)) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000) :
+/-- The empty block contributes nothing to the potential. -/
+theorem log_potZ_zero : Real.log (potZ 0) = 0 := Real.log_one
+
+/-- The potential of a partition with one more block. -/
+theorem potPhi_cons (A : Finset (Fin n)) (P : List (Finset (Fin n))) :
+    potPhi (A :: P) = Real.log (potZ A.card) + potPhi P := by simp [potPhi]
+
+/-- The potential does not depend on the order of the blocks. -/
+theorem iter_potPhi_perm {P P' : List (Finset (Fin n))} (h : P.Perm P') : potPhi P = potPhi P' := by
+  unfold potPhi
+  rw [(h.map _).sum_eq]
+
+/-- **One step in exponential form.** For `0 ≤ a ≤ 1` the average of `exp (a Φ)` after the step is at most its value
+before the step times `1 - a / 29`, even if a failed merge has the additional cost `splitCost |A| |B| / 58`. -/
+theorem exp_potPhi_merge_le_add {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))}
+    (hP : ValidP (A :: B :: R)) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1) :
     mergeP A.card B.card * Real.exp (a * potPhi ((A ∪ B) :: R)) +
-      (1 - mergeP A.card B.card) * Real.exp (a * potPhi (splitP e A B R)) ≤
-      Real.exp (a * potPhi (A :: B :: R) - a / 500) := by
+      (1 - mergeP A.card B.card) *
+        Real.exp (a * (potPhi (keepGateP e A B R) + splitCost A.card B.card / 58)) ≤
+      (1 - a / 29) * Real.exp (a * potPhi (A :: B :: R)) := by
   have hA : 1 ≤ A.card := Finset.card_pos.2 ⟨_, h₁⟩
   have hB : 1 ≤ B.card := Finset.card_pos.2 ⟨_, h₂⟩
   have hAB : Disjoint A B := (List.pairwise_cons.1 hP.1).1 B (by simp)
-  have hc := mergeP_mem A.card B.card
-  have hdrift := potPsi_drift hA hB
-  obtain ⟨x, hx⟩ : ∃ x, x = potPsi (A.card + B.card) - potPsi A.card - potPsi B.card := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = potPsi (A.card - 1) + 1 - potPsi A.card + (potPsi (B.card - 1) + 1 - potPsi B.card) :=
+  obtain ⟨hc, hc'⟩ := mergeP_mem A.card B.card
+  have key := potZ_merge_le hA hB
+  have pos := potZ_pos
+  obtain ⟨x, hx⟩ : ∃ x, x = Real.log (potZ (A.card + B.card)) - Real.log (potZ A.card) - Real.log (potZ B.card) :=
     ⟨_, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y, y = splitCost A.card B.card / 58 + Real.log (potZ (A.card - 1)) + Real.log (potZ 2) +
+    Real.log (potZ (B.card - 1)) - Real.log (potZ A.card) - Real.log (potZ B.card) := ⟨_, rfl⟩
   have e1 : potPhi ((A ∪ B) :: R) = potPhi (A :: B :: R) + x := by
-    simp only [potPhi, List.map_cons, List.sum_cons, Finset.card_union_of_disjoint hAB, hx]
+    simp only [potPhi_cons, Finset.card_union_of_disjoint hAB, hx]
     ring
-  have e2 : potPhi (splitP e A B R) = potPhi (A :: B :: R) + y := by
-    simp only [potPhi, splitP, List.map_cons, List.sum_cons, Finset.card_erase_of_mem h₁, Finset.card_erase_of_mem h₂,
-      Finset.card_singleton, potPsi_one, hy]
+  have e2 : potPhi (keepGateP e A B R) + splitCost A.card B.card / 58 = potPhi (A :: B :: R) + y := by
+    simp only [keepGateP, potPhi_cons, Finset.card_erase_of_mem h₁, Finset.card_erase_of_mem h₂,
+      Finset.card_pair e.2, hy]
     ring
-  have split : ∀ {m : ℕ}, 1 ≤ m → 0 ≤ potPsi (m - 1) + 1 - potPsi m ∧ potPsi (m - 1) + 1 - potPsi m ≤ 1 := by
-    intro m hm
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hm
-    have h0 : (0 : ℝ) ≤ (19 / 20) ^ m := by positivity
-    have h1 : (19 / 20 : ℝ) ^ m ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    rw [Nat.add_sub_cancel, potPsi, potPsi, Finset.sum_range_succ]
-    constructor <;> linarith only [h0, h1]
-  have hx20 : |x| ≤ 20 := by
-    have h0 : (0 : ℝ) ≤ (19 / 20) ^ A.card := by positivity
-    have h0' : (0 : ℝ) ≤ (19 / 20) ^ B.card := by positivity
-    have h1 : (19 / 20 : ℝ) ^ A.card ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    have h1' : (19 / 20 : ℝ) ^ B.card ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    have ex : x = -(20 * ((1 - (19 / 20) ^ A.card) * (1 - (19 / 20) ^ B.card))) := by
-      rw [hx, potPsi_eq, potPsi_eq, potPsi_eq, pow_add]
-      ring
-    have h2 := mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h1')
-    have h3 := (mul_le_of_le_one_right (sub_nonneg.2 h1) (sub_le_self 1 h0')).trans (sub_le_self 1 h0)
-    rw [ex, abs_neg, abs_of_nonneg (by linarith only [h2])]
-    linarith only [h3]
-  have hy20 : |y| ≤ 20 := by
-    have h1 := split hA
-    have h2 := split hB
-    rw [hy, abs_le]
-    constructor <;> linarith only [h1.1, h1.2, h2.1, h2.2]
-  have key := Rqc.exp_avg_le_of_avg_le (c := mergeP A.card B.card) (D := 20) (δ := 1 / 250) (a := a) (x := x) (y := y)
-    hc.1 hc.2 hx20 hy20 (by norm_num) (by norm_num) (by rw [hx, hy]; linarith only [hdrift]) ha
-    (by linarith only [ha'])
-  have h5 := mul_le_mul_of_nonneg_left key (Real.exp_pos (a * potPhi (A :: B :: R))).le
-  rw [← Real.exp_add] at h5
-  rw [e1, e2, mul_add a, mul_add a, Real.exp_add, Real.exp_add,
-    show a * potPhi (A :: B :: R) - a / 500 = a * potPhi (A :: B :: R) + -(a * (1 / 250) / 2) by ring]
-  linarith only [h5]
+  have ex : Real.exp x * (potZ A.card * potZ B.card) = potZ (A.card + B.card) := by
+    rw [hx, Real.exp_sub, Real.exp_sub, Real.exp_log (pos _), Real.exp_log (pos _), Real.exp_log (pos _)]
+    have := (pos A.card).ne'
+    have := (pos B.card).ne'
+    field_simp
+  have ey : Real.exp y * (potZ A.card * potZ B.card) =
+      Real.exp (splitCost A.card B.card / 58) * (potZ (A.card - 1) * potZ 2 * potZ (B.card - 1)) := by
+    rw [hy, Real.exp_sub, Real.exp_sub, Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log (pos _),
+      Real.exp_log (pos _), Real.exp_log (pos _), Real.exp_log (pos _), Real.exp_log (pos _)]
+    have := (pos A.card).ne'
+    have := (pos B.card).ne'
+    field_simp
+  -- the case `a = 1`
+  have h1 : mergeP A.card B.card * Real.exp x + (1 - mergeP A.card B.card) * Real.exp y ≤ 1 - 1 / 29 := by
+    refine le_of_mul_le_mul_right ?_ (mul_pos (pos A.card) (pos B.card))
+    rw [← ex, ← ey] at key
+    linarith only [key]
+  -- `exp` is convex
+  have conv : ∀ w : ℝ, Real.exp (a * w) ≤ 1 + a * (Real.exp w - 1) := fun w => by
+    have h := convexOn_exp.2 (Set.mem_univ w) (Set.mem_univ 0) ha (sub_nonneg.2 ha') (add_sub_cancel a 1)
+    simp only [smul_eq_mul, mul_zero, add_zero, Real.exp_zero, mul_one] at h
+    linarith only [h]
+  have h2 := mul_le_mul_of_nonneg_left (conv x) hc
+  have h3 := mul_le_mul_of_nonneg_left (conv y) (sub_nonneg.2 hc')
+  have h4 := mul_le_mul_of_nonneg_left h1 ha
+  have h6 : mergeP A.card B.card * Real.exp (a * x) + (1 - mergeP A.card B.card) * Real.exp (a * y) ≤ 1 - a / 29 := by
+    linarith only [h2, h3, h4]
+  have h7 := mul_le_mul_of_nonneg_left h6 (Real.exp_pos (a * potPhi (A :: B :: R))).le
+  rw [e1, e2, mul_add a, mul_add a, Real.exp_add, Real.exp_add]
+  linarith only [h7]
+
+/-- One step in exponential form: for `0 ≤ a ≤ 1` the average of `exp (a Φ)` after the step is at most its value before
+the step times `exp (-a / 29)`. -/
+theorem exp_potPhi_merge_le {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))}
+    (hP : ValidP (A :: B :: R)) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1) :
+    mergeP A.card B.card * Real.exp (a * potPhi ((A ∪ B) :: R)) +
+      (1 - mergeP A.card B.card) * Real.exp (a * potPhi (keepGateP e A B R)) ≤
+      Real.exp (a * potPhi (A :: B :: R) - a / 29) := by
+  have h1 : (1 - a / 29) * Real.exp (a * potPhi (A :: B :: R)) ≤ Real.exp (a * potPhi (A :: B :: R) - a / 29) := by
+    rw [sub_eq_add_neg (a * _), Real.exp_add, mul_comm]
+    refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+    linarith only [Real.add_one_le_exp (-(a / 29))]
+  refine le_trans ?_ ((exp_potPhi_merge_le_add hP h₁ h₂ ha ha').trans h1)
+  have hc := (mergeP_mem A.card B.card).2
+  have hs := splitCost_nonneg A.card B.card
+  refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (sub_nonneg.2 hc))
+  exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) ha
+
+/-! ## Comparison with the number of blocks -/
+
+/-- The potential of a partition is nonnegative. -/
+theorem potPhi_nonneg (P : List (Finset (Fin n))) : 0 ≤ potPhi P := by
+  refine List.sum_nonneg fun x hx => ?_
+  obtain ⟨A, -, rfl⟩ := List.mem_map.1 hx
+  exact Real.log_nonneg (one_le_potZ _)
+
+/-- The potential is at least a quarter of the number of blocks. -/
+theorem nBlocks_le_potPhi (P : List (Finset (Fin n))) : (nBlocks P : ℝ) / 4 ≤ potPhi P := by
+  induction P with
+  | nil => simp [nBlocks, potPhi]
+  | cons A P ih =>
+    rw [nBlocks_cons, potPhi_cons]
+    push_cast
+    split_ifs with hA
+    · linarith only [ih, Real.log_nonneg (one_le_potZ A.card)]
+    · have h1 := Real.log_le_log (by norm_num)
+        (le_potZ (Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hA)))
+      -- `exp (1/4) ≤ 1.33`
+      have h2 : 1 / 4 ≤ Real.log (133 / 100) := by
+        rw [Real.le_log_iff_exp_le (by norm_num)]
+        refine (Real.exp_bound' (by norm_num) (by norm_num) (n := 3) (by norm_num)).trans ?_
+        norm_num [Finset.sum_range_succ, Nat.factorial]
+      linarith only [ih, h1, h2]
+
+/-- The potential is at most the number of blocks. -/
+theorem potPhi_le (P : List (Finset (Fin n))) : potPhi P ≤ nBlocks P := by
+  induction P with
+  | nil => simp [nBlocks, potPhi]
+  | cons A P ih =>
+    rw [nBlocks_cons, potPhi_cons]
+    push_cast
+    split_ifs with hA
+    · rw [hA, Finset.card_empty, log_potZ_zero]
+      linarith only [ih]
+    · have h1 := Real.log_le_log (potZ_pos A.card)
+        ((potZ_le A.card).trans (by linarith only [Real.exp_one_gt_d9] : _ ≤ Real.exp 1))
+      rw [Real.log_exp] at h1
+      linarith only [ih, h1]
+
+/-- The potential of the partition into single sites is at most the number of sites. -/
+theorem potPhi_singlesP_le (n : ℕ) : potPhi (singlesP n) ≤ n :=
+  (potPhi_le _).trans (by exact_mod_cast (validP_singlesP n).nBlocks_le)
 
 end StrongKDesign
 

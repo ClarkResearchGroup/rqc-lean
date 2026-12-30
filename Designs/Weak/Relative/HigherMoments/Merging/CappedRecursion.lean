@@ -24,8 +24,8 @@ not occur.
 * `dropCopies_chanList`: removing copies commutes with the gates of a circuit.
 * `hsN_partCE_le_of_profile`: for `d` copies and `l` steps the bound is `exp (C d + H(L + J d - l) + ψ l P)`.
 * **`exists_start_of_gain`**: the bound `exp (C k + ψ N P)` after `N ≥ C (k + log n) / g` steps.
-* **`hsN_partCE_singlesP_le_of_start`**: from the bound `exp (B + potPhi P / 200000)` to the factor `1 + ε` at the
-  partition into single sites, in `1100000 (B + 1 + log n + log (1/ε)) / r` steps with the rate `r`.
+* **`hsN_partCE_singlesP_le_of_start`**: from the bound `exp (B + potPhi P)` to the factor `1 + ε` at the
+  partition into single sites, in `(120 (B + log (1/ε)) + 600 (1 + log n)) / r` steps with the rate `r`.
 
 **Proof idea.** Strong induction on the number `d` of copies, then induction on the number of steps. Let `τ = 2^e` be
 the threshold for the remaining number of steps. If `τ ≤ restCap m B P`, then the last step lowers the exponent by `g
@@ -446,18 +446,18 @@ theorem exists_start_of_gain (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k m 
 
 /-- **From the bound at the start to the partition into single sites.** Let `X 0, …, X N` be positive semidefinite
 matrices with the same global twirl as `Y`. If the squared norms of `X 0` after the twirls of the blocks of `P` are at
-most `exp (B + potPhi P / 200000)` times that of the global twirl, and every step improves exponential bounds at the
-rate `r`, then `N ≥ 1100000 (B + 1 + log n + log (1/ε)) / r` steps give the factor `1 + ε` at the partition into single
-sites. -/
+most `exp (B + potPhi P)` times that of the global twirl, and every step improves exponential bounds at the rate `r`,
+then `N ≥ (120 (B + log (1/ε)) + 600 (1 + log n)) / r` steps give the factor `1 + ε` at the partition into single sites.
+-/
 theorem hsN_partCE_singlesP_le_of_start {t N : ℕ} {α : Type} [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (hn : 1 ≤ n)
     {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
     {X : ℕ → Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hX : ∀ j, (X j).PosSemidef)
     (hhaar : ∀ j, haarCE t 0 α (X j) = haarCE t 0 α Y) {B r ε : ℝ} (hB : 0 ≤ B) (hr : 0 < r) (hr1 : r ≤ 1)
     (hε : 0 < ε) (hε1 : ε ≤ 1)
     (h0 : ∀ P, ValidP P →
-      hsN (partCE t α P (X 0)) ≤ Real.exp (B + 1 / 200000 * potPhi P) * hsN (haarCE t 0 α Y))
+      hsN (partCE t α P (X 0)) ≤ Real.exp (B + potPhi P) * hsN (haarCE t 0 α Y))
     (hstep : ∀ j < N, StepGain r 2 (fun P => hsN (partCE t α P (X j))) fun P => hsN (partCE t α P (X (j + 1))))
-    (hN : 1100000 * ((B + 1 + Real.log n + Real.log (1 / ε)) / r) ≤ N) :
+    (hN : 120 * ((B + Real.log (1 / ε)) / r) + 600 * ((1 + Real.log n) / r) ≤ N) :
     hsN (partCE t α (singlesP n) (X N)) ≤ (1 + ε) * hsN (haarCE t 0 α Y) := by
   have hH0 := hsN_nonneg (haarCE t 0 α Y)
   rcases hH0.eq_or_lt with h00 | h00
@@ -467,7 +467,7 @@ theorem hsN_partCE_singlesP_le_of_start {t N : ℕ} {α : Type} [Fintype α] [De
     exact h
   have hR : RateScales n 0 (fun l => if l = 0 then 1 else n) (fun _ => r) ((1 + Real.log n) / r) :=
     RateScales.single hn hr hr1
-  have hbound : 1100000 * (B / r + (((0 : ℕ) : ℝ) + 1) * ((1 + Real.log n) / r) + Real.log (1 / ε) / r) ≤
+  have hbound : 120 * (B / r + Real.log (1 / ε) / r) + 600 * ((((0 : ℕ) : ℝ) + 1) * ((1 + Real.log n) / r)) ≤
       (N : ℝ) := by
     refine le_of_eq_of_le ?_ hN
     rw [Nat.cast_zero]
@@ -484,7 +484,7 @@ theorem hsN_partCE_singlesP_le_of_start {t N : ℕ} {α : Type} [Fintype α] [De
     rw [add_zero, inv_mul_le_iff₀ h00, mul_one]
     exact h2
   -- the start
-  have hF0 : ∀ P, ValidP P → F 0 P ≤ Real.exp (B + 1 / 200000 * potPhi P) := by
+  have hF0 : ∀ P, ValidP P → F 0 P ≤ Real.exp (B + potPhi P) := by
     intro P hP
     rw [hF]
     show (hsN (haarCE t 0 α Y))⁻¹ * hsN (partCE t α P (X 0)) + 0 ≤ _

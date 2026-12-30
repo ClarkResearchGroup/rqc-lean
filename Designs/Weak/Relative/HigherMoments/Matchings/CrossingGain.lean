@@ -7,22 +7,22 @@ import Designs.Weak.Relative.HigherMoments.Matchings.Step
 
 For a partition `P` of `n` sites let `X(P)` be the number of ordered pairs of sites in different blocks. One random
 matching contains about `X(P) / (2 n)` gates between different blocks. This file shows that the squared norm after one
-random matching improves an exponential bound by the factor `exp (-c X(P) / n)`, and not only by a factor for every block
-(`stepGain_matchOut`). For two blocks of `n / 2` sites the new gain is of order `n`.
+random matching improves an exponential bound by the factor `exp (-c X(P) / n)`, and not only by a factor for every
+block (`stepGain_matchOut`). For two blocks of `n / 2` sites this gain is of order `n`.
 
 ## Main results
 
 * `sepInd P x y`: `1` if no block of `P` contains both `x` and `y`, and `0` otherwise. `sepRho P = X(P) / n`.
-* `crossPot P = potPhi P + sepRho P / 4000`: the potential.
+* `crossPot P = potPhi P + sepRho P / 400`: the potential.
 * **`sum_perm_pairsRev_le`**: the bound for the merge recursion `MergeRec` and the gates on a random matching.
-* **`hsN_partCE_matchOut_succ_le`**: if `‖E_P Y_s‖² ≤ exp (b + a crossPot P) N` for all partitions `P`, where `Y_s` is the
-  output of `s` random matchings, then `‖E_P Y_{s+1}‖² ≤ exp (b + a crossPot P - a sepRho P / 20000) N`.
+* **`hsN_partCE_matchOut_succ_le`**: if `‖E_P Y_s‖² ≤ exp (b + a crossPot P) N` for all partitions `P`, where `Y_s` is
+  the output of `s` random matchings, then `‖E_P Y_{s+1}‖² ≤ exp (b + a crossPot P - a sepRho P / 2000) N`.
 
-**Proof idea.** The gates of the matching are removed one after the other, starting with the last one. A gate between two
-blocks lowers the average of `exp (a potPhi)` by the factor `exp (-a / 500)`. It merges the two blocks `A` and `B` with
-some probability, and then the later gates between `A` and `B` give no gain any more. The merge lowers `X(P)` by
-`2 |A| |B|`, and the second term of the potential pays for this loss. The first pair of a random order of the sites lies
-in different blocks with probability at least `X(P) / n²`, and the sites of this pair are lost for the other gates; on
+**Proof idea.** The gates of the matching are removed one after the other, starting with the last one. A gate between
+two blocks lowers the average of `exp (a potPhi)` by the factor `1 - a / 29`. It merges the two blocks `A` and `B` with
+some probability, and then the later gates between `A` and `B` give no gain any more. The merge lowers `X(P)` by `2 |A|
+|B|`, and the second term of the potential pays for this loss. The first pair of a random order of the sites lies in
+different blocks with probability at least `X(P) / n²`, and the sites of this pair are lost for the other gates; on
 average this costs less than the gain (`sum_perm_exp_le`).
 -/
 
@@ -49,7 +49,7 @@ def sepSum (P : List (Finset (Fin n))) {m : ℕ} (c : Fin m → Fin n) : ℝ := 
 def sepRho (P : List (Finset (Fin n))) : ℝ := sepSum P (fun x : Fin n => x) / n
 
 /-- The potential: the potential `potPhi` of the blocks and a multiple of the number of separated pairs. -/
-def crossPot (P : List (Finset (Fin n))) : ℝ := potPhi P + sepRho P / 4000
+def crossPot (P : List (Finset (Fin n))) : ℝ := potPhi P + sepRho P / 400
 
 theorem sepInd_eq_zero {P : List (Finset (Fin n))} {A : Finset (Fin n)} (hA : A ∈ P) {x y : Fin n} (hx : x ∈ A)
     (hy : y ∈ A) : sepInd P x y = 0 := by
@@ -182,37 +182,56 @@ theorem sepInd_merge {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (hP : Va
       · exact h ⟨C, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hC), hx, hy⟩
     rw [sepInd_eq_one h, sepInd_eq_one h']
 
-/-- A split separates more pairs. -/
-theorem sepInd_le_split {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
-    (h₂ : e.1.2 ∈ B) (x y : Fin n) : sepInd (A :: B :: R) x y ≤ sepInd (splitP e A B R) x y := by
-  by_cases h : ∃ C ∈ splitP e A B R, x ∈ C ∧ y ∈ C
+/-- A failed merge separates more pairs, except for the ends of the gate, which it joins. -/
+theorem sepInd_le_keep {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (hP : ValidP (A :: B :: R))
+    (x y : Fin n) :
+    sepInd (A :: B :: R) x y ≤ sepInd (keepGateP e A B R) x y +
+      (siteInd {e.1.1} x * siteInd {e.1.2} y + siteInd {e.1.2} x * siteInd {e.1.1} y) := by
+  have h0 := mul_nonneg (siteInd_nonneg {e.1.1} x) (siteInd_nonneg {e.1.2} y)
+  have h1 := mul_nonneg (siteInd_nonneg {e.1.2} x) (siteInd_nonneg {e.1.1} y)
+  have hone : ∀ z : Fin n, siteInd {z} z = 1 := fun z => by
+    unfold siteInd
+    exact ite_eq_left (mem_singleton_self z)
+  by_cases h : ∃ C ∈ keepGateP e A B R, x ∈ C ∧ y ∈ C
   · obtain ⟨C, hC, hx, hy⟩ := h
-    rw [sepInd_eq_zero hC hx hy]
-    refine le_of_eq ?_
-    simp only [splitP, List.mem_cons] at hC
-    rcases hC with rfl | rfl | rfl | rfl | hC
-    · exact sepInd_eq_zero List.mem_cons_self (mem_of_mem_erase hx) (mem_of_mem_erase hy)
-    · rw [mem_singleton] at hx hy
-      rw [hx, hy]
-      exact sepInd_eq_zero List.mem_cons_self h₁ h₁
-    · exact sepInd_eq_zero (List.mem_cons_of_mem _ List.mem_cons_self) (mem_of_mem_erase hx) (mem_of_mem_erase hy)
-    · rw [mem_singleton] at hx hy
-      rw [hx, hy]
-      exact sepInd_eq_zero (List.mem_cons_of_mem _ List.mem_cons_self) h₂ h₂
-    · exact sepInd_eq_zero (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hC)) hx hy
+    have hle := sepInd_nonneg (keepGateP e A B R) x y
+    have old : (∃ C ∈ A :: B :: R, x ∈ C ∧ y ∈ C) → sepInd (A :: B :: R) x y ≤ sepInd (keepGateP e A B R) x y +
+        (siteInd {e.1.1} x * siteInd {e.1.2} y + siteInd {e.1.2} x * siteInd {e.1.1} y) := by
+      rintro ⟨C, hC, hx, hy⟩
+      rw [sepInd_eq_zero hC hx hy]
+      linarith only [h0, h1, hle]
+    simp only [keepGateP, List.mem_cons] at hC
+    rcases hC with rfl | rfl | rfl | hC
+    · exact old ⟨A, List.mem_cons_self, mem_of_mem_erase hx, mem_of_mem_erase hy⟩
+    · have hle1 := sepInd_le_one (A :: B :: R) x y
+      by_cases hxy : x = y
+      · subst hxy
+        rw [sepInd_self hP]
+        linarith only [h0, h1, hle]
+      · rcases mem_insert.1 hx with rfl | hx <;> rcases mem_insert.1 hy with rfl | hy
+        · exact absurd rfl hxy
+        · obtain rfl := mem_singleton.1 hy
+          have h2 : siteInd {e.1.1} e.1.1 * siteInd {e.1.2} e.1.2 = 1 := by rw [hone, hone, mul_one]
+          linarith only [h2, h1, hle, hle1]
+        · obtain rfl := mem_singleton.1 hx
+          have h2 : siteInd {e.1.2} e.1.2 * siteInd {e.1.1} e.1.1 = 1 := by rw [hone, hone, mul_one]
+          linarith only [h2, h0, hle, hle1]
+        · exact absurd ((mem_singleton.1 hx).trans (mem_singleton.1 hy).symm) hxy
+    · exact old ⟨B, List.mem_cons_of_mem _ List.mem_cons_self, mem_of_mem_erase hx, mem_of_mem_erase hy⟩
+    · exact old ⟨C, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hC), hx, hy⟩
   · rw [sepInd_eq_one h]
-    exact sepInd_le_one _ _ _
+    linarith only [h0, h1, sepInd_le_one (A :: B :: R) x y]
 
-/-- The new separated pairs after a split contain an end of the gate. -/
-theorem sepInd_split_le (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) (x y : Fin n) :
-    sepInd (splitP e A B R) x y ≤ sepInd (A :: B :: R) x y +
+/-- The new separated pairs after a failed merge contain an end of the gate. -/
+theorem sepInd_keep_le (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) (x y : Fin n) :
+    sepInd (keepGateP e A B R) x y ≤ sepInd (A :: B :: R) x y +
       ((siteInd {e.1.1} x + siteInd {e.1.2} x) + (siteInd {e.1.1} y + siteInd {e.1.2} y)) := by
   have h0 := siteInd_nonneg {e.1.1} x
   have h1 := siteInd_nonneg {e.1.2} x
   have h2 := siteInd_nonneg {e.1.1} y
   have h3 := siteInd_nonneg {e.1.2} y
   have hS := sepInd_nonneg (A :: B :: R) x y
-  have hS1 := sepInd_le_one (splitP e A B R) x y
+  have hS1 := sepInd_le_one (keepGateP e A B R) x y
   have hone : ∀ z : Fin n, siteInd {z} z = 1 := fun z => by
     unfold siteInd
     exact ite_eq_left (mem_singleton_self z)
@@ -234,15 +253,14 @@ theorem sepInd_split_le (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (F
     linarith only [h, h0, h1, h2, hS, hS1]
   by_cases h : ∃ C ∈ A :: B :: R, x ∈ C ∧ y ∈ C
   · obtain ⟨C, hC, hx, hy⟩ := h
-    have h' : sepInd (splitP e A B R) x y = 0 := by
+    have h' : sepInd (keepGateP e A B R) x y = 0 := by
       simp only [List.mem_cons] at hC
-      unfold splitP
+      unfold keepGateP
       rcases hC with rfl | rfl | hC
       · exact sepInd_eq_zero List.mem_cons_self (mem_erase.2 ⟨hx1, hx⟩) (mem_erase.2 ⟨hy1, hy⟩)
       · exact sepInd_eq_zero (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
           (mem_erase.2 ⟨hx2, hx⟩) (mem_erase.2 ⟨hy2, hy⟩)
-      · exact sepInd_eq_zero (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-          (List.mem_cons_of_mem _ hC)))) hx hy
+      · exact sepInd_eq_zero (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hC))) hx hy
     linarith only [h', h0, h1, h2, h3, hS]
   · have h' := sepInd_eq_one h
     linarith only [h', h0, h1, h2, h3, hS1]
@@ -270,16 +288,27 @@ theorem sepSum_merge_univ {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (hP
   simp only [sepInd_merge hP, sum_add_distrib, ← sum_mul_sum, sum_siteInd]
   ring
 
-theorem sepSum_le_split {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
-    (h₂ : e.1.2 ∈ B) {m : ℕ} (c : Fin m → Fin n) : sepSum (A :: B :: R) c ≤ sepSum (splitP e A B R) c :=
-  sum_le_sum fun _ _ => sum_le_sum fun _ _ => sepInd_le_split h₁ h₂ _ _
+/-- A failed merge lowers the number of separated pairs by at most `2`. -/
+theorem sepSum_le_keep {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (hP : ValidP (A :: B :: R))
+    {m : ℕ} {c : Fin m → Fin n} (hc : Function.Injective c) :
+    sepSum (A :: B :: R) c ≤ sepSum (keepGateP e A B R) c + 2 := by
+  have h := sum_le_sum fun i (_ : i ∈ (univ : Finset (Fin m))) =>
+    sum_le_sum fun j (_ : j ∈ (univ : Finset (Fin m))) => sepInd_le_keep (e := e) hP (c i) (c j)
+  have hs : ∀ z : Fin n, ∑ i, siteInd {z} (c i) ≤ 1 := fun z =>
+    (sum_siteInd_comp_le {z} hc).trans_eq (by rw [card_singleton, Nat.cast_one])
+  have h0 : ∀ z : Fin n, 0 ≤ ∑ i, siteInd {z} (c i) := fun z => sum_nonneg fun i _ => siteInd_nonneg _ _
+  have h1 := mul_le_mul (hs e.1.1) (hs e.1.2) (h0 _) zero_le_one
+  refine h.trans ?_
+  unfold sepSum
+  simp only [sum_add_distrib, ← sum_mul_sum]
+  linarith only [h1, mul_comm (∑ i, siteInd {e.1.2} (c i)) (∑ i, siteInd {e.1.1} (c i))]
 
-/-- A split raises the number of separated pairs of sites by at most `4 n`. -/
-theorem sepSum_split_univ_le (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) :
-    sepSum (splitP e A B R) (fun x : Fin n => x) ≤ sepSum (A :: B :: R) (fun x : Fin n => x) + 4 * n := by
+/-- A failed merge raises the number of separated pairs of sites by at most `4 n`. -/
+theorem sepSum_keep_univ_le (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) :
+    sepSum (keepGateP e A B R) (fun x : Fin n => x) ≤ sepSum (A :: B :: R) (fun x : Fin n => x) + 4 * n := by
   have h1 : ∀ z : Fin n, ∑ x, siteInd {z} x = 1 := fun z => by rw [sum_siteInd, card_singleton, Nat.cast_one]
   have h := sum_le_sum fun x (_ : x ∈ (univ : Finset (Fin n))) =>
-    sum_le_sum fun y (_ : y ∈ (univ : Finset (Fin n))) => sepInd_split_le e A B R x y
+    sum_le_sum fun y (_ : y ∈ (univ : Finset (Fin n))) => sepInd_keep_le e A B R x y
   refine h.trans (le_of_eq ?_)
   unfold sepSum
   simp only [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_sum, h1]
@@ -355,17 +384,17 @@ theorem exp_sub_le_of_mem_unit {u v : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) (hv : 
 positions that vanishes on the diagonal, with the total sum `X`. The gain from the first pair is larger than the loss of
 the two positions for the other pairs. -/
 theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m + 2) → ℝ) (h0 : ∀ i j, 0 ≤ D i j)
-    (h1 : ∀ i j, D i j ≤ 1) (hd : ∀ i, D i i = 0) {a s : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000)
-    (hs : s = a / (20000 * (n : ℝ) ^ 2)) :
+    (h1 : ∀ i j, D i j ≤ 1) (hd : ∀ i, D i i = 0) {a s : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
+    (hs : s = a / (2000 * (n : ℝ) ^ 2)) :
     ∑ π : Equiv.Perm (Fin (m + 2)), Real.exp (s * m * (2 * (∑ j, D (π 0) j + ∑ j, D (π 1) j)) -
-        a / 1000 * D (π 0) (π 1)) ≤
+        a / 100 * D (π 0) (π 1)) ≤
       (m + 2).factorial * Real.exp (-(2 * s * ∑ i, ∑ j, D i j)) := by
   obtain ⟨X, hX⟩ : ∃ X, X = ∑ i, ∑ j, D i j := ⟨_, rfl⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hmn : (m : ℝ) + 2 ≤ n := by exact_mod_cast hm
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hs0 : 0 ≤ s := by rw [hs]; positivity
-  have hsn : s * (n : ℝ) ^ 2 = a / 20000 := by
+  have hsn : s * (n : ℝ) ^ 2 = a / 2000 := by
     rw [hs]
     field_simp
   have hf0 : (0 : ℝ) ≤ (m + 2).factorial := Nat.cast_nonneg _
@@ -376,8 +405,8 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
   have hd0 : ∀ i, 0 ≤ ∑ j, D i j := fun i => sum_nonneg fun j _ => h0 i j
   -- the linear bound for one order
   have hpt : ∀ π : Equiv.Perm (Fin (m + 2)), Real.exp (s * m * (2 * (∑ j, D (π 0) j + ∑ j, D (π 1) j)) -
-      a / 1000 * D (π 0) (π 1)) ≤
-      1 + 4 * s * m * (∑ j, D (π 0) j) + 4 * s * m * (∑ j, D (π 1) j) - a / 2000 * D (π 0) (π 1) := by
+      a / 100 * D (π 0) (π 1)) ≤
+      1 + 4 * s * m * (∑ j, D (π 0) j) + 4 * s * m * (∑ j, D (π 1) j) - a / 200 * D (π 0) (π 1) := by
     intro π
     have hsm : 0 ≤ s * m := mul_nonneg hs0 hm0
     have hu0 : 0 ≤ s * m * (2 * (∑ j, D (π 0) j + ∑ j, D (π 1) j)) :=
@@ -389,9 +418,9 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
       have e4 : s * n * (4 * n) = 4 * (s * (n : ℝ) ^ 2) := by ring
       rw [e4, hsn] at e3
       linarith only [e3, ha']
-    have hv0 : 0 ≤ a / 1000 * D (π 0) (π 1) := mul_nonneg (by linarith only [ha]) (h0 _ _)
-    have hv1 : a / 1000 * D (π 0) (π 1) ≤ 1 := by
-      have e := mul_le_mul_of_nonneg_left (h1 (π 0) (π 1)) (by linarith only [ha] : 0 ≤ a / 1000)
+    have hv0 : 0 ≤ a / 100 * D (π 0) (π 1) := mul_nonneg (by linarith only [ha]) (h0 _ _)
+    have hv1 : a / 100 * D (π 0) (π 1) ≤ 1 := by
+      have e := mul_le_mul_of_nonneg_left (h1 (π 0) (π 1)) (by linarith only [ha] : 0 ≤ a / 100)
       linarith only [e, ha']
     refine (exp_sub_le_of_mem_unit hu0 hu1 hv0 hv1).trans (le_of_eq ?_)
     ring
@@ -426,15 +455,15 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
     rw [← a2]
     refine mul_le_mul_of_nonneg_right ?_ hS20
     nlinarith only [hmn, hm0]
-  have b3 : 20 * s * (f * X) ≤ a / 1000 * S2 := by
+  have b3 : 20 * s * (f * X) ≤ a / 100 * S2 := by
     have h := mul_le_mul_of_nonneg_left b2 hs0
-    have e : s * ((n : ℝ) ^ 2 * S2) = a / 20000 * S2 := by rw [← hsn]; ring
+    have e : s * ((n : ℝ) ^ 2 * S2) = a / 2000 * S2 := by rw [← hsn]; ring
     rw [e] at h
     linarith only [h]
   rw [← hX]
   calc _ ≤ ∑ π : Equiv.Perm (Fin (m + 2)), (1 + 4 * s * m * (∑ j, D (π 0) j) + 4 * s * m * (∑ j, D (π 1) j) -
-        a / 2000 * D (π 0) (π 1)) := sum_le_sum fun π _ => hpt π
-    _ = f + 4 * s * m * S0 + 4 * s * m * S1 - a / 2000 * S2 := by
+        a / 200 * D (π 0) (π 1)) := sum_le_sum fun π _ => hpt π
+    _ = f + 4 * s * m * S0 + 4 * s * m * S1 - a / 200 * S2 := by
         rw [sum_sub_distrib, sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, sum_const, card_univ,
           Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul, mul_one, ← hS0, ← hS1, ← hS2, ← hf]
     _ ≤ f * (1 - 2 * s * X) := by
@@ -448,14 +477,14 @@ theorem sum_perm_exp_le {m : ℕ} (hm : m + 2 ≤ n) (D : Fin (m + 2) → Fin (m
 /-! ## The bound for one layer -/
 
 /-- **One gate.** A bound for the average over the orders `ρ` of the earlier gates improves by the factor
-`exp (-a / 1000)` if the last gate `e` joins two different blocks. -/
+`exp (-a / 100)` if the last gate `e` joins two different blocks. -/
 theorem sum_gate_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec K) (hn : 1 ≤ n) {a b s : ℝ}
-    (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000) (hs : s = a / (20000 * (n : ℝ) ^ 2)) {ι : Type*} [Fintype ι]
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (hs : s = a / (2000 * (n : ℝ) ^ 2)) {ι : Type*} [Fintype ι]
     (l : ι → List (Edge n)) {m : ℕ} {c : Fin m → Fin n} (hc : Function.Injective c) {f : ℝ} (hf : 0 ≤ f)
     (ih : ∀ P, ValidP P → ∑ ρ, K (l ρ) P ≤ f * Real.exp (b + a * crossPot P - s * m * sepSum P c)) (e : Edge n)
     {P : List (Finset (Fin n))} (hP : ValidP P) :
     ∑ ρ, K (l ρ ++ [e]) P ≤
-      f * Real.exp (b + a * crossPot P - s * m * sepSum P c - a / 1000 * sepInd P e.1.1 e.1.2) := by
+      f * Real.exp (b + a * crossPot P - s * m * sepSum P c - a / 100 * sepInd P e.1.1 e.1.2) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   obtain ⟨A, hA, h₁⟩ := hP.2 e.1.1
   obtain ⟨B, hB, h₂⟩ := hP.2 e.1.2
@@ -470,7 +499,7 @@ theorem sum_gate_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : 
   have hP' := hP.perm hperm
   rw [sum_congr rfl fun ρ _ => hK.perm (l ρ ++ [e]) _ _ hP hperm, crossPot_perm hperm, sepSum_perm hperm,
     sepInd_perm hperm]
-  have hI := mul_le_mul_of_nonneg_left (sepInd_le_one (A :: B :: R) e.1.1 e.1.2) (by linarith only [ha] : 0 ≤ a / 1000)
+  have hI := mul_le_mul_of_nonneg_left (sepInd_le_one (A :: B :: R) e.1.1 e.1.2) (by linarith only [ha] : 0 ≤ a / 100)
   have hm := exp_potPhi_merge_le hP' h₁ h₂ ha ha'
   obtain ⟨hp0, hp1⟩ := mergeP_mem A.card B.card
   have hmn : (m : ℝ) ≤ n := by
@@ -478,22 +507,25 @@ theorem sum_gate_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : 
     rw [Fintype.card_fin, Fintype.card_fin] at h
     exact_mod_cast h
   have hs0 : 0 ≤ s := by rw [hs]; positivity
-  have hsn : s * n = a / 20000 / n := by
+  have hsn : s * n = a / 2000 / n := by
     rw [hs]
     field_simp
-  have hsm : s * m ≤ a / 4000 / n := by
+  have hsm : s * m ≤ a / 400 / n := by
     have h1 := mul_le_mul_of_nonneg_left hmn hs0
-    have h2 : a / 20000 / n ≤ a / 4000 / n := div_le_div_of_nonneg_right (by linarith only [ha]) hn0.le
+    have h2 : a / 2000 / n ≤ a / 400 / n := div_le_div_of_nonneg_right (by linarith only [ha]) hn0.le
     linarith only [h1, h2, hsn]
   have hsm0 : 0 ≤ s * m := mul_nonneg hs0 (Nat.cast_nonneg m)
+  have hsm2 : s * m * 2 ≤ a / 200 := by
+    have h1 : a / 400 / n ≤ a / 400 := div_le_self (by linarith only [ha]) (by exact_mod_cast hn)
+    linarith only [hsm, h1]
   -- the two new partitions
-  obtain ⟨G, hG⟩ : ∃ G, G = b + a / 4000 / n * sepSum (A :: B :: R) (fun x : Fin n => x) -
+  obtain ⟨G, hG⟩ : ∃ G, G = b + a / 400 / n * sepSum (A :: B :: R) (fun x : Fin n => x) -
       s * m * sepSum (A :: B :: R) c := ⟨_, rfl⟩
   have hpot : ∀ Q : List (Finset (Fin n)), a * crossPot Q = a * potPhi Q +
-      a / 4000 / n * sepSum Q (fun x : Fin n => x) := fun Q => by
+      a / 400 / n * sepSum Q (fun x : Fin n => x) := fun Q => by
     unfold crossPot sepRho
     ring
-  have k1 : ∑ ρ, K (l ρ) ((A ∪ B) :: R) ≤ f * (Real.exp (G + a / 1000) * Real.exp (a * potPhi ((A ∪ B) :: R))) := by
+  have k1 : ∑ ρ, K (l ρ) ((A ∪ B) :: R) ≤ f * (Real.exp (G + a / 66) * Real.exp (a * potPhi ((A ∪ B) :: R))) := by
     refine (ih _ hP'.merge).trans (mul_le_mul_of_nonneg_left ?_ hf)
     rw [← Real.exp_add, hpot]
     refine Real.exp_le_exp.2 ?_
@@ -503,41 +535,42 @@ theorem sum_gate_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : 
     have h4 := mul_le_mul_of_nonneg_right hsm h3
     rw [hG, h2]
     linarith only [h1, h4, ha]
-  have k2 : ∑ ρ, K (l ρ) (splitP e A B R) ≤ f * (Real.exp (G + a / 1000) * Real.exp (a * potPhi (splitP e A B R))) := by
-    refine (ih _ (hP'.split h₁ h₂)).trans (mul_le_mul_of_nonneg_left ?_ hf)
+  have k2 : ∑ ρ, K (l ρ) (keepGateP e A B R) ≤
+      f * (Real.exp (G + a / 66) * Real.exp (a * potPhi (keepGateP e A B R))) := by
+    refine (ih _ (hP'.keepGate h₁ h₂)).trans (mul_le_mul_of_nonneg_left ?_ hf)
     rw [← Real.exp_add, hpot]
     refine Real.exp_le_exp.2 ?_
-    have h1 := mul_le_mul_of_nonneg_left (sepSum_le_split (R := R) h₁ h₂ c) hsm0
-    have h2 := mul_le_mul_of_nonneg_left (sepSum_split_univ_le e A B R) (by positivity : 0 ≤ a / 4000 / n)
-    have h3 : a / 4000 / n * (4 * n) = a / 1000 := by
-      calc a / 4000 / n * (4 * n) = a / 1000 * ((n : ℝ) / n) := by ring
-        _ = a / 1000 := by rw [div_self hn0.ne', mul_one]
+    have h1 := mul_le_mul_of_nonneg_left (sepSum_le_keep (e := e) hP' hc) hsm0
+    have h2 := mul_le_mul_of_nonneg_left (sepSum_keep_univ_le e A B R) (by positivity : 0 ≤ a / 400 / n)
+    have h3 : a / 400 / n * (4 * n) = a / 100 := by
+      calc a / 400 / n * (4 * n) = a / 100 * ((n : ℝ) / n) := by ring
+        _ = a / 100 := by rw [div_self hn0.ne', mul_one]
     rw [mul_add, h3] at h2
     rw [hG]
-    linarith only [h1, h2]
+    linarith only [h1, h2, hsm2, ha]
   have hp1' : 0 ≤ 1 - mergeP A.card B.card := sub_nonneg.2 hp1
-  have hE := (Real.exp_pos (G + a / 1000)).le
+  have hE := (Real.exp_pos (G + a / 66)).le
   calc ∑ ρ, K (l ρ ++ [e]) (A :: B :: R)
       ≤ ∑ ρ, (mergeP A.card B.card * K (l ρ) ((A ∪ B) :: R) +
-          (1 - mergeP A.card B.card) * K (l ρ) (splitP e A B R)) :=
+          (1 - mergeP A.card B.card) * K (l ρ) (keepGateP e A B R)) :=
         sum_le_sum fun ρ _ => hK.merge _ e A B R hP' h₁ h₂
     _ = mergeP A.card B.card * ∑ ρ, K (l ρ) ((A ∪ B) :: R) +
-          (1 - mergeP A.card B.card) * ∑ ρ, K (l ρ) (splitP e A B R) := by
+          (1 - mergeP A.card B.card) * ∑ ρ, K (l ρ) (keepGateP e A B R) := by
         rw [sum_add_distrib, ← mul_sum, ← mul_sum]
-    _ ≤ mergeP A.card B.card * (f * (Real.exp (G + a / 1000) * Real.exp (a * potPhi ((A ∪ B) :: R)))) +
+    _ ≤ mergeP A.card B.card * (f * (Real.exp (G + a / 66) * Real.exp (a * potPhi ((A ∪ B) :: R)))) +
           (1 - mergeP A.card B.card) *
-            (f * (Real.exp (G + a / 1000) * Real.exp (a * potPhi (splitP e A B R)))) :=
+            (f * (Real.exp (G + a / 66) * Real.exp (a * potPhi (keepGateP e A B R)))) :=
         add_le_add (mul_le_mul_of_nonneg_left k1 hp0) (mul_le_mul_of_nonneg_left k2 hp1')
-    _ = f * (Real.exp (G + a / 1000) * (mergeP A.card B.card * Real.exp (a * potPhi ((A ∪ B) :: R)) +
-          (1 - mergeP A.card B.card) * Real.exp (a * potPhi (splitP e A B R)))) := by ring
-    _ ≤ f * (Real.exp (G + a / 1000) * Real.exp (a * potPhi (A :: B :: R) - a / 500)) :=
+    _ = f * (Real.exp (G + a / 66) * (mergeP A.card B.card * Real.exp (a * potPhi ((A ∪ B) :: R)) +
+          (1 - mergeP A.card B.card) * Real.exp (a * potPhi (keepGateP e A B R)))) := by ring
+    _ ≤ f * (Real.exp (G + a / 66) * Real.exp (a * potPhi (A :: B :: R) - a / 29)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm hE) hf
     _ ≤ _ := by
         refine mul_le_mul_of_nonneg_left ?_ hf
         rw [← Real.exp_add, hpot]
         refine Real.exp_le_exp.2 ?_
         rw [hG]
-        linarith only [hI]
+        linarith only [hI, ha]
 
 /-- The number of separated pairs without the first two positions. -/
 theorem sepSum_tail_ge {P : List (Finset (Fin n))} {m : ℕ} (c : Fin (m + 2) → Fin n) (π : Equiv.Perm (Fin (m + 2))) :
@@ -567,11 +600,11 @@ theorem sepSum_tail_ge {P : List (Finset (Fin n))} {m : ℕ} (c : Fin (m + 2) �
   rw [h1, split fun j => g 0 j, split fun j => g 1 j]
   linarith only [hnn 0 0, hnn 0 1, hnn 1 0, hnn 1 1]
 
-/-- **The merge recursion for a random matching.** If `K l P ≤ exp (b + a crossPot P)` for all partitions, then after the
-gates on a random order of the sites `c 0, …, c (m - 1)` the average is smaller by the factor
-`exp (-a m X / (20000 n²))`, where `X` is the number of separated pairs among these sites. -/
+/-- **The merge recursion for a random matching.** If `K l P ≤ exp (b + a crossPot P)` for all partitions, then after
+the gates on a random order of the sites `c 0, …, c (m - 1)` the average is smaller by the factor `exp (-a m X / (2000
+n²))`, where `X` is the number of separated pairs among these sites. -/
 theorem sum_perm_pairsRev_le {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec K) (hn : 1 ≤ n) {a b s : ℝ}
-    (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000) (hs : s = a / (20000 * (n : ℝ) ^ 2)) (l : List (Edge n))
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (hs : s = a / (2000 * (n : ℝ) ^ 2)) (l : List (Edge n))
     (hl : ∀ P, ValidP P → K l P ≤ Real.exp (b + a * crossPot P)) :
     ∀ (m : ℕ) (c : Fin m → Fin n), Function.Injective c → ∀ P, ValidP P →
       ∑ σ : Equiv.Perm (Fin m), K (l ++ pairsRev m (c ∘ σ)) P ≤
@@ -604,7 +637,7 @@ theorem sum_perm_pairsRev_le {K : List (Edge n) → List (Finset (Fin n)) → �
         ∑ ρ : Equiv.Perm (Fin m), K (l ++ pairsRev (m + 2) (c ∘ (π * ext ρ : Equiv.Perm _))) P ≤
           m.factorial * (Real.exp (b + a * crossPot P - s * m * sepSum P c) *
             Real.exp (s * m * (2 * (∑ j, sepInd P (c (π 0)) (c j) + ∑ j, sepInd P (c (π 1)) (c j))) -
-              a / 1000 * sepInd P (c (π 0)) (c (π 1)))) := by
+              a / 100 * sepInd P (c (π 0)) (c (π 1)))) := by
       intro π
       have hne : c (π 0) ≠ c (π 1) := fun h => absurd (congrArg Fin.val (π.injective (hc h))) (by simp)
       have hc' : Function.Injective fun i : Fin m => c (π i.succ.succ) := fun i j h =>
@@ -631,7 +664,7 @@ theorem sum_perm_pairsRev_le {K : List (Edge n) → List (Finset (Fin n)) → �
       refine Real.exp_le_exp.2 ?_
       have h4 := mul_le_mul_of_nonneg_left (sepSum_tail_ge (P := P) c π) hsm0
       show b + a * crossPot P - s * m * (sepSum P fun i : Fin m => c (π i.succ.succ)) -
-        a / 1000 * sepInd P (c (π 0)) (c (π 1)) ≤ _
+        a / 100 * sepInd P (c (π 0)) (c (π 1)) ≤ _
       linarith only [h4]
     -- the average over the first pair
     have h4 := (Rqc.factorial_mul_sum_perm
@@ -650,14 +683,14 @@ theorem sum_perm_pairsRev_le {K : List (Edge n) → List (Finset (Fin n)) → �
 
 /-! ## The averaged layer -/
 
-/-- **One more random matching.** Let `Y_s` be the output of `s` random matchings. If `‖E_P Y_s‖² ≤ exp (b + a crossPot P) N`
-for all partitions, then `‖E_P Y_{s+1}‖² ≤ exp (b + a crossPot P - a sepRho P / 20000) N`. -/
+/-- **One more random matching.** Let `Y_s` be the output of `s` random matchings. If `‖E_P Y_s‖² ≤ exp (b + a crossPot
+P) N` for all partitions, then `‖E_P Y_{s+1}‖² ≤ exp (b + a crossPot P - a sepRho P / 2000) N`. -/
 theorem hsN_partCE_matchOut_succ_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (hn : 1 ≤ n)
-    (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) {a b N : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000)
+    (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) {a b N : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
     (hN : 0 < N)
     (h : ∀ P, ValidP P → hsN (partCE t α P (matchOut t 0 α n s Y)) ≤ Real.exp (b + a * crossPot P) * N)
     {P : List (Finset (Fin n))} (hP : ValidP P) :
-    hsN (partCE t α P (matchOut t 0 α n (s + 1) Y)) ≤ Real.exp (b + a * crossPot P - a / 20000 * sepRho P) * N := by
+    hsN (partCE t α P (matchOut t 0 α n (s + 1) Y)) ≤ Real.exp (b + a * crossPot P - a / 2000 * sepRho P) * N := by
   obtain ⟨V, hV⟩ : ∃ V, V = matchOut t 0 α n s Y := ⟨_, rfl⟩
   rw [← hV] at h
   have hK := (mergeRec_procK t α hq V).affine (inv_nonneg.2 hN.le) 0
@@ -685,7 +718,7 @@ theorem hsN_partCE_matchOut_succ_le (t : ℕ) (α : Type*) [Fintype α] [Decidab
     rfl
   refine h3.trans ((inv_mul_le_iff₀ hfac).2 (h1.trans (le_of_eq ?_)))
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have e : a / (20000 * (n : ℝ) ^ 2) * n * sepSum P (fun x : Fin n => x) = a / 20000 * sepRho P := by
+  have e : a / (2000 * (n : ℝ) ^ 2) * n * sepSum P (fun x : Fin n => x) = a / 2000 * sepRho P := by
     unfold sepRho
     field_simp
   rw [e]
