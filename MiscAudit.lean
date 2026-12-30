@@ -450,6 +450,16 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongDesign.SlowestGraphWeak.weakRelConnected
 #print axioms StrongDesign.SlowestGraphWeak.lollipopWeakLower
 #print axioms StrongDesign.SlowestGraphWeak.slowestGraphWeak
+#print axioms StrongKDesign.SlowestGraphConstants.weakAddConnected
+#print axioms StrongKDesign.SlowestGraphConstants.lollipopWeakAddLower
+#print axioms StrongKDesign.SlowestGraphConstants.slowestGraphWeakAdditive
+#print axioms StrongKDesign.SlowestGraphConstants.strongRelConnected
+#print axioms StrongKDesign.SlowestGraphConstants.lollipopStrongRelLower
+#print axioms StrongKDesign.SlowestGraphConstants.slowestGraphStrongRel
+#print axioms StrongKDesign.SlowestGraphConstants.pairsStrongRelLower
+#print axioms BlockEquilibration.Collision.anticoncentrationRelativeLayouts
+#print axioms BlockEquilibration.Collision.anticoncentrationRelativeLayers
+#print axioms BlockEquilibration.Collision.anticoncentrationRelativeMinCut
 #print axioms StrongDesign.TorusWeak.torusWeakRelSharp
 #print axioms StrongDesign.gridSpeedKDesign
 #print axioms StrongDesign.relativeGatesLower

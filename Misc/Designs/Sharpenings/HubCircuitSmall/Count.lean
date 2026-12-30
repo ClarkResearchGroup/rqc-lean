@@ -50,16 +50,14 @@ theorem Count.nodup_ends {D i : ℕ} (hi : i < D) :
     ((hcLayer D i).map (fun e => e.1.1) ++ (hcLayer D i).map (fun e => e.1.2)).Nodup := by
   have hnd : (hcLayer D i).Pairwise (· ≠ ·) := Count.nodup_hcLayer D i
   have h1 : ((hcLayer D i).map (fun e => e.1.1)).Nodup := by
-    rw [List.Nodup, List.pairwise_map]
-    refine List.Pairwise.imp_of_mem ?_ hnd
+    refine List.pairwise_map.2 (List.Pairwise.imp_of_mem ?_ hnd)
     intro e e' he he' hne h
     have h' : e.1.1 = e'.1.1 := h
     have p1 := ((Hypercube.hcLayer_mem hi e).1 he).2
     have p2 := ((Hypercube.hcLayer_mem hi e').1 he').2
     exact hne (Subtype.ext (Prod.ext h' (p1.trans ((congrArg (Hypercube.flp D i) h').trans p2.symm))))
   have h2 : ((hcLayer D i).map (fun e => e.1.2)).Nodup := by
-    rw [List.Nodup, List.pairwise_map]
-    refine List.Pairwise.imp_of_mem ?_ hnd
+    refine List.pairwise_map.2 (List.Pairwise.imp_of_mem ?_ hnd)
     intro e e' he he' hne h
     have h' : e.1.2 = e'.1.2 := h
     have p1 := ((Hypercube.hcLayer_mem hi e).1 he).2
@@ -75,8 +73,8 @@ theorem Count.nodup_ends {D i : ℕ} (hi : i < D) :
   obtain ⟨b1, -⟩ := (Hypercube.hcLayer_mem hi e).1 he
   obtain ⟨b2, p2⟩ := (Hypercube.hcLayer_mem hi e').1 he'
   have b3 : e'.1.2.val.testBit i = true := by
-    rw [p2, Hypercube.flp_bit_self hi, b2]
-    rfl
+    rw [p2, Hypercube.flp_bit_self hi]
+    exact congrArg Bool.not b2
   have b4 : e'.1.2.val.testBit i = false := by
     rw [← h3]
     exact b1

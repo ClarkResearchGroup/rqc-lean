@@ -123,8 +123,7 @@ theorem run_congr_blocks {B W : Type} [DecidableEq B] [DecidableEq W] [Fintype B
   have hk : ∀ l, HubCircuit.ker C (blockOf l S) = HubCircuit.ker C (blockOf l S') := by
     intro l
     funext u v
-    unfold HubCircuit.ker
-    rw [h l]
+    exact congrFun (h l _) u
   funext x
   rw [HubCircuit.run_blocks C S hS f x, HubCircuit.run_blocks C S' hS' f x]
   refine Finset.sum_congr rfl fun Y _ => ?_
