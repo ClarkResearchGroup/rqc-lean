@@ -96,6 +96,7 @@ theorem ofReal_siteU {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian)
   rw [trace_siteProj_mul, siteU, Complex.ofReal_div,
     site_ofReal_re_trace_mul (isHermitian_ptrR hM) (isHermitian_ptrR hM), Complex.ofReal_natCast, div_eq_inv_mul]
 
+omit [DecidableEq δ] in
 theorem ofReal_siteW {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) :
     ((siteW M : ℝ) : ℂ) = (Fintype.card δ : ℂ)⁻¹ * (ptrL M * ptrL M).trace := by
   rw [siteW, Complex.ofReal_div, site_ofReal_re_trace_mul (isHermitian_ptrL hM) (isHermitian_ptrL hM),
@@ -354,13 +355,13 @@ section Bounds
 
 variable [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ}
 
-omit [Nonempty δ] in
+omit [DecidableEq δ] [Nonempty δ] in
 theorem siteU_nonneg (hM : M.IsHermitian) : 0 ≤ siteU M := by
   have h := hsRe_self_nonneg (ptrR M)
   rw [hsRe, (isHermitian_ptrR hM).eq] at h
   exact div_nonneg h (Nat.cast_nonneg _)
 
-omit [Nonempty δ] in
+omit [DecidableEq δ] [Nonempty δ] in
 theorem siteW_nonneg (hM : M.IsHermitian) : 0 ≤ siteW M := by
   have h := hsRe_self_nonneg (ptrL M)
   rw [hsRe, (isHermitian_ptrL hM).eq] at h

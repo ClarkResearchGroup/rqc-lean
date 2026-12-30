@@ -1,6 +1,7 @@
 import RqcLean.Haar.Weingarten.GluingRegion
 import Designs.KCopies.HilbertSchmidt.BlockSweeps
 import RqcLean.Channel.HSToTotalVariation
+import RqcLean.Entropy.Factorization.JensenShannon
 import Designs.KCopies.Step2GatesToRegion.BlockAsRegion
 import Misc.Designs.StrongKDesign.IntervalProj.Operator
 import Designs.KCopies.Step2GatesToRegion.PathBlockRegister
