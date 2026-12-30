@@ -266,10 +266,10 @@ end Form
 /-! ### Scalar averages -/
 
 /-- A bound of a negative moment in `ℝ≥0∞` gives a bound of the ordinary integral after a positive shift. -/
-theorem integral_rpow_neg_le {ι : Type*} [Fintype ι] [DecidableEq ι] {x : UGι ι → ℝ} (hx : Continuous x)
-    (hx0 : ∀ g, 0 ≤ x g) {h r R : ℝ} (hh : 0 < h)
-    (hr : 0 ≤ r) (hR : 0 ≤ R) (hb : ∫⁻ g, ENNReal.ofReal (x g) ^ (-r) ∂haarι ι ≤ ENNReal.ofReal R) :
-    ∫ g, (x g + h) ^ (-r) ∂haarι ι ≤ R := by
+theorem integral_rpow_neg_le {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure (UGι ι)} {x : UGι ι → ℝ}
+    (hx : Continuous x) (hx0 : ∀ g, 0 ≤ x g) {h r R : ℝ} (hh : 0 < h)
+    (hr : 0 ≤ r) (hR : 0 ≤ R) (hb : ∫⁻ g, ENNReal.ofReal (x g) ^ (-r) ∂μ ≤ ENNReal.ofReal R) :
+    ∫ g, (x g + h) ^ (-r) ∂μ ≤ R := by
   have hpos : ∀ g, 0 < x g + h := fun g => add_pos_of_nonneg_of_pos (hx0 g) hh
   have hc : Continuous fun g => (x g + h) ^ (-r) :=
     (hx.add continuous_const).rpow_const fun g => Or.inl (hpos g).ne'
@@ -423,13 +423,14 @@ theorem continuous_cfc_Q (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0
 
 omit [FiniteDimensional ℂ S] in
 theorem integrable_quadForm_cfc (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ)
-    (ψ : S) :
-    Integrable (fun g => quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ r) (Q g))) (haarι ι) :=
+    (ψ : S) {μ : Measure (UGι ι)} [IsProbabilityMeasure μ] :
+    Integrable (fun g => quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ r) (Q g))) μ :=
   integrable_of_continuous _ ((quadForm ψ).continuous.comp (continuous_cfc_Q hD hc hb r))
 
 omit [FiniteDimensional ℂ S] in
-theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ) (ψ : S) :
-    Integrable (fun g => (c + b * quadForm ψ (Q g)) ^ r) (haarι ι) := by
+theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ) (ψ : S)
+    {μ : Measure (UGι ι)} [IsProbabilityMeasure μ] :
+    Integrable (fun g => (c + b * quadForm ψ (Q g)) ^ r) μ := by
   refine integrable_of_continuous _ ((continuous_const.add (continuous_const.mul
     ((quadForm ψ).continuous.comp (continuous_Q hD)))).rpow_const fun g => Or.inl ?_)
   have := quadForm_mono (hD.nonneg g) ψ
@@ -438,10 +439,11 @@ theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 
 
 /-- **Small `b`.** The average of the quadratic form of `(c + b Q)^(-r)` is at most `R + K`, where `K` bounds the
 Lipschitz constant and `R` the scalar averages. -/
-theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c b r K R : ℝ} (hc : 0 < c) (hb : 0 ≤ b)
+theorem integral_quadForm_le_of_lipschitz {μ : Measure (UGι ι)} [IsProbabilityMeasure μ]
+    (hD : IsGateForm G C₁ v v' Y P Q) {c b r K R : ℝ} (hc : 0 < c) (hb : 0 ≤ b)
     (hr : 0 < r) (hK : r * c ^ (-1 - r) * b ≤ K) {ψ : S} (hψ : ‖ψ‖ = 1)
-    (hR : ∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂haarι ι ≤ R) :
-    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂haarι ι ≤ R + K := by
+    (hR : ∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂μ ≤ R) :
+    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂μ ≤ R + K := by
   have hK0 : 0 ≤ K := le_trans (mul_nonneg (mul_nonneg hr.le (Real.rpow_nonneg hc.le _)) hb) hK
   have hpt : ∀ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ≤
       (c + b * quadForm ψ (Q g)) ^ (-r) + K := fun g => by
@@ -452,10 +454,10 @@ theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c
     rw [hψ, mul_one] at h3
     have h4 := mul_le_mul_of_nonneg_left (h1.trans h3) hK0
     linarith only [quadForm_cfc_le hD hc hb hr hK hψ g, h4]
-  calc _ ≤ ∫ g, ((c + b * quadForm ψ (Q g)) ^ (-r) + K) ∂haarι ι :=
+  calc _ ≤ ∫ g, ((c + b * quadForm ψ (Q g)) ^ (-r) + K) ∂μ :=
         integral_mono (integrable_quadForm_cfc hD hc hb _ ψ)
           ((integrable_scalar hD hc hb _ ψ).add (integrable_const K)) hpt
-    _ = (∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂haarι ι) + K := by
+    _ = (∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂μ) + K := by
         rw [integral_add (integrable_scalar hD hc hb _ ψ) (integrable_const K), integral_const, probReal_univ,
           one_smul]
     _ ≤ R + K := by linarith only [hR]
@@ -464,12 +466,13 @@ theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c
 bound the commutators of the operators `Y s t` and let `M` be the number of pairs `(s, t)`. If `E` is at least the
 error of the nearly joint eigenvector and `R` bounds the scalar averages, then the average of the quadratic form of
 `(c + b Q)^(-r)` is at most `R + E + K₀ K √(M E)`, where `K₀` bounds the coefficients. -/
-theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C₁ v v' Y P Q) (m : ℕ) {c b r K R ε E : ℝ}
+theorem integral_quadForm_le_of_commutator [Nontrivial S] {μ : Measure (UGι ι)} [IsProbabilityMeasure μ]
+    (hD : IsGateForm G C₁ v v' Y P Q) (m : ℕ) {c b r K R ε E : ℝ}
     (hr : r = (1 / 2) ^ m) (hc : 0 < c) (hb : 0 ≤ b) (hK : r * c ^ (-1 - r) * b ≤ K)
     (hε : C₁ * v ^ (-(1 / 2) : ℝ) ≤ ε) {J : ℕ} (hJ : 1 ≤ J) {M : ℝ} (hM : M = Fintype.card (υ × υ))
     (hE : M * (16 / J + J * (K * (G.K * M * ε) + 4 * M * ε)) ≤ E)
-    (hR : ∀ φ : S, ‖φ‖ = 1 → ∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂haarι ι ≤ R) {ψ : S} (hψ : ‖ψ‖ = 1) :
-    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂haarι ι ≤ R + E + K * (G.K * √(M * E)) := by
+    (hR : ∀ φ : S, ‖φ‖ = 1 → ∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂μ ≤ R) {ψ : S} (hψ : ‖ψ‖ = 1) :
+    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂μ ≤ R + E + K * (G.K * √(M * E)) := by
   have hr0 : 0 < r := by rw [hr]; positivity
   have hK₀ : 0 ≤ G.K := zero_le_one.trans G.one_le_K
   have hK0 : 0 ≤ K := le_trans (mul_nonneg (mul_nonneg hr0.le (Real.rpow_nonneg hc.le _)) hb) hK
@@ -492,8 +495,8 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hM]
       ring
   set T : UGι ι → S →L[ℂ] S := fun g => cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g) with hT
-  have hTi : Integrable T (haarι ι) := integrable_of_continuous _ (continuous_cfc_Q hD hc hb _)
-  have hYB : ∀ a : υ × υ, ‖Y a.1 a.2 * (∫ g, T g ∂haarι ι) - (∫ g, T g ∂haarι ι) * Y a.1 a.2‖
+  have hTi : Integrable T μ := integrable_of_continuous _ (continuous_cfc_Q hD hc hb _)
+  have hYB : ∀ a : υ × υ, ‖Y a.1 a.2 * (∫ g, T g ∂μ) - (∫ g, T g ∂μ) * Y a.1 a.2‖
       ≤ K * (G.K * M * ε) := fun a => by
     refine norm_commutator_integral_le hTi _ fun g => ?_
     refine (norm_commutator_cfc_affine_rpow_neg_le (Y a.1 a.2) (hD.nonneg g) hc hb m hr).trans ?_
@@ -501,7 +504,7 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
   obtain ⟨φ, y, hφ, -, hdist, hmax⟩ := exists_near_joint_eigenvector_split (Y := fun a : υ × υ => Y a.1 a.2)
     (fun a => hD.selfAdjoint _ _) (fun a => hD.norm_le_one _ _) hYY hYB hJ
   rw [← hM] at hdist hmax
-  have hform : ∀ χ : S, (⟪χ, (∫ g, T g ∂haarι ι) χ⟫_ℂ).re = ∫ g, quadForm χ (T g) ∂haarι ι := fun χ =>
+  have hform : ∀ χ : S, (⟪χ, (∫ g, T g ∂μ) χ⟫_ℂ).re = ∫ g, quadForm χ (T g) ∂μ := fun χ =>
     re_inner_integral_apply hTi χ
   have hstep := hmax ψ hψ
   rw [hform, hform] at hstep
@@ -526,13 +529,13 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
       _ ≤ G.K * √(M * E) := by
           rw [← Finset.mul_sum]
           exact mul_le_mul_of_nonneg_left hsum hK₀
-  have hφle : ∫ g, quadForm φ (T g) ∂haarι ι ≤ R + K * (G.K * √(M * E)) := by
-    calc _ ≤ ∫ g, ((c + b * quadForm φ (Q g)) ^ (-r) + K * (G.K * √(M * E))) ∂haarι ι :=
+  have hφle : ∫ g, quadForm φ (T g) ∂μ ≤ R + K * (G.K * √(M * E)) := by
+    calc _ ≤ ∫ g, ((c + b * quadForm φ (Q g)) ^ (-r) + K * (G.K * √(M * E))) ∂μ :=
           integral_mono (integrable_quadForm_cfc hD hc hb _ φ)
             ((integrable_scalar hD hc hb _ φ).add (integrable_const _)) fun g =>
             (quadForm_cfc_le hD hc hb hr0 hK hφ g).trans
               (add_le_add_right (mul_le_mul_of_nonneg_left (hQφ g) hK0) _)
-      _ = (∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂haarι ι) + K * (G.K * √(M * E)) := by
+      _ = (∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂μ) + K * (G.K * √(M * E)) := by
           rw [integral_add (integrable_scalar hD hc hb _ φ) (integrable_const _), integral_const, probReal_univ,
             one_smul]
       _ ≤ _ := by linarith only [hR φ hφ]
