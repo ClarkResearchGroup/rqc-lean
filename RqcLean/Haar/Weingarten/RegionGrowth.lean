@@ -216,7 +216,7 @@ theorem rotation_error_le {y M K₀ ε J : ℝ} (hy : 1 ≤ y) (hM0 : 0 ≤ M) (
         field_simp
 
 /-- the error that comes from the coefficients of the form -/
-theorem rotation_error_sqrt_le {y M K₀ : ℝ} (hy : 1 ≤ y) (hM : M ≤ y ^ 4) (hK0 : 0 ≤ K₀) (hK : K₀ ≤ y) :
+theorem rotation_error_sqrt_le {y M K₀ : ℝ} (hy : 1 ≤ y) (hM : M ≤ y ^ 4) (hK : K₀ ≤ y) :
     y ^ 38 * (K₀ * √(M * (96 / y ^ 124))) ≤ 10 := by
   have hy0 : 0 < y := by linarith only [hy]
   have h1 : √(M * (96 / y ^ 124)) ≤ 10 / y ^ 60 := by
@@ -341,8 +341,9 @@ theorem integral_quadForm_shift_le [Nontrivial S] (hD : IsGateForm G 8 v v' Y P 
   have hε : 8 * v ^ (-(1 / 2) : ℝ) ≤ 8 / y ^ 512 := by
     refine le_of_eq ?_
     rw [hv, Real.rpow_neg (by positivity), ← Real.rpow_natCast y 1024, ← Real.rpow_mul hy0.le,
-      ← Real.rpow_natCast y 512, div_eq_mul_inv]
+      ← Real.rpow_natCast y 512]
     norm_num
+    exact (div_eq_mul_inv _ _).symm
   have hy1 : (1 : ℝ) ≤ y ^ 128 := one_le_pow₀ hy
   have hJ1 : y ^ 128 ≤ (⌈y ^ 128⌉₊ : ℝ) := Nat.le_ceil _
   have hJ2 : (⌈y ^ 128⌉₊ : ℝ) ≤ 2 * y ^ 128 := by
@@ -352,7 +353,7 @@ theorem integral_quadForm_shift_le [Nontrivial S] (hD : IsGateForm G 8 v v' Y P 
   have h1 := integral_quadForm_le_of_commutator (μ := μ) hD n hr hc0 hB0.le
     (rotation_lipschitz_le hy hc hB0.le hB hr0 hr8) hε hJ rfl
     (rotation_error_le hy hM0 hcard hK0 hK rfl hJ1 hJ2) hR hψ
-  have h2 := rotation_error_sqrt_le hy hcard hK0 hK
+  have h2 := rotation_error_sqrt_le hy hcard hK
   have h3 : 96 / y ^ 124 ≤ 96 := div_le_self (by norm_num) (one_le_pow₀ hy)
   linarith only [h1, h2, h3]
 
@@ -441,6 +442,20 @@ theorem integral_quadForm_root_le [Nontrivial S] (hD : IsGateForm G 8 v v' Y P Q
     _ ≤ 216 * p * y⁻¹ + 216 * p * y⁻¹ := add_le_add h3 h4
     _ = 432 * p / y := by ring
 
+/-- `integral_quadForm_root_le` as an operator inequality -/
+theorem integral_cfc_root_le [Nontrivial S] (hD : IsGateForm G 8 v v' Y P Q) (hm : 1 ≤ m)
+    (hmom : EighthMoments G P μ m) {y : ℝ} (hy : 1 ≤ y) (hv : v = y ^ 1024)
+    (hcard : (Fintype.card (υ × υ) : ℝ) ≤ y ^ 4) (hK : G.K ≤ y) (hB : G.B ≤ y ^ 2) (hmy : m ≤ y) :
+    ∫ g, cfc (fun u : ℝ => (1 + v' / G.A + G.B * v * u) ^ (-(1 / 1024) : ℝ)) (Q g) ∂μ ≤
+      (432 * m ^ (1 / 128 : ℝ) / y) • (1 : S →L[ℂ] S) := by
+  have hA0 : 0 < G.A := by linarith only [G.one_le_A]
+  have hB0 : 0 < G.B := by linarith only [G.one_le_B]
+  have hv0 := hD.v_pos
+  have hv'0 := hD.v'_nonneg
+  exact integral_le_smul_one
+    (integrable_of_continuous _ (continuous_cfc_Q hD (by positivity) (by positivity) _))
+    (fun g => cfc_predicate _ _) fun φ hφ => integral_quadForm_root_le hD hm hmom hy hv hcard hK hB hmy hφ
+
 end Form
 
 /-! ### All joint eigenspaces -/
@@ -470,7 +485,7 @@ theorem gateConj_le_one {s : ℝ} (hs : s ≤ 0) (g : UGι (δ₁ × δ₂)) : P
   have h1 : shiftRpow 1 (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) s ≤ 1 := cfc_le_one _ _ fun x hx =>
     Real.rpow_le_one_of_one_le_of_nonpos (by linarith only [spectrum_nonneg_of_nonneg hV hx]) hs
   have h2 := star_right_conjugate_le_conjugate h1 (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H)
-  rw [mul_one, Unitary.coe_mul_star_self] at h2
+  rw [mul_one, Unitary.mul_star_self_of_mem (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g)).2] at h2
   exact h2
 
 /-- **Growth of the Casimir operator of the region at an eigenvector.** The law `μ` is the one of the inverse of the
@@ -583,16 +598,10 @@ theorem re_inner_integral_gateConj_le [Nonempty α] (h₁ : 2 ≤ Fintype.card �
       have hA0 : 0 < G.A := by linarith only [G.one_le_A]
       have hB0 : 0 < G.B := by linarith only [G.one_le_B]
       have hv'0 := hform.v'_nonneg
-      have hbound : ∫ g, cfc (fun u : ℝ => (1 + v' / G.A + G.B * y ^ 1024 * u) ^ (-(1 / 1024) : ℝ))
-          (compress (P.casSpace c v') (P.siteQ c (fun a => siteEmb δ₂ (e a)) g)) ∂μ ≤
-            K • (1 : P.casSpace c v' →L[ℂ] P.casSpace c v') :=
-        integral_le_smul_one
-          (integrable_of_continuous _ (continuous_cfc_Q hform (by positivity) (by positivity) _))
-          (fun g => cfc_predicate _ _)
-          fun φ hφ => integral_quadForm_root_le hform hm heighth hy1 rfl hcard4 hKy hBy hmy hφ
       exact P.integral_re_inner_gateConj_le_of_pos (G := G) rfl rfl he one_pos _ hc hform
         (P.casSpace c v').subtypeₗᵢ (fun x => x.2)
-        (fun g x => (coe_compress_apply (P.siteQ_mem_casSpace _ g) x).symm) hbound ⟨ψ, hmem⟩
+        (fun g x => (coe_compress_apply (P.siteQ_mem_casSpace _ g) x).symm)
+        (integral_cfc_root_le hform hm heighth hy1 rfl hcard4 hKy hBy hmy) ⟨ψ, hmem⟩
     · have hF : F c = 1 := ite_eq_right hcc
       rw [hF, one_mul, re_inner_integral_apply (P.integrable_gateConj _ _) ψ]
       have h1 : ∀ g, (⟪ψ, P.gateConj 1 (-(1 / 1024)) g ψ⟫_ℂ).re ≤ ‖ψ‖ ^ 2 := fun g => by
@@ -655,20 +664,25 @@ theorem exists_integral_rotation_le : ∃ C C₀ : ℝ, 1 ≤ C ∧ 16 ≤ C₀ 
       _ ≤ y := Real.rpow_le_rpow (Real.rpow_nonneg hNm.le _) hw (by norm_num)
   -- the law of the inverse
   have hinv : Measurable fun h : UGι (δ₁ × δ₂) => h⁻¹ := continuous_inv.measurable
-  have : IsProbabilityMeasure (ν.map fun h => h⁻¹) := Measure.isProbabilityMeasure_map hinv.aemeasurable
+  have : IsProbabilityMeasure (ν.map fun h => h⁻¹) := 
+    (Measure.isProbabilityMeasure_map_iff hinv.aemeasurable).2 inferInstance
   have hmom' : ∀ (W : Type) [Fintype W] [DecidableEq W] (e : W → Matrix δ₁ δ₁ ℂ), IsTracelessBasis e →
       ∀ ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ, ω.IsHermitian → ω.trace = 0 → (ω * ω).trace = 1 →
         ∫⁻ g, negPow (1 / 8) (siteXi (fun a => siteEmb δ₂ (e a)) ω g) ∂(ν.map fun h => h⁻¹) ≤
           ENNReal.ofReal (m * (Fintype.card δ₂ : ℝ) ^ (1 / 4 : ℝ)) := by
     intro W _ _ e he ω h1 h2 h3
-    rw [lintegral_map ((measurable_negPow _).comp (continuous_siteXi _ _).measurable) hinv]
-    exact (hmom W e he ω h1 h2 h3).2
+    have h4 := lintegral_map (μ := ν)
+      ((measurable_negPow (1 / 8)).comp (continuous_siteXi (fun a => siteEmb δ₂ (e a)) ω).measurable) hinv
+    exact h4.trans_le (hmom W e he ω h1 h2 h3).2
   have hx' : P.cas x = ((Fintype.card (α × (δ₁ × δ₂)) * y ^ 1024 : ℝ) : ℂ) • x := by
     rw [hyw, Complex.ofReal_mul, mul_smul, ← hx, _root_.smul_apply, smul_smul, ← Complex.ofReal_mul,
       mul_inv_cancel₀ hcardR.ne', Complex.ofReal_one, one_smul]
   have h := P.re_inner_integral_gateConj_le (μ := ν.map fun h => h⁻¹) h₁ h₂ hm hNy hmom' hx'
-  rw [re_inner_integral_apply (P.integrable_gateConj _ _) x, integral_map hinv.aemeasurable
-    ((quadForm x).continuous.comp (P.continuous_gateConj _ _)).aestronglyMeasurable] at h
+  rw [re_inner_integral_apply (P.integrable_gateConj _ _) x] at h
+  have h4 : ∫ g, quadForm x (P.gateConj 1 (-(1 / 1024)) g) ∂(ν.map fun h => h⁻¹) =
+      ∫ g, quadForm x (P.gateConj 1 (-(1 / 1024)) g⁻¹) ∂ν := integral_map hinv.aemeasurable
+    ((quadForm x).continuous.comp (P.continuous_gateConj _ _)).aestronglyMeasurable
+  have h5 := h4.symm.trans_le h
   have hconj : ∀ h : UGι (δ₁ × δ₂), P.gateConj 1 (-(1 / 1024)) h⁻¹ =
       star (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) h) : H →L[ℂ] H) *
         shiftRpow 1 (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) (-(1 / 1024)) *
@@ -678,9 +692,9 @@ theorem exists_integral_rotation_le : ∃ C C₀ : ℝ, 1 ≤ C ∧ 16 ≤ C₀ 
       rw [map_inv, map_inv]
       rfl
     rw [LieAction.gateConj, h1, star_star]
-  simp only [hconj] at h
+  simp only [hconj] at h5
   rw [← hyw, rotation_const_eq (by norm_num) hm0.le hy0]
-  exact h
+  exact h5
 
 end Rqc.Weingarten
 

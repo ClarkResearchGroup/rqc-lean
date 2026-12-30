@@ -119,7 +119,7 @@ theorem nearlyFixes_tpowι {p : Matrix δ δ ℂ} (hp : pᴴ = p) (hpp : p * p =
     induction A using Finset.induction_on with
     | empty =>
       have h1 : kronPi (fun m : Fin d => if m ∈ (∅ : Finset (Fin d)) then g else 1) = 1 := by
-        simp only [Finset.notMem_empty, if_false]
+        simp only [Finset.notMem_empty, ite_false]
         exact tpowι_one d
       rw [h1, Finset.card_empty, Nat.cast_zero, zero_mul]
       exact nearlyFixes_one
@@ -132,7 +132,7 @@ theorem nearlyFixes_tpowι {p : Matrix δ δ ℂ} (hp : pᴴ = p) (hpp : p * p =
         by_cases hm : m = r
         · subst hm
           simp [hr]
-        · simp [Function.update_of_ne hm, Finset.mem_insert, hm]
+        · simp [Finset.mem_insert, hm]
       have h2 : φ + (A.card : ℝ) * φ = ((insert r A).card : ℝ) * φ := by
         rw [Finset.card_insert_of_notMem hr]
         push_cast
@@ -141,12 +141,12 @@ theorem nearlyFixes_tpowι {p : Matrix δ δ ℂ} (hp : pᴴ = p) (hpp : p * p =
       exact (hone r).mul ih
   have h1 := key Finset.univ
   have h2 : kronPi (fun m : Fin d => if m ∈ (Finset.univ : Finset (Fin d)) then g else 1) = tpowι d g := by
-    simp only [Finset.mem_univ, if_true]
+    simp only [Finset.mem_univ, ite_true]
     rfl
   rwa [h2, Finset.card_univ, Fintype.card_fin] at h1
 
 /-- **A small rotation moves an operator on `d` copies by at most `8 d θ` times its norm.** -/
-theorem norm_conj_tpowι_sub_le_of_isSmallRotation {θ : ℝ} (hθ : 0 ≤ θ) {h : UGι δ} (hh : IsSmallRotation θ h)
+theorem norm_conj_tpowι_sub_le_of_isSmallRotation {θ : ℝ} {h : UGι δ} (hh : IsSmallRotation θ h)
     (Y : Matrix (Fin d → δ) (Fin d → δ) ℂ) :
     ‖vecE (tpowι d (h : Matrix δ δ ℂ) * Y * (tpowι d (h : Matrix δ δ ℂ))ᴴ - Y)‖ ≤ 8 * d * θ * ‖vecE Y‖ := by
   obtain ⟨p, φ, hp, hprod⟩ := hh
@@ -160,7 +160,7 @@ theorem norm_conj_tpowι_sub_le_of_isSmallRotation {θ : ℝ} (hθ : 0 ≤ θ) {
           tpowι d (1 + (Complex.exp (φ 1 * Complex.I) - 1) • p 1) *
         tpowι d (1 + (Complex.exp (φ 2 * Complex.I) - 1) • p 2) *
           tpowι d (1 + (Complex.exp (φ 3 * Complex.I) - 1) • p 3) := by
-    rw [hprod, List.prod_ofFn, Fin.prod_univ_four, tpowι_mul, tpowι_mul, tpowι_mul]
+    rw [hprod, prod_ofFn_four, tpowι_mul, tpowι_mul, tpowι_mul]
   have h2 := (((hj 0).mul (hj 1)).mul (hj 2)).mul (hj 3)
   rw [← h1] at h2
   refine (h2.norm_conj_sub_le Y).trans_eq ?_

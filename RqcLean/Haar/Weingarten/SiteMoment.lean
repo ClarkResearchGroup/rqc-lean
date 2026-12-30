@@ -377,6 +377,7 @@ theorem siteW_nonneg (hM : M.IsHermitian) : 0 ≤ siteW M := by
   exact div_nonneg h (Nat.cast_nonneg _)
 
 omit [Nonempty δ₁] in
+omit [DecidableEq δ₁] in
 /-- `‖M - Z‖² = 1 - u` -/
 theorem hsRe_sub_siteProj (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (M - siteProj M) (M - siteProj M) = 1 - siteU M := by
@@ -422,6 +423,7 @@ theorem hsRe_sub_siteProj₂ (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
   ring
 
 omit [Nonempty δ₁] in
+omit [DecidableEq δ₁] in
 theorem siteU_le_one (hM : M.IsHermitian) (h1 : (M * M).trace = 1) : siteU M ≤ 1 := by
   linarith only [hsRe_self_nonneg (M - siteProj M), hsRe_sub_siteProj hM h1]
 

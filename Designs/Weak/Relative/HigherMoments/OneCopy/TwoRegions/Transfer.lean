@@ -237,7 +237,7 @@ theorem norm_smallRotation_sub_le {A S : Finset (Fin n)} (hAS : A ⊆ S) {θ : �
       exact ((hint p B a b).star_of_unitary hUU hUU').sub Intertwines.one)
     (ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun y => by
       obtain ⟨Y, rfl⟩ := vecE.surjective y
-      have h2 := norm_conj_tpowι_sub_le_of_isSmallRotation (d := d) hθ hv Y
+      have h2 := norm_conj_tpowι_sub_le_of_isSmallRotation (d := d) hv Y
       rw [map_sub] at h2
       rw [hU', _root_.sub_apply, Rqc.hsCLM_vecE, mulConjL_apply]
       exact h2) hx

@@ -54,6 +54,7 @@ variable {δ : Type*} [Fintype δ] [DecidableEq δ]
 def rotMat (r : Matrix δ δ ℂ) (φ : ℝ) : Matrix δ δ ℂ :=
   1 + (Complex.exp (φ * Complex.I) - 1) • ((2⁻¹ : ℂ) • (1 - r))
 
+omit [Fintype δ] in
 theorem rotMat_pi (r : Matrix δ δ ℂ) : rotMat r Real.pi = r := by
   rw [rotMat, Complex.exp_pi_mul_I, smul_smul, show ((-1 : ℂ) - 1) * 2⁻¹ = -1 by norm_num, neg_smul, one_smul]
   abel
@@ -97,9 +98,11 @@ theorem rotMat_mem {r : UGι δ} (hr : r * r = 1) (φ : ℝ) :
   have hz1 : z * star z = 1 := by
     rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hz, Complex.norm_exp_ofReal_mul_I, one_pow,
       Complex.ofReal_one]
+  have h4 : (z - 1) • p * star (z - 1) • p = ((z - 1) * star (z - 1)) • p := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, h2]
   rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Matrix.conjTranspose_smul, h1, Matrix.add_mul,
-    Matrix.mul_add, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, h2, Matrix.one_mul, Matrix.one_mul,
-    Matrix.mul_one, smul_smul, add_assoc, ← add_smul, ← add_smul]
+    Matrix.mul_add, Matrix.mul_add, h4, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one, add_assoc, ← add_smul,
+    ← add_smul]
   have h3 : star (z - 1) + (z - 1 + (z - 1) * star (z - 1)) = 0 := by
     rw [star_sub, star_one]
     linear_combination hz1
@@ -113,14 +116,18 @@ theorem rotProd_mem {r : Fin 4 → UGι δ} (hr : ∀ j, r j * r j = 1) (φ : Fi
     rotProd (fun j => (r j : Matrix δ δ ℂ)) φ ∈ unitaryGroup δ ℂ :=
   mul_mem (mul_mem (mul_mem (rotMat_mem (hr 0) _) (rotMat_mem (hr 1) _)) (rotMat_mem (hr 2) _)) (rotMat_mem (hr 3) _)
 
+/-- The product of a list of four elements. -/
+theorem prod_ofFn_four {A : Type*} [Monoid A] (f : Fin 4 → A) : (List.ofFn f).prod = f 0 * f 1 * f 2 * f 3 := by
+  have h1 : List.ofFn f = [f 0, f 1, f 2, f 3] := rfl
+  rw [h1]
+  simp only [List.prod_cons, List.prod_nil, mul_one, mul_assoc]
+
 theorem isSmallRotation_rotProd {r : Fin 4 → UGι δ} (hr : ∀ j, r j * r j = 1) {φ : Fin 4 → ℝ} {θ : ℝ}
     (hφ : ∀ j, 0 ≤ φ j ∧ φ j ≤ θ) {h : UGι δ}
     (hh : (h : Matrix δ δ ℂ) = rotProd (fun j => (r j : Matrix δ δ ℂ)) φ) : IsSmallRotation θ h := by
   refine ⟨fun j => (2⁻¹ : ℂ) • (1 - (r j : Matrix δ δ ℂ)), φ,
     fun j => ⟨(symmetry_projection (hr j)).1, (symmetry_projection (hr j)).2, hφ j⟩, ?_⟩
-  have h1 : ∀ f : Fin 4 → Matrix δ δ ℂ, (List.ofFn f).prod = f 0 * f 1 * f 2 * f 3 := fun f => by
-    rw [List.prod_ofFn, Fin.prod_univ_four]
-  rw [hh, h1]
+  rw [hh, prod_ofFn_four]
   rfl
 
 /-- A small rotation of a tensor factor is a small rotation. -/
@@ -130,11 +137,12 @@ theorem IsSmallRotation.embFstU {κ σ : Type*} [Fintype κ] [DecidableEq κ] [F
   refine ⟨fun j => embFst e (p j), φ, fun j => ?_, ?_⟩
   · obtain ⟨h1, h2, h3, h4⟩ := hp j
     exact ⟨by rw [← embFst_conjTranspose, h1], by rw [← embFst_mul, h2], h3, h4⟩
-  · rw [coe_embFstU, hprod, List.prod_ofFn, List.prod_ofFn, Fin.prod_univ_four, Fin.prod_univ_four]
+  · rw [coe_embFstU, hprod, prod_ofFn_four, prod_ofFn_four]
     simp only [embFst_mul, map_add, map_smul, embFst_one]
 
 /-! ### The squared norm as a function of one angle -/
 
+omit [DecidableEq δ] in
 /-- For `|z| = 1` the number `re tr (X (G₀ + z G₁) Y (G₀ + z G₁)†)` has the form `α + re (ζ z)`. -/
 theorem trace_re_add_smul (X Y G₀ G₁ : Matrix δ δ ℂ) {z : ℂ} (hz : ‖z‖ = 1) :
     (X * (G₀ + z • G₁) * Y * (G₀ + z • G₁)ᴴ).trace.re =
@@ -161,11 +169,13 @@ variable {W : Type*} [Fintype W]
 /-- the sum of the squares of `re tr (X_a g Y_a g†)` -/
 def conjSq (X Y : W → Matrix δ δ ℂ) (g : Matrix δ δ ℂ) : ℝ := ∑ a, ((X a * g * Y a * gᴴ).trace.re) ^ 2
 
+omit [DecidableEq δ] in
 theorem continuous_conjSq (X Y : W → Matrix δ δ ℂ) : Continuous (conjSq X Y) := by
   refine continuous_finsetSum _ fun a _ => (Complex.continuous_re.comp ?_).pow 2
   exact (((continuous_const.mul continuous_id).mul continuous_const).mul
     continuous_id.matrix_conjTranspose).matrix_trace
 
+omit [DecidableEq δ] in
 theorem conjSq_smul (X Y : W → Matrix δ δ ℂ) (g : Matrix δ δ ℂ) {c : ℂ} (hc : ‖c‖ = 1) :
     conjSq X Y (c • g) = conjSq X Y g := by
   have h2 : star c * c = 1 := by
@@ -255,6 +265,46 @@ theorem lintegral_prod_four {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) 
 /-- the four angles as a function on `Fin 4` -/
 def angleVec (θ : ℝ) (x : ℝ × ℝ × ℝ × ℝ) : Fin 4 → ℝ := ![θ * x.1, θ * x.2.1, θ * x.2.2.1, θ * x.2.2.2]
 
+theorem continuous_rotMat (δ : Type*) [Fintype δ] [DecidableEq δ] :
+    Continuous fun y : Matrix δ δ ℂ × ℝ => rotMat y.1 y.2 := by
+  change Continuous fun y : Matrix δ δ ℂ × ℝ => 1 + (Complex.exp (y.2 * Complex.I) - 1) • ((2⁻¹ : ℂ) • (1 - y.1))
+  fun_prop
+
+/-- The product of the four rotations is a continuous function of the symmetries and the angles. -/
+theorem continuous_rotProd (δ : Type*) [Fintype δ] [DecidableEq δ] :
+    Continuous fun x : (Fin 4 → UGι δ) × (Fin 4 → ℝ) => rotProd (fun j => (x.1 j : Matrix δ δ ℂ)) x.2 := by
+  have h1 : ∀ j : Fin 4, Continuous fun x : (Fin 4 → UGι δ) × (Fin 4 → ℝ) =>
+      rotMat (x.1 j : Matrix δ δ ℂ) (x.2 j) := fun j =>
+    (continuous_rotMat δ).comp ((continuous_subtype_val.comp ((continuous_apply j).comp continuous_fst)).prodMk
+      ((continuous_apply j).comp continuous_snd))
+  exact (((h1 0).mul (h1 1)).mul (h1 2)).mul (h1 3)
+
+/-- The products of four rotations of symmetries by angles in `[0, θ]` form a closed set. -/
+theorem isClosed_rotations (δ : Type*) [Fintype δ] [DecidableEq δ] (θ : ℝ) :
+    IsClosed {h : UGι δ | ∃ x : (Fin 4 → UGι δ) × (Fin 4 → ℝ), ((∀ j, x.1 j * x.1 j = 1) ∧
+      ∀ j, x.2 j ∈ Set.Icc 0 θ) ∧ rotProd (fun j => (x.1 j : Matrix δ δ ℂ)) x.2 = (h : Matrix δ δ ℂ)} := by
+  have h1 : IsClosed {r : Fin 4 → UGι δ | ∀ j, r j * r j = 1} := by
+    have h2 : {r : Fin 4 → UGι δ | ∀ j, r j * r j = 1} = ⋂ j, {r | r j * r j = 1} := by
+      ext r
+      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
+    rw [h2]
+    exact isClosed_iInter fun j => isClosed_eq ((continuous_apply j).mul (continuous_apply j)) continuous_const
+  have h3 : IsCompact {φ : Fin 4 → ℝ | ∀ j, φ j ∈ Set.Icc 0 θ} := by
+    have h4 : {φ : Fin 4 → ℝ | ∀ j, φ j ∈ Set.Icc 0 θ} = Set.pi Set.univ fun _ => Set.Icc 0 θ := by
+      ext φ
+      simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
+    rw [h4]
+    exact isCompact_univ_pi fun _ => isCompact_Icc
+  exact ((h1.isCompact.prod h3).image (continuous_rotProd δ)).isClosed.preimage continuous_subtype_val
+
+theorem continuous_angleVec (θ : ℝ) : Continuous (angleVec θ) := by
+  refine continuous_pi fun j => ?_
+  fin_cases j
+  · exact continuous_const.mul continuous_fst
+  · exact continuous_const.mul (continuous_fst.comp continuous_snd)
+  · exact continuous_const.mul (continuous_fst.comp (continuous_snd.comp continuous_snd))
+  · exact continuous_const.mul (continuous_snd.comp (continuous_snd.comp continuous_snd))
+
 /-- **The law of a random small rotation.** For every `θ ∈ (0, 1]` there is a probability measure on the rotations by
 at most `θ` such that the mean of `(conjSq X Y)^(-1/8)` is at most a multiple of `θ^(-2)` times its Haar mean. -/
 theorem exists_smallRotation_law (δ : Type*) [Fintype δ] [DecidableEq δ] {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
@@ -267,28 +317,21 @@ theorem exists_smallRotation_law (δ : Type*) [Fintype δ] [DecidableEq δ] {θ 
   have hI : IsProbabilityMeasure I := ⟨by
     rw [Measure.restrict_apply_univ, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one]⟩
   let μ : Measure (UGι δ × ℝ × ℝ × ℝ × ℝ) := (haarι δ).prod (I.prod (I.prod (I.prod I)))
+  have hμ : IsProbabilityMeasure μ :=
+    inferInstanceAs (IsProbabilityMeasure ((haarι δ).prod (I.prod (I.prod (I.prod I)))))
   let T : UGι δ × ℝ × ℝ × ℝ × ℝ → UGι δ := fun x =>
     ⟨rotProd (fun j => (r x.1 j : Matrix δ δ ℂ)) (angleVec θ x.2), rotProd_mem (hr x.1) _⟩
   have hT : Measurable T := by
-    refine Measurable.subtype_mk ?_
-    have h1 : ∀ (j : Fin 4) {f : UGι δ × ℝ × ℝ × ℝ × ℝ → ℝ}, Measurable f →
-        Measurable fun x => rotMat (r x.1 j : Matrix δ δ ℂ) (f x) := fun j f hf => by
-      have h2 : Continuous fun y : Matrix δ δ ℂ × ℝ => rotMat y.1 y.2 := by
-        change Continuous fun y : Matrix δ δ ℂ × ℝ =>
-          1 + (Complex.exp (y.2 * Complex.I) - 1) • ((2⁻¹ : ℂ) • (1 - y.1))
-        fun_prop
-      have h3 : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => (r x.1 j : Matrix δ δ ℂ) :=
-        measurable_subtype_coe.comp ((hrm j).comp measurable_fst)
-      exact h2.measurable.comp (h3.prodMk hf)
-    have h4 : Continuous fun y : (Matrix δ δ ℂ × Matrix δ δ ℂ) × (Matrix δ δ ℂ × Matrix δ δ ℂ) =>
-        y.1.1 * y.1.2 * y.2.1 * y.2.2 := by fun_prop
-    exact h4.measurable.comp
-      (((h1 0 (by fun_prop : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => θ * x.2.1)).prodMk
-        (h1 1 (by fun_prop : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => θ * x.2.2.1))).prodMk
-        ((h1 2 (by fun_prop : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => θ * x.2.2.2.1)).prodMk
-          (h1 3 (by fun_prop : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => θ * x.2.2.2.2))))
-  refine ⟨μ.map T, Measure.isProbabilityMeasure_map hT.aemeasurable, ?_, fun {W} _ X Y => ?_⟩
-  · refine ae_map_of_ae_comp hT ?_
+    have h1 : Measurable fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => (r x.1, angleVec θ x.2) :=
+      ((measurable_pi_iff.2 hrm).comp measurable_fst).prodMk ((continuous_angleVec θ).measurable.comp measurable_snd)
+    exact ((continuous_rotProd δ).measurable.comp h1).subtype_mk
+  refine ⟨μ.map T, (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).2 hμ, ?_, fun {W} _ X Y => ?_⟩
+  · suffices hsub : ∀ᵐ h ∂μ.map T, h ∈ {h : UGι δ | ∃ x : (Fin 4 → UGι δ) × (Fin 4 → ℝ), ((∀ j, x.1 j * x.1 j = 1) ∧
+        ∀ j, x.2 j ∈ Set.Icc 0 θ) ∧ rotProd (fun j => (x.1 j : Matrix δ δ ℂ)) x.2 = (h : Matrix δ δ ℂ)} by
+      filter_upwards [hsub] with h hh
+      obtain ⟨x, ⟨h1, h2⟩, h3⟩ := hh
+      exact isSmallRotation_rotProd h1 h2 h3.symm
+    refine (ae_map_iff hT.aemeasurable (isClosed_rotations δ θ).measurableSet).2 ?_
     have hI1 : ∀ᵐ s ∂I, s ∈ Set.Ioc (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioc
     have q1 : Measure.QuasiMeasurePreserving (fun x : UGι δ × ℝ × ℝ × ℝ × ℝ => x.2) μ (I.prod (I.prod (I.prod I))) :=
       Measure.quasiMeasurePreserving_snd
@@ -301,14 +344,15 @@ theorem exists_smallRotation_law (δ : Type*) [Fintype δ] [DecidableEq δ] {θ 
     have g3 := (Measure.quasiMeasurePreserving_fst.comp q3).ae hI1
     have g4 := (Measure.quasiMeasurePreserving_snd.comp q3).ae hI1
     filter_upwards [g1, g2, g3, g4] with x h1 h2 h3 h4
-    refine isSmallRotation_rotProd (hr x.1) (φ := angleVec θ x.2) (fun j => ?_) rfl
+    refine ⟨(r x.1, angleVec θ x.2), ⟨hr x.1, fun j => ?_⟩, rfl⟩
     have key : ∀ s ∈ Set.Ioc (0 : ℝ) 1, 0 ≤ θ * s ∧ θ * s ≤ θ := fun s hs =>
       ⟨mul_nonneg hθ.le hs.1.le, mul_le_of_le_one_right hθ.le hs.2⟩
     fin_cases j
     exacts [key _ h1, key _ h2, key _ h3, key _ h4]
   · have hm : Measurable fun h : UGι δ => negPow (1 / 8) (conjSq X Y (h : Matrix δ δ ℂ)) :=
       (measurable_negPow _).comp ((continuous_conjSq X Y).comp continuous_subtype_val).measurable
-    rw [lintegral_map hm hT, lintegral_prod_four _ _ (hm.comp hT), ← lintegral_const_mul _ hm]
+    refine (lintegral_map hm hT).trans_le ((lintegral_prod_four (haarι δ) I (hm.comp hT)).trans_le ?_)
+    rw [← lintegral_const_mul _ hm]
     refine lintegral_mono fun U => ?_
     refine (lintegral_negPow_rotProd_le hθ hθ1 X Y fun j => (r U j : Matrix δ δ ℂ)).trans_eq ?_
     obtain ⟨c, hc, hU⟩ := hrU U
@@ -386,8 +430,7 @@ theorem exists_smallRotation_moments : ∃ C : ℝ, 1 ≤ C ∧ ∀ {δ₁ δ₂
     refine le_trans (hmom E fun _ => ω) (le_trans ?_ hconst)
     refine mul_le_mul' le_rfl ?_
     simp only [← hinv]
-    rw [lintegral_inv_eq_self (fun g => negPow (1 / 8) (siteXi E ω g)) (haarι (δ₁ × δ₂))]
-    exact hH
+    exact (lintegral_inv_eq_self (μ := haarι (δ₁ × δ₂)) fun g => negPow (1 / 8) (siteXi E ω g)).trans_le hH
 
 end Rqc.Weingarten
 

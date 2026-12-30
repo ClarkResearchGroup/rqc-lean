@@ -419,6 +419,7 @@ theorem norm_commutator_pair_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst
     exact hone (Or.inr ⟨h1, h2⟩)
   · rw [ite_eq_right h1, ite_eq_right h2, add_zero, hzero (regionPairProj_comm_of_ne eAB eBC h1 h2)]
 
+omit [Fintype τ] in
 /-- The commutator of the sums of all contractions is at most `4 t³ / N`. -/
 theorem norm_commutator_pairSum_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst eA M * embFst eB N)
     (hBC : ∀ M N, embFst eBC (M ⊗ₖ N) = embFst eB M * embFst eC N)
@@ -486,6 +487,7 @@ theorem norm_commutator_affine_le {A : Type*} [NormedRing A] {c e₁ n₁ e₂ n
   have h7 := norm_add_le ((n₁ * n₂ - n₂ * n₁) + (n₁ * n₂ - n₂ * n₁)) ((n₁ * n₂ - n₂ * n₁) + (n₁ * n₂ - n₂ * n₁))
   linarith only [h2, h3, h4, h5, h6, h7, hcomm e₁ e₂, hcomm e₁ n₂, hcomm n₁ e₂]
 
+omit [Fintype τ] in
 /-- **The Casimir operators of two regions with a large common part almost commute.** -/
 theorem norm_commutator_normCas_le [Nonempty α] [Nonempty β] [Nonempty γ]
     (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst eA M * embFst eB N)

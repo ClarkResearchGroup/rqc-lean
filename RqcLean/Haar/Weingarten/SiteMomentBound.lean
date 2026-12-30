@@ -113,13 +113,16 @@ section Hypotheses
 variable [Nonempty δ₁] [Nonempty δ₂] {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} {φ φ' : ℝ → ℝ}
 
 omit [Nonempty δ₁] in
+omit [DecidableEq δ₁] in
 theorem siteU_mem_Icc {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : IsUnitTraceless M) : siteU M ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨siteU_nonneg hM.isHermitian, siteU_le_one hM.isHermitian hM.trace_sq⟩
 
+omit [Nonempty δ₁] in
 theorem continuous_comp_siteU (hω : IsUnitTraceless ω) {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc 0 1)) :
     Continuous fun g => f (siteU (rot ω g)) :=
   hf.comp_continuous (continuous_siteU.comp (continuous_rot ω)) fun g => siteU_mem_Icc (hω.rot g)
 
+omit [Nonempty δ₁] in
 theorem continuous_ibpTerm (hω : IsUnitTraceless ω) (hφ : ContinuousOn φ (Set.Icc 0 1))
     (hφ' : ContinuousOn φ' (Set.Icc 0 1)) (a b : δ₁ × δ₂) (H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
     Continuous fun g => ibpTerm φ φ' a b (rot ω g) H := by
@@ -132,6 +135,7 @@ theorem continuous_ibpTerm (hω : IsUnitTraceless ω) (hφ : ContinuousOn φ (Se
       ((Complex.continuous_ofReal.comp h1).mul (h4.matrix_elem a b))
 
 open scoped Matrix.Norms.Operator in
+omit [Nonempty δ₁] in
 theorem hasDerivAt_ibp (hω : IsUnitTraceless ω) (hφ : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt φ (φ' x) x)
     (a b : δ₁ × δ₂) {K : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hK : K.IsHermitian) (g : UGι (δ₁ × δ₂)) :
     HasDerivAt (fun θ : ℝ => ((φ (siteU (rot ω (pathUG g hK θ))) : ℝ) : ℂ) * siteComm (rot ω (pathUG g hK θ)) a b)
@@ -156,6 +160,7 @@ theorem hasDerivAt_ibp (hω : IsUnitTraceless ω) (hφ : ∀ x ∈ Set.Icc (0 : 
   simp only [Complex.ofReal_re]
   ring
 
+omit [Nonempty δ₁] in
 /-- integration by parts for one matrix element and one direction -/
 theorem integral_ibpTerm (hω : IsUnitTraceless ω) (hφ : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt φ (φ' x) x)
     (hφ' : ContinuousOn φ' (Set.Icc 0 1)) (a b : δ₁ × δ₂) (H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
