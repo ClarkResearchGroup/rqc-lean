@@ -365,6 +365,7 @@ theorem star_mul_self_le {r : ℝ} (hE : IsStarProjection E) (hG : G * (1 - E) =
     rwa [star_mul, hE.one_sub.isSelfAdjoint.star_eq] at h
   rwa [← mul_assoc, h3, mul_assoc, hG, mul_smul_comm, smul_mul_assoc, mul_one, hE.one_sub.isIdempotentElem.eq] at h2
 
+omit [FiniteDimensional ℂ H] in
 /-- **The split part**, by Hansen's inequality. The term with `E` on the left side is what keeps the sum of the weights
 at one. -/
 theorem split_le (hL : 0 < L) (hE : IsStarProjection E) (hQ : IsStarProjection Q) (hEQ : E * Q = E) (hGQ : G * Q = G)
