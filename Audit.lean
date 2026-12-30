@@ -724,6 +724,11 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignSharpWindows
+-- The same for additive error, and mirrored brickwork, which needs that many connected blocks to leading order in n
+-- (statements in Designs/Weak/ConnectedBlocks/Statement.lean)
+#print axioms StrongDesign.additiveDesignConnectedBlocks
+#print axioms StrongDesign.mirroredBrickworkRelativeLower
+#print axioms StrongDesign.mirroredBrickworkAdditiveLower
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
@@ -1043,8 +1048,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.gapOfTwoCopies
 #print axioms StrongKDesign.gapOfTwoCopiesQubit
 #print axioms StrongKDesign.chainGapEqTwoCopies
--- Its consequence for designs: 7.2 k strong 2-designs in a row form a strong k-design with relative error, and the version for
--- 2-designs with an additive error (statements in Designs/Strong/Relative/FromTwoDesigns/Statement.lean)
+-- Its consequence for designs: about 4.8 k strong 2-designs in a row form a strong k-design with relative error, and the
+-- version for 2-designs with an additive error (statements in Designs/Strong/Relative/FromTwoDesigns/Statement.lean)
 #print axioms StrongKDesign.strongRelOfStrongTwoDesigns
 #print axioms StrongKDesign.strongRelOfStrongTwoDesignsGeneral
 #print axioms StrongKDesign.strongRelOfTwoDesigns
