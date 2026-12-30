@@ -2,7 +2,8 @@ import Designs.Graphs.GraphPacking
 import Designs.Graphs.GridDAdj
 import Designs.Graphs.GridDBrick
 import Designs.Model.Windows
-import Designs.Strong.Relative.FromWeak
+import Designs.Strong.Relative.BrickworkDesign
+import Designs.Strong.Relative.RandomGateGap
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
 import Results.Strong.Relative
@@ -11,115 +12,156 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 /-!
 # Strong relative-error `k`-designs on every architecture
 
-A circuit that is a weak `k`-design with relative error `ε / q^(2nk)` is a strong `k`-design with relative error `ε`
-(`isStrongRelativeDesign_of_div_pow`). The number of windows or gates for a weak design depends on the error through
-`relCount k n δ = k min(L, n) + L log n + log(1/δ)`, `L = log(2k)`. At `δ = ε / q^(2nk)` this is at most
-`4 n k log q + log(1/ε)` (`relCount_div_pow_le`), so the theorems on weak designs for every architecture give strong
-designs with a count of order `n k + log(1/ε)` for fixed `q`.
+The first windows, or the first random gates, are a burn-in: they are a weak `k`-design with relative error `1`
+(`relKDesign`, `relRandomEdge`). This takes a multiple of `log(q) relCount k n 1` windows, where
+`relCount k n 1 = k min(L, n) + L log n` and `L = log(2k)`. Every further window multiplies the squared distance to the
+global twirl by at most `2q/(q² + 1)`, for all numbers of copies of the unitary and of its conjugate
+(`hsN_chanList_le_of_isWindow`). A random gate multiplies the distance by at most `1 - c (q - 1)²/(2 (q² + 1))`, if every
+cut is crossed with probability at least `c` (`hsN_annChanW_sub_haarCE_le_of_cut`). The count follows from
+`isStrongRelativeDesign_of_burnIn_count`: the distance must fall to `ε q^(-nk)`, up to terms of the order of the
+burn-in.
 
 ## Main results
 
-* **`strongRelKDesign : StrongRelKDesign`**: every fixed schedule, from `relKDesign`;
-* **`strongRelRandomEdge : StrongRelRandomEdge`**: independent random gates, from `relRandomEdge`;
+* **`strongRelKDesign : StrongRelKDesign`**: every fixed schedule;
+* **`strongRelRandomEdge : StrongRelRandomEdge`**: independent random gates;
 * `gridBrickworkRelDesign`: brickwork in `D` dimensions;
 * `strongRelRandomEdgeGraph`, `strongRelRandomPairs`: random edges of a connected graph, and random pairs of sites.
 -/
+
+open Matrix MeasureTheory
 
 noncomputable section
 
 namespace StrongKDesign
 
 open StrongDesign
-
-/-! ## The count -/
-
-/-- `log m ≤ (2/5) m`, because `log m ≤ m / e`. -/
-private theorem log_natCast_le (m : ℕ) : Real.log (m : ℝ) ≤ 2 / 5 * (m : ℝ) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  · have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-    have h1 := Real.log_le_sub_one_of_pos (div_pos hm0 (Real.exp_pos 1))
-    rw [Real.log_div hm0.ne' (Real.exp_pos 1).ne', Real.log_exp] at h1
-    have h2 : Real.log (m : ℝ) ≤ m / Real.exp 1 := by linarith only [h1]
-    rw [le_div_iff₀ (Real.exp_pos 1)] at h2
-    have h3 : (5 / 2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
-    have h4 := mul_le_mul_of_nonneg_left h3 (Real.log_natCast_nonneg m)
-    linarith only [h2, h4]
-
-/-- `relCount` at the error `ε / q^(2nk)`. -/
-theorem relCount_div_pow_le {q k n : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 < ε) :
-    relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ 4 * (n * k * Real.log q) + Real.log (1 / ε) := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hnk : (0 : ℝ) ≤ n * k := mul_nonneg (Nat.cast_nonneg n) hk0
-  have h1 : Real.log (1 / (ε / (q : ℝ) ^ (2 * n * k))) = 2 * (n * k * Real.log q) + Real.log (1 / ε) := by
-    rw [one_div_div, div_eq_mul_one_div ((q : ℝ) ^ (2 * n * k)) ε,
-      Real.log_mul (pow_pos hq0 _).ne' (one_div_pos.2 hε).ne', Real.log_pow]
-    push_cast
-    ring
-  have h2 : k * min (Real.log (2 * k)) (n : ℝ) ≤ (n : ℝ) * k :=
-    (mul_le_mul_of_nonneg_left (min_le_right (Real.log (2 * k)) (n : ℝ)) hk0).trans_eq (mul_comm _ _)
-  -- the second term, `log(2k) log n ≤ (4/5) k · (2/5) n`
-  have h3 : Real.log (2 * k) ≤ 4 / 5 * (k : ℝ) := by
-    have h := log_natCast_le (2 * k)
-    push_cast at h
-    linarith only [h]
-  have h4 : Real.log (2 * k) * Real.log n ≤ 8 / 25 * ((n : ℝ) * k) :=
-    (mul_le_mul h3 (log_natCast_le n) (Real.log_natCast_nonneg n) (mul_nonneg (by norm_num) hk0)).trans_eq (by ring)
-  have h5 : (69 / 100 : ℝ) ≤ Real.log q := by
-    have h : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
-    linarith only [h, Real.log_two_gt_d9]
-  have h6 := mul_le_mul_of_nonneg_left h5 hnk
-  rw [relCount, h1]
-  linarith only [h2, h4, h6, hnk]
-
-/-- The error `ε / q^(2nk)` is in `(0, 1]`. -/
-private theorem div_pow_mem {q : ℕ} (hq : 2 ≤ q) (m : ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    0 < ε / (q : ℝ) ^ m ∧ ε / (q : ℝ) ^ m ≤ 1 := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hQ : 1 ≤ (q : ℝ) ^ m := one_le_pow₀ hq1
-  exact ⟨div_pos hε (zero_lt_one.trans_le hQ), (div_le_self hε.le hQ).trans hε1⟩
-
-/-- The comparison of the counts for the weak design at the error `ε / q^(2nk)` with those of the strong design. -/
-private theorem strongCount_le {q k n : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {a b l : ℝ}
-    (ha : 0 ≤ a) (hab : 4 * a ≤ b) (hl : 0 ≤ l) :
-    a * l * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ b * l * (n * k * Real.log q + Real.log (1 / ε)) := by
-  have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  have hX : 0 ≤ n * k * Real.log q :=
-    mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (Nat.cast_nonneg k)) (Real.log_natCast_nonneg q)
-  have hR : relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ 4 * (n * k * Real.log q + Real.log (1 / ε)) := by
-    linarith only [relCount_div_pow_le (k := k) (n := n) hq hε, hE]
-  calc a * l * relCount k n (ε / (q : ℝ) ^ (2 * n * k))
-      ≤ a * l * (4 * (n * k * Real.log q + Real.log (1 / ε))) := mul_le_mul_of_nonneg_left hR (mul_nonneg ha hl)
-    _ = 4 * a * (l * (n * k * Real.log q + Real.log (1 / ε))) := by ring
-    _ ≤ b * (l * (n * k * Real.log q + Real.log (1 / ε))) :=
-        mul_le_mul_of_nonneg_right hab (mul_nonneg hl (add_nonneg hX hE))
-    _ = b * l * (n * k * Real.log q + Real.log (1 / ε)) := by ring
+open ApproxDesign (IsRelativeDesign circuitLaw randomEdgeLaw circuitLaw_get_ofFn)
 
 /-! ## The two theorems for every architecture -/
 
 /-- **Strong relative-error `k`-designs on every architecture**: the proof of `StrongRelKDesign`. -/
 theorem strongRelKDesign : StrongRelKDesign := by
   intro q k n L K S ε hq hk hn hε hε1 hS hK
-  obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
-  have hc : 2 * 10 ^ 6 * Real.log q * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
-      10 ^ 7 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) :=
-    strongCount_le hq hε hε1 (by norm_num) (by norm_num) (Real.log_natCast_nonneg q)
-  exact isStrongRelativeDesign_of_div_pow (by omega) hε.le
-    (relKDesign q k n L K S _ hq hk hn hδ0 hδ1 hS (hc.trans hK))
+  have hρ := brickRate_pos hq
+  have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
+  have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
+  have hQ : 0 ≤ n * k * Real.log q :=
+    mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  change 2 * (n * k * Real.log q + Real.log (1 / ε)) / brickRate q + _ ≤ (K : ℝ) at hK
+  rw [mul_assoc (3 * 10 ^ 6 : ℝ)] at hK
+  set K₀ := ⌈2 * 10 ^ 6 * Real.log q * relCount k n 1⌉₊ with hK₀
+  rw [mul_assoc] at hK₀
+  set W := Real.log q * relCount k n 1 with hWdef
+  have hK1 : (K₀ : ℝ) < 2 * 10 ^ 6 * W + 1 := hK₀ ▸ Nat.ceil_lt_add_one (by linarith only [hW])
+  have hmain : 2 * (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q + K₀ ≤ K := by
+    have h1 : 2 * (6 * W) / brickRate q ≤ 60 * W := by
+      rw [div_le_iff₀ hρ]
+      have := mul_le_mul_of_nonneg_left (one_le_five_mul_brickRate hq) (by linarith only [hW] : 0 ≤ 12 * W)
+      linarith only [this]
+    rw [mul_add, add_div]
+    linarith only [hK1, hW, h1, hK]
+  have h0 : 0 ≤ 2 * (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q :=
+    div_nonneg (by linarith only [hQ, hE, hW]) hρ.le
+  obtain ⟨T, rfl⟩ : ∃ T, K = K₀ + T := by
+    have h1 : K₀ ≤ K := by
+      have : (K₀ : ℝ) ≤ K := by linarith only [hmain, h0]
+      exact_mod_cast this
+    exact ⟨K - K₀, by omega⟩
+  obtain ⟨l₁, l₂, hl, h₁, h₂⟩ := hasWindowsL_split K₀ T _ ((hasWindows_iff _ _ _).1 hS)
+  have hburn : IsRelativeDesign (circuitLaw q l₁.get) k 1 :=
+    relKDesign q k n _ K₀ _ 1 hq hk hn one_pos le_rfl ((hasWindows_get_iff _ _ _).2 h₁) (Nat.le_ceil _)
+  have := nonempty_reg (n := n) (show 1 ≤ q by omega)
+  rw [← circuitLaw_get_ofFn, hl]
+  refine isStrongRelativeDesign_of_burnIn_count (D := T * (brickRate q / 2)) hq hk hε (fun p p' hp V =>
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
+  · have h := hsN_chanList_sub_haarCE_le_of_windows (t := p) (t' := p') (α := PReg n q p p') (windowFactor_mem hq).1.le
+      (fun hB _ hY => hsN_chanList_le_of_isWindow hq hn hB hY) h₂ (measChoi p p' (circuitLaw q l₁.get))
+    have e : Real.exp (-((T : ℝ) * (brickRate q / 2))) ^ 2 = (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ T := by
+      rw [← exp_neg_brickRate hq, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    rw [measChoi_circuitLaw, ← chanList_append, haarCE_chanList, ← measChoi_haar] at h
+    rwa [measChoi_circuitLaw, measChoi_circuitLaw, e]
+  · push_cast at hmain
+    have h1 : 2 * (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q ≤ T := by linarith only [hmain]
+    rw [div_le_iff₀ hρ] at h1
+    linarith only [h1]
+
+/-- `1/10 ≤ (q - 1)²/(2 (q² + 1))`, with equality for qubits. -/
+theorem one_le_ten_mul_gateRate {q : ℕ} (hq : 2 ≤ q) : 1 ≤ 10 * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1))) := by
+  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  rw [mul_div_assoc', one_le_div (by positivity)]
+  nlinarith only [hq2]
 
 /-- **Strong relative-error `k`-designs from random edges**: the proof of `StrongRelRandomEdge`. -/
 theorem strongRelRandomEdge : StrongRelRandomEdge := by
   intro q k n w c T ε hq hk hn hε hε1 hc hw hT
-  obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
-  have h1 : 2 * 10 ^ 6 * (Real.log q / c) * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
-      10 ^ 7 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
-    strongCount_le hq hε hε1 (by norm_num) (by norm_num) (div_nonneg (Real.log_natCast_nonneg q) hc.le)
-  have h2 : 2 * 10 ^ 6 * Real.log q / c * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ T := by
-    rw [mul_div_assoc] at hT ⊢
-    exact h1.trans hT
-  exact isStrongRelativeDesign_of_div_pow (by omega) hε.le
-    (relRandomEdge q k n w c T _ hq hk hn hδ0 hδ1 hc hw h2)
+  have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
+  have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
+  have hQ : 0 ≤ n * k * Real.log q :=
+    mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  have hc1 := IsCutBoundE.le_one hn hw
+  have hρ1 := one_le_ten_mul_gateRate hq
+  have hκ := gateFactor_pos hq hn hw
+  have hq1 : ((q : ℝ) - 1) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.2 (by exact_mod_cast (by omega : q ≠ 1)))
+  have hgap := fun (p p' : ℕ) (T : ℕ) => hsN_annChanW_sub_haarCE_le_of_cut (p := p) (p' := p') (α := PReg n q p p')
+    hq hn hw T
+  have hρe : 2 * ((q : ℝ) ^ 2 + 1) / ((q : ℝ) - 1) ^ 2 = (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)))⁻¹ := by
+    rw [inv_div]
+  rw [hρe] at hT
+  generalize ((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)) = ρ at hT hρ1 hκ hgap
+  have hρ : 0 < ρ := by linarith only [hρ1]
+  rw [mul_assoc (3 * 10 ^ 6 : ℝ)] at hT
+  set T₀ := ⌈2 * 10 ^ 6 * Real.log q / c * relCount k n 1⌉₊ with hT₀
+  have hburn : IsRelativeDesign (randomEdgeLaw q w T₀) k 1 :=
+    relRandomEdge q k n w c T₀ 1 hq hk hn one_pos le_rfl hc hw (Nat.le_ceil _)
+  rw [show 2 * 10 ^ 6 * Real.log q / c * relCount k n 1 = 2 * 10 ^ 6 * (Real.log q * relCount k n 1) / c by ring] at hT₀
+  set W := Real.log q * relCount k n 1 with hWdef
+  have hW0 : 0 ≤ W := by linarith only [hW]
+  have hT1 : (T₀ : ℝ) < 2 * 10 ^ 6 * W / c + 1 := hT₀ ▸ Nat.ceil_lt_add_one (by positivity)
+  have hmain : (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / (ρ * c) + T₀ ≤ T := by
+    have h1 : 6 * W / (ρ * c) ≤ 60 * W / c := by
+      rw [div_le_div_iff₀ (by positivity) hc]
+      have := mul_le_mul_of_nonneg_left hρ1 (mul_nonneg (by linarith only [hW0] : 0 ≤ 6 * W) hc.le)
+      linarith only [this]
+    have h2 : 1 ≤ 6 * W / c := (one_le_div hc).2 (hc1.trans hW)
+    have h3 : (ρ⁻¹ * (n * k * Real.log q + Real.log (1 / ε)) + 3 * 10 ^ 6 * W) / c =
+        (n * k * Real.log q + Real.log (1 / ε)) / (ρ * c) + 3 * 10 ^ 6 * W / c := by
+      field_simp
+    rw [h3] at hT
+    have h4 : 0 ≤ W / c := div_nonneg hW0 hc.le
+    rw [add_div, mul_div_assoc 6 W]
+    rw [mul_div_assoc] at h1 h2 hT hT1
+    rw [mul_div_assoc 60] at h1
+    linarith only [hT1, h1, h2, h4, hT]
+  have h0 : 0 ≤ (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / (ρ * c) :=
+    div_nonneg (by linarith only [hQ, hE, hW]) (by positivity)
+  obtain ⟨T₁, rfl⟩ : ∃ T₁, T = T₀ + T₁ := by
+    have h1 : T₀ ≤ T := by
+      have : (T₀ : ℝ) ≤ T := by linarith only [hmain, h0]
+      exact_mod_cast this
+    exact ⟨T - T₀, by omega⟩
+  have := nonempty_reg (n := n) (show 1 ≤ q by omega)
+  have := hburn.1
+  have := ApproxDesign.isProbabilityMeasure_randomEdgeLaw (q := q) hw.1 hw.2.1 (T₀ + T₁)
+  refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * (c * ρ)) hq hk hε (fun p p' hp V =>
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
+  · have h := hgap p p' T₁ (measChoi p p' (randomEdgeLaw q w T₀))
+    rw [measChoi_randomEdgeLaw p p' hw.1 hw.2.1 T₀, ← annChanW_add, haarCE_annChanW _ _ _ _ hw.2.1,
+      ← measChoi_haar, ← measChoi_randomEdgeLaw p p' hw.1 hw.2.1, ← measChoi_randomEdgeLaw p p' hw.1 hw.2.1] at h
+    refine h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (pow_pos hκ _).le ?_ 2) (hsN_nonneg _))
+    rw [← mul_neg, Real.exp_nat_mul]
+    refine pow_le_pow_left₀ hκ.le ?_ T₁
+    have h1 := Real.add_one_le_exp (-(c * ρ))
+    linarith only [h1]
+  · push_cast at hmain
+    have h1 : (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / (ρ * c) ≤ T₁ := by linarith only [hmain]
+    rw [div_le_iff₀ (by positivity)] at h1
+    linarith only [h1]
 
 /-! ## Special cases -/
 
@@ -139,7 +181,7 @@ theorem strongRelRandomEdgeGraph : StrongRelRandomEdgeGraph := by
   have hm0 : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
   refine strongRelRandomEdge q k n (reW G) ((m : ℝ) / reE G) T ε hq hk hn hε hε1 (div_pos hm0 hE)
     (isCutBoundE_reW hn hconn hedge) ?_
-  rw [div_div_eq_mul_div, mul_div_assoc]
+  rw [div_div_eq_mul_div, mul_div_assoc, mul_comm]
   exact hT
 
 /-- **Uniformly random pairs of sites**: the proof of `StrongRelRandomPairs`, from the complete graph, which has edge

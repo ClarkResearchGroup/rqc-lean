@@ -187,15 +187,17 @@ theorem partCE_gateCE_partCE {P L : List (Finset (Fin n))} (hP : P.Pairwise Disj
 
 /-! ## Gate words -/
 
-/-- The output of a word that touches the site `x` is fixed by the twirl of `x`. -/
-theorem siteTw_regionCE_singleton_chanList {x : Fin n} (l : List (Edge n)) (hl : ∃ e ∈ l, e.1.1 = x ∨ e.1.2 = x)
-    (X : MatA) : regionCE t 0 α {x} (chanList t 0 α l X) = chanList t 0 α l X := by
+/-- The output of a word that touches the site `x` is fixed by the twirl of `x`, for `t` copies of the unitary and
+`t'` of its conjugate. -/
+theorem siteTw_regionCE_singleton_chanList {t' : ℕ} {x : Fin n} (l : List (Edge n))
+    (hl : ∃ e ∈ l, e.1.1 = x ∨ e.1.2 = x) (X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
+    regionCE t t' α {x} (chanList t t' α l X) = chanList t t' α l X := by
   induction l using List.reverseRecOn with
   | nil => simp at hl
   | append_singleton l e ih =>
     rw [chanList_append, chanList_cons, chanList_nil, gateCE_eq_regionCE_pair]
     by_cases hx : e.1.1 = x ∨ e.1.2 = x
-    · refine siteTw_regionCE_subset_fix α t 0 (Finset.singleton_subset_iff.2 ?_) _
+    · refine siteTw_regionCE_subset_fix α t t' (Finset.singleton_subset_iff.2 ?_) _
       rcases hx with h | h <;> simp [h]
     · have hd : Disjoint ({x} : Finset (Fin n)) {e.1.1, e.1.2} := by
         rw [Finset.disjoint_singleton_left]
@@ -206,7 +208,7 @@ theorem siteTw_regionCE_singleton_chanList {x : Fin n} (l : List (Edge n)) (hl :
         rcases List.mem_append.1 hf with hf | hf
         · exact ⟨f, hf, hfx⟩
         · exact absurd (List.mem_singleton.1 hf ▸ hfx) hx
-      have hc := LinearMap.congr_fun (regionCE_comm_of_disjoint (q := q) t 0 α hd) (chanList t 0 α l X)
+      have hc := LinearMap.congr_fun (regionCE_comm_of_disjoint (q := q) t t' α hd) (chanList t t' α l X)
       simp only [LinearMap.comp_apply] at hc
       rw [hc, ih hl']
 
@@ -220,13 +222,13 @@ theorem partCE_chanList_singlesP {l : List (Edge n)} (hl : ∀ x : Fin n, ∃ e 
     rw [List.map_cons, siteTw_partCE_cons, siteTw_regionCE_singleton_chanList t α l (hl x), ih]
 
 /-- The Hilbert-Schmidt adjoint of a word of gate twirls is the reversed word. -/
-theorem hsRe_chanList (l : List (Edge n)) (X Y : MatA) :
-    Rqc.hsRe X (chanList t 0 α l Y) = Rqc.hsRe (chanList t 0 α l.reverse X) Y := by
+theorem hsRe_chanList {t' : ℕ} (l : List (Edge n)) (X Y : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
+    Rqc.hsRe X (chanList t t' α l Y) = Rqc.hsRe (chanList t t' α l.reverse X) Y := by
   induction l generalizing Y with
   | nil => rfl
   | cons e l ih =>
     rw [chanList_cons, ih, List.reverse_cons, chanList_append, chanList_cons, chanList_nil,
-      Rqc.hsRe_condExp (isCondExp_gateCE t 0 α e)]
+      Rqc.hsRe_condExp (isCondExp_gateCE t t' α e)]
 
 /-- A word of gate twirls is bimodular over the matrices fixed by the global twirl. -/
 theorem chanList_mul_mul_of_fixed (l : List (Edge n)) {A B : MatA} (hA : haarCE t 0 α A = A)

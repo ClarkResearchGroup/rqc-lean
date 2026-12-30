@@ -10,18 +10,26 @@ Take any list of two-site gates that connects all `n ≥ 2` sites, with independ
 called a window. Its `k`-copy average `M` maps a matrix `X` to the mean of `(U^{⊗k} ⊗ 1) X (U^{⊗k} ⊗ 1)†` over the
 circuit `U`. Let `E` be the same average for a Haar random unitary on all sites. Then
 
-  `‖M X - E X‖² ≤ (28/29) ‖X‖²` for every `X`,
+  `‖M X - E X‖² ≤ 2q/(q² + 1) ‖X‖²` for every `X`,
 
-with the Hilbert–Schmidt norm `‖X‖² = tr(X† X)`. So `M - E` has operator norm at most `√(28/29) < 0.983`. The constant
-does not depend on the local dimension `q ≥ 2`, on `n` or `k`, on the graph, on the order or the depth of the circuit,
-or on how often a pair of sites occurs.
+with the Hilbert–Schmidt norm `‖X‖² = tr(X† X)`. For qubits the factor is `4/5`, and it is smaller for larger `q`. So
+`M - E` has operator norm at most `√(4/5) < 0.895`. The constant does not depend on `n` or `k`, on the graph, on the
+order or the depth of the circuit, or on how often a pair of sites occurs.
 
 If a circuit is repeated periodically, `T` periods have the average `M^T`, and `M^T - E = (M - E)^T`. So one period of
 every periodic circuit has a spectral gap bounded below by an absolute constant.
 
 * `WindowGap`: the bound for one window.
 * `WindowProductGap`: a circuit that contains `T` disjoint windows, which may all be different, has the factor
-  `(28/29)^T`. The gates between the windows are arbitrary.
+  `(2q/(q² + 1))^T`. The gates between the windows are arbitrary.
+
+Now let each gate act on a random pair of sites, drawn with the probabilities `w`. Let `c` be the smallest probability
+that a gate crosses a cut, that is, has exactly one end in a given nonempty proper set of sites. Then the spectral gap of
+one random gate is `c` up to a constant factor that depends only on `q`, for every number `k ≥ 2` of copies and every
+graph.
+
+* `RandomGateGap`: the gap is at least `c (q − 1)² / (2 (q² + 1))` for every `k`; for qubits this is `c/10`.
+* `RandomGateGapUpper`: the gap is at most `c`, already for two copies.
 
 For two copies, `k = 2`, the best constant for each `n` and `q` is known, and one-dimensional brickwork attains it. Put
 `μ = 2q/(q² + 1) · cos(π/n)`.
@@ -51,7 +59,7 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-open ApproxDesign (moment circuitLaw)
+open ApproxDesign (moment circuitLaw randomEdgeLaw)
 
 /-- The squared Hilbert–Schmidt norm `tr(X† X)`, the sum of the squared absolute values of all entries. -/
 def sqNorm {ι : Type*} [Fintype ι] (X : Matrix ι ι ℂ) : ℝ := (Xᴴ * X).trace.re
@@ -59,20 +67,44 @@ def sqNorm {ι : Type*} [Fintype ι] (X : Matrix ι ι ℂ) : ℝ := (Xᴴ * X).
 /-- **The spectral gap of every circuit that connects all sites.** Let `S` be a list of gates on `n ≥ 2` sites of
 dimension `q ≥ 2` whose graph is connected. The average of `(U^{⊗k} ⊗ 1) X (U^{⊗k} ⊗ 1)†` over the circuit `S` with
 independent Haar gates differs from the average over a Haar random unitary on all sites by a matrix of squared
-Hilbert–Schmidt norm at most `28/29` times that of `X`, for every number `k` of copies, every reference system `R` and
-every matrix `X`. -/
+Hilbert–Schmidt norm at most `2q/(q² + 1)` times that of `X`, for every number `k` of copies, every reference system `R`
+and every matrix `X`. -/
 def WindowGap : Prop :=
   ∀ (q n k L : ℕ) (S : Fin L → Edge n), 2 ≤ q → 2 ≤ n → IsWindow (List.ofFn S) →
     ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ),
-      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ 28 / 29 * sqNorm X
+      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) * sqNorm X
 
 /-- **The gap of a product of different windows.** If the circuit `S` contains `T` disjoint windows, blocks of
-consecutive gates each of which connects all `n ≥ 2` sites, then the factor in `WindowGap` is `(28/29)^T`. The windows
-may be different, and the gates between them are arbitrary. -/
+consecutive gates each of which connects all `n ≥ 2` sites, then the factor in `WindowGap` is `(2q/(q² + 1))^T`. The
+windows may be different, and the gates between them are arbitrary. -/
 def WindowProductGap : Prop :=
   ∀ (q n k L T : ℕ) (S : Fin L → Edge n), 2 ≤ q → 2 ≤ n → HasWindows S T IsWindow →
     ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ),
-      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ (28 / 29) ^ T * sqNorm X
+      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤
+        (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ T * sqNorm X
+
+/-- **The spectral gap of random gates with any distribution of the pairs.** Each gate acts on a pair of the `n ≥ 2`
+sites drawn independently from the probability distribution `w`. If for every nonempty proper set of sites a gate has
+exactly one end in the set with probability at least `c`, then the average over `T` gates differs from the average over
+a Haar random unitary on all sites by at most `(1 − c (q − 1)² / (2 (q² + 1)))^T` in the operator norm for the
+Hilbert–Schmidt inner product, for every number `k` of copies and every reference system `R`. For qubits the factor is
+`1 − c/10`. For uniformly random edges of a connected graph with `E` edges and edge connectivity `m`, `c = m/E`. -/
+def RandomGateGap : Prop :=
+  ∀ (q n k T : ℕ) (w : Edge n → ℝ) (c : ℝ), 2 ≤ q → 2 ≤ n → IsCutBoundE w c →
+    ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ),
+      sqNorm (moment (randomEdgeLaw q w T) k X - moment (haar (Reg n q)) k X) ≤
+        ((1 - c * (((q : ℝ) - 1) ^ 2 / (2 * ((q : ℝ) ^ 2 + 1)))) ^ T) ^ 2 * sqNorm X
+
+/-- **The gap of random gates is at most the smallest cut.** Let `w` be a probability distribution on the pairs of
+sites, and let `0 ≤ c ≤ 1`. If the average over one random gate on two copies differs from the average over a Haar
+random unitary by at most `1 − c` in the operator norm for the Hilbert–Schmidt inner product, then every cut is crossed
+with probability at least `c`. A reference system with one state is enough. The norm does not decrease with the number
+of copies, so this bounds the gap for every `k ≥ 2`. -/
+def RandomGateGapUpper : Prop :=
+  ∀ (q n : ℕ) (w : Edge n → ℝ) (c : ℝ), 2 ≤ q → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → 0 ≤ c → c ≤ 1 →
+    (∀ X : Matrix ((Fin 2 → Reg n q) × Unit) ((Fin 2 → Reg n q) × Unit) ℂ,
+      sqNorm (moment (randomEdgeLaw q w 1) 2 X - moment (haar (Reg n q)) 2 X) ≤ (1 - c) ^ 2 * sqNorm X) →
+    IsCutBoundE w c
 
 /-- **The spectral gap for two copies, for every circuit that connects all sites.** Let `S` be a list of gates on
 `n ≥ 2` sites of dimension `q ≥ 2` whose graph is connected. On two copies, the average over the circuit `S` with

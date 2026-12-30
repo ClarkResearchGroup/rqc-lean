@@ -723,6 +723,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- weak 2-designs with relative error (statements in Results/Weak/Relative/SecondMoments.lean, variants in
 -- Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
+#print axioms StrongDesign.relativeDesignSharpWindows
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
@@ -1020,13 +1021,33 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean)
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
-#print axioms StrongKDesign.sqNorm_moment_sub_le_of_potRec
+#print axioms StrongKDesign.hsN_chanList_le_of_isWindow
+-- The spectral gap of random gates is the smallest cut up to a constant (statements in Results/SpectralGap.lean, proofs
+-- in Designs/Strong/Relative/RandomGateGap.lean)
+#print axioms StrongKDesign.randomGateGap
+#print axioms StrongKDesign.randomGateGapUpper
+#print axioms StrongKDesign.hsN_annChanW_sub_haarCE_le_of_cut
 -- The best constant for two copies, which one-dimensional brickwork attains (statements in Results/SpectralGap.lean,
 -- proofs in Designs/Weak/Relative/SecondMoments/{WindowGap, BrickworkExtremal}.lean)
 #print axioms StrongKDesign.twoCopyWindowGap
 #print axioms StrongKDesign.twoCopyWindowProductGap
 #print axioms StrongKDesign.brickworkTwoCopyNorm
 #print axioms StrongKDesign.brickworkExtremalTwoCopies
+-- The same constant for k copies (q ≥ 3, or q = 2 and k ≤ 3) and nearest-neighbour gates on an open chain, in any order
+-- (statements in Designs/Weak/Relative/HigherMoments/ChainGap/Statement.lean)
+#print axioms StrongKDesign.chainWindowGap
+#print axioms StrongKDesign.chainWindowProductGap
+#print axioms StrongKDesign.brickworkExtremalChain
+-- Two copies control k copies, for every random circuit: with an exponent on every graph, with equality on an open chain
+-- (statements in Designs/Weak/Relative/HigherMoments/TwoCopyControl/Statement.lean)
+#print axioms StrongKDesign.gapOfTwoCopies
+#print axioms StrongKDesign.gapOfTwoCopiesQubit
+#print axioms StrongKDesign.chainGapEqTwoCopies
+-- Its consequence for designs: 9 k strong 2-designs in a row form a strong k-design with relative error, and the version for
+-- 2-designs with an additive error (statements in Designs/Strong/Relative/FromTwoDesigns/Statement.lean)
+#print axioms StrongKDesign.strongRelOfStrongTwoDesigns
+#print axioms StrongKDesign.strongRelOfStrongTwoDesignsGeneral
+#print axioms StrongKDesign.strongRelOfTwoDesigns
 -- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge

@@ -184,6 +184,7 @@ import RqcLean.Matrix.Positive.IntegerCertificate
 import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Matrix.Positive.PseudoInverse
 import RqcLean.Matrix.Projections.AlmostOrthogonal
+import RqcLean.Matrix.Projections.AnyOrder
 import RqcLean.Matrix.Projections.Atoms
 import RqcLean.Matrix.Projections.Chain
 import RqcLean.Matrix.Projections.CommutingFamilies

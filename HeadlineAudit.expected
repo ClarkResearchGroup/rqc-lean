@@ -33,6 +33,8 @@
 'StrongKDesign.pathGapGe_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.windowGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.windowProductGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomGateGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.randomGateGapUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.twoCopyWindowGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.twoCopyWindowProductGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.brickworkTwoCopyNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
