@@ -131,17 +131,21 @@ theorem wallPair_gateCE_of_not_isConflict {e : Edge n} {S : Finset (Fin n)} (he 
   rw [wallPair_gateCE, gateCE_wallOp S e he]
   rfl
 
+/-- **The rule for two copies.** A gate with exactly one site in `S` replaces the pairing with `S` by `q/(q² + 1)` times
+the sum of the pairings with `S ∪ e` and `S \ e`. -/
+theorem wallPair_gateCE_of_isConflict (hq : 2 ≤ q) {e : Edge n} {S : Finset (Fin n)} (he : IsConflict S e)
+    (X : TwoMat n q) : wallPair (gateCE 2 0 Unit e X) S =
+      (((q : ℝ) / ((q : ℝ) ^ 2 + 1) : ℝ) : ℂ) *
+        (wallPair X (S ∪ {e.1.1, e.1.2}) + wallPair X (S \ {e.1.1, e.1.2})) := by
+  rw [wallPair_gateCE, gateCE_wallOp_cross hq he, Matrix.smul_mul, Matrix.trace_smul, Matrix.add_mul,
+    Matrix.trace_add, smul_eq_mul]
+  push_cast
+  rfl
+
 theorem norm_wallPair_gateCE_le (hq : 2 ≤ q) {e : Edge n} {S : Finset (Fin n)} (he : IsConflict S e) (X : TwoMat n q) :
     ‖wallPair (gateCE 2 0 Unit e X) S‖ ≤
       (q : ℝ) / ((q : ℝ) ^ 2 + 1) * (‖wallPair X (S ∪ {e.1.1, e.1.2})‖ + ‖wallPair X (S \ {e.1.1, e.1.2})‖) := by
-  have h : wallPair (gateCE 2 0 Unit e X) S =
-      (((q : ℝ) / ((q : ℝ) ^ 2 + 1) : ℝ) : ℂ) *
-        (wallPair X (S ∪ {e.1.1, e.1.2}) + wallPair X (S \ {e.1.1, e.1.2})) := by
-    rw [wallPair_gateCE, gateCE_wallOp_cross hq he, Matrix.smul_mul, Matrix.trace_smul, Matrix.add_mul,
-      Matrix.trace_add, smul_eq_mul]
-    push_cast
-    rfl
-  rw [h, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  rw [wallPair_gateCE_of_isConflict hq he, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
 
 /-- If `E X = 0`, then the pairings with the identity and with the global swap vanish. -/
