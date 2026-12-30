@@ -225,7 +225,7 @@ theorem exists_four_symmetries (U : UGι ι) :
 /-- **The four symmetries can be chosen measurably.** -/
 theorem exists_measurable_four_symmetries (ι : Type*) [Fintype ι] [DecidableEq ι] :
     ∃ r : UGι ι → Fin 4 → UGι ι, (∀ j, Measurable fun U => r U j) ∧ (∀ U j, r U j * r U j = 1) ∧
-      ∀ U, ∃ c : ℂ, ‖c‖ = 1 ∧
+      ∀ U : UGι ι, ∃ c : ℂ, ‖c‖ = 1 ∧
         (U : Matrix ι ι ℂ) = c • ((r U 0 * r U 1 * r U 2 * r U 3 : UGι ι) : Matrix ι ι ℂ) := by
   let S : Set (Metric.sphere (0 : ℂ) 1 × (Fin 4 → UGι ι)) := {x | ∀ j, x.2 j * x.2 j = 1}
   have hSc : IsClosed S := by
@@ -238,7 +238,7 @@ theorem exists_measurable_four_symmetries (ι : Type*) [Fintype ι] [DecidableEq
       (continuous_apply j).comp continuous_snd
     exact h2.mul h2
   have : CompactSpace S := isCompact_iff_compactSpace.1 hSc.isCompact
-  have hcs : ∀ c : Metric.sphere (0 : ℂ) 1, ‖(c : ℂ)‖ = 1 := fun c => by simpa using c.2
+  have hcs : ∀ c : Metric.sphere (0 : ℂ) 1, ‖(c : ℂ)‖ = 1 := fun c => by simp
   have hmem : ∀ (c : Metric.sphere (0 : ℂ) 1) (g : UGι ι), (c : ℂ) • (g : Matrix ι ι ℂ) ∈ unitaryGroup ι ℂ := by
     intro c g
     rw [mem_unitaryGroup_iff_mul_conjTranspose, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,

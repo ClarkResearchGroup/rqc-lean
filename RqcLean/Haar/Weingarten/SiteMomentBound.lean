@@ -75,10 +75,12 @@ theorem continuous_siteW : Continuous (siteW (δ₁ := δ₁) (δ₂ := δ₂)) 
   have h : Continuous (ptrL (δ₁ := δ₁) (δ₂ := δ₂)) := ptrL.continuous_of_finiteDimensional
   exact (Complex.continuous_re.comp (h.matrix_mul h).matrix_trace).div_const _
 
+omit [DecidableEq δ₁] in
 theorem continuous_siteComm : Continuous (siteComm (δ₁ := δ₁) (δ₂ := δ₂)) := by
   have h : Continuous (siteProj (δ₁ := δ₁) (δ₂ := δ₂)) := siteProj.continuous_of_finiteDimensional
   exact ((h.matrix_mul continuous_id).sub (continuous_id.matrix_mul h)).const_smul Complex.I
 
+omit [DecidableEq δ₁] in
 theorem continuous_dSiteComm_gen (H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Continuous fun M => dSiteComm M (gen M H) := by
   have h : Continuous (siteProj (δ₁ := δ₁) (δ₂ := δ₂)) := siteProj.continuous_of_finiteDimensional
   have hg : Continuous fun M => gen M H :=
@@ -93,6 +95,7 @@ def ibpTerm (φ φ' : ℝ → ℝ) (a b : δ₁ × δ₂) (M H : Matrix (δ₁ �
   ((2 * φ' (siteU M) : ℝ) : ℂ) * (H * siteComm M).trace * siteComm M a b +
     ((φ (siteU M) : ℝ) : ℂ) * dSiteComm M (gen M H) a b
 
+omit [DecidableEq δ₁] in
 theorem ibpTerm_add_smul (φ φ' : ℝ → ℝ) (a b : δ₁ × δ₂) (M H₁ H₂ : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) (c : ℂ) :
     ibpTerm φ φ' a b M (H₁ + c • H₂) = ibpTerm φ φ' a b M H₁ + c * ibpTerm φ φ' a b M H₂ := by
   have h1 : gen M (H₁ + c • H₂) = gen M H₁ + c • gen M H₂ := by
@@ -109,6 +112,7 @@ section Hypotheses
 
 variable [Nonempty δ₁] [Nonempty δ₂] {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} {φ φ' : ℝ → ℝ}
 
+omit [Nonempty δ₁] in
 theorem siteU_mem_Icc {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : IsUnitTraceless M) : siteU M ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨siteU_nonneg hM.isHermitian, siteU_le_one hM.isHermitian hM.trace_sq⟩
 
@@ -224,6 +228,7 @@ theorem trace_siteSwap (X : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : (sit
   (Equiv.prodComm δ₂ δ₁).sum_comp fun k => X k k
 
 omit [Nonempty δ₁] [Nonempty δ₂] in
+omit [DecidableEq δ₁] [DecidableEq δ₂] in
 theorem IsUnitTraceless.siteSwap (hω : IsUnitTraceless ω) : IsUnitTraceless (siteSwap ω) where
   isHermitian := Matrix.ext fun i j => congrFun (congrFun hω.isHermitian i.swap) j.swap
   trace_eq_zero := (trace_siteSwap ω).trans hω.trace_eq_zero
@@ -408,7 +413,6 @@ theorem site_scalar_two {a b u w κ ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : 0
   have h3 : b / a * (p * (a / b * (1 - w) - a * b * u) + p ^ 2 * κ) =
       p * (1 - w) - b ^ 2 * (u * p) + b / a * (p ^ 2 * κ) := by
     field_simp
-    ring
   rw [h3]
   linarith only [h1', h2, mul_nonneg hp0.le hw]
 
@@ -457,6 +461,7 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω)
     probReal_univ, one_smul] at h
   linarith only [h]
 
+omit [Nonempty δ₂] in
 /-- The two bounds combined, for any `s > 0`. -/
 theorem integral_siteU_rpow_le (hω : IsUnitTraceless ω) {ε c₁ c₂ s : ℝ} (hε : 0 < ε) (hs : 0 < s)
     (hA : ∫ g, (1 - siteW (rot ω g)) * (siteU (rot ω g) + ε) ^ (-(1 / 2) : ℝ) ∂haarι (δ₁ × δ₂) ≤ c₁)

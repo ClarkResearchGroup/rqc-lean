@@ -169,7 +169,8 @@ theorem normCas_eq [Nonempty κ] (e : ι ≃ κ × σ) :
     have h1 : pairSum t e (vecE X) = vecE (∑ r : Fin t, ∑ s : Fin t, regionPairProj e r s X) := by
       rw [pairSum, _root_.sum_apply, Fintype.sum_prod_type]
       simp only [hsCLM_vecE, map_sum]
-    have h2 : ((2 * t : ℂ) • (1 : EuclideanSpace ℂ ((Fin t → ι) × (Fin t → ι)) →L[ℂ] _) +
+    have h2 : ((2 * t : ℂ) • (1 : EuclideanSpace ℂ ((Fin t → ι) × (Fin t → ι)) →L[ℂ]
+        EuclideanSpace ℂ ((Fin t → ι) × (Fin t → ι))) +
         (((Fintype.card κ : ℂ)⁻¹) • hsCLM (swapPart t e) - (pairSum t e + pairSum t e))) (vecE X) =
         (2 * t : ℂ) • vecE X + (((Fintype.card κ : ℂ)⁻¹) • hsCLM (swapPart t e) (vecE X) -
           (pairSum t e (vecE X) + pairSum t e (vecE X))) := rfl
@@ -272,6 +273,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
   {eA : ι ≃ α × σa} {eB : ι ≃ β × σb} {eC : ι ≃ γ × σc} {eAB : ι ≃ (α × β) × σab} {eBC : ι ≃ (β × γ) × σbc}
   {eABC : ι ≃ (α × (β × γ)) × τ}
 
+omit [Fintype α] [DecidableEq α] [Fintype β] [Fintype γ] [DecidableEq γ] [Fintype σa] [Fintype σb] [Fintype σc]
+    [Fintype σbc] [Fintype τ] in
 /-- Matrices on the first and on the last of three regions commute. -/
 theorem commute_embFst_outer (hBC : ∀ M N, embFst eBC (M ⊗ₖ N) = embFst eB M * embFst eC N)
     (hABC : ∀ M N, embFst eABC (M ⊗ₖ N) = embFst eA M * embFst eBC N) (M : Matrix α α ℂ) (N : Matrix γ γ ℂ) :
@@ -345,6 +348,7 @@ theorem re_inner_normCas_union_le [Nonempty α] [Nonempty β] [Nonempty γ]
   rw [h6, norm_sq_vecE, ← hx, h7]
   linarith only [h1, h2, h3, h5]
 
+omit [Fintype σab] [Fintype σbc] in
 /-- The product of a contraction of `AB` and one of `BC` that have exactly one copy in common. -/
 theorem norm_pair_mul_pair_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst eA M * embFst eB N)
     (hBC : ∀ M N, embFst eBC (M ⊗ₖ N) = embFst eB M * embFst eC N) {p q : Fin t × Fin t}
@@ -365,6 +369,7 @@ theorem norm_pair_mul_pair_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst e
   exact (h1 _).trans (mul_le_mul_of_nonneg_left (hsRe_proj_apply_le (isHSProjection_regionPairProj eC _ _) X)
     (by positivity))
 
+omit [Fintype τ] in
 /-- The commutator of two contractions vanishes unless they have exactly one copy in common. -/
 theorem norm_commutator_pair_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst eA M * embFst eB N)
     (hBC : ∀ M N, embFst eBC (M ⊗ₖ N) = embFst eB M * embFst eC N)
@@ -391,7 +396,9 @@ theorem norm_commutator_pair_le (hAB : ∀ M N, embFst eAB (M ⊗ₖ N) = embFst
         (isHSProjection_regionPairProj eBC _ _).isStarProjection_hsCLM.isSelfAdjoint.star_eq]
     rw [h2]
     refine (norm_sub_le _ _).trans ?_
-    rw [norm_star]
+    rw [show ‖star (hsCLM (regionPairProj eAB p.1 p.2) * hsCLM (regionPairProj eBC q.1 q.2))‖ =
+      ‖hsCLM (regionPairProj eAB p.1 p.2) * hsCLM (regionPairProj eBC q.1 q.2)‖ from
+      ContinuousLinearMap.adjoint.norm_map _]
     have h3 : 2 / (Fintype.card β : ℝ) = 1 / Fintype.card β + 1 / Fintype.card β := by ring
     rw [h3]
     exact add_le_add h1 h1

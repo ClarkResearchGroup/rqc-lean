@@ -47,6 +47,7 @@ def siteProj : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ →ₗ[ℂ] Matrix (
   map_add' X Y := by rw [map_add, Matrix.add_kronecker, smul_add]
   map_smul' c X := by rw [map_smul, Matrix.smul_kronecker, smul_comm, RingHom.id_apply]
 
+omit [Fintype δ₁] [DecidableEq δ₁] in
 theorem siteProj_apply (X : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
     siteProj X = (Fintype.card δ₂ : ℂ)⁻¹ • (ptrR X ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) := rfl
 
@@ -67,6 +68,7 @@ def dSiteComm (M D : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ�
 /-- the generator of `M ↦ e^(-iθH) M e^(iθH)` -/
 def gen (M H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ := Complex.I • (M * H - H * M)
 
+omit [DecidableEq δ₁] in
 theorem trace_siteProj_mul (X Y : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
     (siteProj X * Y).trace = (Fintype.card δ₂ : ℂ)⁻¹ * (ptrR X * ptrR Y).trace := by
   rw [siteProj_apply, Matrix.smul_mul, Matrix.trace_smul, trace_kronecker_one_mul, smul_eq_mul]
@@ -82,15 +84,18 @@ theorem isHermitian_ptrL {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM 
   change (ptraceLeft M)ᴴ = ptraceLeft M
   rw [← ptraceLeft_conjTranspose, hM.eq]
 
+omit [Fintype δ₁] [DecidableEq δ₁] in
 theorem isHermitian_siteProj {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (siteProj M).IsHermitian := by
   rw [Matrix.IsHermitian, siteProj_apply, Matrix.conjTranspose_smul, Matrix.conjTranspose_kronecker,
     (isHermitian_ptrR hM).eq, Matrix.conjTranspose_one, star_inv₀, star_natCast]
 
+omit [DecidableEq δ₁] in
 theorem isHermitian_siteComm {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (siteComm M).IsHermitian := by
   rw [Matrix.IsHermitian, siteComm, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_mul, hM.eq, (isHermitian_siteProj hM).eq, Complex.star_def, Complex.conj_I, neg_smul,
     ← smul_neg, neg_sub]
 
+omit [DecidableEq δ₁] in
 theorem ofReal_siteU {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) :
     ((siteU M : ℝ) : ℂ) = (siteProj M * M).trace := by
   rw [trace_siteProj_mul, siteU, Complex.ofReal_div,
@@ -205,6 +210,7 @@ theorem sum_sandwich_siteProj (A B C D : Matrix (δ₁ × δ₂) (δ₁ × δ₂
         simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
         exact Finset.sum_comm
 
+omit [Fintype δ₂] in
 theorem ptrL_one : ptrL (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = (Fintype.card δ₁ : ℂ) • 1 := by
   change ptraceLeft (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = _
   rw [← Matrix.one_kronecker_one, ptraceLeft_kronecker, Matrix.trace_one]
@@ -276,6 +282,7 @@ theorem hasDerivAt_siteU (hX : HasDerivAt X D 0) (h0 : X 0 = M) :
 
 end Derivatives
 
+omit [DecidableEq δ₁] in
 /-- `tr (Z D) = tr (H · i[Z, M])` for the derivative `D = i [M, H]` -/
 theorem trace_siteProj_mul_gen (M H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
     (siteProj M * gen M H).trace = (H * siteComm M).trace := by
@@ -369,6 +376,7 @@ theorem siteW_nonneg (hM : M.IsHermitian) : 0 ≤ siteW M := by
   rw [hsRe, (isHermitian_ptrL hM).eq] at h
   exact div_nonneg h (Nat.cast_nonneg _)
 
+omit [Nonempty δ₁] in
 /-- `‖M - Z‖² = 1 - u` -/
 theorem hsRe_sub_siteProj (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (M - siteProj M) (M - siteProj M) = 1 - siteU M := by
@@ -390,6 +398,7 @@ theorem hsRe_sub_siteProj (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
 def siteProj₂ (M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ :=
   (Fintype.card δ₁ : ℂ)⁻¹ • ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ ptrL M)
 
+omit [DecidableEq δ₂] [Nonempty δ₂] in
 /-- `‖M - Y‖² = 1 - w` -/
 theorem hsRe_sub_siteProj₂ (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (M - siteProj₂ M) (M - siteProj₂ M) = 1 - siteW M := by
@@ -412,12 +421,15 @@ theorem hsRe_sub_siteProj₂ (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
   rw [hsRe_sub_left, hsRe_sub_right, hsRe_sub_right, hsRe_symm M (siteProj₂ M), e1, e2, e3]
   ring
 
+omit [Nonempty δ₁] in
 theorem siteU_le_one (hM : M.IsHermitian) (h1 : (M * M).trace = 1) : siteU M ≤ 1 := by
   linarith only [hsRe_self_nonneg (M - siteProj M), hsRe_sub_siteProj hM h1]
 
+omit [DecidableEq δ₂] [Nonempty δ₂] in
 theorem siteW_le_one (hM : M.IsHermitian) (h1 : (M * M).trace = 1) : siteW M ≤ 1 := by
   linarith only [hsRe_self_nonneg (M - siteProj₂ M), hsRe_sub_siteProj₂ hM h1]
 
+omit [Nonempty δ₁] in
 /-- the squared norm of `i [Z, M]` if `M` is replaced by `R = M - Y` with `Y` in the commutant of `Z` -/
 theorem hsRe_siteComm_le (hM : M.IsHermitian) {R : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
     (hR : siteProj M * M - M * siteProj M = siteProj M * R - R * siteProj M) :
@@ -441,6 +453,7 @@ theorem hsRe_siteComm_le (hM : M.IsHermitian) {R : Matrix (δ₁ × δ₂) (δ�
   rw [hzz]
   ring
 
+omit [Nonempty δ₁] in
 /-- `κ ≤ (2/|δ₂|) u (1 - u)` -/
 theorem siteKappa_le_self (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ₂ * siteU M * (1 - siteU M) := by
@@ -456,7 +469,8 @@ theorem siteKappa_le (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
   refine hsRe_siteComm_le hM ?_
   have h2 : siteProj M * siteProj₂ M = siteProj₂ M * siteProj M := by
     rw [siteProj_apply, siteProj₂, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-      ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
+      ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one,
+      smul_comm]
   rw [Matrix.mul_sub, Matrix.sub_mul, h2]
   abel
 
