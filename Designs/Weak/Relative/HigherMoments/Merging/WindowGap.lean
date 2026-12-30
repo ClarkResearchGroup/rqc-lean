@@ -152,7 +152,7 @@ theorem MergeRec.wordGain_of_isWindow {K : List (Edge n) → List (Finset (Fin n
       rintro (h | h)
       · exact Finset.ne_empty_of_mem hx h
       · exact hu h
-    obtain ⟨e, he, hc'⟩ := exists_conflict_of_isWindow hW hV
+    obtain ⟨e, he, hc'⟩ := Coins.exists_conflict_of_isWindow hW hV
     exact (hK.window_step hc hl W P hP).2 ⟨A, hA, e, he, hc'⟩
 
 /-! ## Repeated reflection of a word -/
@@ -195,7 +195,7 @@ theorem exists_gate_of_isWindow (hn : 2 ≤ n) {W : List (Edge n)} (hW : IsWindo
     · have h1 := congrArg Finset.card h
       rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at h1
       omega
-  obtain ⟨e, he, hc⟩ := exists_conflict_of_isWindow hW hV
+  obtain ⟨e, he, hc⟩ := Coins.exists_conflict_of_isWindow hW hV
   refine ⟨e, he, ?_⟩
   rcases hc with ⟨h, -⟩ | ⟨-, h⟩
   · exact Or.inl (Finset.mem_singleton.1 h)
