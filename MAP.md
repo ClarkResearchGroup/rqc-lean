@@ -39,9 +39,9 @@ Folders of `Designs/`:
 | `KCopies/` | the steps of the `k`-design proof that do not depend on the architecture: averages, pairs of a forward and a conjugate copy, `Step1EntropyGrows/` to `Step8PairsBack/`, and `TwoHalves/` (`cascadeLift`, joining the two halves of a circuit). Guide: `Designs/KCopies/README.md` |
 | `Strong/Additive/SecondMoments/` | strong 2-designs per architecture: `Sweeps/`, `RandomEdges/`, `Matchings/`, `Trees/`; `ArchitecturesStatement.lean` has variants of the explicit bounds that are not in `Results/` |
 | `Strong/Additive/HigherMoments/` | strong `k`-designs: `Criteria/` (any fixed circuit with enough connected windows), `Sweeps/` (with designed schedules in `Sweeps/Chosen/`), `RandomEdges/`, `Matchings/` |
-| `Strong/Relative/` | strong `k`-designs with relative error: one-dimensional brickwork, random matchings, uniformly random pairs; `BurnIn.lean` has the criterion behind the three |
+| `Strong/Relative/` | strong `k`-designs with relative error: one-dimensional brickwork, random matchings, uniformly random pairs; `BurnIn.lean` has the criterion behind the three. `DegreeDecay/`: Theorem 19 of Li for every `q` (two brickwork layers contract traceless operators on `j` copies by a power of `j`), and the depth `n k / log k` for brickwork, matchings and grids |
 | `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture |
-| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality), `Criteria/` (any fixed circuit), `RandomEdges/` |
+| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality; `Capped*.lean`: removing copies when small blocks remain), `Criteria/` (any fixed circuit), `RandomEdges/`, `Matchings/`, `Brickwork/` (depth `k + log(n/ε)`). `RandomEdges/Boundary.lean`, `Criteria/Boundary.lean`, `BoundaryExamples.lean`: bounds through the boundaries of sets of at most `log 2k` sites |
 | `LowerBounds/` | proofs of lower bounds on designs that no upper-bound proof uses, one folder per theorem. Guide: `Designs/LowerBounds/README.md` |
 
 ## The libraries
