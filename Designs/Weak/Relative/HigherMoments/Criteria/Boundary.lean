@@ -13,12 +13,12 @@ The proof of `RelWindowsBoundary` (`Results/Weak/Relative/HigherMomentsBoundary.
 
 * `gateWt V p`: the total weight of the gates with the property `p` in a list `V` of gates with weights.
 * `GateWeights k h V`: the weights satisfy the conditions of `HasBoundary k h`.
-* `JoinsBlocks P e`: the gate `e` does not have both ends in one block of the partition `P`.
-* `gatePot V P = Φ(P) + gateWt V (JoinsBlocks P) / 1500`: the potential of the proof, with `Φ = potPhi`, for the list `V` of
+* `Across P e`: the gate `e` does not have both ends in one block of the partition `P`.
+* `gatePot V P = Φ(P) + gateWt V (Across P) / 1500`: the potential of the proof, with `Φ = potPhi`, for the list `V` of
   the gates that are still to come.
 * `window_claim_weights`: an exponential bound in the potential `gatePot V` before the gates `V` gives the same bound in
   the potential `Φ` after them.
-* `mul_restCap_le_gateWt`: `gateWt V (JoinsBlocks P)` is at least `h / 10` times the sum of `min(|A|, m)` over the blocks
+* `mul_restCap_le_gateWt`: `gateWt V (Across P)` is at least `h / 10` times the sum of `min(|A|, m)` over the blocks
   other than a largest one.
 * `capGain_window`: so every window has the gain `h / (3 · 10⁹)`, for the potential of its own gates before it and the
   potential of the gates of the next window after it.
@@ -31,8 +31,8 @@ The proof of `RelWindowsBoundary` (`Results/Weak/Relative/HigherMomentsBoundary.
 blocks of `P` and they merge, then no gate starts to join different blocks. If they split, then the two ends of the gate
 become blocks of their own, so only the gates at these two sites can start to join different blocks. Their total weight
 is at most `2`, and the decrease of `Φ` pays for it. At the end of the window no gate is left, so the exponent contains
-`Φ(P)` only. For the gates `V` of the next window this is `gatePot V P - gateWt V (JoinsBlocks P) / 1500`, and
-`gateWt V (JoinsBlocks P)` is at least half of the sum of the weights across the blocks. So the recursion in the number of
+`Φ(P)` only. For the gates `V` of the next window this is `gatePot V P - gateWt V (Across P) / 1500`, and
+`gateWt V (Across P)` is at least half of the sum of the weights across the blocks. So the recursion in the number of
 copies (`exists_start_of_gain`) applies, with the potential of the next window after every step. One more window removes
 the weights from the exponent, and `hsN_partCE_singlesP_le_of_start` gives the partition into single sites; it uses only
 that every window is connected.
@@ -197,11 +197,11 @@ theorem GateWeights.isWindow {k : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) {h : ℝ} (
 /-! ## Gates between different blocks -/
 
 /-- The gate `e` does not have both ends in one block of `P`. -/
-def JoinsBlocks (P : List (Finset (Fin n))) (e : Edge n) : Prop := ¬ ∃ A ∈ P, e.1.1 ∈ A ∧ e.1.2 ∈ A
+def Across (P : List (Finset (Fin n))) (e : Edge n) : Prop := ¬ ∃ A ∈ P, e.1.1 ∈ A ∧ e.1.2 ∈ A
 
 /-- After a merge no gate starts to join different blocks. -/
-theorem joins_merge {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e : Edge n} (h : JoinsBlocks ((A ∪ B) :: R) e) :
-    JoinsBlocks (A :: B :: R) e := by
+theorem across_merge {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e : Edge n} (h : Across ((A ∪ B) :: R) e) :
+    Across (A :: B :: R) e := by
   rintro ⟨S, hS, hx, hy⟩
   simp only [List.mem_cons] at hS
   rcases hS with rfl | rfl | hS
@@ -210,8 +210,8 @@ theorem joins_merge {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e : Edge
   · exact h ⟨S, List.mem_cons_of_mem _ hS, hx, hy⟩
 
 /-- After a split at the gate `f` only gates at the ends of `f` can start to join different blocks. -/
-theorem joins_split {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e f : Edge n} (h : JoinsBlocks (splitP f A B R) e) :
-    JoinsBlocks (A :: B :: R) e ∨ (e.1.1 = f.1.1 ∨ e.1.2 = f.1.1) ∨ (e.1.1 = f.1.2 ∨ e.1.2 = f.1.2) := by
+theorem across_split {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e f : Edge n} (h : Across (splitP f A B R) e) :
+    Across (A :: B :: R) e ∨ (e.1.1 = f.1.1 ∨ e.1.2 = f.1.1) ∨ (e.1.1 = f.1.2 ∨ e.1.2 = f.1.2) := by
   by_contra hne
   simp only [not_or] at hne
   obtain ⟨h1, ha, hb⟩ := hne
@@ -225,7 +225,7 @@ theorem joins_split {A B : Finset (Fin n)} {R : List (Finset (Fin n))} {e f : Ed
 /-! ## The claim for one window -/
 
 /-- The potential `Φ(P)` plus `1 / 1500` times the weight of the gates of `V` between different blocks of `P`. -/
-def gatePot (V : List (Edge n × ℝ)) (P : List (Finset (Fin n))) : ℝ := potPhi P + 1 / 1500 * gateWt V (JoinsBlocks P)
+def gatePot (V : List (Edge n × ℝ)) (P : List (Finset (Fin n))) : ℝ := potPhi P + 1 / 1500 * gateWt V (Across P)
 
 theorem gatePot_nonneg {V : List (Edge n × ℝ)} (hV : ∀ v ∈ V, 0 ≤ v.2) (P : List (Finset (Fin n))) :
     0 ≤ gatePot V P :=
@@ -233,9 +233,9 @@ theorem gatePot_nonneg {V : List (Edge n × ℝ)} (hV : ∀ v ∈ V, 0 ≤ v.2) 
 
 theorem gatePot_perm (V : List (Edge n × ℝ)) {P P' : List (Finset (Fin n))} (h : P.Perm P') :
     gatePot V P = gatePot V P' := by
-  have h1 : (JoinsBlocks P : Edge n → Prop) = JoinsBlocks P' := by
+  have h1 : (Across P : Edge n → Prop) = Across P' := by
     funext e
-    simp only [JoinsBlocks, h.mem_iff]
+    simp only [Across, h.mem_iff]
   rw [gatePot, gatePot, iter_potPhi_perm h, h1]
 
 /-- One gate that joins the blocks `A` and `B`: if at most `s` is added to the exponent for the merged and for the split
@@ -297,21 +297,21 @@ theorem window_claim_weights {K : List (Edge n) → List (Finset (Fin n)) → �
       generalize (P.erase A).erase B = R at hperm
       have hP' := hP.perm hperm
       rw [hK.perm _ _ _ hP hperm, gatePot_perm V hperm]
-      refine le_of_le_of_eq (merge_step_add (b := b + a * (1 / 1500 * gateWt V (JoinsBlocks (A :: B :: R)))) (s := a / 750)
+      refine le_of_le_of_eq (merge_step_add (b := b + a * (1 / 1500 * gateWt V (Across (A :: B :: R)))) (s := a / 750)
         ha ha' (by linarith only [ha]) hP' h₁ h₂ (hK.merge l e A B R hP' h₁ h₂)
         ((hl _ hP'.merge).trans (Real.exp_le_exp.2 ?_)) ((hl _ (hP'.split h₁ h₂)).trans (Real.exp_le_exp.2 ?_))) ?_
-      · have h3 : gateWt ((e, c) :: V) (JoinsBlocks ((A ∪ B) :: R)) ≤ gateWt V (JoinsBlocks (A :: B :: R)) := by
+      · have h3 : gateWt ((e, c) :: V) (Across ((A ∪ B) :: R)) ≤ gateWt V (Across (A :: B :: R)) := by
           rw [gateWt_cons_neg fun h => h ⟨_, List.mem_cons_self, Finset.mem_union_left _ h₁,
             Finset.mem_union_right _ h₂⟩]
-          exact gateWt_mono hV' fun _ => joins_merge
+          exact gateWt_mono hV' fun _ => across_merge
         rw [gatePot]
         linarith only [mul_le_mul_of_nonneg_left h3 ha, ha]
-      · have h3 : gateWt V (JoinsBlocks (splitP e A B R)) ≤ gateWt V (JoinsBlocks (A :: B :: R)) +
+      · have h3 : gateWt V (Across (splitP e A B R)) ≤ gateWt V (Across (A :: B :: R)) +
             (gateWt V (fun f => f.1.1 = e.1.1 ∨ f.1.2 = e.1.1) + gateWt V fun f => f.1.1 = e.1.2 ∨ f.1.2 = e.1.2) :=
-          (gateWt_mono hV' fun _ => joins_split).trans
+          (gateWt_mono hV' fun _ => across_split).trans
             ((gateWt_or_le hV' _ _).trans (add_le_add_right (gateWt_or_le hV' _ _) _))
-        have h4 : gateWt ((e, c) :: V) (JoinsBlocks (splitP e A B R)) ≤ c + gateWt V (JoinsBlocks (splitP e A B R)) := by
-          by_cases h : JoinsBlocks (splitP e A B R) e
+        have h4 : gateWt ((e, c) :: V) (Across (splitP e A B R)) ≤ c + gateWt V (Across (splitP e A B R)) := by
+          by_cases h : Across (splitP e A B R) e
           · rw [gateWt_cons_pos h]
           · rw [gateWt_cons_neg h]
             exact le_add_of_nonneg_left hc
@@ -319,7 +319,7 @@ theorem window_claim_weights {K : List (Edge n) → List (Finset (Fin n)) → �
         rw [gateWt_cons_pos (Or.inl rfl)] at h5
         have h6 := hs e.1.2
         rw [gateWt_cons_pos (Or.inr rfl)] at h6
-        have h7 : gateWt ((e, c) :: V) (JoinsBlocks (splitP e A B R)) ≤ gateWt V (JoinsBlocks (A :: B :: R)) + 2 := by
+        have h7 : gateWt ((e, c) :: V) (Across (splitP e A B R)) ≤ gateWt V (Across (A :: B :: R)) + 2 := by
           linarith only [h3, h4, h5, h6, hc]
         rw [gatePot]
         linarith only [mul_le_mul_of_nonneg_left h7 ha]
@@ -331,13 +331,13 @@ theorem window_claim_weights {K : List (Edge n) → List (Finset (Fin n)) → �
 
 /-- The sum over the blocks of the weight across them counts every gate between different blocks at most twice. -/
 theorem sum_gateWt_le {V : List (Edge n × ℝ)} (hV : ∀ v ∈ V, 0 ≤ v.2) {P : List (Finset (Fin n))} (hP : ValidP P) :
-    ∑ A ∈ P.toFinset.filter (fun A => A ≠ ∅), gateWt V (IsConflict A) ≤ 2 * gateWt V (JoinsBlocks P) := by
+    ∑ A ∈ P.toFinset.filter (fun A => A ≠ ∅), gateWt V (IsConflict A) ≤ 2 * gateWt V (Across P) := by
   classical
   induction V with
   | nil => simp [gateWt_nil]
   | cons v V ih =>
     have ih := ih fun v hv => hV v (List.mem_cons_of_mem _ hv)
-    by_cases h : JoinsBlocks P v.1
+    by_cases h : Across P v.1
     · have h1 : ∀ A : Finset (Fin n), gateWt (v :: V) (IsConflict A) =
           (if IsConflict A v.1 then v.2 else 0) + gateWt V (IsConflict A) := fun A => by
         by_cases hA : IsConflict A v.1
@@ -359,7 +359,7 @@ theorem sum_gateWt_le {V : List (Edge n × ℝ)} (hV : ∀ v ∈ V, 0 ≤ v.2) {
 other than a largest one. -/
 theorem mul_restCap_le_gateWt (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {h : ℝ} (hh : 0 ≤ h) {V : List (Edge n × ℝ)}
     (hV : GateWeights k h V) {P : List (Finset (Fin n))} (hP : ValidP P) {B : Finset (Fin n)} (hB : B ∈ P)
-    (hmax : ∀ A ∈ P, A.card ≤ B.card) : h / 10 * restCap (capLen q k) B P ≤ gateWt V (JoinsBlocks P) := by
+    (hmax : ∀ A ∈ P, A.card ≤ B.card) : h / 10 * restCap (capLen q k) B P ≤ gateWt V (Across P) := by
   have h1 := mul_restCap_le_sum hq hk hh (f := fun A => gateWt V (IsConflict A))
     (fun A => gateWt_nonneg hV.nonneg _) hV.cut hP hB hmax
   linarith only [h1, sum_gateWt_le hV.nonneg hP]

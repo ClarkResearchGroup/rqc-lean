@@ -3173,7 +3173,7 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `hsN_smul_real` (`Misc/Designs/StrongKDesign/IntervalProj/RegionBounds`) | `hsN_csmul` (`RqcLean/Entropy/Factorization/JensenShannon`) |
 | `cutGates` in `Designs/LowerBounds/RelativeMixed/Statement` | same name, in `Results/LowerBounds/RelativeError` |
 | `RelativeOrder.{flip, sum_filter_reW, card_adj, card_cross}` (`Designs/LowerBounds/RelativeInK/Proof`) | deleted; `sum_reW` and `cutW_reW` are taken from `Designs/Graphs/EdgeWeight` |
-| `leftE`, `crossE`, `edgePot`, `window_claim_edges`, `window_claim_covers`, `mul_restCap_le_crossE`, `hsN_covers_le` (`Designs/Weak/Relative/HigherMoments/Criteria/Boundary`) | `gateWt`, `JoinsBlocks`, `gatePot`, `window_claim_weights`, `mul_restCap_le_gateWt`, `hsN_window_le`: weights of gates in place of edges of a graph |
+| `leftE`, `crossE`, `edgePot`, `window_claim_edges`, `window_claim_covers`, `mul_restCap_le_crossE`, `hsN_covers_le` (`Designs/Weak/Relative/HigherMoments/Criteria/Boundary`) | `gateWt`, `Across`, `gatePot`, `window_claim_weights`, `mul_restCap_le_gateWt`, `hsN_window_le`: weights of gates in place of edges of a graph |
 | `sum_cutEdges_le`, `le_two_mul_degree`, `exists_covers_of_window`, `edgePot_nonneg` (same file) | `sum_gateWt_le`, `GateWeights.le_two`, `exists_window_weights`, `gatePot_nonneg` |
 | `mem_leftE`, `card_leftE_nil`, `leftE_perm`, `leftE_eq_empty`, `leftE_inside`, `leftE_merge`, `card_leftE_split` (same file) | removed |
 
