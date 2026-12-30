@@ -9,12 +9,14 @@ The proof of `StrongRelOfTwoDesigns`. Write `Φ` for the average over a random c
 
 1. On two copies, `Φ - E` of one block sends every state to a matrix of trace norm at most `a`: this is the hypothesis,
    without a reference system (`traceBound_schedDiff`).
-2. For blocks run one after the other, `Φ - E` is the product of the differences of the blocks (`schedDiff_append`), and the
-   bounds multiply: `T` blocks have the bound `a^T` (`traceBound_concat`).
+2. For blocks run one after the other, `Φ - E` is the product of the differences of the blocks (`schedDiff_append`), and
+   the bounds multiply: `T` blocks have the bound `a^T` (`traceBound_concat`).
 3. In the Hilbert–Schmidt norm this is `‖Φ - E‖ ≤ δ` with `δ = 2 q^n a^T` on two copies (`TraceBound.hsN_le`).
-4. Two copies control all others: `‖Φ - E‖ ≤ δ^(1/3)` for every choice of `k` queries to `U` and `Ū`
+4. Two copies control all others: `‖Φ - E‖ ≤ δ^0.42` for every choice of `k` queries to `U` and `Ū`
    (`hsN_schedCE_le_of_decay`, `hsN_schedCE_le_of_decay_qubit`).
-5. A Hilbert–Schmidt bound `δ^(1/3)` gives the relative error `q^(2nk) δ^(1/3)` (`isStrongRelativeDesign_of_hsN`).
+5. A Hilbert–Schmidt bound `δ^0.42` gives the relative error `q^(2nk) δ^0.42` (`isStrongRelativeDesign_of_hsN`). It is
+   at most `ε` if `δ q^(4.8nk) ≤ ε^2.4`, because `0.42 · 2.4 ≥ 1` (`pow_mul_rpow_le_of_log_le`). Because of
+   `2 q^n ≤ q^(2nk)` this follows from `a^T q^(6.8nk) ≤ ε^2.4`, the condition on `T` in the statement.
 
 Step 4 is where the gates have to be Haar random.
 
@@ -109,66 +111,41 @@ theorem hsN_schedCE_le_of_traceBound (hq : 1 ≤ q) {S : RandomSchedule n} {b : 
 
 /-! ## The theorem -/
 
-/-- The number of blocks of the theorem: `a^T q^(8m) ≤ ε³`. -/
-theorem pow_mul_pow_le_of_div_log_le (hq : 1 ≤ q) {a ε : ℝ} {m T : ℕ} (ha : 0 < a) (ha1 : a < 1) (hε : 0 < ε)
-    (hT : (8 * (m * Real.log q) + 3 * Real.log (1 / ε)) / Real.log (1 / a) ≤ T) :
-    a ^ T * (q : ℝ) ^ (8 * m) ≤ ε ^ 3 := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  rw [div_le_iff₀ (Real.log_pos (one_lt_one_div ha ha1))] at hT
-  simp only [one_div, Real.log_inv] at hT
-  have e1 : a ^ T = Real.exp (T * Real.log a) := by rw [Real.exp_nat_mul, Real.exp_log ha]
-  have e2 : (q : ℝ) ^ (8 * m) = Real.exp ((8 * m : ℕ) * Real.log q) := by rw [Real.exp_nat_mul, Real.exp_log hq0]
-  have e3 : ε ^ 3 = Real.exp ((3 : ℕ) * Real.log ε) := by rw [Real.exp_nat_mul, Real.exp_log hε]
-  rw [e1, e2, e3, ← Real.exp_add]
-  refine Real.exp_le_exp.2 ?_
-  push_cast
-  linarith only [hT]
-
 /-- **Approximate 2-designs form a strong `k`-design with relative error**: the proof of `StrongRelOfTwoDesigns`. -/
 theorem strongRelOfTwoDesigns : StrongRelOfTwoDesigns := by
   intro q n k Bs a ε hq hn hk ha ha1 hε hε1 hB hT
   have hq1 : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
-  have hnk : 1 ≤ n * k := Nat.mul_pos (by omega) hk
-  have hkey : a ^ Bs.length * (q : ℝ) ^ (8 * (n * k)) ≤ ε ^ 3 :=
-    pow_mul_pow_le_of_div_log_le (m := n * k) (by omega) ha ha1 hε (by rw [Nat.cast_mul]; exact hT)
-  have hε3 : ε ^ 3 ≤ 1 := pow_le_one₀ hε.le hε1
+  have hq0 : (0 : ℝ) < q := one_pos.trans hq1
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hε0 : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (one_le_one_div hε hε1)
+  have hL : 0 < Real.log q := Real.log_pos hq1
+  have hl2 : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
+  have hL1 : Real.log q ≤ n * Real.log q := le_mul_of_one_le_left hL.le hn1
+  have hL2 : n * Real.log q ≤ n * k * Real.log q :=
+    mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by linarith only [hn1]) hk1) hL.le
+  rw [div_le_iff₀ (Real.log_pos (one_lt_one_div ha ha1)), one_div a, Real.log_inv,
+    show (6.8 : ℝ) = 34 / 5 by norm_num, show (2.4 : ℝ) = 12 / 5 by norm_num] at hT
   have hne : Bs ≠ [] := by
     rintro rfl
-    rw [List.length_nil, pow_zero, one_mul] at hkey
-    exact absurd (hkey.trans hε3) (not_le.2 (one_lt_pow₀ hq1 (by omega)))
-  have hD := traceBound_concat ha.le Bs hne fun B h => traceBound_schedDiff (hB B h)
+    rw [List.length_nil, Nat.cast_zero, zero_mul] at hT
+    linarith only [hT, hε0, hL, hL1, hL2]
   have hA : 0 < a ^ Bs.length := pow_pos ha _
-  obtain ⟨A, hAdef⟩ : ∃ A : ℝ, A = a ^ Bs.length := ⟨_, rfl⟩
-  rw [← hAdef] at hkey hD hA
-  have h2 := hsN_schedCE_le_of_traceBound (by omega) hA.le hD
-  have hQ : (q : ℝ) ^ (k * n) = (q : ℝ) ^ (n * k) := by rw [mul_comm]
-  have hQ1 : (q : ℝ) ≤ (q : ℝ) ^ (n * k) := le_self_pow₀ hq1.le (by omega)
-  have hQn : (q : ℝ) ^ n ≤ (q : ℝ) ^ (n * k) := pow_le_pow_right₀ hq1.le (Nat.le_mul_of_pos_right n hk)
-  rw [mul_comm 8, pow_mul] at hkey
-  obtain ⟨Q, hQdef⟩ : ∃ Q : ℝ, Q = (q : ℝ) ^ (n * k) := ⟨_, rfl⟩
-  obtain ⟨δ, hδdef⟩ : ∃ δ : ℝ, δ = 2 * A * (q : ℝ) ^ n := ⟨_, rfl⟩
-  rw [← hQdef] at hkey hQ hQ1 hQn
-  rw [← hδdef] at h2
-  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hQ0 : 1 ≤ Q := hq1.le.trans hQ1
-  have hδ0 : 0 ≤ δ := by rw [hδdef]; positivity
-  have h3 : 2 * (q : ℝ) ^ n ≤ Q * Q := mul_le_mul (hq2.trans hQ1) hQn (by positivity) (by linarith only [hQ0])
-  have h4 : δ * Q ^ 6 ≤ ε ^ 3 := by
-    refine le_trans (le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left h3 (show 0 ≤ A * Q ^ 6 by positivity)))
-      (le_of_eq_of_le ?_ hkey)
-    · rw [hδdef]; ring
-    · ring
-  have hδ1 : δ ≤ 1 := (le_mul_of_one_le_right hδ0 (one_le_pow₀ hQ0)).trans (h4.trans hε3)
-  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = δ ^ (1 / 3 : ℝ) := ⟨_, rfl⟩
-  have hx0 : 0 ≤ x := hx ▸ Real.rpow_nonneg hδ0 _
-  have hx1 : x ≤ 1 := hx ▸ Real.rpow_le_one hδ0 hδ1 (by norm_num)
-  have hx3 : x ^ 3 = δ := by
-    rw [hx, ← Real.rpow_natCast, ← Real.rpow_mul hδ0, show (1 / 3 : ℝ) * ((3 : ℕ) : ℝ) = 1 by norm_num, Real.rpow_one]
-  refine isStrongRelativeDesign_scheduleLaw_of_decay hq hn hx0 hx1 (hx3 ▸ purityDecay_of_hsN hq hδ0 h2) ?_
-  rw [hQ]
-  refine (pow_le_pow_iff_left₀ (by positivity) hε.le three_ne_zero).1 (le_of_eq_of_le ?_ h4)
-  rw [← hx3]
-  ring
+  have h2 := hsN_schedCE_le_of_traceBound (by omega) hA.le
+    (traceBound_concat ha.le Bs hne fun B h => traceBound_schedDiff (hB B h))
+  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ, δ = 2 * a ^ Bs.length * (q : ℝ) ^ n := ⟨_, rfl⟩
+  rw [← hδ] at h2
+  have hδ0 : 0 < δ := by rw [hδ]; positivity
+  have hlog : Real.log δ = Real.log 2 + Bs.length * Real.log a + n * Real.log q := by
+    rw [hδ, Real.log_mul (by positivity) (by positivity), Real.log_mul two_ne_zero hA.ne', Real.log_pow, Real.log_pow]
+  have hδ1 : δ ≤ 1 := by
+    by_contra h
+    have h3 := Real.log_pos (not_le.1 h)
+    linarith only [h3, hlog, hT, hl2, hε0, hL, hL1, hL2]
+  refine isStrongRelativeDesign_scheduleLaw_of_decay hq hn hδ0.le hδ1 (purityDecay_of_hsN hq hδ0.le h2)
+    (pow_mul_rpow_le_of_log_le (by omega) hδ0 hδ1 hε ?_)
+  rw [one_div δ, Real.log_inv, hlog, show (2.4 : ℝ) = 12 / 5 by norm_num]
+  linarith only [hT, hl2, hL1, hL2]
 
 end StrongKDesign
 
