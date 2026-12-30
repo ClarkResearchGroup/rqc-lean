@@ -153,9 +153,11 @@ theorem exists_symmetries_mul_eq_diagonal_of_prod_eq_one {N : ℕ} {l : Fin N �
     rcases Nat.mod_two_eq_zero_or_one i.val with h | h
     · rw [hwp h, hwn (p := 1) (by omega), hms, mul_assoc, mul_inv_cancel₀ (hm0 _), mul_one]
     · rw [hwn (p := 0) (by omega), hwp h, hms, mul_comm, mul_assoc, mul_inv_cancel₀ (hm0 _), mul_one]
-  obtain ⟨r₀, r₁, e0, e1, h01⟩ := exists_symmetries_mul_eq_diagonal (pairShift_pairShift (N := N) (p := 0) (by norm_num))
+  obtain ⟨r₀, r₁, e0, e1, h01⟩ := exists_symmetries_mul_eq_diagonal
+    (pairShift_pairShift (N := N) (p := 0) (by norm_num))
     (w := fun i => w 0 i.val) (fun i => hw1 0 _) (hw2 0 (by norm_num))
-  obtain ⟨r₂, r₃, e2, e3, h23⟩ := exists_symmetries_mul_eq_diagonal (pairShift_pairShift (N := N) (p := 1) (by norm_num))
+  obtain ⟨r₂, r₃, e2, e3, h23⟩ := exists_symmetries_mul_eq_diagonal
+    (pairShift_pairShift (N := N) (p := 1) (by norm_num))
     (w := fun i => w 1 i.val) (fun i => hw1 1 _) (hw2 1 (by norm_num))
   refine ⟨![r₀, r₁, r₂, r₃], fun j => ?_, ?_⟩
   · fin_cases j
