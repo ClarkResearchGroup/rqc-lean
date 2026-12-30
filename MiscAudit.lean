@@ -957,7 +957,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.weakAdditiveLayersLower
 #print axioms StrongKDesign.weakAdditiveLayersSharp
 #print axioms StrongKDesign.weakAdditiveGatesSharp
-#print axioms StrongKDesign.gridWeakAdditiveLower
+#print axioms StrongKDesign.gridWeakAdditiveLowerAnyOrder
 #print axioms StrongKDesign.randomGatesWeakAdditiveSharp
 #print axioms StrongKDesign.fastestGraphWeakAdditive
 #print axioms StrongKDesign.brickworkWeakRelLower

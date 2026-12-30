@@ -28,9 +28,9 @@ theorem hubBits_eq_zero {D : ℕ} (hD : D < 2) : hubBits D = 0 := by
   unfold hubBits
   obtain h | h : D = 0 ∨ D = 1 := by omega
   · rw [h]
-    first | exact Nat.clog_zero_right 2 | simp
+    exact Nat.clog_zero_right 2
   · rw [h]
-    first | exact Nat.clog_one_right 2 | simp
+    exact Nat.clog_one_right 2
 
 theorem hubBits_eq_succ {D : ℕ} (hD : 2 ≤ D) : ∃ j : ℕ, hubBits D = j + 1 ∧ 2 ^ j < D := by
   have h0 : 0 < Nat.clog 2 D := Nat.clog_pos one_lt_two hD

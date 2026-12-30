@@ -55,7 +55,7 @@ smaller than `2` for every nontrivial statement.
   (`OrderLower.two_mul_card_le_of_isLayered`), so the second bound follows from the first.
 * `WeakAdditiveLayersSharp`: `log n/(2 λ)` layers (`0.55 log n`) are necessary for every circuit and enough for random
   perfect matchings. `WeakAdditiveGatesSharp`: the same for `n log n/(4 λ)` gates (`0.27 n log n`).
-* `GridWeakAdditiveLower`: brickwork on a grid of any dimension, any order of the layers and any `k ≥ 2`.
+* `GridWeakAdditiveLowerAnyOrder`: brickwork on a grid of any dimension, any order of the layers and any `k ≥ 2`.
 * `RandomGatesWeakAdditiveSharp`: independent gates on random pairs of sites need `(q² + 1)/(4 (q² - 1)) n log n` gates
   (`0.42 n log n`) for every distribution of the pair, and this is enough for the uniform one.
   `FastestGraphWeakAdditive`: the same for the random edges of a graph; the complete graph reaches the minimum.
@@ -135,7 +135,7 @@ def WeakAdditiveGatesSharp : Prop :=
 
 /-- **Weak additive error, brickwork on the grid of side `L` in `D` dimensions**, any order `σ` of the layers, any `k ≥ 2`:
 at least `log n/(2 log ((q² + 1)/2))` layers to leading order, `n = L^D`. -/
-def GridWeakAdditiveLower : Prop :=
+def GridWeakAdditiveLowerAnyOrder : Prop :=
   ∀ (q : ℕ) (η δ : ℝ), 2 ≤ q → 0 < η → δ < 2 → ∃ n₀ : ℕ, ∀ (L D T k : ℕ) (σ : ℕ → Fin D × Fin 2),
     n₀ ≤ L ^ D → 2 ≤ k → DiamondLe (circuitLaw q (brickwork L D T σ).get) (fun _ : Fin k => Query.fwd) δ →
       (1 - η) * (Real.log ((L : ℝ) ^ D) / (2 * Real.log (((q : ℝ) ^ 2 + 1) / 2))) ≤ T
@@ -1077,7 +1077,7 @@ theorem weakAdditiveGatesSharp : WeakAdditiveGatesSharp := by
     rw [← hx]
     exact Nat.le_ceil _
 
-theorem gridWeakAdditiveLower : GridWeakAdditiveLower := by
+theorem gridWeakAdditiveLowerAnyOrder : GridWeakAdditiveLowerAnyOrder := by
   intro q η δ hq hη hδ
   obtain ⟨N, h1⟩ := exists_layers (ε := δ / 2) hq hη (by linarith only [hδ])
   refine ⟨N, fun L D T k σ hn hk h => ?_⟩

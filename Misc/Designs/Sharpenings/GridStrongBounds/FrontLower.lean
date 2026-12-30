@@ -32,7 +32,7 @@ private theorem mul_exp_neg_le {C δ N y : ℝ} (hδ : 0 < δ) (hN : 0 < N) (h :
   linarith only [e3, e4]
 
 theorem not_isStrongDesign_of_front {q D : ℕ} {σ : ℕ → Fin D × Fin 2} {s c δ : ℝ} (hq : 2 ≤ q) (hD : 1 ≤ D)
-    (hσ : IsBrickOrder D σ) (hs : 0 < s) (hc : 0 ≤ c) (hcs : c * log (hitRate q s) < s) (hδ : 0 < δ) :
+    (hσ : IsBrickOrder D σ) (hs : 0 < s) (_hc : 0 ≤ c) (hcs : c * log (hitRate q s) < s) (hδ : 0 < δ) :
     ∃ L₀ : ℕ, ∀ L T k : ℕ, L₀ ≤ L → 2 ≤ k → (T : ℝ) ≤ c * D * L →
       ¬ IsStrongDesign (circuitLaw q (brickwork L D T σ).get) k (1 - δ) := by
   -- `J` targets, so many that a Haar random unitary rarely misses all of them

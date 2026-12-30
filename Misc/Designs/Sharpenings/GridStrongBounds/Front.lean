@@ -149,7 +149,6 @@ theorem suppEx_layer {x : Fin n} {e : Edge n} (hx : x = e.1.1 ∨ x = e.1.2) {G 
         gateS_off (fun h => d2 (mem_singleton.1 h)) (fun h => d4 (mem_singleton.1 h)) mk
       refine suppEx_cons_of_const (F := fun φ => f (φ {x})) fun mk => ?_
       refine (ih hG' he' fun T => f (gateS g mk T)).trans ?_
-      beta_reduce
       rw [t0 mk, t1 mk, t2 mk]
 
 /-! ## The probability to contain a site -/
