@@ -10,7 +10,7 @@ import Misc.Designs.Sharpenings.TorusWeakRel.Bound
 * `gridWeakAdditive : GridWeakAdditive` is in `GridUpper.lean`.
 * **`torusWeakAdditiveSharp : TorusWeakAdditiveSharp`**.
 * **`gridWeakAdditiveLower : GridWeakAdditiveLower`**.
-* `gridWeakAdditiveSharp_of_bounds`: `GridWeakAdditiveSharp` follows from `InteriorBound` and `SideBound`.
+* **`gridWeakAdditiveSharp : GridWeakAdditiveSharp`**, the open grid in two dimensions.
 -/
 
 noncomputable section
@@ -69,14 +69,12 @@ theorem gridWeakAdditiveLower : StrongKDesign.GridWeakAdditiveLower := by
   exact ⟨decayRate q σ, isDecayRate_decayRate hq hD h, two_div_le_decayRate hq hD h, decayRate_lt_one hq hD h,
     fun _ _ hη hε => openAdditive_lower hq hD h hη hε⟩
 
-/-- **The sharp depth on the open two-dimensional grid**, from the bounds on the weight in the interior and near a
-side. -/
-theorem gridWeakAdditiveSharp_of_bounds (hint : ∀ q, 2 ≤ q → InteriorBound q) (hside : ∀ q, 2 ≤ q → SideBound q) :
-    StrongKDesign.GridWeakAdditiveSharp := by
+/-- **The sharp depth on the open two-dimensional grid.** -/
+theorem gridWeakAdditiveSharp : StrongKDesign.GridWeakAdditiveSharp := by
   intro q σ hq hσ hpair
   have h : Paired 2 σ := ⟨hσ, hpair⟩
   exact ⟨decayRate q σ, isDecayRate_decayRate hq le_rfl h, two_div_le_decayRate hq le_rfl h,
-    decayRate_lt_one hq le_rfl h, fun _ hη => openAdditive_upper hq h (hint q hq) (hside q hq) hη,
+    decayRate_lt_one hq le_rfl h, fun _ hη => openAdditive_upper hq h hη,
     fun _ _ hη hε => openAdditive_lower hq le_rfl h hη hε⟩
 
 end StrongDesign.GridAdditive

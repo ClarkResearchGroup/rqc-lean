@@ -1,16 +1,17 @@
 import Misc.Designs.Sharpenings.GridWeakAdditive.Fold
+import Misc.Designs.Sharpenings.GridWeakAdditive.OpenSide
 import Misc.Designs.Sharpenings.GridWeakAdditive.Reverse
 import Misc.Designs.Sharpenings.TorusWeakRel.Upper
 import Misc.Designs.Sharpenings.TorusWeakRel.Bound
 
 /-!
-# Brickwork on the open two-dimensional grid, weak additive error: the sharp upper bound from the weights near the sides
+# Brickwork on the open two-dimensional grid, weak additive error: the sharp upper bound
 
 `openAdditive_upper`: depth `(1 + η) log n / (2 log (1/b))`, `b = decayRate q σ`, is enough for additive error
-`ε ≥ L ^ (-δ)`, given two bounds on the weight of a set in a box:
+`ε ≥ L ^ (-δ)`. The proof uses two bounds on the weight of a set in a box:
 
-* a box that stays away from all sides: at most `supWeight`, the bound of the infinite grid;
-* a box that comes near at most one side: at most `(2/(q² + 1)) ^ (2 P)` over `P + 1` periods.
+* a box that stays away from all sides: at most `supWeight`, the bound of the infinite grid (`Side.wt_interior_le`);
+* a box that comes near at most one side: at most `(2/(q² + 1)) ^ (2 P)` over `P + 1` periods (`Side.wt_side_le`).
 
 There are `L²` sites of the first kind, `O(L polylog L)` of the second kind and `O(polylog L)` near a corner. Since
 `2/(q² + 1) ≤ b`, the sites near a side contribute less than those in the interior. Near a corner the count of conflicts
@@ -259,24 +260,9 @@ private theorem exists_params {ℓ μ η γ C : ℝ} (hℓ : 0 < ℓ) (hμ : 0 <
     rw [hsub]
     linarith only [hPμ, hκX, hκX0]
 
-/-- The bound in the interior: a set in a box that stays away from all sides keeps at most the weight `supWeight` of the
-infinite grid, for every order of the layers in which the two layers of each direction follow each other. -/
-def InteriorBound (q : ℕ) : Prop :=
-  ∀ (τ : ℕ → Fin 2 × Fin 2) (L : ℕ) (z : Fin (L ^ 2)) (ρ a s R : ℕ) (A : Finset (Fin (L ^ 2))), Paired 2 τ →
-    ρ + s ≤ R → 2 * R + 2 ≤ L → cuts z R = ∅ → A ⊆ box z ρ →
-      wt (q : ℝ) (slab L 2 τ (2 * 2 * a) s) A ≤ supWeight q τ s
-
-/-- The bound near a side: a set in a box that comes near at most one side keeps at most the weight
-`(2/(q² + 1)) ^ (2 P)` over `P + 1` periods. -/
-def SideBound (q : ℕ) : Prop :=
-  ∀ (τ : ℕ → Fin 2 × Fin 2) (L : ℕ) (z : Fin (L ^ 2)) (ρ a P R : ℕ) (i : Fin 2) (A : Finset (Fin (L ^ 2))),
-    Paired 2 τ → ρ + 2 * 2 * (P + 1) ≤ R → 2 * R + 2 ≤ L → cuts z R ⊆ {i} → A ⊆ box z ρ →
-      wt (q : ℝ) (slab L 2 τ (2 * 2 * a) (2 * 2 * (P + 1))) A ≤ (2 / ((q : ℝ) ^ 2 + 1)) ^ (2 * P)
-
-/-- **The upper bound on the open two-dimensional grid**, from the bounds on the weight in the interior and near a
-side: depth `(1 + η) log n / (2 log (1/b))`, `b = decayRate q σ`, is enough for every error `ε ≥ L ^ (-δ)`. -/
-theorem openAdditive_upper {q : ℕ} {σ : ℕ → Fin 2 × Fin 2} (hq : 2 ≤ q) (hσ : Paired 2 σ) (hint : InteriorBound q)
-    (hside : SideBound q) {η : ℝ} (hη : 0 < η) :
+/-- **The upper bound on the open two-dimensional grid**: depth `(1 + η) log n / (2 log (1/b))`, `b = decayRate q σ`, is
+enough for every error `ε ≥ L ^ (-δ)`. -/
+theorem openAdditive_upper {q : ℕ} {σ : ℕ → Fin 2 × Fin 2} (hq : 2 ≤ q) (hσ : Paired 2 σ) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L₀ : ℕ, ∀ (L T : ℕ) (ε : ℝ), L₀ ≤ L → 0 < ε → ε ≤ 1 → Real.log (1 / ε) ≤ δ * Real.log L →
       (1 + η) * (Real.log ((L : ℝ) ^ 2) / (2 * Real.log (1 / decayRate q σ))) ≤ T →
       IsWeakDesign (circuitLaw q (brickwork L 2 T σ).get) 2 ε := by
@@ -360,11 +346,11 @@ theorem openAdditive_upper {q : ℕ} {σ : ℕ → Fin 2 × Fin 2} (hq : 2 ≤ q
     rw [hθ]
     dsimp only
     split_ifs with c0 c1
-    · have h := hint τ L z _ a (2 * 2 * (k + 1)) r A hτ hsum.le hrL' (card_eq_zero.1 c0) hA
+    · have h := Side.wt_interior_le (a := a) hq hτ z hsum.le hrL' (card_eq_zero.1 c0) hA
       rw [supWeight_eq_of_paired hτ hσ] at h
       exact h.trans (hsup _)
     · obtain ⟨i, hi⟩ := card_eq_one.1 c1
-      refine (hside τ L z _ a k r i A hτ hsum.le hrL' hi.subset hA).trans ?_
+      refine (Side.wt_side_le (a := a) hq hτ z hsum.le hrL' hi.subset hA).trans ?_
       exact pow_le_pow_left₀ (by positivity) (TorusWeak.two_div_le_decayRate hq hD hσ) _
     · have c2 : (cuts z r).card = 2 := by omega
       have h := GridWeak.wt_grid_le (P := k) (a := a) hq1 hD hτ.brick hτ.pair z (by rwa [hsum]) hA
