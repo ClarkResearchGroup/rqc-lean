@@ -211,20 +211,32 @@ theorem FineBound.steps (hv : 0 < v) (ht : t ≤ k) {α : Type} [Fintype α] [De
 
 end Steps
 
+/-- The constant in the number of steps (`step_counts`). -/
+def stepCountConst (q : ℕ) (v c : ℝ) : ℝ := c * (2 + 2 * Real.log q) + 52 * (c * v⁻¹) + 10
+
+theorem stepCountConst_pos {q : ℕ} (hq : 2 ≤ q) {v c : ℝ} (hv : 0 < v) (hc : 1 ≤ c) : 0 < stepCountConst q v c := by
+  have hc0 : 0 < c := zero_lt_one.trans_le hc
+  have h1 := mul_pos hc0 (inv_pos.2 hv)
+  have h2 : 0 ≤ c * Real.log q := mul_nonneg hc0.le (by linarith only [half_le_log_q hq])
+  unfold stepCountConst
+  linarith only [hc, h1, h2]
+
 /-- **The numbers of steps.** `a` steps bring the excess to order `k^(1/4) log² k`, `m` steps to zero, and `j` steps
 bring the exponent `n²` below `ε / 2`. -/
-theorem exists_step_counts {q : ℕ} (hq : 2 ≤ q) {v c : ℝ} (hv : 0 < v) (hc : 1 ≤ c) : ∃ C : ℝ, 0 < C ∧
-    ∀ {n k L : ℕ} {D ε : ℝ}, 1 ≤ n → 1 ≤ k → 1 ≤ D → 0 < ε → ε ≤ 1 →
-      C * (D * (k + Real.log n) + Real.log (1 / ε)) ≤ L → ∃ a m j : ℕ, L = 1 + (a + (m + (1 + j))) ∧
+theorem step_counts {q : ℕ} (hq : 2 ≤ q) {v c : ℝ} (hv : 0 < v) (hc : 1 ≤ c) {n k L : ℕ} {D ε : ℝ} (hn : 1 ≤ n)
+    (hk : 1 ≤ k) (hD : 1 ≤ D) (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hL : stepCountConst q v c * (D * (k + Real.log n) + Real.log (1 / ε)) ≤ L) :
+      ∃ a m j : ℕ, L = 1 + (a + (m + (1 + j))) ∧
         (∀ t ≤ k, c * excessFloor k + 2 * n * k * Real.log q * Real.exp (2 * t - a / (c * D)) ≤ m * (v / 2)) ∧
         (1 / 2 : ℝ) ^ j * (n : ℝ) ^ 2 ≤ ε / 2 := by
-  obtain ⟨w, hw0, hvw⟩ : ∃ w : ℝ, 0 < w ∧ v * w = 1 := ⟨v⁻¹, inv_pos.2 hv, mul_inv_cancel₀ hv.ne'⟩
+  unfold stepCountConst at hL
+  have hw0 : 0 < v⁻¹ := inv_pos.2 hv
+  have hvw : v * v⁻¹ = 1 := mul_inv_cancel₀ hv.ne'
+  generalize v⁻¹ = w at hL hw0 hvw
   have hlq := half_le_log_q hq
   have hc0 : 0 < c := zero_lt_one.trans_le hc
   have hcw := mul_pos hc0 hw0
   have hclq : 0 ≤ c * Real.log q := mul_nonneg hc0.le (by linarith only [hlq])
-  refine ⟨c * (2 + 2 * Real.log q) + 52 * (c * w) + 10, by linarith only [hc, hcw, hclq],
-    fun {n k L D ε} hn hk hD hε hε1 hL => ?_⟩
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hn0 : (0 : ℝ) < n := zero_lt_one.trans_le hn'
@@ -340,6 +352,14 @@ theorem exists_step_counts {q : ℕ} (hq : 2 ≤ q) {v c : ℝ} (hv : 0 < v) (hc
     have h4 : (1 / 2 : ℝ) ^ j * (2 * (n : ℝ) ^ 2 * i) * (ε / 2) = (1 / 2) ^ j * (n : ℝ) ^ 2 * (i * ε) := by ring
     rw [h4, hiε, mul_one, one_mul] at h3
     exact h3
+
+/-- `step_counts` without the formula for the constant. -/
+theorem exists_step_counts {q : ℕ} (hq : 2 ≤ q) {v c : ℝ} (hv : 0 < v) (hc : 1 ≤ c) : ∃ C : ℝ, 0 < C ∧
+    ∀ {n k L : ℕ} {D ε : ℝ}, 1 ≤ n → 1 ≤ k → 1 ≤ D → 0 < ε → ε ≤ 1 →
+      C * (D * (k + Real.log n) + Real.log (1 / ε)) ≤ L → ∃ a m j : ℕ, L = 1 + (a + (m + (1 + j))) ∧
+        (∀ t ≤ k, c * excessFloor k + 2 * n * k * Real.log q * Real.exp (2 * t - a / (c * D)) ≤ m * (v / 2)) ∧
+        (1 / 2 : ℝ) ^ j * (n : ℝ) ^ 2 ≤ ε / 2 :=
+  ⟨stepCountConst q v c, stepCountConst_pos hq hv hc, fun hn hk hD hε hε1 hL => step_counts hq hv hc hn hk hD hε hε1 hL⟩
 
 /-! ## The criterion for steps -/
 

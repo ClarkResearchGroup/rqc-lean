@@ -10,8 +10,9 @@ If every window connects all sites, then a small weight of the form `w (number o
 in the number of windows. No other property of the windows is used. This is the condition `FineDecay` of the criterion
 for the size `extraBlocks`; it is applied to the star.
 
-* **`exists_fineDecay_of_isWindow`**.
-* `MergeRec.le_exp_windows`: the same for every function that satisfies the merge recursion, with the potential as weight.
+* **`fineDecay_of_isWindow`**, with explicit constants; `exists_fineDecay_of_isWindow` without them.
+* `MergeRec.le_exp_windows`: the same for every function that satisfies the merge recursion, with the potential as
+  weight.
 
 **Proof idea.** Every nonempty block of a partition with at least two blocks is in conflict with a gate of the window.
 By `window_claim` a window lowers the exponent `a potPhi P` by `a / 58` for every block, and `potPhi` is at most the
@@ -81,11 +82,10 @@ theorem MergeRec.le_exp_windows {n : ℕ} {K : List (Edge n) → List (Finset (F
     · exact (hone _ P hP (by omega)).trans (Real.exp_le_exp.2 (le_add_of_nonneg_right
         (mul_nonneg (mul_nonneg hs (by norm_num)) hΦ)))
 
-theorem exists_fineDecay_of_isWindow : ∃ a₀ K ζ : ℝ, 0 < a₀ ∧ a₀ ≤ 1 ∧ 1 ≤ K ∧ 0 ≤ ζ ∧ ζ < 1 ∧
-    ∀ {n q : ℕ} {Ws : List (List (Edge n))}, 2 ≤ q → 1 ≤ n → (∀ B ∈ Ws, IsWindow B) →
-      FineDecay q extraBlocks a₀ K ζ Ws := by
-  refine ⟨1 / 4, 8, 57 / 58, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro n q Ws hq hn hWs t α _ _ Y b w hw hwa hY P hP
+/-- **Small weights decay in connected windows**: `l` windows multiply a weight `w ≤ 1/4` by at most `8 (57/58)^l`. -/
+theorem fineDecay_of_isWindow {n q : ℕ} {Ws : List (List (Edge n))} (hq : 2 ≤ q) (hn : 1 ≤ n)
+    (hWs : ∀ B ∈ Ws, IsWindow B) : FineDecay q extraBlocks (1 / 4) 8 (57 / 58) Ws := by
+  intro t α _ _ Y b w hw hwa hY P hP
   have hK := mergeRec_procK t α hq Y
   have hz0 : (0 : ℝ) ≤ (57 / 58) ^ Ws.length := by positivity
   have h := hK.le_exp_windows hn (a := 4 * w) (b := b) (by linarith only [hw]) (by linarith only [hwa])
@@ -112,6 +112,12 @@ theorem exists_fineDecay_of_isWindow : ∃ a₀ K ζ : ℝ, 0 < a₀ ∧ a₀ �
   · refine (h.2 (by omega)).trans (Real.exp_le_exp.2 ?_)
     have h5 := mul_nonneg hs (extraBlocks_nonneg hn hP)
     linarith only [h5]
+
+/-- `fineDecay_of_isWindow` without the values of the constants. -/
+theorem exists_fineDecay_of_isWindow : ∃ a₀ K ζ : ℝ, 0 < a₀ ∧ a₀ ≤ 1 ∧ 1 ≤ K ∧ 0 ≤ ζ ∧ ζ < 1 ∧
+    ∀ {n q : ℕ} {Ws : List (List (Edge n))}, 2 ≤ q → 1 ≤ n → (∀ B ∈ Ws, IsWindow B) →
+      FineDecay q extraBlocks a₀ K ζ Ws :=
+  ⟨1 / 4, 8, 57 / 58, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, fineDecay_of_isWindow⟩
 
 end StrongKDesign
 

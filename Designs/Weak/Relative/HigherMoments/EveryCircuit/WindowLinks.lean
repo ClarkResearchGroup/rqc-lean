@@ -17,7 +17,8 @@ condition on the window besides connectedness: gates can be repeated, and their 
 * `LinkFamily P Λ`: the list `Λ` of classes of links connects the nonempty blocks of `P`.
 * `linkWeight q t α L τ c`: the product over the links of the class `c`.
 * `OneWindowBound q L a τ C m`: the statement for all windows and partitions, with at most `m` classes.
-* **`exists_oneWindowBound`** (Proposition B).
+* **`oneWindowBound`** (Proposition B), with the constants `windowL q`, `windowA q`, `windowTau q`, `windowC q` and
+  `windowClasses q`. The values of the constants are still open.
 
 The hypothesis `FineBound potPhi t a b Y` says that the squared norm of `Y` after the averages over the blocks of a
 partition `P'` is at most `exp (b + a potPhi P')`, for every partition `P'`. So the conclusion replaces the operator
@@ -66,9 +67,30 @@ def OneWindowBound (q : ℕ) (L a τ C : ℝ) (m : ℕ) : Prop :=
           (⟪vecE (partCE t α P (chanList t 0 α W Y)),
             linkWeight q t α L τ c (vecE (partCE t α P (chanList t 0 α W Y)))⟫_ℂ).re ≤ Real.exp (b + C * nBlocks P)
 
+/-! ### The constants
+
+They are to be replaced by closed formulas in `q` when Proposition B is proved. Everything that follows from Proposition
+B uses only the properties in `oneWindowBound`. -/
+
+/-- The number that is added to the Casimir operators: the constant of the bound for the average over one gate. -/
+def windowL (q : ℕ) : ℝ := sorry
+
+/-- The weight of the potential in the hypothesis on the state before the window. -/
+def windowA (q : ℕ) : ℝ := sorry
+
+/-- The exponent of the links. -/
+def windowTau (q : ℕ) : ℝ := sorry
+
+/-- The price of one block. -/
+def windowC (q : ℕ) : ℝ := sorry
+
+/-- The number of classes of links. -/
+def windowClasses (q : ℕ) : ℕ := sorry
+
 /-- **Proposition B: the bound holds for every window**, with constants that depend on `q` only. -/
-theorem exists_oneWindowBound {q : ℕ} (hq : 2 ≤ q) : ∃ (L a τ C : ℝ) (m : ℕ), 1 ≤ L ∧
-    GateAverageBound q (1 / 10) L 0 1 ∧ 0 < a ∧ a ≤ 1 ∧ 0 < τ ∧ τ ≤ 1 ∧ 0 ≤ C ∧ OneWindowBound q L a τ C m := by
+theorem oneWindowBound {q : ℕ} (hq : 2 ≤ q) : 1 ≤ windowL q ∧ GateAverageBound q (1 / 10) (windowL q) 0 1 ∧
+    0 < windowA q ∧ windowA q ≤ 1 ∧ 0 < windowTau q ∧ windowTau q ≤ 1 ∧ 0 ≤ windowC q ∧
+      OneWindowBound q (windowL q) (windowA q) (windowTau q) (windowC q) (windowClasses q) := by
   sorry
 
 end StrongKDesign
