@@ -25,6 +25,7 @@ import Designs.CutBounds.ManyCuts
 import Designs.CutBounds.OneCut
 import Designs.CutBounds.SignChain
 import Designs.CutBounds.SiteTest
+import Designs.CutBounds.SiteTwirl
 import Designs.CutBounds.SwapOperators
 import Designs.CutBounds.WallOperator
 import Designs.Graphs.BfsTree
@@ -683,6 +684,7 @@ import Designs.Weak.Relative.SecondMoments.Architectures
 import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement
 import Designs.Weak.Relative.SecondMoments.Brickwork.Layers
 import Designs.Weak.Relative.SecondMoments.Brickwork.Proof
+import Designs.Weak.Relative.SecondMoments.BrickworkExtremal
 import Designs.Weak.Relative.SecondMoments.ChannelComparison
 import Designs.Weak.Relative.SecondMoments.Collision.BlockProducts
 import Designs.Weak.Relative.SecondMoments.Collision.BlockRules
@@ -726,6 +728,7 @@ import Designs.Weak.Relative.SecondMoments.SignChain.GateSplit
 import Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
 import Designs.Weak.Relative.SecondMoments.SignChain.Labels
 import Designs.Weak.Relative.SecondMoments.SignChain.Statement
+import Designs.Weak.Relative.SecondMoments.WindowGap
 
 /-! # Designs
 

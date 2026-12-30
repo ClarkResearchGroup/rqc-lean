@@ -36,7 +36,9 @@ edges of a graph still apply to it.
 | layers of random maximum matchings (perfect if n is even) | `twoDesignMatchings`, `twoDesignPerfectMatchings` | `matchingDesign` | weak: `relMatching`, `relMatchingRate`, `relMatchingLinear` (order `k + log n`); strong: `matchingRelDesign`, `matchingRelOrder`, `strongRelMatchingOrder` | additive: `matchingDepthLower`, `orderMatchingLower`, `twoDesignPerfectMatchingsLower` (strong; n even); weak relative: `relativeDepthLowerMatchings`, `relMatchingOrderLower`; strong relative: `matchingRelOrder`, `strongRelDepthOrder` |
 
 Not a statement about designs: `windowGap` and `windowProductGap` in `SpectralGap.lean` bound the spectral gap of every circuit that connects
-all sites below by an absolute constant, for every `q`, `n` and `k`.
+all sites below by an absolute constant, for every `q`, `n` and `k`. For two copies `twoCopyWindowGap` and `twoCopyWindowProductGap` have the best
+constant for each `q` and `n`, `(2q/(q² + 1)) cos(π/n)`. It is the norm for one period of one-dimensional brickwork
+(`brickworkTwoCopyNorm`), so this circuit has the smallest gap among all circuits that connect `n` sites (`brickworkExtremalTwoCopies`).
 
 Weak designs with additive error follow from relative error (`relativeImpliesWeak`). All lower bounds in `LowerBounds/GateCount.lean` and
 `LowerBounds/WeakAdditiveBrickwork.lean`, and
@@ -56,6 +58,10 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `WindowGap` | The spectral gap of every circuit that connects all sites. For every list of gates on `n ≥ 2` sites with connected graph, every `q ≥ 2` and every `k`, the `k`-copy average of the circuit differs from that of a Haar random unitary by at most `√(28/29)` in the operator norm for the Hilbert–Schmidt inner product. | `Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean` |
 | `WindowProductGap` | The gap of a product of different windows: with `T` disjoint blocks of gates, each of which connects all sites, the squared norm is at most `(28/29)^T`. | `Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean` |
+| `TwoCopyWindowGap` | The spectral gap for two copies, for every circuit that connects all sites: on two copies the difference in `WindowGap` has operator norm at most `2q/(q² + 1) · cos(π/n)`. This constant is the best possible for each `n` and `q`. | `Designs/Weak/Relative/SecondMoments/WindowGap.lean` |
+| `TwoCopyWindowProductGap` | The gap for two copies of a product of different windows: with `T` disjoint windows the squared norm is at most `(2q/(q² + 1) · cos(π/n))^(2T)`. | `Designs/Weak/Relative/SecondMoments/WindowGap.lean` |
+| `BrickworkTwoCopyNorm` | The norm for one period of brickwork on two copies: for either parity of the first layer it is exactly `2q/(q² + 1) · cos(π/n)`. | `Designs/Weak/Relative/SecondMoments/BrickworkExtremal.lean` |
+| `BrickworkExtremalTwoCopies` | One-dimensional brickwork is extremal for two copies: every bound on the norm for one period of brickwork on an open chain of `n` sites holds for every circuit whose gates connect the `n` sites. | `Designs/Weak/Relative/SecondMoments/BrickworkExtremal.lean` |
 
 ### `Strong/Additive/SecondMoments/Criteria.lean`
 

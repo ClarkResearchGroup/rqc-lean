@@ -1,4 +1,4 @@
-import Designs.CutBounds.WallOperator
+import Designs.CutBounds.SiteTwirl
 import Designs.KCopies.Averages.DisjointGates
 import Designs.TwoCopies.VoterReduction.MixedUnitary
 import Misc.Designs.ExactTwoDesigns.Statement
@@ -112,9 +112,6 @@ def exactKer (n q s : ℕ) : Module.End ℝ (Finset (Fin n) → ℂ) :=
   (List.ofFn fun t : Fin n => layerKer n q t.1 ((s + t.1) % 2)).prod
 
 /-! ## Gates on two copies of the register -/
-
-/-- Operators on two copies of the register. -/
-abbrev TwoMat (n q : ℕ) := Matrix (Two n q) (Two n q) ℂ
 
 /-- The average of `X ↦ R(g) X R(g)ᴴ` over the gate law `ν` on the edge `e`, in the sector `(2, 0)`. -/
 def lawTw (ν : Measure (UG (Fin q × Fin q))) [IsProbabilityMeasure ν] (e : Edge n) : Module.End ℂ (TwoMat n q) :=
