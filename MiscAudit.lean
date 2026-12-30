@@ -1026,3 +1026,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.treeTransition
 #print axioms StrongKDesign.relativeGatesLowerAll
 #print axioms StrongKDesign.relativeDepthLowerAll
+#print axioms StrongKDesign.GridK.gridWeakRelK
+#print axioms StrongKDesign.GridK.gridWeakAddK
+#print axioms StrongKDesign.GridK.gridWeakThird
+#print axioms StrongKDesign.relMatchingSharp
+#print axioms StrongKDesign.addMatchingSharp
