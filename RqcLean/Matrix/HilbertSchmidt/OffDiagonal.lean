@@ -31,7 +31,7 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- The block matrix with rows `(A, Z)` and `(Zᴴ, B)` is positive semidefinite. -/
 def GramTriple (A Z B : Matrix ι ι ℂ) : Prop := (fromBlocks A Z Zᴴ B).PosSemidef
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- The block matrix with four equal blocks `X ⪰ 0` is positive semidefinite. -/
 theorem gramTriple_self {X : Matrix ι ι ℂ} (hX : X.PosSemidef) : GramTriple X X X := by
   have h : fromBlocks X X Xᴴ X = X.submatrix (Sum.elim id id) (Sum.elim id id) := by
@@ -45,19 +45,19 @@ namespace GramTriple
 
 variable {A Z B A' Z' B' : Matrix ι ι ℂ}
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 theorem posSemidef_left (h : GramTriple A Z B) : A.PosSemidef := by
   have h1 : (fromBlocks A Z Zᴴ B).submatrix Sum.inl Sum.inl = A := rfl
   rw [← h1]
   exact PosSemidef.submatrix h _
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 theorem posSemidef_right (h : GramTriple A Z B) : B.PosSemidef := by
   have h1 : (fromBlocks A Z Zᴴ B).submatrix Sum.inr Sum.inr = B := rfl
   rw [← h1]
   exact PosSemidef.submatrix h _
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 theorem add (h : GramTriple A Z B) (h' : GramTriple A' Z' B') : GramTriple (A + A') (Z + Z') (B + B') := by
   have h1 : fromBlocks (A + A') (Z + Z') (Z + Z')ᴴ (B + B') = fromBlocks A Z Zᴴ B + fromBlocks A' Z' Z'ᴴ B' := by
     rw [Matrix.conjTranspose_add, Matrix.fromBlocks_add]
@@ -65,7 +65,7 @@ theorem add (h : GramTriple A Z B) (h' : GramTriple A' Z' B') : GramTriple (A + 
   rw [h1]
   exact PosSemidef.add h h'
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 theorem smul (h : GramTriple A Z B) {c : ℝ} (hc : 0 ≤ c) :
     GramTriple ((c : ℂ) • A) ((c : ℂ) • Z) ((c : ℂ) • B) := by
   have h1 : fromBlocks ((c : ℂ) • A) ((c : ℂ) • Z) ((c : ℂ) • Z)ᴴ ((c : ℂ) • B) = (c : ℂ) • fromBlocks A Z Zᴴ B := by
@@ -74,6 +74,7 @@ theorem smul (h : GramTriple A Z B) {c : ℝ} (hc : 0 ≤ c) :
   rw [h1]
   exact PosSemidef.smul h (Complex.zero_le_real.2 hc)
 
+omit [DecidableEq ι] in
 /-- One term of a simultaneous Kraus map. -/
 theorem conj (h : GramTriple A Z B) (P R : Matrix ι ι ℂ) :
     GramTriple (P * A * Pᴴ) (P * Z * Rᴴ) (R * B * Rᴴ) := by

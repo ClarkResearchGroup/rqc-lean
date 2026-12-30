@@ -682,9 +682,9 @@ theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageB
       have hLl : 0 < L + l i := by linarith only [hL0, hl i]
       have h5 : 0 < (L + l i) ^ (-(1 / 1024) : ℝ) := Real.rpow_pos_of_pos hLl _
       have h6 := Real.log_le_sub_one_of_pos (div_pos h5 ha0)
-      rw [Real.log_div h5.ne' ha0.ne', Real.log_rpow hLl, div_eq_mul_inv] at h6
+      rw [Real.log_div h5.ne' ha0.ne', Real.log_rpow hLl] at h6
       refine (mul_le_mul_of_nonneg_left h6 (hp i)).trans_eq ?_
-      rw [mul_sub, mul_one, ← mul_assoc]
+      rw [mul_sub, mul_one, ← mul_div_assoc, ← div_eq_mul_inv]
     have h5 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => h4 i
     have h6 : ∑ i, p i * (-(1 / 1024) * Real.log (L + l i) - Real.log a) =
         -(1 / 1024) * (∑ i, p i * Real.log (L + l i)) - Real.log a * ‖Z‖ ^ 2 := by

@@ -32,7 +32,7 @@ variable {n q : ℕ} {Q K B : Finset (Fin n)}
 
 /-- The unitary on the sites in `K ∪ B` that belongs to a unitary on pairs of configurations. -/
 def unionRot (hKB : Disjoint K B) (h : Matrix.unitaryGroup (SiteReg K q × SiteReg B q) ℂ) :
-    UG (↥(K ∪ B) → Fin q) := embFstU ((unionReg hKB q).trans (Equiv.prodPUnit _).symm) h
+    UG (↥(K ∪ B) → Fin q) := embFstU ((unionReg hKB q).trans (Equiv.prodPUnit.{0, 0} _).symm) h
 
 theorem coe_unionRot (hKB : Disjoint K B) (h : Matrix.unitaryGroup (SiteReg K q × SiteReg B q) ℂ) :
     (unionRot hKB h : Matrix (↥(K ∪ B) → Fin q) (↥(K ∪ B) → Fin q) ℂ) =
@@ -56,6 +56,10 @@ theorem regionRep_unionRot (hQ : Disjoint Q (K ∪ B)) (hKB : Disjoint K B)
       embFst (Equiv.prodComm _ _) (h : Matrix (SiteReg K q × SiteReg B q) (SiteReg K q × SiteReg B q) ℂ) :=
     (embFst_prodComm (Equiv.refl _) _).symm
   rw [coe_unionRot, embFst_splitReg_tripleReg_right hQ hKB, h1, embFst_embFst, embFst_embFst]
+  ext x y
+  simp only [embFst_apply, nestEquiv, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.prodAssoc_apply, Equiv.refl_apply,
+    Prod.ext_iff, and_assoc]
 
 /-- **Growth of a region under a small rotation.** For every `θ ∈ (0, 1]` there is a law of small rotations of `K ∪ B`
 such that on every eigenvector of `regionV (Q ∪ (K ∪ B))` with eigenvalue `w ≥ (q^|K ∪ B| / θ)^C₀` the mean of
