@@ -1084,6 +1084,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.cascadeLift
 #print axioms StrongKDesign.quadraticLift
 #print axioms StrongKDesign.isCoherentDesign_cat_of_aFwdLe
+-- The same from overlap errors of the halves
+#print axioms StrongKDesign.isCoherentDesign_cat_of_aOvlLe
 -- Strong k-designs for general fixed circuits (statement in
 -- Results/Strong/Additive/HigherMoments/Criteria.lean)
 #print axioms StrongKDesign.windowsKDesign
@@ -1114,6 +1116,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.rowGrid
 -- Middle theorems for sweeps and harmonic reassembly (statements in Designs/Strong/Additive/HigherMoments/Sweeps/)
 #print axioms StrongKDesign.middleSweepSeed
+#print axioms StrongKDesign.middleSweepOverlap
 #print axioms StrongKDesign.harmonicReassembly
 -- Two-copy counts for sweeps (statements in Results/Strong/Additive/SecondMoments/Sweeps/AnyGraph.lean,
 -- Designs/Strong/Additive/SecondMoments/Sweeps/ProfileStatement.lean,

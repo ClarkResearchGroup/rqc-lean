@@ -7,7 +7,7 @@ import Designs.KCopies.TwoHalves.Basic
 Steps L6 and L7 of `Notes/plans/CASCADE_PLAN.md`. A fixed-word experiment `c` on a word `w` of length `r ≤ k` is run
 on `U = g₁ᴴ g₂`. Each query `Q(U)` is two calls, one to each factor: `Q(g₁ᴴ g₂)` is `sndOp(g₁) · fstOp(g₂)` or
 `sndOp(g₂) · fstOp(g₁)` (`Query.apply_split`). Let `τ` carry the degrees up to `k`, let `ν` be left invariant on the
-moments of `τ`, and let `μᵢ` and `ν` pass the test bound with `ηᵢ`. Then the real experiment (`g₁ ∼ μ₁`, `g₂ ∼ μ₂`)
+moments of `τ`, and let `μᵢ` and `ν` satisfy the overlap bound with `ηᵢ`. Then the real experiment (`g₁ ∼ μ₁`, `g₂ ∼ μ₂`)
 and the ideal one (`g₁, g₂ ∼ ν`) differ in total variation by at most `(2r + 1)(√(2η₁) + √(2η₂))`.
 
 Sources: `two-factor-cascade-strong-designs.pdf` (22 Dec 2026), section 4; Anthropic note 000117, "Two weak make one
@@ -639,12 +639,12 @@ end Hybrid
 /-! ## Main results -/
 
 /-- **L7: the hybrid bound.** Let `τ` carry the degrees up to `k`, let `ν` be left invariant on the moments of `τ`, and
-let `μᵢ` and `ν` pass the test bound with `ηᵢ`. Then an experiment with `r ≤ k` queries to `g₁ᴴ g₂` has outcome
+let `μᵢ` and `ν` satisfy the overlap bound with `ηᵢ`. Then an experiment with `r ≤ k` queries to `g₁ᴴ g₂` has outcome
 distributions under `(μ₁, μ₂)` and under `(ν, ν)` at total variation distance at most `(2r + 1)(√(2η₁) + √(2η₂))`. -/
 theorem hybrid_tv_le {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (Reg n q) →* unitaryGroup Y ℂ} {k : ℕ}
     (hτ : CarriesDeg τ k) {I₁ I₂ J : Type} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] [Fintype J]
     [DecidableEq J] {μ₁ : FinLaw (UG (Reg n q)) I₁} {μ₂ : FinLaw (UG (Reg n q)) I₂} {ν : FinLaw (UG (Reg n q)) J}
-    (hν : LeftInv τ ν) {η₁ η₂ : ℝ} (h₁ : TestBound τ μ₁ ν η₁) (h₂ : TestBound τ μ₂ ν η₂) {r : ℕ} (hr : r ≤ k)
+    (hν : LeftInv τ ν) {η₁ η₂ : ℝ} (h₁ : OverlapBound τ μ₁ ν η₁) (h₂ : OverlapBound τ μ₂ ν η₂) {r : ℕ} (hr : r ≤ k)
     (w : Word r) {α κ Ω : Type} [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ] [Fintype Ω]
     (c : KComb n q r α κ Ω) :
     tv (fun o => μ₁.avg fun g₁ : UG (Reg n q) => μ₂.avg fun g₂ : UG (Reg n q) =>

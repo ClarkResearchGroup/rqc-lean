@@ -18,7 +18,7 @@ like its square, up to logarithms. In the other theorems the constants `C` depen
 degree of the graph and on the number of layers of a sweep, not on `k`, `n`, `ε` or the graph.
 
 * `SweepSharpDesign`: from a 2-design count `R₂` for sweeps of the graph to a `k`-design count. The first term is
-  `2 ⌈R₂ (ε⁴ / (160000 k⁶))⌉`, the 2-design count at a smaller error, which depends on `k` and `ε`.
+  `2 ⌈R₂ (ε / (10000 k⁴))⌉`, the 2-design count at a smaller error, which depends on `k` and `ε`.
 * `PeriodicDesign`: one sweep repeated. The geometric term is the smaller of `boundarySum G` and `sweepPhi q Δ G`.
 * `RowDiam`: the case of maximum degree at most `q² + 1`, where the geometric term is the diameter.
 * `PeriodicProfileDesign`: the count from the edge boundaries, with all constants explicit.
@@ -36,7 +36,7 @@ open ApproxDesign (IsCoherentDesign circuitLaw)
 /-- **From 2-designs to `k`-designs, for sweeps of a graph.** `Pw` is a class of sweeps of the connected graph `G`:
 each has every edge of `G`, no other gates, and each of its gates shares a site with at most `g` later and at most `g`
 earlier gates. `R₂ ε'` consecutive sweeps of this class form a strong 2-design with error `ε'` (`K2Tiled`). Then a
-circuit that contains `R ≥ 2 ⌈R₂ (ε⁴ / (160000 k⁶))⌉ + sweepC q g · k log(2k) log(2nk/ε)` consecutive sweeps of the
+circuit that contains `R ≥ 2 ⌈R₂ (ε / (10000 k⁴))⌉ + sweepC q g · k log(2k) log(2nk/ε)` consecutive sweeps of the
 class is a coherent `ε`-approximate `k`-design. -/
 def SweepSharpDesign : Prop :=
   ∀ (q g : ℕ), 2 ≤ q → 1 ≤ g →
@@ -44,7 +44,7 @@ def SweepSharpDesign : Prop :=
       (S : Fin M → Edge n),
       2 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → G.Connected → (∀ B, Pw B → GraphSweep G g B) →
       K2Tiled n q Pw R₂ → HasWindows S 1 (Tiled R Pw) →
-      2 * (⌈R₂ (ε ^ 4 / (160000 * (k : ℝ) ^ 6))⌉₊ : ℝ) + sweepC q g * rowA k n ε ≤ R →
+      2 * (⌈R₂ (ε / (10000 * (k : ℝ) ^ 4))⌉₊ : ℝ) + sweepC q g * rowA k n ε ≤ R →
       IsCoherentDesign (circuitLaw q S) k ε
 
 /-- The geometric term of `PeriodicDesign`: `D = diam G` for `Δ − 1 ≤ q²`, and `D^α n^{1−α}` with

@@ -76,7 +76,10 @@ $3(2k+1)^2\bigl(\sqrt{2\eta_1}+\sqrt{2\eta_2}\bigr)^2\le 12(2k+1)^2(\eta_1+\eta_
 \paragraph{Shape of the bounds.}
 The circuit is cut into two halves. The first is a $2$-design followed by a \emph{middle part}, the second a middle part
 followed by a $2$-design. After an accurate enough $2$-design, the middle part brings the parallel $k$-error down to
-$\theta=\varepsilon^2/(8(2k+1)^2)$, and Theorem~\ref{t:cascade} gives strong error $\varepsilon$. For fixed circuits the
+$\theta=\varepsilon^2/(8(2k+1)^2)$, and Theorem~\ref{t:cascade} gives strong error $\varepsilon$. For sweeps of a graph the
+halves are compared with Haar for $2k$ parallel queries, by the overlap of purifications of the output states: if this overlap is at
+least $1-\eta$ with $\eta=\varepsilon/(24(2k+1)^2)$, then the bound of Theorem~\ref{t:cascade2} holds with $\eta_1=\eta_2=\eta$ and
+gives strong error $\varepsilon$. For fixed circuits the
 $2$-design cost enters twice, whatever $k$ is; for random edges the $2$-design gate count is multiplied by a constant
 that depends on $q$ and $k$. The path gap enters only through the middle parts. An older
 construction, with $k-1$ strong $2$-designs and $k-2$ middle parts between them, is in \lean{Misc/}.
@@ -168,7 +171,7 @@ both have at least $s$ sites; $\Sigma_G\le n/2$.
 \begin{theorem}[One sweep, repeated]\label{t:sweep}
 A circuit that contains $R$ consecutive copies of one layered sweep of $G$ is a strong $k$-design with error $\varepsilon$ if
 \begin{enumerate}
-\item[(a)] $R\ge48\Delta\,\Sigma_G+C\,A$ with $C=2\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$ and $g=2\Delta+1$; or
+\item[(a)] $R\ge48\Delta\,\Sigma_G+C\,A$ with $C=8\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$ and $g=2\Delta+1$; or
 \item[(b)] $R\ge C(q,\Delta,\chi)\bigl(\min(\Sigma_G,\Phi)+A\bigr)$, where $\Phi=\operatorname{diam}G$ if $\Delta\le q^2+1$ and
 $\Phi=(\operatorname{diam}G)^\alpha n^{1-\alpha}$ with $\alpha=\log(q^2)/\log(\Delta-1)$ otherwise.
 \end{enumerate}
@@ -196,8 +199,8 @@ is $O(n^{1/D})$, which cannot be improved in order, already for $k=2$ (\lean{des
 Let every sweep belong to a class of sweeps of $G$ in which every edge of $G$ occurs and every gate shares a site with at most $g$
 earlier and at most $g$ later gates of the sweep. Suppose that, for every $0<\eta\le1$, any $R_2(\eta)$ consecutive sweeps of the class
 form a strong $2$-design with error $\eta$. Then
-$2\lceil R_2(\varepsilon^4/(160000\,k^6))\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error
-$\varepsilon$, where $C=2\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$. The maximum degree of $G$ does not enter separately.
+$2\lceil R_2(\varepsilon/(10000\,k^4))\rceil+C\,A$ consecutive sweeps of the class form a strong $k$-design with error
+$\varepsilon$, where $C=8\cdot10^{13}(1+\log q)^3\,(g(1+\log g))^2$. The maximum degree of $G$ does not enter separately.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{sweepSharpDesign} (\lean{Results/Strong/Additive/HigherMoments/Sweeps/AnyGraph.lean}).\par}
 

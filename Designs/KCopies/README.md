@@ -14,7 +14,7 @@ each sector. `Designs/Operational/` connects the two:
 
 | Definition | Error in the proofs | File |
 |---|---|---|
-| `IsCoherentDesign _ k ε` | proved from `AFwdLe` for the two halves of the circuit; implies `IsStrongDesign _ k ε` | `Designs/Operational/Coherent/Doubling`, `Designs/Operational/Coherent/Basic` |
+| `IsCoherentDesign _ k ε` | proved from `AFwdLe` or `AOvlLe` for the two halves of the circuit; implies `IsStrongDesign _ k ε` | `Designs/Operational/Coherent/Doubling`, `Designs/Operational/Coherent/Basic` |
 | `IsStrongDesign _ k ε` | equivalent to `SErrLe _ k ε` | `Designs/Operational/Strong`, `Designs/Operational/Graph` (random edges of a graph) |
 | `IsWeakDesign _ k ε` | implies `WeakErrLe _ k ε` (parallel queries) | `Designs/Operational/Strong` |
 | `IsRelativeDesign _ k ε` | equivalent to `WeakRelLe _ k ε` | `Designs/Operational/Relative` |
@@ -47,10 +47,13 @@ Notation: a strong `k`-design error bounds every adaptive experiment with at mos
    condition on `n`, `q` or `k`. `ApproxDesign.isCoherentDesign_of_measure` (`Designs/Operational/Coherent/Doubling`) is the same statement for
    two independent random circuits. `sErrLe_of_measure` (`TwoHalves/Proof`) is the version for query types fixed in advance; it holds for
    arbitrary laws, without invariance under a global phase. `quadraticLift` assumes the errors `η₁`, `η₂` in the sectors with
-   `p + p' ≤ 2k` and gives three times the square of the bound above, so an error of order `k² (η₁ + η₂)`. The design theorems do not use it:
-   their depth depends on `η` through a logarithm, so it would change constants only.
+   `p + p' ≤ 2k` and gives three times the square of the bound above, so an error of order `k² (η₁ + η₂)`.
+   `isCoherentDesign_cat_of_aOvlLe` gives the same error when `η₁`, `η₂` are overlap errors (`AOvlLe`, `Designs/KCopies/Averages/OverlapError`):
+   the averaged output states have purifications with overlap at least `1 − η`. This is a weaker assumption than trace distance `η`. The theorems
+   on sweeps use it; the others use `cascadeLift`.
 4. **Layout.** `S` is a 2-design block followed by a middle part, and `T` is a middle part followed by a 2-design block, so its inverse has
-   the form of step 2. A target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` (`Designs/KCopies/TwoHalves/Layout`). For random edges
+   the form of step 2. With `cascadeLift` a target `ε` needs middle parts of accuracy `θ = ε²/(8(2k + 1)²)` at order `k`, and for sweeps it needs
+   overlap error `ε/(24(2k + 1)²)` at order `2k` (`Designs/KCopies/TwoHalves/Layout`). For random edges
    the two halves have the same law (`Designs/Strong/Additive/HigherMoments/RandomEdges/Cascade`).
 
 An older layout, a recursion over the number of queries with `k − 1` strong 2-design blocks and `k − 2` middle parts, is in
@@ -232,7 +235,8 @@ schedule `(0,1), (1,2), …, (n−2, n−1)` on the path, which is a 1-sweep).
 These theorems have middle parts of count `O(k log(2k) log(2nk/θ))`, linear in `log n`, with constants that do not depend on `k`, because
 the path gap does not.
 
-- **Lift.** The two halves of step 4 above, so only two middle parts (`Designs/KCopies/TwoHalves/Layout`). The error of the lift is of the order of the
+- **Lift.** The two halves of step 4 above, so only two middle parts (`Designs/KCopies/TwoHalves/Layout`). For sweeps the error of
+  the lift is of the order of `k²` times the overlap error of the halves; for matchings and designed schedules it is of the order of the
   square root of the parallel error.
 - **Harmonic sectors.** A sector `(p, r)` splits into harmonic sectors `(p − j, r − j)`, the parts killed by every pair projector
   (`Designs/KCopies/Step8PairsBack/PairInsertions`). It is enough to bring each of them close to Haar (`Designs/KCopies/Step8PairsBack/Reassembly`, `harmonicReassembly`).
@@ -242,7 +246,8 @@ the path gap does not.
 - **Seed of constant accuracy.** Colouring the sites turns the two-copy marginals left by the seed into bounds on the weight of
   entangled pairs on all regions at once (`Colouring*`, `SeedFilter` and `MiddleSeed` in
   `Designs/Strong/Additive/HigherMoments/Sweeps/`). `middleSweepSeed` needs seed error `θ²/(64k²)`,
-  independent of `n`, and gives the strong-design bound `sweepSharpDesign`. Small `n` is handled by Hilbert–Schmidt contraction alone (`Designs/Strong/Additive/HigherMoments/Sweeps/SmallSystems`).
+  independent of `n`, for total variation distance `θ`. In overlap the loss is linear: `middleSweepOverlap` (`MiddleOverlap`) needs seed error
+  `η/(16k²)` for overlap error `η`. It gives the strong-design bound `sweepSharpDesign`, with a 2-design of error `ε/(10000k⁴)`. Small `n` is handled by Hilbert–Schmidt contraction alone (`Designs/Strong/Additive/HigherMoments/Sweeps/SmallSystems`).
 - **Random matchings** (`Designs/Strong/Additive/HigherMoments/Matchings/`). The same plan with averages over the matching layers: the seed is `matchingSeed`
   (`Designs/Strong/Additive/SecondMoments/Matchings/SeedLaw`), the middle theorem `middleMatching`, the design
   `matchingDesign` (`Designs/Strong/Additive/HigherMoments/Matchings/Design`).

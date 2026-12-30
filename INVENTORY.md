@@ -33,8 +33,8 @@ Mathematics
    after order `(k + log n) / h + T₂` gates, if `k⁸ ≤ qⁿ`; `T₂` is the count of a weak 2-design with additive error `ε`, and `h` measures
    the boundaries of small sets as in `RelRandomEdgeBoundary`. Open: a strong version for general distributions, and
    larger `k`.
-9. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `ε⁴/(160000 k⁶)`; error `c ε/k⁴` would need a two-block lift
-    whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
+9. **Cost `k log(2k)`.** `sweepSharpDesign` uses the 2-design count at error `ε/(10000 k⁴)`. The theorems on random edges use it at
+    error `θ⁴/(160000 k⁶)`; an error linear in `θ` would need their middle theorem in overlap (`AOvlLe`), as `middleSweepOverlap` for sweeps. The constants of the `k log(2k)` theorems do not depend on `k`; in
     `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
     diameter, for brickwork and for matchings they are only shown to exist.
     **Weak relative error without `log (2k)`.** For every fixed circuit, `exp(3000 q⁶) (k + log n + log(1/ε))` disjoint windows, each of which

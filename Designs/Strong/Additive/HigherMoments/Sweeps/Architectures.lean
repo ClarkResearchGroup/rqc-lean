@@ -204,7 +204,7 @@ theorem rowGrid : RowGrid := by
   have hB := period_isGSweep hL hσ 0
   obtain ⟨h0, h1, h2⟩ := headline_seed_log hk hn hε hε1
   obtain ⟨ha, ha1, hln⟩ := log_le_rowA hk hn hε hε1
-  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  set ε' := ε / (10000 * (k : ℝ) ^ 4) with hε'
   have hε'0 : 0 < ε' := by
     have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
     positivity

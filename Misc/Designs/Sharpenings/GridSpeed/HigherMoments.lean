@@ -5,7 +5,7 @@ import Misc.Designs.Sharpenings.GridSpeed.Grid
 # Strong `k`-designs from brickwork on the grid, leading term `2 D L / v`
 
 Proof of `GridSpeedKDesign`: the 2-design depth of `gridSpeedTwoDesign` is the input of `sweepSharpDesign`, which
-uses it twice, at the error `ε⁴ / (160000 k⁶)`. This error enters only through its logarithm.
+uses it twice, at the error `ε / (10000 k⁴)`. This error enters only through its logarithm.
 
 ## Main results
 
@@ -46,7 +46,7 @@ theorem gridSpeedKDesign : GridSpeedKDesign := by
   -- the 2-design depth in periods, at error `ε'`
   set F : ℝ → ℝ := fun ε' => 1 / 2 * (L / v + 5 * √(L * log (2 * N / ε')) + 3 * (24 * log (2 * N / ε')) ^ (D + 1))
     with hF
-  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  set ε' := ε / (10000 * (k : ℝ) ^ 4) with hε'
   have hF0 : 0 ≤ F ε' := by
     have : 0 ≤ (24 * log (2 * N / ε')) ^ (D + 1) := by positivity
     have : 0 ≤ L / v := by positivity

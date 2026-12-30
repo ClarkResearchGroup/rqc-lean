@@ -19,7 +19,8 @@ between `U`, `Uᵀ`, `U†`, `Ū` and no query in superposition. A coherent desi
 * `CascadeLift`: joins two halves of a fixed circuit. The first half and the inverse of the second are compared with
   Haar only for experiments that make all their queries in parallel, to `U` and `Ū`; the joined circuit is a coherent
   design. The theorems on `k`-designs with additive error use it for fixed schedules, and its version for arbitrary laws
-  (`ApproxDesign.isCoherentDesign_of_measure`) for random ones. The assumption is stated with the error functional
+  (`ApproxDesign.isCoherentDesign_of_measure`) for random ones; those on sweeps of a graph use a version of `QuadraticLift`
+  with a weaker assumption (`isCoherentDesign_cat_of_aOvlLe`). The assumption is stated with the error functional
   `AFwdLe` of the proofs.
 * `QuadraticLift`: the same with parallel experiments of up to `2k` queries. The error is then of second order: linear in
   `η₁` and `η₂` instead of proportional to their square roots.

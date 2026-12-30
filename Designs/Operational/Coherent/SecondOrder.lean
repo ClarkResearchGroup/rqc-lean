@@ -4,9 +4,9 @@ import RqcLean.Channel.Cascade.SecondOrder
 /-!
 # Coherent queries: the error of the two-block lift is of second order
 
-`coherent_hybrid_tv_sq_le`: if both factors pass the test bound at order `2t`, then `t` coherent queries see an error at most
-`3 ((2t + 1)(√(2η₁) + √(2η₂)))²`. This is three times the square of the bound of `coherent_hybrid_tv_le`, which needs the test
-bound at order `t` only.
+`coherent_hybrid_tv_sq_le`: if both factors satisfy the overlap bound at order `2t`, then `t` coherent queries see an error at
+most `3 ((2t + 1)(√(2η₁) + √(2η₂)))²`. This is three times the square of the bound of `coherent_hybrid_tv_le`, which needs
+the overlap bound at order `t` only.
 
 **Why the square.** If one of the two factors is exactly Haar, the product is exactly Haar (`avg_avg_eq_right`,
 `avg_avg_eq_left`). So the error is the second difference of the outcome distributions with respect to the two factors
@@ -538,13 +538,13 @@ theorem second_order_arith {a b m : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hm : 0 �
   nlinarith only [p₁, p₂]
 
 /-- **The error of the two-block lift is of second order.** Let `τ` carry the degrees up to `k`, let `ν` be left invariant on
-the moments of `τ`, and let `μᵢ` and `ν` pass the test bound with `ηᵢ`. Then an experiment with `t` coherent queries to
+the moments of `τ`, and let `μᵢ` and `ν` satisfy the overlap bound with `ηᵢ`. Then an experiment with `t` coherent queries to
 `g₁ᴴ g₂`, `2t ≤ k`, has outcome distributions under `(μ₁, μ₂)` and under `(ν, ν)` at total variation distance at most
 `3 ((2t + 1)(√(2η₁) + √(2η₂)))²`. -/
 theorem coherent_hybrid_tv_sq_le {Y : Type} [Fintype Y] [DecidableEq Y] {τ : UG (Reg n q) →* unitaryGroup Y ℂ} {k : ℕ}
     (hτ : CarriesDeg τ k) {I₁ I₂ J : Type} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] [Fintype J]
     [DecidableEq J] {μ₁ : FinLaw (UG (Reg n q)) I₁} {μ₂ : FinLaw (UG (Reg n q)) I₂} {ν : FinLaw (UG (Reg n q)) J}
-    (hν : LeftInv τ ν) {η₁ η₂ : ℝ} (h₁ : TestBound τ μ₁ ν η₁) (h₂ : TestBound τ μ₂ ν η₂) (ht : 2 * t ≤ k)
+    (hν : LeftInv τ ν) {η₁ η₂ : ℝ} (h₁ : OverlapBound τ μ₁ ν η₁) (h₂ : OverlapBound τ μ₂ ν η₂) (ht : 2 * t ≤ k)
     (x : CoherentExperiment (Reg n q) t) :
     tv (fun o => μ₁.avg fun g₁ : UG (Reg n q) => μ₂.avg fun g₂ : UG (Reg n q) =>
           (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re)
