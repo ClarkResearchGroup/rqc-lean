@@ -107,14 +107,15 @@ def SiteMoments (E : W → Matrix δ δ ℂ) (lam M₄ : ℝ) : Prop :=
     ∫⁻ g, ENNReal.ofReal (siteXi E ω g) ^ (-(1 / 512) : ℝ) ∂haarι δ ≤ ENNReal.ofReal lam ^ (-(1 / 512) : ℝ) ∧
     ∫⁻ g, ENNReal.ofReal (siteXi E ω g) ^ (-(1 / 4) : ℝ) ∂haarι δ ≤ ENNReal.ofReal M₄
 
-/-- A bound for the negative moments of all `ξ_i` holds for the convex combinations `∑_i p_i ξ_i`. -/
-theorem lintegral_convex_siteXi_le {υ : Type*} [Fintype υ] {E : W → Matrix δ δ ℂ} {p : υ → ℝ}
+/-- A bound for the negative moments of all `ξ_i` holds for the convex combinations `∑_i p_i ξ_i`, for every law `μ` of
+the gate. -/
+theorem lintegral_convex_siteXi_le {υ : Type*} [Fintype υ] {μ : Measure (UGι δ)} {E : W → Matrix δ δ ℂ} {p : υ → ℝ}
     {ω : υ → Matrix δ δ ℂ} (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) {t : ℝ} (ht : 0 < t) {B : ENNReal}
-    (h : ∀ i, ∫⁻ g, ENNReal.ofReal (siteXi E (ω i) g) ^ (-t) ∂haarι δ ≤ B) :
-    ∫⁻ g, ENNReal.ofReal (∑ i, p i * siteXi E (ω i) g) ^ (-t) ∂haarι δ ≤ B := by
-  calc _ ≤ ∫⁻ g, ∑ i, ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) ∂haarι δ :=
+    (h : ∀ i, ∫⁻ g, ENNReal.ofReal (siteXi E (ω i) g) ^ (-t) ∂μ ≤ B) :
+    ∫⁻ g, ENNReal.ofReal (∑ i, p i * siteXi E (ω i) g) ^ (-t) ∂μ ≤ B := by
+  calc _ ≤ ∫⁻ g, ∑ i, ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) ∂μ :=
         lintegral_mono fun g => negPow_sum_le hp hp1 (fun i => siteXi_nonneg _ _ _) ht
-    _ = ∑ i, ENNReal.ofReal (p i) * ∫⁻ g, negPow t (siteXi E (ω i) g) ∂haarι δ := by
+    _ = ∑ i, ENNReal.ofReal (p i) * ∫⁻ g, negPow t (siteXi E (ω i) g) ∂μ := by
         have hm : ∀ i, Measurable fun g => ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) :=
           fun i => ((measurable_negPow t).comp (continuous_siteXi E (ω i)).measurable).const_mul _
         rw [lintegral_finsetSum _ fun i _ => hm i]
@@ -307,15 +308,16 @@ theorem gateConj_apply_of_cas_eq_zero {L : ℝ} (hL : 0 < L) (s : ℝ) (g : UGι
 /-- **One joint eigenvector with `v > 0`.** `J` maps `E` isometrically into the joint eigenspace, `Q g` is the operator
 `Q(g)` on `E`, and `K` is a bound for the average on `E`. -/
 theorem integral_re_inner_gateConj_le_of_pos [Nonempty α] [Nonempty δ₁] [Nonempty δ₂]
-    (hA : G.A = (Fintype.card δ₁ : ℝ) ^ 2) (hB : G.B = (Fintype.card δ₂ : ℝ) ^ 2) (he : IsTracelessBasis e)
+    {μ : Measure (UGι (δ₁ × δ₂))} [IsProbabilityMeasure μ] (hA : G.A = (Fintype.card δ₁ : ℝ) ^ 2)
+    (hB : G.B = (Fintype.card δ₂ : ℝ) ^ 2) (he : IsTracelessBasis e)
     {L : ℝ} (hL : 0 < L) (s : ℝ) {c v v' K C₁ : ℝ}
     (hc : c = Fintype.card (α × (δ₁ × δ₂)) * v) {E υ : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [CompleteSpace E] [Fintype υ] {Y : υ → υ → E →L[ℂ] E} {p : UGι (δ₁ × δ₂) → υ → υ → ℝ}
     {Q : UGι (δ₁ × δ₂) → E →L[ℂ] E} (hform : IsGateForm G C₁ v v' Y p Q) (J : E →ₗᵢ[ℂ] H)
     (hJ : ∀ x, J x ∈ P.casSpace c v') (hJQ : ∀ g x, P.siteQ c (fun a => siteEmb δ₂ (e a)) g (J x) = J (Q g x))
-    (hK : ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) ∂haarι (δ₁ × δ₂) ≤
+    (hK : ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) ∂μ ≤
       K • (1 : E →L[ℂ] E)) (x : E) :
-    ∫ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re ∂haarι (δ₁ × δ₂) ≤ K * ‖J x‖ ^ 2 := by
+    ∫ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re ∂μ ≤ K * ‖J x‖ ^ 2 := by
   have hv := hform.v_pos
   have hv' := hform.v'_nonneg
   have hA0 : 0 < G.A := by linarith only [G.one_le_A]
@@ -323,7 +325,7 @@ theorem integral_re_inner_gateConj_le_of_pos [Nonempty α] [Nonempty δ₁] [Non
   have h1 : ∀ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re =
       (⟪x, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) x⟫_ℂ).re := fun g => by
     rw [P.gateConj_apply_isometry hA hB he hL s hv hv' hc g J hJ (hform.nonneg g) (hJQ g) x, J.inner_map_map]
-  have hint : Integrable (fun g => cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g)) (haarι (δ₁ × δ₂)) :=
+  have hint : Integrable (fun g => cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g)) μ :=
     integrable_of_continuous _ (GateRoot.continuous_cfc_Q hform (by positivity) (by positivity) s)
   simp only [h1]
   rw [← re_inner_integral_apply hint x, J.norm_map]
