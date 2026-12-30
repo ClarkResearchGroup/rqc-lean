@@ -26,14 +26,16 @@ open ApproxDesign (IsRelativeDesign circuitLaw)
 connects all sites, is a weak 2-design with relative error `ε`. The gates between the blocks are arbitrary. For qubits
 the coefficient of `log (n/ε)` is `1/log (5/4) ≈ 4.48`.
 
-The coefficient cannot be improved: brickwork layers `A`, `B` in the order `AB|BA|AB|...` form one window per block and
-have only one new layer per block, because a repeated layer changes nothing, and brickwork needs
-`log (n/ε) / log ((q² + 1)/(2q))` layers up to an additive constant (`BlockEquilibration.BrickworkDepthLower` in
-`Misc/`). Brickwork cut as `AB|AB|...` has two new layers per window and needs only half as many windows.
+The coefficient cannot be lowered: for even `n ≥ 4` and `ε ≥ exp (-n²)` there are schedules with
+`log (n/ε) / log ((q² + 1)/(2q)) - 220` windows that are not weak 2-designs with relative error `ε`
+(`RelativeDesignWindowsLower` in `Misc/Designs/BlockEquilibration/WindowsLowerStatement.lean`). They are made of the
+brickwork layers `A`, `B` in the order `AB|BA|AB|...`: this has one window per block but only one new layer per block,
+because a repeated layer changes nothing. Brickwork cut as `AB|AB|...` has two new layers per window and needs only half
+as many windows.
 
 `RelativeDesignFixedSchedule` (`Results/Weak/Relative/SecondMoments.lean`) has the larger coefficient
-`1/log ((q+1)²/(4q))` and no additive constant. For qubits it needs fewer windows as long as `n/ε` is below about
-`10^12`. -/
+`1/log ((q+1)²/(4q))` and no additive constant. For qubits and `ε ≥ 0.01` it needs fewer windows as long as `n/ε` is below
+about `10^13`. -/
 def RelativeDesignSharpWindows : Prop :=
   ∀ (n q L R : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε → ε ≤ 1 → HasWindows S R IsWindow →
     (log (n / ε) + log (1 + log n)) / log (((q : ℝ) ^ 2 + 1) / (2 * q)) + 110 ≤ R →
