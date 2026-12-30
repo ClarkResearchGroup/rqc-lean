@@ -31,6 +31,8 @@
 'PathGap.Qubit.qubitPathGapTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PathGap.Qubit.qubitBrickworkTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongKDesign.pathGapGe_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.windowGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongKDesign.windowProductGap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.influenceUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.influenceLower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StrongDesign.connectivityTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]

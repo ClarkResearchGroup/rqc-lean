@@ -57,6 +57,11 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 #print axioms PathGap.Qubit.qubitBrickworkTheorem
 #print axioms StrongKDesign.pathGapGe_value
 
+/-! ### `Results/SpectralGap.lean` -/
+
+#print axioms StrongKDesign.windowGap
+#print axioms StrongKDesign.windowProductGap
+
 /-! ### `Results/Strong/Additive/SecondMoments/Criteria.lean` -/
 
 #print axioms StrongDesign.influenceUpper
@@ -300,6 +305,8 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 /-! ### The design theorems prove the statements in `Results/` -/
 
+example : StrongKDesign.WindowGap := StrongKDesign.windowGap
+example : StrongKDesign.WindowProductGap := StrongKDesign.windowProductGap
 example : StrongDesign.InfluenceUpper := StrongDesign.influenceUpper
 example : StrongDesign.InfluenceLower := StrongDesign.influenceLower
 example : StrongDesign.ConnectivityTheorem := StrongDesign.connectivityTheorem
