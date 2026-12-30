@@ -66,7 +66,7 @@ local macro "perm_lists" : tactic => `(tactic| (
 /-- The sites of a list of threads have a property, by the hypotheses for its parts. -/
 local macro "by_parts" : tactic => `(tactic| (
   intro x hx
-  simp only [threadSites_append, threadSites_cons, threadSites_atLevel, List.nil_append, List.mem_append,
+  try simp only [threadSites_append, threadSites_cons, threadSites_atLevel, List.nil_append, List.mem_append,
     List.mem_cons, List.not_mem_nil, or_false] at hx
   grind))
 
@@ -227,7 +227,7 @@ theorem lastOf_of_forall {P : List (Fin n) → Prop} (h0 : P []) : ∀ {w : List
   | _ :: j :: w, h => lastOf_of_forall (w := j :: w) h0 fun s hs => h s (List.mem_cons_of_mem _ hs)
 
 theorem lastOf_sites (h : ∀ s ∈ w, ∀ x, x ∈ L s.2 ∨ x ∈ R s.2 → Q x) : ∀ x ∈ lastOf R w, Q x :=
-  lastOf_of_forall (P := fun t => ∀ x ∈ t, Q x) (fun x hx => (List.not_mem_nil hx).elim)
+  lastOf_of_forall (P := fun t => ∀ x ∈ t, Q x) (fun _ hx => (List.not_mem_nil hx).elim)
     fun s hs x hx => h s hs x (Or.inr hx)
 
 theorem links_sites : ∀ {w : List (Fin 3 × ι)}, (∀ s ∈ w, ∀ x, x ∈ L s.2 ∨ x ∈ R s.2 → Q x) →
