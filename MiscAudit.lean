@@ -425,6 +425,8 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.strongRelLe_of_layers
 #print axioms StrongKDesign.mergingBound
 #print axioms StrongKDesign.mergeRecursionBound
+#print axioms StrongKDesign.windowGapLargeQ
+#print axioms StrongKDesign.windowProductGapLargeQ
 #print axioms StrongKDesign.relKDesignSharp
 #print axioms StrongKDesign.relKDesignBrickwork
 #print axioms StrongKDesign.brickworkWeakParallel

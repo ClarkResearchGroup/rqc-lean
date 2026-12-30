@@ -1017,7 +1017,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean)
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
-#print axioms StrongKDesign.hsN_chanList_le_of_mirrorPow
+#print axioms StrongKDesign.sqNorm_moment_sub_le_of_potRec
 -- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge
