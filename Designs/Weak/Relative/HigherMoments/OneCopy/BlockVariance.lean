@@ -6,8 +6,8 @@ import RqcLean.Haar.Weingarten.SiteCasimir
 
 A register consists of a region `σ` and a block `κ = γ × (μ × ν)`: `γ` is one site, `μ` the rest of the part of the
 block that belongs to the region, `ν` one more site. Let `Y` be a unit vector that is invariant under all unitaries on
-the block, and an eigenvector of the Casimir operator `V` of the whole register, with eigenvalue `v`, and of that of `σ`.
-The Casimir operator `V_a` of `σ × γ × μ` has a distribution in `Y`. This file proves that its variance is at most
+the block, and an eigenvector of the Casimir operator `V` of the whole register, with eigenvalue `v`, and of that of
+`σ`. The Casimir operator `V_a` of `σ × γ × μ` has a distribution in `Y`. This file proves that its variance is at most
 `43 |γ|⁶ v² / D²` with `D = |γ| |μ|`, and that its mean is at least `(1 - 1/D²) v`. The constant does not depend on `μ`,
 on `σ`, or on the representation.
 
@@ -15,8 +15,8 @@ on `σ`, or on the representation.
 
 * `exists_bilin_eq_trace`: a bilinear form on matrices that is invariant under conjugation by unitaries is
   `a tr h tr k + b tr (h k)`;
-* `LieAction.pairB h k = ∑_u ρ(u ⊗ h) ρ(uᴴ ⊗ k)`, over the matrix units `u` of the region; all Casimir operators here are
-  values or sums of values of it (`casOn_refl_eq_pairB`, `casOn_blockHat`, `cas_eq_sum_pairB`);
+* `LieAction.pairB h k = ∑_u ρ(u ⊗ h) ρ(uᴴ ⊗ k)`, over the matrix units `u` of the region; all Casimir operators here
+  are values or sums of values of it (`casOn_refl_eq_pairB`, `casOn_blockHat`, `cas_eq_sum_pairB`);
 * `LieAction.sum_norm_pairB_sq_le`: `∑_{g, g'} ‖pairB g g'ᴴ Y‖² ≤ c² + 2 |κ| |σ| s c` over matrix units of the block;
 * `LieAction.norm_sq_offDiag_le`: `‖F Y‖² ≤ 43 c² / M²` for `F = pairB f fᴴ`, `f = e₀₁ ⊗ 1` and `M = |μ × ν|`;
 * **`LieAction.exists_mean_variance_le`**: the bound of the variance.
@@ -26,8 +26,8 @@ on `σ`, or on the representation.
 The vectors `Y`, `F Y` and `V_a Y` are invariant under the unitaries on all or a part of the block. By
 `exists_bilin_eq_trace` each of the forms `⟨Z, pairB h k Y⟩` has two parameters, and comparing its values at the
 identity and at the matrix units expresses the variance by `⟨F Y, V_a Y⟩`, and this by `‖F Y‖²` and the square of the
-mean. For `‖F Y‖` the terms of `F` with different phases are orthogonal, and by permutation symmetry they are as small as
-the average over all matrix units.
+mean. For `‖F Y‖` the terms of `F` with different phases are orthogonal, and by permutation symmetry they are as small
+as the average over all matrix units.
 -/
 
 open Matrix
@@ -747,7 +747,8 @@ theorem single_kronecker_single_one (a b : γ) (m n : δ) :
   (single_prod_eq_kronecker (a, m) (b, n)).symm
 
 theorem offDiag_apply_eq_sum (Y : H) : Q.offDiag g₀ g₁ Y = ∑ m, ∑ n, Q.offDiagPart g₀ g₁ Y m n := by
-  have h : ∀ a b : γ, Matrix.single a b (1 : ℂ) ⊗ₖ (1 : Matrix δ δ ℂ) = ∑ m, Matrix.single (a, m) (b, m) 1 := fun a b => by
+  have h : ∀ a b : γ, Matrix.single a b (1 : ℂ) ⊗ₖ (1 : Matrix δ δ ℂ) = ∑ m, Matrix.single (a, m) (b, m) 1 :=
+    fun a b => by
     rw [← kronL_apply, one_eq_sum_single, map_sum]
     exact Finset.sum_congr rfl fun m _ => single_kronecker_single_one a b m m
   rw [offDiag, h, h]
@@ -856,7 +857,8 @@ theorem norm_sq_offDiag_le (hg : g₀ ≠ g₁) (hδ : 2 ≤ Fintype.card δ) (h
     push_cast
     ring
   -- the sum over the matrix units
-  let W : ℝ := ∑ i : δ, ∑ j : δ, (⟪F, Q.pairB (Matrix.single (g₀, i) (g₁, j) 1) (Matrix.single (g₁, j) (g₀, i) 1) Y⟫_ℂ).re
+  let W : ℝ := ∑ i : δ, ∑ j : δ, (⟪F, Q.pairB (Matrix.single (g₀, i) (g₁, j) 1) (Matrix.single (g₁, j) (g₀, i) 1)
+      Y⟫_ℂ).re
   have h2 : W = (a * M + b * (M : ℂ) ^ 2).re := by
     have h := sum_units_form (δ := δ) a b
     rw [hMdef, Complex.ofReal_natCast, ← h]
@@ -925,7 +927,8 @@ theorem norm_sq_offDiag_le (hg : g₀ ≠ g₁) (hδ : 2 ≤ Fintype.card δ) (h
   have hx0 : 0 ≤ x := by positivity
   have h1r : ‖F‖ ^ 2 = x * M ^ 2 + b.re * M := by
     have h := congrArg Complex.re h1
-    rw [ha, Complex.ofReal_re, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.add_re, Complex.ofReal_re, mul_comm b,
+    rw [ha, Complex.ofReal_re, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.add_re, Complex.ofReal_re,
+      mul_comm b,
       Complex.re_ofReal_mul] at h
     linarith only [h]
   have h2r : W = x * M + b.re * M ^ 2 := by
@@ -1057,7 +1060,8 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
     have h2 : 1 < x * y * z := by nlinarith only [h1, hz]
     nlinarith only [h2]
   -- the form `⟨Y, pairB h k Y⟩`
-  obtain ⟨a₁, b₁, h₁⟩ := Q.exists_form (ρ := Unit) hκ (Z := Y) (Y := Y) (fun _ => LinearMap.id) (fun _ => LinearMap.id) id
+  obtain ⟨a₁, b₁, h₁⟩ := Q.exists_form (ρ := Unit) hκ (Z := Y) (Y := Y) (fun _ => LinearMap.id)
+      (fun _ => LinearMap.id) id
     (fun _ _ _ => rfl) (fun _ _ _ => rfl) (fun w => hY w) (fun w => hY w)
   simp only [Finset.univ_unique, Finset.sum_singleton, LinearMap.id_apply] at h₁
   have e1 : (c₀ : ℂ) = a₁ * (x * y * z) ^ 2 + b₁ * (x * y * z) := by
@@ -1080,7 +1084,8 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
     have h := h₁ (Matrix.single g₀ g₁ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ))
       (Matrix.single g₁ g₀ (1 : ℂ) ⊗ₖ (1 : Matrix (μ × ν) (μ × ν) ℂ))
     rw [← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, Matrix.trace_kronecker, Matrix.trace_kronecker,
-      trace_single_mul_single_one, trace_single_one, ite_eq_right hg, zero_mul, zero_mul, mul_zero, zero_add, one_mul, Matrix.one_mul,
+      trace_single_mul_single_one, trace_single_one, ite_eq_right hg, zero_mul, zero_mul, mul_zero, zero_add, one_mul,
+        Matrix.one_mul,
       Matrix.trace_one, Fintype.card_prod, Nat.cast_mul, ← hyC, ← hzC] at h
     exact h
   have e4 : ⟪Y, Q.casOn (blockHat σ (blockFst γ μ ν)) Y⟫_ℂ = a₁ * (x * y * z ^ 2) + b₁ * ((x * y) ^ 2 * z) := by
@@ -1155,7 +1160,8 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
   have k2 : ((‖Tc‖ ^ 2 : ℝ) : ℂ) = ((x : ℂ) ^ 2 - 1) * ⟪Tc, F⟫_ℂ := by
     have h := Q.trace_mul_inner_blockT hγ (Equiv.refl (γ × (μ × ν))) hY (h₀ := Matrix.single g₀ g₁ (1 : ℂ))
       (by rw [trace_single_one, ite_eq_right hg])
-    rw [Matrix.conjTranspose_single, star_one, trace_single_mul_single_one, one_mul, hself, ← hxC, embFst_refl, hstar] at h
+    rw [Matrix.conjTranspose_single, star_one, trace_single_mul_single_one, one_mul, hself, ← hxC, embFst_refl,
+      hstar] at h
     exact h
   have hx2 : 0 < x ^ 2 - 1 := by nlinarith only [hx]
   have hxy2 : 0 < (x * y) ^ 2 - 1 := by
@@ -1245,9 +1251,9 @@ theorem exists_mean_variance_aux [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (h�
   exact l5
 
 /-- **The mean and the variance of the Casimir operator of a part of an averaged block.** Let `Y` be a unit vector that
-is invariant under the unitaries on the block `γ × μ × ν`, with eigenvalue `c` for the Casimir operator of everything and
-`c₀` for that of `σ`. Let the Casimir operator of `σ` be at most `|σ| s²` on the eigenspace of the Casimir operator of
-everything with eigenvalue `c`, where `|κ| |σ| s ≤ 3 c`. Then in `Y` the Casimir operator of `σ × γ × μ` has mean at
+is invariant under the unitaries on the block `γ × μ × ν`, with eigenvalue `c` for the Casimir operator of everything
+and `c₀` for that of `σ`. Let the Casimir operator of `σ` be at most `|σ| s²` on the eigenspace of the Casimir operator
+of everything with eigenvalue `c`, where `|κ| |σ| s ≤ 3 c`. Then in `Y` the Casimir operator of `σ × γ × μ` has mean at
 least `(1 - 1/D²) c / |ν|`, with `D = |γ| |μ|`, and variance at most `43 |γ|⁴ c² / |μ × ν|²`. -/
 theorem exists_mean_variance_le [Nonempty μ] (hγ : 2 ≤ Fintype.card γ) (hν : 2 ≤ Fintype.card ν) {Y : H}
     (hY1 : ‖Y‖ = 1) (hY : ∀ w, (Q.R (embSndU (Equiv.refl (σ × (γ × (μ × ν)))) w) : H →L[ℂ] H) Y = Y) {c c₀ s : ℝ}

@@ -438,7 +438,8 @@ theorem hsRe_rowOv_submatrix_swapCopies (g : Finset (Fin n)) (c c' r : Fin t) (X
 /-- One step of `gramTriple_listComp`. -/
 theorem gramTriple_step {A Z B : MatA} (h : Rqc.GramTriple A Z B) (g : Finset (Fin n)) (r : Fin t) {ε : ℝ}
     (hε : 0 ≤ ε) :
-    Rqc.GramTriple ((pairOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) A) ((rowOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Z)
+    Rqc.GramTriple ((pairOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) A)
+      ((rowOv t α g r + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Z)
       ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) B) := by
   have hc : (Fintype.card (↥g → Fin q) : ℂ)⁻¹ = (((Fintype.card (↥g → Fin q) : ℝ)⁻¹ : ℝ) : ℂ) := by
     rw [Complex.ofReal_inv, Complex.ofReal_natCast]
@@ -498,7 +499,8 @@ theorem hsN_allOv_add_le (g : Finset (Fin n)) {ε : ℝ} (hε : 0 ≤ ε) (hε1 
   have hform : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Y) =
       hsRe Y (allOv t α g Y) + ε * hsRe Y Y := fun Y => by
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply, Rqc.hsRe_add_right, Rqc.hsRe_smul_right]
-  have hle : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Y) ≤ ((t : ℝ) ^ 2 + 1) * hsRe Y Y :=
+  have hle : ∀ Y : MatA, hsRe Y ((allOv t α g + (ε : ℂ) • LinearMap.id : MatA →ₗ[ℂ] MatA) Y) ≤
+      ((t : ℝ) ^ 2 + 1) * hsRe Y Y :=
     fun Y => by
       have h2 := mul_le_mul_of_nonneg_right hε1 (Rqc.hsRe_self_nonneg Y)
       rw [hform]
