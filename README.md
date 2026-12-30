@@ -17,7 +17,7 @@ We resolve a wide range of open questions about approximate unitary designs in c
 - Exact leading constants for several standard architectures
 - Explicit constructions of the fastest and slowest-scrambling possible architectures in various classes
 
-For a detailed human-readable summary, including tables of key bounds and a list of open questions, see [Notes/27_12_design_summary.pdf](Notes/27_12_design_summary.pdf). 
+For a detailed human-readable summary, including tables of key bounds and a list of open questions, see [docs/27_12_design_summary.pdf](docs/27_12_design_summary.pdf). 
 
 ## Spectral gaps
 The spectral gap of the $t$-th moment operator of a 1D brickwork circuit with n qudits of any dimension is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) to $q \ne 2$. 

@@ -2,3 +2,4 @@
 *.olean
 .DS_Store
 lake-manifest.json.bak
+/Notes/
