@@ -212,7 +212,8 @@ def siteSwap : UGι (δ × δ) :=
 
 omit [Nonempty δ] in
 theorem conj_siteSwap_apply (M : Matrix (δ × δ) (δ × δ) ℂ) (i j : δ × δ) :
-    (((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * M * ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)) i j = M i.swap j.swap := by
+    (((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * M *
+      ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)) i j = M i.swap j.swap := by
   rw [Matrix.mul_apply, Finset.sum_eq_single j.swap]
   · rw [Matrix.mul_apply, Finset.sum_eq_single i.swap]
     · simp [siteSwap]
@@ -227,7 +228,8 @@ omit [Nonempty δ] in
 theorem siteU_rot_mul_siteSwap (ω : Matrix (δ × δ) (δ × δ) ℂ) (g : UGι (δ × δ)) :
     siteU (rot ω (g * siteSwap)) = siteW (rot ω g) := by
   have h1 : rot ω (g * siteSwap) =
-      ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * rot ω g * ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ) := by
+      ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ)ᴴ * rot ω g *
+        ((siteSwap : UGι (δ × δ)) : Matrix (δ × δ) (δ × δ) ℂ) := by
     simp only [rot, UnitaryGroup.mul_val, conjTranspose_mul, Matrix.mul_assoc]
   have h2 : ptrR (rot ω (g * siteSwap)) = ptrL (rot ω g) := by
     rw [h1]
@@ -271,7 +273,9 @@ theorem integral_siteU (hω : IsUnitTraceless ω) :
 theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.card δ) {ε : ℝ} (hε : 0 < ε) :
     ∫ g, (1 - siteW (rot ω g)) * (siteU (rot ω g) + ε) ^ (-(1 / 2) : ℝ) ∂haarι (δ × δ) ≤ 3 * Fintype.card δ / 2 := by
   set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
-  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq3 : (3 : ℝ) ≤ q := by
+    rw [hqdef]
+    exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   have hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < x + ε := fun x hx => add_pos_of_nonneg_of_pos hx.1 hε
   have hφ : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun x => (x + ε) ^ (-(1 / 2) : ℝ))
@@ -368,11 +372,44 @@ theorem integral_one_sub_siteW_mul_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
     (Real.rpow_nonneg (by linarith only [siteU_nonneg (hω.rot g).isHermitian, hε]) _)
   linarith only [h10, mul_le_mul_of_nonneg_right h11 h13]
 
+/-- The pointwise inequality for the second application. -/
+theorem site_scalar_two {q u w κ ε : ℝ} (hq3 : 3 ≤ q) (hε : 0 < ε) (hu : 0 ≤ u) (hu1 : u ≤ 1) (hw : 0 ≤ w)
+    (hk : κ ≤ 2 / q * u * (1 - u)) :
+    (1 - u + ε)⁻¹ * (1 - w - q ^ 2 * u) + -(-1) / (1 - u + ε) ^ 2 * κ ≤
+      (1 - (q ^ 2 - 2 / q)) * (1 - u + ε)⁻¹ + (q ^ 2 - 2 / q) := by
+  have hq0 : 0 < q := by linarith only [hq3]
+  have hv : 0 < 1 - u + ε := by linarith only [hu1, hε]
+  have hK : 0 ≤ q ^ 2 - 2 / q := by
+    have h1 : 2 / q ≤ 2 / 3 := div_le_div_of_nonneg_left zero_le_two (by norm_num) hq3
+    nlinarith only [h1, hq3]
+  obtain ⟨p, hp⟩ : ∃ p, p = (1 - u + ε)⁻¹ := ⟨_, rfl⟩
+  have hp0 : 0 < p := by
+    rw [hp]
+    exact inv_pos.2 hv
+  have hp1 : (1 - u) * p ≤ 1 := by
+    have h1 : (1 - u + ε) * p = 1 := by
+      rw [hp]
+      exact mul_inv_cancel₀ hv.ne'
+    linarith only [h1, mul_pos hε hp0]
+  have e1 : -(-1) / (1 - u + ε) ^ 2 = p ^ 2 := by rw [neg_neg, one_div, hp, inv_pow]
+  rw [e1, ← hp]
+  have h0 : 0 ≤ 2 / q * (u * p) := mul_nonneg (by positivity) (mul_nonneg hu hp0.le)
+  have h1 : p ^ 2 * κ ≤ 2 / q * (u * p) := by
+    calc p ^ 2 * κ ≤ p ^ 2 * (2 / q * u * (1 - u)) := mul_le_mul_of_nonneg_left hk (sq_nonneg p)
+      _ = 2 / q * (u * p) * ((1 - u) * p) := by ring
+      _ ≤ 2 / q * (u * p) * 1 := mul_le_mul_of_nonneg_left hp1 h0
+      _ = _ := mul_one _
+  have h2 : (q ^ 2 - 2 / q) * (p - 1) ≤ (q ^ 2 - 2 / q) * (u * p) :=
+    mul_le_mul_of_nonneg_left (by linarith only [hp1]) hK
+  linarith only [h1, h2, mul_nonneg hp0.le hw]
+
 /-- **Second application**, with `φ(x) = 1 / (1 - x + ε)`. -/
 theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.card δ) {ε : ℝ} (hε : 0 < ε) :
     ∫ g, (1 - siteU (rot ω g) + ε)⁻¹ ∂haarι (δ × δ) ≤ 25 / 22 := by
   set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
-  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq3 : (3 : ℝ) ≤ q := by
+    rw [hqdef]
+    exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   have hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < 1 - x + ε := fun x hx => by linarith only [hx.2, hε]
   have hφ : ∀ x ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun x => (1 - x + ε)⁻¹) (-(-1) / (1 - x + ε) ^ 2) x := fun x hx =>
@@ -389,7 +426,7 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
   have hy := continuous_comp_siteU hω hc1
   have hκ : Continuous fun g => hsRe (siteComm (rot ω g)) (siteComm (rot ω g)) :=
     Complex.continuous_re.comp (hC.matrix_conjTranspose.matrix_mul hC).matrix_trace
-  set K : ℝ := q ^ 2 - 2 / q with hK
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = q ^ 2 - 2 / q := ⟨_, rfl⟩
   have hK1 : 25 / 3 ≤ K := by
     have h1 : 2 / q ≤ 2 / 3 := div_le_div_of_nonneg_left zero_le_two (by norm_num) hq3
     nlinarith only [h1, hK, hq3]
@@ -398,32 +435,11 @@ theorem integral_inv_one_sub_siteU_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fin
         (1 - K) * (1 - siteU (rot ω g) + ε)⁻¹ + K := by
     intro g
     have hM := hω.rot g
-    have hu := siteU_nonneg hM.isHermitian
-    have hu1 := siteU_le_one hM.isHermitian hM.trace_sq
-    have hw := siteW_nonneg hM.isHermitian
     have hk := siteKappa_le_self hM.isHermitian hM.trace_sq
     rw [← hqdef] at hk
-    set u := siteU (rot ω g)
-    set w := siteW (rot ω g)
-    set κ := hsRe (siteComm (rot ω g)) (siteComm (rot ω g))
-    have hv : 0 < 1 - u + ε := by linarith only [hu1, hε]
-    set p := (1 - u + ε)⁻¹ with hp
-    have hp0 : 0 < p := inv_pos.2 hv
-    have hp1 : (1 - u) * p ≤ 1 := by
-      have h1 : (1 - u + ε) * p = 1 := mul_inv_cancel₀ hv.ne'
-      nlinarith only [h1, mul_pos hε hp0]
-    have e1 : -(-1) / (1 - u + ε) ^ 2 = p ^ 2 := by rw [neg_neg, one_div, hp, inv_pow]
-    rw [e1]
-    have h1 : p ^ 2 * κ ≤ 2 / q * (u * p) := by
-      calc p ^ 2 * κ ≤ p ^ 2 * (2 / q * u * (1 - u)) := mul_le_mul_of_nonneg_left hk (sq_nonneg p)
-        _ = 2 / q * (u * p) * ((1 - u) * p) := by ring
-        _ ≤ 2 / q * (u * p) * 1 := mul_le_mul_of_nonneg_left hp1 (by positivity)
-        _ = _ := mul_one _
-    have h2 : K * (p - 1) ≤ K * (u * p) :=
-      mul_le_mul_of_nonneg_left (by linarith only [hp1]) (by linarith only [hK1])
-    have h3 : K * (u * p) = q ^ 2 * (u * p) - 2 / q * (u * p) := by rw [hK]; ring
-    rw [h3] at h2
-    linarith only [h1, h2, mul_nonneg hp0.le hw]
+    rw [hK]
+    exact site_scalar_two hq3 hε (siteU_nonneg hM.isHermitian) (siteU_le_one hM.isHermitian hM.trace_sq)
+      (siteW_nonneg hM.isHermitian) hk
   have hi1 : Integrable (fun g => (1 - siteU (rot ω g) + ε)⁻¹) (haarι (δ × δ)) := integrable_of_continuous _ hy
   have hi2 : Integrable (fun g => (1 - siteU (rot ω g) + ε)⁻¹ * (1 - siteW (rot ω g) - q ^ 2 * siteU (rot ω g)) +
       -(-1) / (1 - siteU (rot ω g) + ε) ^ 2 * hsRe (siteComm (rot ω g)) (siteComm (rot ω g))) (haarι (δ × δ)) :=
@@ -497,8 +513,8 @@ theorem integral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.ca
       (haarι (δ × δ)) := hi4.add (integrable_const _)
   have h := integral_mono (integrable_of_continuous _ (hpow (-(1 / 4)))) (hi3.add hi5) hpt
   simp only [Pi.add_apply] at h
-  rw [integral_add hi3 hi5, integral_add hi4 (integrable_const _), integral_const_mul, integral_const_mul, integral_const,
-    probReal_univ, one_smul] at h
+  rw [integral_add hi3 hi5, integral_add hi4 (integrable_const _), integral_const_mul, integral_const_mul,
+    integral_const, probReal_univ, one_smul] at h
   have h5 := mul_le_mul_of_nonneg_left hA (by positivity : 0 ≤ s / 2)
   have h6 := mul_le_mul_of_nonneg_left hB (by positivity : 0 ≤ 1 / (2 * s))
   have h7 : (s * (3 * Fintype.card δ / 2 + ε ^ (1 / 2 : ℝ)) + 25 / 22 / s) / 2 =
@@ -513,7 +529,9 @@ theorem lintegral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.c
     ∫⁻ g, ENNReal.ofReal (siteU (rot ω g)) ^ (-(1 / 4) : ℝ) ∂haarι (δ × δ) ≤
       ENNReal.ofReal √(75 * Fintype.card δ / 44) := by
   set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
-  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq3 : (3 : ℝ) ≤ q := by
+    rw [hqdef]
+    exact_mod_cast hq
   have hq0 : 0 < q := by linarith only [hq3]
   set c : ℝ := √(75 * q / 44) with hc
   have hc0 : 0 < c := Real.sqrt_pos.2 (by positivity)
@@ -530,9 +548,9 @@ theorem lintegral_siteU_rpow_le (hω : IsUnitTraceless ω) (hq : 3 ≤ Fintype.c
     have h1 : ∀ g, ENNReal.ofReal (siteU (rot ω g) + ε) ^ (-(1 / 4) : ℝ) =
         ENNReal.ofReal ((siteU (rot ω g) + ε) ^ (-(1 / 4) : ℝ)) := fun g => ENNReal.ofReal_rpow_of_pos (hup g)
     simp only [h1]
-    rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_continuous _
-      ((hU.add continuous_const).rpow_const fun g => Or.inl (hup g).ne'))
-        (Eventually.of_forall fun g => Real.rpow_nonneg (hup g).le _)]
+    have hi : Integrable (fun g => (siteU (rot ω g) + ε) ^ (-(1 / 4) : ℝ)) (haarι (δ × δ)) :=
+      integrable_of_continuous _ ((hU.add continuous_const).rpow_const fun g => Or.inl (hup g).ne')
+    rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun g => Real.rpow_nonneg (hup g).le _)]
     refine ENNReal.ofReal_le_ofReal ((integral_siteU_rpow_le hω hq hε hs0).trans_eq ?_)
     rw [← hqdef]
     have h2 : s * (3 * q / 2) = c := div_mul_cancel₀ _ (by positivity)
@@ -598,8 +616,8 @@ theorem siteXi_eq_siteU [Nonempty δ] {W : Type*} [Fintype W] [DecidableEq W] {e
       exact Finset.sum_congr rfl fun a _ => by rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
     rw [h4, Complex.re_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
-    conv_rhs => rw [← site_ofReal_re_trace_mul (he.isHermitian a) hTH]
-    rw [← Complex.ofReal_mul, Complex.ofReal_re, sq]
+    rw [← site_ofReal_re_trace_mul (he.isHermitian a) hTH, ← Complex.ofReal_mul]
+    simp only [Complex.ofReal_re, sq]
   rw [siteXi, siteU, ← hT, h3, Finset.sum_div]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [h1, mul_pow, inv_pow, Real.sq_sqrt hq0.le, inv_mul_eq_div]
@@ -624,7 +642,9 @@ theorem siteMoments_of_three_le (hq : 3 ≤ Fintype.card δ) {W : Type*} [Fintyp
   have h4 := lintegral_siteU_rpow_le hω hq
   refine ⟨?_, h4⟩
   set q : ℝ := ((Fintype.card δ : ℕ) : ℝ) with hqdef
-  have hq3 : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hq3 : (3 : ℝ) ≤ q := by
+    rw [hqdef]
+    exact_mod_cast hq
   have hc0 : (0 : ℝ) < 75 * q / 44 := by positivity
   have hm : Measurable fun g => ENNReal.ofReal (siteU (rot ω g)) ^ (-(1 / 512) : ℝ) :=
     (ENNReal.measurable_ofReal.comp (continuous_siteU.comp (continuous_rot ω)).measurable).pow_const _
