@@ -274,6 +274,20 @@ $T\ge1+\bigl(2nk\log q+\log\frac1\varepsilon\bigr)/\log\frac{q^2+1}{2q}$ for bri
 {\raggedright\noindent Lean: \lean{matchingRelOrder}, \lean{brickworkRelOrder} (\lean{Results/Strong/Relative.lean}). The lower bound is a
 special case of Theorem~\ref{t:mixed}.\par}
 
+\begin{theorem}[The order in $k$]\label{t:relk}
+Let $q\ge2$, $k\ge1$, $n\ge2$ and $0<\varepsilon\le1$. There are constants $C(q)$ and $C(q,D)$ such that the following circuits are strong
+$k$-designs with relative error $\varepsilon$.
+\begin{enumerate}
+\item[(a)] $C(q)\bigl(\frac{nk}{\log(1+k)}+\log\frac1\varepsilon\bigr)$ layers of brickwork on an open chain.
+\item[(b)] $C(q)\bigl(\frac{nk}{\log(1+\min(n,k))}+\log\frac1\varepsilon\bigr)$ random matchings.
+\item[(c)] $C(q,D)\bigl(\frac{nk}{\log(1+k)}+\log\frac1\varepsilon\bigr)$ layers of brickwork on a grid in $D$ dimensions with side at least
+$C(q,D)(1+\log k)$, if the two layers of each direction follow each other.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent Lean: \lean{strongRelBrickworkOrder}, \lean{strongRelMatchingOrder}, \lean{strongRelGridOrder}
+(\lean{Results/Strong/Relative.lean}). The constants are existential. Every circuit needs depth of order $nk/\log(1+k)$ for $k$ up to
+$q^{n-1}/4$ in each sector: \lean{strongRelDepthOrder} (\lean{Results/LowerBounds/StrongRelativeOrder.lean}).\par}
+
 %======================================================================
 \section{Lower bounds}
 
@@ -404,5 +418,39 @@ $C(q,\Delta,\chi)\bigl(k\min(\ell,n)+\ell\log n+\log\frac1\varepsilon\bigr)$ rep
 $k$-design with relative error $\varepsilon$. This is a special case of Theorem~\ref{t:rel}(a).
 \end{theorem}
 {\raggedright\noindent Lean: \lean{IntervalProj.weakRelSweep} (\lean{Results/Weak/Relative/HigherMoments.lean}).\par}
+
+\begin{theorem}[No logarithm in $k$]\label{t:rellinear}
+Let $q\ge2$, $k\ge1$, $n\ge2$ and $0<\varepsilon\le1$. The following circuits are weak $k$-designs with relative error $\varepsilon$.
+\begin{enumerate}
+\item[(a)] $C(q)\bigl(k+\log n+\log\frac1\varepsilon\bigr)$ layers of brickwork on an open chain.
+\item[(b)] If $k^8\le q^n$: $C(q)\,n\bigl(k+\log n+\log\frac1\varepsilon\bigr)$ gates on uniformly random pairs of sites.
+\item[(c)] If $k^8\le q^n$: $C(q,D)\bigl((k+\log n)(\log2k)^{1/D}+\log\frac1\varepsilon\bigr)$ periods of brickwork on a grid in $D$ dimensions,
+for any order of the $2D$ layers in a period, or $n$ times this number of uniformly random edges of the grid.
+\end{enumerate}
+Conversely, for $n\ge3$, $2\le k\le q^{\lfloor n/2\rfloor}$ and $\varepsilon\le\frac12$ the depth in (a) is at least $c(q)(k+\log\frac n\varepsilon)-1$
+with $c(q)>0$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{relBrickworkLinear} (\lean{Results/Weak/Relative/HigherMomentsBrickwork.lean});
+\lean{relRandomPairsLinear}, \lean{relGridBrickwork}, \lean{relGridRandomEdge} (\lean{Results/Weak/Relative/HigherMomentsBoundary.lean});
+\lean{relBrickworkOrderLower} (\lean{Results/LowerBounds/RelativeErrorBrickwork.lean}). For random matchings see \lean{relMatchingLinear}
+(\lean{Results/Weak/Relative/HigherMoments.lean}).\par}
+
+\begin{theorem}[Boundaries of small sets]\label{t:relboundary}
+Let $q\ge2$, $k\ge1$, $k^8\le q^n$, $n\ge2$ and $0<\varepsilon\le1$. For a set $A$ of sites let
+$s_k(A)=\min\bigl(|A|,\,n-|A|,\,\log2k\bigr)$.
+\begin{enumerate}
+\item[(a)] Let each gate act on a random pair drawn from a distribution for which a pair crosses $A$ with probability at least $c>0$ and
+at least $h\,s_k(A)$, $h>0$, for every nonempty proper set $A$. Then $C(q)\bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\bigr)$ gates form a
+weak $k$-design with relative error $\varepsilon$.
+\item[(b)] Let $G$ be a connected graph with degrees at most $\Delta$ in which at least $h\,s_k(A)$ edges, $h>0$, leave every nonempty proper
+set $A$. Then every fixed circuit that contains $C(q)\bigl(\frac{\Delta(k+\log n)}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates,
+each of which contains every edge of $G$ in some order, is a weak $k$-design with relative error $\varepsilon$.
+\end{enumerate}
+Conversely, let $T$ random gates as in (a) form a weak $k$-design with relative error at most $1$, let $k^2\le q^n$ and let $k$ be larger than an
+absolute constant. If a gate crosses $A$ with probability $p\le\frac12$, then $pT\ge c_0\,k\,s_k(A)$ with an absolute constant $c_0>0$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{relRandomEdgeBoundary}, \lean{relWindowsBoundary}
+(\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}); \lean{relRandomEdgeBoundaryLower} (\lean{Results/LowerBounds/RelativeError.lean}).
+The constants are existential.\par}
 
 \end{document}
