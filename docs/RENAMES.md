@@ -3221,6 +3221,17 @@ follow from it (`HM/Steps/Corollaries`).
 | `StrongRelRandomEdge`, `StrongRelRandomEdgeGraph` | `10⁷` | `10¹³` |
 | `StrongRelRandomPairs` | `5·10⁶` | `5·10¹²` |
 
+Since 30 December 2026 the statements in `Results/Weak/Relative/HigherMomentsBoundary`, except `RelRandomEdgeOrder`, have explicit
+constants as well. Before, each said that for every `q` (and `D`) there is a constant `C > 0`. Now `q` (and `D`) are among the first
+variables, and `2 ≤ q` (and `1 ≤ D`) among the hypotheses.
+
+| statement | factor of the count |
+|---|---|
+| `RelRandomEdgeBoundary`, `RelWindowsBoundary`, `RelRandomPairsLinear` | `2·10⁶ log q` |
+| `RelRandomEdgeMatchedCut` | `8·10⁶ log q` |
+| `RelGridRandomEdge` | `4·10⁶ D² log q` |
+| `RelGridBrickwork` | `8·10⁶ D² log q` |
+
 | changed | new form |
 |---|---|
 | `RelWindowsBoundary` | in `HasBoundary` the weights of the gates may depend on the set `A` |
@@ -3259,16 +3270,3 @@ follow from it (`HM/Steps/Corollaries`).
 | `RateDecay.*`, `exists_rateDecay`, `CopyFamily.{le_exp, le_decay, exists_start}`, `copy_pow_le`, `half_le_log_two_mul` (`HM/Merging/CopyRecursion`) | deleted with the file; `hsN_partCE_singlesP_le_of_rates` (`HM/Merging/ManyRates`) replaces the recursion they served |
 | `CopyChan.*`, `copyChan_{id, gateCE, chanList}`, `normFam_mk`, `copyFamily_normFam` (`HM/Merging/CopyChannels`) | deleted with the file; `DropChan` replaces them |
 | `siteGap_*`, `two_mul_overlap_le` (`HM/Merging/SiteGap`) | deleted with the file; `RegionProj.merge` (`HM/Merging/BlockGap`) replaces them |
-
-## Explicit constants for the boundaries of small sets (30 December 2026)
-
-Statements in `Results/Weak/Relative/HigherMomentsBoundary` that changed under the same name. Before, each had a constant `C > 0`
-that depends on `q` (and `D`) and was only shown to exist. Now `q` (and `D`) are among the first variables, and `2 ≤ q` (and `1 ≤ D`)
-among the hypotheses.
-
-| statement | constant |
-|---|---|
-| `RelRandomEdgeBoundary`, `RelWindowsBoundary`, `RelRandomPairsLinear` | `2·10⁶ log q` |
-| `RelRandomEdgeMatchedCut` | `8·10⁶ log q` |
-| `RelGridRandomEdge` | `4·10⁶ D² log q` |
-| `RelGridBrickwork` | `8·10⁶ D² log q` |
