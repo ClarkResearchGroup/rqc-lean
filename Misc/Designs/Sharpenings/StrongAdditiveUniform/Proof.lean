@@ -170,7 +170,7 @@ theorem matchingStrongAddSharp : MatchingStrongAddSharp := by
   · refine hold k n ε hk hn hε hε1 T (le_trans ?_ hT)
     have h1 := log_le_of_few (n₀ := n₀) hk hn hε hε1 hA (by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       exact hbig hcon)
     rw [← hS] at h1
     have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ C₀ * (k * Real.log (2 * k)) from mul_nonneg hC₀.le (by linarith only [hR1]))
@@ -224,7 +224,7 @@ theorem pairsStrongAddSharp : PairsStrongAddSharp := by
   · refine randomEdgeAllToAllConstCasc q k hq hk n ε T hn hε hε1 (le_trans ?_ hT)
     have h1 := log_le_of_few (n₀ := n₀) hk hn hε hε1 hA (by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       exact hbig hcon)
     rw [← hS] at h1
     have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ C₀ * (n * (k * Real.log (2 * k))) from
