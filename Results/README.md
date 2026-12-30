@@ -186,6 +186,17 @@ namespace of their own: `OrderLower.orderDepthLower`, `OrderLower.orderGraphLowe
 |---|---|---|
 | `RelativeImpliesWeak` | A design with relative error `ε` is a weak design with additive error `ε / 2`: if every outcome of every experiment that queries only `U` has the right probability up to a factor `1 ± ε`, then Bob is right with probability at most `1/2 + ε/4`. | `Designs/Operational/Strong.lean` |
 
+### `Weak/AdditiveFromRelative.lean`
+
+Additive error here is the diamond norm between the `t`-copy channels (`DiamondLe` in `Definitions/AdditiveError.lean`), for queries to `U`
+made in parallel. `IsWeakDesign` also allows adaptive experiments, so these theorems do not give weak designs in that sense.
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `AdditiveOfRelativeRoundTrip` | Additive error from the relative error of the round trip. If the round trip has relative error `ε²`, then the diamond norm of `Φ_ν - Φ_Haar`, for `t` parallel queries to `U`, is at most `ε`. | `Designs/Operational/AdditiveFromRelative.lean` |
+| `AdditiveOfRelativeCircuit` | Additive error from relative error, fixed schedules. If the circuit with schedule `S` followed by the reversed schedule, all gates being independent, has relative error `ε²`, then the circuit `S` has additive error at most `ε` for `t` parallel queries to `U`. | `Designs/Operational/AdditiveFromRelative.lean` |
+| `AdditiveOfRelativeDepth` | Additive error from relative error, gates on independent random pairs of sites. If `T'` gates give relative error `ε²`, then every `T ≥ T'/2` gates give additive error at most `ε` for `t` parallel queries to `U`. | `Designs/Operational/AdditiveFromRelative.lean` |
+
 ### `Definitions/CoherentDesigns.lean`
 
 | Statement | Beginning of its docstring | Proof in |

@@ -1064,3 +1064,10 @@ import RqcLean
 #print axioms Rqc.Weingarten.le_sum_regionPairProj_of_lowDegree
 #print axioms Rqc.Weingarten.sum_regionPairProj_le_of_twirl_eq
 #print axioms Rqc.Weingarten.hsRe_regionPairProj_eq
+
+-- fourth roots, Cauchy–Schwarz for the trace; convolution of measures
+#print axioms Rqc.exists_fourth_root
+#print axioms Rqc.re_trace_mul_sq_le
+#print axioms Rqc.sum_smul_mconv_sum_smul
+#print axioms Rqc.map_prod_mul
+#print axioms Rqc.map_inv_mconv

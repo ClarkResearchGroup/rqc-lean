@@ -246,6 +246,7 @@ import Designs.Model.WeakStatement
 import Designs.Model.Windows
 import Designs.Model.WindowsStatement
 import Designs.Operational.AdaptiveExperiments
+import Designs.Operational.AdditiveFromRelative
 import Designs.Operational.ChoiForms
 import Designs.Operational.Coherent.Basic
 import Designs.Operational.Coherent.Counterexample

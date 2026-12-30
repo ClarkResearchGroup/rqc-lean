@@ -1234,6 +1234,13 @@ carry a `#print axioms` line in its own file. Every report should read
 
 -- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally
 -- invariant law
+
+-- Additive error from relative error at twice the depth (Designs/Operational/AdditiveFromRelative.lean)
+#print axioms ApproxDesign.additiveOfRelativeRoundTrip
+#print axioms ApproxDesign.additiveOfRelativeCircuit
+#print axioms ApproxDesign.additiveOfRelativeDepth
+
+-- Coherent queries (Designs/Operational/Coherent/): the lift for two arbitrary laws, and two queries for a locally invariant law
 #print axioms ApproxDesign.coherent_tv_le_of_measure
 #print axioms ApproxDesign.isCoherentDesign_of_measure
 #print axioms ApproxDesign.isCoherentDesign_append

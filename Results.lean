@@ -1,5 +1,6 @@
 import Results.Constants
 import Results.ConstantsInternal
+import Results.Definitions.AdditiveError
 import Results.Definitions.CoherentDesigns
 import Results.Definitions.DesignVariants
 import Results.Definitions.Designs
@@ -31,6 +32,7 @@ import Results.Strong.Additive.SecondMoments.Sweeps.Architectures
 import Results.Strong.Additive.SecondMoments.Trees
 import Results.Strong.Relative
 import Results.Weak.Additive
+import Results.Weak.AdditiveFromRelative
 import Results.Weak.Relative.Anticoncentration
 import Results.Weak.Relative.EntryMoments
 import Results.Weak.Relative.HigherMoments

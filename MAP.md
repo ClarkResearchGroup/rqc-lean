@@ -22,7 +22,7 @@ Folders of `Results/`:
 | `Definitions/` | the definitions of approximate designs and of the laws of circuits; `Designs.lean`, `Laws.lean` and `Equivalence.lean` are shared with the public repository |
 | `Constants.lean`, `ConstantsInternal.lean` | the constants and counts that occur in the statements; what these constants unfold to |
 | `Strong/Additive/`, `Strong/Relative.lean` | upper bounds for queries to `U`, `Uᵀ`, `U†`, `Ū`, with additive and with relative error |
-| `Weak/Additive.lean`, `Weak/Relative/` | upper bounds for queries to `U` only |
+| `Weak/Additive.lean`, `Weak/AdditiveFromRelative.lean`, `Weak/Relative/` | upper bounds for queries to `U` only |
 | `LowerBounds/` | necessary numbers of gates and layers |
 
 Folders of `Designs/`:
@@ -33,7 +33,7 @@ Folders of `Designs/`:
 | `Model/` | the objects that the statements are about, and what follows directly from the definitions: gates, schedules, random edges and matchings, the notions of error used in proofs; `TwoQueries/` for experiments with two queries |
 | `Graphs/` | graphs without gates: grids, trees, tilings, packings, colourings, edge weights |
 | `Constants/` | bounds on the constants of `Results/`, and constants of intermediate results for `k` copies |
-| `Operational/` | the operational definitions are equivalent to the errors used in the proofs; `Coherent/`: queries whose type is chosen in superposition |
+| `Operational/` | the operational definitions are equivalent to the errors used in the proofs; `Coherent/`: queries whose type is chosen in superposition; `AdditiveFromRelative.lean`: additive error from relative error at twice the depth |
 | `CutBounds/` | lower bounds on errors from one or several cuts, which upper-bound proofs use |
 | `TwoCopies/` | general theory of 2-designs: `VoterReduction/` (two-query experiments reduce to a classical process), `Criteria/` (influence and connectivity), `ConflictCounts/` (independent blocks), `WeightFunction/`, `ConnectedBlocks/` (relative error from connected windows), `MeasurableError/`. Guide: `Designs/TwoCopies/README.md` |
 | `KCopies/` | the steps of the `k`-design proof that do not depend on the architecture: averages, pairs of a forward and a conjugate copy, `Step1EntropyGrows/` to `Step8PairsBack/`, and `TwoHalves/` (`cascadeLift`, joining the two halves of a circuit). Guide: `Designs/KCopies/README.md` |
@@ -103,7 +103,8 @@ Projects with their own README describe their layout there.
 - **File names in `Designs/`.** A folder per topic, and a file name that says what the file proves; a file with the definitions and
   intermediate statements of a folder is called `Statement.lean`. No two paths differ only in upper and lower case.
 - **Definitions of approximate designs.** They are in `Results/Definitions/`: `Designs.lean`, `DesignVariants.lean`,
-  `CoherentDesigns.lean` (query types chosen in superposition; proofs in `Designs/Operational/Coherent/`), and `Laws.lean`,
+  `CoherentDesigns.lean` (query types chosen in superposition; proofs in `Designs/Operational/Coherent/`), `AdditiveError.lean` (the diamond
+  norm for parallel queries to `U`), and `Laws.lean`,
   `ScheduleLaw.lean` for the laws of circuits. `Designs.lean`, `Equivalence.lean`, `Laws.lean` and the proofs of the equivalences
   (`Designs/ApproxDesign/{Basic, Parallel, MomentOrder, Equivalence, StrongMono}.lean`) are the same files as in the public repository, except
   for import lines and for paths in docstrings, and are changed only together with it. The other notions of error (`SErrLe`, `MeasErrLe`,
@@ -114,6 +115,8 @@ Projects with their own README describe their layout there.
   `ApproxDesign.isCoherentDesign_of_measure`; the 2-designs that they assume are stated with the weaker `IsStrongDesign`. Exceptions, with the notion they use:
   - the criteria for two copies in `Results/Strong/Additive/SecondMoments/Criteria.lean`, and `TreeDesignLower`: the advantage of two-query
     experiments; `RelativeCriterion`, `RelativeConverse`: the two-copy channel;
+  - `AdditiveOfRelativeRoundTrip`, `AdditiveOfRelativeCircuit`, `AdditiveOfRelativeDepth`: the conclusion is `DiamondLe`, because the proof
+    covers only parallel queries;
   - `CascadeLift`: `AFwdLe`; `WindowsKDesign`, `ProfileK2`, `SweepSharpDesign`: a condition on two copies (`K2Windows`, `K2Tiled`),
     which is itself stated with `IsStrongDesign`;
   - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`, `ChainRelLower`: `SecRelUpper`, because they need less than a design;
