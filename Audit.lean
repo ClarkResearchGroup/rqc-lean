@@ -1048,8 +1048,8 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.gapOfTwoCopies
 #print axioms StrongKDesign.gapOfTwoCopiesQubit
 #print axioms StrongKDesign.chainGapEqTwoCopies
--- Its consequence for designs: 7.2 k strong 2-designs in a row form a strong k-design with relative error, and the version for
--- 2-designs with an additive error (statements in Designs/Strong/Relative/FromTwoDesigns/Statement.lean)
+-- Its consequence for designs: about 4.8 k strong 2-designs in a row form a strong k-design with relative error, and the
+-- version for 2-designs with an additive error (statements in Designs/Strong/Relative/FromTwoDesigns/Statement.lean)
 #print axioms StrongKDesign.strongRelOfStrongTwoDesigns
 #print axioms StrongKDesign.strongRelOfStrongTwoDesignsGeneral
 #print axioms StrongKDesign.strongRelOfTwoDesigns
