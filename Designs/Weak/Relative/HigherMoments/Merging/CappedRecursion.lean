@@ -80,28 +80,7 @@ theorem two_mul_sq_le_pow_card {k d : ℕ} (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : k
     exact Nat.pow_le_pow_right (by omega) (by omega)
   exact absurd (h1.trans_le (h2.trans h3)) (lt_irrefl _)
 
-/-- A set that is covered by the blocks of `L` has at most as many sites as the blocks together. -/
-theorem card_le_sum_of_cover (L : List (Finset (Fin n))) :
-    ∀ S : Finset (Fin n), (∀ x ∈ S, ∃ A ∈ L, x ∈ A) → S.card ≤ (L.map Finset.card).sum := by
-  induction L with
-  | nil =>
-    intro S hS
-    refine le_of_eq (card_eq_zero.2 (eq_empty_of_forall_notMem fun x hx => ?_))
-    obtain ⟨A, hA, -⟩ := hS x hx
-    exact List.not_mem_nil hA
-  | cons A L ih =>
-    intro S hS
-    have h1 := ih (S \ A) fun x hx => by
-      obtain ⟨hxS, hxA⟩ := mem_sdiff.1 hx
-      obtain ⟨C, hC, hxC⟩ := hS x hxS
-      rcases List.mem_cons.1 hC with rfl | hC'
-      · exact absurd hxC hxA
-      · exact ⟨C, hC', hxC⟩
-    have h2 := card_le_card_sdiff_add_card (s := S) (t := A)
-    rw [List.map_cons, List.sum_cons]
-    omega
-
-/-- If no block other than `B` has more than `m` sites, then `restCap m B P` is at least the number of sites outside of
+/-- If no block has more than `m` sites, then `restCap m B P` is at least the number of sites outside of
 `B`. -/
 theorem card_compl_le_restCap {m : ℕ} {P : List (Finset (Fin n))} (hP : ValidP P) {B : Finset (Fin n)}
     (hm : ∀ A ∈ P, A.card ≤ m) : (Bᶜ).card ≤ restCap m B P := by
@@ -109,7 +88,7 @@ theorem card_compl_le_restCap {m : ℕ} {P : List (Finset (Fin n))} (hP : ValidP
     List.map_congr_left fun A hA => min_eq_left (hm A (List.mem_of_mem_erase hA))
   unfold restCap
   rw [h1]
-  refine card_le_sum_of_cover _ _ fun x hx => ?_
+  refine card_le_sum_card_of_cover _ _ fun x hx => ?_
   obtain ⟨A, hA, hxA⟩ := hP.2 x
   refine ⟨A, (List.mem_erase_of_ne ?_).2 hA, hxA⟩
   rintro rfl
