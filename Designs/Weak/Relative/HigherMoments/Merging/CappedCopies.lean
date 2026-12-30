@@ -3,9 +3,9 @@ import Designs.Weak.Relative.HigherMoments.Merging.LowerCopies
 /-!
 # Removing copies from a partition with several large blocks
 
-`hsN_partCE_add_le` (`Merging/LowerCopies.lean`) removes `h` of `h + t` copies for a partition with one large block `B`,
-at the price `q^(2 h |Bᶜ|)`: every site outside of `B` costs a constant factor per copy. Here a block `A ≠ B` costs only
-`min(|A|, m)` such factors, where `q^m ≥ 2 k²`.
+`dropCopies h t α` (`Merging/LowerCopies.lean`) turns a matrix on `h + t` copies into one on `t` copies. This file
+bounds the price of this step for the squared norm after the twirls of the blocks of a partition with a largest block
+`B`: a block `A ≠ B` costs `min(|A|, m)` constant factors per removed copy, where `q^m ≥ 2 k²`.
 
 ## Main results
 
@@ -41,41 +41,6 @@ variable {n q : ℕ}
 
 /-- The sum of `min(|A|, m)` over the blocks `A` of `P` other than `B`. -/
 def restCap (m : ℕ) (B : Finset (Fin n)) (P : List (Finset (Fin n))) : ℕ := ((P.erase B).map fun A => min A.card m).sum
-
-/-! ## Pull-backs and the completely positive order -/
-
-section Pull
-
-variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem headTail_pullMap_eq_comp (e : κ ≃ ι) (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) :
-    Rqc.pullMap e E = Rqc.reindexL e.symm ∘ₗ E ∘ₗ Rqc.reindexL e := by
-  refine LinearMap.ext fun Y => ?_
-  rw [Rqc.pullMap_apply, LinearMap.comp_apply, LinearMap.comp_apply, Rqc.reindexL_apply, Rqc.reindexL_apply]
-  rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-/-- The pull-back of a completely positive map along a relabelling is completely positive. -/
-theorem headTail_isCP_pullMap (e : κ ≃ ι) {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h : Rqc.IsCP E) :
-    Rqc.IsCP (Rqc.pullMap e E) := by
-  rw [headTail_pullMap_eq_comp]
-  exact (Rqc.isCP_reindexL _).comp (h.comp (Rqc.isCP_reindexL _))
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-/-- The pull-back along a relabelling preserves an inequality `A ≤ c B` in completely positive order. -/
-theorem headTail_cpLe_pullMap (e : κ ≃ ι) {A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} {c : ℂ}
-    (h : Rqc.CPLe A (c • B)) : Rqc.CPLe (Rqc.pullMap e A) (c • Rqc.pullMap e B) := by
-  rw [headTail_pullMap_eq_comp, headTail_pullMap_eq_comp, ← LinearMap.comp_smul, ← LinearMap.smul_comp]
-  exact (h.comp_right (Rqc.isCP_reindexL e)).comp_left (Rqc.isCP_reindexL e.symm)
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem headTail_pullMap_id (e : κ ≃ ι) :
-    Rqc.pullMap e (LinearMap.id : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) = LinearMap.id := by
-  refine LinearMap.ext fun Y => Matrix.ext fun i j => ?_
-  simp [Rqc.pullMap_apply]
-
-end Pull
 
 /-! ## Several large blocks in the completely positive order -/
 
@@ -125,7 +90,7 @@ theorem pullMap_tail_partCE_comm (E : MatI →ₗ[ℂ] MatI)
     (L : List (Finset (Fin n))) (X : MatI) : E (PT (partCE t RefH L) X) = PT (partCE t RefH L) (E X) := by
   induction L generalizing X with
   | nil =>
-    have e : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := headTail_pullMap_id _
+    have e : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := Rqc.pullMap_id _
     rw [e]
     rfl
   | cons A L ih =>
@@ -155,8 +120,8 @@ theorem partCE_cpLe_headTail_list (hq : 1 ≤ q) (L : List (Finset (Fin n)))
   have hc0 : 0 ≤ c := by positivity
   induction L with
   | nil =>
-    have e1 : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := headTail_pullMap_id _
-    have e2 : PH (partCE h RefT ([] : List (Finset (Fin n)))) = LinearMap.id := headTail_pullMap_id _
+    have e1 : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := Rqc.pullMap_id _
+    have e2 : PH (partCE h RefT ([] : List (Finset (Fin n)))) = LinearMap.id := Rqc.pullMap_id _
     rw [e1, e2, List.length_nil, pow_zero, Complex.ofReal_one, one_smul]
     exact Rqc.CPLe.refl _
   | cons A L ih =>
@@ -166,7 +131,7 @@ theorem partCE_cpLe_headTail_list (hq : 1 ≤ q) (L : List (Finset (Fin n)))
       LinearMap.ext fun X =>
         (pullMap_tail_partCE_comm h t α _ (fun A' Y => pullMap_head_tail_region_comm h t α A A' Y) L X).symm
     have hcp : Rqc.IsCP (((c ^ L.length : ℝ) : ℂ) • (PH (partCE h RefT L) ∘ₗ PT (partCE t RefH L))) :=
-      ((headTail_isCP_pullMap _ (isCP_partCE h RefT L)).comp (headTail_isCP_pullMap _ (isCP_partCE t RefH L))).smul
+      ((Rqc.isCP_pullMap _ (isCP_partCE h RefT L)).comp (Rqc.isCP_pullMap _ (isCP_partCE t RefH L))).smul
         (Rqc.Weingarten.zero_le_ofReal (pow_nonneg hc0 _))
     have h1 := Rqc.CPLe.comp hcp (Rqc.isCP_groupTwirl _ _ : Rqc.IsCP (regionCE (q := q) (h + t) 0 α A))
       (ih fun A' hA' => hL A' (List.mem_cons_of_mem _ hA')) (regionCE_cpLe_split h t α hq A (hL A List.mem_cons_self))
@@ -206,10 +171,12 @@ theorem partCE_head_cpLe_haar (hq : 2 ≤ q) (B : Finset (Fin n)) (L : List (Fin
     · exact hBU
     · exact hLU A hA
   · have hκ' : (0 : ℝ) ≤ relKappa q h ^ nBlocks L := pow_nonneg (zero_le_one.trans hκ) _
-    have h3 := (headTail_cpLe_pullMap (headCopiesEquiv (n := n) (q := q) h t α) h1).trans
+    have h0 := Rqc.cpLe_pullMap (headCopiesEquiv (n := n) (q := q) h t α) h1
+    rw [Rqc.pullMap_smul] at h0
+    have h3 := h0.trans
       (h2.smul (Rqc.Weingarten.zero_le_ofReal hκ'))
     rw [smul_smul, ← Complex.ofReal_mul] at h3
-    have hcp : Rqc.IsCP (PH (haarCE h 0 RefT)) := headTail_isCP_pullMap _ (Rqc.isCP_groupTwirl _ _)
+    have hcp : Rqc.IsCP (PH (haarCE h 0 RefT)) := Rqc.isCP_pullMap _ (Rqc.isCP_groupTwirl _ _)
     refine h3.trans (Rqc.Weingarten.cpLe_real_smul_of_le hcp ?_)
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hκ List.countP_le_length) (by positivity)
 
@@ -231,7 +198,7 @@ theorem hsN_partCE_large_le (hq : 2 ≤ q) (B : Finset (Fin n)) (L : List (Finse
   have hc0 : (0 : ℝ) ≤ (3 * ((h + t).choose h : ℝ)) ^ (B :: L).length := by positivity
   have h1 := partCE_cpLe_headTail_list h t α (by omega) (B :: L) hL
   have h3 := Rqc.CPLe.comp_right
-    (headTail_isCP_pullMap (tailCopiesEquiv (n := n) (q := q) h t α) (isCP_partCE t RefH (B :: L))) h2
+    (Rqc.isCP_pullMap (tailCopiesEquiv (n := n) (q := q) h t α) (isCP_partCE t RefH (B :: L))) h2
   rw [LinearMap.smul_comp] at h3
   have h4 := h1.trans (h3.smul (Rqc.Weingarten.zero_le_ofReal hc0))
   rw [smul_smul, ← Complex.ofReal_mul, List.length_cons] at h4
@@ -243,7 +210,7 @@ theorem hsN_partCE_large_le (hq : 2 ≤ q) (B : Finset (Fin n)) (L : List (Finse
     generalize B :: L = L' at hdis
     induction L' with
     | nil =>
-      have e : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := headTail_pullMap_id _
+      have e : PT (partCE t RefH ([] : List (Finset (Fin n)))) = LinearMap.id := Rqc.pullMap_id _
       rw [e]
       exact Rqc.isCondExp_linearMap_id
     | cons A L' ih =>

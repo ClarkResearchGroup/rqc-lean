@@ -4,23 +4,19 @@ import RqcLean.Haar.Weingarten.SplitCopies
 /-!
 # From `h + t` copies to `t` copies
 
-The twirl of the first `h` of `h + t` copies by one Haar unitary turns a matrix on `h + t` copies with reference `α` into
-a matrix on `t` copies with the reference `(Fin h → Reg n q) × α`. This file compares the squared norms after the twirls
-of the blocks of a partition before and after this step, for a partition with one large block.
+The twirl of the first `h` of `h + t` copies by one Haar unitary turns a matrix on `h + t` copies with reference `α`
+into a matrix on `t` copies with the reference `(Fin h → Reg n q) × α`. This file describes how this step interacts with
+the twirls of a region of sites in all copies, in the first `h` and in the last `t` copies. The comparison of the squared
+norms before and after the step is `exists_removal_const` (`Merging/CappedCopies.lean`).
 
 ## Main results
 
 * `dropCopies h t α`: twirl the first `h` copies, and count them as part of the reference.
 * `dropCopies_groupTwirl`: `dropCopies` intertwines every twirl by `U^{⊗(h+t)} ⊗ 1` with the same twirl on `t` copies.
 * `hsN_haarCE_dropCopies_le`: the squared norm after the global twirl does not increase under `dropCopies`.
-* **`hsN_partCE_add_le`**: `‖E_P Z‖² ≤ 6 (h + t choose h) q^(2 h (n - |B|)) ‖E_P (dropCopies Z)‖²` for `Z ⪰ 0`, a partition
-  `P` and a block `B` of `P` with `2 (h + t)² ≤ q^|B|`.
-
-**Proof idea.** The twirl of the sites of `B` in all copies is at most `3 (h + t choose h)` times the same twirl with
-independent unitaries on the first `h` and on the last `t` copies (`Rqc.Weingarten.regionTwirl_cpLe_split`), and on the
-first `h` copies it is at most `2 q^(2 h (n - |B|))` times the global twirl (`Rqc.Weingarten.regionTwirl_cpLe_extend`).
-Both are inequalities in completely positive order, so they give an inequality for the squared norms
-(`hsN_le_of_cpLe`).
+* `headRep_comm_tailRep`, `pullMap_head_tail_comm`: twirls of the first `h` copies commute with twirls of the last `t`.
+* `pullMap_head_regionCE_eq`, `pullMap_tail_regionCE_eq`: the twirl of a region in the first or in the last copies is a
+  `regionTwirl` for the splitting of the copies, as in `Rqc.Weingarten.regionTwirl_cpLe_split`.
 -/
 
 open Matrix MeasureTheory
@@ -357,38 +353,7 @@ theorem pullMap_head_haarCE_eq' (A : Finset (Fin n)) :
   · rintro ⟨-, h1⟩
     exact (congrArg Prod.snd h1 :)
 
-/-! ## The bound for one large block -/
-
-/-- **One block, completely positive order.** For `2 (h + t)² ≤ q^|A|`, the twirl of the sites of `A` in all copies is at
-most `6 (h + t choose h) q^(2 h |Aᶜ|)` times the product of the global twirl of the first `h` copies and of the twirl of
-the sites of `A` in the last `t` copies. -/
-theorem regionCE_cpLe_headTail (hq : 1 ≤ q) (A : Finset (Fin n)) (hA : 2 * (h + t) ^ 2 ≤ q ^ A.card) :
-    Rqc.CPLe (regionCE (q := q) (h + t) 0 α A)
-      (((6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) : ℝ) : ℂ) •
-        (Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) ∘ₗ
-          Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A))) := by
-  have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
-  have hcard : Fintype.card (↥A → Fin q) = q ^ A.card := by
-    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-  have hcard' : (Fintype.card (↥Aᶜ → Fin q) : ℝ) = (q : ℝ) ^ (Aᶜ).card := by
-    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, Nat.cast_pow]
-  have hD : 2 * (h + t) ^ 2 ≤ Fintype.card (↥A → Fin q) := hA.trans_eq hcard.symm
-  have hD' : 2 * h ^ 2 ≤ Fintype.card (↥A → Fin q) := by nlinarith only [hD, Nat.zero_le h, Nat.zero_le t]
-  have h1 := Rqc.Weingarten.regionTwirl_cpLe_split hD (regionCopiesEquiv α (h + t) A)
-  have h2 := Rqc.Weingarten.regionTwirl_cpLe_extend hD' (headSplitEquiv h t α A)
-  rw [← regionCE_eq_regionTwirl, ← pullMap_head_regionCE_eq, ← pullMap_tail_regionCE_eq] at h1
-  rw [← pullMap_head_regionCE_eq', ← pullMap_head_haarCE_eq', hcard'] at h2
-  have hcp : Rqc.IsCP (Rqc.pullMap (tailCopiesEquiv h t α) (regionCE (q := q) t 0 RefH A)) := by
-    rw [pullMap_tail_regionCE_eq]
-    exact Rqc.Weingarten.isCP_regionTwirl _
-  have h3 := Rqc.CPLe.comp_right hcp h2
-  rw [LinearMap.smul_comp] at h3
-  have hc0 : (0 : ℝ) ≤ 3 * ((h + t).choose h : ℝ) := by positivity
-  have h4 := h1.trans (h3.smul (Rqc.Weingarten.zero_le_ofReal hc0))
-  rw [smul_smul, ← Complex.ofReal_mul] at h4
-  have e1 : 3 * ((h + t).choose h : ℝ) * (2 * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h)) =
-      6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) := by ring
-  rwa [e1] at h4
+/-! ## The twirls of the first and of the last copies -/
 
 /-- The twirl of the sites of `A` in the last `t` copies, as a group twirl. -/
 theorem pullMap_tail_regionCE_eq_groupTwirl (A : Finset (Fin n)) :
@@ -429,46 +394,6 @@ theorem pullMap_head_tail_comm (A : Finset (Fin n)) (X : MatI) :
   have eT := pullMap_tail_regionCE_eq_groupTwirl (q := q) h t α A
   exact (congrArg₂ (fun (E F : MatI →ₗ[ℂ] MatI) => E (F X)) eH eT).trans
     (hG.trans (congrArg₂ (fun (E F : MatI →ₗ[ℂ] MatI) => F (E X)) eH eT).symm)
-
-/-- The squared norm after both twirls, in terms of `dropCopies`. -/
-theorem hsN_pullMap_head_tail (A : Finset (Fin n)) (W : MatI) :
-    hsN ((Rqc.pullMap (headCopiesEquiv h t α) (haarCE h 0 RefT) ∘ₗ
-        Rqc.pullMap (tailCopiesEquiv h t α) (regionCE t 0 RefH A)) W) =
-      hsN (regionCE t 0 RefH A (dropCopies h t α W)) := by
-  rw [LinearMap.comp_apply, pullMap_head_tail_comm]
-  exact hsN_submatrix_relabel (tailCopiesEquiv h t α) (regionCE t 0 RefH A (dropCopies h t α W))
-
-/-- One block, squared norms. -/
-theorem hsN_regionCE_add_le (hq : 1 ≤ q) (A : Finset (Fin n)) (hA : 2 * (h + t) ^ 2 ≤ q ^ A.card) {W : MatI}
-    (hW : W.PosSemidef) :
-    hsN (regionCE (h + t) 0 α A W) ≤ 6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) *
-      hsN (regionCE t 0 RefH A (dropCopies h t α W)) :=
-  (hsN_le_of_cpLe (isCondExp_regionCE (q := q) (h + t) 0 α A)
-    ((isCondExp_pullMap_head h t α).comp_of_comm (isCondExp_pullMap_tail h t α A) (pullMap_head_tail_comm h t α A))
-    (regionCE_cpLe_headTail h t α hq A hA) hW).trans_eq
-      (congrArg (fun r : ℝ => 6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Aᶜ).card) ^ (2 * h) * r)
-        (hsN_pullMap_head_tail h t α A W))
-
-/-- The twirl of one block of a partition can be applied last. -/
-theorem partCE_eq_regionCE_erase (r : ℕ) (β : Type*) [Fintype β] [DecidableEq β] {P : List (Finset (Fin n))}
-    (hP : ValidP P) {B : Finset (Fin n)} (hB : B ∈ P) (X : Matrix (PReg n q r 0 × β) (PReg n q r 0 × β) ℂ) :
-    partCE r β P X = regionCE r 0 β B (partCE r β (P.erase B) X) := by
-  have hperm : P.Perm (B :: P.erase B) := List.perm_cons_erase hB
-  obtain ⟨hdis, -⟩ := List.pairwise_cons.1 (hP.perm hperm).1
-  rw [partCE_perm r β hP.1 hperm, siteTw_partCE_cons, siteTw_regionCE_partCE_comm r β hdis]
-
-/-- **Removing `h` of `h + t` copies.** For a partition `P` of the sites, a block `B` of `P` with `2 (h + t)² ≤ q^|B|`
-and `Z ⪰ 0` on `h + t` copies, the squared norm after the twirls of the blocks is at most
-`6 (h + t choose h) q^(2 h |Bᶜ|)` times the same quantity for `dropCopies Z` on `t` copies. -/
-theorem hsN_partCE_add_le (hq : 1 ≤ q) {P : List (Finset (Fin n))} (hP : ValidP P) {B : Finset (Fin n)} (hB : B ∈ P)
-    (hBq : 2 * (h + t) ^ 2 ≤ q ^ B.card) {Z : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ}
-    (hZ : Z.PosSemidef) :
-    hsN (partCE (h + t) α P Z) ≤ 6 * ((h + t).choose h : ℝ) * ((q : ℝ) ^ (Bᶜ).card) ^ (2 * h) *
-      hsN (partCE t ((Fin h → Reg n q) × α) P (dropCopies h t α Z)) := by
-  have hP'' : (P.erase B).Pairwise Disjoint := (List.pairwise_cons.1 (hP.perm (List.perm_cons_erase hB)).1).2
-  have hW : (partCE (h + t) α (P.erase B) Z).PosSemidef := (isCondExp_partCE (h + t) α hP'').posSemidef Z hZ
-  have h1 := hsN_regionCE_add_le h t α hq B hBq hW
-  rwa [← partCE_eq_regionCE_erase (h + t) α hP hB, dropCopies_partCE, ← partCE_eq_regionCE_erase t RefH hP hB] at h1
 
 end StrongKDesign
 

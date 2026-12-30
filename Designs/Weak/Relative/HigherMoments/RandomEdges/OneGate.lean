@@ -8,6 +8,8 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 
 ## Main results
 
+* `annK_succ_le_exp`: one random gate improves an exponential bound by the factor `exp (-a / 2000 · G)`, where `G` is
+  the average number of blocks in conflict with the gate.
 * `stepGain_annK`: one random gate improves an exponential bound at the rate `c / 2` for partitions with at least `M`
   blocks, if on average at least `c` times the number of blocks are in conflict with the gate for all such partitions.
 * `card_conflictBlocks_le`: a gate is in conflict with at most two blocks of a partition.
@@ -86,16 +88,16 @@ theorem annK_succ_le {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableE
   simp only [annChanW_succ, avgGateCEw_apply, map_sum, LinearMap.map_smul, chanList_cons, chanList_nil]
   exact hsN_sum_smul_le hw0 hw1 _
 
-/-- One random gate improves an exponential bound in the potential at the rate `c / 2` for partitions with at least `M`
-blocks, if for all of them the average number of blocks in conflict with the gate is at least `c` times the number of
-blocks. -/
-theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) {w : Edge n → ℝ}
-    (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {c : ℝ} {M : ℕ}
-    (hcut : ∀ P : List (Finset (Fin n)), ValidP P → M ≤ nBlocks P →
-      c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card)
-    (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) :
-    StepGain (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
-  intro x y a b hx ha ha' hf P hP h₂
+/-- One random gate improves an exponential bound in the potential by the factor `exp (-a / 2000 · G)`, where `G` is the
+average number of blocks of the partition in conflict with the gate. -/
+theorem annK_succ_le_exp {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q)
+    {w : Edge n → ℝ}
+    (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ)
+    {x y a b : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000)
+    (hf : ∀ P, ValidP P → x * annK t α w Y s P + y ≤ Real.exp (b + a * potPhi P)) {P : List (Finset (Fin n))}
+    (hP : ValidP P) :
+    x * annK t α w Y (s + 1) P + y ≤
+      Real.exp (b + a * potPhi P - a / 2000 * ∑ e, w e * (conflictBlocks P e).card) := by
   set V := annChanW t 0 α w s Y with hV
   have hK := (mergeRec_procK t α hq V).affine hx y
   have hg : ∀ e, x * procK t α V [e] P + y ≤ Real.exp (b + a * potPhi P - a / 1000 * (conflictBlocks P e).card) :=
@@ -106,7 +108,8 @@ theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [Decidable
     exact ⟨List.mem_toFinset.1 hA, Finset.nonempty_iff_ne_empty.2 hne, e, List.mem_singleton_self e, hc⟩
   have hs0 : 0 ≤ a / 1000 := by positivity
   have hs1 : a / 1000 ≤ 1 / 4 := by linarith only [ha']
-  have hcut := hcut P hP h₂
+  have hz : a / 2000 = a / 1000 / 2 := by ring
+  rw [hz]
   generalize a / 1000 = z at *
   generalize b + a * potPhi P = X at *
   have hg' : ∀ e, x * procK t α V [e] P + y ≤ Real.exp X * (1 - z / 2 * (conflictBlocks P e).card) := fun e => by
@@ -126,11 +129,25 @@ theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [Decidable
     _ = Real.exp X * (∑ e, w e - z / 2 * ∑ e, w e * (conflictBlocks P e).card) := by
         rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
         exact Finset.sum_congr rfl fun e _ => by ring
-    _ ≤ Real.exp X * Real.exp (-(c / 2 * z * nBlocks P)) := by
+    _ ≤ Real.exp X * Real.exp (-(z / 2 * ∑ e, w e * (conflictBlocks P e).card)) := by
         refine mul_le_mul_of_nonneg_left (le_trans ?_ (Real.add_one_le_exp _)) (Real.exp_pos X).le
         rw [hw1]
-        linarith [mul_le_mul_of_nonneg_left hcut (by linarith : 0 ≤ z / 2)]
+        exact le_of_eq (by ring)
     _ = _ := by rw [← Real.exp_add, ← sub_eq_add_neg]
+
+/-- One random gate improves an exponential bound in the potential at the rate `c / 2` for partitions with at least `M`
+blocks, if for all of them the average number of blocks in conflict with the gate is at least `c` times the number of
+blocks. -/
+theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) {w : Edge n → ℝ}
+    (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) {c : ℝ} {M : ℕ}
+    (hcut : ∀ P : List (Finset (Fin n)), ValidP P → M ≤ nBlocks P →
+      c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card)
+    (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ) :
+    StepGain (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
+  intro x y a b hx ha ha' hf P hP h₂
+  refine (annK_succ_le_exp t α hq hw0 hw1 Y s hx ha ha' hf hP).trans (Real.exp_le_exp.2 ?_)
+  have h := mul_le_mul_of_nonneg_left (hcut P hP h₂) (by positivity : 0 ≤ a / 2000)
+  linarith only [h]
 
 end StrongKDesign
 

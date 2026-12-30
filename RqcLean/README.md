@@ -207,7 +207,8 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Haar/DegreeFiltration` | if a measure `ν` on `U(ι)` shrinks every traceless operator on `j` copies by `c j`, `1 ≤ j ≤ k`, then `∫ F dν` and `∫ F dHaar` differ by at most `(Σ_j dim_j · c j) ∫ F dHaar` for every nonnegative `F` of degree `k` (`abs_integral_sub_haar_le`, `abs_integral_sub_haar_le_pow`, `abs_integral_normSq_sub_haar_le`) |
 | `Haar/LowDegree` | the part of degree at most `s` of a unitary representation: `lowDegree s π` is an orthogonal projection (`isHSProjection_lowDegree`), described by coefficient functions; `s = 0` is the Haar twirl; if averaging over `ν` contracts traceless operators on `j` copies for `s < j ≤ t`, it contracts matrices without low-degree part, for every representation of degree `t` (`hsN_groupTwirl_le_of_lowDegree_eq_zero`) |
 | `Haar/NegativeMoment` | negative moments of the squared weight that a two-qubit Haar gate puts on the Pauli matrices of the first qubit: `lintegral_gateXi_rpow_neg_le` (`t < 1/2`), convex combinations, and `lintegral_add_mul_gateXi_rpow_neg_512` |
-| `Haar/GateRoot` | for a quadratic form `Q(g)` in nearly commuting operators whose coefficients come from a two-qubit Haar gate (`IsGateForm`): the average of `(L + v'/4 + 4 v Q(g))^(-1/512)` is at most `κ^(-1/512) (L + v')^(-1/4608) (L + v)^(-1/576)` with an absolute constant `κ > 2^(-7/9)` (`exists_gate_root_const`) |
+| `Haar/IntegrationByParts` | the mean over the unitary group of the derivative of a function along `g exp(iθK)`, `K` Hermitian, is zero (`Poincare.integral_deriv_path_eq_zero`) |
+| `Haar/GateRoot` | for a quadratic form `Q(g)` in nearly commuting operators whose coefficients come from a Haar gate on two sites (`IsGateForm`): the average of `(L + v'/A + B v Q(g))^(-1/512)` is at most `κ^(-1/512) (L + v)^(-1/512)` for every `κ < λ B ≤ 1` and large `L`, where `λ` bounds the negative moments of the gate (`exists_gate_root_const_site`); for two qubits, with an absolute constant `κ > 2^(-7/9)`, at most `κ^(-1/512) (L + v')^(-1/4608) (L + v)^(-1/576)` (`exists_gate_root_const`) |
 
 **`Haar/Mixed/`**: twirls over `U^{⊗p} ⊗ Ū^{⊗p'}` (for `Mixed/Twirl11*`: `U ⊗ Ū`).
 
@@ -240,7 +241,9 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | `Weingarten/LieAction` | `LieAction ι H`: a unitary representation of `U(ι)` on a Hilbert space with its infinitesimal version `rho`; the Casimir operators `cas`, `casOn e` of the whole index type and of a factor; commutator bound `LieAction.norm_commutator_quadQ_le` for quadratic expressions in `rho` on an eigenspace of `cas` |
 | `Weingarten/LieActionCopies` | the action of `U(ι)` on operators on `t` copies as a `LieAction` (`copiesAction`), its Casimir operators and its averages as group twirls; on traceless operators the normalised Casimir operator is at least `t` (`mul_norm_sq_le_re_inner_V`) |
 | `Weingarten/SiteCasimir` | conjugation of the Casimir operator of `α × δ₁` by a unitary on `δ₁ × δ₂` (`LieAction.conj_V_site`, qubits: `conj_V_qubit`); comparison of the Casimir operators of nested regions (`V_nestEquiv_le`); orthonormal bases of traceless Hermitian matrices |
-| `Weingarten/GateAverage` | the average over one two-qubit gate of a negative power of a Casimir operator (`LieAction.exists_integral_conj_le`) |
+| `Weingarten/SiteMoment` | the parts of a traceless operator on two sites that act on one of the sites only, their squared norms, and the derivative of the first of them under conjugation (`sum_dSiteComm`, `siteKappa_le`, `siteKappa_le_self`) |
+| `Weingarten/SiteMomentBound` | for a Haar gate on two sites of dimension `q ≥ 3`, `E u^(-1/4) ≤ (75 q / 44)^(1/2)` for the squared weight `u` on the first site (`lintegral_siteU_rpow_le`), and the consequence for sums of such weights, `siteMoments_of_three_le` |
+| `Weingarten/GateAverage` | the average over one gate on two sites of a negative power of a Casimir operator, for any site dimension, from bounds on the negative moments of the gate (`SiteMoments`, `LieAction.exists_integral_conj_le_site`); two qubits: `LieAction.exists_integral_conj_le` |
 | `Weingarten/CasimirRows` | on `t` copies, for a region of the index type: the Casimir operator `regionCas`, the projections `regionPairProj` that contract one row copy with one column copy, and `rowProj` onto the span of their ranges for one row copy; `Σ_r (1 − rowProj_r)` against `regionCas` (`sum_hsRe_sub_rowProj_le`); three neighbouring regions (`exists_rowProj_threeBlock`) |
 | `Weingarten/LowDegreeCasimir` | the Casimir operator of a region on operators of degree at most `s` in it (`hsRe_regionCas_le_of_lowDegree`), and bounds for the sum over all contractions of a row copy with a column copy (`le_sum_regionPairProj_of_lowDegree`, `sum_regionPairProj_le_of_twirl_eq`) |
 | `Weingarten/ContractionForm` | the quadratic form of a contraction is `1/N` times the squared norm of the traced matrix (`hsRe_contraction`, `hsRe_regionPairProj_eq`) |
@@ -255,7 +258,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | Module | Provides |
 |---|---|
 | `Poincare/ShortLog` | every unitary is `exp(iH)` with a *short* Hermitian `H` (`exists_short_log`, constant `Bd`) |
-| `Poincare/Path` | paths `U exp(iθK)`: group law, derivative, continuity |
+| `Poincare/Path` | paths `U exp(iθK)`, for any finite index type: group law, derivative, continuity |
 | `Poincare/Coupling` | geodesic coupling: `varU f ≤ Bd d/(2(d²-1)) ∫ tr Φ²` for a path gradient `Φ` (`PathGrad`) |
 
 ### Spectral

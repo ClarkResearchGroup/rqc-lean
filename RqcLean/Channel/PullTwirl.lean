@@ -19,6 +19,7 @@ along `e` (`Rqc.pullMap`, `RqcLean/Entropy/Sector/PositiveLift.lean`).
   `Rqc.groupTwirl_eq_of_range`, this identifies a pulled-back twirl with any twirl whose representation has the
   same range of matrices, without transporting Haar measure;
 * `pullMap_comp`: `pullMap e (A ∘ₗ B) = pullMap e A ∘ₗ pullMap e B`;
+* `isCP_pullMap`, `cpLe_pullMap`: the pull-back respects complete positivity and the completely positive order;
 * `Drel_submatrix_le`: data processing under a relabelling, `D(ρ∘e‖σ∘e) ≤ D(ρ‖σ)`.
 -/
 
@@ -79,6 +80,39 @@ theorem pullMap_comp (e : κ ≃ ι) (A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix 
   refine LinearMap.ext fun Y => ?_
   rw [LinearMap.comp_apply, pullMap_apply, pullMap_apply, pullMap_apply, LinearMap.comp_apply,
     submatrix_submatrix_symm]
+
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+theorem pullMap_id (e : κ ≃ ι) :
+    pullMap e (LinearMap.id : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) = LinearMap.id := by
+  refine LinearMap.ext fun Y => Matrix.ext fun i j => ?_
+  simp [pullMap_apply]
+
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+theorem pullMap_smul (e : κ ≃ ι) (c : ℂ) (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) :
+    pullMap e (c • E) = c • pullMap e E :=
+  LinearMap.ext fun Y => by
+    rw [pullMap_apply, LinearMap.smul_apply, LinearMap.smul_apply, pullMap_apply]
+    rfl
+
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+theorem pullMap_eq_comp (e : κ ≃ ι) (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) :
+    pullMap e E = reindexL e.symm ∘ₗ E ∘ₗ reindexL e := by
+  refine LinearMap.ext fun Y => ?_
+  rw [pullMap_apply, LinearMap.comp_apply, LinearMap.comp_apply, reindexL_apply, reindexL_apply]
+  rfl
+
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+/-- The pull-back of a completely positive map along a relabelling is completely positive. -/
+theorem isCP_pullMap (e : κ ≃ ι) {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h : IsCP E) : IsCP (pullMap e E) := by
+  rw [pullMap_eq_comp]
+  exact (isCP_reindexL _).comp (h.comp (isCP_reindexL _))
+
+omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+/-- The pull-back along a relabelling preserves the completely positive order. -/
+theorem cpLe_pullMap (e : κ ≃ ι) {A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h : CPLe A B) :
+    CPLe (pullMap e A) (pullMap e B) := by
+  rw [pullMap_eq_comp, pullMap_eq_comp]
+  exact (h.comp_right (isCP_reindexL e)).comp_left (isCP_reindexL e.symm)
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
 theorem reindexL_symm_eq_submatrix (e : κ ≃ ι) (X : Matrix ι ι ℂ) : reindexL e.symm X = X.submatrix e e := by

@@ -262,42 +262,14 @@ section Pull
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem pullMap_eq_comp (e : κ ≃ ι) (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) :
-    Rqc.pullMap e E = Rqc.reindexL e.symm ∘ₗ E ∘ₗ Rqc.reindexL e := by
-  refine LinearMap.ext fun Y => ?_
-  rw [Rqc.pullMap_apply, LinearMap.comp_apply, LinearMap.comp_apply, Rqc.reindexL_apply, Rqc.reindexL_apply]
-  rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem isCP_pullMap (e : κ ≃ ι) {E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h : Rqc.IsCP E) :
-    Rqc.IsCP (Rqc.pullMap e E) := by
-  rw [pullMap_eq_comp]
-  exact (Rqc.isCP_reindexL _).comp (h.comp (Rqc.isCP_reindexL _))
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem cpLe_pullMap (e : κ ≃ ι) {A B : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (h : Rqc.CPLe A B) :
-    Rqc.CPLe (Rqc.pullMap e A) (Rqc.pullMap e B) := by
-  rw [pullMap_eq_comp, pullMap_eq_comp]
-  have h1 := h.comp_right (Rqc.isCP_reindexL e)
-  have h2 := h1.comp_left (Rqc.isCP_reindexL e.symm)
-  simpa only [LinearMap.comp_assoc] using h2
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem pullMap_smul (e : κ ≃ ι) (c : ℂ) (E : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) :
-    Rqc.pullMap e (c • E) = c • Rqc.pullMap e E :=
-  LinearMap.ext fun Y => by
-    rw [Rqc.pullMap_apply, LinearMap.smul_apply, LinearMap.smul_apply, Rqc.pullMap_apply]
-    rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
 /-- A glue family pulled back along a relabelling. -/
 theorem GlueFamily.pull (e : κ ≃ ι) {ℓ : ℕ} {c : ℝ} {F : Finset (Fin n) → (Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)}
     (hF : GlueFamily ℓ c F) : GlueFamily ℓ c fun S => Rqc.pullMap e (F S) where
-  cp S := isCP_pullMap e (hF.cp S)
+  cp S := Rqc.isCP_pullMap e (hF.cp S)
   comm S T h := by rw [← Rqc.pullMap_comp, ← Rqc.pullMap_comp, hF.comm S T h]
   glue S T h := by
-    rw [← Rqc.pullMap_comp, ← pullMap_smul]
-    exact cpLe_pullMap e (hF.glue S T h)
+    rw [← Rqc.pullMap_comp, ← Rqc.pullMap_smul]
+    exact Rqc.cpLe_pullMap e (hF.glue S T h)
 
 end Pull
 

@@ -1,5 +1,4 @@
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
-import Designs.Weak.Relative.HigherMoments.Matchings.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.CappedCuts
 import Designs.Weak.Relative.HigherMoments.Merging.CappedRecursion
 import Results.Weak.Relative.HigherMomentsBoundary
