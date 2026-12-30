@@ -66,4 +66,10 @@ The most defensible contributors list for this project contains either all human
     - Felix Leditzky
     - Tianci Zhou
 - Public papers which were used very directly as ingredients in the Lean proofs:
-    - TODO: Fill in
+    - Zhi Li, [arXiv:2612.28380](https://arxiv.org/abs/2612.28380) (weak and strong relative-error $k$-designs)
+    - Ziyuan Dong and Xiang Fan, [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) (spectral gap of 1D circuits)
+    - Thomas Schuster, Jonas Haferkamp and Hsin-Yuan Huang, [arXiv:2407.07754](https://arxiv.org/abs/2407.07754) (gluing lemma)
+    - [Two weak make one strong, against quantum queries](https://github.com/anthropics/crypto-notes), note 000117, by Claude (strong $k$-designs from two weaker halves)
+    - Li Gao, Marius Junge, Nicholas LaRacuente and Haojian Li, [arXiv:2209.11684](https://arxiv.org/abs/2209.11684) (quasi-factorization of relative entropy)
+    - Dániel Virosztek, [arXiv:1910.10447](https://arxiv.org/abs/1910.10447), and Suvrit Sra, [arXiv:1110.1773](https://arxiv.org/abs/1110.1773) (triangle inequality for the quantum Jensen-Shannon divergence)
+    - James Allen, Daniel Belkin and Bryan K. Clark, [arXiv:2411.13739](https://arxiv.org/abs/2411.13739) (structure of the moment operator)
