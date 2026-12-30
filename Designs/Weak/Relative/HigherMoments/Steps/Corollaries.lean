@@ -191,9 +191,7 @@ theorem relKDesign_of_steps (H : RelIndependentSteps) : RelKDesign := by
 /-- **Fixed circuits, in terms of the gates across the boundaries of small sets**: `RelWindowsBoundary` follows from
 `RelIndependentSteps` with `c = 1`. If `h · cutCap k A < 1`, then one gate across `A` gets the weight `1`. -/
 theorem relWindowsBoundary_of_steps (H : RelIndependentSteps) : RelWindowsBoundary := by
-  intro q hq
-  refine ⟨2 * 10 ^ 6 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
-    fun n k L K S h ε hn hk hkn hε hε1 hh hS hK => ?_⟩
+  intro q n k L K S h ε hq hn hk hkn hε hε1 hh hS hK
   refine isRelativeDesign_circuitLaw_of_steps H (c := 1) (h := h) hq hn hk hε hε1 one_pos hh (Or.inl hkn) hS
     (fun B hB A hA hA' => ?_) (by rwa [div_one (Real.log (1 / ε))])
   obtain ⟨x, hx0, hsite, hcut⟩ := hB A hA hA'
@@ -255,9 +253,7 @@ theorem relRandomEdge_of_steps (H : RelIndependentSteps) : RelRandomEdge := by
 /-- **Random gates, in terms of the boundaries of small sets**: `RelRandomEdgeBoundary` follows from
 `RelIndependentSteps`. -/
 theorem relRandomEdgeBoundary_of_steps (H : RelIndependentSteps) : RelRandomEdgeBoundary := by
-  intro q hq
-  refine ⟨2 * 10 ^ 6 * Real.log q, mul_pos (by norm_num) (Real.log_pos (by exact_mod_cast hq)),
-    fun n k T w c h ε hn hk hkn hε hε1 hc hw hh hcut hT => ?_⟩
+  intro q n k T w c h ε hq hn hk hkn hε hε1 hc hw hh hcut hT
   exact isRelativeDesign_randomEdgeLaw_of_steps H hq hn hk hε hε1 hc hh (Or.inl hkn) hw hcut hT
 
 end StrongKDesign

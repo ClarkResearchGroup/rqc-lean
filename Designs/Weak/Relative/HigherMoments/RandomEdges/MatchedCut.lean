@@ -37,10 +37,7 @@ theorem log_le_of_isWeakDesign (hq : 2 ≤ q) (hn : 3 ≤ n) {w : Edge n → ℝ
 
 /-- The proof of `RelRandomEdgeMatchedCut`. -/
 theorem relRandomEdgeMatchedCut : RelRandomEdgeMatchedCut := by
-  intro q hq
-  obtain ⟨C, hC, hmain⟩ := relRandomEdgeBoundary q hq
-  refine ⟨4 * C, by positivity, ?_⟩
-  intro n k T₂ T w h ε hn hk hkn hε hε4 hw0 hw1 hh hcut h₂ hT
+  intro q n k T₂ T w h ε hq hn hk hkn hε hε4 hw0 hw1 hh hcut h₂ hT
   have hcutT := fun A hA hA' => log_le_of_isWeakDesign (A := A) hq hn hw0 hw1 hε4 h₂ hA hA'
   have hl : 0 < Real.log (1 / ε) := Real.log_pos (by
     rw [one_lt_div hε]
@@ -56,14 +53,16 @@ theorem relRandomEdgeMatchedCut : RelRandomEdgeMatchedCut := by
       exact absurd h1 (not_le.2 hl)
     · exact_mod_cast h0
   have hc : 0 < Real.log (1 / ε) / (4 * T₂) := by positivity
-  refine hmain n k T w (Real.log (1 / ε) / (4 * T₂)) h ε (by omega) hk hkn hε (by linarith only [hε4]) hc
+  refine relRandomEdgeBoundary q n k T w (Real.log (1 / ε) / (4 * T₂)) h ε hq (by omega) hk hkn hε
+    (by linarith only [hε4]) hc
     (isCutBoundE_of_cutW hw0 hw1 hc.le fun A hA hA' => ?_) hh hcut (le_trans ?_ hT)
   · rw [div_le_iff₀ (by positivity), mul_comm]
     exact hcutT A hA hA'
-  · rw [div_div_cancel₀ hl.ne', mul_comm 4 C, mul_assoc]
+  · rw [div_div_cancel₀ hl.ne']
     have hU : 0 ≤ (k + Real.log n) / h :=
       div_nonneg (add_nonneg k.cast_nonneg (Real.log_natCast_nonneg n)) hh.le
-    exact mul_le_mul_of_nonneg_left (by linarith only [hU]) hC.le
+    have h1 := mul_nonneg (Real.log_natCast_nonneg q) hU
+    linarith only [h1]
 
 end StrongKDesign
 
