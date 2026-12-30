@@ -24,7 +24,7 @@ This file assembles the proofs of `RelKDesign` and `IntervalProj.WeakRelSweep`
 
 ## Main results
 
-* `relKDesign`: every schedule with `K ≥ 4 · 10¹¹ log(q) relCount k n ε` disjoint windows is a weak `k`-design with
+* `relKDesign`: every schedule with `K ≥ 10¹⁴ log(q) relCount k n ε` disjoint windows is a weak `k`-design with
   relative error `ε`, where `relCount k n ε = k min(L, n) + L log n + log (1 / ε)` and `L = log (2 k)`. There is no
   condition on the geometry, the degree or the order of the gates.
 * `relKDesignAdaptive`: the same number of windows gives error at most `ε` against adaptive experiments with at most `k`
@@ -157,7 +157,7 @@ theorem relKDesign : RelKDesign := by
 inequality of `relKDesign`. -/
 theorem relKDesignAdaptive : RelKDesignAdaptive := by
   intro q hq
-  refine ⟨4 * 10 ^ 11 * Real.log q, by linarith only [half_le_log_q hq], fun k n L K S ε hk hn hε hε1 hS hK => ?_⟩
+  refine ⟨10 ^ 14 * Real.log q, by linarith only [half_le_log_q hq], fun k n L K S ε hk hn hε hε1 hS hK => ?_⟩
   have h := (forall_relDesignLe_iff_weakRelLe (q := q) S k ε).2
     ((isRelativeDesign_circuitLaw_iff (by omega) S k ε).1 (relKDesign q k n L K S ε hq hk hn hε hε1 hS hK))
   refine ⟨fun r hr w hw => ?_, fun r hr w hw => ?_⟩
@@ -170,7 +170,7 @@ namespace IntervalProj
 edges of a connected graph, so it is a window, and `relKDesign` applies. -/
 theorem weakRelSweep : WeakRelSweep := by
   intro q _ _ hq
-  refine ⟨4 * 10 ^ 11 * Real.log q, by linarith only [half_le_log_q hq],
+  refine ⟨10 ^ 14 * Real.log q, by linarith only [half_le_log_q hq],
     fun k n G _ B t W₀ W₁ L S ε hk hn hG _ hB hS hε hε1 ht => relKDesign q k n L t S ε hq hk hn hε hε1 ?_ ht⟩
   have hwin : IsWindow B := isWindow_of_coversG hG fun u v huv => List.mem_map.1 (hB.2.1 u v huv)
   rw [hasWindows_iff, hS, List.append_assoc]

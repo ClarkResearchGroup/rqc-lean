@@ -1,6 +1,7 @@
 import Designs.Weak.Relative.HigherMoments.Merging.CappedCuts
 import Designs.Weak.Relative.HigherMoments.Merging.CappedRecursion
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
+import Designs.Weak.Relative.HigherMoments.Steps.Corollaries
 import Results.Weak.Relative.HigherMomentsBoundary
 
 /-!
@@ -36,14 +37,6 @@ open StrongDesign
 variable {n q : ℕ}
 
 /-! ## The gain of one gate -/
-
-/-- The weight of the pairs with exactly one end in `A`, in the form of `IsCutBoundE`. -/
-theorem cutW_eq_sum_ite (w : Edge n → ℝ) (A : Finset (Fin n)) :
-    cutW w A = ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := by
-  unfold cutW
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
 
 /-- **The gain of one random gate**: `h / (2 · 10⁹)` for the potential `potPhi / 200000`, if `h · cutCap k A` is at most
 the weight of the pairs across `A` for every nonempty proper set `A`. -/
@@ -245,7 +238,7 @@ theorem relRandomEdgeBoundary : RelRandomEdgeBoundary := by
   intro q hq
   obtain ⟨C, hC, hmain⟩ := exists_hsN_annChanW_le hq
   have hlq := Real.log_natCast_nonneg q
-  refine ⟨C + C + 2 + 2 * 10 ^ 12 * Real.log q * 10, by positivity, ?_⟩
+  refine ⟨C + C + 2 + 10 ^ 14 * Real.log q * 10, by positivity, ?_⟩
   intro n k T w c h ε hn hk hkn hε hε1 hc hw hh hcut hT
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hln : 0 ≤ Real.log n := Real.log_natCast_nonneg n
@@ -262,7 +255,7 @@ theorem relRandomEdgeBoundary : RelRandomEdgeBoundary := by
   · -- two parts of the circuit
     have hT' : (C + C + 2) * ((k + Real.log n) / h + Real.log (1 / ε) / c) ≤ T := by
       refine le_trans (mul_le_mul_of_nonneg_right ?_ hW0) hT
-      have h1 : 0 ≤ 2 * 10 ^ 12 * Real.log q * 10 := by positivity
+      have h1 : 0 ≤ 10 ^ 14 * Real.log q * 10 := by positivity
       linarith only [h1]
     obtain ⟨a, b, rfl, ha, hb⟩ := exists_split_half hC.le hC.le hW hT'
     refine (isRelativeDesign_randomEdgeLaw_iff (by omega) hw.1 hw.2.1 (a + b) k ε).2
@@ -287,9 +280,9 @@ theorem relRandomEdgeBoundary : RelRandomEdgeBoundary := by
       linarith only [h1, h2, h3, h4, hV0]
     have h6 : 0 ≤ (C + C + 2) * ((k + Real.log n) / h + Real.log (1 / ε) / c) :=
       mul_nonneg (by linarith only [hC]) hW0
-    calc 2 * 10 ^ 12 * Real.log q / max c (h / 2) * relCount k n ε =
-          2 * 10 ^ 12 * Real.log q * (relCount k n ε / max c (h / 2)) := by ring
-      _ ≤ 2 * 10 ^ 12 * Real.log q * (10 * ((k + Real.log n) / h + Real.log (1 / ε) / c)) :=
+    calc 10 ^ 14 * Real.log q / max c (h / 2) * relCount k n ε =
+          10 ^ 14 * Real.log q * (relCount k n ε / max c (h / 2)) := by ring
+      _ ≤ 10 ^ 14 * Real.log q * (10 * ((k + Real.log n) / h + Real.log (1 / ε) / c)) :=
           mul_le_mul_of_nonneg_left h5 (by positivity)
       _ ≤ _ := by linarith only [h6]
 

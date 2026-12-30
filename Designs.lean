@@ -228,6 +228,7 @@ import Designs.Model.RandomScheduleStatement
 import Designs.Model.RelativeErrorStatement
 import Designs.Model.Sanity
 import Designs.Model.Segments
+import Designs.Model.StepScheduleStatement
 import Designs.Model.SweepStatement
 import Designs.Model.TwoCopies
 import Designs.Model.TwoQueries.CircuitMeasure
@@ -648,8 +649,10 @@ import Designs.Weak.Relative.HigherMoments.Merging.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
 import Designs.Weak.Relative.HigherMoments.Merging.Iterate
+import Designs.Weak.Relative.HigherMoments.Merging.LevelRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.LowerCopies
 import Designs.Weak.Relative.HigherMoments.Merging.LowerCopy
+import Designs.Weak.Relative.HigherMoments.Merging.ManyRates
 import Designs.Weak.Relative.HigherMoments.Merging.Merge
 import Designs.Weak.Relative.HigherMoments.Merging.Partitions
 import Designs.Weak.Relative.HigherMoments.Merging.PathPair
@@ -665,6 +668,13 @@ import Designs.Weak.Relative.HigherMoments.RandomEdges.OneGate
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Statement
 import Designs.Weak.Relative.HigherMoments.RandomEdges.UntouchedSites
+import Designs.Weak.Relative.HigherMoments.Steps.Channel
+import Designs.Weak.Relative.HigherMoments.Steps.Corollaries
+import Designs.Weak.Relative.HigherMoments.Steps.CrossingWeight
+import Designs.Weak.Relative.HigherMoments.Steps.Law
+import Designs.Weak.Relative.HigherMoments.Steps.Laws
+import Designs.Weak.Relative.HigherMoments.Steps.Proof
+import Designs.Weak.Relative.HigherMoments.Steps.RunGain
 import Designs.Weak.Relative.MatchingLabels
 import Designs.Weak.Relative.SecondMoments.Architectures
 import Designs.Weak.Relative.SecondMoments.ArchitecturesStatement

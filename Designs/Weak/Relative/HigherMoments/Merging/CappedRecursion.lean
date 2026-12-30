@@ -1,5 +1,6 @@
 import Designs.Weak.Relative.HigherMoments.Merging.CappedCopies
-import Designs.Weak.Relative.HigherMoments.Merging.CopyChannels
+import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
+import Designs.Weak.Relative.HigherMoments.Merging.Iterate
 import Designs.Weak.Relative.HigherMoments.Merging.LowerCopies
 
 /-!
@@ -15,6 +16,7 @@ not occur.
 
 ## Main results
 
+* `CopyMaps n q`: one linear map for every number of copies and every reference.
 * `DropChan Ψ`: the channel is positive, is absorbed by the global twirl, and commutes with `dropCopies`.
 * `CapGain m g ψ ψ' Ψ Ψ'`: the gain of the step from `Ψ`, with the potential `ψ`, to `Ψ'`, with the potential `ψ'`.
 * `two_mul_sq_le_pow_card_of_restCap`: a largest block `B` with `4 restCap m B P ≤ n` has `2 k² ≤ q^|B|`.
@@ -43,6 +45,10 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
+
+/-- A linear map on the matrices of `t` copies with reference `α`, for all `t` and `α`. -/
+abbrev CopyMaps (n q : ℕ) := ∀ (t : ℕ) (α : Type) [Fintype α] [DecidableEq α],
+  Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →ₗ[ℂ] Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ
 
 /-- The maps `Ψ` are positive, are absorbed by the global Haar twirl and commute with the removal of any number of
 copies. -/

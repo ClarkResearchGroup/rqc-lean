@@ -27,11 +27,11 @@ copies (`copyChan_matchOut`). So the induction over the number of copies
 * **`hsN_matchOut_le`**: after `1490 · 10⁹ log(q) relCount k n ε` layers the squared norm of a PSD
   matrix is at most `1 + ε` times its squared norm after the global Haar twirl. This holds for every
   `n ≥ 2`, also for odd `n`.
-* **`relMatching : RelMatching`**: `3 · 10¹² log(q) relCount k n ε` layers are a weak `k`-design
+* **`relMatching : RelMatching`**: `5 · 10¹⁴ log(q) relCount k n ε` layers are a weak `k`-design
   with relative error `ε`. The layers are divided into two parts, and `hsN_matchOut_le` is applied
   to both.
-* **`relMatchingRate : RelMatchingRate`**: the term `log (1 / ε) / log (1 / r)` for every `r > 2 /
-  (q² + 1)` and many sites. The first and the last layers are a burn-in with error `1`, and the
+* **`relMatchingRate : RelMatchingRate`**: the term `log (1 / ε) / log (1 / r)` for every
+  `r > 2 / (q² + 1)` and many sites. The first and the last layers are a burn-in with error `1`, and the
   layers between them contract at the rate `r` (`exists_layerAvg_norm`).
 -/
 
@@ -246,13 +246,14 @@ theorem isRelativeDesign_matchingSchedule_of {k T : ℕ} (hq : 1 ≤ q) {ε : �
   rw [hM, hH]
   exact h t ht
 
-/-- The two PSD inequalities for `a + b` layers, if both `a` and `b` are at least the count of
-`hsN_matchOut_le`. -/
-theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ}
-    (hε : 0 < ε) (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a)
-    (hb : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ b) {t : ℕ} (ht : t ≤ k) (α : Type)
-    [Fintype α] [DecidableEq α] {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
-    (hΩ : Ω.PosSemidef) :
+/-- The two PSD inequalities for `a + b` layers, if `a` layers and `b` layers each bring the squared norm of every PSD
+matrix to at most `1 + ε` times its squared norm after the global Haar twirl. -/
+theorem matchOut_sandwich_of_hsN {t a b : ℕ} {α : Type*} [Fintype α] [DecidableEq α] {ε : ℝ} (hε : 0 ≤ ε)
+    (ha : ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, Y.PosSemidef →
+      hsN (matchOut t 0 α n a Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y))
+    (hb : ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, Y.PosSemidef →
+      hsN (matchOut t 0 α n b Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y))
+    {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hΩ : Ω.PosSemidef) :
     (matchOut t 0 α n (a + b) Ω - ((1 - ε : ℝ) : ℂ) • haarCE t 0 α Ω).PosSemidef ∧
       (((1 + ε : ℝ) : ℂ) • haarCE t 0 α Ω - matchOut t 0 α n (a + b) Ω).PosSemidef :=
   relSandwich_of_hsN (M := matchOut t 0 α n (a + b)) (M₁ := matchOut t 0 α n a)
@@ -260,9 +261,7 @@ theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) 
     (isCondExp_haarCE t 0 α) (matchOut_add t 0 α a b) (hsRe_matchOut t α b)
     (fun _ hX => posSemidef_matchOut t 0 α (a + b) hX)
     (matchOut_haarCE t 0 α (a + b)) (haarCE_matchOut t 0 α a) (haarCE_matchOut t 0 α b)
-    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + b) hA hB X) hε.le
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha ht α hY)
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb ht α hY) hΩ
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + b) hA hB X) hε ha hb hΩ
 
 /-! ## The two theorems -/
 
@@ -270,7 +269,7 @@ theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) 
 theorem relMatching : RelMatching := by
   intro q k n T ε hq hk hn hε hε1 hT
   have hu := one_le_six_mul_log_mul_relCount hq hk (by omega : 1 ≤ n) hε hε1
-  rw [mul_assoc (3 * 10 ^ 12 : ℝ)] at hT
+  rw [mul_assoc (5 * 10 ^ 14 : ℝ)] at hT
   obtain ⟨u, hu'⟩ : ∃ u : ℝ, u = Real.log q * relCount k n ε := ⟨_, rfl⟩
   rw [← hu'] at hu hT
   obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈1490 * 10 ^ 9 * u⌉₊ := ⟨_, rfl⟩
@@ -290,8 +289,8 @@ theorem relMatching : RelMatching := by
   have hb1 : 1490 * 10 ^ 9 * u ≤ b := ha1.trans (by exact_mod_cast hab)
   rw [hu'] at ha1 hb1
   refine isRelativeDesign_matchingSchedule_of (by omega) fun t ht => ?_
-  exact matchOut_sandwich_of_counts hq hk hn hε hε1 ha1 hb1 ht (PReg n q t 0)
-    (posSemidef_bellOmega (PReg n q t 0))
+  exact matchOut_sandwich_of_hsN hε.le (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha1 ht (PReg n q t 0) hY)
+    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb1 ht (PReg n q t 0) hY) (posSemidef_bellOmega (PReg n q t 0))
 
 /-- **A burn-in on both sides.** If `a` layers at most double the squared norm after the global
 twirl, for PSD matrices, and the averaged layer contracts at the rate `r`, then `a + (j + a)` layers
@@ -381,7 +380,7 @@ theorem relMatchingRate : RelMatchingRate := by
   have hn1 : n₁ ≤ n := (le_max_left _ _).trans hn
   have hn2 : 2 ≤ n := (le_max_right _ _).trans hn
   have hu := one_le_six_mul_log_mul_relCount hq hk (by omega : 1 ≤ n) one_pos le_rfl
-  rw [mul_assoc (4 * 10 ^ 12 : ℝ)] at hT
+  rw [mul_assoc (10 ^ 15 : ℝ)] at hT
   obtain ⟨u, hu'⟩ : ∃ u : ℝ, u = Real.log q * relCount k n 1 := ⟨_, rfl⟩
   rw [← hu'] at hu hT
   have hE : 0 ≤ Real.log (1 / ε) / Real.log (1 / r) :=

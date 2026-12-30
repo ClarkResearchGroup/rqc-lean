@@ -8,9 +8,9 @@ import Results.Strong.Relative
 /-!
 # Strong relative-error `k`-designs from random matchings, for many sites
 
-The first `3 · 10¹² log(q) relCount k n 1` layers are a weak `k`-design with relative error `1` (`relMatching`). Every further
-layer contracts towards the global twirl by any factor above `2 / (q² + 1)`, if there are many sites (`exists_layerAvg_norm`).
-The number of layers follows from `isStrongRelativeDesign_of_burnIn_count`.
+The first `5 · 10¹⁴ log(q) relCount k n 1` layers are a weak `k`-design with relative error `1` (`relMatching`). Every
+further layer contracts towards the global twirl by any factor above `2 / (q² + 1)`, if there are many sites
+(`exists_layerAvg_norm`). The number of layers follows from `isStrongRelativeDesign_of_burnIn_count`.
 
 ## Main results
 
@@ -62,13 +62,13 @@ theorem matchingRelDesign : MatchingRelDesign := by
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
   have hQ : 0 ≤ n * k * Real.log q := mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast hq1))
   -- the burn-in
-  set T₀ := ⌈3 * 10 ^ 12 * Real.log q * relCount k n 1⌉₊ with hT₀
+  set T₀ := ⌈5 * 10 ^ 14 * Real.log q * relCount k n 1⌉₊ with hT₀
   have hburn : IsRelativeDesign (scheduleLaw q (matchingSchedule n T₀)) k 1 :=
     relMatching q k n T₀ 1 hq hk hn2 one_pos le_rfl (Nat.le_ceil _)
-  rw [mul_assoc (3 * 10 ^ 12 : ℝ)] at hT₀
-  rw [mul_assoc (10 ^ 13 : ℝ)] at hT
+  rw [mul_assoc (5 * 10 ^ 14 : ℝ)] at hT₀
+  rw [mul_assoc (10 ^ 15 : ℝ)] at hT
   set W := Real.log q * relCount k n 1 with hWdef
-  have hT₀1 : (T₀ : ℝ) < 3 * 10 ^ 12 * W + 1 := hT₀ ▸ Nat.ceil_lt_add_one (by linarith only [hW])
+  have hT₀1 : (T₀ : ℝ) < 5 * 10 ^ 14 * W + 1 := hT₀ ▸ Nat.ceil_lt_add_one (by linarith only [hW])
   have hmain : (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / Real.log (1 / κ) + T₀ ≤ T := by
     refine le_trans ?_ hT
     have h1 : (n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / κ) ≤

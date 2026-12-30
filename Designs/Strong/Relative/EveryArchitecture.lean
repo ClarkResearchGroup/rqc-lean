@@ -102,8 +102,8 @@ private theorem strongCount_le {q k n : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 
 theorem strongRelKDesign : StrongRelKDesign := by
   intro q k n L K S ε hq hk hn hε hε1 hS hK
   obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
-  have hc : 4 * 10 ^ 11 * Real.log q * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
-      2 * 10 ^ 12 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) :=
+  have hc : 10 ^ 14 * Real.log q * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
+      10 ^ 15 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) :=
     strongCount_le hq hε hε1 (by norm_num) (by norm_num) (Real.log_natCast_nonneg q)
   exact isStrongRelativeDesign_of_div_pow (by omega) hε.le
     (relKDesign q k n L K S _ hq hk hn hδ0 hδ1 hS (hc.trans hK))
@@ -112,10 +112,10 @@ theorem strongRelKDesign : StrongRelKDesign := by
 theorem strongRelRandomEdge : StrongRelRandomEdge := by
   intro q k n w c T ε hq hk hn hε hε1 hc hw hT
   obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
-  have h1 : 2 * 10 ^ 12 * (Real.log q / c) * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
-      10 ^ 13 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
+  have h1 : 10 ^ 14 * (Real.log q / c) * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
+      10 ^ 15 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
     strongCount_le hq hε hε1 (by norm_num) (by norm_num) (div_nonneg (Real.log_natCast_nonneg q) hc.le)
-  have h2 : 2 * 10 ^ 12 * Real.log q / c * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ T := by
+  have h2 : 10 ^ 14 * Real.log q / c * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ T := by
     rw [mul_div_assoc] at hT ⊢
     exact h1.trans hT
   exact isStrongRelativeDesign_of_div_pow (by omega) hε.le

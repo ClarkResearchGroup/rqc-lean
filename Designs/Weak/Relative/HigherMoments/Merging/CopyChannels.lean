@@ -1,3 +1,4 @@
+import Designs.Weak.Relative.HigherMoments.Merging.CappedRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
@@ -37,10 +38,6 @@ noncomputable section
 namespace StrongKDesign
 
 open StrongDesign
-
-/-- A linear map on the matrices of `t` copies with reference `α`, for all `t` and `α`. -/
-abbrev CopyMaps (n q : ℕ) := ∀ (t : ℕ) (α : Type) [Fintype α] [DecidableEq α],
-  Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ →ₗ[ℂ] Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ
 
 /-- The maps `Ψ` are positive, are absorbed by the global Haar twirl and commute with the removal of one copy. -/
 structure CopyChan {n q : ℕ} (Ψ : CopyMaps n q) : Prop where

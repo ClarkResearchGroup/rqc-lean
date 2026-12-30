@@ -17,7 +17,7 @@ This file assembles the proofs of `RelRandomEdge` (`Results/Weak/Relative/Higher
 
 ## Main results
 
-* `relRandomEdge`: `(2 · 10¹² log(q) / c) relCount k n ε` random gates give relative error `ε`, if all cuts have
+* `relRandomEdge`: `(10¹⁴ log(q) / c) relCount k n ε` random gates give relative error `ε`, if all cuts have
   weight at least `c`.
 * `relRandomEdgeAdaptive`: the same number of gates gives error at most `ε` in every adaptive experiment with at most
   `k` queries of one direction.
@@ -340,14 +340,14 @@ theorem relRandomEdge : RelRandomEdge := by
     _ = 66 * 10 ^ 10 * (Real.log q / c * relCount k n ε) := by
         rw [div_div_eq_mul_div]
         ring
-    _ ≤ 2 * 10 ^ 12 * (Real.log q / c * relCount k n ε) := mul_le_mul_of_nonneg_right (by norm_num) h2
+    _ ≤ 10 ^ 14 * (Real.log q / c * relCount k n ε) := mul_le_mul_of_nonneg_right (by norm_num) h2
     _ = _ := by ring
 
 /-- **Adaptive experiments with queries of one direction**: the proof of `RelRandomEdgeAdaptive`, from the lower PSD
 inequality of `relRandomEdge`. -/
 theorem relRandomEdgeAdaptive : RelRandomEdgeAdaptive := by
   intro q hq
-  refine ⟨2 * 10 ^ 12 * Real.log q, by linarith only [half_le_log_q hq], fun k n w c T ε hk hn hε hε1 hc hw hT => ?_⟩
+  refine ⟨10 ^ 14 * Real.log q, by linarith only [half_le_log_q hq], fun k n w c T ε hk hn hε hε1 hc hw hT => ?_⟩
   have h := (forall_relIidDesignLe_iff_weakRelLe (q := q) w T k ε).2
     ((isRelativeDesign_randomEdgeLaw_iff (by omega) hw.1 hw.2.1 T k ε).1
       (relRandomEdge q k n w c T ε hq hk hn hε hε1 hc hw hT))
