@@ -52,14 +52,16 @@ On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at mo
 \highlight{3}{$k$-designs form soon after 2-designs}
 Once a circuit is a 2-design, it does not take much longer to become a $k$-design. Let $T_k(\eps)$ be the time to reach a $k$-design with error~$\eps$. For weak relative error and any fixed circuit that takes $O(n)$ gates to connect all sites, counted in connections,
 \[ T_k(\eps)\;\le\;C\,\bigl(T_2(\eps)+k\bigr). \]
-1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong relative error, $7.2k$ strong 2-designs in a row form a strong $k$-design, for every circuit of Haar-random two-site gates. For random edges the factor $k$ is necessary. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
+1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
 \[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps^4/k^6\bigr)+C\,k\log k\,\log(nk/\eps). \]
-For random edges of any connected graph, with $\ell$ as above,
+For strong relative error and any periodic circuit, counted in periods, or random edges of any connected graph,
+\[ T_k(\eps)\;\le\;\bigl\lceil 7.2\,k+C\log(1/\eps)/n\bigr\rceil\,T_2(1/2). \]
+For random edges the factor $k$ is necessary. For the other errors and random edges, with $\ell$ as above,
 \begin{align*}
 T_k(\eps)&\;\le\;C\,\bigl(T_2(\eps)+\ell\,(k+\log n)\log k\bigr)&&\text{(weak relative)},\\
 T_k(\eps)&\;\le\;C\,k\log^2 k\,\log\log n\;T_2(\eps)&&\text{(strong additive)}.
 \end{align*}
-We suspect that the last three bounds can be improved.
+We suspect that the strong additive bounds and the weak relative bound for random edges can be improved.
 
 \highlight{4}{Sharp constants for standard architectures}
 We find the 2-design depth of several standard circuits exactly, to leading order. 1D brickwork of qubits, with open ends, needs depth $4.48\log n$ (weak relative), $1.67\,n$ (strong additive) and $6.21\,n$ (strong relative). With gates on random pairs of qubits, it takes $0.83\,n\log n$ gates (weak relative) or $1.25\,n\log n$ (strong additive). On grids of any dimension, the strong additive error has a sharp cutoff: it stays close to 1 up to a certain depth, then drops to almost 0. \see{Table 3}
