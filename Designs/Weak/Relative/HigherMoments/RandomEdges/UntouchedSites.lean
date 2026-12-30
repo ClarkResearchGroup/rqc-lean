@@ -216,7 +216,7 @@ theorem prod_erase_le {n : ℕ} {y : Fin n → ℝ} (hy : ∀ x, 0 ≤ y x) (F :
 
 /-- The average of `∏ x ∈ F \ e, (1 + y x)` over the gate `e` of a step, with the set `F` itself if there is no gate, is
 at most `∏ x ∈ F, (1 + (1 - d x / 2) y x)`, if the step has a gate at the site `x` with probability at least `d x`. -/
-theorem step_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e ≤ 1) {d y : Fin n → ℝ}
+theorem step_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) {d y : Fin n → ℝ}
     (hd0 : ∀ x, 0 ≤ d x) (hd1 : ∀ x, d x ≤ 1)
     (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
     (hy : ∀ x, 0 ≤ y x) (F : Finset (Fin n)) :
@@ -266,7 +266,7 @@ theorem sum_mul_prod_erase_le {n : ℕ} {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤
     (hd : ∀ z, d z ≤ ∑ e : Edge n, w e * ((if e.1.1 = z then 1 else 0) + if e.1.2 = z then 1 else 0))
     (hy : ∀ x, 0 ≤ y x) (F : Finset (Fin n)) :
     ∑ e : Edge n, w e * ∏ x ∈ (F.erase e.1.1).erase e.1.2, (1 + y x) ≤ ∏ x ∈ F, (1 + y x * (1 - d x / 2)) := by
-  have h := step_mul_prod_erase_le hw0 hw1.le hd0 hd1 hd hy F
+  have h := step_mul_prod_erase_le hw0 hd0 hd1 hd hy F
   rwa [hw1, sub_self, zero_mul, zero_add] at h
 
 end StrongKDesign

@@ -218,7 +218,7 @@ theorem hsN_annChanW_le_singles {n q k t : ℕ} (α : Type) [Fintype α] [Decida
   have h2 : ∀ x, d x ≤ siteLoad w x := fun x => (hd x).trans_eq (siteLoad_eq_sum w x).symm
   have h := hsN_stepChan_le_singles (w := fun _ => w) α hq ht (fun _ => hw0) (fun _ => hw1.le) hV 0 s
   rw [zero_add, stepChan_zero, ← annChanW_eq_stepChan t α hw1] at h
-  refine h.trans (mul_le_mul_of_nonneg_right (Finset.prod_le_prod (fun x _ => ?_) fun x _ => ?_) (hsN_nonneg _))
+  refine h.trans (mul_le_mul_of_nonneg_right (Finset.prod_le_prod₀ (fun x _ => ?_) fun x _ => ?_) (hsN_nonneg _))
   · exact add_nonneg zero_le_one (mul_nonneg hR (Finset.prod_nonneg fun _ _ => by linarith only [h1 x]))
   · rw [Finset.prod_const, Finset.card_range]
     refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ?_ ?_ s) hR)

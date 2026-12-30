@@ -193,7 +193,7 @@ theorem hsN_stepChan_le_singles {k t : ℕ} (α : Type) [Fintype α] [DecidableE
     simp only [← mul_assoc]
     rw [← Finset.sum_mul, ← add_mul]
     simp only [Finset.prod_range_succ, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (step_mul_prod_erase_le (h0 (b + s)) (h1 (b + s)) (siteLoad_nonneg (h0 (b + s)))
+    exact mul_le_mul_of_nonneg_right (step_mul_prod_erase_le (h0 (b + s)) (siteLoad_nonneg (h0 (b + s)))
       (siteLoad_le_one (h0 (b + s)) (h1 (b + s))) (fun z => (siteLoad_eq_sum (w (b + s)) z).le) hy F) hM
 
 /-! ## Steps with the same distribution -/
