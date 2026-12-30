@@ -68,8 +68,11 @@ omit [Fintype σ] in
 copies. -/
 theorem rowOverlap_eq_sum (e : ι ≃ κ × σ) (r : Fin t) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     rowOverlap e r X = (Fintype.card κ : ℂ)⁻¹ • ∑ p : κ × κ, regionUnit e r p.1 p.2 * X * (regionLie e p)ᴴ := by
-  simp only [rowOverlap_apply, regionPairProj_eq_sum, conjTranspose_regionLie, regionLie_eq_sum, Finset.mul_sum]
+  simp only [rowOverlap_apply, regionPairProj_eq_sum]
   rw [← Finset.smul_sum, Finset.sum_comm]
+  congr 1
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [conjTranspose_regionLie, regionLie_eq_sum, Finset.mul_sum]
 
 omit [Fintype σ] in
 /-- The sum over all contractions is `N⁻¹ ∑ S_p X S_pᴴ`. -/
@@ -102,7 +105,8 @@ theorem regionCas_eq_kraus (e : ι ≃ κ × σ) (X : Matrix (Fin t → ι) (Fin
       Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun p _ => ?_
     simp only [lieCommL_apply, hA, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
-  simp only [hS, hS']
+  simp only [hS']
+  simp only [hS]
   rw [hC, hQ, hW, two_smul]
   abel
 
@@ -212,6 +216,7 @@ theorem rowOverlap_submatrix (e : ι ≃ κ × σ) (π : Equiv.Perm (Fin t)) (r 
   ext J K
   simp only [Matrix.submatrix_apply, Matrix.sum_apply]
 
+omit [Fintype σ] in
 /-- The Casimir operator commutes with relabelling the copies. -/
 theorem regionCas_submatrix (e : ι ≃ κ × σ) (π : Equiv.Perm (Fin t)) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
     regionCas e (X.submatrix (Equiv.arrowCongr π (Equiv.refl ι)) (Equiv.arrowCongr π (Equiv.refl ι))) =

@@ -29,7 +29,6 @@ namespace Rqc.Weingarten
 
 variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] {s t : ℕ}
 
-omit [Fintype σ] in
 /-- Operators on `t` copies have degree at most `t`. -/
 theorem repDegreeLE_embTpowRep (e : ι ≃ κ × σ) : RepDegreeLE (embTpowRep t e) t :=
   repDegreeLE_of_entries (embTpowRep t e) (fun x m => (e (x m)).1)
@@ -39,7 +38,6 @@ theorem repDegreeLE_embTpowRep (e : ι ≃ κ × σ) : RepDegreeLE (embTpowRep t
       rw [embFst_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
       exact mul_comm _ _
 
-omit [Fintype σ] in
 /-- A coefficient operator of an eigenvector of the Casimir operator of a region is an eigenvector of the Casimir
 operator on `s` copies with the same eigenvalue. -/
 theorem casimir_coeffCoefL (e : ι ≃ κ × σ) {X : Matrix (Fin t → ι) (Fin t → ι) ℂ} {c : ℝ}
