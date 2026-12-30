@@ -239,6 +239,17 @@ import Misc.Designs.Sharpenings.GridWeak.Process
 import Misc.Designs.Sharpenings.GridWeak.Shells
 import Misc.Designs.Sharpenings.GridWeak.Site
 import Misc.Designs.Sharpenings.GridWeak.Statement
+import Misc.Designs.Sharpenings.GridWeakAdditive.AdditiveTest
+import Misc.Designs.Sharpenings.GridWeakAdditive.Fold
+import Misc.Designs.Sharpenings.GridWeakAdditive.GridTranslates
+import Misc.Designs.Sharpenings.GridWeakAdditive.GridUpper
+import Misc.Designs.Sharpenings.GridWeakAdditive.Lower
+import Misc.Designs.Sharpenings.GridWeakAdditive.OpenUpper
+import Misc.Designs.Sharpenings.GridWeakAdditive.Proof
+import Misc.Designs.Sharpenings.GridWeakAdditive.Reverse
+import Misc.Designs.Sharpenings.GridWeakAdditive.RoundTrip
+import Misc.Designs.Sharpenings.GridWeakAdditive.Statement
+import Misc.Designs.Sharpenings.GridWeakAdditive.TorusUpper
 import Misc.Designs.Sharpenings.HubCircuit.ActiveAlgebra
 import Misc.Designs.Sharpenings.HubCircuit.ActiveChain
 import Misc.Designs.Sharpenings.HubCircuit.ActiveCube
