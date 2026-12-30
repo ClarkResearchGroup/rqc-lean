@@ -19,6 +19,8 @@
 % grey for bounds that are in the literature
 \definecolor{knowncol}{gray}{0.5}
 \newcommand{\known}[2]{\leavevmode{\color{knowncol}#1\,{\footnotesize[#2]}}}
+% black entry that others proved at the same time
+\newcommand{\conc}[2]{\leavevmode#1\,{\footnotesize[#2]}}
 \usepackage{microtype}
 \usepackage{enumitem}
 \setlist[itemize]{parsep=0pt}
@@ -90,7 +92,7 @@ For circuits on a graph, $\edges$: number of edges; $\mincut$: fewest edges acro
 \textbf{Table 1. Sufficient size for $k=2$}, up to factors that depend only on $q$ and, in rows where they are bounded or fixed, on $\maxdeg$, $\expan$, $D$ and $b$. \emph{Block}: a run of consecutive gates that connects all sites. \emph{Sweep}: every edge of the graph once, in any order.
 \emph{Random edges}: each gate on a uniformly random edge.
 \surptext{\textbf{Red}}: a surprise to us. \textbf{Bold}: also necessary up to such factors; where an entry covers many circuits, in the worst case.
-{\color{knowncol}\textbf{Grey}}: the sufficient size is already in the literature. Black: not found there in this form, though weaker versions may be known.\papernote
+{\color{knowncol}\textbf{Grey}}: the sufficient size was known before November 2026. Black with a reference: also proved there, in concurrent work. Other black entries: not found in the literature in this form, though special cases or weaker versions may be known.\papernote
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.32}
 \begin{tabular}{@{}L{6.1cm}L{2.2cm}L{3.4cm}L{2.3cm}L{3.1cm}@{}}
@@ -102,13 +104,13 @@ For circuits on a graph, $\edges$: number of edges; $\mincut$: fewest edges acro
 Any fixed circuit (blocks, not sweeps) & \sharpval{\log n} & \sharpval{n} & --- & ---\\
 Any connected graph & \sharpval{\log n} & \sharpval{n} & \sharpval{\frac{\edges}{\mincut}\log n} & $\frac{\edges}{\mincut}\,n$\\
 Any connected graph, using its expansion & \sharpval{\log n} & $\frac{\maxdeg}{\expan}\log n$ & \sharpval{\frac{\edges}{\mincut}\log n} & $\frac{\edges}{\expan}\log n$\\
-\quad complete graph & $\log n$ & $\log n$ & \known{\sharpval{n\log n}}{1} & \sharpval{n\log n}\\
+\quad complete graph & $\log n$ & $\log n$ & \conc{\sharpval{n\log n}}{1} & \sharpval{n\log n}\\
 \quad star & \sharpval{\log n} & \sharpval{\surp{n}} & \sharpval{n\log n} & \sharpval{n\,\surp{\log n}}\\
 \quad expander of bounded degree & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & \sharpval{n\log n}\\
 Bounded degree, $\maxdeg\le q^2$ & \sharpval{\log n} & \sharpval{\diam} & \sharpval{n\log n} & \sharpval{n\cdot\diam}\\
-\quad path, cycle (1D brickwork) & \known{\sharpval{\log n}}{1,2,3} & \known{\sharpval{n}}{4} & \sharpval{n\log n} & \known{\sharpval{n^2}}{4,5}\\
+\quad path, cycle (1D brickwork) & \conc{\sharpval{\log n}}{1,2,3} & \known{\sharpval{n}}{4} & \sharpval{n\log n} & \known{\sharpval{n^2}}{4,5}\\
 Bounded degree, $\maxdeg>q^2$ & \sharpval{\log n} & $n\,(\diam/n)^{\log_{\maxdeg-1}q^2}$ & \sharpval{n\log n} & \sharpval{n^2}\\
-$D$-dimensional grid (brickwork) & \known{\sharpval{\log n}}{3} & \sharpval{n^{1/D}} & \sharpval{n\log n} & \sharpval{n^{1+1/D}}\\
+$D$-dimensional grid (brickwork) & \conc{\sharpval{\log n}}{3} & \sharpval{n^{1/D}} & \sharpval{n\log n} & \sharpval{n^{1+1/D}}\\
 Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & \sharpval{n\log n}\\
 \phantom{Complete $b$-ary tree, }\ intermediate $b$ & \sharpval{\log n} & $\log^2n\paper$ & \sharpval{n\log n} & $n\log^2n\paper$\\
 \phantom{Complete $b$-ary tree, }\ fixed large $b$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^2n$\\
@@ -128,12 +130,12 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
 \midrule
 Any fixed circuit (blocks) & \sharpval{k+\log n} & $nk$ & $nk$\\
 \quad one block repeated, max $d$ gates per site & \sharpval{k+\log n} & $\surp{T_2}\mathbin{\surp{+}}d^2\log^2(d)\,k\log k\,\log(nk)$ & $nk$\\
-\quad 1D brickwork & \known{\sharpval{k+\log n}}{1} & $n+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
+\quad 1D brickwork & \conc{\sharpval{k+\log n}}{1} & $n+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
 \quad $D$-dimensional brickwork, $D\ge2$ & $k+\log n$ & $n^{1/D}+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
 \midrule
 Random edges, any connected graph (gates) & $\frac{\edges}{\mincut}\,(k+\log n)\log k$ & $\surp{T_2}\mathbin{\surp{+}}\frac{\edges}{\mincut}\,k\log k\,\log(nk)$ & \sharpval{\frac{\edges}{\mincut}\,nk}\\
 \quad bounded degree & $n\,(k+\log n)\log k$ & $T_2+n\,k\log k\,\log(nk)$ & \sharpval{n^2k}\\
-Random pairs (gates) & \known{\sharpval{n\,(k+\log n)}}{1} & $n\,k\log k\,\log(nk)$ & \known{\sharpval{n^2k}}{4,6}\\
+Random pairs (gates) & \conc{\sharpval{n\,(k+\log n)}}{1} & $n\,k\log k\,\log(nk)$ & \known{\sharpval{n^2k}}{4,6}\\
 Perfect matching (layers) & $k+\log n$ & $k\log k\,\log(nk)$ & \sharpval{nk/\log\min(n,k)}\\
 \bottomrule
 \end{tabular}}
@@ -142,13 +144,15 @@ Perfect matching (layers) & $k+\log n$ & $k\log k\,\log(nk)$ & \sharpval{nk/\log
 The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. In 1D and for matchings they are sufficient for every $k$. For $D\ge2$ they are for $k\le e^{cn^{1/D}}$, if the two layers of each direction follow each other; for larger $k$, $nk$ is sufficient. That the orders in bold are also necessary is known for $k\le2^{cn}$; for matchings and strong relative error this is in Lean only if $k$ is at most a power of $n$. The weak relative bounds for matchings and random pairs are in Lean for $k\le2^{n/8}$; for larger $k$, an extra factor $\log k$ is sufficient. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
 
 \medskip
-{\small\textbf{Papers cited at grey entries} (not a bibliography).
+{\small\textbf{Papers cited in Tables 1 and 2} (not a bibliography).
 [1] Z. Li, \emph{Unstructured Random Circuits Form Unitary Designs Quickly}, arXiv:2612.28380.
 [2] S. Thabet, Y. Teng, R. Puig, Z. Holmes, A. Angrisani, \emph{Brickwork circuits are approximate unitary 2-designs in logarithmic depth}, arXiv:2612.34759.
 [3] G. Cho, B. Go, H. Jeong, Y. Lim, C. Oh, \emph{Two-dimensional brickwork circuits form approximate unitary 2-designs in logarithmic depth}, arXiv:2612.39505.
 [4] T. Schuster, F. Ma, A. Lombardi, F. Brand\~ao, H.-Y. Huang, \emph{Strong random unitaries and fast scrambling}, arXiv:2509.26310.
 [5] F. Brand\~ao, A. Harrow, M. Horodecki, \emph{Local random quantum circuits are approximate polynomial-designs}, arXiv:1208.0692.
 [6] T. Baer, J. Haah, \emph{Random unitary circuits with constant spectral gap}, arXiv:2607.20919.
+[7] N. Laracuente, \emph{Relative Entropy Decay Composition for Sequential Quantum Dynamics and Approximate Unitary Designs}, arXiv:2510.08537v4.
+[1], [2], [3] and [7] appeared in December 2026. For qubits, [3, App.~C.9] also has $\log n$ for weak relative error at $k=2$ on every graph whose balls grow polynomially with the radius, if a sweep has $O(1)$ layers. For weak additive error, [7, Thm.~13] shows that $O(k\log(nk))$ blocks of $O(1)$ layers are enough for any fixed circuit.
 The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1] for $k\le2^n$. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
 
 \newpage
