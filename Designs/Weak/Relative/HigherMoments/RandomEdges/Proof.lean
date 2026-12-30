@@ -66,21 +66,6 @@ structure LawScales {n : ℕ} (w : Edge n → ℝ) (J : ℕ) (R : ℕ → ℕ) (
   site_ge : ∀ z, 2 * r 0 ≤ d z
   site_card : ∀ l < J, (Finset.univ.filter fun z => d z < 2 * r (l + 1)).card ≤ R (l + 1)
 
-/-- If all cuts have weight at least `c`, then `w` has a single scale with the rate `c / 2`. -/
-theorem IsCutBoundE.lawScales {n : ℕ} (hn : 2 ≤ n) {w : Edge n → ℝ} {c : ℝ} (hc : 0 < c) (hw : IsCutBoundE w c) :
-    LawScales w 0 (fun l => if l = 0 then 1 else n) (fun _ => c / 2) ((1 + Real.log n) / (c / 2)) fun _ => c where
-  toRateScales := RateScales.single (by omega) (by positivity) (by linarith [hw.le_one hn])
-  nonneg := hw.1
-  sum_one := hw.2.1
-  cut l hl P hP h₂ := by
-    obtain rfl : l = 0 := by omega
-    rw [mul_div_cancel₀ c two_ne_zero]
-    exact mul_nBlocks_le_sum_conflictBlocks hw hP (by simpa using h₂)
-  site_le := hw.le_site hn
-  site_le_one _ := hw.le_one hn
-  site_ge _ := (mul_div_cancel₀ c two_ne_zero).le
-  site_card l hl := absurd hl (Nat.not_lt_zero l)
-
 section Scales
 
 variable {n J : ℕ} {w : Edge n → ℝ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X : ℝ} {d : Fin n → ℝ}

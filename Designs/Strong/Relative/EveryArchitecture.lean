@@ -113,7 +113,7 @@ theorem strongRelRandomEdge : StrongRelRandomEdge := by
   intro q k n w c T ε hq hk hn hε hε1 hc hw hT
   obtain ⟨hδ0, hδ1⟩ := div_pow_mem hq (2 * n * k) hε hε1
   have h1 : 2 * 10 ^ 6 * (Real.log q / c) * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤
-      2 * 10 ^ 7 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
+      10 ^ 7 * (Real.log q / c) * (n * k * Real.log q + Real.log (1 / ε)) :=
     strongCount_le hq hε hε1 (by norm_num) (by norm_num) (div_nonneg (Real.log_natCast_nonneg q) hc.le)
   have h2 : 2 * 10 ^ 6 * Real.log q / c * relCount k n (ε / (q : ℝ) ^ (2 * n * k)) ≤ T := by
     rw [mul_div_assoc] at hT ⊢

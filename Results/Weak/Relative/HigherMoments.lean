@@ -32,7 +32,7 @@ of order `log n` for fixed `k`, and of order `k` for fixed `n`.
 * `RelKDesign`: every fixed schedule that contains `2 · 10⁶ log(q) relCount k n ε` disjoint windows. A window is a block
   of consecutive gates that connects all sites.
 * `RelRandomEdge`: random gates with any distribution of the pairs, in terms of the least weight of a cut.
-* `RelMatching`: `2 · 10⁷ log(q) relCount k n ε` independent random matchings of all sites.
+* `RelMatching`: `5 · 10⁶ log(q) relCount k n ε` independent random matchings of all sites.
 * `RelMatchingRate`: the same with the coefficient `1 / log (1/r)` of `log (1/ε)`, for every `r > 2 / (q² + 1)` and many
   sites.
 * `RelMatchingLinear`: for `k⁸ ≤ qⁿ`, of order `k + log n` random matchings, without the factor `log (2k)`.
@@ -96,20 +96,20 @@ def RelRandomEdge : Prop :=
 
 /-- **Weak relative-error `k`-designs from independent random matchings.** Each layer is a uniformly random maximum
 matching of the `n` sites with independent Haar gates; one site is idle when `n` is odd. For `q ≥ 2`, `k ≥ 1` and
-`n ≥ 2`, `T ≥ 2 · 10⁷ log(q) (k min(L, n) + L log n + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design
+`n ≥ 2`, `T ≥ 5 · 10⁶ log(q) (k min(L, n) + L log n + log(1/ε))` layers, where `L = log(2k)`, form a weak `k`-design
 with relative error `ε ≤ 1`. -/
 def RelMatching : Prop :=
   ∀ (q k n T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    2 * 10 ^ 7 * Real.log q * relCount k n ε ≤ T →
+    5 * 10 ^ 6 * Real.log q * relCount k n ε ≤ T →
     IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **The dependence on `ε` for random matchings.** For every `r > 2 / (q² + 1)` and all large `n`,
-`2 · 10⁷ log(q) (k min(L, n) + L log n) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with
+`5 · 10⁶ log(q) (k min(L, n) + L log n) + log(1/ε) / log(1/r)` layers, where `L = log(2k)`, form a weak `k`-design with
 relative error `ε ≤ 1`. How large `n` must be depends on `q` and `r` only, not on `k` or `ε`. -/
 def RelMatchingRate : Prop :=
   ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
     ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 → ∀ T : ℕ,
-      2 * 10 ^ 7 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
+      5 * 10 ^ 6 * Real.log q * relCount k n 1 + Real.log (1 / ε) / Real.log (1 / r) ≤ T →
       IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **Random matchings without the factor `log (2k)`.** For every `r > 2 / (q² + 1)` and all large `n`,

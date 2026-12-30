@@ -151,7 +151,8 @@ theorem brickworkRelDesign : BrickworkRelDesign := by
       (Nat.le_ceil _)
   have := nonempty_reg (n := n) (show 1 ≤ q by omega)
   refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * brickRate q) hq hk hε (fun p p' hp V =>
-    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
   · have h := hsN_chainBrickwork_sub_haarCE_le p p' (PReg n q p p') hq hn (s + 2 * K) (T₁ + 1)
       (measChoi p p' (circuitLaw q (chainBrickwork n s (2 * K)).get))
     rw [← exp_neg_brickRate hq, ← Real.exp_nat_mul, Nat.add_sub_cancel, mul_neg, measChoi_circuitLaw, ← chanList_append,

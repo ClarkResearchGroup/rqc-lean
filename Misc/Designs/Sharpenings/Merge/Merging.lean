@@ -1,5 +1,5 @@
 import Designs.Weak.Relative.HigherMoments.Merging.BlockGap
-import Designs.Weak.Relative.HigherMoments.Merging.PathPair
+import Misc.Designs.Sharpenings.Merge.PathPair
 import Misc.Designs.Sharpenings.Merge.Statement
 
 /-!

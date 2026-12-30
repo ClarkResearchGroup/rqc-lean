@@ -7,7 +7,8 @@ import RqcLean.Haar.Weingarten.SplitCopies
 The twirl of the first `h` of `h + t` copies by one Haar unitary turns a matrix on `h + t` copies with reference `α`
 into a matrix on `t` copies with the reference `(Fin h → Reg n q) × α`. This file describes how this step interacts with
 the twirls of a region of sites in all copies, in the first `h` and in the last `t` copies. The comparison of the
-squared norms before and after the step is `exists_removal_const` (`Merging/CappedCopies.lean`).
+squared norms before and after the step is `hsN_partCE_le_dropCopies`
+(`Merging/CappedCopies.lean`).
 
 ## Main results
 

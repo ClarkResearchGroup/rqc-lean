@@ -1,11 +1,12 @@
 import Designs.Strong.Relative.MatchingDesign
 import Designs.Weak.Relative.HigherMoments.Matchings.CrossingGain
-import Designs.Weak.Relative.HigherMoments.Merging.CappedRecursion
+import Designs.Weak.Relative.HigherMoments.Merging.CappedCuts
+import Designs.Weak.Relative.HigherMoments.Merging.LevelRecursion
 
 /-!
 # The recursion in the number of copies for random matchings
 
-This file applies the general recursion in the number of copies (`exists_start_of_gain`) to random matchings: after
+This file applies the general recursion in the number of copies (`start_of_capGain`) to random matchings: after
 `s = O(k + log n)` layers the squared norm after the twirls of the blocks of any partition `P` is at most
 `exp (C k + crossPot P)` times the squared norm after the global twirl. `C` and the implicit constant depend on
 `q` only.
@@ -168,14 +169,14 @@ theorem exists_hsN_partCE_matchOut_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ �
       (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ), Y.PosSemidef → ∀ P, ValidP P →
       hsN (partCE t α P (matchOut t 0 α n s Y)) ≤
         Real.exp (C * k + crossPot P) * hsN (haarCE t 0 α Y) := by
-  obtain ⟨C, hC, h⟩ := exists_start_of_gain hq
-  refine ⟨2000 * C, by linarith only [hC], fun n k s hn hk hkn hs t ht α _ _ Y hY P hP => ?_⟩
-  have h1 := h n k (Nat.clog q (2 * k ^ 2)) s (1 / 2000) (fun _ => crossPot)
-    (fun s t α _ _ => matchOut t 0 α n s) hn hk hkn (Nat.le_pow_clog (by omega) _) (by norm_num) (by norm_num)
-    (fun _ P _ => crossPot_nonneg P) dropChan_matchOut
-    (fun j _ => capGain_matchOut hq (by omega) _ j) (by linarith only [hs]) t ht α Y hY P hP
+  have hlq := log_natCast_ge hq
+  refine ⟨2 * 10 ^ 6 * Real.log q, by linarith only [hlq], fun n k s hn hk hkn hs t ht α _ _ Y hY P hP => ?_⟩
+  have h1 := start_of_capGain (N := s) (ψ := fun _ => crossPot)
+    (Ψ := fun s t α _ _ => matchOut t 0 α n s) hq hn hk hkn (le_pow_capLen hq k)
+    (by norm_num : (0 : ℝ) < 1 / 2000) (by norm_num) (fun _ P _ => crossPot_nonneg P) dropChan_matchOut
+    (fun j _ => capGain_matchOut hq (by omega) _ j) (by linarith only [hs]) ht α hY hP
   refine h1.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hsN_nonneg _))
-  have h2 := mul_nonneg hC.le (Nat.cast_nonneg k : (0 : ℝ) ≤ k)
+  have h2 : 0 ≤ Real.log q * k := mul_nonneg (by linarith only [hlq]) (Nat.cast_nonneg k)
   linarith only [h2]
 
 end StrongKDesign

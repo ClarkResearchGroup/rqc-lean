@@ -1,39 +1,34 @@
-import Designs.TwoCopies.VoterReduction.Coins
-import Designs.Graphs.Brickwork
 import Designs.Weak.Relative.HigherMoments.Merging.Potential
 
 /-!
-# Relative-error `k`-designs: iteration over the windows
+# Relative-error `k`-designs: iteration over the steps
 
 Let `F 0, F 1, …` be real functions of a partition `P` of the sites that are at most `1` on partitions with one block,
 and let `F 0 P ≤ exp (B + Φ(P))` with the potential `Φ = potPhi`. Suppose that each of the first `N` steps improves
 exponential bounds in the potential (`StepGain`) at the rate `r l` for partitions with at least `2 R l` blocks, for
 scales `l = 0, …, J` from `R 0 = 1` to `R (J + 1) = n` (`RateScales`). This file shows that `F N` at the partition into
 single sites is at most `1 + ε` as soon as `N ≥ 120 (B / r 0 + log (1 / ε) / r 0) + 600 (J + 1) X`, where `X` bounds all
-`(1 + log R (l + 1)) / r l`. A real function `K l P` of a gate word `l` that satisfies the merge recursion `MergeRec`
-gives a sequence with a single scale and `r = 1`: one step appends one window to the word.
+`(1 + log R (l + 1)) / r l`.
 
 ## Main results
 
-* `window_claim`: a bound `K l P ≤ exp (b + a Φ(P))` for all partitions improves, after further gates `W`, by a factor
+* `window_claim`: for a real function `K l P` of a gate word `l` that satisfies the merge recursion `MergeRec`, a bound
+  `K l P ≤ exp (b + a Φ(P))` for all partitions improves, after further gates `W`, by a factor
   `exp (−a / 58)` for every block of `P` that is in conflict with a gate of `W`.
 * `StepGain`: one step improves every exponential bound by a factor `exp (−r a / 58)` per nonempty block, for
   partitions with at least `M` blocks.
 * `StepGain.affine`: this property is stable under `F ↦ x F + y` with `x ≥ 0`.
-* `MergeRec.stepGain`: appending one window to the gate word is such a step, with `r = 1` and `M = 2`.
 * **`singlesP_le_of_start`**: the bound `F N (singlesP n) ≤ 1 + ε` for a system of scales.
-* `exists_window_prefixes`: a gate word with `N` windows is built up in `N` steps with one window each.
 
 ## Proof idea
 
 `window_claim` is an induction over the gates of `W`, last gate first. A gate inside a block changes nothing. A gate
 that joins two blocks uses up at most two blocks in conflict, and the average decrease of the potential
-(`exp_potPhi_merge_le`) pays for both. A window is in conflict with every nonempty block of a partition that
-has at least two of them, so each window gains a factor `exp (−a m / 58)`, where `m` is the number of nonempty blocks.
+(`exp_potPhi_merge_le`) pays for both.
 
 The iteration uses only `StepGain`, the bound `1` on partitions with one block and the start bound. First `F` is
 replaced by `(F − 1) / C₃ + 1 ≤ exp (a Φ(P))` with `a = 1` and `C₃` of the order `exp B`. Then the weight `a`
-shrinks by a factor `1 − r l / 58` per step, because `Φ(P)` is at most `m`. The scales
+shrinks by a factor `1 − r l / 58` per step, because `Φ(P)` is at most the number of nonempty blocks of `P`. The scales
 are used from the first to the last. The scale `0` makes `a` of the order `ε / (C₃ (J + 1) R 1)`, so `B` enters the
 number of steps only as the summand `B / r 0`. Each further scale `l` replaces `R l` by `R (l + 1)`. Partitions with
 fewer than `2 R l` blocks have no gain at the rate `r l`, but they keep their earlier bound, which costs a term
@@ -73,7 +68,7 @@ theorem iter_not_conflict_other {n : ℕ} {P : List (Finset (Fin n))} (hP : Vali
   · exact hCA (iter_eq_of_mem hP hC hA h h₁)
   · exact hCB (iter_eq_of_mem hP hC hB h h₂)
 
-/-! ## The claim for one window -/
+/-! ## The claim for further gates -/
 
 /-- One gate that joins the blocks `A` and `B`: bounds on the two new partitions with `u'` counted blocks give the bound
 on the old one with `u ≤ u' + 2` counted blocks. -/
@@ -173,26 +168,10 @@ theorem MergeRec.affine {n : ℕ} {K : List (Edge n) → List (Finset (Fin n)) �
     linarith [mul_add a (mergeP A.card B.card * K l ((A ∪ B) :: R))
       ((1 - mergeP A.card B.card) * K l (keepGateP e A B R))]
 
-/-- One window improves the bound `K l P ≤ exp (b + a Φ(P))` by the factor `exp (−a / 58)` for every
-nonempty block of `P`, if there are at least two. -/
-theorem iter_window_step {n : ℕ} {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec K) {a b : ℝ}
-    (ha : 0 ≤ a) (ha' : a ≤ 1) {l W : List (Edge n)}
-    (hl : ∀ P, ValidP P → K l P ≤ Real.exp (b + a * potPhi P)) (hW : HasWindowsL W 1 IsWindow)
-    {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
-    K (l ++ W) P ≤ Real.exp (b + a * potPhi P - a / 58 * nBlocks P) := by
-  obtain ⟨x, B, y, hB, -, rfl⟩ := hasWindowsL_succ.1 hW
-  rw [← hP.card_blocks]
-  refine window_claim hK ha ha' l hl _ P hP _ fun A hA => ?_
-  obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
-  have hA := List.mem_toFinset.1 hA
-  have hne := Finset.nonempty_iff_ne_empty.2 hne
-  obtain ⟨e, he, hc⟩ := Coins.exists_conflict_of_isWindow hB (hP.not_absorbed h₂ hA hne)
-  exact ⟨hA, hne, e, by simp [he], hc⟩
-
 /-! ## Steps that improve an exponential bound -/
 
 /-- `f'` improves exponential bounds on `f` at the rate `r` for partitions with at least `M` nonempty blocks: whenever
-`x f + y ≤ exp (b + a Φ)` on all partitions, with `x ≥ 0` and small `a ≥ 0`, the same bound holds for `f'` with the
+`x f + y ≤ exp (b + a Φ)` on all partitions, with `x ≥ 0` and `0 ≤ a ≤ 1`, the same bound holds for `f'` with the
 additional factor `exp (−r a / 58)` for every nonempty block, if there are at least `M`. Here `Φ = potPhi`. -/
 def StepGain {n : ℕ} (r : ℝ) (M : ℕ) (f f' : List (Finset (Fin n)) → ℝ) : Prop :=
   ∀ x y a b : ℝ, 0 ≤ x → 0 ≤ a → a ≤ 1 →
@@ -208,13 +187,6 @@ theorem StepGain.affine {n : ℕ} {r : ℝ} {M : ℕ} {f f' : List (Finset (Fin 
   have e : ∀ z : ℝ, x' * (x * z + y) + y' = x' * x * z + (x' * y + y') := fun z => by ring
   simp only [e] at hf ⊢
   exact h _ _ a b (mul_nonneg hx' hx) ha ha' hf P hP h₂
-
-/-- For a function with the merge recursion, appending one window to the gate word is a step with gain at rate `1`. -/
-theorem MergeRec.stepGain {n : ℕ} {K : List (Edge n) → List (Finset (Fin n)) → ℝ} (hK : MergeRec K) (l : List (Edge n))
-    {W : List (Edge n)} (hW : HasWindowsL W 1 IsWindow) : StepGain 1 2 (K l) (K (l ++ W)) := by
-  intro x y a b hx ha ha' hl P hP h₂
-  rw [one_mul]
-  exact iter_window_step (hK.affine hx y) ha ha' hl hW hP h₂
 
 /-! ## The change of normalisation -/
 
@@ -605,26 +577,6 @@ theorem singlesP_le_of_start {n J : ℕ} {R : ℕ → ℕ} {r : ℕ → ℝ} {X 
   rw [inv_mul_le_iff₀ hC0] at h12
   have h13 : C₃ * (2 * (ε / (2 * C₃))) = ε := by field_simp
   linarith only [h12, h13]
-
-/-! ## Gate words with many windows -/
-
-/-- A gate word with `N` windows is built up from a prefix in `N` steps, each of which appends a word with one
-window. -/
-theorem exists_window_prefixes {n : ℕ} {Q : List (Edge n) → Prop} (N : ℕ) :
-    ∀ l : List (Edge n), HasWindowsL l N Q →
-      ∃ u : ℕ → List (Edge n), u N = l ∧ ∀ j < N, ∃ W, HasWindowsL W 1 Q ∧ u (j + 1) = u j ++ W := by
-  induction N with
-  | zero => exact fun l _ => ⟨fun _ => l, rfl, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
-  | succ N ih =>
-    intro l hl
-    obtain ⟨l₁, W, rfl, h₁, hW⟩ := hasWindowsL_split N 1 l hl
-    obtain ⟨u, rfl, hu⟩ := ih l₁ h₁
-    refine ⟨Function.update u (N + 1) (u N ++ W), Function.update_self .., fun j hj => ?_⟩
-    rw [Function.update_of_ne (by omega : j ≠ N + 1)]
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with h | rfl
-    · rw [Function.update_of_ne (by omega : j + 1 ≠ N + 1)]
-      exact hu j h
-    · exact ⟨W, hW, Function.update_self ..⟩
 
 end StrongKDesign
 

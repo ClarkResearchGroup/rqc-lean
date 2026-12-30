@@ -74,9 +74,6 @@ theorem potZ_le (m : ℕ) : potZ m ≤ 257 / 100 := by
   unfold potZ
   split <;> norm_num
 
-/-- The weight of a merge is symmetric in the two block sizes. -/
-theorem mergeP_comm (a b : ℕ) : mergeP a b = mergeP b a := by rw [mergeP, mergeP, add_comm]
-
 /-- The weight of a merge is a probability. -/
 theorem mergeP_mem (a b : ℕ) : 0 ≤ mergeP a b ∧ mergeP a b ≤ 1 := by
   unfold mergeP splitLoss

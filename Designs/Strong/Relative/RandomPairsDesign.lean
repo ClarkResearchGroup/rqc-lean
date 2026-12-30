@@ -210,11 +210,13 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
     have h2 := mul_le_mul_of_nonneg_right h1 hγ.le
     linarith only [h2, hγ2]
   refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * (2 / n * γ)) hq hk hε (fun p p' hp V =>
-    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
   · have h := hsN_annChanW_sub_haarCE_le_of hcut.1 hcut.2.1 hκ0 (hgap n hn p p' (PReg n q p p')) T₁
       (measChoi p p' (randomEdgeLaw q w T₀))
-    rw [measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1 T₀, ← annChanW_add, haarCE_annChanW _ _ _ _ hcut.2.1, ← measChoi_haar,
-      ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1, ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1] at h
+    rw [measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1 T₀, ← annChanW_add, haarCE_annChanW _ _ _ _ hcut.2.1,
+      ← measChoi_haar, ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1,
+      ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1] at h
     refine h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (pow_pos hκ0 _).le ?_ 2) (hsN_nonneg _))
     rw [← mul_neg, Real.exp_nat_mul]
     refine pow_le_pow_left₀ hκ0.le ?_ T₁

@@ -14,8 +14,6 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
   blocks, if on average at least `c` times the number of blocks are in conflict with the gate for all such partitions.
 * `card_conflictBlocks_le`: a gate is in conflict with at most two blocks of a partition.
 * `sum_conflictBlocks_eq`: the average number of blocks in conflict is the sum of the cut weights of the blocks.
-* `mul_nBlocks_le_sum_conflictBlocks`: it is at least `c` times the number of nonempty blocks, if all cuts have weight
-  at least `c` and there are at least two blocks.
 * `annK_succ_le`: the squared norm after one more random gate is at most the average over the fixed gates.
 
 **Proof idea.** By convexity of the squared norm, one random gate is at most the average over its pair of sites of the
@@ -66,18 +64,6 @@ theorem sum_conflictBlocks_eq {n : ℕ} (w : Edge n → ℝ) (P : List (Finset (
     refine Finset.sum_congr rfl fun A _ => ?_
     by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
   rw [Finset.sum_congr rfl fun e _ => h e, Finset.sum_comm]
-
-/-- If all cuts have weight at least `c`, then the average number of blocks in conflict with a random gate is at least
-`c` times the number of nonempty blocks, for a partition with at least two of them. -/
-theorem mul_nBlocks_le_sum_conflictBlocks {n : ℕ} {w : Edge n → ℝ} {c : ℝ} (hw : IsCutBoundE w c)
-    {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
-    c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card := by
-  classical
-  rw [sum_conflictBlocks_eq, ← hP.card_blocks, mul_comm, ← nsmul_eq_mul]
-  refine Finset.card_nsmul_le_sum _ _ _ fun A hA => ?_
-  obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
-  have hne := Finset.nonempty_iff_ne_empty.2 hne
-  exact hw.2.2.2 A hne fun hu => hP.not_absorbed h₂ (List.mem_toFinset.1 hA) hne (Or.inr hu)
 
 /-- One random gate followed by the twirls of the blocks has at most the average of the squared norms for fixed
 gates. -/

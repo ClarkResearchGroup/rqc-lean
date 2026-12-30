@@ -187,6 +187,7 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 /-! ### `Results/Weak/Relative/HigherMoments.lean` -/
 
+#print axioms StrongKDesign.relIndependentSteps
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relRandomEdge
 #print axioms StrongKDesign.relMatching
@@ -377,6 +378,7 @@ example : ApproxDesign.CollisionOfRelativeDesign := BlockEquilibration.Collision
 example : ApproxDesign.AnticoncentrationRelative := BlockEquilibration.Collision.anticoncentrationRelative
 example : ApproxDesign.AnticoncentrationRelativeRandomEdges :=
   BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
+example : StrongKDesign.RelIndependentSteps := StrongKDesign.relIndependentSteps
 example : StrongKDesign.RelKDesign := StrongKDesign.relKDesign
 example : StrongKDesign.RelRandomEdge := StrongKDesign.relRandomEdge
 example : StrongKDesign.RelMatching := StrongKDesign.relMatching

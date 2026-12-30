@@ -157,11 +157,17 @@ Relative error of any ensemble is defined in `Designs/Model/RelativeErrorStateme
 in `Designs/Operational/ChoiForms`), and the criteria for two copies the forms `MomentLe`, `MomentGe`, `RelErr` and `MomentBetween`;
 `Designs/Operational/RelativeForms` proves that all of them are the same condition.
 
-`Designs/Weak/Relative/HigherMoments/{Criteria, Merging, RandomEdges}` contain a separate argument: any fixed circuit with
-`C (k min(L, n) + L log n + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`), and any circuit of `1/c` times as many random
-gates whose cuts all have weight at least `c` (`relRandomEdge`), is a weak `k`-design with relative error `ε`. The constants are explicit multiples of `log q`. It uses
-the norm of the two brickwork layers on a path (`brickworkBound_two_overlap` in `Designs/KCopies/Step2GatesToRegion/PathGapValue`), but no
-2-design count, no entropy and no strong-design result.
+`Designs/Weak/Relative/HigherMoments/{Steps, Merging, Criteria, RandomEdges, Matchings}` contain a separate argument. Its general theorem is
+`relIndependentSteps` (`Steps/Proof`): the circuit has independent steps, each with at most one gate, whose pair of sites has a given distribution. If it
+contains `2 · 10⁶ log(q) ((k + log n)/h + log(1/ε)/c)` disjoint runs of steps in which every set `A` of sites is crossed with weight at least `c` and at least
+`h min(|A|, |Aᶜ|, log(2k))` (`IsCrossingRun`), it is a weak `k`-design with relative error `ε`, for `k⁸ ≤ q^n` or `h min(log(2k), n) ≤ c`. Two special cases,
+derived in `Steps/Corollaries`:
+
+- a fixed circuit with `2 · 10⁶ log(q) (k min(L, n) + L log n + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`);
+- `1/c` times as many random gates, if every cut has weight at least `c` (`relRandomEdge`).
+
+The argument uses the norm of a gate against a block that it touches in one site (`Designs/Strong/Relative/Matchings/BlockNorms`), but no 2-design count, no
+entropy and no strong-design result.
 
 `relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with
 relative (or only additive) 2-error `ε` give relative `k`-error `ε` after `C(q) log(2k) (k + log(1 + log n)) T₂` gates. It takes the bounds on the
@@ -170,36 +176,36 @@ each cut level `2^l c` (`Designs/Weak/Relative/HigherMoments/RandomEdges/CutLeve
 
 In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/HigherMoments/`.
 
-1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks
-   merges them with some weight `p` and otherwise splits off its two end sites (`Merging/Merge`). `p` is at least `103/200` if
-   one of the blocks is a single site and at least `9/25` otherwise, for every `q`, `k` and every size of the blocks (`Merging/SiteGap`). The
-   proof orders the sites of the two blocks as one path in which the gate is the only edge between them, and uses the norm `2q/(q² + 1)` of the
-   two brickwork layers on this path (`Merging/PathPair`). For qubits and a single site an induction on the size of the other block improves the
-   result (`Merging/SiteGap`).
-2. A potential comparable to the number of blocks falls on average at every such gate (`Merging/Potential`). The iteration
-   (`Merging/Iterate`) uses only this gain, in proportion to the number of blocks, and the bounds of step 3. In a connected window every block meets such a gate, for every order of its gates; a random gate meets on average
-   at least `c` times the number of blocks (`RandomEdges/OneGate`).
-3. The initial cost is bounded by a recursion in the number of copies. The Haar twirl of the first of `t + 1` copies turns it into a
-   part of the reference, and this costs a factor `(t + 1)²` per block, for every `q` and every size of the blocks (`Merging/LowerCopy`,
-   `hsN_partCE_succ_le`, from `RqcLean/Haar/Weingarten/FirstCopyTwirl`). The iteration runs with one copy more at a time
-   (`Merging/CopyRecursion`, `CopyFamily.singlesP_le`), so the count contains `k L + L log n` and not a product of `k` and `log n`. For
-   `n < L` the bound `q^(2nk)` on the whole initial cost is used instead (`Merging/InitialCost`). `Merging/CopyChannels`
-   (`hsN_partCE_singlesP_le`) combines the two cases for fixed circuits, random gates and random matchings.
-4. The two halves of the circuit together give the two-sided bound on the Choi matrix (`RqcLean/Channel/HSToRelativeError`, `Merging/Choi`,
-   `Criteria/Proof`; `RandomEdges/Choi`, `RandomEdges/Proof`).
-5. Random gates can miss a site. Each missed site costs a constant factor, and further gates of the same order remove this cost
-   (`RandomEdges/UntouchedSites`).
+1. Read the circuit backwards from single sites and follow a partition of the sites into Haar-twirled blocks. A gate between two blocks `A`, `B`
+   merges them with weight at least `1 − f(|A|) − f(|B|)`, where `f` is `0`, `1/4` and `1/5` for one, two and at least three sites; otherwise the two
+   sites of the gate form a block of their own (`mergeRec_procK`, `Merging/Merge`). This holds for every `q` and `k`. The proof adds the losses of the gate
+   against each of the two blocks (`RegionProj.merge`, `Merging/BlockGap`).
+2. A potential, the sum over the blocks of a number that depends on their size only, falls on average at every such gate (`Merging/Potential`, a finite
+   table). The iteration (`Merging/Iterate`) uses only this gain, in proportion to the number of blocks (`StepGain`), and the bound of step 3. In a run of steps
+   every block is crossed with total weight at least `c` (`Steps/RunGain`).
+3. The initial cost is bounded by a recursion in the number of copies. The Haar twirl of the first `h` of `h + t` copies turns them into a part of the
+   reference (`Merging/{LowerCopy, LowerCopies}`). While blocks remain, a block other than the largest one costs `min(|A|, m)` constant factors per
+   removed copy, with `q^m ≥ 2 k²` (`hsN_partCE_le_dropCopies`, `Merging/CappedCopies`). If one run lowers the exponent in proportion to the sum of these
+   numbers (`CapGain`; `Merging/CappedCuts` derives it from the weights across sets), then order `(k + log n)/h` runs are enough for a bound that does not depend on
+   `n` (`start_of_capGain`, `Merging/LevelRecursion`). This needs `k⁸ ≤ q^n`. Otherwise the bound `q^(2nk)` on the whole initial cost is used
+   (`Merging/InitialCost`).
+4. Two halves of the circuit together give the two-sided bound on the Choi matrix (`RqcLean/Channel/HSToRelativeError`, `Steps/Law`; `Merging/Choi`,
+   `RandomEdges/Choi`).
+5. Random steps can miss a site. Further steps of the same order remove the cost of the missed sites (`hsN_stepChan_le_singles`, `Steps/Channel`;
+   `RandomEdges/UntouchedSites`).
 
-**Without the factor `log(2k)`.** For `k⁸ ≤ q^n` the count of step 3 is improved by removing many copies at once.
-`exists_removal_const` (`Merging/CappedCopies`) bounds the cost of removing `h` of `h + t` copies while blocks remain: a block other
-than the largest one costs `min(|A|, m)` constant factors per copy, with `q^m ≥ 2 k²`. If one step of the circuit lowers the exponent in
-proportion to the sum of these numbers, order `k + log n` steps suffice (`exists_start_of_gain`, `Merging/CappedRecursion`).
-`Merging/CappedCuts` derives this gain from lower bounds on the boundaries of sets. The applications are random matchings
-(`Matchings/LinearProof`), random gates with any distribution (`RandomEdges/Boundary`), fixed circuits whose windows have
-enough gates across every small set (`Criteria/Boundary`), and random pairs and grids (`BoundaryExamples`). One-dimensional brickwork (`Brickwork/`,
-`relBrickworkLinear`, every `k`) has a separate proof from Theorem 19 of Li (`Designs/Strong/Relative/DegreeDecay/`).
+**Matchings and several rates.** A layer of a random matching is not a product of independent steps, and for uniformly random edges of a graph the rate of the gain
+grows with the number of blocks. For both, `hsN_partCE_singlesP_le_of_rate` and `hsN_partCE_singlesP_le_of_rates` (`Merging/ManyRates`) combine steps 2 and 3 for channels
+that act in the same way on every number of copies (`DropChan`, `Merging/CappedRecursion`), with gains of the form `StepGain` only. The count is `k L + L log n`
+divided by the rate.
 
-The merging inequality, the iteration and the idea of lowering the number of copies one at a time are due to Li (arXiv:2612.28380), who
+**Without the factor `log(2k)`.** The count `(k + log n)/h` of `relIndependentSteps` has no such factor if small sets have enough gates across their boundary. The
+applications are random gates with any distribution (`RandomEdges/Boundary`), fixed circuits (`Criteria/Boundary`), and random pairs and grids
+(`BoundaryExamples`). For random matchings (`Matchings/LinearProof`) `start_of_capGain` is applied to an additional potential that counts the separated sites
+(`Matchings/{CrossingGain, CopyRecursion}`). One-dimensional brickwork (`Brickwork/`, `relBrickworkLinear`, every `k`) has a separate proof from Theorem 19 of Li
+(`Designs/Strong/Relative/DegreeDecay/`).
+
+The idea of a merging inequality, the iteration and the idea of lowering the number of copies are due to Li (arXiv:2612.28380), who
 treats all-to-all and 1D brickwork circuits.
 
 ## Other parts
