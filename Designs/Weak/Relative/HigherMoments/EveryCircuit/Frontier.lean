@@ -147,6 +147,9 @@ theorem exists_classes_between (m : ℕ) {γ δ : Fin 3} (h : γ ≠ δ) : ∃ w
 
 /-! ## The statement -/
 
+-- WORK IN PROGRESS (remove before the merge). The statement was tested on 55,000 small cases without a counterexample. An
+-- easier construction for the side sites (a path that hangs on the block, in the third class, so that
+-- `exists_classes_between` is not needed) is described in `Notes/wip/one_copy/FRONTIER_TEST.md` of the main checkout.
 /-- **The rest of a window.** Let `O` be a union of blocks to which all sites are connected. There are an order of
 reading and sites `Z` of `O`, on which the order still acts, with the following property. If two different classes are
 given at each site of `Z`, there are links between the new blocks, in five classes, that connect every new block with
