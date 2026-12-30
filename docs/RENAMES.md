@@ -3227,3 +3227,11 @@ follow from it (`HM/Steps/Corollaries`).
 | `gateWt`, `GateWeights`, `Across`, `gatePot`, `window_claim_weights`, `hsN_window_le`, `capGain_window`, `exists_hsN_chanList_le` (`HM/Criteria/Boundary`) | deleted; `IsCrossingRun`, `crossMin`, `runPot`, `hsN_stepChan_run_le`, `capGain_stepChan_run`, `hsN_stepChan_le` (`HM/Steps/`) |
 | `capGain_annChanW`, `exists_hsN_annChanW_le` (`HM/RandomEdges/Boundary`), `hsN_chanList_le` (`HM/Criteria/Proof`) | deleted; `hsN_stepChan_le` |
 | `MergeRec.stepGain`, `iter_window_step`, `exists_window_prefixes`, `mul_nBlocks_le_sum_conflictBlocks`, `IsCutBoundE.lawScales`, `singleScale_count_le`, `relCount_le_of_le_three`, `relCount_nonneg`, `mul_min_le_relCount` | deleted, no users |
+
+Explicit constants for the average over one gate (`gateRootConst`, `siteGateConst`):
+
+| old | new |
+|---|---|
+| `exists_gate_root_const_site` (`RqcLean/Haar/GateRoot`) | `gate_root_const_site`, for every `L ≥ gateRootConst G κ n C₁` |
+| `GateRoot.exists_integral_le_scale` | `GateRoot.integral_le_scale`, with `GateRoot.scaleConst` |
+| `LieAction.exists_integral_conj_le_site` (`RqcLean/Haar/Weingarten/GateAverage`) | `LieAction.integral_conj_le_site`, for every `L` above an explicit number |
