@@ -1,5 +1,5 @@
+import Designs.Weak.Relative.HigherMoments.OneCopy.OneGate
 import Designs.Weak.Relative.HigherMoments.OneCopy.PartitionOperators
-import Designs.Weak.Relative.HigherMoments.OneCopy.TwoRegions.JoinByGate
 
 /-!
 # One gate at an open group
@@ -68,13 +68,17 @@ theorem norm_sq_openOp_gate_merge_le (hq : 2 ≤ q) {s : ℕ} {W : Finset (Fin n
     ‖openOp q t α s (A :: B :: R) W τ G (avgOp q t α {e.1.1, e.1.2} v)‖ ^ 2 ≤
       Real.exp (β + a * potPhi (A :: B :: R) - a / 29) := by
   have key : ∀ C : Finset (Fin n), (C ⊆ W ∨ Disjoint C W) → (∀ S ∈ G, C ⊆ S ∨ Disjoint C S) →
-      Commute (lowOps q t α s G * regionVLow q t α W τ) (avgOp q t α C) := fun C h h' =>
-    (commute_lowOps fun S hS => commute_avgOp_lowOp (h' S hS) s).symm.mul_left
-      (commute_regionVLow_regionCE (h.imp_right Or.inr) τ)
+      Commute (lowOps q t α s G * regionVLow q t α W τ) (avgOp q t α C) := fun C h h' => by
+    have h1 : Commute (avgOp q t α C) (lowOps q t α s G) :=
+      commute_lowOps fun S hS => commute_avgOp_lowOp (h' S hS) s
+    have h2 : Commute (regionVLow q t α W τ) (avgOp q t α C) := commute_regionVLow_regionCE (h.imp_right Or.inr) τ
+    exact h1.symm.mul_left h2
   have hT : ∀ P', openOp q t α s P' W τ G v =
-      (lowOps q t α s G * regionVLow q t α W τ) (partOp q t α P' v) := fun _ => rfl
+      (lowOps q t α s G * regionVLow q t α W τ) (partOp q t α P' v) := fun P' => by
+    rw [openOp_apply, mul_apply_eq_comp]
   have hT' : openOp q t α s (A :: B :: R) W τ G (avgOp q t α {e.1.1, e.1.2} v) =
-      (lowOps q t α s G * regionVLow q t α W τ) (partOp q t α (A :: B :: R) (avgOp q t α {e.1.1, e.1.2} v)) := rfl
+      (lowOps q t α s G * regionVLow q t α W τ) (partOp q t α (A :: B :: R) (avgOp q t α {e.1.1, e.1.2} v)) := by
+    rw [openOp_apply, mul_apply_eq_comp]
   rw [hT] at hx hy
   rw [hT']
   exact norm_sq_gate_merge_le hq (T := lowOps q t α s G * regionVLow q t α W τ) hP h₁ h₂
@@ -140,8 +144,7 @@ theorem norm_sq_joinOp_le (hgate : BlockGateBound q t α n C₀ c) (hgD : Disjoi
     (commute_regionVLow_regionCE (Or.inr (Or.inr hgD.symm)) τ).symm
   have h3 : star (joinOp q t α e g D τ w) = avgOp q t α {e.1.1, e.1.2} * regionVLow q t α g τ * avgOp q t α D *
       (1 - regionVLow q t α (g ∪ D) w) := by
-    rw [joinOp, star_mul, star_mul, star_mul, star_sub, star_one,
-      (isStarProjection_regionVLow (g ∪ D) w).isSelfAdjoint.star_eq,
+    rw [joinOp, star_mul, star_mul, star_mul, (isStarProjection_regionVLow (g ∪ D) w).one_sub.isSelfAdjoint.star_eq,
       (isStarProjection_regionVLow g τ).isSelfAdjoint.star_eq, (isStarProjection_avgOp D).isSelfAdjoint.star_eq,
       (isStarProjection_avgOp {e.1.1, e.1.2}).isSelfAdjoint.star_eq, mul_assoc (avgOp q t α {e.1.1, e.1.2}), h2.eq,
       ← mul_assoc (avgOp q t α {e.1.1, e.1.2})]
@@ -218,12 +221,18 @@ theorem norm_sq_gate_tail_le (hgate : BlockGateBound q t α n C₀ c) (hgD : Dis
   have c1 : Commute (regionVLow q t α (g ∪ D) w') (partOp q t α (A :: B :: R)) := commute_partOp fun C hC =>
     commute_regionVLow_regionCE ((hPW C hC).imp_right Or.inr) w'
   have c2 : Commute (regionVLow q t α (g ∪ D) w') (joinOp q t α e g D τ w) := by
-    refine ((Commute.one_right _).sub_right
-      (commute_regionVLow (Or.inl (Finset.Subset.refl _)) w' w)).mul_right
-      (Commute.mul_right ?_ (Commute.mul_right ?_ ?_))
-    · exact commute_regionVLow (Or.inr (Or.inl Finset.subset_union_left)) w' τ
-    · exact commute_regionVLow_regionCE (Or.inl Finset.subset_union_right) w'
-    · exact commute_regionVLow_regionCE (Or.inl heW) w'
+    have h1 : Commute (regionVLow q t α (g ∪ D) w') (regionVLow q t α (g ∪ D) w) :=
+      commute_regionVLow (Or.inl (Finset.Subset.refl _)) w' w
+    have h2 : Commute (regionVLow q t α (g ∪ D) w') (1 - regionVLow q t α (g ∪ D) w) :=
+      (Commute.one_right _).sub_right h1
+    have h3 : Commute (regionVLow q t α (g ∪ D) w') (regionVLow q t α g τ) :=
+      commute_regionVLow (Or.inr (Or.inl Finset.subset_union_left)) w' τ
+    have h4 : Commute (regionVLow q t α (g ∪ D) w') (avgOp q t α D) :=
+      commute_regionVLow_regionCE (Or.inl Finset.subset_union_right) w'
+    have h5 : Commute (regionVLow q t α (g ∪ D) w') (avgOp q t α {e.1.1, e.1.2}) :=
+      commute_regionVLow_regionCE (Or.inl heW) w'
+    unfold joinOp
+    exact h2.mul_right (h3.mul_right (h4.mul_right h5))
   have c3 : Commute (regionVLow q t α (g ∪ D) w') (lowOps q t α s G) := commute_lowOps fun S hS =>
     commute_regionVLow_regionLow (Or.inr (hG S hS).symm) w' s
   rw [one_sub_regionVLow_gate_eq hP h₁ h₂ hD heW hG hPg hPW hPG, commute_clm_apply c1, commute_clm_apply c2,
@@ -235,6 +244,24 @@ theorem norm_sq_gate_tail_le (hgate : BlockGateBound q t α n C₀ c) (hgD : Dis
   calc _ ≤ (‖joinOp q t α e g D τ w‖ * ‖u‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (h1.trans h2) 2
     _ = ‖joinOp q t α e g D τ w‖ ^ 2 * ‖u‖ ^ 2 := mul_pow _ _ _
     _ ≤ _ := mul_le_mul_of_nonneg_right (norm_sq_joinOp_le hgate hgD he hτ hw) (sq_nonneg _)
+
+/-- The open group is the gate, and the average over the block `S₂` makes the projection for `S₂` superfluous. -/
+theorem openOp_gate_eq (hq : 1 ≤ q) (hK : (keepGateP e A B R).Pairwise Disjoint) (hG : ∀ S ∈ G, Disjoint (g ∪ D) S)
+    {S₁ S₂ : Finset (Fin n)} (hS₂ : S₂ ∈ keepGateP e A B R) (hS₂D : S₂ ⊆ D) (v : OpSpace n q t α) :
+    openOp q t α s (keepGateP e A B R) {e.1.1, e.1.2} 0 (S₁ :: S₂ :: G) v =
+      lowOp q t α s S₁ (lowOps q t α s G (partOp q t α (keepGateP e A B R) v)) := by
+  have c1 : Commute (lowOp q t α s S₂) (lowOps q t α s G) := commute_lowOps fun S hS =>
+    commute_lowOp (Or.inr ((hG S hS).mono_left (hS₂D.trans Finset.subset_union_right))) s s
+  have h1 : ({e.1.1, e.1.2} : Finset (Fin n)) ∈ keepGateP e A B R := by simp [keepGateP]
+  rw [openOp_apply, regionVLow_zero_eq_avgOp hq, avgOp_partOp hK h1 (Finset.Subset.refl _), lowOps_cons, lowOps_cons,
+    mul_apply_eq_comp, mul_apply_eq_comp, commute_clm_apply c1, lowOp_partOp hq s hK hS₂]
+
+/-- The projection to low degree on a part of `g` without the ends of the gate does nothing before `joinOp`. -/
+theorem joinOp_lowOp (hq : 1 ≤ q) (hgD : Disjoint g D) {S₁ : Finset (Fin n)} (hS₁ : S₁ ⊆ g)
+    (hS₁e : Disjoint ({e.1.1, e.1.2} : Finset (Fin n)) S₁) {τ w : ℝ} (hτs : τ < s + 1) (u : OpSpace n q t α) :
+    joinOp q t α e g D τ w (lowOp q t α s S₁ u) = joinOp q t α e g D τ w u := by
+  rw [joinOp_apply, joinOp_apply, commute_clm_apply (commute_avgOp_lowOp (Or.inr hS₁e) s),
+    commute_clm_apply (commute_avgOp_lowOp (Or.inr (hgD.symm.mono_right hS₁)) s), regionVLow_lowOp hq hτs hS₁]
 
 /-- **The part with a large Casimir operator.** The gate becomes the open group with threshold `0`; `g` and `D`
 without the ends of the gate become closed groups. -/
@@ -253,16 +280,8 @@ theorem norm_sq_gate_break_le (hq : 1 ≤ q) (hgate : BlockGateBound q t α n C�
   have heW := pair_subset_union he
   have hK := (hP.keepGate h₁ h₂).1
   -- the closed groups `S₁` and `S₂`
-  have hopen : openOp q t α s (keepGateP e A B R) {e.1.1, e.1.2} 0 (S₁ :: S₂ :: G) v =
-      lowOp q t α s S₁ (lowOps q t α s G (partOp q t α (keepGateP e A B R) v)) := by
-    have c1 : Commute (lowOp q t α s S₂) (lowOps q t α s G) := commute_lowOps fun S hS =>
-      commute_lowOp (Or.inr ((hG S hS).mono_left (hS₂D.trans Finset.subset_union_right))) s s
-    rw [openOp_apply, regionVLow_zero_eq_avgOp hq, avgOp_partOp hK (by simp [keepGateP]) (Finset.Subset.refl _),
-      lowOps_cons, lowOps_cons, mul_apply_eq_comp, mul_apply_eq_comp, commute_clm_apply c1, lowOp_partOp hq s hK hS₂]
-  have hjoin : ∀ u : OpSpace n q t α, joinOp q t α e g D τ w (lowOp q t α s S₁ u) = joinOp q t α e g D τ w u := by
-    intro u
-    rw [joinOp_apply, joinOp_apply, commute_clm_apply (commute_avgOp_lowOp (Or.inr hS₁e) s),
-      commute_clm_apply (commute_avgOp_lowOp (Or.inr (hgD.symm.mono_right hS₁)) s), regionVLow_lowOp hq hτs hS₁]
+  have hopen := openOp_gate_eq hq hK hG hS₂ hS₂D (s := s) (S₁ := S₁) v
+  have hjoin := joinOp_lowOp (t := t) (α := α) hq hgD hS₁ hS₁e hτs (w := w)
   rw [one_sub_regionVLow_gate_eq hP h₁ h₂ hD heW hG hPg hPW hPG, ← hjoin, ← hopen]
   generalize openOp q t α s (keepGateP e A B R) {e.1.1, e.1.2} 0 (S₁ :: S₂ :: G) v = u
   have h1 := Rqc.norm_apply_le_of_isStarProjection (isStarProjection_partOp (q := q) (t := t) (α := α) hP.1)

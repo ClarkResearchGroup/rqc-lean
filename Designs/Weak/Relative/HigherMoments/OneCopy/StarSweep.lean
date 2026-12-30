@@ -1,6 +1,7 @@
 import Designs.Model.WindowSequenceStatement
 import Designs.Weak.Relative.HigherMoments.OneCopy.GraphCuts
 import Designs.Weak.Relative.HigherMoments.OneCopy.HubState
+import Designs.Weak.Relative.HigherMoments.OneCopy.TwoRegions.JoinByGate
 
 /-!
 # One sweep of a star makes groups of low degree
