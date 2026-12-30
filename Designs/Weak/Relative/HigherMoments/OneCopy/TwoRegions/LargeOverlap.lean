@@ -78,12 +78,12 @@ theorem regionV_eq_tripleReg_left (hAD : Disjoint A D) :
         · exact hi (Finset.mem_union_right _ h2)
         · exact hiB h2
 
-variable (q t α) in
-/-- The Casimir operator of the union of the last two sets. -/
-theorem regionV_eq_tripleReg_right :
-    regionV q t α (D ∪ B) = (refAction n q t α).V
-      (nestEquiv (splitReg (A ∪ (D ∪ B)) q) (nestEquiv (tripleReg hA hDB q) (Equiv.prodComm _ _))) := by
-  refine LieAction.V_congr _ (unionReg hDB q) fun M => embFst_submatrix_eq _ (fun x => rfl) (fun x y => ?_) M
+/-- A matrix on the union of the last two sets, in the splitting for the union of all three. -/
+theorem embFst_splitReg_tripleReg_right
+    (M : Matrix (SiteReg D q × SiteReg B q) (SiteReg D q × SiteReg B q) ℂ) :
+    embFst (splitReg (D ∪ B) q) (M.submatrix (unionReg hDB q) (unionReg hDB q)) =
+      embFst (nestEquiv (splitReg (A ∪ (D ∪ B)) q) (nestEquiv (tripleReg hA hDB q) (Equiv.prodComm _ _))) M := by
+  refine embFst_submatrix_eq _ (fun x => rfl) (fun x y => ?_) M
   rw [Rqc.splitReg_snd_eq_iff]
   constructor
   · intro h
@@ -97,6 +97,13 @@ theorem regionV_eq_tripleReg_right :
       rcases Finset.mem_union.1 hi' with h1 | h1
       · exact hiA h1
       · exact hi h1
+
+variable (q t α) in
+/-- The Casimir operator of the union of the last two sets. -/
+theorem regionV_eq_tripleReg_right :
+    regionV q t α (D ∪ B) = (refAction n q t α).V
+      (nestEquiv (splitReg (A ∪ (D ∪ B)) q) (nestEquiv (tripleReg hA hDB q) (Equiv.prodComm _ _))) :=
+  LieAction.V_congr _ (unionReg hDB q) (embFst_splitReg_tripleReg_right hA hDB)
 
 end Parts
 

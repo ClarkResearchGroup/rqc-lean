@@ -188,6 +188,7 @@ import RqcLean.Matrix.Positive.Factorization
 import RqcLean.Matrix.Positive.IntegerCertificate
 import RqcLean.Matrix.Positive.Loewner
 import RqcLean.Matrix.Positive.PseudoInverse
+import RqcLean.Matrix.Projections.AlmostCommuting
 import RqcLean.Matrix.Projections.AlmostOrthogonal
 import RqcLean.Matrix.Projections.Atoms
 import RqcLean.Matrix.Projections.Chain
@@ -197,6 +198,7 @@ import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
+import RqcLean.Matrix.Projections.RandomStep
 import RqcLean.Matrix.Projections.Resolvent
 import RqcLean.Matrix.Projections.ShiftedPower
 import RqcLean.Matrix.Projections.SpectralStep
