@@ -443,9 +443,9 @@ $k$-design with relative error $\varepsilon$. This is a special case of Theorem~
 Let $q\ge2$, $k\ge1$, $n\ge2$ and $0<\varepsilon\le1$. The following circuits are weak $k$-designs with relative error $\varepsilon$.
 \begin{enumerate}
 \item[(a)] $C(q)\bigl(k+\log n+\log\frac1\varepsilon\bigr)$ layers of brickwork on an open chain.
-\item[(b)] If $k^8\le q^n$: $C(q)\,n\bigl(k+\log n+\log\frac1\varepsilon\bigr)$ gates on uniformly random pairs of sites.
-\item[(c)] If $k^8\le q^n$: $C(q,D)\bigl((k+\log n)(\log2k)^{1/D}+\log\frac1\varepsilon\bigr)$ periods of brickwork on a grid in $D$ dimensions,
-for any order of the $2D$ layers in a period, or $n$ times this number of uniformly random edges of the grid.
+\item[(b)] If $k^8\le q^n$: $2\cdot10^6\log(q)\,n\bigl(k+\log n+\log\frac1\varepsilon\bigr)$ gates on uniformly random pairs of sites.
+\item[(c)] If $k^8\le q^n$: $8\cdot10^6D^2\log(q)\,M$ periods of brickwork on a grid in $D$ dimensions, for any order of the $2D$ layers in a
+period, or $4\cdot10^6D^2\log(q)\,nM$ uniformly random edges of the grid, with $M=(k+\log n)(\log2k)^{1/D}+\log\frac1\varepsilon$.
 \end{enumerate}
 Conversely, for $n\ge3$, $2\le k\le q^{\lfloor n/2\rfloor}$ and $\varepsilon\le\frac12$ the depth in (a) is at least $c(q)(k+\log\frac n\varepsilon)-1$
 with $c(q)>0$.
@@ -453,28 +453,28 @@ with $c(q)>0$.
 {\raggedright\noindent Lean: \lean{relBrickworkLinear} (\lean{Results/Weak/Relative/HigherMomentsBrickwork.lean});
 \lean{relRandomPairsLinear}, \lean{relGridBrickwork}, \lean{relGridRandomEdge} (\lean{Results/Weak/Relative/HigherMomentsBoundary.lean});
 \lean{relBrickworkOrderLower} (\lean{Results/LowerBounds/RelativeErrorBrickwork.lean}). For random matchings see \lean{relMatchingLinear}
-(\lean{Results/Weak/Relative/HigherMoments.lean}).\par}
+(\lean{Results/Weak/Relative/HigherMoments.lean}). The constant in (a) is existential.\par}
 
 \begin{theorem}[Boundaries of small sets]\label{t:relboundary}
 Let $q\ge2$, $k\ge1$, $k^8\le q^n$, $n\ge2$ and $0<\varepsilon\le1$. For a set $A$ of sites let
 $s_k(A)=\min\bigl(|A|,\,n-|A|,\,\log2k\bigr)$.
 \begin{enumerate}
 \item[(a)] Let each gate act on a random pair drawn from a distribution for which a pair crosses $A$ with probability at least $c>0$ and
-at least $h\,s_k(A)$, $h>0$, for every nonempty proper set $A$. Then $C(q)\bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\bigr)$ gates form a
+at least $h\,s_k(A)$, $h>0$, for every nonempty proper set $A$. Then $2\cdot10^6\log(q)\bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\bigr)$ gates form a
 weak $k$-design with relative error $\varepsilon$.
 \item[(b)] Let $h>0$. Say that a list of gates has \emph{boundary at least $h$} if for every nonempty proper set $A$ its gates can be given
 weights $x_i\ge0$, which may depend on $A$, such that the gates at every site have total weight at most $1$ and the gates that cross $A$ have
 total weight at least $h\,s_k(A)$. Repeated gates count separately. Then every fixed circuit that contains
-$C(q)\bigl(\frac{k+\log n}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates, each with boundary at least $h$, is a weak
+$2\cdot10^6\log(q)\bigl(\frac{k+\log n}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates, each with boundary at least $h$, is a weak
 $k$-design with relative error $\varepsilon$. The runs may be different from each other.
 \item[(c)] Let $n\ge3$, and let $T_2$ random gates as in (a) form a weak $2$-design with additive error $\varepsilon\le\frac14$. Then
-$C(q)\bigl(\frac{k+\log n}h+T_2\bigr)$ gates form a weak $k$-design with relative error $\varepsilon$.
+$8\cdot10^6\log(q)\bigl(\frac{k+\log n}h+T_2\bigr)$ gates form a weak $k$-design with relative error $\varepsilon$.
 \end{enumerate}
 For example, let every run in (b) contain every edge of a connected graph with degrees at most $\Delta\ge1$, in which at least $\eta\,s_k(A)$
 edges leave every $A$. Then the weights $1/\Delta$ give $h=\eta/\Delta$.
 \end{theorem}
 {\raggedright\noindent Lean: \lean{relRandomEdgeBoundary}, \lean{relWindowsBoundary} (with the definition \lean{HasBoundary}),
-\lean{relRandomEdgeMatchedCut} (\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}). The constants are existential.\par}
+\lean{relRandomEdgeMatchedCut} (\lean{Results/Weak/Relative/HigherMomentsBoundary.lean}).\par}
 
 \begin{theorem}[Boundaries of small sets, lower bounds]\label{t:relboundarylower}
 There are absolute constants $c_0,c_1>0$ and $k_0$ with the following properties. Let $q\ge2$, $k\ge k_0$, $k^2\le q^n$ and
