@@ -43,8 +43,8 @@ theorem relRandomEdgeOrder : RelRandomEdgeOrder := by
   obtain ⟨a, ha, k₀, hlow⟩ := relRandomEdgeBoundaryLower
   refine ⟨(3 / a + 4)⁻¹, by positivity, max k₀ 2, ?_⟩
   intro q hq
-  obtain ⟨C, hC, hup⟩ := relRandomEdgeBoundary q hq
-  refine ⟨2 * C, by positivity, ?_⟩
+  have hq0 : 0 < Real.log q := Real.log_pos (by exact_mod_cast hq)
+  refine ⟨4 * 10 ^ 6 * Real.log q, by positivity, ?_⟩
   intro n k w c h ε hn hk hnk hkn hw0 hw1 hε hε1 hc hcmin hhmin
   obtain ⟨hk0, hk2⟩ := max_le_iff.1 hk
   have hkR : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
@@ -60,13 +60,14 @@ theorem relRandomEdgeOrder : RelRandomEdgeOrder := by
   have hh : 0 < h := hhB ▸ div_pos (hc.trans_le (hcA B hB hB')) hB0
   have hV0 : 0 ≤ Real.log (1 / ε) / c := div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) hc.le
   refine ⟨fun T hT => ?_, fun T hD => ?_⟩
-  · refine hup n k T w c h ε (by omega) (by omega) hkn hε hε1 hc (isCutBoundE_of_cutW hw0 hw1 hc.le hcA) hh hhA
-      (le_trans ?_ hT)
+  · refine relRandomEdgeBoundary q n k T w c h ε hq (by omega) (by omega) hkn hε hε1 hc
+      (isCutBoundE_of_cutW hw0 hw1 hc.le hcA) hh hhA (le_trans ?_ hT)
     have h1 : (k + Real.log n) / h ≤ 2 * (k / h) := by
       rw [← mul_div_assoc]
       exact div_le_div_of_nonneg_right (by linarith only [hnk]) hh.le
-    rw [mul_comm 2 C, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (by linarith only [h1, hV0]) hC.le
+    have h2 := mul_le_mul_of_nonneg_left h1 hq0.le
+    have h3 := mul_nonneg hq0.le hV0
+    linarith only [h2, h3]
   · -- the term `k / h`
     have hU : k / h ≤ 1 / a * T := by
       have h1 := hlow n q k T w B ε hq hn hk0 ((Nat.pow_le_pow_right (by omega) (by norm_num)).trans hkn) hw0 hw1 hε

@@ -20,6 +20,7 @@ The proofs of `RelRandomPairsLinear`, `RelGridRandomEdge` and `RelGridBrickwork`
 * `min_card_le_unifW`: a uniformly random pair crosses `A` with probability at least `min(|A|, |Aᶜ|) / n`.
 * `cutCap_le_grid`: on the grid in `D` dimensions at least `(1 - 2^(-1/D)) (log 2k)^(-1/D) · cutCap k A` edges lead out
   of `A`.
+* `inv_one_sub_rD_inv_le`: `1 / (1 - 2^(-1/D)) ≤ 2 D`, for the constants of the grid theorems.
 * **`relRandomPairsLinear`**, **`relGridRandomEdge`**, **`relGridBrickwork`**.
 -/
 
@@ -64,12 +65,11 @@ theorem min_card_le_unifW (hn : 2 ≤ n) (A : Finset (Fin n)) :
 
 /-- **Uniformly random pairs of sites**: the proof of `RelRandomPairsLinear`. -/
 theorem relRandomPairsLinear : RelRandomPairsLinear := by
-  intro q hq
-  obtain ⟨C, hC, H⟩ := relRandomEdgeBoundary q hq
-  refine ⟨C, hC, fun n k T ε hn hk hkn hε hε1 hT => ?_⟩
+  intro q n k T ε hq hn hk hkn hε hε1 hT
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hc : (0 : ℝ) < 1 / n := one_div_pos.2 hn0
-  refine H n k T (unifW n) (1 / n) (1 / n) ε hn hk hkn hε hε1 hc ?_ hc (fun A _ _ => ?_) (le_trans (le_of_eq ?_) hT)
+  refine relRandomEdgeBoundary q n k T (unifW n) (1 / n) (1 / n) ε hq hn hk hkn hε hε1 hc ?_ hc (fun A _ _ => ?_)
+    (le_trans (le_of_eq ?_) hT)
   · refine isCutBoundE_of_cutW (ApproxDesign.unifW_nonneg hn) (sum_unifW hn) hc.le fun A hA hA' => ?_
     refine le_trans ?_ (min_card_le_unifW hn A)
     refine le_mul_of_one_le_right hc.le ?_
@@ -133,6 +133,13 @@ theorem rD_inv_nonneg (D : ℕ) : 0 ≤ (GridD.rD D)⁻¹ := by
   unfold GridD.rD
   positivity
 
+/-- `1 / (1 - 2^(-1/D)) ≤ 2 D`, by Bernoulli's inequality `1 - D (1 - 2^(-1/D)) ≤ 1/2`. -/
+theorem inv_one_sub_rD_inv_le {D : ℕ} (hD : 1 ≤ D) : (1 - (GridD.rD D)⁻¹)⁻¹ ≤ 2 * D := by
+  have h1 := one_add_mul_le_pow (show (-2 : ℝ) ≤ (GridD.rD D)⁻¹ - 1 by linarith only [rD_inv_nonneg D]) D
+  rw [add_sub_cancel, inv_pow, GridD.rD_pow hD] at h1
+  rw [inv_le_iff_one_le_mul₀ (GridD.one_sub_rD_inv_pos hD)]
+  linarith only [h1]
+
 /-- The counts of the grid theorems: `C (N X l / c + Y N) ≤ C N / c · (X l + Y)` for `c ≤ 1`. -/
 theorem grid_count_le {C N c X l Y : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hc1 : c ≤ 1) (hY : 0 ≤ Y) (hN : 0 ≤ N) :
     C * (N * X / (c / l) + Y * N) ≤ C * N / c * (X * l + Y) := by
@@ -143,13 +150,11 @@ theorem grid_count_le {C N c X l Y : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hc1 : c �
 
 /-- **Random edges of a grid**: the proof of `RelGridRandomEdge`. -/
 theorem relGridRandomEdge : RelGridRandomEdge := by
-  intro q D hq hD
-  obtain ⟨C, hC, H⟩ := relRandomEdgeBoundary q hq
+  intro q D L k T G _ ε hq hD hL hk hkn hG hε hε1 hT
   have hr := GridD.one_sub_rD_inv_pos hD
   have hr1 : 1 - (GridD.rD D)⁻¹ ≤ 1 := by linarith only [rD_inv_nonneg D]
-  have hD0 : (0 : ℝ) < D := by exact_mod_cast hD
-  refine ⟨C * D / (1 - (GridD.rD D)⁻¹), div_pos (mul_pos hC hD0) hr, ?_⟩
-  intro L k T G _ ε hL hk hkn hG hε hε1 hT
+  have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D
+  have hC : 0 ≤ 2 * 10 ^ 6 * Real.log q := mul_nonneg (by norm_num) (Real.log_natCast_nonneg q)
   have hn := GridD.two_le_pow hD hL
   have hconn := gridD_connected (by omega) hG
   have hE := reE_pos hn hconn
@@ -160,14 +165,15 @@ theorem relGridRandomEdge : RelGridRandomEdge := by
   rw [Nat.cast_one] at hcut
   have hX : 0 ≤ (k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ) := add_nonneg (Nat.cast_nonneg k) (Real.log_natCast_nonneg _)
   have hY : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
-  refine H (L ^ D) k T (reW G) (1 / reE G) ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / reE G) ε hn hk hkn
-    hε hε1 (one_div_pos.2 hEr) hcut (div_pos (div_pos hr hl) hEr) (fun A hA hA' => ?_) (le_trans ?_ hT)
+  refine relRandomEdgeBoundary q (L ^ D) k T (reW G) (1 / reE G)
+    ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / reE G) ε hq hn hk hkn hε hε1 (one_div_pos.2 hEr) hcut
+    (div_pos (div_pos hr hl) hEr) (fun A hA hA' => ?_) (le_trans ?_ hT)
   · have h := div_le_div_of_nonneg_right (cutCap_le_grid hD (by omega) hk hG hA hA') hEr.le
     rw [cutW_reW]
     rw [mul_div_right_comm] at h
     exact h
   · have h1 := grid_count_le (l := Real.log (2 * k) ^ ((D : ℝ)⁻¹)) (X := (k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ))
-      hC.le hr hr1 hY hEr.le
+      hC hr hr1 hY hEr.le
     have e : ((k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ)) /
         ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / reE G) + Real.log (1 / ε) / (1 / (reE G : ℝ)) =
         reE G * ((k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ)) / ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹)) +
@@ -176,38 +182,42 @@ theorem relGridRandomEdge : RelGridRandomEdge := by
         mul_comm ((k : ℝ) + _) (reE G : ℝ)]
     rw [e]
     refine h1.trans ?_
-    have h2 : 0 ≤ C / (1 - (GridD.rD D)⁻¹) * (((k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ)) *
-        Real.log (2 * k) ^ ((D : ℝ)⁻¹) + Real.log (1 / ε)) :=
-      mul_nonneg (div_nonneg hC.le hr.le) (add_nonneg (mul_nonneg hX hl.le) hY)
-    have h3 := mul_le_mul_of_nonneg_left hEn h2
+    have h2 : (reE G : ℝ) * (1 - (GridD.rD D)⁻¹)⁻¹ ≤ D * ((L ^ D : ℕ) : ℝ) * (2 * D) :=
+      mul_le_mul hEn (inv_one_sub_rD_inv_le hD) (inv_nonneg.2 hr.le) (mul_nonneg hD0 (Nat.cast_nonneg _))
+    have h3 := mul_le_mul_of_nonneg_left h2 (mul_nonneg hC (add_nonneg (mul_nonneg hX hl.le) hY))
     refine le_trans (le_of_eq ?_) (h3.trans (le_of_eq ?_)) <;> ring
 
 /-- **Brickwork on a grid**: the proof of `RelGridBrickwork`. -/
 theorem relGridBrickwork : RelGridBrickwork := by
   classical
-  intro q D hq hD
-  obtain ⟨C, hC, H⟩ := relWindowsBoundary q hq
+  intro q D L k s ε σ hq hD hL hk hkn hε hε1 hσ hs
   have hr := GridD.one_sub_rD_inv_pos hD
   have hr1 : 1 - (GridD.rD D)⁻¹ ≤ 1 := by linarith only [rD_inv_nonneg D]
-  have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
+  have hC : 0 ≤ 2 * 10 ^ 6 * Real.log q := mul_nonneg (by norm_num) (Real.log_natCast_nonneg q)
   have hD2 : (1 : ℝ) ≤ ((2 * D : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ 2 * D by omega)
-  refine ⟨C * ((2 * D : ℕ) : ℝ) / (1 - (GridD.rD D)⁻¹), div_pos (mul_pos hC (by linarith only [hD2])) hr, ?_⟩
-  intro L k s ε σ hL hk hkn hε hε1 hσ hs
   have hG : ∀ x y, (gridDGraph L D).Adj x y ↔ gridDAdj L D x y := fun _ _ => Iff.rfl
   have hl := Real.rpow_pos_of_pos (log_two_mul_pos hk) ((D : ℝ)⁻¹)
   have hY : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rwa [le_div_iff₀ hε, one_mul])
+  have hX : 0 ≤ (k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ) := add_nonneg (Nat.cast_nonneg k) (Real.log_natCast_nonneg _)
   have hwin := GridDBrick.hasWindows_brickwork (T := 2 * D * s) hσ (List.ofFn_get (brickwork L D (2 * D * s) σ))
   rw [Nat.mul_div_cancel_left s (by omega)] at hwin
-  refine H (L ^ D) k _ s _ ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / ((2 * D : ℕ) : ℝ)) ε
+  refine relWindowsBoundary q (L ^ D) k _ s _
+    ((1 - (GridD.rD D)⁻¹) / Real.log (2 * k) ^ ((D : ℝ)⁻¹) / ((2 * D : ℕ) : ℝ)) ε hq
     (GridD.two_le_pow hD hL) hk hkn hε hε1 (div_pos (div_pos hr hl) (zero_lt_one.trans_le hD2))
     (StrongDesign.hasWindows_mono (fun B hB => hasBoundary_of_coversG (by omega) (gridD_degree_le hG)
       (fun A hA hA' => cutCap_le_grid hD (by omega) hk hG hA hA') hB.2) hwin) (le_trans ?_ hs)
   have h1 := grid_count_le (l := Real.log (2 * k) ^ ((D : ℝ)⁻¹)) (X := (k : ℝ) + Real.log ((L ^ D : ℕ) : ℝ))
-    hC.le hr hr1 hY (zero_le_one.trans hD2)
-  refine le_trans (mul_le_mul_of_nonneg_left ?_ hC.le) h1
-  rw [div_div_eq_mul_div, mul_comm ((k : ℝ) + _)]
-  have := le_mul_of_one_le_right hY hD2
-  linarith only [this]
+    hC hr hr1 hY (zero_le_one.trans hD2)
+  refine (le_trans (mul_le_mul_of_nonneg_left ?_ hC) h1).trans ?_
+  · rw [div_div_eq_mul_div, mul_comm ((k : ℝ) + _)]
+    have := le_mul_of_one_le_right hY hD2
+    linarith only [this]
+  · have h2 := mul_le_mul_of_nonneg_left (inv_one_sub_rD_inv_le hD) (mul_nonneg (mul_nonneg hC (zero_le_one.trans hD2))
+      (add_nonneg (mul_nonneg hX hl.le) hY))
+    refine le_trans (le_of_eq ?_) (h2.trans (le_of_eq ?_))
+    · ring
+    · push_cast
+      ring
 
 end StrongKDesign
 
