@@ -69,10 +69,9 @@ Code hygiene
 17. **Constant of the weak relative-error designs.** `relIndependentSteps` has the constant `2 · 10⁶`. Several lemmas behind it are
     stated with a margin of about 2 (`capGain_stepChan_run`, `stepGain_stepChan_run`, `hsN_partCE_le_dropCopies`, `start_of_capGain`). With sharper
     numbers there, a count on paper gives `5 · 10⁵`. Not tried in Lean.
-18. **Anticoncentration and relative error: what is proved on paper only.** `AnticoncentrationRelative` adds copies of one
-    connected layout; layouts that connect all sites but are all different (sweeps in a changing order, on graphs of
-    unbounded degree) are not covered. Also not in Lean: gates that are present only with some probability, random edges
-    with `E` divided by the edge connectivity, and product inputs.
+18. **Anticoncentration and relative error: what is proved on paper only.** `AnticoncentrationRelative` and its variants for
+    layers and for random edges do not cover gates that are present only with some probability, and they assume the bound on
+    the collision probability on a computational basis input, not on a general product input.
 
 ## Open decisions
 

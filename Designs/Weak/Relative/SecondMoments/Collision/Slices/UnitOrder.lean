@@ -1,5 +1,5 @@
+import Designs.Weak.Relative.SecondMoments.Collision.Slices.RandomListing
 import Designs.Weak.Relative.SecondMoments.Collision.UnitAverage
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.RandomListing
 
 /-!
 # A random order of the units, from several orders of the sites

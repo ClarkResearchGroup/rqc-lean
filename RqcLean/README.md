@@ -367,6 +367,7 @@ The first eight modules are listed in import order (`Basic`, `Conj`, `MatrixInte
 | Module | Provides |
 |---|---|
 | `Graph/TreeListing` | listing of the vertices of a connected finite graph with short jump paths (`exists_listing_cube`: consecutive vertices joined by a path of at most 4 vertices, each edge used by at most 2 jump paths), via a breadth-first spanning tree (`exists_rootedTree`, `RootedTree`, `treeDown`); edges of a list `listEdges` and their counts, contiguous blocks `IsBlock` |
+| `Graph/TreeRounding` | a random spanning tree `T` from several connected edge sets `D i` with weights `w i`: for every set `S` of edges, `E R^#(T ∩ S) ≤ exp ((R − 1) ∑ w i #(D i ∩ S))` for `R ≥ 1` (`TreeRounding.exists_law_exp_le`) |
 | `Graph/TreeBlockCover` | a connected graph of maximum degree `Δ` is covered by overlapping connected blocks of comparable size, coloured with `4Δ + 2` colours such that blocks of one colour are disjoint (`exists_blockCover`); greedy colouring along a rank; edge colouring with `2Δ + 1` colours |
 | `Graph/EdgeBoundary` | the crossing edges `bd G A` of a set of vertices, `\|∂A\| ≤ E`, `deg x ≤ \|A\| + \|∂A\|`, sums over neighbours (`sum_nbr_sub_eq_bd`); the averaged step `Qe` along a random crossing edge |
 | `Graph/WalkResolvent` | the resolvent `res λ δ u` of the lazy random walk: minimum principle, positivity, `∑ₓ deg x · res λ δ u x = 1/δ`, monotone in `δ` |

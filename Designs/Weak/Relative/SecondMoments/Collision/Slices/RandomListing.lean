@@ -1,6 +1,5 @@
-import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Step
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.Defs
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.TreeRounding
+import Designs.Weak.Relative.SecondMoments.Collision.Slices.Defs
+import RqcLean.Graph.TreeRounding
 
 /-!
 # A random list of all vertices with few colour changes
@@ -105,11 +104,29 @@ private theorem colourSep_le_sum_listEdges (col : V → Bool) : ∀ (l : List V)
     rw [Rqc.listEdges_cons_cons, List.map_cons, List.sum_cons, colourSepPair_mk]
     exact (colourSep_triangle col c d b).trans (Nat.add_le_add_left ih _)
 
+/-- A sum over a list as a sum over all values with multiplicity. -/
+theorem sum_map_eq_sum_count {α : Type*} [Fintype α] [DecidableEq α] (f : α → ℕ) (l : List α) :
+    (l.map f).sum = ∑ z, l.count z * f z := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have h : ∀ z, (a :: l).count z * f z = l.count z * f z + if a = z then f z else 0 := by
+      intro z
+      rw [List.count_cons]
+      by_cases hz : a = z
+      · subst hz
+        simp [add_mul]
+      · have hz' : (a == z) = false := by simpa using hz
+        simp [hz, hz']
+    rw [List.map_cons, List.sum_cons, ih]
+    simp only [h, sum_add_distrib, sum_ite_eq, mem_univ, ite_true]
+    exact add_comm _ _
+
 /-! ## The lists -/
 
 variable [Fintype V] [DecidableEq V]
 
-/-- **The list of a tree**, or of any connected set of edges. The proof is that of `exists_order_graph`. -/
+/-- **The list of a tree**, or of any connected set of edges. -/
 theorem exists_listing_of_tree {T : Finset (Sym2 V)} (hT : (SimpleGraph.fromEdgeSet (T : Set (Sym2 V))).Connected) :
     ∃ L : List V, L.Nodup ∧ (∀ x, x ∈ L) ∧
       ∀ col : V → Bool, colourChanges L col ≤ 2 * (T.filter fun e => crosses col e = true).card := by

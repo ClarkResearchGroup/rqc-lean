@@ -1,5 +1,5 @@
 import Designs.Weak.Relative.SecondMoments.Collision.MainSteps
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.UnitOrder
+import Designs.Weak.Relative.SecondMoments.Collision.Slices.UnitOrder
 
 /-!
 # The coefficients of a mixture of unit states

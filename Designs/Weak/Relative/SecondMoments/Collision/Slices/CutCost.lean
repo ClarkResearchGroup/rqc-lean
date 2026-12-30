@@ -1,6 +1,6 @@
 import Designs.Weak.Relative.SecondMoments.Collision.SiteOrder
+import Designs.Weak.Relative.SecondMoments.Collision.Slices.UnitWeight
 import Designs.Weak.Relative.SecondMoments.Collision.Walks
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.UnitWeight
 
 /-!
 # The slices remove the cost of the cuts
@@ -46,10 +46,8 @@ private theorem firstSlice_le {K : ℕ} {ζ M : ℝ} (hζ : 1 ≤ ζ) (hM : 0 �
     show G B ≤ c * (if Transient B then ζ ^ (symmDiff A B).card * g 0 B else 0)
     by_cases hB : Transient B
     · rw [ite_eq_left hB]
-      have e0 : Fin.cons (α := fun _ => Finset (Fin n)) B A' 0 = B := by
-        first | rfl | simp only [Fin.cons_zero]
-      have e1 : ∀ i : Fin K, Fin.cons (α := fun _ => Finset (Fin n)) B A' i.succ = A' i := fun i => by
-        first | rfl | simp only [Fin.cons_succ]
+      have e0 : Fin.cons (α := fun _ => Finset (Fin n)) B A' 0 = B := rfl
+      have e1 : ∀ i : Fin K, Fin.cons (α := fun _ => Finset (Fin n)) B A' i.succ = A' i := fun _ => rfl
       have hj : ∀ j : Fin (K + 1),
           symmDiff B (Fin.cons (α := fun _ => Finset (Fin n)) B A' j) ⊆ Z ∪ symmDiff A B := by
         intro j

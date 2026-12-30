@@ -1,6 +1,6 @@
 import Designs.Graphs.GraphPacking
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Step
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.RandomListing
+import Designs.Weak.Relative.SecondMoments.Collision.Slices.RandomListing
 
 /-!
 # A random order of the sites of a graph with large cuts

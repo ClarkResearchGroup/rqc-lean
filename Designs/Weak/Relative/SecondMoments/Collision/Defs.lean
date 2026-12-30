@@ -123,9 +123,6 @@ def IsOrder (F : List (Fin n)) : Prop := F.Nodup ∧ ∀ i, i ∈ F
 /-- The gates of `W` connect all sites. -/
 def ConnectedWord (W : List (Gate n)) : Prop := (gateGraph W).Connected
 
-/-- `m` copies of `W`, one after the other. -/
-def repeated (W : List (Gate n)) (m : ℕ) : List (Gate n) := (List.replicate m W).flatten
-
 /-- A step `T` on coefficients is monotone, and from a transient set with at least `m` cuts
 along `F` it has total weight at most `κ m`, also when every changed site is charged a factor `y`. -/
 def StepBound (F : List (Fin n)) (y : ℝ) (κ : ℕ → ℝ) (T : (Finset (Fin n) → ℝ) → Finset (Fin n) → ℝ) : Prop :=

@@ -206,6 +206,7 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 #print axioms BlockEquilibration.Collision.meanCollisionHaar
 #print axioms BlockEquilibration.Collision.collisionOfRelativeDesign
 #print axioms BlockEquilibration.Collision.anticoncentrationRelative
+#print axioms BlockEquilibration.Collision.anticoncentrationRelativeLayers
 #print axioms BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
 
 /-! ### `Results/Weak/Relative/HigherMoments.lean` -/
@@ -413,6 +414,7 @@ example : StrongDesign.RelativeDesignBrickwork1D := StrongDesign.relativeDesignB
 example : ApproxDesign.MeanCollisionHaar := BlockEquilibration.Collision.meanCollisionHaar
 example : ApproxDesign.CollisionOfRelativeDesign := BlockEquilibration.Collision.collisionOfRelativeDesign
 example : ApproxDesign.AnticoncentrationRelative := BlockEquilibration.Collision.anticoncentrationRelative
+example : ApproxDesign.AnticoncentrationRelativeLayers := BlockEquilibration.Collision.anticoncentrationRelativeLayers
 example : ApproxDesign.AnticoncentrationRelativeRandomEdges :=
   BlockEquilibration.Collision.anticoncentrationRelativeRandomEdges
 example : StrongKDesign.RelIndependentSteps := StrongKDesign.relIndependentSteps

@@ -1,14 +1,11 @@
 import Designs.Weak.Relative.SecondMoments.Collision.Circuit
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.Statement
 
 /-!
-# Any fixed layouts: from the label chain to circuits
+# Anticoncentration and relative error: a fixed sequence of layers
 
-* `anticoncentrationRelativeLayouts_of` derives `ApproxDesign.AnticoncentrationRelativeLayouts` from
-  `CollisionRelativeWords`. The proof is that of `anticoncentrationRelative`, with a list of layouts in place of copies
-  of one layout.
-* `anticoncentrationRelativeLayers_of` derives `ApproxDesign.AnticoncentrationRelativeLayers` from it: the layers after
-  the first `T` are cut into groups of `ℓ` layers, and the layers that are left over are added to the last group.
+`anticoncentrationRelativeLayers` proves `ApproxDesign.AnticoncentrationRelativeLayers` from `anticoncentrationRelative`:
+the layers after the first `T` are cut into groups of `ℓ` layers, each of which connects all sites, and the layers that
+are left over are added to the last group (`exists_layer_groups`).
 -/
 
 noncomputable section
@@ -18,68 +15,6 @@ namespace BlockEquilibration.Collision
 open StrongDesign
 
 variable {n q : ℕ}
-
-/-- Reversal reverses the order of the layouts and of the gates in each of them. -/
-theorem reverse_map_flatten (Ws : List (List (Edge n))) :
-    (Ws.flatten.map toGate).reverse = (Ws.reverse.map fun W => (W.map toGate).reverse).flatten := by
-  induction Ws with
-  | nil => rfl
-  | cons W Ws ih =>
-    rw [List.flatten_cons, List.map_append, List.reverse_append, ih, List.reverse_cons, List.map_append,
-      List.flatten_append, List.map_singleton, List.flatten_singleton]
-
-/-- **From the label chain to circuits, any fixed layouts.** -/
-theorem anticoncentrationRelativeLayouts_of (h : CollisionRelativeWords) :
-    ApproxDesign.AnticoncentrationRelativeLayouts := by
-  intro q hq
-  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  obtain ⟨L₀, C, hC, hmain⟩ := h (q : ℝ) hq2
-  obtain ⟨J, hJ⟩ := CircuitProof.exists_absorb hq2 hC
-  refine ⟨L₀ + J + 1, ?_⟩
-  intro n S Ws x M ε hn hWs hM hε hcoll hm
-  obtain ⟨j, hmj, hj⟩ := CircuitProof.exists_extra_copies hq2 hM hε hm
-  have hD := relDev_plus_le_of_meanCollision (by omega) hq S.get x hcoll
-  rw [toGateList_get] at hD
-  -- the layouts in the order of the label chain
-  obtain ⟨Rs, hRs⟩ : ∃ Rs : List (List (Gate n)), Rs = Ws.reverse.map fun W => (W.map toGate).reverse := ⟨_, rfl⟩
-  have hflat : (Ws.flatten.map toGate).reverse = Rs.flatten :=
-    (reverse_map_flatten Ws).trans (congrArg List.flatten hRs.symm)
-  have hlen0 : Rs.length = Ws.length := by rw [hRs, List.length_map, List.length_reverse]
-  have hlen : Rs.length = L₀ + (J + 1 + j) := by omega
-  have hconn : ∀ R ∈ Rs, (BlockEquilibration.gateGraph R).Connected := by
-    intro R hR
-    rw [hRs] at hR
-    obtain ⟨W, hW, rfl⟩ := List.mem_map.1 hR
-    exact CircuitProof.connected_reverse_map (hWs W (List.mem_reverse.1 hW))
-  have hne : Rs ≠ [] := by
-    intro h0
-    have h1 : Rs.length = 0 := by rw [h0, List.length_nil]
-    omega
-  have hcov : ∀ k : Fin n, ∃ e ∈ Rs.flatten, k = e.fst ∨ k = e.snd := by
-    intro k
-    obtain ⟨R, hR⟩ := List.exists_mem_of_ne_nil Rs hne
-    obtain ⟨e, he, hk⟩ := CircuitProof.covers_of_connected hn (hconn R hR) k
-    exact ⟨e, List.mem_flatten.2 ⟨R, hR, he⟩, hk⟩
-  have herr : C * (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ (J + 1 + j) *
-      (schedKernel (q : ℝ) (S.map toGate).reverse (fun _ => true) (fun _ => true) /
-        sectorWeight (q : ℝ) (fun _ : Fin n => true) - 1) ≤ ε := CircuitProof.error_le hq2 hC hM hD hJ hj
-  constructor
-  · refine CircuitProof.isRelativeDesign_of_relDev hn hq (S ++ Ws.flatten)
-      (R := Rs.flatten ++ (S.map toGate).reverse) ?_ ?_ ?_
-    · rw [List.map_append, List.reverse_append, hflat]
-    · intro k
-      obtain ⟨e, he, hk⟩ := hcov k
-      exact ⟨e, List.mem_append_left _ he, hk⟩
-    · intro a b hab
-      exact (hmain n (J + 1 + j) Rs (S.map toGate).reverse hn hconn hlen a b hab).2.trans herr
-  · refine CircuitProof.isRelativeDesign_of_relDev hn hq (Ws.flatten ++ S)
-      (R := (S.map toGate).reverse ++ Rs.flatten) ?_ ?_ ?_
-    · rw [List.map_append, List.reverse_append, hflat]
-    · intro k
-      obtain ⟨e, he, hk⟩ := hcov k
-      exact ⟨e, List.mem_append_right _ he, hk⟩
-    · intro a b hab
-      exact (hmain n (J + 1 + j) Rs (S.map toGate).reverse hn hconn hlen a b hab).1.trans herr
 
 /-! ## Groups of layers -/
 
@@ -148,11 +83,10 @@ theorem exists_layer_groups {ℓ : ℕ} {layer : ℕ → List (Edge n)}
   exact layerGates_add layer 0 T k
 
 /-- **A fixed sequence of layers.** -/
-theorem anticoncentrationRelativeLayers_of (h : ApproxDesign.AnticoncentrationRelativeLayouts) :
-    ApproxDesign.AnticoncentrationRelativeLayers := by
+theorem anticoncentrationRelativeLayers : ApproxDesign.AnticoncentrationRelativeLayers := by
   intro q hq
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  obtain ⟨L₀, hL⟩ := h q hq
+  obtain ⟨L₀, hL⟩ := anticoncentrationRelative q hq
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) := ⟨_, rfl⟩
   have hρ0 : 0 < ρ := by
     have h1 : 0 < (q : ℝ) - 1 := by linarith only [hq2]

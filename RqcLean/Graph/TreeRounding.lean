@@ -328,6 +328,7 @@ def mixLaw {α : Type} [Fintype α] (w : α → ℝ) (hw0 : ∀ i, 0 ≤ w i) (h
     obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hT'
     exact (L i).isSpanTree T (right_ne_zero_of_mul hi)
 
+omit [DecidableEq V] in
 theorem mixLaw_sum {α : Type} [Fintype α] (w : α → ℝ) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
     (L : α → TreeLaw V) (F : Finset (Sym2 V) → ℝ) :
     ∑ T, (mixLaw w hw0 hw1 L).p T * F T = ∑ i, w i * ∑ T, (L i).p T * F T := by
@@ -341,6 +342,7 @@ theorem mixLaw_sum {α : Type} [Fintype α] (w : α → ℝ) (hw0 : ∀ i, 0 ≤
     _ = ∑ i, ∑ T, w i * ((L i).p T * F T) := Finset.sum_comm
     _ = ∑ i, w i * ∑ T, (L i).p T * F T := Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
 
+omit [DecidableEq V] in
 /-- The mixture of two laws. -/
 theorem exists_mix_two {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (𝒜 ℬ : TreeLaw V) :
     ∃ 𝒯 : TreeLaw V, ∀ F : Finset (Sym2 V) → ℝ,

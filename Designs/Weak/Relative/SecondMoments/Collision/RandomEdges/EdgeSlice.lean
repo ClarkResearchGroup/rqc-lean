@@ -1,6 +1,5 @@
-import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Main
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.GraphOrders
-import Misc.Designs.Sharpenings.AnticoncentrationGeneral.LooseMinCut
+import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Averages
+import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.GraphOrders
 
 /-!
 # A constant times `E/c` random edges are a slice

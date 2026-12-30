@@ -11,10 +11,8 @@ Everything between the expansion of a unit state along a path and a sum over set
   blocks are disjoint, not empty, cover the blocks and have the same number of misfits as the blocks.
 * `abs_act_unitState_sub_le`: after any schedule, a unit state differs from the Haar density by at most
   `2 κⁿ ∑_B W(B) (e_B at plus)`, where `W(B)` is the weight of the colourings of the units, `κ = 1/(1 - q⁻²)`.
-* `abs_act_unitState_sub_le_average`: the same with the average over the choice of one site per unit, `colourWeight`.
 * `parity_of_mixture`: if a mixture of unit states vanishes on the labels of the other parity, every unit state with
   positive weight has the parity of the mixture.
-* `abs_act_mixture_sub_le`: the bound for a mixture of unit states.
 -/
 
 open Finset
@@ -360,27 +358,7 @@ theorem pathWeight_univ (q K : ℝ) (U : List (Finset (Fin n))) : pathWeight q K
   rw [pathWeight_eq]
   exact Finset.sum_eq_zero fun A hA => pathTerm_of_not (not_agrees_univ (Finset.mem_filter.1 hA).2)
 
-open Classical in
-theorem colourWeight_eq (q K : ℝ) (F : List (Fin n)) (P : Finpartition (univ : Finset (Fin n))) (B : Finset (Fin n)) :
-    colourWeight q K F P B =
-      (Fintype.card (Choice P) : ℝ)⁻¹ * ∑ s : Choice P, pathWeight q K (unitList F P s) B := rfl
-
-theorem colourWeight_nonneg (hq : 1 < q) {K : ℝ} (hK : 0 ≤ K) (F : List (Fin n))
-    (P : Finpartition (univ : Finset (Fin n))) (B : Finset (Fin n)) : 0 ≤ colourWeight q K F P B := by
-  rw [colourWeight_eq]
-  exact mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg _)) (Finset.sum_nonneg fun s _ => pathWeight_nonneg hq hK _ B)
-
-theorem colourWeight_empty (q K : ℝ) (F : List (Fin n)) (P : Finpartition (univ : Finset (Fin n))) :
-    colourWeight q K F P ∅ = 0 := by
-  rw [colourWeight_eq]
-  exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun s _ => pathWeight_empty q K (unitList F P s))
-
-theorem colourWeight_univ (q K : ℝ) (F : List (Fin n)) (P : Finpartition (univ : Finset (Fin n))) :
-    colourWeight q K F P univ = 0 := by
-  rw [colourWeight_eq]
-  exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun s _ => pathWeight_univ q K (unitList F P s))
-
-/-! ## The list of the units of a partition -/
+/-! ## The part of a chosen site -/
 
 section UnitList
 
@@ -389,8 +367,6 @@ variable {P : Finpartition (univ : Finset (Fin n))}
 /-- The part whose chosen site is `i`. -/
 def pick (P : Finpartition (univ : Finset (Fin n))) (s : Choice P) (i : Fin n) : Option (Finset (Fin n)) :=
   if h : ∃ R : P.parts, (s R : Fin n) = i then some (h.choose : Finset (Fin n)) else none
-
-theorem unitList_eq (F : List (Fin n)) (s : Choice P) : unitList F P s = F.filterMap (pick P s) := rfl
 
 theorem of_pick {s : Choice P} {i : Fin n} {R : Finset (Fin n)} (h : pick P s i = some R) :
     ∃ hR : R ∈ P.parts, (s ⟨R, hR⟩ : Fin n) = i := by
@@ -412,30 +388,6 @@ theorem pick_choice (s : Choice P) (R : P.parts) : pick P s (s R : Fin n) = some
   rw [h6] at h3
   have h5 : (h1.choose : Finset (Fin n)) = (R : Finset (Fin n)) := part_eq h1.choose.2 R.2 h3 h4
   rw [h2, h5]
-
-theorem mem_unitList {F : List (Fin n)} (hF : IsOrder F) (s : Choice P) (R : Finset (Fin n)) :
-    R ∈ unitList F P s ↔ R ∈ P.parts := by
-  rw [unitList_eq, List.mem_filterMap]
-  constructor
-  · rintro ⟨i, _, h⟩
-    obtain ⟨hR, _⟩ := of_pick h
-    exact hR
-  · intro hR
-    exact ⟨(s ⟨R, hR⟩ : Fin n), hF.2 _, pick_choice s ⟨R, hR⟩⟩
-
-theorem nodup_unitList {F : List (Fin n)} (hF : IsOrder F) (s : Choice P) : (unitList F P s).Nodup := by
-  have h1 : List.Pairwise (fun i j : Fin n => i ≠ j) F := List.nodup_iff_pairwise_ne.1 hF.1
-  have h2 : List.Pairwise (fun i j : Fin n => ∀ R, pick P s i = some R → ∀ R', pick P s j = some R' → R ≠ R') F := by
-    refine List.Pairwise.imp (fun {i j} hij => ?_) h1
-    intro R hR R' hR' hRR
-    obtain ⟨h3, h4⟩ := of_pick hR
-    obtain ⟨h5, h6⟩ := of_pick hR'
-    subst hRR
-    exact hij (h4.symm.trans h6)
-  have h3 : List.Pairwise (fun R R' : Finset (Fin n) => R ≠ R') (F.filterMap (pick P s)) :=
-    List.pairwise_filterMap.2 h2
-  rw [unitList_eq]
-  exact List.nodup_iff_pairwise_ne.2 h3
 
 theorem nonempty_choice (P : Finpartition (univ : Finset (Fin n))) : Nonempty (Choice P) :=
   ⟨fun R => Classical.choice (by
@@ -605,36 +557,6 @@ theorem swap_sum {Ω : Type*} [Fintype Ω] (w : Ω → ℝ) (k : ℝ) (C : Ω �
       rw [Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun ω _ => by ring
 
-/-- An average of bounds of the same number. -/
-theorem le_average {Ω : Type*} [Fintype Ω] [Nonempty Ω] {x : ℝ} {G : Ω → ℝ} (h : ∀ ω, x ≤ G ω) :
-    x ≤ ∑ ω, (Fintype.card Ω : ℝ)⁻¹ * G ω := by
-  have hN : (0 : ℝ) < Fintype.card Ω := by exact_mod_cast Fintype.card_pos
-  have h1 : ∑ _ω : Ω, x ≤ ∑ ω, G ω := Finset.sum_le_sum fun ω _ => h ω
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1
-  have h2 : (Fintype.card Ω : ℝ)⁻¹ * ((Fintype.card Ω : ℝ) * x) ≤ (Fintype.card Ω : ℝ)⁻¹ * ∑ ω, G ω :=
-    mul_le_mul_of_nonneg_left h1 (inv_nonneg.2 hN.le)
-  rw [← mul_assoc, inv_mul_cancel₀ hN.ne', one_mul, Finset.mul_sum] at h2
-  exact h2
-
-open Classical in
-/-- The bound for a unit state, averaged over the choice of one site per unit. -/
-theorem abs_act_unitState_sub_le_average (hq : 2 ≤ q) (T : List (Gate n)) {F : List (Fin n)} (hF : IsOrder F)
-    (P : Finpartition (univ : Finset (Fin n))) (ζ : Finset (Fin n) → Bool) (a : Config n)
-    (ha : parity a = ∏ R ∈ P.parts, spin (ζ R)) (b : Config n) :
-    |act q T (unitState q P ζ) b - act q T (haarDensity q a) b| ≤
-      ∑ B, 2 * kappaPow n q * colourWeight q (runCost q) F P B * plusValue q T B := by
-  have hne : Nonempty (Choice P) := nonempty_choice P
-  have hs : ∀ s : Choice P, |act q T (unitState q P ζ) b - act q T (haarDensity q a) b| ≤
-      ∑ B, 2 * kappaPow n q * pathWeight q (runCost q) (unitList F P s) B * plusValue q T B := fun s =>
-    abs_act_unitState_sub_le hq T P ζ (unitList F P s) (nodup_unitList hF s) (mem_unitList hF s) a ha b
-  refine (le_average hs).trans (le_of_eq ?_)
-  refine (swap_sum (fun _ : Choice P => (Fintype.card (Choice P) : ℝ)⁻¹) (2 * kappaPow n q)
-    (fun s B => pathWeight q (runCost q) (unitList F P s) B) (plusValue q T)).trans ?_
-  refine Finset.sum_congr rfl fun B _ => ?_
-  have h : ∑ s : Choice P, (Fintype.card (Choice P) : ℝ)⁻¹ * pathWeight q (runCost q) (unitList F P s) B =
-      colourWeight q (runCost q) F P B := by rw [colourWeight_eq, Finset.mul_sum]
-  exact congrArg (fun t : ℝ => 2 * kappaPow n q * t * plusValue q T B) h
-
 /-! ## The parity of the unit states in a mixture -/
 
 theorem spin_mul_self (b : Bool) : spin b * spin b = 1 := by
@@ -731,49 +653,6 @@ theorem parity_of_mixture (hq : 1 < q) {Ω : Type*} [Fintype Ω] {w : Ω → ℝ
       (fun ω' _ => mul_nonneg (hw ω') (unitState_nonneg hq (P ω') (ζ ω') x)) (Finset.mem_univ ω)
   rw [← hf x, hsupp x hne] at h2
   exact absurd (mul_pos hω h1) (not_lt.2 h2)
-
-/-! ## Mixtures -/
-
-/-- The bound for a mixture of unit states. -/
-theorem abs_act_mixture_sub_le (hq : 2 ≤ q) (T : List (Gate n)) {F : List (Fin n)} (hF : IsOrder F) {Ω : Type*}
-    [Fintype Ω] {w : Ω → ℝ} {P : Ω → Finpartition (univ : Finset (Fin n))} {ζ : Ω → Finset (Fin n) → Bool}
-    (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) {f : Config n → ℝ}
-    (hf : ∀ x, f x = ∑ ω, w ω * unitState q (P ω) (ζ ω) x) {a : Config n}
-    (hsupp : ∀ x, parity a ≠ parity x → f x = 0) (b : Config n) :
-    |act q T f b - act q T (haarDensity q a) b| ≤
-      ∑ B, 2 * kappaPow n q * (∑ ω, w ω * colourWeight q (runCost q) F (P ω) B) * plusValue q T B := by
-  have hq1 : 1 < q := by linarith only [hq]
-  have e : f = fun x => ∑ ω, w ω * unitState q (P ω) (ζ ω) x := funext hf
-  have e1 : act q T f b = ∑ ω, w ω * act q T (unitState q (P ω) (ζ ω)) b :=
-    (congrArg (fun g : Config n → ℝ => act q T g b) e).trans
-      (act_sum_apply T univ w (fun ω => unitState q (P ω) (ζ ω)) b)
-  have e2 : ∑ ω, w ω * act q T (haarDensity q a) b = act q T (haarDensity q a) b := by
-    rw [← Finset.sum_mul, hw1, one_mul]
-  have e3 : act q T f b - act q T (haarDensity q a) b =
-      ∑ ω, w ω * (act q T (unitState q (P ω) (ζ ω)) b - act q T (haarDensity q a) b) := by
-    calc act q T f b - act q T (haarDensity q a) b
-        = ∑ ω, w ω * act q T (unitState q (P ω) (ζ ω)) b - ∑ ω, w ω * act q T (haarDensity q a) b := by
-          rw [e1, e2]
-      _ = ∑ ω, (w ω * act q T (unitState q (P ω) (ζ ω)) b - w ω * act q T (haarDensity q a) b) := by
-          rw [Finset.sum_sub_distrib]
-      _ = ∑ ω, w ω * (act q T (unitState q (P ω) (ζ ω)) b - act q T (haarDensity q a) b) :=
-          Finset.sum_congr rfl fun ω _ => (mul_sub _ _ _).symm
-  have hterm : ∀ ω, |w ω * (act q T (unitState q (P ω) (ζ ω)) b - act q T (haarDensity q a) b)| ≤
-      w ω * ∑ B, 2 * kappaPow n q * colourWeight q (runCost q) F (P ω) B * plusValue q T B := by
-    intro ω
-    rcases (hw ω).eq_or_lt with h0 | h0
-    · exact le_of_eq (by rw [← h0, zero_mul, zero_mul, abs_zero])
-    · rw [abs_mul, abs_of_nonneg (hw ω)]
-      exact mul_le_mul_of_nonneg_left (abs_act_unitState_sub_le_average hq T hF (P ω) (ζ ω) a
-        (parity_of_mixture hq1 hw hf hsupp h0) b) (hw ω)
-  rw [e3]
-  calc |∑ ω, w ω * (act q T (unitState q (P ω) (ζ ω)) b - act q T (haarDensity q a) b)|
-      ≤ ∑ ω, |w ω * (act q T (unitState q (P ω) (ζ ω)) b - act q T (haarDensity q a) b)| :=
-        Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ ω, w ω * ∑ B, 2 * kappaPow n q * colourWeight q (runCost q) F (P ω) B * plusValue q T B :=
-        Finset.sum_le_sum fun ω _ => hterm ω
-    _ = ∑ B, 2 * kappaPow n q * (∑ ω, w ω * colourWeight q (runCost q) F (P ω) B) * plusValue q T B :=
-        swap_sum w (2 * kappaPow n q) (fun ω B => colourWeight q (runCost q) F (P ω) B) (plusValue q T)
 
 end BlockEquilibration.Collision.MainSteps
 

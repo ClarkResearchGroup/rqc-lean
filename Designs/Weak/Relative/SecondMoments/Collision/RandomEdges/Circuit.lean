@@ -1,5 +1,6 @@
 import Designs.Graphs.EdgeWeight
 import Designs.Graphs.GraphPacking
+import Designs.Graphs.MinCuts
 import Designs.Model.RandomSchedule
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
@@ -7,6 +8,7 @@ import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.TwoCopies.Criteria.SameValue
 import Designs.Weak.Relative.HigherMoments.RandomEdges.UntouchedSites
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.CollisionWeights
+import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.CutProbability
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Statement
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.UntouchedChannel
 
@@ -21,7 +23,8 @@ about circuits, `ApproxDesign.AnticoncentrationRelativeRandomEdges`.
 The `T'` gates are split into three blocks that fire one after the other: the first `T` gates `S`, then `s` gates `G₁`,
 then `j` gates `G₀`. The last two blocks have about the same length. Notation: `λ = q² (q² + 1)/2`, `g = (q + 1)/2`,
 `u(S)` is the number of sites that `S` leaves untouched, `d(S) ≥ 0` the relative deviation of the label chain of `S` at
-the labels that are all `plus`, and `r = exp (- log⁺ (M/ε))`.
+the labels that are all `plus`, and `r = exp (- log⁺ (M/ε))`. `N = E/c ≥ 1` is the number of edges of the graph divided by
+its minimum cut, so that a random edge touches a given site with probability at least `1/N`.
 
 * The mean of `W(S) = g^u(S) (1 + d(S))` is at most `1 + M`: this is the assumption on the collision probability
   (`meanCollision_randomEdgeLaw`).
@@ -29,7 +32,7 @@ the labels that are all `plus`, and `r = exp (- log⁺ (M/ε))`.
   its Haar value (`abs_middle_le`). This uses the label-chain theorem for `S` followed by `G₁`; the gates `G₀` act as a
   stochastic matrix.
 * The mean over `G₀` of `λ` to the power of the number of sites of `F` that `G₀` leaves untouched is at most
-  `(1 + (λ - 1) (1 - 1/(2E))^j)^|F|` (`mean_pow_untouched_iid_le`), and `(λ - 1) (1 - 1/(2E))^j ≤ r (g - 1)`.
+  `(1 + (λ - 1) (1 - 1/(2N))^j)^|F|` (`mean_pow_untouched_iid_le`), and `(λ - 1) (1 - 1/(2N))^j ≤ r (g - 1)`.
 * So for fixed `S` the means over `G₁` and `G₀` of `λ^u K` and of `(2 - λ^u) K`, where `u` and `K` belong to the whole
   list, are at most `1 + r (W(S) - 1)` and at least `1 - r (W(S) - 1)` times the Haar value (`upper_block`,
   `lower_block`, `weight_le`).
@@ -439,26 +442,32 @@ theorem lengths {A C E L k s j : ℝ} (hA : 0 ≤ A) (hC : 1 ≤ C) (hE : 1 ≤ 
 theorem exists_split (k : ℕ) : ∃ s j : ℕ, k = s + j ∧ k ≤ 2 * s ∧ k ≤ 2 * j + 1 :=
   ⟨k - k / 2, k / 2, by omega, by omega, by omega⟩
 
-/-! ## The label-chain theorem for a list of edges -/
+end BlockEquilibration.Collision.RandomEdges
 
-section Chain
+namespace BlockEquilibration.Collision
 
-variable (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+open StrongDesign StrongKDesign BlockEquilibration.Collision.RandomEdges
 
-/-- The label-chain theorem, with the gates of the first block and the averaged gates in one list. -/
-theorem abs_mean_kernel_le (h0 : ∀ e, 0 ≤ reW G e) (h1 : ∑ e, reW G e = 1) {C : ℝ} {s : ℕ} (S : List (Edge n))
+variable {n q : ℕ}
+
+/-! ## The theorem -/
+
+/-- The label-chain theorem, with the gates of the first block and the averaged gates in one list, for any
+law `w` of the random edge and any real number `E`. -/
+theorem abs_mean_kernel_le {w : Edge n → ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) {C E : ℝ} {s : ℕ}
+    (S : List (Edge n))
     (h : ∀ a b : Config n, parity a = parity b →
-      |(∑ γ : Fin s → Edge n, schedWeight (reW G) γ * schedKernel (q : ℝ)
+      |(∑ γ : Fin s → Edge n, schedWeight w γ * schedKernel (q : ℝ)
           (((List.ofFn γ).map fun e => (⟨e.1.1, e.1.2, e.2⟩ : Gate n)) ++ gateList S) a b) /
           sectorWeight (q : ℝ) b - 1| ≤
-        C * Real.exp (-(s / (C * reE G))) * (schedKernel (q : ℝ) (gateList S) (fun _ => true) (fun _ => true) /
+        C * Real.exp (-(s / (C * E))) * (schedKernel (q : ℝ) (gateList S) (fun _ => true) (fun _ => true) /
           sectorWeight (q : ℝ) (fun _ : Fin n => true) - 1))
     (a b : Config n) (hab : parity a = parity b) :
-    |(iidSchedule (reW G) h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) /
+    |(iidSchedule w h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) /
         sectorWeight (q : ℝ) b - 1| ≤
-      C * Real.exp (-(s / (C * reE G))) * relDev (q : ℝ) (gateList S) plus plus := by
-  have e1 : (iidSchedule (reW G) h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) =
-      (iidSchedule (reW G) h0 h1 s).mean fun G₁ => schedKernel (q : ℝ) (G₁.map toGate ++ gateList S) a b := by
+      C * Real.exp (-(s / (C * E))) * relDev (q : ℝ) (gateList S) plus plus := by
+  have e1 : (iidSchedule w h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) =
+      (iidSchedule w h0 h1 s).mean fun G₁ => schedKernel (q : ℝ) (G₁.map toGate ++ gateList S) a b := by
     have e2 : ∀ G₁ : List (Edge n), gateList (S ++ G₁) = G₁.reverse.map toGate ++ gateList S := fun G₁ => by
       simp only [gateList, List.map_append, List.reverse_append, List.map_reverse]
     simp only [e2]
@@ -466,38 +475,32 @@ theorem abs_mean_kernel_le (h0 : ∀ e, 0 ≤ reW G e) (h1 : ∑ e, reW G e = 1)
   rw [e1]
   exact h a b hab
 
-end Chain
-
-/-! ## The theorem -/
-
-/-- **From the label chain to circuits, random edges.** -/
-theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hG : G.Connected) {C A M ε : ℝ} (hC : 1 ≤ C) (hA : ((q : ℝ) - 1) / 2 * A = twirlConst q - 1)
+/-- **The three blocks of gates**, for any law `w` of the random edge that gives every cut weight at least `1/E`. -/
+theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) {w : Edge n → ℝ} {E : ℝ} (hE : 1 ≤ E)
+    (hcut : IsCutBoundE w (1 / E)) {C A M ε : ℝ} (hC : 1 ≤ C) (hA : ((q : ℝ) - 1) / 2 * A = twirlConst q - 1)
     (hM : 0 ≤ M) (hε : 0 < ε) (x : Reg n q) (T s j : ℕ)
-    (h : ∀ (t : ℕ) (R : List (Gate n)), C * reE G ≤ t → ∀ a b : Config n, parity a = parity b →
-      |(∑ γ : Fin t → Edge n, schedWeight (reW G) γ * schedKernel (q : ℝ)
+    (h : ∀ (t : ℕ) (R : List (Gate n)), C * E ≤ t → ∀ a b : Config n, parity a = parity b →
+      |(∑ γ : Fin t → Edge n, schedWeight w γ * schedKernel (q : ℝ)
           (((List.ofFn γ).map fun e => (⟨e.1.1, e.1.2, e.2⟩ : Gate n)) ++ R) a b) /
           sectorWeight (q : ℝ) b - 1| ≤
-        C * Real.exp (-(t / (C * reE G))) * (schedKernel (q : ℝ) R (fun _ => true) (fun _ => true) /
+        C * Real.exp (-(t / (C * E))) * (schedKernel (q : ℝ) R (fun _ => true) (fun _ => true) /
           sectorWeight (q : ℝ) (fun _ : Fin n => true) - 1))
-    (hcoll : ApproxDesign.meanCollision (ApproxDesign.randomEdgeLaw q (reW G) T) x ≤
+    (hcoll : ApproxDesign.meanCollision (ApproxDesign.randomEdgeLaw q w T) x ≤
       (1 + M) * (2 / ((q : ℝ) ^ n + 1)))
-    (hs : C * reE G * (1 + C + Real.posLog (M / ε)) ≤ s) (hj : 2 * reE G * (A + Real.posLog (M / ε)) ≤ j) :
-    ApproxDesign.IsRelativeDesign (ApproxDesign.randomEdgeLaw q (reW G) (T + (s + j))) 2 ε := by
+    (hs : C * E * (1 + C + Real.posLog (M / ε)) ≤ s) (hj : 2 * E * (A + Real.posLog (M / ε)) ≤ j) :
+    ApproxDesign.IsRelativeDesign (ApproxDesign.randomEdgeLaw q w (T + (s + j))) 2 ε := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq' : (1 : ℝ) < q := by linarith only [hq2]
-  have hEpos : 0 < reE G := reE_pos hn hG
-  have hE : (1 : ℝ) ≤ reE G := by exact_mod_cast hEpos
-  have h0 : ∀ e, 0 ≤ reW G e := reW_nonneg G
-  have h1 : ∑ e, reW G e = 1 := sum_reW hEpos
+  have h0 : ∀ e, 0 ≤ w e := hcut.1
+  have h1 : ∑ e, w e = 1 := hcut.2.1
   have hC0 : 0 < C := by linarith only [hC]
-  have hCE : 0 < C * (reE G : ℝ) := mul_pos hC0 (by linarith only [hE])
+  have hCE : 0 < C * E := mul_pos hC0 (by linarith only [hE])
   have hL : 0 ≤ Real.posLog (M / ε) := Real.posLog_nonneg
   -- the deviations of the first block are nonnegative
   have hd : ∀ S : List (Edge n), 0 ≤ relDev (q : ℝ) (gateList S) (plus : Config n) plus := by
     intro S
-    have h2 := (abs_nonneg _).trans (h ⌈C * (reE G : ℝ)⌉₊ (gateList S) (Nat.le_ceil _) plus plus rfl)
-    refine le_of_mul_le_mul_left ?_ (mul_pos hC0 (Real.exp_pos (-((⌈C * (reE G : ℝ)⌉₊ : ℝ) / (C * reE G)))))
+    have h2 := (abs_nonneg _).trans (h ⌈C * E⌉₊ (gateList S) (Nat.le_ceil _) plus plus rfl)
+    refine le_of_mul_le_mul_left ?_ (mul_pos hC0 (Real.exp_pos (-((⌈C * E⌉₊ : ℝ) / (C * E)))))
     rw [mul_zero]
     exact h2
   -- the rates
@@ -506,26 +509,23 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
   have hr1 : r ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hL)
   have hrM : r * M ≤ ε := exp_neg_posLog_mul_le hM hε
   have hδ₀ : 0 ≤ ((q : ℝ) - 1) / 2 := by linarith only [hq2]
-  have hs' : C * (reE G : ℝ) ≤ s := by
+  have hs' : C * E ≤ s := by
     refine le_trans ?_ hs
     exact le_mul_of_one_le_right hCE.le (by linarith only [hC0, hL])
-  have hθ : C * Real.exp (-(s / (C * reE G))) ≤ r := middle_rate hC hE hs
-  have hθ0 : 0 ≤ C * Real.exp (-((s : ℝ) / (C * reE G))) := mul_nonneg hC0.le (Real.exp_pos _).le
-  have hδ : (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j ≤ r * (((q : ℝ) - 1) / 2) := by
+  have hθ : C * Real.exp (-(s / (C * E))) ≤ r := middle_rate hC hE hs
+  have hθ0 : 0 ≤ C * Real.exp (-((s : ℝ) / (C * E))) := mul_nonneg hC0.le (Real.exp_pos _).le
+  have hδ : (twirlConst q - 1) * (1 - 1 / E / 2) ^ j ≤ r * (((q : ℝ) - 1) / 2) := by
     rw [← hA]
     exact last_rate hE hδ₀ hj
   have hl := two_le_twirlConst hq
-  have h1E : 1 / (reE G : ℝ) ≤ 1 := (div_le_one (by linarith only [hE])).2 hE
-  have h1E0 : 0 ≤ 1 / (reE G : ℝ) := div_nonneg zero_le_one (by linarith only [hE])
-  have hδ1 : 0 ≤ (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j :=
+  have h1E : 1 / E ≤ 1 := (div_le_one (by linarith only [hE])).2 hE
+  have h1E0 : 0 ≤ 1 / E := div_nonneg zero_le_one (by linarith only [hE])
+  have hδ1 : 0 ≤ (twirlConst q - 1) * (1 - 1 / E / 2) ^ j :=
     mul_nonneg (by linarith only [hl]) (pow_nonneg (by linarith only [h1E]) j)
   -- the last block
-  have hcut : IsCutBoundE (reW G) (((1 : ℕ) : ℝ) / reE G) :=
-    isCutBoundE_reW hn hG (SimpleGraph.isEdgeConnected_one.2 hG.preconnected)
-  rw [Nat.cast_one] at hcut
-  have hY : ∀ S : List (Edge n), (iidSchedule (reW G) h0 h1 j).mean
+  have hY : ∀ S : List (Edge n), (iidSchedule w h0 h1 j).mean
       (fun G₀ => twirlConst q ^ (untouched S ∩ untouched G₀).card) ≤
-        (1 + (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j) ^ (untouched S).card := by
+        (1 + (twirlConst q - 1) * (1 - 1 / E / 2) ^ j) ^ (untouched S).card := by
     intro S
     have h2 := mean_pow_untouched_iid_le h0 h1 h1E0 h1E (by linarith only [hl] : 0 ≤ twirlConst q - 1)
       (hcut.le_site hn) j (untouched S)
@@ -534,7 +534,7 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
   -- the weight of the first block
   set W : List (Edge n) → ℝ := fun S => (((q : ℝ) + 1) / 2) ^ (untouched S).card *
     (1 + relDev (q : ℝ) (gateList S) plus plus)
-  have hWmean : (iidSchedule (reW G) h0 h1 T).mean W ≤ 1 + M := by
+  have hWmean : (iidSchedule w h0 h1 T).mean W ≤ 1 + M := by
     have hh : (0 : ℝ) < 2 / ((q : ℝ) ^ n + 1) :=
       div_pos two_pos (add_pos (pow_pos (by linarith only [hq2]) n) one_pos)
     refine le_of_mul_le_mul_right ?_ hh
@@ -542,8 +542,8 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
     rw [h2] at hcoll
     exact hcoll
   have hweight : ∀ S : List (Edge n),
-      (1 + (twirlConst q - 1) * (1 - 1 / (reE G : ℝ) / 2) ^ j) ^ (untouched S).card *
-        (1 + C * Real.exp (-((s : ℝ) / (C * reE G))) * relDev (q : ℝ) (gateList S) plus plus) ≤
+      (1 + (twirlConst q - 1) * (1 - 1 / E / 2) ^ j) ^ (untouched S).card *
+        (1 + C * Real.exp (-((s : ℝ) / (C * E))) * relDev (q : ℝ) (gateList S) plus plus) ≤
       1 + r * (W S - 1) := by
     intro S
     have h2 := weight_le hr0 hr1 hδ1 hδ₀ hδ (hd S) hθ0 hθ (untouched S).card
@@ -551,22 +551,22 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
     rw [e] at h2
     exact h2
   have hK : ∀ (S : List (Edge n)) (a b : Config n), parity a = parity b →
-      |(iidSchedule (reW G) h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) /
+      |(iidSchedule w h0 h1 s).mean (fun G₁ => schedKernel (q : ℝ) (gateList (S ++ G₁)) a b) /
           sectorWeight (q : ℝ) b - 1| ≤
-        C * Real.exp (-((s : ℝ) / (C * reE G))) * relDev (q : ℝ) (gateList S) plus plus :=
-    fun S => abs_mean_kernel_le G h0 h1 S (h s (gateList S) hs')
+        C * Real.exp (-((s : ℝ) / (C * E))) * relDev (q : ℝ) (gateList S) plus plus :=
+    fun S => abs_mean_kernel_le h0 h1 S (h s (gateList S) hs')
   have hη : ∀ S : List (Edge n),
-      0 ≤ C * Real.exp (-((s : ℝ) / (C * reE G))) * relDev (q : ℝ) (gateList S) plus plus :=
+      0 ≤ C * Real.exp (-((s : ℝ) / (C * E))) * relDev (q : ℝ) (gateList S) plus plus :=
     fun S => mul_nonneg hθ0 (hd S)
-  have hWM : (iidSchedule (reW G) h0 h1 T).mean W - 1 ≤ M := by linarith only [hWmean]
-  have hrW : r * ((iidSchedule (reW G) h0 h1 T).mean W - 1) ≤ ε :=
+  have hWM : (iidSchedule w h0 h1 T).mean W - 1 ≤ M := by linarith only [hWmean]
+  have hrW : r * ((iidSchedule w h0 h1 T).mean W - 1) ≤ ε :=
     (mul_le_mul_of_nonneg_left hWM hr0).trans hrM
   -- the upper bound
-  have hup : (iidSchedule (reW G) h0 h1 (T + (s + j))).MomentLe q (1 + ε) := by
+  have hup : (iidSchedule w h0 h1 (T + (s + j))).MomentLe q (1 + ε) := by
     refine momentLe_of_untouched (by omega) hq _ fun a b hab => ?_
     have hw := (sectorWeight_pos hq' b).le
     rw [mean_iid_add h0 h1 T (s + j)]
-    have h2 : ∀ S : List (Edge n), (iidSchedule (reW G) h0 h1 (s + j)).mean (fun B =>
+    have h2 : ∀ S : List (Edge n), (iidSchedule w h0 h1 (s + j)).mean (fun B =>
           twirlConst q ^ (untouched (S ++ B)).card * schedKernel (q : ℝ) (gateList (S ++ B)) a b) ≤
         sectorWeight (q : ℝ) b * (1 - r) + sectorWeight (q : ℝ) b * r * W S := by
       intro S
@@ -574,22 +574,22 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
       refine (upper_block hq _ _ S (hη S) (hK S) (hY S) hab).trans ?_
       refine (mul_le_mul_of_nonneg_left (hweight S) hw).trans_eq ?_
       ring
-    refine ((iidSchedule (reW G) h0 h1 T).mean_mono h2).trans ?_
-    rw [mean_affine (iidSchedule (reW G) h0 h1 T) (sectorWeight (q : ℝ) b * (1 - r)) (sectorWeight (q : ℝ) b * r) W]
+    refine ((iidSchedule w h0 h1 T).mean_mono h2).trans ?_
+    rw [mean_affine (iidSchedule w h0 h1 T) (sectorWeight (q : ℝ) b * (1 - r)) (sectorWeight (q : ℝ) b * r) W]
     have h3 := mul_le_mul_of_nonneg_left hrW hw
     have e : sectorWeight (q : ℝ) b * (1 - r) + sectorWeight (q : ℝ) b * r *
-          (iidSchedule (reW G) h0 h1 T).mean W =
+          (iidSchedule w h0 h1 T).mean W =
         sectorWeight (q : ℝ) b + sectorWeight (q : ℝ) b *
-          (r * ((iidSchedule (reW G) h0 h1 T).mean W - 1)) := by ring
+          (r * ((iidSchedule w h0 h1 T).mean W - 1)) := by ring
     rw [e]
     linarith only [h3]
   -- the lower bound
-  have hlo : (iidSchedule (reW G) h0 h1 (T + (s + j))).MomentGe q (1 - ε) := by
+  have hlo : (iidSchedule w h0 h1 (T + (s + j))).MomentGe q (1 - ε) := by
     refine momentGe_of_untouched (by omega) hq _ fun a b hab => ?_
     have hw := (sectorWeight_pos hq' b).le
     rw [mean_iid_add h0 h1 T (s + j)]
     have h2 : ∀ S : List (Edge n), sectorWeight (q : ℝ) b * (1 + r) + -(sectorWeight (q : ℝ) b * r) * W S ≤
-        (iidSchedule (reW G) h0 h1 (s + j)).mean (fun B =>
+        (iidSchedule w h0 h1 (s + j)).mean (fun B =>
           (2 - twirlConst q ^ (untouched (S ++ B)).card) * schedKernel (q : ℝ) (gateList (S ++ B)) a b) := by
       intro S
       rw [mean_iid_add h0 h1 s j]
@@ -597,28 +597,21 @@ theorem relativeDesign_of_lengths (hn : 2 ≤ n) (hq : 2 ≤ q) (G : SimpleGraph
       have h3 := mul_le_mul_of_nonneg_left (sub_le_sub_left (hweight S) 2) hw
       refine le_trans (le_of_eq ?_) h3
       ring
-    refine le_trans ?_ ((iidSchedule (reW G) h0 h1 T).mean_mono h2)
-    rw [mean_affine (iidSchedule (reW G) h0 h1 T) (sectorWeight (q : ℝ) b * (1 + r))
+    refine le_trans ?_ ((iidSchedule w h0 h1 T).mean_mono h2)
+    rw [mean_affine (iidSchedule w h0 h1 T) (sectorWeight (q : ℝ) b * (1 + r))
       (-(sectorWeight (q : ℝ) b * r)) W]
     have h3 := mul_le_mul_of_nonneg_left hrW hw
     have e : sectorWeight (q : ℝ) b * (1 + r) + -(sectorWeight (q : ℝ) b * r) *
-          (iidSchedule (reW G) h0 h1 T).mean W =
+          (iidSchedule w h0 h1 T).mean W =
         sectorWeight (q : ℝ) b - sectorWeight (q : ℝ) b *
-          (r * ((iidSchedule (reW G) h0 h1 T).mean W - 1)) := by ring
+          (r * ((iidSchedule w h0 h1 T).mean W - 1)) := by ring
     rw [e]
     linarith only [h3]
   have hrel := (moment_iff_weakRelLe (by omega) _ ε).1 ⟨hlo, hup⟩
   rw [randLaw_iidSchedule] at hrel
   exact (isRelativeDesign_randomEdgeLaw_iff (by omega) h0 h1 (T + (s + j)) 2 ε).2 hrel
 
-end BlockEquilibration.Collision.RandomEdges
-
-namespace BlockEquilibration.Collision
-
-open StrongDesign StrongKDesign BlockEquilibration.Collision.RandomEdges
-
-/-- **Anticoncentration controls the relative error, random edges.** The theorem about the label chain implies the
-theorem about circuits. -/
+/-- **From the label chain to circuits**, random edges of a connected graph. -/
 theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdges) :
     ApproxDesign.AnticoncentrationRelativeRandomEdges := by
   intro q hq
@@ -633,10 +626,15 @@ theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdge
     have h1 : 0 ≤ 2 * C * (1 + C) := mul_nonneg (by linarith only [hC]) (by linarith only [hC])
     linarith only [h1, hA0]
   refine ⟨2 * C * (1 + C) + 4 * A + 5, hB, ?_⟩
-  intro n G _ x T T' M ε hn hG hM hε hcoll hT
-  have hE : (1 : ℝ) ≤ reE G := by exact_mod_cast reE_pos hn hG
+  intro n G _ c x T T' M ε hn hG hcut hM hε hcoll hT
+  have hc1 : 1 ≤ c := (IsMinCut.bounds hG hcut).1
+  have hc : G.IsEdgeConnected c := hcut.1
+  have hE : (1 : ℝ) ≤ (reE G : ℝ) / c := one_le_edges_div_cut hn G hG hc1 hc
+  have hcutE : IsCutBoundE (reW G) (1 / ((reE G : ℝ) / c)) := by
+    rw [one_div_div]
+    exact isCutBoundE_reW hn hG hc
   have hL : 0 ≤ Real.posLog (M / ε) := Real.posLog_nonneg
-  have hpos : 0 ≤ (2 * C * (1 + C) + 4 * A + 5) * reE G * (1 + Real.posLog (M / ε)) :=
+  have hpos : 0 ≤ (2 * C * (1 + C) + 4 * A + 5) * ((reE G : ℝ) / c) * (1 + Real.posLog (M / ε)) :=
     mul_nonneg (mul_nonneg hB.le (by linarith only [hE])) (by linarith only [hL])
   have hTT : T ≤ T' := by
     have h1 : (T : ℝ) ≤ T' := by linarith only [hT, hpos]
@@ -645,12 +643,12 @@ theorem anticoncentrationRelativeRandomEdges_of (h : CollisionRelativeRandomEdge
   obtain ⟨s, j, rfl, hs, hj⟩ := exists_split k
   have hs' : ((s + j : ℕ) : ℝ) ≤ 2 * (s : ℝ) := by exact_mod_cast hs
   have hj' : ((s + j : ℕ) : ℝ) ≤ 2 * (j : ℝ) + 1 := by exact_mod_cast hj
-  have hk : (2 * C * (1 + C) + 4 * A + 5) * reE G * (1 + Real.posLog (M / ε)) ≤ ((s + j : ℕ) : ℝ) := by
+  have hk : (2 * C * (1 + C) + 4 * A + 5) * ((reE G : ℝ) / c) * (1 + Real.posLog (M / ε)) ≤ ((s + j : ℕ) : ℝ) := by
     rw [Nat.cast_add T (s + j)] at hT
     linarith only [hT]
   obtain ⟨h1, h2⟩ := lengths hA0 hC hE hL hk hs' hj'
-  exact relativeDesign_of_lengths hn hq G hG hC hA hM hε x T s j
-    (fun t R ht a b hab => hmain n t G R hn hG ht a b hab) hcoll h1 h2
+  exact relativeDesign_of_lengths hn hq hE hcutE hC hA hM hε x T s j
+    (fun t R ht a b hab => hmain n t c G R hn hG hc1 hc ht a b hab) hcoll h1 h2
 
 end BlockEquilibration.Collision
 
