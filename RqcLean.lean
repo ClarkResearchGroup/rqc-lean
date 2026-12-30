@@ -172,6 +172,7 @@ import RqcLean.Matrix.Functions.PowersStormer
 import RqcLean.Matrix.Functions.SquareRoot
 import RqcLean.Matrix.HilbertSchmidt.Bicommutant
 import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.HilbertSchmidt.OffDiagonal
 import RqcLean.Matrix.HilbertSchmidt.Projection
 import RqcLean.Matrix.InvariantSubspace
 import RqcLean.Matrix.KroneckerProduct
@@ -188,6 +189,7 @@ import RqcLean.Matrix.Projections.AlmostOrthogonal
 import RqcLean.Matrix.Projections.Atoms
 import RqcLean.Matrix.Projections.Chain
 import RqcLean.Matrix.Projections.CommutingFamilies
+import RqcLean.Matrix.Projections.CommutingProducts
 import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
