@@ -54,9 +54,6 @@ theorem capLen_le (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) : (capLen q k : ℝ) �
   have h8 := (log_two_mul_pos hk).le
   linarith only [h6, h7, h8]
 
-theorem one_le_capLen (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) : 1 ≤ capLen q k :=
-  Nat.clog_pos (by omega) (by nlinarith only [hk])
-
 /-- For a set with at most half of the sites, `min(|A|, m) ≤ 5 cutCap k A`. -/
 theorem min_capLen_le (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {A : Finset (Fin n)} (hA : A.card ≤ Aᶜ.card) :
     ((min A.card (capLen q k) : ℕ) : ℝ) ≤ 5 * cutCap k A := by
@@ -71,15 +68,19 @@ theorem min_capLen_le (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {A : Finset (Fin n
   · linarith only [h0, h1]
   · linarith only [h2, h3]
 
+/-- The smaller side of a cut has at least one site. -/
+theorem one_le_min_card {A : Finset (Fin n)} (hA : A.Nonempty) (hA' : A ≠ Finset.univ) :
+    1 ≤ min A.card Aᶜ.card :=
+  le_min hA.card_pos
+    (Finset.nonempty_iff_ne_empty.2 fun h => hA' (Finset.compl_eq_empty_iff A |>.1 h)).card_pos
+
 /-- `cutCap k A ≥ 1/2` for a nonempty proper set. -/
 theorem half_le_cutCap {k : ℕ} (hk : 1 ≤ k) {A : Finset (Fin n)} (hA : A.Nonempty) (hA' : A ≠ Finset.univ) :
     1 / 2 ≤ cutCap k A := by
-  have h1 : (1 : ℝ) ≤ A.card := by exact_mod_cast hA.card_pos
-  have h2 : (1 : ℝ) ≤ Aᶜ.card := by
-    exact_mod_cast (Finset.nonempty_iff_ne_empty.2 fun h => hA' (Finset.compl_eq_empty_iff A |>.1 h)).card_pos
+  have h1 : (1 : ℝ) ≤ min (A.card : ℝ) (Aᶜ.card : ℝ) := by exact_mod_cast one_le_min_card hA hA'
   have h3 := log_two_le_log_two_mul hk
   have h4 := Real.log_two_gt_d9
-  exact le_min (le_min (by linarith only [h1]) (by linarith only [h2])) (by linarith only [h3, h4])
+  exact le_min (by linarith only [h1]) (by linarith only [h3, h4])
 
 /-- A sum over a list of disjoint blocks, of a function that vanishes on the empty block, is the sum over the set of
 nonempty blocks. -/

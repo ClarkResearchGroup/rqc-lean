@@ -161,6 +161,20 @@ theorem one_add_log_le {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     generalize Real.log (1 + n / L) = M at *
     nlinarith only [h3, h4, h5, hL2, hlog2, mul_nonneg (sub_nonneg.2 hL2) (sub_nonneg.2 h3)]
 
+/-- `relCount` for at most three sites. -/
+theorem relCount_le_of_le_three {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (hn3 : n ≤ 3) (ε : ℝ) :
+    relCount k n ε ≤ 5 * k + Real.log (1 / ε) := by
+  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hn3' : (n : ℝ) ≤ 3 := by exact_mod_cast hn3
+  have h1 : k * min (Real.log (2 * k)) n ≤ k * 3 :=
+    mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hn3') hk0
+  have h2 : Real.log n ≤ 2 := by
+    have h := Real.log_le_sub_one_of_pos (by exact_mod_cast hn : (0 : ℝ) < n)
+    linarith only [h, hn3']
+  have h3 := mul_le_mul (log_two_mul_le_natCast hk) h2 (Real.log_natCast_nonneg n) hk0
+  unfold relCount
+  linarith only [h1, h3]
+
 end StrongKDesign
 
 end

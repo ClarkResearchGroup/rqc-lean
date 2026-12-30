@@ -6,6 +6,7 @@ import Designs.Strong.Additive.SecondMoments.Matchings.RandomMatchings
 import Designs.Strong.Additive.HigherMoments.RandomEdges.GateCountTools
 import Designs.Graphs.GridDAdj
 import Designs.Graphs.GridDBrick
+import Designs.Graphs.GridDGraph
 import Designs.TwoCopies.ConflictCounts.BlockCriterionProof
 import Designs.Strong.Additive.SecondMoments.RandomEdges.CutBoundary
 import Designs.TwoCopies.WeightFunction.WindowDesigns
@@ -47,55 +48,8 @@ namespace TwoDesign
 
 /-- The `D`-dimensional grid on `L^D` sites has at most `D L^D` edges. -/
 theorem reE_grid_le {L D : ℕ} (G : SimpleGraph (Fin (L ^ D))) [DecidableRel G.Adj]
-    (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) : reE G ≤ D * L ^ D := by
-  classical
-  have key : ∀ e ∈ reEdges G, ∃ i : Fin D, e.1.2.1 = e.1.1.1 + L ^ i.1 := by
-    intro e he
-    obtain ⟨-, hlt, hadj⟩ := mem_filter.1 he
-    obtain ⟨i, hi, hstep⟩ := (GridD.gridDAdj_iff _ _).1 ((hG _ _).1 hadj)
-    refine ⟨i, ?_⟩
-    set f := finFunctionFinEquiv.symm e.1.1 with hf
-    set g := finFunctionFinEquiv.symm e.1.2 with hg
-    have hx : (finFunctionFinEquiv f : Fin (L ^ D)) = e.1.1 := finFunctionFinEquiv.apply_symm_apply _
-    have hy : (finFunctionFinEquiv g : Fin (L ^ D)) = e.1.2 := finFunctionFinEquiv.apply_symm_apply _
-    have up : ∀ u v : Fin D → Fin L, (∀ j, j ≠ i → u j = v j) → (u i).1 + 1 = (v i).1 →
-        (finFunctionFinEquiv v : Fin (L ^ D)).1 = (finFunctionFinEquiv u : Fin (L ^ D)).1 + L ^ i.1 := by
-      intro u v huv h
-      rw [finFunctionFinEquiv_apply, finFunctionFinEquiv_apply]
-      have : ∀ j : Fin D, (v j : ℕ) * L ^ j.1 = (u j : ℕ) * L ^ j.1 + if j = i then L ^ i.1 else 0 := by
-        intro j
-        by_cases hj : j = i
-        · subst hj
-          rw [ite_eq_left rfl, ← h]
-          ring
-        · rw [ite_eq_right hj, huv j hj, add_zero]
-      rw [sum_congr rfl fun j _ => this j, sum_add_distrib, sum_ite_eq' univ i, ite_eq_left (mem_univ i)]
-    rcases hstep with h | h
-    · have := up f g hi h
-      rwa [hx, hy] at this
-    · have := up g f (fun j hj => (hi j hj).symm) h
-      rw [hx, hy] at this
-      have : e.1.1.1 < e.1.2.1 := hlt
-      omega
-  have hcard : (reEdges G).card ≤ (univ : Finset (Fin D × Fin (L ^ D))).card := by
-    rcases Nat.eq_zero_or_pos D with hD | hD
-    · have : reEdges G = ∅ := by
-        refine eq_empty_of_forall_notMem fun e he => ?_
-        obtain ⟨-, -, hadj⟩ := mem_filter.1 he
-        obtain ⟨i, -⟩ := (hG _ _).1 hadj
-        have := i.2
-        omega
-      simp [this]
-    · have i0 : Fin D := ⟨0, hD⟩
-      have : Nonempty (Fin D) := ⟨i0⟩
-      choose! axis haxis using key
-      refine card_le_card_of_injOn (fun e => (axis e, e.1.1))
-        (fun _ _ => mem_univ _) fun a ha b hb hab => ?_
-      rw [mem_coe] at ha hb
-      simp only [Prod.mk.injEq] at hab
-      have h2 : a.1.2 = b.1.2 := Fin.ext (by rw [haxis a ha, haxis b hb, hab.1, hab.2])
-      exact Subtype.ext (Prod.ext hab.2 h2)
-  simpa [reE] using hcard
+    (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) : reE G ≤ D * L ^ D :=
+  gridD_reE_le hG
 
 end TwoDesign
 

@@ -195,14 +195,17 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.relRandomEdgeMatched
 #print axioms StrongKDesign.IntervalProj.weakRelSweep
 
-/-! ### `Results/Weak/Relative/HigherMomentsBrickwork.lean` -/
+/-! ### `Results/Weak/Relative/HigherMomentsBoundary.lean` -/
 
-#print axioms StrongKDesign.relBrickworkLinear
 #print axioms StrongKDesign.relRandomEdgeBoundary
 #print axioms StrongKDesign.relRandomPairsLinear
 #print axioms StrongKDesign.relGridRandomEdge
 #print axioms StrongKDesign.relWindowsBoundary
 #print axioms StrongKDesign.relGridBrickwork
+
+/-! ### `Results/Weak/Relative/HigherMomentsBrickwork.lean` -/
+
+#print axioms StrongKDesign.relBrickworkLinear
 
 /-! ### `Results/Weak/Relative/EntryMoments.lean` -/
 

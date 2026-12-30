@@ -26,8 +26,9 @@ positive order. This is the upper one of the two inequalities that define relati
 * `RelRandomEdgeOrderLower`: `k` copies of `U`, uniformly random edges of a graph. The number of gates grows linearly
   in `k`. The hypothesis holds for weak and for strong `k`-designs with relative error.
 * `RelRandomEdgeBoundaryLower`: the same with the size of the set: a set `A` that is crossed with probability `p ≤ 1/2`
-  needs `p T ≥ c k min(|A|, |Aᶜ|, log (2k))`. So the count in `RelRandomEdgeBoundary`
-  (`Results/Weak/Relative/HigherMomentsBoundary.lean`) has the right order in `k` for every distribution of the pairs.
+  needs `p T ≥ c k min(|A|, |Aᶜ|, log (2k))`. So the count in `RelRandomEdgeBoundary` has the right order in `k`, for
+  the largest `h` that its hypothesis allows; the docstring of `Results/Weak/Relative/HigherMomentsBoundary.lean`
+  has the details.
 * `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut
   grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for
   one-dimensional brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).

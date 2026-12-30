@@ -1,5 +1,6 @@
 import Designs.Graphs.GraphPacking
 import Designs.Graphs.GridDBrick
+import Designs.Graphs.GridDGraph
 import Designs.Operational.Graph
 import Designs.Strong.Additive.SecondMoments.Architectures
 import Designs.Strong.Additive.SecondMoments.Sweeps.Grid.Isoperimetry
@@ -19,8 +20,6 @@ The proofs of `RelRandomPairsLinear`, `RelGridRandomEdge` and `RelGridBrickwork`
 * `min_card_le_unifW`: a uniformly random pair crosses `A` with probability at least `min(|A|, |Aᶜ|) / n`.
 * `cutCap_le_grid`: on the grid in `D` dimensions at least `(1 - 2^(-1/D)) (log 2k)^(-1/D) · cutCap k A` edges lead out
   of `A`.
-* `gridD_degree_le`, `gridD_reE_le`, `gridD_connected`: the grid has degrees at most `2 D`, at most `D L^D` edges, and
-  is connected.
 * **`relRandomPairsLinear`**, **`relGridRandomEdge`**, **`relGridBrickwork`**.
 -/
 
@@ -36,13 +35,8 @@ variable {n k : ℕ}
 
 /-- `IsCutBoundE` from a lower bound on `cutW`. -/
 theorem isCutBoundE_of_cutW {w : Edge n → ℝ} {c : ℝ} (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1) (hc : 0 ≤ c)
-    (h : ∀ A : Finset (Fin n), A.Nonempty → A ≠ univ → c ≤ cutW w A) : IsCutBoundE w c := by
-  classical
-  refine ⟨h0, h1, hc, fun A hA hA' => (h A hA hA').trans (le_of_eq ?_)⟩
-  unfold cutW
-  rw [sum_filter]
-  refine sum_congr rfl fun e _ => ?_
-  by_cases a : e.1.1 ∈ A <;> by_cases b : e.1.2 ∈ A <;> simp [IsConflict, a, b]
+    (h : ∀ A : Finset (Fin n), A.Nonempty → A ≠ univ → c ≤ cutW w A) : IsCutBoundE w c :=
+  ⟨h0, h1, hc, fun A hA hA' => (h A hA hA').trans_eq (cutW_eq_sum_ite w A)⟩
 
 /-- A uniformly random pair crosses `A` with probability at least `min(|A|, |Aᶜ|) / n`. -/
 theorem min_card_le_unifW (hn : 2 ≤ n) (A : Finset (Fin n)) :
@@ -68,11 +62,6 @@ theorem min_card_le_unifW (hn : 2 ≤ n) (A : Finset (Fin n)) :
     have := mul_le_mul_of_nonneg_left (show (n : ℝ) - 1 ≤ 2 * a by linarith only [h]) h0'
     linarith only [this]
 
-/-- The smaller side of a cut has at least one site. -/
-theorem one_le_min_card {A : Finset (Fin n)} (hA : A.Nonempty) (hA' : A ≠ univ) :
-    1 ≤ min A.card Aᶜ.card :=
-  le_min (card_pos.2 hA) (card_pos.2 (nonempty_iff_ne_empty.2 fun h => hA' (compl_eq_empty_iff A |>.1 h)))
-
 /-- **Uniformly random pairs of sites**: the proof of `RelRandomPairsLinear`. -/
 theorem relRandomPairsLinear : RelRandomPairsLinear := by
   intro q hq
@@ -89,75 +78,11 @@ theorem relRandomPairsLinear : RelRandomPairsLinear := by
   · rw [div_div_eq_mul_div, div_div_eq_mul_div]
     ring
 
-/-! ## The grid: degrees, edges, connectedness -/
+/-! ## The grid: the boundaries of small sets -/
 
 section Grid
 
 variable {L D : ℕ} {G : SimpleGraph (Fin (L ^ D))} [DecidableRel G.Adj]
-
-/-- The degrees of the `D`-dimensional grid are at most `2 D`. -/
-theorem gridD_degree_le (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) (x : Fin (L ^ D)) : G.degree x ≤ 2 * D := by
-  classical
-  set f := finFunctionFinEquiv.symm x with hf
-  let φ : Fin D × Bool → Fin (L ^ D) := fun p => finFunctionFinEquiv (Function.update f p.1
-    (if p.2 then ⟨((f p.1).1 + 1) % L, Nat.mod_lt _ (f p.1).pos⟩
-      else ⟨(f p.1).1 - 1, lt_of_le_of_lt (Nat.sub_le _ _) (f p.1).2⟩))
-  have hsub : G.neighborFinset x ⊆ (univ : Finset (Fin D × Bool)).image φ := by
-    intro y hy
-    rw [SimpleGraph.mem_neighborFinset, hG, GridD.gridDAdj_iff] at hy
-    obtain ⟨i, hi, h⟩ := hy
-    have key : ∀ v : Fin L, v = finFunctionFinEquiv.symm y i →
-        finFunctionFinEquiv (Function.update f i v) = y := by
-      intro v hv
-      rw [← Equiv.eq_symm_apply]
-      funext j
-      by_cases hj : j = i
-      · subst hj
-        rw [Function.update_self, hv]
-      · rw [Function.update_of_ne hj, hf, hi j hj]
-    have hlt := (finFunctionFinEquiv.symm y i).2
-    rcases h with h | h
-    · refine mem_image.2 ⟨(i, true), mem_univ _, key _ (Fin.ext ?_)⟩
-      simp only [ite_true]
-      rw [hf, h, Nat.mod_eq_of_lt hlt]
-    · refine mem_image.2 ⟨(i, false), mem_univ _, key _ (Fin.ext ?_)⟩
-      simp only [Bool.false_eq_true, ite_false]
-      rw [hf]
-      omega
-  calc G.degree x = (G.neighborFinset x).card := (SimpleGraph.card_neighborFinset_eq_degree G x).symm
-    _ ≤ (univ : Finset (Fin D × Bool)).card := (card_le_card hsub).trans card_image_le
-    _ = 2 * D := by rw [card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, mul_comm]
-
-/-- The `D`-dimensional grid on `L^D` sites has at most `D L^D` edges. -/
-theorem gridD_reE_le (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) : reE G ≤ D * L ^ D := by
-  have h := G.sum_degrees_eq_twice_card_edges
-  have h' : ∑ v, G.degree v ≤ ∑ _v : Fin (L ^ D), 2 * D := sum_le_sum fun v _ => gridD_degree_le hG v
-  rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h'
-  rw [reE_eq_card_edgeFinset]
-  have e : L ^ D * (2 * D) = 2 * (D * L ^ D) := by ring
-  omega
-
-omit [DecidableRel G.Adj] in
-/-- The `D`-dimensional grid is connected. -/
-theorem gridD_connected (hL : 0 < L) (hG : ∀ x y, G.Adj x y ↔ gridDAdj L D x y) : G.Connected := by
-  classical
-  set B : List (Edge (L ^ D)) := (univ.filter fun e : Edge (L ^ D) => gridDAdj L D e.1.1 e.1.2).toList with hB
-  have hmem : ∀ e, e ∈ B ↔ gridDAdj L D e.1.1 e.1.2 := fun e => by simp [hB]
-  have hW : IsGridDWindow L D B :=
-    ⟨fun e he => (hmem e).1 he, fun x y hxy => ⟨⟨(x, y), GridD.gridDAdj_ne hxy⟩, (hmem _).2 hxy, rfl⟩⟩
-  refine SimpleGraph.Connected.mono ?_ (GridD.isWindow_of_gridD hL hW)
-  intro x y hxy
-  unfold gateGraph at hxy
-  rw [SimpleGraph.fromEdgeSet_adj] at hxy
-  obtain ⟨⟨e, he, hs⟩, -⟩ := hxy
-  have hadj := (hG _ _).2 ((hmem e).1 he)
-  rcases Sym2.eq_iff.1 hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2]
-    exact hadj
-  · rw [h1, h2]
-    exact hadj.symm
-
-/-! ## The grid: the boundaries of small sets -/
 
 /-- If `s ≤ m` and `s ≤ l`, then `s ≤ l^(1/D) m^((D-1)/D)`. -/
 theorem le_rpow_mul_pow (hD : 1 ≤ D) {s m l : ℝ} (hs : 0 ≤ s) (hm : s ≤ m) (hl : s ≤ l) :
@@ -256,12 +181,6 @@ theorem relGridRandomEdge : RelGridRandomEdge := by
       mul_nonneg (div_nonneg hC.le hr.le) (add_nonneg (mul_nonneg hX hl.le) hY)
     have h3 := mul_le_mul_of_nonneg_left hEn h2
     refine le_trans (le_of_eq ?_) (h3.trans (le_of_eq ?_)) <;> ring
-
-/-- The graph of the `D`-dimensional grid. -/
-def gridDGraph (L D : ℕ) : SimpleGraph (Fin (L ^ D)) where
-  Adj := gridDAdj L D
-  symm := ⟨fun _ _ h => GridD.gridDAdj_symm h⟩
-  loopless := ⟨fun _ h => GridD.gridDAdj_ne h rfl⟩
 
 /-- **Brickwork on a grid**: the proof of `RelGridBrickwork`. -/
 theorem relGridBrickwork : RelGridBrickwork := by

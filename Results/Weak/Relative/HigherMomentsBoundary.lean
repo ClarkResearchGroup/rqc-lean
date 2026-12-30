@@ -15,15 +15,19 @@ import Results.Definitions.Laws
 `RelKDesign` and `RelRandomEdge` (`Results/Weak/Relative/HigherMoments.lean`) use only that every set of sites is
 crossed, and their counts contain `k log (2k)`. This file uses that larger sets are crossed more often. A set `A`
 counts with `cutCap k A = min(|A|, |Aᶜ|, log (2k))`, and `h` is a constant with `h · cutCap k A ≤` (weight of the edges
-across `A`) for every `A`. The count is `(k + log n) / h`, without a logarithm. All statements assume `k⁸ ≤ qⁿ`, and
-their constants depend on `q` only (and on the dimension of the grid).
+across `A`) for every `A`. The count is `(k + log n) / h`, times the largest degree for fixed circuits, plus a term for
+`ε`; it has no factor `log (2k)`. All statements assume `k⁸ ≤ qⁿ`, and their constants depend on `q` only (and on the
+dimension of the grid).
 
-* `RelRandomEdgeBoundary`: random gates with any distribution of the pairs. By `RelRandomEdgeBoundaryLower`
-  (`Results/LowerBounds/RelativeError.lean`) order `k / h` gates are necessary, so for `k ≥ log n` and fixed `ε` the
-  order is right for every distribution in which the worst set is crossed with probability at most `1/2`.
-* `RelRandomPairsLinear`: `C n (k + log (n/ε))` uniformly random pairs of sites, as in Theorem 1 of Li (arXiv
-  2612.28380).
+* `RelRandomEdgeBoundary`: random gates with any distribution of the pairs. For the largest possible `h`, order `k / h`
+  gates are necessary, if `k ≥ k₀` and `k² ≤ qⁿ`: this is `RelRandomEdgeBoundaryLower`
+  (`Results/LowerBounds/RelativeError.lean`) for the set `A` that determines `h`, if `A` is crossed with probability at
+  most `1/2`, and for a single site otherwise. (The second case is not in Lean.) So for `k ≥ log n` and fixed `ε` the
+  order is right for every distribution of the pairs.
+* `RelRandomPairsLinear`: `C n (k + log (n/ε))` uniformly random pairs of sites. Theorem 1 of Li (arXiv 2612.28380) is
+  this bound for qubits and large `n`, without the condition `k⁸ ≤ 2ⁿ`.
 * `RelGridRandomEdge`: random edges of a grid in `D` dimensions, `C n ((k + log n) (log 2k)^(1/D) + log (1/ε))` gates.
+  The factor `(log 2k)^(1/D)` is necessary: apply `RelRandomEdgeBoundaryLower` to a cube of about `log (2k)` sites.
 * `RelWindowsBoundary`: fixed circuits in which every window contains all edges of a graph `G`, in any order. For
   graphs of bounded degree with `cutEdges G A ≥ η min(|A|, |Aᶜ|)` (expanders) order `k + log (n/ε)` windows are enough.
 * `RelGridBrickwork`: brickwork on a grid in `D` dimensions with any order of the layers, depth of order

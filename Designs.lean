@@ -39,6 +39,7 @@ import Designs.Graphs.GraphPacking
 import Designs.Graphs.GraphWindow
 import Designs.Graphs.GridDAdj
 import Designs.Graphs.GridDBrick
+import Designs.Graphs.GridDGraph
 import Designs.Graphs.GridDStatement
 import Designs.Graphs.IntervalBlocks
 import Designs.Graphs.Intervals

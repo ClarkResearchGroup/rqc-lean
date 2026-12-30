@@ -470,23 +470,6 @@ theorem exists_hsN_chanList_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k 
   rw [List.append_assoc, List.append_assoc, ← hWj] at h1
   exact h1
 
-/-- For at most three sites `relCount` is at most `14 T + log (1/ε)`, if `k + log n ≤ 2 T`. -/
-theorem relCount_le_of_lt_four {k : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (hn4 : n < 4) {T ε : ℝ}
-    (hT : k + Real.log n ≤ 2 * T) : relCount k n ε ≤ 14 * T + Real.log (1 / ε) := by
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn3 : (n : ℝ) ≤ 3 := by exact_mod_cast (by omega : n ≤ 3)
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg _
-  have hln : Real.log n ≤ 2 := by
-    linarith only [Real.log_le_sub_one_of_pos (by linarith only [hn1] : (0 : ℝ) < n), hn3]
-  have hL : Real.log (2 * k) ≤ 2 * k := by
-    linarith only [Real.log_le_sub_one_of_pos (by linarith only [hk1] : (0 : ℝ) < 2 * k)]
-  have h1 : k * min (Real.log (2 * k)) n ≤ k * 3 :=
-    mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hn3) (Nat.cast_nonneg k)
-  have h2 : Real.log (2 * k) * Real.log n ≤ 2 * k * 2 := mul_le_mul hL hln hlogn (by positivity)
-  unfold relCount
-  linarith only [h1, h2, hT, hlogn]
-
 /-- **Fixed circuits that contain every edge of a graph**: the proof of `RelWindowsBoundary`. -/
 theorem relWindowsBoundary : RelWindowsBoundary := by
   intro q hq
@@ -514,7 +497,9 @@ theorem relWindowsBoundary : RelWindowsBoundary := by
   rcases Nat.lt_or_ge n 4 with hn4 | hn4
   · refine relKDesign q k n L K S ε hq hk hn hε hε1 (hasWindows_mono hS fun B => isWindow_of_coversG hconn)
       (le_trans ?_ hK)
-    have h1 := mul_le_mul_of_nonneg_left (relCount_le_of_lt_four (ε := ε) hk (by omega) hn4 hT2) hlq.le
+    have h0 : relCount k n ε ≤ 14 * T + Real.log (1 / ε) :=
+      (relCount_le_of_le_three hk (by omega) (by omega) ε).trans (by linarith only [hT2, hlogn, hk1])
+    have h1 := mul_le_mul_of_nonneg_left h0 hlq.le
     linarith only [h1, hCTL, hqT, hqL, hT1, hlε]
   refine (isRelativeDesign_circuitLaw_iff (by omega) S k ε).2
     ((forall_relDesignLe_iff_weakRelLe (q := q) S k ε).1 fun t ht => ?_)

@@ -3162,3 +3162,12 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `StrongRelMatchingQubits`, `strongRelMatchingQubits` | `StrongRelMatchingOrder`, `strongRelMatchingOrder` |
 | `StrongRelGridQubits`, `strongRelGridQubits` | `StrongRelGridOrder`, `strongRelGridOrder` |
 | `RelBrickworkQubits`, `relBrickworkQubits` | `RelBrickworkLinear`, `relBrickworkLinear` |
+
+## Boundaries of small sets (29 December 2026)
+
+| old | new |
+|---|---|
+| `cutEdges` in `Results/LowerBounds/RelativeError` | same name, in `Designs/Model/GraphWeightStatement` |
+| `hsN_partCE_add_le`, `hsN_regionCE_add_le`, `regionCE_cpLe_headTail`, `hsN_pullMap_head_tail`, `partCE_eq_regionCE_erase` (`Merging/LowerCopies`) | deleted; `exists_removal_const` (`Merging/CappedCopies`) replaces the first |
+| `pullMap_eq_comp`, `isCP_pullMap`, `cpLe_pullMap`, `pullMap_smul`, `pullMap_id` in `StrongKDesign` (`Misc/Designs/StrongKDesign/BlockMiddle/GlueChain`) | in `Rqc` (`RqcLean/Channel/PullTwirl`) |
+| `hsN_smul_real` (`Misc/Designs/StrongKDesign/IntervalProj/RegionBounds`) | `hsN_csmul` (`RqcLean/Entropy/Factorization/JensenShannon`) |

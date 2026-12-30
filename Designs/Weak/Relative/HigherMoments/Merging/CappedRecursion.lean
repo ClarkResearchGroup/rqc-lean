@@ -17,7 +17,7 @@ general theorem `hsN_partCE_singlesP_le` does not occur.
 * `DropChan Ψ`: the channel is positive, is absorbed by the global twirl, and commutes with `dropCopies`.
 * `CapGain m g ψ Ψ Ψ'`: the gain of the step from `Ψ` to `Ψ'`.
 * `two_mul_sq_le_pow_card_of_restCap`: a largest block `B` with `4 restCap m B P ≤ n` has `2 k² ≤ q^|B|`.
-* `profH`: the excess `H(s)` in the exponent that is allowed when `s` steps remain, for the gain `g`.
+* `gainH`: the excess `H(s)` in the exponent that is allowed when `s` steps remain, for the gain `g`.
 * `dropCopies_chanList`: removing copies commutes with the gates of a circuit.
 * `hsN_partCE_le_of_profile`: for `d` copies and `l` steps the bound is `exp (C d + H(L + J d - l) + ψ P)`.
 * **`exists_start_of_gain`**: the bound `exp (C k + ψ P)` after `C (k + log n) / g` steps.
@@ -119,7 +119,7 @@ def profS (k J e : ℕ) : ℕ := J * ∑ i ∈ range e, (k / 2 ^ (i + 1) + 1)
 def profLev (k J E s : ℕ) : ℕ := Nat.findGreatest (fun e => profS k J e ≤ s) E
 
 /-- The excess in the exponent that is allowed when `s` steps remain, for the gain `g`. -/
-def profH (g : ℝ) (k J E s : ℕ) : ℝ := ∑ i ∈ range s, g * 2 ^ profLev k J E i
+def gainH (g : ℝ) (k J E s : ℕ) : ℝ := ∑ i ∈ range s, g * 2 ^ profLev k J E i
 
 theorem profLev_le (k J E s : ℕ) : profLev k J E s ≤ E := Nat.findGreatest_le E
 
@@ -133,48 +133,48 @@ theorem profS_profLev_le (k J E s : ℕ) : profS k J (profLev k J E s) ≤ s := 
     exact Nat.zero_le _
   exact Nat.findGreatest_spec (P := fun e => profS k J e ≤ s) (Nat.zero_le E) h0
 
-theorem profH_term_nonneg {g : ℝ} (hg : 0 < g) (k J E i : ℕ) : 0 ≤ g * 2 ^ profLev k J E i :=
+theorem gainH_term_nonneg {g : ℝ} (hg : 0 < g) (k J E i : ℕ) : 0 ≤ g * 2 ^ profLev k J E i :=
   mul_nonneg hg.le (by positivity)
 
-theorem profH_zero (g : ℝ) (k J E : ℕ) : profH g k J E 0 = 0 := by
-  unfold profH
+theorem gainH_zero (g : ℝ) (k J E : ℕ) : gainH g k J E 0 = 0 := by
+  unfold gainH
   rw [range_zero, sum_empty]
 
-theorem profH_succ (g : ℝ) (k J E s : ℕ) : profH g k J E (s + 1) = profH g k J E s + g * 2 ^ profLev k J E s := by
-  unfold profH
+theorem gainH_succ (g : ℝ) (k J E s : ℕ) : gainH g k J E (s + 1) = gainH g k J E s + g * 2 ^ profLev k J E s := by
+  unfold gainH
   rw [sum_range_succ]
 
-theorem profH_mono {g : ℝ} (hg : 0 < g) (k J E : ℕ) {s s' : ℕ} (h : s ≤ s') : profH g k J E s ≤ profH g k J E s' := by
-  unfold profH
-  exact sum_le_sum_of_subset_of_nonneg (range_mono h) fun i _ _ => profH_term_nonneg hg k J E i
+theorem gainH_mono {g : ℝ} (hg : 0 < g) (k J E : ℕ) {s s' : ℕ} (h : s ≤ s') : gainH g k J E s ≤ gainH g k J E s' := by
+  unfold gainH
+  exact sum_le_sum_of_subset_of_nonneg (range_mono h) fun i _ _ => gainH_term_nonneg hg k J E i
 
-theorem profH_nonneg {g : ℝ} (hg : 0 < g) (k J E s : ℕ) : 0 ≤ profH g k J E s :=
-  sum_nonneg fun i _ => profH_term_nonneg hg k J E i
+theorem gainH_nonneg {g : ℝ} (hg : 0 < g) (k J E s : ℕ) : 0 ≤ gainH g k J E s :=
+  sum_nonneg fun i _ => gainH_term_nonneg hg k J E i
 
 /-- If all thresholds from `x` on are at least `2^e`, then `m` further steps raise the excess by at least `g m 2^e`. -/
-theorem profH_add_ge {g : ℝ} (hg : 0 < g) {k J E x e : ℕ} (h : ∀ i, x ≤ i → e ≤ profLev k J E i) (m : ℕ) :
-    profH g k J E x + g * m * 2 ^ e ≤ profH g k J E (x + m) := by
+theorem gainH_add_ge {g : ℝ} (hg : 0 < g) {k J E x e : ℕ} (h : ∀ i, x ≤ i → e ≤ profLev k J E i) (m : ℕ) :
+    gainH g k J E x + g * m * 2 ^ e ≤ gainH g k J E (x + m) := by
   induction m with
   | zero => rw [Nat.cast_zero, mul_zero, zero_mul, add_zero, add_zero]
   | succ m ih =>
     have h1 : (2 : ℝ) ^ e ≤ 2 ^ profLev k J E (x + m) := pow_le_pow_right₀ one_le_two (h _ (Nat.le_add_right x m))
     have h2 := mul_le_mul_of_nonneg_left h1 hg.le
-    rw [← add_assoc, profH_succ]
+    rw [← add_assoc, gainH_succ]
     push_cast
     linarith only [ih, h2]
 
 /-- **The excess pays for the removal of copies.** With the threshold `2^e` for `s` remaining steps, `h ≤ k / 2^e + 1`
 and `2 C ≤ g J`, the excess after `J h` steps less is smaller by at least `C 2^e h - C h`. -/
-theorem profH_removal {g : ℝ} (hg : 0 < g) {k J E s h : ℕ} {C : ℝ} (hC : 0 ≤ C) (hJ : 2 * C ≤ g * J)
+theorem gainH_removal {g : ℝ} (hg : 0 < g) {k J E s h : ℕ} {C : ℝ} (hC : 0 ≤ C) (hJ : 2 * C ≤ g * J)
     (hh : h ≤ k / 2 ^ profLev k J E s + 1) :
-    profH g k J E (s - J * h) + C * 2 ^ profLev k J E s * h ≤ profH g k J E s + C * h := by
+    gainH g k J E (s - J * h) + C * 2 ^ profLev k J E s * h ≤ gainH g k J E s + C * h := by
   have hh0 : (0 : ℝ) ≤ h := Nat.cast_nonneg h
   have hS := profS_profLev_le k J E s
   have hE := profLev_le k J E s
   obtain ⟨e, he⟩ : ∃ e, e = profLev k J E s := ⟨_, rfl⟩
   rw [← he] at hh hS hE ⊢
   rcases Nat.eq_zero_or_pos e with h0 | hpos
-  · have h1 := profH_mono hg k J E (Nat.sub_le s (J * h))
+  · have h1 := gainH_mono hg k J E (Nat.sub_le s (J * h))
     rw [h0, pow_zero, mul_one]
     linarith only [h1]
   · obtain ⟨f, rfl⟩ := Nat.exists_eq_add_of_le' hpos
@@ -183,7 +183,7 @@ theorem profH_removal {g : ℝ} (hg : 0 < g) {k J E s h : ℕ} {C : ℝ} (hC : 0
       rw [sum_range_succ, mul_add]
     have hJh : J * h ≤ J * (k / 2 ^ (f + 1) + 1) := Nat.mul_le_mul_left J hh
     have hsum : profS k J f + J * h ≤ s := (Nat.add_le_add_left hJh _).trans (hSf.symm.le.trans hS)
-    have h1 := profH_add_ge hg (k := k) (J := J) (E := E) (x := s - J * h) (e := f)
+    have h1 := gainH_add_ge hg (k := k) (J := J) (E := E) (x := s - J * h) (e := f)
       (fun i hi => le_profLev (Nat.le_of_succ_le hE) ((Nat.le_sub_of_add_le hsum).trans hi)) (J * h)
     rw [Nat.sub_add_cancel ((Nat.le_add_left _ _).trans hsum)] at h1
     have h2 := mul_le_mul_of_nonneg_right hJ (mul_nonneg hh0 (by positivity : (0 : ℝ) ≤ 2 ^ f))
@@ -237,11 +237,11 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
       h + t ≤ k → 1 ≤ h → 1 ≤ τ → ((h + t : ℕ) : ℝ) ≤ τ * h → ValidP P → B ∈ P → 2 * k ^ 2 ≤ q ^ B.card →
       (restCap m B P : ℝ) ≤ τ → Z.PosSemidef → hsN (partCE (h + t) α P Z) ≤ Real.exp (C * τ * h) *
         hsN (partCE t ((Fin h → Reg n q) × α) P (dropCopies h t α Z)))
-    (hE : 4 * 2 ^ E ≤ n) (hJ : 2 * C ≤ g * J) (hL : 2 * n * k * Real.log q ≤ profH g k J E L) :
+    (hE : 4 * 2 ^ E ≤ n) (hJ : 2 * C ≤ g * J) (hL : 2 * n * k * Real.log q ≤ gainH g k J E L) :
     ∀ d ≤ k, ∀ (α : Type) [Fintype α] [DecidableEq α] (Y : Matrix (PReg n q d 0 × α) (PReg n q d 0 × α) ℂ),
       Y.PosSemidef → ∀ l ≤ N, ∀ P : List (Finset (Fin n)), ValidP P →
       hsN (partCE d α P (Ψ l d α Y)) ≤
-        Real.exp (C * d + profH g k J E (L + J * d - l) + ψ P) * hsN (haarCE d 0 α Y) := by
+        Real.exp (C * d + gainH g k J E (L + J * d - l) + ψ P) * hsN (haarCE d 0 α Y) := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   intro d
   induction d using Nat.strong_induction_on with
@@ -261,7 +261,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
       have e : (q : ℝ) ^ (2 * n * d) = 1 := by rw [hd0, mul_zero, pow_zero]
       rw [e] at h
       refine h.trans (mul_le_mul_of_nonneg_right (Real.one_le_exp ?_) hH0)
-      linarith only [hCd, profH_nonneg hg k J E (L + J * d - l), hψ P hP]
+      linarith only [hCd, gainH_nonneg hg k J E (L + J * d - l), hψ P hP]
     -- a vanishing norm
     rcases hH0.eq_or_lt with hN | hN
     · intro l _ P hP
@@ -275,7 +275,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
       refine (hstart 0 P hP).trans (mul_le_mul_of_nonneg_right ?_ hH0)
       rw [← Real.exp_log (pow_pos hq0 (2 * n * d)), Real.log_pow]
       refine Real.exp_le_exp.2 ?_
-      have h2 := profH_mono hg k J E (show L ≤ L + J * d - 0 by omega)
+      have h2 := gainH_mono hg k J E (show L ≤ L + J * d - 0 by omega)
       have h3 : 2 * (n : ℝ) * d * Real.log q ≤ 2 * n * k * Real.log q := by
         refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg q)
         exact mul_le_mul_of_nonneg_left (by exact_mod_cast hd) (by positivity)
@@ -288,11 +288,11 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
       obtain ⟨B, hB, hmax⟩ := hP.exists_largest (by omega)
       by_cases hρ : (2 : ℝ) ^ profLev k J E s ≤ restCap m B P
       · -- the last step has a gain
-        have h1 := hgain l (Nat.lt_of_succ_le hlN) d α Y hY (C * d + profH g k J E (L + J * d - l)) _ hN
+        have h1 := hgain l (Nat.lt_of_succ_le hlN) d α Y hY (C * d + gainH g k J E (L + J * d - l)) _ hN
           (ih (Nat.le_of_succ_le hlN)) P hP B hB hmax
         refine h1.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hH0)
-        have h2 := profH_mono hg k J E (show L + J * d - l ≤ s + 1 by omega)
-        rw [profH_succ] at h2
+        have h2 := gainH_mono hg k J E (show L + J * d - l ≤ s + 1 by omega)
+        rw [gainH_succ] at h2
         have h3 := mul_le_mul_of_nonneg_left hρ hg.le
         linarith only [h2, h3]
       · -- remove copies
@@ -310,7 +310,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
         have h2 := IH t (by omega) (by omega) ((Fin h → Reg n q) × α) (dropCopies h t α Y)
           (posSemidef_dropCopies h t α hY) (l + 1) hlN P hP
         have h3 := hsN_haarCE_dropCopies_le h t α Y
-        have h5 := profH_removal hg hC.le hJ hhk
+        have h5 := gainH_removal hg hC.le hJ hhk
         have e1 : L + J * t - (l + 1) = s - J * h := by
           rw [hs, Nat.mul_add]
           omega
@@ -325,7 +325,7 @@ theorem hsN_partCE_le_of_profile {k m N J E L : ℕ} {g C : ℝ} {ψ : List (Fin
 /-- **A start of the recursion.** There are `E` and `L ≤ J (k + 2 log n) + 16 k log q / g + 1` that satisfy the
 hypotheses of `hsN_partCE_le_of_profile`. -/
 theorem exists_linProfile {g : ℝ} (hg : 0 < g) (q k J : ℕ) (hn : 4 ≤ n) :
-    ∃ E L : ℕ, 4 * 2 ^ E ≤ n ∧ 2 * n * k * Real.log q ≤ profH g k J E L ∧
+    ∃ E L : ℕ, 4 * 2 ^ E ≤ n ∧ 2 * n * k * Real.log q ≤ gainH g k J E L ∧
       (L : ℝ) ≤ J * (k + 2 * Real.log n) + 16 * k * Real.log q / g + 1 := by
   obtain ⟨E, hE⟩ : ∃ E, E = Nat.log 2 (n / 4) := ⟨_, rfl⟩
   have hE1 : 2 ^ E ≤ n / 4 := by
@@ -348,9 +348,9 @@ theorem exists_linProfile {g : ℝ} (hg : 0 < g) (q k J : ℕ) (hn : 4 ≤ n) :
     rw [hm]
     exact Nat.ceil_lt_add_one (div_nonneg hu hg.le)
   refine ⟨E, J * (k + E) + m, by omega, ?_, ?_⟩
-  · have h1 := profH_add_ge hg (k := k) (J := J) (E := E) (x := J * (k + E)) (e := E)
+  · have h1 := gainH_add_ge hg (k := k) (J := J) (E := E) (x := J * (k + E)) (e := E)
       (fun i hi => le_profLev le_rfl ((profS_le k J E).trans hi)) m
-    have h2 := profH_nonneg hg k J E (J * (k + E))
+    have h2 := gainH_nonneg hg k J E (J * (k + E))
     rw [div_le_iff₀ hg] at hm1
     have h3 := mul_le_mul_of_nonneg_right hm1 (by positivity : (0 : ℝ) ≤ 2 ^ E)
     have h4 := mul_le_mul_of_nonneg_right hn8
@@ -425,7 +425,7 @@ theorem exists_start_of_gain (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k m 
   have e : L + J * t - N = 0 := by
     have h1 := Nat.mul_le_mul_left J ht
     omega
-  rw [e, profH_zero, add_zero] at h
+  rw [e, gainH_zero, add_zero] at h
   refine h.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hsN_nonneg _))
   have h1 : D * t ≤ D * k := mul_le_mul_of_nonneg_left (by exact_mod_cast ht) hD.le
   have h2 := mul_nonneg hD.le hk0

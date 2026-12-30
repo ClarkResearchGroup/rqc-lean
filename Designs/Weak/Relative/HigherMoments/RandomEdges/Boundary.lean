@@ -16,10 +16,10 @@ The proof of `RelRandomEdgeBoundary` (`Results/Weak/Relative/HigherMomentsBounda
 * `exists_hsN_annChanW_le`: the norm bound with the factor `1 + ε` for `n ≥ 4` sites.
 * **`relRandomEdgeBoundary`**.
 
-**Proof idea.** The average number of blocks of `P` in conflict with a gate is the sum of the cut weights of the blocks
-(`annK_succ_le_exp`, `sum_conflictBlocks_eq`), and by the hypothesis this is at least `h / 5` times `restCap m B P`
-(`mul_restCap_le_sum`).
-So the recursion in the number of copies (`exists_start_of_gain`) applies with the potential `potPhi / 200000`. Then
+**Proof idea.** One gate lowers the exponent of a bound in proportion to the average number of blocks of `P` in conflict
+with the gate (`annK_succ_le_exp`). This average is the sum of the cut weights of the blocks (`sum_conflictBlocks_eq`),
+and by the hypothesis it is at least `h / 5` times `restCap m B P` (`mul_restCap_le_sum`). So the recursion in the
+number of copies (`exists_start_of_gain`) applies with the potential `potPhi / 200000`. Then
 `hsN_partCE_singlesP_le_of_start` gives the partition into single sites, and `hsN_annChanW_le_singles` treats the sites
 that no gate has touched. For fewer than four sites `relRandomEdge` is used.
 -/
@@ -237,20 +237,6 @@ theorem exists_hsN_annChanW_le (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k 
     _ ≤ (1 + ε) * hsN (haarCE t 0 α Y) := by
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_right (by nlinarith only [hε, hε1]) hH
-
-/-- The count of `relRandomEdge` for at most three sites. -/
-theorem relCount_le_of_le_three {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (hn3 : n ≤ 3) (ε : ℝ) :
-    relCount k n ε ≤ 5 * k + Real.log (1 / ε) := by
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hn3' : (n : ℝ) ≤ 3 := by exact_mod_cast hn3
-  have h1 : k * min (Real.log (2 * k)) n ≤ k * 3 :=
-    mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hn3') hk0
-  have h2 : Real.log n ≤ 2 := by
-    have h := Real.log_le_sub_one_of_pos (by exact_mod_cast hn : (0 : ℝ) < n)
-    linarith only [h, hn3']
-  have h3 := mul_le_mul (log_two_mul_le_natCast hk) h2 (Real.log_natCast_nonneg n) hk0
-  unfold relCount
-  linarith only [h1, h3]
 
 /-- **Weak relative-error `k`-designs from random gates, in terms of the boundaries of small sets**: the proof of
 `RelRandomEdgeBoundary`. -/

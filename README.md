@@ -25,6 +25,7 @@ Most of these results are as expected. However, a few surprises and questions th
     - Our lower and upper bounds mostly have the same asymptotics in $n$, but not in $k$.
     - For every type of error except strong relative, for every known case, the leading-order constants at large $n$ are also independent of $k$.
     - For weak relative error, one-dimensional brickwork has depth $\Theta(k + \log(n/\varepsilon))$ for $k \le q^{n/2}$, for every local dimension $q$. The factor $\log k$ of the general theorem is not needed there.
+    - For weak relative error and random gates the $k$-scaling depends on the architecture: order $nk$ gates for uniformly random pairs of sites and order $nk \log k$ for random edges of a path, for $\log n \le k \le q^{n/8}$.
     - For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\left(\frac{k}{\log k} n\right)$. So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture. 
 - Strong additive error is much more sensitive to architecture than other notions of convergence. This shows up in several places:
     - The architecture that forms a strong additive-error 2-design with the fewest gates is not the same as the fastest architecture for all other measures.

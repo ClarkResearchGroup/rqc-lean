@@ -190,6 +190,15 @@ In this list, paths without `RqcLean/` are relative to `Designs/Weak/Relative/Hi
 5. Random gates can miss a site. Each missed site costs a constant factor, and further gates of the same order remove this cost
    (`RandomEdges/UntouchedSites`).
 
+**Without the factor `log(2k)`.** For `k⁸ ≤ q^n` the count of step 3 is improved by removing many copies at once.
+`exists_removal_const` (`Merging/CappedCopies`) bounds the cost of removing `h` of `h + t` copies while blocks remain: a block other
+than the largest one costs `min(|A|, m)` constant factors per copy, with `q^m ≥ 2 k²`. If one step of the circuit lowers the exponent in
+proportion to the sum of these numbers, order `k + log n` steps suffice (`exists_start_of_gain`, `Merging/CappedRecursion`).
+`Merging/CappedCuts` derives this gain from lower bounds on the boundaries of sets. The applications are random matchings
+(`Matchings/LinearProof`), random gates with any distribution (`RandomEdges/Boundary`), fixed circuits whose windows contain all edges
+of a graph (`Criteria/Boundary`), and random pairs and grids (`BoundaryExamples`). One-dimensional brickwork (`Brickwork/`,
+`relBrickworkLinear`, every `k`) has a separate proof from Theorem 19 of Li (`Designs/Strong/Relative/DegreeDecay/`).
+
 The merging inequality, the iteration and the idea of lowering the number of copies one at a time are due to Li (arXiv:2612.28380), who
 treats all-to-all and 1D brickwork circuits.
 

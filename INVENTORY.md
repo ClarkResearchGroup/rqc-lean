@@ -36,8 +36,9 @@ Mathematics
     diameter, for brickwork and for matchings they are only shown to exist.
     **Weak relative error without `log (2k)`.** Order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
     `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders. On a grid in `D` dimensions a factor
-    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. Open: larger `k`, and whether
-    these factors are necessary for fixed circuits.
+    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. For random edges these factors
+    are necessary (`relRandomEdgeBoundaryLower`, `k² ≤ qⁿ`), so there the order in `k` is settled for `k ≥ log n`. Open:
+    larger `k`, and whether the factors are necessary for fixed circuits.
 
 Code hygiene
 
@@ -46,7 +47,7 @@ Code hygiene
 12. **Docstrings.** The docstring of `Monitored/Noisy/Statement.lean` (lines 12 and 14) says `HaarStep.step B` and `HaarStep.Ex`; they are `Rqc.HaarStep.step` and `Rqc.HaarStep.Ex`. It is a protected file, so the edit has to be announced. The modules `Coefficient/BulkLabels`, `Coefficient/BrownianComparison`, `Coefficient/BrownianComparisonBulk`, `Coefficient/Glue` have docstring paragraphs that narrate removed declarations in the past tense.
 13. **Optional renames.** `Variance/Klein2`, `Misc/PcgLean/Cert/MSound`, `Misc/PcgLean/Cert/QSound` have names that could follow their content. "Final" stays in the headline names (`theoremVar2_final`, `TheoremVar2'Final`, ...).
 14. **Definitions of single architectures in general folders.** Several cannot move until definitions are split out of Statement files; the table at the end of `Designs/KCopies/README.md` lists them. `starGraph`, which three files of `Results/` use, is in a file on random edges (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean`) and belongs with the graphs in `Designs/Graphs/`.
-15. **Two names for one count.** `reBd` (`Results/LowerBounds/Geometry.lean`) and `cutEdges` (`Results/LowerBounds/RelativeError.lean`) both count the edges of a graph that leave a set of sites.
+15. **Two names for one count.** `reBd` (`Results/LowerBounds/Geometry.lean`) and `cutEdges` (`Designs/Model/GraphWeightStatement.lean`) both count the edges of a graph that leave a set of sites.
 16. **Edge law in `RelativeDesignEdges` and `RelativeDesignTree`.** Both statements carry two hypotheses `h0`, `h1` that make the uniform weight a probability distribution. They follow from the graph having an edge, and `randomEdgeLaw`, which the other statements use, is defined without them.
 17. **Merging step of the weak relative-error designs.** `mergingBound` (`Misc/Designs/Sharpenings/Merge/`) could replace
     `SiteGap.lean` and `Potential.lean` in `Designs/Weak/Relative/HigherMoments/Merging/`, with the number of blocks as potential.
