@@ -32,8 +32,10 @@ Most of these results are as expected. However, a few surprises and questions th
     - For high-degree trees, there is a phase transition from log depth to superpolylogarithmic as degree increases. We do not know the exact degree at which this transition happens or whether there is another phase between.   
     - Depth does not always correspond to lightcone spreading. It seems instead to be determined by a less standard notion of operator spreading, which is usually the same as lightcone spreading but occasionally much slower. 
     
-## Exact spectral gap of 1D random circuits
-The spectral gap of the t-th moment operator of a 1D brickwork circuit with n qudits of dimension $q \geq 3$ is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) to $q \ne 2$. 
+## Spectral gaps
+The spectral gap of the $t$-th moment operator of a 1D brickwork circuit with n qudits of any dimension is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) to $q \ne 2$. 
+
+The spectral gap of the $t$-th moment operator of any connected block on $n$ qudits is at least $1-\sqrt{28/29}$. This removes the depth-dependence of [arXiv:2310.19783](https://arxiv.org/abs/2310.19783). The conjecture that the 1D brickwork is extremal on this measure remains open. 
 
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in [arXiv:2411.13739](https://arxiv.org/abs/2411.13739) and [arXiv:2511.12700](https://arxiv.org/abs/2511.12700). 
