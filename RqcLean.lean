@@ -144,6 +144,8 @@ import RqcLean.Haar.Weingarten.LowDegreeCasimir
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
+import RqcLean.Haar.Weingarten.RegionGrowth
+import RqcLean.Haar.Weingarten.RotationMoments
 import RqcLean.Haar.Weingarten.SiteCasimir
 import RqcLean.Haar.Weingarten.SiteMoment
 import RqcLean.Haar.Weingarten.SiteMomentBound
