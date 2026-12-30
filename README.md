@@ -26,6 +26,8 @@ The spectral gap of the $t$-th moment operator of any connected block on $n$ qud
 
 For random gates, where each gate acts on a random pair of qudits, the spectral gap of the $t$-th moment operator is the smallest probability $c$ that a gate crosses a cut, up to a constant: it lies between $\frac{(q-1)^2}{2(q^2+1)} c$ and $c$ for every $t \ge 2$ and every graph (`randomGateGap`, `randomGateGapUpper`; for qubits between $c/10$ and $c$). 
 
+For every random circuit of two-qudit Haar gates, two copies control $t$ copies. Let $\|M-E\|_t$ be the norm of the $t$-th moment operator $M$ minus its Haar value $E$. Then $\|M-E\|_t\le\|M-E\|_2^{1/2}$ if $q\ge3$ or $t\le3$, and $\|M-E\|_t\le\|M-E\|_2^{1/3}$ for qubits and every $t$ (`gapOfTwoCopies`, `gapOfTwoCopiesQubit`). If all gates act on neighbouring sites of an open chain, then $\|M-E\|_t=\|M-E\|_2$ for every $t\ge2$, if $q\ge3$ or $t\le3$ (`chainGapEqTwoCopies`). For qubits this was known for brickwork and for one random gate per step ([arXiv:2609.40164](https://arxiv.org/abs/2609.40164)).
+
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in [arXiv:2411.13739](https://arxiv.org/abs/2411.13739) and [arXiv:2511.12700](https://arxiv.org/abs/2511.12700). 
 
