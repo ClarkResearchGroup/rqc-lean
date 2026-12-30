@@ -75,9 +75,9 @@ def StrongRelOfDegreeDecay : Prop :=
         Real.log (1 / ε) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →
       IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
-/-- **Theorem 19 of Li (arXiv 2612.28380), for every local dimension `q ≥ 2`.** Two consecutive brickwork layers have norm
-at most `C (1 + j)^(-c)` on traceless operators on `j` copies, with `C ≥ 1` and `c > 0` that depend only on `q`, not on
-the number `n` of sites or on `j`. Li proves it for qubits. -/
+/-- **Theorem 19 of Li (arXiv 2612.28380), for every local dimension `q ≥ 2`.** Two consecutive brickwork layers have
+norm at most `C (1 + j)^(-c)` on traceless operators on `j` copies, with `C ≥ 1` and `c > 0` that depend only on `q`, not
+on the number `n` of sites or on `j`. Li proves it for qubits. -/
 def Theorem19 : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ BrickworkDegreeDecay q C c
 
