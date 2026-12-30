@@ -174,6 +174,7 @@ import Designs.LowerBounds.RelativeDepth.Proof
 import Designs.LowerBounds.RelativeInK.BoundaryProof
 import Designs.LowerBounds.RelativeInK.CutProof
 import Designs.LowerBounds.RelativeInK.CutStatement
+import Designs.LowerBounds.RelativeInK.ExactOrder
 import Designs.LowerBounds.RelativeInK.Haar
 import Designs.LowerBounds.RelativeInK.Proof
 import Designs.LowerBounds.RelativeInK.SiteProof
@@ -658,6 +659,7 @@ import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Boundary
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Choi
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
+import Designs.Weak.Relative.HigherMoments.RandomEdges.MatchedCut
 import Designs.Weak.Relative.HigherMoments.RandomEdges.MatchedProof
 import Designs.Weak.Relative.HigherMoments.RandomEdges.OneGate
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Proof

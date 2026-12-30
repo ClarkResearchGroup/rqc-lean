@@ -42,10 +42,7 @@ open StrongDesign
 
 variable {n : ℕ}
 
-/-! ## Counting gates -/
-
-/-- The number of gates of the list `S` with exactly one end in `A`. -/
-def cutGates (A : Finset (Fin n)) (S : List (Edge n)) : ℕ := S.countP fun e => decide (¬(e.1.1 ∈ A ↔ e.1.2 ∈ A))
+/-! ## The weight of a cut -/
 
 /-- The weight of the cut `A` for the edge weights `w`: the total weight of the pairs with exactly one end in `A`. -/
 def edgeCutWeight (w : Edge n → ℝ) (A : Finset (Fin n)) : ℝ :=

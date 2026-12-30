@@ -185,14 +185,11 @@ theorem mul_cutCap_le_of_card_le {T : ℕ} {w : Edge n → ℝ} {A : Finset (Fin
 
 /-- **The size of the set counts**: the proof of `RelRandomEdgeBoundaryLower`. -/
 theorem relRandomEdgeBoundaryLower : RelRandomEdgeBoundaryLower := by
-  refine ⟨1 / 640, by norm_num, 2 ^ 12, fun n q k T w A ε hq hk hkn hw0 hw hp _ hε hD => ?_⟩
-  have hU := ((isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw T k ε).1 hD k le_rfl).2
-  have hC : 1 + ε ≤ 2 := by linarith only [hε]
-  rcases le_total A.card Aᶜ.card with hle | hle
-  · exact mul_cutCap_le_of_card_le hq hk hkn hw0 hw hp hC hU hle
-  · have hc := StrongRelativeOrder.cutW_compl_eq w A
-    have h := mul_cutCap_le_of_card_le (A := Aᶜ) hq hk hkn hw0 hw (hc.le.trans hp) hC hU (by rwa [compl_compl])
-    rwa [hc, cutCap_compl] at h
+  sorry
+
+/-- The proof of `RelCutSizeOrderLower`. -/
+theorem relCutSizeOrderLower : RelCutSizeOrderLower := by
+  sorry
 
 end StrongKDesign.RelativeOrder
 

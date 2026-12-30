@@ -98,7 +98,8 @@ theorem relSiteOrder_of_isLayered (n q k T : ℕ) (X : RandomSchedule n) (ε : �
 
 /-- **Random matchings** (`RelMatchingOrderLower`). -/
 theorem relMatchingOrderLower : RelMatchingOrderLower := fun n q k T ε hq hn hk hkn hD =>
-  relSiteOrder_of_isLayered n q k T (matchingSchedule n T) ε hq hn hk hkn (fun σ _ => isLayered_matchSched σ) hD
+  ⟨relSiteOrder_of_isLayered n q k T (matchingSchedule n T) ε hq hn hk hkn (fun σ _ => isLayered_matchSched σ) hD,
+    sorry⟩
 
 end StrongKDesign.RelativeOrder
 

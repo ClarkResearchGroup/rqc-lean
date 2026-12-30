@@ -25,15 +25,17 @@ positive order. This is the upper one of the two inequalities that define relati
   exist in depth of order `log n`.
 * `RelRandomEdgeOrderLower`: `k` copies of `U`, uniformly random edges of a graph. The number of gates grows linearly
   in `k`. The hypothesis holds for weak and for strong `k`-designs with relative error.
-* `RelRandomEdgeBoundaryLower`: the same with the size of the set: a set `A` that is crossed with probability `p ≤ 1/2`
-  needs `p T ≥ c k min(|A|, |Aᶜ|, log (2k))`. So the count in `RelRandomEdgeBoundary` has the right order in `k`, for
-  the largest `h` that its hypothesis allows; the docstring of `Results/Weak/Relative/HigherMomentsBoundary.lean`
-  has the details.
+* `RelRandomEdgeBoundaryLower`: the same with the size of the set, for random gates with any distribution of the pairs:
+  a set `A` that is crossed with probability `p` needs `p T ≥ c k min(|A|, |Aᶜ|, log (2k))`. The consequence is that the
+  count in `RelRandomEdgeBoundary` has the right order: `RelRandomEdgeOrder`
+  (`Results/Weak/Relative/HigherMomentsBoundary.lean`).
+* `RelCutSizeOrderLower`: every fixed or random circuit. The mean number of gates across `A` is at least of order
+  `k min(|A|, |Aᶜ|, log (2k)) / log k` for fixed `q`.
 * `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut
   grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for
   one-dimensional brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
 * `RelSiteOrderLower`, `RelMatchingOrderLower`: in a weak `k`-design with relative error every site has order
-  `k / log k` gates, on average if the schedule is random. Random matchings therefore need order `k / log k` layers;
+  `k / log k` gates, on average if the schedule is random. Random matchings need order `k / log (1 + min(n, k))` layers;
   order `k + log n` layers suffice if `k⁸ ≤ qⁿ` (`RelMatchingLinear`, `Results/Weak/Relative/HigherMoments.lean`).
 -/
 
@@ -48,6 +50,9 @@ variable {n : ℕ}
 
 /-- The number of gates of the list `S` that act on the site `v`. -/
 def siteGates (v : Fin n) (S : List (Edge n)) : ℕ := S.countP fun e => decide (e.1.1 = v ∨ e.1.2 = v)
+
+/-- The number of gates of the list `S` with exactly one end in `A`. -/
+def cutGates (A : Finset (Fin n)) (S : List (Edge n)) : ℕ := S.countP fun e => decide (¬(e.1.1 ∈ A ↔ e.1.2 ∈ A))
 
 /-- The lower bound on the number of gates at each site in the two theorems below: `((n−1) log q² − log C)/log(q²+1)`.
 -/
@@ -80,13 +85,22 @@ def RelRandomEdgeOrderLower : Prop :=
       ((reE G : ℝ) - cutEdges G A) * (((k : ℝ) - 1) * Real.log (16 / 15) - Real.log C) ≤ cutEdges G A * T
 
 /-- **Random gates: the size of the set counts.** There are absolute constants `c > 0` and `k₀` with the following
-property. Let `T` gates on independent pairs of sites with distribution `w` form a weak `k`-design with relative error
-`ε ≤ 1`, `k₀ ≤ k` and `k² ≤ q^n`. Then for every set `A` that is crossed with probability `p = cutW w A ≤ 1/2`, the mean
-number `p T` of gates across `A` is at least `c k min(|A|, |Aᶜ|, log (2k))`. -/
+property. Let `T` gates on independent pairs of `n ≥ 3` sites with distribution `w` form a weak `k`-design with relative
+error `ε ≤ 1`, `k₀ ≤ k` and `k² ≤ q^n`. Then for every set `A` the mean number `cutW w A · T` of gates across `A` is at
+least `c k min(|A|, |Aᶜ|, log (2k))`. For `n = 2` this is false: one gate is Haar. -/
 def RelRandomEdgeBoundaryLower : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ k₀ : ℕ, ∀ (n q k T : ℕ) (w : Edge n → ℝ) (A : Finset (Fin n)) (ε : ℝ),
-    2 ≤ q → k₀ ≤ k → k ^ 2 ≤ q ^ n → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → cutW w A ≤ 1 / 2 → 0 < ε → ε ≤ 1 →
+    2 ≤ q → 3 ≤ n → k₀ ≤ k → k ^ 2 ≤ q ^ n → (∀ e, 0 ≤ w e) → ∑ e, w e = 1 → 0 < ε → ε ≤ 1 →
     IsRelativeDesign (randomEdgeLaw q w T) k ε → c * (k * cutCap k A) ≤ cutW w A * T
+
+/-- **Every fixed or random schedule: the size of the set counts.** There are absolute constants `c > 0` and `k₀` with
+the following property. Let the circuit with random schedule `X` be a weak `k`-design with relative error `ε ≤ 1`, `k₀ ≤ k`
+and `k² ≤ q^n`. Then for every set `A` of sites the mean number `m` of gates with exactly one end in `A` satisfies
+`c k min(|A|, |Aᶜ|, log (2k)) ≤ (q⁴ − 1) log (k + 1) m`. -/
+def RelCutSizeOrderLower : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ k₀ : ℕ, ∀ (n q k : ℕ) (X : RandomSchedule n) (A : Finset (Fin n)) (ε : ℝ),
+    2 ≤ q → k₀ ≤ k → k ^ 2 ≤ q ^ n → 0 < ε → ε ≤ 1 → IsRelativeDesign (scheduleLaw q X) k ε →
+      c * (k * cutCap k A) ≤ ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * X.mean fun S => (cutGates A S : ℝ)
 
 /-- **Fixed circuits: the number of gates across a cut grows linearly in `k`.** Let the circuit with the fixed schedule
 `S` be a weak `k`-design with relative error `ε`, and let `A` be a set of sites with `1 ≤ k ≤ q^|A|` and
@@ -111,14 +125,15 @@ def RelSiteOrderLower : Prop :=
       ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤
         ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * X.mean fun S => (siteGates v S : ℝ)
 
-/-- **Random matchings: growth with `k`**, order `k / log k` layers for fixed `q`. If `T` independent uniformly random
-maximum matchings of the complete graph on `n ≥ 2` sites form a weak `k`-design, `1 ≤ k ≤ q^n`, with relative error `ε`,
-then `(k − 1) log(16/15) − log(1 + ε) ≤ (q⁴ − 1) log(k + 1) T`. -/
+/-- **Random matchings: growth with `k`**, order `k / log (1 + min(n, k))` layers for fixed `q`. If `T` independent
+uniformly random maximum matchings of the complete graph on `n ≥ 2` sites form a weak `k`-design, `1 ≤ k ≤ q^n`, with
+relative error `ε`, then `(k − 1) log(16/15) − log(1 + ε)` is at most `(q⁴ − 1) log(k + 1) T`, and for `n ≥ 3` also at
+most `2 T log n`. -/
 def RelMatchingOrderLower : Prop :=
   ∀ (n q k T : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → k ≤ q ^ n →
     IsRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε →
-      ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤
-        ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * T
+      ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤ ((q : ℝ) ^ 4 - 1) * Real.log ((k : ℝ) + 1) * T ∧
+      (3 ≤ n → ((k : ℝ) - 1) * Real.log (16 / 15) - Real.log (1 + ε) ≤ 2 * Real.log n * T)
 
 end StrongKDesign
 
