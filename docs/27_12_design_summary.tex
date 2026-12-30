@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[letterpaper,margin=0.6in,top=0.45in,bottom=0.55in,footskip=0.28in]{geometry}
+\usepackage[letterpaper,margin=0.6in,top=0.4in,bottom=0.45in,footskip=0.25in]{geometry}
 \usepackage{amsmath,amssymb,array,booktabs,xcolor}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -38,7 +38,7 @@
 
 \smallskip
 {\large\textbf{Highlights}}
-\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}
 \highlight{1}{Weak 2-designs and anticoncentration are controlled by connectedness}
 On every geometry, connecting all sites order $\log n$ times is enough for a weak relative-error 2-design. Furthermore, the depth at which the design forms is essentially the depth at which the circuit anticoncentrates. For any fixed layout, with $\TAC(\eps)$ and $\Trel(\eps)$ the depths at which each happens with error~$\eps$,
 \[ \TAC(\eps)\;\le\;\Trel(\eps)\;\le\;\TAC(\eps)+C\,\ell, \]
@@ -52,7 +52,7 @@ On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at mo
 \highlight{3}{$k$-designs form soon after 2-designs}
 Once a circuit is a 2-design, it does not take much longer to become a $k$-design. Let $T_k(\eps)$ be the time to reach a $k$-design with error~$\eps$. For weak relative error and any fixed circuit that takes $O(n)$ gates to connect all sites, counted in connections,
 \[ T_k(\eps)\;\le\;C\,\bigl(T_2(\eps)+k\bigr). \]
-1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
+1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong relative error, $9k$ strong 2-designs in a row form a strong $k$-design, for every circuit of Haar-random two-site gates. For random edges the factor $k$ is necessary. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
 \[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps^4/k^6\bigr)+C\,k\log k\,\log(nk/\eps). \]
 For random edges of any connected graph, with $\ell$ as above,
 \begin{align*}
