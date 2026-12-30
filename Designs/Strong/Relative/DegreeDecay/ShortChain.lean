@@ -7,7 +7,7 @@ import RqcLean.Haar.Weingarten.GateAverage
 The interval `[s, s + m)` of a chain of `n` sites of dimension `q` starts at an even site. The Casimir operators of the
 shorter intervals `[s, s + i)`, divided by their dimensions, and the averages over the edges of the interval satisfy the
 assumptions of `WeightedChain` (`RqcLean/Matrix/Projections/WeightedChain.lean`). The inequality for one gate comes from
-`LieAction.exists_integral_conj_le_site`, and for qubits from `LieAction.exists_integral_conj_le`: the average over an
+`LieAction.integral_conj_le_site`, and for qubits from `LieAction.exists_integral_conj_le`: the average over an
 edge absorbs the gates on that edge, so a weight between two copies of the average may be replaced by its mean over the
 gate.
 
@@ -43,7 +43,7 @@ open PathGap (Op edgeTwirlL)
 section Gate
 
 /-- The bound for the average over one gate on two sites of dimension `q`, with given constants `κ` and `L` and
-exponents `p` and `p'`. `LieAction.exists_integral_conj_le_site` gives it with `p = 0` and `p' = 1`, and
+exponents `p` and `p'`. `LieAction.integral_conj_le_site` gives it with `p = 0` and `p' = 1`, and
 `LieAction.exists_integral_conj_le` for qubits with `p = 1/9` and `p' = 8/9`. -/
 def GateAverageBound (q : ℕ) (κ L p p' : ℝ) : Prop :=
   ∀ {α H : Type} [Fintype α] [DecidableEq α] [Nonempty α] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -378,9 +378,14 @@ theorem exists_intervalDecay_of_siteMoments {q : ℕ} (hq : 2 ≤ q) {W : Type} 
     rwa [e1] at h
   obtain ⟨κ, hκ1, hκ2⟩ := exists_between h2
   have hκ0 : 0 < κ := (inv_pos.2 hq0).trans hκ1
-  obtain ⟨L, hL, hb⟩ := LieAction.exists_integral_conj_le_site (δ₂ := Fin q) he hmom' hmu0
-    (by rwa [Fintype.card_fin]) hκ0 (by rwa [Fintype.card_fin])
-  refine intervalDecay_of_gateAverageBound hq (p := 0) (p' := 1) le_rfl (zero_add 1) ?_ (hκ2.trans_le h1) hL hb
+  have h3 : mu * (Fintype.card (Fin q) : ℝ) ^ 2 ≤ 1 := by rwa [Fintype.card_fin]
+  have h4 : κ < mu * (Fintype.card (Fin q) : ℝ) ^ 2 := by rwa [Fintype.card_fin]
+  obtain ⟨L, hL⟩ : ∃ L, L = Rqc.gateRootConst (siteGateConst (Fin q) (Fin q) (Fintype.card W) M₄ hmu0 h3) κ
+    (Fintype.card (Fin q × Fin q) * Fintype.card (Fin q × Fin q) - 1) 8 := ⟨_, rfl⟩
+  have hL1 : 1 ≤ L := hL.symm ▸ Rqc.one_le_gateRootConst _ _ _ _
+  have hb : GateAverageBound q κ L 0 1 := fun {α H} _ _ _ _ _ _ _ P =>
+    P.integral_conj_le_site he hmom' hmu0 h3 hκ0 h4 hL.ge
+  refine intervalDecay_of_gateAverageBound hq (p := 0) (p' := 1) le_rfl (zero_add 1) ?_ (hκ2.trans_le h1) hL1 hb
   rwa [sub_zero, Real.rpow_neg_one]
 
 /-- **The two layers of an interval of qubits** (Li, Proposition 30). -/

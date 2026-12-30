@@ -13,12 +13,12 @@ application `S` is a joint eigenspace of the Casimir operators of the first `i -
 chain, with eigenvalues `v'` and `v`, and `v'/A + B v Q g` is the Casimir operator of the first `i` sites after
 conjugation by the gate `g` on the sites `i, i + 1`, where `A` and `B` are the squared dimensions of these two sites.
 
-* `GateRoot.exists_integral_le_scale`: with `scale = L + v'/A + λ (B v - v'/A) = y^512`, the average of
+* `GateRoot.integral_le_scale`: with `scale = L + v'/A + λ (B v - v'/A) = y^512`, the average of
   `(L + v'/A + B v Q g)^(-1/512)` over a Haar random gate is at most `y⁻¹ (1 + D / y) • 1`. Here `λ ≤ 1` is such that
   the scalar functions `ξ` of the gate that belong to the form have `E ξ^(-1/512) ≤ λ^(-1/512)`, and `D` depends only on
   the constants in `IsGateForm` and on the number of indices `s`.
-* `exists_gate_root_const_site`: for every `κ < λ B ≤ 1` and all large `L` the average is at most
-  `κ^(-1/512) (L + v)^(-1/512) • 1`.
+* `gate_root_const_site`: for every `κ < λ B ≤ 1` and all `L ≥ gateRootConst G κ n C₁` (an explicit number) the average
+  is at most `κ^(-1/512) (L + v)^(-1/512) • 1`.
 * `exists_gate_root_const`: for two qubits (`A = B = 4`, `λ = 10/89`) there is an absolute constant `κ` with
   `2^(-7/9) < κ < 1` such that, for all large `L`,
   `E (L + v'/4 + 4 v Q g)^(-1/512) ≤ κ^(-1/512) (L + v')^(-1/(9 * 512)) (L + v)^(-8/(9 * 512)) • 1`.
@@ -53,7 +53,7 @@ structure GateConst where
   one_le_M₄ : 1 ≤ M₄
 
 /-- The assumptions on the operators `Y s t`, the coefficients `P g s t` and the operators `Q g` in
-`exists_gate_root_const_site`.
+`gate_root_const_site`.
 
 * `Y` is symmetric in its two indices, consists of self-adjoint operators of norm at most `1`, is positive semidefinite
   as a quadratic form, has trace `∑ s, Y s s = 1 - v'/(A B v)`, and its commutators are at most `C₁ v^(-1/2)`.
@@ -643,22 +643,30 @@ end Main
 
 /-! ### The average in units of the scale -/
 
+/-- The constant in front of `1 / y` in `integral_le_scale`, for `n` indices and the constant `C₁` in the commutator
+bound. -/
+def scaleConst (G : GateConst) (n : ℕ) (C₁ : ℝ) : ℝ := 2 * errConst G ((n * n : ℕ) : ℝ) |C₁| + G.M₄
+
+theorem scaleConst_nonneg (G : GateConst) (n : ℕ) (C₁ : ℝ) : 0 ≤ scaleConst G n C₁ := by
+  have h1 : 0 ≤ errConst G ((n * n : ℕ) : ℝ) |C₁| := errConst_nonneg G (Nat.cast_nonneg _) (abs_nonneg _)
+  have h2 := G.one_le_M₄
+  unfold scaleConst
+  linarith only [h1, h2]
+
 /-- **The average of `(L + v'/A + B v Q g)^(-1/512)` in units of the scale.** Let `L ≥ 1`, `y ≥ 1` and
 `y^512 = L + v'/A + lam (B v - v'/A)`. The average is at most `y⁻¹ (1 + D / y) • 1`, where `D` depends only on the
-constants `G` and `C₁` and on the number `n` of indices. -/
-theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D : ℝ, 0 ≤ D ∧
-    ∀ {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S]
-      [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ}
-      {Q : UGι ι → S →L[ℂ] S},
-      Fintype.card υ = n → IsGateForm G C₁ v v' Y P Q → ∀ {L y : ℝ}, 1 ≤ L → 1 ≤ y →
-      y ^ 512 = L + v' / G.A + G.lam * (G.B * v - v' / G.A) →
-      ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
-        ≤ (y⁻¹ * (1 + D / y)) • (1 : S →L[ℂ] S) := by
+constants `G` and `C₁` and on the number `n` of indices (`scaleConst`). -/
+theorem integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) {ι S υ : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ}
+    {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n)
+    (hD : IsGateForm G C₁ v v' Y P Q) {L y : ℝ} (hL : 1 ≤ L) (hy : 1 ≤ y)
+    (hscale : y ^ 512 = L + v' / G.A + G.lam * (G.B * v - v' / G.A)) :
+    ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
+      ≤ (y⁻¹ * (1 + scaleConst G n C₁ / y)) • (1 : S →L[ℂ] S) := by
   have hE0 : 0 ≤ errConst G ((n * n : ℕ) : ℝ) |C₁| := errConst_nonneg G (Nat.cast_nonneg _) (abs_nonneg _)
   have hM4 := G.one_le_M₄
   have hM0 : 0 ≤ G.M₄ := by linarith only [hM4]
-  refine ⟨2 * errConst G ((n * n : ℕ) : ℝ) |C₁| + G.M₄, by positivity, ?_⟩
-  intro ι S υ _ _ _ _ _ _ _ v v' Y P Q hn hD L y hL hy hscale
+  unfold scaleConst
   rcases subsingleton_or_nontrivial S with hS | hS
   · exact (Subsingleton.elim _ _).le
   have hcard : (Fintype.card (υ × υ) : ℝ) = ((n * n : ℕ) : ℝ) := by rw [Fintype.card_prod, hn]
@@ -759,26 +767,31 @@ theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D 
 end GateRoot
 
 open GateRoot in
-/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`. For every
-number `n` of indices and every constant `C₁` in the commutator bound there is `L₀ ≥ 1`, such that for all `L ≥ L₀` and
-all data as in `IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most
-`κ^(-1/512) (L + v)^(-1/512) • 1`. -/
-theorem exists_gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B)
-    (hG : G.lam * G.B ≤ 1) (n : ℕ) (C₁ : ℝ) : ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
-    ∀ {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S]
-      [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ}
-      {Q : UGι ι → S →L[ℂ] S}, Fintype.card υ = n → IsGateForm G C₁ v v' Y P Q →
-      ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
-        ≤ (κ ^ (-(1 / 512) : ℝ) * (L + v) ^ (-(1 / 512) : ℝ)) • (1 : S →L[ℂ] S) := by
-  obtain ⟨D, hD0, hmain⟩ := exists_integral_le_scale G n C₁
+/-- The threshold for `L` in `gate_root_const_site`, for `n` indices and the constant `C₁` in the commutator bound. -/
+def gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : ℝ :=
+  max 1 ((scaleConst G n C₁ / ((G.lam * G.B / κ) ^ (1 / 512 : ℝ) - 1)) ^ 512)
+
+theorem one_le_gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : 1 ≤ gateRootConst G κ n C₁ := le_max_left _ _
+
+open GateRoot in
+/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`, let `n` be the
+number of indices and `C₁` the constant in the commutator bound. For all `L ≥ gateRootConst G κ n C₁` and all data as in
+`IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most `κ^(-1/512) (L + v)^(-1/512) • 1`. -/
+theorem gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B) (hG : G.lam * G.B ≤ 1) (n : ℕ)
+    (C₁ : ℝ) {L : ℝ} (hL : gateRootConst G κ n C₁ ≤ L) {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S]
+    [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S}
+    {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n) (hform : IsGateForm G C₁ v v' Y P Q) :
+    ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
+      ≤ (κ ^ (-(1 / 512) : ℝ) * (L + v) ^ (-(1 / 512) : ℝ)) • (1 : S →L[ℂ] S) := by
+  have hD0 := scaleConst_nonneg G n C₁
+  rw [gateRootConst] at hL
+  set D : ℝ := scaleConst G n C₁ with hD
   set ρ : ℝ := G.lam * G.B / κ with hρ
   have hρ1 : 1 < ρ := (one_lt_div hκ0).2 hκ
   have hρ0 : 0 < ρ := by linarith only [hρ1]
   have hκρ : κ * ρ = G.lam * G.B := mul_div_cancel₀ _ hκ0.ne'
   set η : ℝ := ρ ^ (1 / 512 : ℝ) - 1 with hη
   have hη0 : 0 < η := sub_pos.2 (Real.one_lt_rpow hρ1 (by norm_num))
-  refine ⟨max 1 ((D / η) ^ 512), le_max_left _ _, fun L hL => ?_⟩
-  intro ι S υ _ _ _ _ _ _ _ v v' Y P Q hn hform
   have hL1 : 1 ≤ L := (le_max_left _ _).trans hL
   have hL2 : (D / η) ^ 512 ≤ L := (le_max_right _ _).trans hL
   have hv := hform.v_pos
@@ -830,7 +843,7 @@ theorem exists_gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (
           rw [Real.mul_rpow (by positivity) hLv.le, Real.mul_rpow hκ0.le hρ0.le]
           ring
       _ = _ := by rw [h5, mul_one]
-  exact (hmain hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
+  exact (integral_le_scale G n C₁ hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
 
 open GateRoot in
 /-- **Average of a small negative power over a random gate** (Li, arXiv 2612.28380, Lemma 26, on one eigenspace). There
@@ -855,7 +868,8 @@ theorem exists_gate_root_const : ∃ κ : ℝ, (2 : ℝ) ^ (-(7 / 9) : ℝ) < κ
       norm_num
     rw [e]
     exact Real.rpow_lt_rpow (by norm_num) (by norm_num) (by norm_num)
-  obtain ⟨D, hD0, hmain⟩ := exists_integral_le_scale qubitGateConst n C₁
+  have hD0 := scaleConst_nonneg qubitGateConst n C₁
+  set D : ℝ := scaleConst qubitGateConst n C₁ with hD
   -- the room between `κ` and the constant of `scale_ge`
   set ρ : ℝ := (103 / 100 : ℝ) ^ (1 / 9 : ℝ) with hρ
   have hρ1 : 1 < ρ := Real.one_lt_rpow (by norm_num) (by norm_num)
@@ -917,6 +931,6 @@ theorem exists_gate_root_const : ∃ κ : ℝ, (2 : ℝ) ^ (-(7 / 9) : ℝ) < κ
           rw [Real.mul_rpow (by positivity) hW0.le, Real.mul_rpow hκ0.le hρ0.le]
           ring
       _ = _ := by rw [h5, h4, mul_one, mul_assoc]
-  exact (hmain hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
+  exact (integral_le_scale qubitGateConst n C₁ hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
 
 end Rqc
