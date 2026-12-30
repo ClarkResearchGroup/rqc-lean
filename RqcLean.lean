@@ -196,6 +196,7 @@ import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
 import RqcLean.Matrix.Projections.Resolvent
+import RqcLean.Matrix.Projections.SpectralStep
 import RqcLean.Matrix.Projections.SpinTriangle
 import RqcLean.Matrix.Projections.ThreeProjections
 import RqcLean.Matrix.Projections.TwoLayers
