@@ -3259,3 +3259,10 @@ follow from it (`HM/Steps/Corollaries`).
 | `RateDecay.*`, `exists_rateDecay`, `CopyFamily.{le_exp, le_decay, exists_start}`, `copy_pow_le`, `half_le_log_two_mul` (`HM/Merging/CopyRecursion`) | deleted with the file; `hsN_partCE_singlesP_le_of_rates` (`HM/Merging/ManyRates`) replaces the recursion they served |
 | `CopyChan.*`, `copyChan_{id, gateCE, chanList}`, `normFam_mk`, `copyFamily_normFam` (`HM/Merging/CopyChannels`) | deleted with the file; `DropChan` replaces them |
 | `siteGap_*`, `two_mul_overlap_le` (`HM/Merging/SiteGap`) | deleted with the file; `RegionProj.merge` (`HM/Merging/BlockGap`) replaces them |
+
+## One-site twirls on two copies (30 December 2026)
+
+| old | new |
+|---|---|
+| `TwoMat` (`Misc/Designs/ExactTwoDesigns/Basics`) and everything up to `ext_of_wallOp` in `Misc/Designs/ExactTwoDesigns/SiteTwirl` | `Designs/CutBounds/SiteTwirl` |
+| `hsN_chanList_le_of_windows`, `hsN_chanList_sub_haarCE_le_of_windows` (`Designs/Weak/Relative/HigherMoments/Merging/WindowGap`) | same names; the hypothesis is the contraction of one window instead of a potential |

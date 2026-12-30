@@ -1018,6 +1018,12 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
 #print axioms StrongKDesign.sqNorm_moment_sub_le_of_potRec
+-- The best constant for two copies, which one-dimensional brickwork attains (statements in Results/SpectralGap.lean,
+-- proofs in Designs/Weak/Relative/SecondMoments/{WindowGap, BrickworkExtremal}.lean)
+#print axioms StrongKDesign.twoCopyWindowGap
+#print axioms StrongKDesign.twoCopyWindowProductGap
+#print axioms StrongKDesign.brickworkTwoCopyNorm
+#print axioms StrongKDesign.brickworkExtremalTwoCopies
 -- The same for random edges (statements in Results/Weak/Relative/HigherMoments.lean and
 -- Designs/Weak/Relative/HigherMoments/RandomEdges/Statement.lean)
 #print axioms StrongKDesign.relRandomEdge

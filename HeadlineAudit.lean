@@ -61,6 +61,10 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
+#print axioms StrongKDesign.twoCopyWindowGap
+#print axioms StrongKDesign.twoCopyWindowProductGap
+#print axioms StrongKDesign.brickworkTwoCopyNorm
+#print axioms StrongKDesign.brickworkExtremalTwoCopies
 
 /-! ### `Results/Strong/Additive/SecondMoments/Criteria.lean` -/
 
@@ -319,6 +323,10 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 
 example : StrongKDesign.WindowGap := StrongKDesign.windowGap
 example : StrongKDesign.WindowProductGap := StrongKDesign.windowProductGap
+example : StrongKDesign.TwoCopyWindowGap := StrongKDesign.twoCopyWindowGap
+example : StrongKDesign.TwoCopyWindowProductGap := StrongKDesign.twoCopyWindowProductGap
+example : StrongKDesign.BrickworkTwoCopyNorm := StrongKDesign.brickworkTwoCopyNorm
+example : StrongKDesign.BrickworkExtremalTwoCopies := StrongKDesign.brickworkExtremalTwoCopies
 example : StrongDesign.InfluenceUpper := StrongDesign.influenceUpper
 example : StrongDesign.InfluenceLower := StrongDesign.influenceLower
 example : StrongDesign.ConnectivityTheorem := StrongDesign.connectivityTheorem

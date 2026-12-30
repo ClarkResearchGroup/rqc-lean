@@ -21,7 +21,7 @@ Folders of `Results/`:
 |---|---|
 | `Definitions/` | the definitions of approximate designs and of the laws of circuits, and how the definitions are related |
 | `Constants.lean`, `ConstantsInternal.lean` | the constants and counts that occur in the statements; what these constants unfold to |
-| `SpectralGap.lean` | the spectral gap of every circuit that connects all sites, for every number of copies |
+| `SpectralGap.lean` | the spectral gap of every circuit that connects all sites, for every number of copies; for two copies the best constant, which one-dimensional brickwork attains |
 | `Strong/Additive/`, `Strong/Relative.lean` | upper bounds for queries to `U`, `Uᵀ`, `U†`, `Ū`, with additive and with relative error |
 | `Weak/Additive.lean`, `Weak/AdditiveFromRelative.lean`, `Weak/Relative/` | upper bounds for queries to `U` only |
 | `LowerBounds/` | necessary numbers of gates and layers |
@@ -41,7 +41,7 @@ Folders of `Designs/`:
 | `Strong/Additive/SecondMoments/` | strong 2-designs per architecture: `Sweeps/`, `RandomEdges/`, `Matchings/`, `Trees/`; `ArchitecturesStatement.lean` has variants of the explicit bounds that are not in `Results/` |
 | `Strong/Additive/HigherMoments/` | strong `k`-designs: `Criteria/` (any fixed circuit with enough connected windows), `Sweeps/` (with designed schedules in `Sweeps/Chosen/`), `RandomEdges/`, `Matchings/` |
 | `Strong/Relative/` | strong `k`-designs with relative error: one-dimensional brickwork, random matchings, uniformly random pairs; `BurnIn.lean` has the criterion behind the three. `DegreeDecay/`: Theorem 19 of Li for every `q` (two brickwork layers contract traceless operators on `j` copies by a power of `j`), and the depth `n k / log k` for brickwork, matchings and grids |
-| `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture |
+| `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture; `WindowGap.lean`, `BrickworkExtremal.lean`: the best spectral gap for two copies among all circuits that connect `n` sites, which one-dimensional brickwork attains |
 | `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Steps/` (circuits with independent random steps, `relIndependentSteps`; fixed circuits and random gates are special cases), `Merging/` (the merging inequality and the recursion in the number of copies; `Capped*.lean`, `LevelRecursion.lean`: removing copies when small blocks remain; `ManyRates.lean`: gains at one or several rates; `WindowGap.lean`: the spectral gap of every circuit that connects all sites, from any potential of the merge recursion), `Criteria/` (any fixed circuit), `RandomEdges/`, `Matchings/`, `Brickwork/` (depth `k + log(n/ε)`). `RandomEdges/Boundary.lean`, `RandomEdges/MatchedCut.lean`, `Criteria/Boundary.lean`, `BoundaryExamples.lean`: bounds through the boundaries of all sets, where a set counts with at most `log 2k` sites; `Criteria/Boundary.lean` is for fixed circuits, with weights of the gates of a window that may depend on the set |
 | `LowerBounds/` | proofs of lower bounds on designs that no upper-bound proof uses, one folder per theorem. Guide: `Designs/LowerBounds/README.md` |
 
@@ -120,8 +120,9 @@ Projects with their own README describe their layout there.
     which is itself stated with `IsStrongDesign`;
   - `MixedRandomBound`, `MixedFixedBound`, `RelRandomEdgeOrderLower`, `ChainRelLower`: `SecRelUpper`, because they need less than a design;
     `GridDBrickworkDepthLower`: `tau`.
-  - `WindowGap`, `WindowProductGap` (`Results/SpectralGap.lean`): the average `moment` and the Hilbert–Schmidt norm, because they bound a
-    spectral gap and are not statements about designs.
+  - `WindowGap`, `WindowProductGap`, `TwoCopyWindowGap`, `TwoCopyWindowProductGap`, `BrickworkTwoCopyNorm`, `BrickworkExtremalTwoCopies`
+    (`Results/SpectralGap.lean`): the average `moment` and the Hilbert–Schmidt norm, because they bound a spectral gap and are not statements
+    about designs.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Strong/Additive/SecondMoments/Trees/`; tree bounds that follow directly from a
   general theorem stay with that theorem.
 - **Lower bounds.** The proof of a lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem, and its statement in
