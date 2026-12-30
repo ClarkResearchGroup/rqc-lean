@@ -10,8 +10,8 @@ Elementary inequalities between `cutCap k A = min(|A|, |Aᶜ|, log (2k))`, which
 ## Main results
 
 * `capLen q k`: the smallest `m` with `2 k² ≤ q^m`; `capLen_le`: it is at most `5 log (2k)`.
-* **`mul_restCap_le_sum`**: if `h · cutCap k A ≤ f A` for every nonempty proper set, then `h · restCap m B P` is at most five
-  times the sum of `f` over the nonempty blocks of `P`, for a largest block `B`.
+* **`mul_restCap_le_sum`**: if `h · cutCap k A ≤ f A` for every nonempty proper set, then `h · restCap m B P` is at most
+  five times the sum of `f` over the nonempty blocks of `P`, for a largest block `B`.
 -/
 
 noncomputable section
@@ -44,9 +44,9 @@ theorem half_le_cutCap {k : ℕ} (hk : 1 ≤ k) {A : Finset (Fin n)} (hA : A.Non
     1 / 2 ≤ cutCap k A := by
   sorry
 
-/-- **The boundaries of the blocks.** If `h · cutCap k A ≤ f A` for every nonempty proper set `A` and `f ≥ 0`, then for a
-largest block `B` of `P` the number `restCap (capLen q k) B P`, times `h / 5`, is at most the sum of `f` over the nonempty
-blocks of `P`. -/
+/-- **The boundaries of the blocks.** If `h · cutCap k A ≤ f A` for every nonempty proper set `A` and `f ≥ 0`, then for
+a largest block `B` of `P` the number `restCap (capLen q k) B P`, times `h / 5`, is at most the sum of `f` over the
+nonempty blocks of `P`. -/
 theorem mul_restCap_le_sum (hq : 2 ≤ q) {k : ℕ} (hk : 1 ≤ k) {h : ℝ} (hh : 0 ≤ h) {f : Finset (Fin n) → ℝ}
     (hf0 : ∀ A, 0 ≤ f A) (hf : ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ f A)
     {P : List (Finset (Fin n))} (hP : ValidP P) {B : Finset (Fin n)} (hB : B ∈ P) (hmax : ∀ A ∈ P, A.card ≤ B.card) :

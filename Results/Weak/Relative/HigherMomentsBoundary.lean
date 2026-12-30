@@ -19,9 +19,10 @@ across `A`) for every `A`. The count is `(k + log n) / h`, without a logarithm. 
 their constants depend on `q` only (and on the dimension of the grid).
 
 * `RelRandomEdgeBoundary`: random gates with any distribution of the pairs. By `RelRandomEdgeBoundaryLower`
-  (`Results/LowerBounds/RelativeError.lean`) order `k / h` gates are necessary, so for `k ≥ log n` and fixed `ε` the order
-  is right for every distribution in which the worst set is crossed with probability at most `1/2`.
-* `RelRandomPairsLinear`: `C n (k + log (n/ε))` uniformly random pairs of sites, as in Theorem 1 of Li (arXiv 2612.28380).
+  (`Results/LowerBounds/RelativeError.lean`) order `k / h` gates are necessary, so for `k ≥ log n` and fixed `ε` the
+  order is right for every distribution in which the worst set is crossed with probability at most `1/2`.
+* `RelRandomPairsLinear`: `C n (k + log (n/ε))` uniformly random pairs of sites, as in Theorem 1 of Li (arXiv
+  2612.28380).
 * `RelGridRandomEdge`: random edges of a grid in `D` dimensions, `C n ((k + log n) (log 2k)^(1/D) + log (1/ε))` gates.
 * `RelWindowsBoundary`: fixed circuits in which every window contains all edges of a graph `G`, in any order. For
   graphs of bounded degree with `cutEdges G A ≥ η min(|A|, |Aᶜ|)` (expanders) order `k + log (n/ε)` windows are enough.
@@ -38,10 +39,10 @@ open StrongDesign
 open ApproxDesign (IsRelativeDesign circuitLaw randomEdgeLaw)
 
 /-- **Weak relative-error `k`-designs from random gates, in terms of the boundaries of small sets.** Each gate acts on a
-pair of sites drawn independently from a probability distribution `w`. Suppose that a gate has exactly one end in `A` with
-probability at least `c > 0` and at least `h · min(|A|, |Aᶜ|, log (2k))`, `h > 0`, for every nonempty proper set `A` of
-sites. If `k⁸ ≤ qⁿ`, then `T ≥ C ((k + log n) / h + log(1/ε) / c)` gates form a weak `k`-design with relative error
-`ε ≤ 1`. `C` depends on `q` only. -/
+pair of sites drawn independently from a probability distribution `w`. Suppose that a gate has exactly one end in `A`
+with probability at least `c > 0` and at least `h · min(|A|, |Aᶜ|, log (2k))`, `h > 0`, for every nonempty proper set
+`A` of sites. If `k⁸ ≤ qⁿ`, then `T ≥ C ((k + log n) / h + log(1/ε) / c)` gates form a weak `k`-design with relative
+error `ε ≤ 1`. `C` depends on `q` only. -/
 def RelRandomEdgeBoundary : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧ ∀ (n k T : ℕ) (w : Edge n → ℝ) (c h ε : ℝ),
     2 ≤ n → 1 ≤ k → k ^ 8 ≤ q ^ n → 0 < ε → ε ≤ 1 → 0 < c → IsCutBoundE w c → 0 < h →
@@ -66,10 +67,10 @@ def RelGridRandomEdge : Prop :=
       IsRelativeDesign (randomEdgeLaw q (reW G) T) k ε
 
 /-- **Fixed circuits that contain every edge of a graph.** Let `G` be a connected graph with degrees at most `Δ`, and
-suppose that at least `h · min(|A|, |Aᶜ|, log (2k))` edges, `h > 0`, lead out of every nonempty proper set `A` of sites. If
-`k⁸ ≤ qⁿ`, then every fixed schedule with `K ≥ C (Δ (k + log n) / h + log(1/ε))` disjoint windows, each of which contains
-every edge of `G`, is a weak `k`-design with relative error `ε ≤ 1`. The order of the gates in a window is arbitrary, and
-there may be any other gates in and between the windows. `C` depends on `q` only. -/
+suppose that at least `h · min(|A|, |Aᶜ|, log (2k))` edges, `h > 0`, lead out of every nonempty proper set `A` of sites.
+If `k⁸ ≤ qⁿ`, then every fixed schedule with `K ≥ C (Δ (k + log n) / h + log(1/ε))` disjoint windows, each of which
+contains every edge of `G`, is a weak `k`-design with relative error `ε ≤ 1`. The order of the gates in a window is
+arbitrary, and there may be any other gates in and between the windows. `C` depends on `q` only. -/
 def RelWindowsBoundary : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∃ C : ℝ, 0 < C ∧
     ∀ (n k Δ L K : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Fin L → Edge n) (h ε : ℝ),
@@ -79,8 +80,8 @@ def RelWindowsBoundary : Prop :=
       IsRelativeDesign (circuitLaw q S) k ε
 
 /-- **Brickwork on a grid.** On the `D`-dimensional grid with `n = L^D` sites, if `k⁸ ≤ qⁿ`, then `2 D s` layers with
-`s ≥ C ((k + log n) (log 2k)^(1/D) + log(1/ε))` form a weak `k`-design with relative error `ε ≤ 1`, for every order `σ` of
-the `2 D` layers. `C` depends on `q` and `D` only. -/
+`s ≥ C ((k + log n) (log 2k)^(1/D) + log(1/ε))` form a weak `k`-design with relative error `ε ≤ 1`, for every order `σ`
+of the `2 D` layers. `C` depends on `q` and `D` only. -/
 def RelGridBrickwork : Prop :=
   ∀ q D : ℕ, 2 ≤ q → 1 ≤ D → ∃ C : ℝ, 0 < C ∧ ∀ (L k s : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2),
     2 ≤ L → 1 ≤ k → k ^ 8 ≤ q ^ (L ^ D) → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →

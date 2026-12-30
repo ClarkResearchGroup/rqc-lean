@@ -29,8 +29,8 @@ positive order. This is the upper one of the two inequalities that define relati
   needs `p T ≥ c k min(|A|, |Aᶜ|, log (2k))`. So the count in `RelRandomEdgeBoundary`
   (`Results/Weak/Relative/HigherMomentsBoundary.lean`) has the right order in `k` for every distribution of the pairs.
 * `RelCutOrderLower`: fixed circuits. In a weak `k`-design with relative error the number of gates across every cut
-  grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for one-dimensional
-  brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
+  grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for
+  one-dimensional brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
 * `RelSiteOrderLower`, `RelMatchingOrderLower`: in a weak `k`-design with relative error every site has order
   `k / log k` gates, on average if the schedule is random. Random matchings therefore need order `k / log k` layers.
 -/
