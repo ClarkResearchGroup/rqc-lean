@@ -16,13 +16,49 @@ noncomputable section
 namespace StrongDesign.GridAdditive
 
 open StrongKDesign (torusBrickwork)
-open TorusWeak (decayRate_lt_one isDecayRate_decayRate two_div_le_decayRate)
+open StrongDesign (Edge brickwork)
+open GridWeak (slab)
+open TorusWeak (Paired decayRate decayRate_lt_one isDecayRate_decayRate two_div_le_decayRate torusBrickwork_eq)
 
+variable {n : ℕ}
+
+private theorem exists_append (lay : ℕ → List (Edge n)) {T T' : ℕ} (h : T ≤ T') :
+    ∃ S, (List.range T').flatMap lay = (List.range T).flatMap lay ++ S := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
+  exact ⟨_, by rw [List.range_add, List.flatMap_append]⟩
+
+/-- **The sharp depth of weak additive-error 2-designs from brickwork on the periodic grid.** -/
 theorem torusWeakAdditiveSharp : StrongKDesign.TorusWeakAdditiveSharp := by
-  sorry
+  intro q D σ hq hD hσ hpair
+  have h : Paired D σ := ⟨hσ, hpair⟩
+  refine ⟨decayRate q σ, isDecayRate_decayRate hq hD h, two_div_le_decayRate hq hD h, decayRate_lt_one hq hD h,
+    fun η hη => torusAdditive_upper hq hD h hη, fun η ε hη hε => ?_⟩
+  refine additive_lower hq hD h Even (fun L T => torusBrickwork L D T σ) (fun L T T' hT => exists_append _ hT)
+    (fun L P hL he => ?_) hη hε
+  have : NeZero L := ⟨by omega⟩
+  intro A R d M hA hne hd hdT hM
+  obtain ⟨B, h1, h2, h3⟩ := hasTranslates_tslab (q := q) (σ := revOrder σ) he (2 * D * P) A R d M hA hne hd hdT hM
+  refine ⟨B, h1, h2, fun I => ?_⟩
+  rw [torusBrickwork_eq, schedAct_tslab_reverse he h]
+  exact h3 I
 
+/-- **The lower bound for weak additive error on the open grid.** -/
 theorem gridWeakAdditiveLower : StrongKDesign.GridWeakAdditiveLower := by
-  sorry
+  intro q D σ hq hD hσ hpair
+  have h : Paired D σ := ⟨hσ, hpair⟩
+  refine ⟨decayRate q σ, isDecayRate_decayRate hq hD h, two_div_le_decayRate hq hD h, decayRate_lt_one hq hD h,
+    fun η ε hη hε => ?_⟩
+  have key := additive_lower hq hD h (fun _ => True) (fun L T => brickwork L D T σ)
+    (fun L T T' hT => exists_append _ hT) (fun L P hL _ => ?_) hη hε
+  · obtain ⟨L₀, hL₀⟩ := key
+    exact ⟨L₀, fun L T k hL hk hw => hL₀ L T k hL trivial hk hw⟩
+  intro A R d M hA hne hd hdT hM
+  obtain ⟨B, h1, h2, h3⟩ := hasTranslates_slab (q := q) (σ := revOrder σ) hL (2 * D * P) A R d M hA hne hd hdT hM
+  refine ⟨B, h1, h2, fun I => ?_⟩
+  have e : brickwork L D (2 * D * P) σ = slab L D σ 0 (2 * D * P) := by
+    rw [brickwork, slab, List.range_eq_range']
+  rw [e, schedAct_slab_reverse h]
+  exact h3 I
 
 end StrongDesign.GridAdditive
 

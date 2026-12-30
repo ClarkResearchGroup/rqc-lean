@@ -18,10 +18,10 @@ bounds already hold for the error against parallel queries, `WeakErrLe`.
   leading term is `1.12 log n`. All constants are explicit. The leading coefficient is not claimed to be optimal.
 * `TorusWeakAdditiveSharp`: the periodic grid, `D ≥ 2`. The sharp depth is `log n / (2 log (1/b))` for constant error,
   with the decay rate `b` of `TorusWeakRelSharp`: half the depth for relative error. This is an upper bound for `k = 2`
-  and a lower bound for every `k ≥ 2`. The value of `b` is not computed; for qubits in two dimensions the numerical value
-  `b ≈ 0.403` gives `0.55 log n`.
-* `GridWeakAdditiveSharp`: the open grid in two dimensions. The sharp depth is `log n / (2 log (1/b))` as on the periodic
-  grid, for errors down to a small power of `1/n`.
+  and a lower bound for every `k ≥ 2`. The value of `b` is not computed; for qubits in two dimensions the numerical
+  value `b ≈ 0.403` gives `0.55 log n`.
+* `GridWeakAdditiveSharp`: the open grid in two dimensions. The sharp depth is `log n / (2 log (1/b))` as on the
+  periodic grid, for errors down to a small power of `1/n`.
 * `GridWeakAdditiveLower`: the lower bound on the open grid in every dimension.
 -/
 
@@ -33,12 +33,12 @@ open Real
 open StrongDesign (Edge brickwork IsBrickOrder)
 open ApproxDesign (IsWeakDesign circuitLaw)
 
-/-- **Weak additive-error 2-designs from brickwork on the open `D`-dimensional grid.** `T` layers of brickwork on the grid
-of side `L` in `D ≥ 2` dimensions with independent Haar gates on `U(q²)`, `q ≥ 2`, form a weak 2-design with additive error
-`ε ≤ 1` if the two layers of each direction follow each other in the order `σ`,
+/-- **Weak additive-error 2-designs from brickwork on the open `D`-dimensional grid.** `T` layers of brickwork on the
+grid of side `L` in `D ≥ 2` dimensions with independent Haar gates on `U(q²)`, `q ≥ 2`, form a weak 2-design with
+additive error `ε ≤ 1` if the two layers of each direction follow each other in the order `σ`,
 `T ≥ log (L^D) / (4 log ((q² + 1)/(2 q))) + 10 D log (1/ε) + 500 D³ (1 + log (1 + log (L^D/ε)))`
-and `L ≥ 2000 D (1 + log (L^D/ε))²`. The leading term is half the one of `GridWeakRel` for relative error. The last term is
-of lower order, but larger than the first unless `n` is astronomically large. -/
+and `L ≥ 2000 D (1 + log (L^D/ε))²`. The leading term is half the one of `GridWeakRel` for relative error. The last
+term is of lower order, but larger than the first unless `n` is astronomically large. -/
 def GridWeakAdditive : Prop :=
   ∀ (q D L T : ℕ) (σ : ℕ → Fin D × Fin 2) (ε : ℝ), 2 ≤ q → 2 ≤ D → 0 < ε → ε ≤ 1 →
     IsBrickOrder D σ → (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
@@ -49,9 +49,10 @@ def GridWeakAdditive : Prop :=
 
 /-- **The sharp depth of weak additive-error 2-designs from brickwork on the periodic grid.** The side `L` is even, the
 dimension is `D ≥ 2`, `n = L ^ D`, and `σ` is any periodic order of the `2 D` layers in which the two layers of each
-direction follow each other. The number `b` is the decay rate per layer of the largest weight that a finite set can keep.
-* Depth `(1 + η) log (n/ε²) / (2 log (1/b))` gives a weak 2-design with additive error `ε`, for every `η > 0` once `L` is
-  large, for all `ε ≤ 1` with `log (1/ε) ≤ L ^ (1/3)`.
+direction follow each other. The number `b` is the decay rate per layer of the largest weight that a finite set can
+keep.
+* Depth `(1 + η) log (n/ε²) / (2 log (1/b))` gives a weak 2-design with additive error `ε`, for every `η > 0` once `L`
+  is large, for all `ε ≤ 1` with `log (1/ε) ≤ L ^ (1/3)`.
 * For no `k ≥ 2` and no constant `ε < 1` a depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k`
   parallel queries, once `L` is large.
 
@@ -67,9 +68,9 @@ def TorusWeakAdditiveSharp : Prop :=
         WeakErrLe (lawAvg (q := q) (torusBrickwork L D T σ).get) k ε →
           (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
 
-/-- **The lower bound of `TorusWeakAdditiveSharp` on the open grid.** For no `k ≥ 2` and no constant `ε < 1` brickwork of
-depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k` parallel queries, once the side is large. The
-decay rate `b` is the one of the infinite grid. -/
+/-- **The lower bound of `TorusWeakAdditiveSharp` on the open grid.** For no `k ≥ 2` and no constant `ε < 1` brickwork
+of depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k` parallel queries, once the side is
+large. The decay rate `b` is the one of the infinite grid. -/
 def GridWeakAdditiveLower : Prop :=
   ∀ (q D : ℕ) (σ : ℕ → Fin D × Fin 2), 2 ≤ q → 2 ≤ D → IsBrickOrder D σ →
     (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
@@ -78,10 +79,10 @@ def GridWeakAdditiveLower : Prop :=
         WeakErrLe (lawAvg (q := q) (brickwork L D T σ).get) k ε →
           (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
 
-/-- **The sharp depth of weak additive-error 2-designs from brickwork on the open two-dimensional grid**, `n = L²`. The number
-`b` is the decay rate of the infinite grid.
-* For every `η > 0` depth `(1 + η) log n / (2 log (1/b))` gives a weak 2-design with additive error `ε` once `L` is large,
-  for all `ε ≤ 1` with `ε ≥ L ^ (-δ)`, where `δ > 0` depends on `q`, `σ` and `η`.
+/-- **The sharp depth of weak additive-error 2-designs from brickwork on the open two-dimensional grid**, `n = L²`. The
+number `b` is the decay rate of the infinite grid.
+* For every `η > 0` depth `(1 + η) log n / (2 log (1/b))` gives a weak 2-design with additive error `ε` once `L` is
+  large, for all `ε ≤ 1` with `ε ≥ L ^ (-δ)`, where `δ > 0` depends on `q`, `σ` and `η`.
 * For no `k ≥ 2` and no constant `ε < 1` a depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k`
   parallel queries, once `L` is large. -/
 def GridWeakAdditiveSharp : Prop :=
