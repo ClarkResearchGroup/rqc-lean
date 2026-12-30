@@ -20,9 +20,7 @@ bounds already hold for the error against parallel queries, `WeakErrLe`.
   with the decay rate `b` of `TorusWeakRelSharp`: half the depth for relative error. This is an upper bound for `k = 2`
   and a lower bound for every `k ≥ 2`. The value of `b` is not computed; for qubits in two dimensions the numerical
   value `b ≈ 0.403` gives `0.55 log n`.
-* `GridWeakAdditiveSharp`: the open grid in two dimensions. The sharp depth is `log n / (2 log (1/b))` as on the
-  periodic grid, for errors down to a small power of `1/n`.
-* `GridWeakAdditiveLower`: the lower bound on the open grid in every dimension.
+* `GridWeakAdditiveLower`: the same lower bound on the open grid.
 -/
 
 noncomputable section
@@ -78,22 +76,6 @@ def GridWeakAdditiveLower : Prop :=
       ∀ η ε : ℝ, 0 < η → ε < 1 → ∃ L₀ : ℕ, ∀ L T k : ℕ, L₀ ≤ L → 2 ≤ k →
         WeakErrLe (lawAvg (q := q) (brickwork L D T σ).get) k ε →
           (1 - η) * (log ((L : ℝ) ^ D) / (2 * log (1 / b))) ≤ T
-
-/-- **The sharp depth of weak additive-error 2-designs from brickwork on the open two-dimensional grid**, `n = L²`. The
-number `b` is the decay rate of the infinite grid.
-* For every `η > 0` depth `(1 + η) log n / (2 log (1/b))` gives a weak 2-design with additive error `ε` once `L` is
-  large, for all `ε ≤ 1` with `ε ≥ L ^ (-δ)`, where `δ > 0` depends on `q`, `σ` and `η`.
-* For no `k ≥ 2` and no constant `ε < 1` a depth below `(1 - η) log n / (2 log (1/b))` has error at most `ε` against `k`
-  parallel queries, once `L` is large. -/
-def GridWeakAdditiveSharp : Prop :=
-  ∀ (q : ℕ) (σ : ℕ → Fin 2 × Fin 2), 2 ≤ q → IsBrickOrder 2 σ → (∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) →
-    ∃ b : ℝ, IsDecayRate q σ b ∧ 2 / ((q : ℝ) ^ 2 + 1) ≤ b ∧ b < 1 ∧
-      (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∃ L₀ : ℕ, ∀ (L T : ℕ) (ε : ℝ), L₀ ≤ L → 0 < ε → ε ≤ 1 →
-        log (1 / ε) ≤ δ * log L → (1 + η) * (log ((L : ℝ) ^ 2) / (2 * log (1 / b))) ≤ T →
-          IsWeakDesign (circuitLaw q (brickwork L 2 T σ).get) 2 ε) ∧
-      ∀ η ε : ℝ, 0 < η → ε < 1 → ∃ L₀ : ℕ, ∀ L T k : ℕ, L₀ ≤ L → 2 ≤ k →
-        WeakErrLe (lawAvg (q := q) (brickwork L 2 T σ).get) k ε →
-          (1 - η) * (log ((L : ℝ) ^ 2) / (2 * log (1 / b))) ≤ T
 
 end StrongKDesign
 

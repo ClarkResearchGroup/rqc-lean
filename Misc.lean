@@ -244,7 +244,6 @@ import Misc.Designs.Sharpenings.GridWeakAdditive.Fold
 import Misc.Designs.Sharpenings.GridWeakAdditive.GridTranslates
 import Misc.Designs.Sharpenings.GridWeakAdditive.GridUpper
 import Misc.Designs.Sharpenings.GridWeakAdditive.Lower
-import Misc.Designs.Sharpenings.GridWeakAdditive.OpenUpper
 import Misc.Designs.Sharpenings.GridWeakAdditive.Proof
 import Misc.Designs.Sharpenings.GridWeakAdditive.Reverse
 import Misc.Designs.Sharpenings.GridWeakAdditive.RoundTrip
