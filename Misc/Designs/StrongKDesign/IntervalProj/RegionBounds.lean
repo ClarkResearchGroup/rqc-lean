@@ -41,16 +41,8 @@ section Norm
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-theorem hsN_smul_real (c : ℝ) (X : Matrix ι ι ℂ) : hsN ((c : ℂ) • X) = c ^ 2 * hsN X := by
-  rw [hsN_eq_sum, hsN_eq_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Matrix.smul_apply, smul_eq_mul, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-
-omit [DecidableEq ι] in
 theorem hsNorm_smul_real {c : ℝ} (hc : 0 ≤ c) (X : Matrix ι ι ℂ) : hsNorm ((c : ℂ) • X) = c * hsNorm X := by
-  rw [hsNorm, hsN_smul_real, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc, hsNorm]
+  rw [hsNorm, hsN_csmul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc, hsNorm]
 
 /-- `Φ ≤ c Ψ` in the completely positive order gives `‖Φ X‖ ≤ c ‖Ψ X‖` for positive semidefinite `X`. -/
 theorem hsNorm_le_of_cpLe {Φ Ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ} (hΦ : Rqc.IsCP Φ) {c : ℝ} (hc : 0 ≤ c)

@@ -1,12 +1,13 @@
 import Designs.Strong.Relative.DegreeDecay.Proof
 import RqcLean.Haar.Weingarten.CasimirRows
+import RqcLean.Haar.Weingarten.LowDegreeCasimir
 
 /-!
 # From operators on `t` copies to traceless operators on fewer copies
 
 The contraction `contr r s X` of the row copy `r` with the column copy `s` maps operators on `t + 1` copies to operators
-on `t` copies. It commutes with conjugation by tensor powers, so with averages over gates, and with commutators, so with
-the Casimir operator `regionCas`. If a joint eigenvector of such maps is not traceless, then one of its contractions is a
+on `t` copies. It commutes with conjugation by tensor powers, so with averages over gates and with the Casimir operator
+`regionCas`. If a joint eigenvector of such maps is not traceless, then one of its contractions is a
 nonzero joint eigenvector on fewer copies with the same eigenvalues. By induction there is a nonzero traceless one.
 
 `BrickworkDegreeDecay` concerns traceless operators. In this way it gives a bound for all operators on `t` copies of a
@@ -15,7 +16,7 @@ chain of `ℓ` sites: the product of the Casimir operator with three alternating
 
 ## Main results
 
-* `contr_conj`, `contr_groupTwirl_comp`, `contr_lieCommL`, `contr_regionCas`: the contraction commutes with these maps;
+* `contr_conj`, `contr_groupTwirl_comp`, `contr_regionCas`: the contraction commutes with these maps;
 * **`exists_traceless_eigenvector`**: a joint eigenvector on `t` copies gives a traceless one on at most `t` copies;
 * **`hsRe_regionCas_sandwich_le`**: `⟨X, Cas L L' L X⟩ ≤ q^ℓ · 4 C² (1 + t)^(1 - 2 c) ⟨X, X⟩` for the two layers `L`, `L'`
   of a chain of `ℓ` sites, in either order, if `t ≤ q^ℓ` and `2 c ≤ 1`.
@@ -120,97 +121,13 @@ theorem contr_groupTwirl_comp {G : Type*} [Group G] [TopologicalSpace G] [Compac
   map_groupTwirl μ (π := (tpowRepι (t + 1) ι).comp φ) (σ := (tpowRepι t ι).comp φ) (contr r s)
     (fun g Y => contr_conj r s (φ g) Y) X
 
-/-! ## Commutators -/
-
-omit [Fintype ι] in
-/-- The entries of `M` on copy `r`, with that copy split off. -/
-theorem copyOp_insertNth_self (r : Fin (t + 1)) (M : Matrix ι ι ℂ) (c a : ι) (I K : Fin t → ι) :
-    copyOp r M (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) r a K) =
-      M c a * (1 : Matrix (Fin t → ι) (Fin t → ι) ℂ) I K := by
-  have h : ∀ i, Function.update (fun _ : Fin (t + 1) => (1 : Matrix ι ι ℂ)) r M (r.succAbove i) = 1 := fun i =>
-    Function.update_of_ne (Fin.succAbove_ne r i) _ _
-  rw [copyOp_eq_kronPi, kronPi_apply, Fin.prod_univ_succAbove _ r, ← tpowι_one (ι := ι) t, tpowι_apply]
-  simp only [Function.update_self, h, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
-
-omit [Fintype ι] in
-/-- The entries of `M` on another copy than `r`, with copy `r` split off. -/
-theorem copyOp_insertNth_succAbove (r : Fin (t + 1)) (m : Fin t) (M : Matrix ι ι ℂ) (c a : ι) (I K : Fin t → ι) :
-    copyOp (r.succAbove m) M (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) r a K) =
-      (1 : Matrix ι ι ℂ) c a * copyOp m M I K := by
-  have h0 : Function.update (fun _ : Fin (t + 1) => (1 : Matrix ι ι ℂ)) (r.succAbove m) M r = 1 :=
-    Function.update_of_ne (Fin.succAbove_ne r m).symm _ _
-  have h : ∀ i, Function.update (fun _ : Fin (t + 1) => (1 : Matrix ι ι ℂ)) (r.succAbove m) M (r.succAbove i) =
-      Function.update (fun _ : Fin t => (1 : Matrix ι ι ℂ)) m M i := fun i => by
-    by_cases hi : i = m
-    · subst hi
-      rw [Function.update_self, Function.update_self]
-    · rw [Function.update_of_ne hi, Function.update_of_ne fun h' => hi (Fin.succAbove_right_injective h')]
-  rw [copyOp_eq_kronPi, copyOp_eq_kronPi, kronPi_apply, kronPi_apply, Fin.prod_univ_succAbove _ r]
-  simp only [h0, h, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
-
-omit [Fintype ι] in
-/-- The entries of the infinitesimal action, with copy `r` split off. -/
-theorem lieActι_insertNth (r : Fin (t + 1)) (M : Matrix ι ι ℂ) (c a : ι) (I K : Fin t → ι) :
-    lieActι (t + 1) M (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) r a K) =
-      M c a * (1 : Matrix (Fin t → ι) (Fin t → ι) ℂ) I K + (1 : Matrix ι ι ℂ) c a * lieActι t M I K := by
-  rw [lieActι_eq_sum_copyOp, lieActι_eq_sum_copyOp, Matrix.sum_apply, Matrix.sum_apply, Fin.sum_univ_succAbove _ r,
-    copyOp_insertNth_self, Finset.mul_sum]
-  simp only [copyOp_insertNth_succAbove]
-
-/-- **The contraction commutes with commutators.** -/
-theorem contr_lieCommL (r s : Fin (t + 1)) (M : Matrix ι ι ℂ) (X : Matrix (Fin (t + 1) → ι) (Fin (t + 1) → ι) ℂ) :
-    contr r s (lieCommL (t + 1) M X) = lieCommL t M (contr r s X) := by
-  have h1 : ∀ (I J : Fin t → ι) (c : ι), (lieActι (t + 1) M * X) (Fin.insertNth (α := fun _ => ι) r c I)
-      (Fin.insertNth (α := fun _ => ι) s c J) =
-      ∑ a, M c a * X (Fin.insertNth (α := fun _ => ι) r a I) (Fin.insertNth (α := fun _ => ι) s c J) +
-      ∑ K, lieActι t M I K * X (Fin.insertNth (α := fun _ => ι) r c K) (Fin.insertNth (α := fun _ => ι) s c J) := by
-    intro I J c
-    rw [Matrix.mul_apply, sum_insertNth r]
-    simp only [lieActι_insertNth, add_mul, Finset.sum_add_distrib]
-    congr 1
-    · refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
-        ite_true]
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun K _ => ?_
-      simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  have h2 : ∀ (I J : Fin t → ι) (c : ι), (X * lieActι (t + 1) M) (Fin.insertNth (α := fun _ => ι) r c I)
-      (Fin.insertNth (α := fun _ => ι) s c J) =
-      ∑ a, M a c * X (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) s a J) +
-      ∑ K, X (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) s c K) * lieActι t M K J := by
-    intro I J c
-    rw [Matrix.mul_apply, sum_insertNth s]
-    simp only [lieActι_insertNth, mul_add, Finset.sum_add_distrib]
-    congr 1
-    · refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-      exact mul_comm _ _
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun K _ => ?_
-      simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-        ite_true]
-  ext I J
-  rw [contr_apply]
-  simp only [lieCommL_apply, Matrix.sub_apply, h1, h2, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  have h3 : ∑ c, ∑ a, M c a * X (Fin.insertNth (α := fun _ => ι) r a I) (Fin.insertNth (α := fun _ => ι) s c J) =
-      ∑ c, ∑ a, M a c * X (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) s a J) :=
-    Finset.sum_comm
-  have h4 : ∑ c, ∑ K, lieActι t M I K *
-      X (Fin.insertNth (α := fun _ => ι) r c K) (Fin.insertNth (α := fun _ => ι) s c J) =
-      (lieActι t M * contr r s X) I J := by
-    rw [Finset.sum_comm, Matrix.mul_apply]
-    exact Finset.sum_congr rfl fun K _ => by rw [contr_apply, Finset.mul_sum]
-  have h5 : ∑ c, ∑ K, X (Fin.insertNth (α := fun _ => ι) r c I) (Fin.insertNth (α := fun _ => ι) s c K) *
-      lieActι t M K J = (contr r s X * lieActι t M) I J := by
-    rw [Finset.sum_comm, Matrix.mul_apply]
-    exact Finset.sum_congr rfl fun K _ => by rw [contr_apply, Finset.sum_mul]
-  rw [h3, h4, h5]
-  ring
-
 /-- The contraction commutes with the Casimir operator of a region. -/
-theorem contr_regionCas {κ σ : Type*} [Fintype κ] [DecidableEq κ] [DecidableEq σ] (e : ι ≃ κ × σ) (r s : Fin (t + 1))
-    (X : Matrix (Fin (t + 1) → ι) (Fin (t + 1) → ι) ℂ) : contr r s (regionCas e X) = regionCas e (contr r s X) := by
-  simp only [regionCas_apply, map_sum, contr_lieCommL]
+theorem contr_regionCas {κ σ : Type*} [Fintype κ] [DecidableEq κ] [Fintype σ] [DecidableEq σ] (e : ι ≃ κ × σ)
+    (r s : Fin (t + 1)) (X : Matrix (Fin (t + 1) → ι) (Fin (t + 1) → ι) ℂ) :
+    contr r s (regionCas e X) = regionCas e (contr r s X) := by
+  refine regionCas_of_intertwine e e (contr r s) (fun u Y => ?_) X
+  have h := contr_conj r s (embFstU e u) Y
+  rwa [coe_embFstU] at h
 
 /-! ## Traceless eigenvectors -/
 

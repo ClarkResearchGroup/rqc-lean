@@ -31,6 +31,9 @@ number of layers `χ`. The dependence on `k` is explicit: through
 * `RelMatchingRate`: the same with the coefficient `1 / log (1/r)` of `log (1/ε)`, for every `r > 2 / (q² + 1)` and many
   sites.
 * `RelMatchingLinear`: for `k⁸ ≤ qⁿ`, of order `k + log n` random matchings, without the factor `log (2k)`.
+  One-dimensional brickwork does not need this factor either, for any `k`: `RelBrickworkLinear` in
+  `HigherMomentsBrickwork.lean`. For random gates, and for fixed circuits that repeat all edges of a graph,
+  `HigherMomentsBoundary.lean` replaces it by a factor that depends on the boundaries of small sets of sites.
 * `RelRandomEdgeMatchedAdd`, `RelRandomEdgeMatched`: random edges of a connected graph, from a 2-design count for the
   same graph with a factor of order `log(2k) (k + log log n)`. The 2-design may have additive or relative error.
 * `WeakRelSweep`: a repeated sweep of a graph of bounded degree, a special case of `RelKDesign`.

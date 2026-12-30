@@ -152,6 +152,15 @@ theorem hsN_smul (c : ℝ) (X : Mat) : hsN (c • X) = c ^ 2 * hsN X := by
     Complex.smul_re, smul_eq_mul]
   ring
 
+omit [DecidableEq ι] in
+/-- `hsN_smul` for a real number `c` as a complex scalar. -/
+theorem hsN_csmul (c : ℝ) (X : Mat) : hsN ((c : ℂ) • X) = c ^ 2 * hsN X :=
+  hsN_smul c X
+
+omit [DecidableEq ι] in
+theorem hsN_zero : hsN (0 : Mat) = 0 := by
+  simp [hsN]
+
 /-- `‖(Y + E Y)/2‖² ≤ ‖Y‖² − (3/4) hsF E Y`. -/
 theorem hsN_half_add_le {E : Mat →ₗ[ℂ] Mat} (hE : IsCondExp E) (Y : Mat) :
     hsN ((1 / 2 : ℝ) • Y + (1 / 2 : ℝ) • E Y) ≤ hsN Y - 3 / 4 * hsF E Y := by

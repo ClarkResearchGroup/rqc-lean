@@ -34,6 +34,10 @@ Mathematics
     whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
     `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
     diameter, for brickwork and for matchings they are only shown to exist.
+    **Weak relative error without `log (2k)`.** Order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
+    `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders. On a grid in `D` dimensions a factor
+    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. Open: larger `k`, and whether
+    these factors are necessary for fixed circuits.
 
 Code hygiene
 

@@ -47,9 +47,6 @@ theorem eq_zero_of_hsN_haarCE {n q t : ℕ} {α : Type*} [Fintype α] [Decidable
   refine hY.trace_eq_zero_iff.1 ?_
   rw [← (isCondExp_haarCE t 0 α).trace, ← hZ, h3, Matrix.trace_zero]
 
-theorem hsN_zero {m : Type*} [Fintype m] : hsN (0 : Matrix m m ℂ) = 0 := by
-  simp [hsN]
-
 /-! ## The full sets of groups -/
 
 /-- All groups that start at a cut `< n`. -/

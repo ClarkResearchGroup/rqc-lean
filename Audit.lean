@@ -1025,6 +1025,11 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.hsN_brickwork_le
 #print axioms StrongKDesign.relBrickworkOfDegreeDecay
 #print axioms StrongKDesign.relBrickworkLinear
+#print axioms StrongKDesign.relRandomEdgeBoundary
+#print axioms StrongKDesign.relRandomPairsLinear
+#print axioms StrongKDesign.relGridRandomEdge
+#print axioms StrongKDesign.relWindowsBoundary
+#print axioms StrongKDesign.relGridBrickwork
 -- The forms of relative error agree (definitions in Designs/Model/RelativeErrorStatement.lean)
 #print axioms StrongKDesign.relDesignLe_iff_weakRelLe
 #print axioms StrongKDesign.relIidDesignLe_iff_weakRelLe
@@ -1161,6 +1166,7 @@ carry a `#print axioms` line in its own file. Every report should read
 #print axioms StrongKDesign.RelativeOrder.relIidOrderLower
 #print axioms StrongKDesign.RelativeOrder.relIidDesignOrderLower
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
 #print axioms StrongKDesign.RelativeOrder.relCutBound
 #print axioms StrongKDesign.RelativeOrder.relCutMean
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower

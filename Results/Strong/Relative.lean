@@ -26,7 +26,7 @@ depth can be larger, for example of order `n²` on a star.
   `Misc/Designs/Sharpenings/LayerMoment/`.
 * `StrongRelBrickworkOrder`: for one-dimensional brickwork, depth of order `n k / log (1 + k) + log (1/ε)`. The
   constant is not explicit and is very large. `StrongRelDepthOrder` (`Results/LowerBounds/StrongRelativeOrder.lean`) is
-  the lower bound of order `n k / log k`, for `log k` small compared with `n`.
+  the lower bound of the same order in `n` and `k`, for `k` up to `q^(n−1) / 4` in each of the two sectors.
 * `StrongRelMatchingOrder`: the same for random matchings, with depth of order
   `n k / log (1 + min n k) + log (1/ε)`; for `k ≤ n` this is the order for brickwork.
 * `StrongRelGridOrder`: the same for brickwork on a grid in `D` dimensions, with depth of order

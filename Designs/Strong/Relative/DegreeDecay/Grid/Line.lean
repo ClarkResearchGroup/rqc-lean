@@ -1,6 +1,7 @@
 import Designs.Strong.Relative.DegreeDecay.Grid.Contraction
 import Designs.Strong.Relative.DegreeDecay.Matchings.LayerTwirls
 import Designs.Strong.Relative.DegreeDecay.Regions
+import RqcLean.Haar.Weingarten.LowDegreeCasimir
 
 /-!
 # Two layers along one line of sites
@@ -28,7 +29,7 @@ namespace StrongKDesign.GridDecay
 open StrongDesign hiding Experiment embedGate
 open Rqc hiding Reg UG embedGate
 open Rqc.Weingarten
-open PathGap (Op layerTwirlL globalTwirlL overlap siteL siteR slice OutPair OutReg copiesEquiv)
+open PathGap (Op layerTwirlL globalTwirlL overlap siteL siteR slice OutPair)
 
 /-! ## Slices -/
 
@@ -36,59 +37,16 @@ section Slices
 
 variable {n ℓ q : ℕ} (s : Fin ℓ ↪ Fin n) (t : ℕ)
 
-/-- The infinitesimal action of `U ⊗ 1` is that of `U`, tensored with the identity, after splitting off the outside sites
-of all copies. -/
-theorem lieActι_embedBlock_submatrix (U : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) :
-    (lieActι t (PathGap.embedBlock s U)).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
-      lieActι t U ⊗ₖ (1 : Matrix (Fin t → OutReg s q) (Fin t → OutReg s q) ℂ) := by
-  ext ⟨a, z⟩ ⟨a', z'⟩
-  have h1 : ∀ c, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((PathGap.siteEquiv s q).symm (a c, z c))
-      ((PathGap.siteEquiv s q).symm (a' c, z' c)) =
-      (1 : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (a c) (a' c) * (1 : Matrix (OutReg s q) (OutReg s q) ℂ) (z c) (z' c) := fun c => by
-    simp only [Matrix.one_apply, (PathGap.siteEquiv s q).symm.injective.eq_iff, Prod.mk.injEq]
-    by_cases h2 : a c = a' c <;> by_cases h3 : z c = z' c <;> simp [h2, h3]
-  rw [← tpowι_one (ι := OutReg s q) t]
-  change ∑ m, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Reg n q) (Reg n q) ℂ) ((PathGap.siteEquiv s q).symm (a m', z m'))
-      ((PathGap.siteEquiv s q).symm (a' m', z' m'))) *
-        PathGap.embedBlock s U ((PathGap.siteEquiv s q).symm (a m, z m)) ((PathGap.siteEquiv s q).symm (a' m, z' m)) =
-    (∑ m, (∏ m' ∈ Finset.univ.erase m, (1 : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (a m') (a' m')) * U (a m) (a' m)) *
-      ∏ c, (1 : Matrix (OutReg s q) (OutReg s q) ℂ) (z c) (z' c)
-  rw [Finset.sum_mul]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [PathGap.embedBlock_apply, Equiv.apply_symm_apply, Equiv.apply_symm_apply, Finset.prod_congr rfl fun m' _ => h1 m',
-    Finset.prod_mul_distrib,
-    ← Finset.prod_erase_mul _ (fun c => (1 : Matrix (OutReg s q) (OutReg s q) ℂ) (z c) (z' c)) (Finset.mem_univ m)]
-  ring
-
-/-- Multiplication by `A ⊗ 1` on the left acts on each block of the second factor as multiplication by `A`. -/
-theorem blk_kron_one_mul {κ β : Type*} [Fintype κ] [Fintype β] [DecidableEq κ] [DecidableEq β] (A : Matrix κ κ ℂ)
-    (Y : Matrix (κ × β) (κ × β) ℂ) (a b : β) : blk ((A ⊗ₖ (1 : Matrix β β ℂ)) * Y) a b = A * blk Y a b := by
-  ext i j
-  have h := kron_one_mul_mul_apply A 1 Y i j a b
-  simp only [Matrix.one_kronecker_one, conjTranspose_one, Matrix.mul_one] at h
-  exact h
-
-/-- Multiplication by `A ⊗ 1` on the right acts on each block of the second factor as multiplication by `A`. -/
-theorem blk_mul_kron_one {κ β : Type*} [Fintype κ] [Fintype β] [DecidableEq κ] [DecidableEq β] (A : Matrix κ κ ℂ)
-    (Y : Matrix (κ × β) (κ × β) ℂ) (a b : β) : blk (Y * (A ⊗ₖ (1 : Matrix β β ℂ))) a b = blk Y a b * A := by
-  ext i j
-  have h := kron_one_mul_mul_apply 1 Aᴴ Y i j a b
-  simp only [Matrix.one_kronecker_one, Matrix.one_mul, Matrix.conjTranspose_kronecker, conjTranspose_conjTranspose,
-    conjTranspose_one] at h
-  exact h
-
 /-- Slicing turns the commutator with the action of `M ⊗ 1` into the commutator with the action of `M`. -/
 theorem slice_lieCommL (w : OutPair s t q) (M : Matrix (Reg ℓ q) (Reg ℓ q) ℂ) (X : Op n q t) :
     slice s t w (lieCommL t (PathGap.embedBlock s M) X) = lieCommL t M (slice s t w X) := by
-  have h : (lieCommL t (PathGap.embedBlock s M) X).submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm =
-      (lieActι t M ⊗ₖ (1 : Matrix (Fin t → OutReg s q) (Fin t → OutReg s q) ℂ)) *
-          X.submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm -
-        X.submatrix (copiesEquiv s t q).symm (copiesEquiv s t q).symm *
-          (lieActι t M ⊗ₖ (1 : Matrix (Fin t → OutReg s q) (Fin t → OutReg s q) ℂ)) := by
-    rw [← lieActι_embedBlock_submatrix, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
+  have he : ∀ M : Matrix (Reg ℓ q) (Reg ℓ q) ℂ, embFst (PathGap.siteEquiv s q) M = PathGap.embedBlock s M := fun M => by
+    ext x y
+    rw [PathGap.embedBlock_apply]
     rfl
-  rw [PathGap.slice_apply, h, lieCommL_apply, PathGap.slice_apply, ← blk_kron_one_mul, ← blk_mul_kron_one]
-  rfl
+  have h := lieCommL_of_intertwine (PathGap.siteEquiv s q) (wholeRegion (Reg ℓ q)) (slice s t w)
+    (fun u Y => by rw [he, embFst_wholeRegion]; exact PathGap.slice_conj s t w _ Y) M X
+  rwa [he, embFst_wholeRegion] at h
 
 /-- **Slicing turns the Casimir operator of the image of `s` into that of the chain.** -/
 theorem slice_regionCas (w : OutPair s t q) (X : Op n q t) :

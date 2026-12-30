@@ -32,7 +32,8 @@ positive order. This is the upper one of the two inequalities that define relati
   grows linearly in `k`, as long as both sides of the cut have at least `log_q k` sites. The consequence for
   one-dimensional brickwork is `RelBrickworkOrderLower` (`Results/LowerBounds/RelativeErrorBrickwork.lean`).
 * `RelSiteOrderLower`, `RelMatchingOrderLower`: in a weak `k`-design with relative error every site has order
-  `k / log k` gates, on average if the schedule is random. Random matchings therefore need order `k / log k` layers.
+  `k / log k` gates, on average if the schedule is random. Random matchings therefore need order `k / log k` layers;
+  order `k + log n` layers suffice if `k⁸ ≤ qⁿ` (`RelMatchingLinear`, `Results/Weak/Relative/HigherMoments.lean`).
 -/
 
 noncomputable section

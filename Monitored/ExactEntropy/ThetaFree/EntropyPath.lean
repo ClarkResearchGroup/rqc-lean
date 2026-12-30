@@ -296,7 +296,7 @@ theorem hasDerivAt_remS (hd : 0 < d) (hF : IsUnit F.det) (hε1 : ε < 1) (hlo : 
     fun θ => ThetaFree.step_posDef hF hε1 (cj_add_smul_posSemidef hlo (Rqc.Poincare.pathUG u hK θ))
   have hL : HasDerivAt (fun θ => (Y0 F * cj (Rqc.Poincare.pathUG u hK θ) C).trace.re)
       ((Y0 F * (Complex.I • ((u : Mat) * (K * C - C * K) * (u : Mat)ᴴ))).trace.re) 0 := by
-    have h := (Rqc.Poincare.reTrCLM (d := d)).hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hc.const_mul (Y0 F))
+    have h := (Rqc.Poincare.reTrCLM (ι := Fin d)).hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hc.const_mul (Y0 F))
     exact h
   show HasDerivAt (fun θ => Rqc.vnEntropy (Fᴴ * (1 + cj (Rqc.Poincare.pathUG u hK θ) C) * F)
     + (Y0 F * cj (Rqc.Poincare.pathUG u hK θ) C).trace.re) _ 0

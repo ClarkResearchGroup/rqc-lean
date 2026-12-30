@@ -198,6 +198,11 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 /-! ### `Results/Weak/Relative/HigherMomentsBrickwork.lean` -/
 
 #print axioms StrongKDesign.relBrickworkLinear
+#print axioms StrongKDesign.relRandomEdgeBoundary
+#print axioms StrongKDesign.relRandomPairsLinear
+#print axioms StrongKDesign.relGridRandomEdge
+#print axioms StrongKDesign.relWindowsBoundary
+#print axioms StrongKDesign.relGridBrickwork
 
 /-! ### `Results/Weak/Relative/EntryMoments.lean` -/
 
@@ -249,6 +254,7 @@ the diff must be empty (the output must match `HeadlineAudit.expected`).
 #print axioms StrongKDesign.mixedRandomBound
 #print axioms StrongKDesign.mixedFixedBound
 #print axioms StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+#print axioms StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
 #print axioms StrongKDesign.RelativeOrder.relCutOrderLower
 #print axioms StrongKDesign.RelativeOrder.relSiteOrderLower
 #print axioms StrongKDesign.RelativeOrder.relMatchingOrderLower
@@ -373,6 +379,11 @@ example : StrongKDesign.RelRandomEdgeMatchedAdd := StrongKDesign.relRandomEdgeMa
 example : StrongKDesign.RelRandomEdgeMatched := StrongKDesign.relRandomEdgeMatched
 example : StrongKDesign.IntervalProj.WeakRelSweep := StrongKDesign.IntervalProj.weakRelSweep
 example : StrongKDesign.RelBrickworkLinear := StrongKDesign.relBrickworkLinear
+example : StrongKDesign.RelRandomEdgeBoundary := StrongKDesign.relRandomEdgeBoundary
+example : StrongKDesign.RelRandomPairsLinear := StrongKDesign.relRandomPairsLinear
+example : StrongKDesign.RelGridRandomEdge := StrongKDesign.relGridRandomEdge
+example : StrongKDesign.RelWindowsBoundary := StrongKDesign.relWindowsBoundary
+example : StrongKDesign.RelGridBrickwork := StrongKDesign.relGridBrickwork
 example : StrongKDesign.EntryMomentsOfRelative := StrongKDesign.entryMomentsOfRelative
 example : StrongKDesign.EntryMomentsCircuit := StrongKDesign.entryMomentsCircuit
 example : StrongKDesign.ChainDepthLower := StrongKDesign.chainDepthLower
@@ -406,6 +417,7 @@ example : StrongKDesign.StarSweepsLower := StrongKDesign.starSweepsLower
 example : StrongKDesign.MixedRandomBound := StrongKDesign.mixedRandomBound
 example : StrongKDesign.MixedFixedBound := StrongKDesign.mixedFixedBound
 example : StrongKDesign.RelRandomEdgeOrderLower := StrongKDesign.RelativeOrder.relRandomEdgeOrderLower
+example : StrongKDesign.RelRandomEdgeBoundaryLower := StrongKDesign.RelativeOrder.relRandomEdgeBoundaryLower
 example : StrongKDesign.RelCutOrderLower := StrongKDesign.RelativeOrder.relCutOrderLower
 example : StrongKDesign.RelSiteOrderLower := StrongKDesign.RelativeOrder.relSiteOrderLower
 example : StrongKDesign.RelMatchingOrderLower := StrongKDesign.RelativeOrder.relMatchingOrderLower

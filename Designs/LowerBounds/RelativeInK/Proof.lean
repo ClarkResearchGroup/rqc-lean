@@ -634,10 +634,6 @@ theorem relIidDesignOrderLower : RelIidDesignOrderLower := by
   exact relIidOrderLower n q k T w A (1 + ε) hq hk hkn hA hAu hw0 hw
     ((isRelativeDesign_randomEdgeLaw_iff (by omega) hw0 hw T k ε).1 hD k le_rfl).2
 
-/-- **The size of the set counts**: the proof of `RelRandomEdgeBoundaryLower`. -/
-theorem relRandomEdgeBoundaryLower : RelRandomEdgeBoundaryLower := by
-  sorry
-
 theorem relRandomEdgeOrderLower : RelRandomEdgeOrderLower := by
   intro n q k T G _ A C hq hk hkn hA hAu hE hC
   have hw0 : ∀ e, 0 ≤ reW G e := fun e => by

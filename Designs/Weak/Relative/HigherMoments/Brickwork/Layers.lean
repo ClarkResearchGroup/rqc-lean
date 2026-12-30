@@ -118,12 +118,8 @@ theorem regionLow_chanList_comm_of_disjoint {B : Finset (Fin n)} {l : List (Edge
       exact regionLow_regionLow_comm (Or.inr hd) Y
     rw [chanList_cons, ih fun f hf => hl f (List.mem_cons_of_mem _ hf), chanList_cons, h1]
 
-theorem isHSProjection_gateCE (e : Edge n) : Rqc.IsHSProjection (gateCE (q := q) t 0 α e) := by
-  have h0 : regionLow (q := q) 0 t ({e.1.1, e.1.2} : Finset (Fin n)) α = gateCE t 0 α e := by
-    rw [gateCE_eq_regionCE_pair]
-    exact LinearMap.ext (regionLow_zero _)
-  rw [← h0]
-  exact isHSProjection_regionLow
+theorem isHSProjection_gateCE (e : Edge n) : Rqc.IsHSProjection (gateCE (q := q) t 0 α e) :=
+  Rqc.isHSProjection_groupTwirl _ _
 
 /-- The average over the cells absorbs the gates of its layer. -/
 theorem layerCE_chanList_self (hq : 1 ≤ q) {l : List (Edge n)} (hl : ∀ e ∈ l, e ∈ chainLayer n p) (X : MatA) :

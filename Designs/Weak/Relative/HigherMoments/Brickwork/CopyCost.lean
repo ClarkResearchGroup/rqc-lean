@@ -380,11 +380,6 @@ theorem dropCopy_iterate_twoLayers (j : ℕ) (X : Matrix (PReg n q (t + 1) 0 × 
     rw [Function.iterate_succ_apply', twoLayers, layerCE, layerCE, dropCopy_cutProj, dropCopy_cutProj, ih,
       Function.iterate_succ_apply', twoLayers, layerCE, layerCE]
 
-theorem hsN_csmul {ι : Type*} [Fintype ι] (c : ℝ) (X : Matrix ι ι ℂ) : hsN ((c : ℂ) • X) = c ^ 2 * hsN X := by
-  have e : (c : ℂ) • X = c • X := Matrix.ext fun i j => by
-    rw [Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, Complex.real_smul]
-  rw [e, hsN_smul]
-
 theorem cutProj_zero_copies (S : Set ℕ) (X : Matrix (PReg n q 0 0 × α) (PReg n q 0 0 × α) ℂ) :
     cutProj 0 0 α S X = X :=
   cutProj_eq_self_iff.2 fun x => by rw [regionLow_zero, regionCE_zero_copies]

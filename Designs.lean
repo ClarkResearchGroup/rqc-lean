@@ -170,6 +170,7 @@ import Designs.LowerBounds.RandomEdgeSharp.Relative
 import Designs.LowerBounds.RandomEdgeSharp.SiteMatrix
 import Designs.LowerBounds.RelativeDepth.MeanGates
 import Designs.LowerBounds.RelativeDepth.Proof
+import Designs.LowerBounds.RelativeInK.BoundaryProof
 import Designs.LowerBounds.RelativeInK.CutProof
 import Designs.LowerBounds.RelativeInK.CutStatement
 import Designs.LowerBounds.RelativeInK.Haar
@@ -613,6 +614,7 @@ import Designs.TwoCopies.WeightFunction.WeightOneGate
 import Designs.TwoCopies.WeightFunction.WeightRandomEdges
 import Designs.TwoCopies.WeightFunction.WeightWindows
 import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.Weak.Relative.HigherMoments.BoundaryExamples
 import Designs.Weak.Relative.HigherMoments.Brickwork.ChainCuts
 import Designs.Weak.Relative.HigherMoments.Brickwork.ContractCopy
 import Designs.Weak.Relative.HigherMoments.Brickwork.CopyCost
@@ -625,6 +627,7 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.Periods
 import Designs.Weak.Relative.HigherMoments.Brickwork.ProjectionCost
 import Designs.Weak.Relative.HigherMoments.Brickwork.Proof
 import Designs.Weak.Relative.HigherMoments.Brickwork.Statement
+import Designs.Weak.Relative.HigherMoments.Criteria.Boundary
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 import Designs.Weak.Relative.HigherMoments.EntryMoments
@@ -634,6 +637,9 @@ import Designs.Weak.Relative.HigherMoments.Matchings.IdleSite
 import Designs.Weak.Relative.HigherMoments.Matchings.LinearProof
 import Designs.Weak.Relative.HigherMoments.Matchings.Proof
 import Designs.Weak.Relative.HigherMoments.Matchings.Step
+import Designs.Weak.Relative.HigherMoments.Merging.CappedCopies
+import Designs.Weak.Relative.HigherMoments.Merging.CappedCuts
+import Designs.Weak.Relative.HigherMoments.Merging.CappedRecursion
 import Designs.Weak.Relative.HigherMoments.Merging.Choi
 import Designs.Weak.Relative.HigherMoments.Merging.CopyChannels
 import Designs.Weak.Relative.HigherMoments.Merging.CopyRecursion
@@ -648,6 +654,7 @@ import Designs.Weak.Relative.HigherMoments.Merging.PathPair
 import Designs.Weak.Relative.HigherMoments.Merging.Potential
 import Designs.Weak.Relative.HigherMoments.Merging.SiteGap
 import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
+import Designs.Weak.Relative.HigherMoments.RandomEdges.Boundary
 import Designs.Weak.Relative.HigherMoments.RandomEdges.Choi
 import Designs.Weak.Relative.HigherMoments.RandomEdges.CutLevels
 import Designs.Weak.Relative.HigherMoments.RandomEdges.MatchedProof
