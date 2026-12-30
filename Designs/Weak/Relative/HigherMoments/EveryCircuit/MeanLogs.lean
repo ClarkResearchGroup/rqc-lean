@@ -360,7 +360,8 @@ theorem agreesAlongWalk_of_oneWindowBound (hq : 2 ≤ q) {L a τ C : ℝ} {m : �
     exact add_nonneg (mul_nonneg (edgeConst_nonneg q) (hμ0 e))
       (add_nonneg (walkStepConst_nonneg q) (Real.log_nonneg hL))
   have hconn : ∀ A ∈ V, ∀ B ∈ V,
-      Relation.ReflTransGen (fun A B => B ∈ V ∧ ∃ e ∈ Λ.flatten.toFinset, JoinsBlocks P e A B) A B := fun A hA B hB => by
+      Relation.ReflTransGen (fun A B => B ∈ V ∧ ∃ e ∈ Λ.flatten.toFinset, JoinsBlocks P e A B) A B := by
+    intro A hA B hB
     refine Relation.ReflTransGen.mono ?_ _ _
       (hΛ.connected A ((hmem A).1 hA).1 B ((hmem B).1 hB).1 ((hmem A).1 hA).2 ((hmem B).1 hB).2)
     rintro A' B' ⟨hA', hB', c, hc, l, hl, h1⟩
