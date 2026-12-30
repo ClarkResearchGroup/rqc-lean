@@ -59,14 +59,14 @@ def OneWindowBound (q : ℕ) (L a τ C : ℝ) (m : ℕ) : Prop :=
 finished with a bounded number of events for each block (`exists_links`), and each event has a bounded cost
 (`reading_le`). -/
 theorem oneWindowBound_of_stepBounds {q : ℕ} (hq : 2 ≤ q) {L C c b s₀ : ℝ} (h : StepBounds q L C c b s₀) :
-    OneWindowBound q L 1 (readTau C c b s₀) (1 + 20 * readCost L C) 5 := by
+    OneWindowBound q L 1 (readTau C c b s₀) (1 + 24 * readCost L C) 5 := by
   intro n W hW P hP
   obtain ⟨Λ, hΛ5, hΛ, hread⟩ := exists_links hW hP
   refine ⟨Λ, hΛ5, hΛ, fun d hd t α _ _ Y u hY => ?_⟩
   obtain ⟨W', T, k, f, hWW, hT, hrun, hk⟩ := hread d hd
   refine (reading_le hq h hP hΛ hd hT hWW hrun t α Y u hY).trans (Real.exp_le_exp.2 ?_)
   have h1 := potPhi_le P
-  have h2 : ((k + (threadSites T).length : ℕ) : ℝ) ≤ 20 * nBlocks P := by exact_mod_cast hk
+  have h2 : ((k + (threadSites T).length : ℕ) : ℝ) ≤ 24 * nBlocks P := by exact_mod_cast hk
   have h3 := mul_le_mul_of_nonneg_left h2 h.readCost_nonneg
   linarith only [h1, h3]
 
@@ -78,16 +78,16 @@ def stepConst (q : ℕ) : ℝ := 40960 * blockConst q ^ 8 * ((q : ℝ) ^ (2 * 4)
 /-- A larger constant in an upper bound for a nonnegative operator. -/
 theorem le_smul_of_nonneg {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {S T : H →L[ℂ] H} (hS : 0 ≤ S) {c d : ℝ} (hc : 0 < c) (hcd : c ≤ d) (h : S ≤ c • T) : S ≤ d • T := by
-  refine h.trans (smul_le_smul_of_nonneg_right hcd ?_)
-  have h1 := smul_nonneg (inv_nonneg.2 hc.le) (hS.trans h)
-  rwa [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] at h1
+  have h1 : 0 ≤ c⁻¹ • (c • T) := smul_nonneg (inv_nonneg.2 hc.le) (hS.trans h)
+  rw [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] at h1
+  exact h.trans (smul_le_smul_of_nonneg_right hcd h1)
 
 /-- **The operator inequalities for one step**, with explicit constants. -/
 theorem stepBounds {q : ℕ} (hq : 2 ≤ q) :
     StepBounds q (gateL q) (stepConst q) (2 * smallSetB q 3)⁻¹ (smallSetB q 3) (1 / 1024) := by
   have hq1 : 1 ≤ q := by omega
   have hL := one_le_gateL (q := q) hq1
-  have hb := gateAverageBound_gateL hq
+  have hb : GateAverageBound q (1 / 10) (gateL q) 0 1 := gateAverageBound_gateL hq
   have hL0 : 0 < gateL q := zero_lt_one.trans_le hL
   have hB := one_le_blockConst q
   have hS := one_le_smallSetC (q := q) hq1 3
@@ -175,7 +175,7 @@ def windowA (_q : ℕ) : ℝ := 1
 def windowTau (q : ℕ) : ℝ := readTau (stepConst q) (2 * smallSetB q 3)⁻¹ (smallSetB q 3) (1 / 1024)
 
 /-- The price of one block. -/
-def windowC (q : ℕ) : ℝ := 1 + 20 * readCost (gateL q) (stepConst q)
+def windowC (q : ℕ) : ℝ := 1 + 24 * readCost (gateL q) (stepConst q)
 
 /-- The number of classes of links. -/
 def windowClasses (_q : ℕ) : ℕ := 5
@@ -186,7 +186,7 @@ theorem oneWindowBound {q : ℕ} (hq : 2 ≤ q) : 1 ≤ windowL q ∧ GateAverag
       OneWindowBound q (windowL q) (windowA q) (windowTau q) (windowC q) (windowClasses q) := by
   have h := stepBounds hq
   exact ⟨h.one_le_L, gateAverageBound_gateL hq, one_pos, le_rfl, h.readTau_pos, h.readTau_le,
-    by linarith only [h.readCost_nonneg, show windowC q = 1 + 20 * readCost (gateL q) (stepConst q) from rfl],
+    by linarith only [h.readCost_nonneg, show windowC q = 1 + 24 * readCost (gateL q) (stepConst q) from rfl],
     oneWindowBound_of_stepBounds hq h⟩
 
 end StrongKDesign

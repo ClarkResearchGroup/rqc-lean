@@ -35,7 +35,7 @@ their own and that the two sites of the last gate are in one block (`joined`).
 
 * `Thread`, `Reading`, `Instr`: threads, the state of a reading, one instruction.
 * **`Run s W k s'`**: the gates `W` can be read from the state `s` with `k` events, and the state is `s'` then.
-  `Run.trans`: runs can be put together.
+  `Run.trans`: runs can be put together. `Run.pass_moving`: gates that touch no resting site are free.
 * `LinkFamily P Λ`: the classes `Λ` of links connect the nonempty blocks of `P`, and are disjoint within a class.
 * `IsStart P c T`: `T` is the list of threads for the class `c` of links before anything is read.
 -/
@@ -139,14 +139,20 @@ theorem Run.trans {s s' s'' : Reading n} {W W' : List (Edge n)} {k k' : ℕ} (h 
     rw [← List.append_assoc, ← Nat.add_assoc]
     exact Run.head hi (ih h')
 
-/-- Gates that touch no thread are read without any event. -/
-theorem Run.pass_all {T : List (Thread n)} {W : List (Edge n)} (h : ∀ x ∈ threadSites T, ¬ Touched W x)
-    (m : Option (Fin n)) (f : Option (Edge n)) : ∃ f', Run ⟨T, m, f⟩ W 0 ⟨T, m, f'⟩ := by
+/-- Gates that touch no resting site are read without any event, whatever they do at the moving site. -/
+theorem Run.pass_moving {T : List (Thread n)} {W : List (Edge n)} {m : Option (Fin n)}
+    (h : ∀ x ∈ threadSites T, Touched W x → m = some x) (f : Option (Edge n)) :
+    ∃ f', Run ⟨T, m, f⟩ W 0 ⟨T, m, f'⟩ := by
   induction W using List.reverseRecOn generalizing f with
   | nil => exact ⟨f, Run.refl _⟩
   | append_singleton W e ih =>
     obtain ⟨f', hf⟩ := ih (fun x hx ⟨g, hg, hgx⟩ => h x hx ⟨g, List.mem_append_left _ hg, hgx⟩) (some e)
-    exact ⟨f', Run.head (Instr.pass fun x hx hxT => (h x hxT ⟨e, by simp, hx⟩).elim) hf⟩
+    exact ⟨f', Run.head (Instr.pass fun x hx hxT => h x hxT ⟨e, by simp, hx⟩) hf⟩
+
+/-- Gates that touch no thread are read without any event. -/
+theorem Run.pass_all {T : List (Thread n)} {W : List (Edge n)} (h : ∀ x ∈ threadSites T, ¬ Touched W x)
+    (m : Option (Fin n)) (f : Option (Edge n)) : ∃ f', Run ⟨T, m, f⟩ W 0 ⟨T, m, f'⟩ :=
+  Run.pass_moving (fun x hx hW => (h x hx hW).elim) f
 
 /-! ## Links -/
 
