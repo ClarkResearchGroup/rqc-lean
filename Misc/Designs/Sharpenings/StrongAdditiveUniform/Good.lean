@@ -56,6 +56,11 @@ structure Circuit.Good (𝒞 : Circuit n) (q : ℕ) (u t₁ t₂ C β z a : ℝ)
   /-- blocks of a partition merge -/
   merges : ∃ μ : ℝ, 0 < μ ∧ μ ≤ 1 ∧ 1 / μ ≤ C * u ∧ ∀ t : ℕ, 𝒞.Merges q t μ
   gap : ∀ k : ℕ, 𝒞.HasGap q k (1 - 1 / (C * u))
+  /-- the gates touch every site -/
+  cover : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ T : ℕ, t₁ + t₂ + C * u * Real.log (2 / ε) ≤ T → 𝒞.Covers q T ε
+
+theorem re_trace_nonneg_of_posSemidef' {ι : Type} [Fintype ι] [DecidableEq ι] {X : Matrix ι ι ℂ} (hX : X.PosSemidef) :
+    0 ≤ X.trace.re := (Complex.le_def.1 hX.trace_nonneg).1
 
 theorem le_exp_self (x : ℝ) : x ≤ Real.exp x := by linarith only [Real.add_one_le_exp x]
 
@@ -439,7 +444,7 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
       exact_mod_cast h7
     have h1 := Circuit.traceNorm_smooth_le hq (hsmall p p' hp) hΛ1 hC0.le (hcomp (p + p')) (hmer (p + p')) hμ0.le hμ1
       (G.gap (p + p')) hgg hJ'1 hKn hi' hΛJ (T₃ := T₃) hGm hY
-    refine h1.trans (mul_le_mul_of_nonneg_left ?_ (Rqc.re_trace_nonneg hGm.posSemidef))
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ (re_trace_nonneg_of_posSemidef' hGm.posSemidef))
     refine Real.sqrt_le_iff.2 ⟨(Real.exp_pos _).le, ?_⟩
     have h2 : (1 - 1 / (C * u)) ^ T₃ ≤ Real.exp (-(R + 2 * L + (2 * C + 12))) := by
       have h3 : 1 - 1 / (C * u) ≤ Real.exp (-(1 / (C * u))) := by linarith only [Real.add_one_le_exp (-(1 / (C * u)))]
