@@ -22,7 +22,7 @@ For a detailed human-readable summary, including tables of key bounds and a list
 ## Spectral gaps
 The spectral gap of the $t$-th moment operator of a 1D brickwork circuit with n qudits of any dimension is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) to $q \ne 2$. 
 
-The spectral gap of the $t$-th moment operator of any connected block on $n$ qudits is at least $1-\sqrt{28/29}$. This removes the depth-dependence of [arXiv:2310.19783](https://arxiv.org/abs/2310.19783). The conjecture that the 1D brickwork is extremal on this measure remains open. 
+The spectral gap of the $t$-th moment operator of any connected block on $n$ qudits is at least $1-\sqrt{28/29}$. This removes the depth-dependence of [arXiv:2310.19783](https://arxiv.org/abs/2310.19783). The conjecture that the 1D brickwork is extremal on this measure is proved for $t = 2$ (`brickworkExtremalTwoCopies`) and remains open for $t > 2$. 
 
 ## Moment operator structure
 The t-th moment operator of any random circuit is block-triangular with respect to a filtration by "Brauer levels". This is just a slightly nicer version of ideas used in [arXiv:2411.13739](https://arxiv.org/abs/2411.13739) and [arXiv:2511.12700](https://arxiv.org/abs/2511.12700). 
