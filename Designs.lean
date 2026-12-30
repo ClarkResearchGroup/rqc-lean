@@ -712,7 +712,6 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.GateConstant
 import Designs.Weak.Relative.HigherMoments.OneCopy.GroupStates
 import Designs.Weak.Relative.HigherMoments.OneCopy.LogSubadditive
 import Designs.Weak.Relative.HigherMoments.OneCopy.OneGate
-import Designs.Weak.Relative.HigherMoments.OneCopy.PartitionOperators
 import Designs.Weak.Relative.HigherMoments.OneCopy.ReferenceLift
 import Designs.Weak.Relative.HigherMoments.OneCopy.RegionCasimir
 import Designs.Weak.Relative.HigherMoments.OneCopy.RemoveCopy

@@ -46,7 +46,8 @@ theorem atLevel_append (l : ℕ) (T T' : List (List (Fin n))) : atLevel l (T ++ 
 private theorem threadSites_append (T T' : List (Thread n)) : threadSites (T ++ T') = threadSites T ++ threadSites T' :=
   List.flatMap_append
 
-private theorem threadSites_cons (t : Thread n) (T : List (Thread n)) : threadSites (t :: T) = t.sites ++ threadSites T :=
+private theorem threadSites_cons (t : Thread n) (T : List (Thread n)) :
+    threadSites (t :: T) = t.sites ++ threadSites T :=
   List.flatMap_cons
 
 private theorem threadSites_atLevel (l : ℕ) (T : List (List (Fin n))) : threadSites (atLevel l T) = T.flatten := by
