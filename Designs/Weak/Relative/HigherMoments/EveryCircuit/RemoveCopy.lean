@@ -1,4 +1,5 @@
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.CopyChoice
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.FewBlocks
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.MeanLogs
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.WalkClusters
 
@@ -33,9 +34,8 @@ most `exp (100 (t + 1))` times that of the Haar average. All constants are expli
 block, `1 ≤ K z`, and `ln d ≤ z / c₂`. So the exponent is at most `(90 K + 28 / c₂) z`; the constant below is larger.
 There is no condition on `d`, and the dimension `q` does not enter.
 
-**Proof idea of the second statement.** The whole walk has a mean logarithm of at most `K z ≤ (ln d) / 4`, so half of
-the squared norm is on `V_all ≤ √d`, and there the degree is at most `√d`. There are at most `(ln d) / 4` blocks, so
-`hsN_lowDegree_partCE_le` gives the factor `2 (2 d + 1)^((ln d / 2 + 8) √d)`, which is at most `exp (12 d)`.
+**The second statement** is proved in `FewBlocks.lean`: half of the squared norm is on `V ≤ √d` for the union of all
+sites, where the degree is at most `√d`, and `hsN_lowDegree_partCE_le` applies.
 -/
 
 open Matrix
@@ -267,9 +267,8 @@ theorem exists_hsN_le_dropCopyAt (hq : 2 ≤ q) {c₂ : ℝ} (hK : 1 ≤ K) (hc�
 theorem hsN_le_haarCE_of_agrees (hq : 2 ≤ q) (hK : 1 ≤ K) (hn : 1 ≤ n) (hP : ValidP P) (hZ : Z.PosSemidef)
     (hZP : partCE (t + 1) α P Z = Z) (hz : 0 < z) (hzt : z ≤ 1 / (4 * K) * Real.log ((t : ℝ) + 1))
     (hN : (nBlocks P : ℝ) ≤ K * z) (hwalk : AgreesAlongWalk P (K * z) Z) :
-    hsN Z ≤ Real.exp (100 * ((t : ℝ) + 1)) * hsN (haarCE (t + 1) 0 α Z) := by
-  -- Being proved by another agent in `FewBlocks.lean` (as `hsN_le_haarCE_of_agrees'`): leave this one alone.
-  sorry
+    hsN Z ≤ Real.exp (100 * ((t : ℝ) + 1)) * hsN (haarCE (t + 1) 0 α Z) :=
+  hsN_le_haarCE_of_agrees' hq hK hn hP hZ hZP hz hzt hN hwalk
 
 end StrongKDesign
 
