@@ -202,8 +202,9 @@ theorem ovlClose_average {m Ω : Type*} [Fintype m] [DecidableEq m] [Fintype Ω]
   have hssq : s ≤ √s := by
     calc s = √s * √s := hss.symm
       _ ≤ √s := mul_le_of_le_one_left hr0.le (Real.sqrt_le_one.2 hs1)
-  obtain ⟨R, hR⟩ : ∃ R : Ω → Matrix (m ⊕ m) (m ⊕ m) ℂ, ∀ c, R c = fromBlocks 1 0 (r • Q c) 0 :=
-    ⟨fun c => fromBlocks 1 0 (r • Q c) 0, fun _ => rfl⟩
+  obtain ⟨R, hR⟩ : ∃ R : Ω → Matrix (m ⊕ m) (m ⊕ m) ℂ,
+      ∀ c, R c = fromBlocks (1 : Matrix m m ℂ) (0 : Matrix m m ℂ) (r • Q c) (0 : Matrix m m ℂ) :=
+    ⟨fun c => fromBlocks (1 : Matrix m m ℂ) (0 : Matrix m m ℂ) (r • Q c) (0 : Matrix m m ℂ), fun _ => rfl⟩
   have hterm : ∀ c, R c * fromBlocks X 0 0 (0 : Matrix m m ℂ) * (R c)ᴴ =
       fromBlocks X (r • (X * Q c)) (r • (Q c * X)) (s⁻¹ • (Q c * X * Q c)) := fun c => by
     have h1 : (r • Q c)ᴴ = r • Q c := by rw [conjTranspose_smul, star_trivial, (hQ c).1]
@@ -228,9 +229,11 @@ theorem ovlClose_average {m Ω : Type*} [Fintype m] [DecidableEq m] [Fintype Ω]
     simp only [hterm]
     rw [sum_fromBlocks_square, fromBlocks_smul, hcard, hZH, hX']
   have hX0 : (fromBlocks X 0 0 (0 : Matrix m m ℂ)).PosSemidef := Rqc.posSemidef_fromBlocks_diag hX PosSemidef.zero
+  have hRX : ∀ c, (R c * fromBlocks X 0 0 (0 : Matrix m m ℂ) * (R c)ᴴ).PosSemidef := fun c =>
+    hX0.mul_mul_conjTranspose_same (R c)
   refine ⟨N⁻¹ • ∑ c, r • (X * Q c), ?_, ?_⟩
   · rw [hblock]
-    exact (posSemidef_sum _ fun c _ => hX0.mul_mul_conjTranspose_same _).smul (inv_nonneg.2 hN.le)
+    exact (Matrix.posSemidef_sum _ fun c _ => hRX c).smul (inv_nonneg.2 hN.le)
   · have htrZ : (N⁻¹ • ∑ c, r • (X * Q c)).trace.re = r * s := by
       have h1 : ∀ c, (r • (X * Q c)).trace.re = r * (Q c * X).trace.re := fun c => by
         rw [trace_smul, Complex.smul_re, smul_eq_mul, Matrix.trace_mul_comm]

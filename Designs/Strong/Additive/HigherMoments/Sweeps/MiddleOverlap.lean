@@ -215,18 +215,19 @@ theorem middleOvlAt_of_blockDecay (hq : 2 ≤ q) (hg : 1 ≤ g) {γ θ η : ℝ}
   · have hr : 1 ≤ p + r := by omega
     have h4prz : 4 * ((p : ℝ) * r) * z ≤ η / 16 := by
       refine (mul_le_mul_of_nonneg_right (four_mul_le_sq_of_add_le hpr) hz0.le).trans_eq ?_
-      rw [hz, ← div_div]
+      rw [hz, ← div_div η 16 ((k : ℝ) ^ 2)]
       exact mul_div_cancel₀ _ (pow_ne_zero 2 hk0.ne')
     have hz1 : 8 * ((p : ℝ) * r) * z ≤ 1 := by linarith only [h4prz, hη2]
     have hsη : √η ^ 2 = η := Real.sq_sqrt hη.le
-    have hs0 : 0 ≤ √η := Real.sqrt_nonneg η
-    have h1 : √(4 * ((p : ℝ) * r) * z) ≤ √η / 4 := by
-      refine Real.sqrt_le_iff.2 ⟨by positivity, h4prz.trans_eq ?_⟩
-      rw [div_pow, hsη]
-      norm_num
+    have hs4 : (√η / 4) ^ 2 = η / 16 := by
+      rw [div_pow, hsη, show (4 : ℝ) ^ 2 = 16 by norm_num]
+    have hs2 : (√η / 2) ^ 2 = η / 4 := by
+      rw [div_pow, hsη, show (2 : ℝ) ^ 2 = 4 by norm_num]
+    have h1 : √(4 * ((p : ℝ) * r) * z) ≤ √η / 4 :=
+      Real.sqrt_le_iff.2 ⟨by positivity, h4prz.trans_eq hs4.symm⟩
     have h2 : √(√t + √(sweepRate g γ ^ mwN2 k g γ θ * (min p r : ℕ)) / 2) ≤ √η / 2 := by
       refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
-      rw [div_pow, hsη, hsqt]
+      rw [hs2, hsqt]
       linarith only [hsqc, hθ, hη]
     refine parOvlLe_lawAvg_of_chan _ fun α _ _ ρ hρ => ?_
     rw [chanList_append, chanList_append]
