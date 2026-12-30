@@ -1,5 +1,5 @@
 import Misc.Designs.Sharpenings.MatchingStrongAdditive.Rounds
-import Misc.Designs.Sharpenings.StrongAdditiveUniform.LightCone
+import Misc.Designs.Sharpenings.StrongAdditiveUniform.Circuit
 
 /-!
 # The Bell pairs of a smooth operator
@@ -12,6 +12,9 @@ that connect a forward with a conjugate copy contribute nothing, without any tru
 
 * `Smooth.hsN_le`: the squared Hilbert-Schmidt norm is at most `Λ` times the one of the reference operator;
 * `Smooth.compNorm_notThrough_le`: the components for the permutations that are not through.
+
+`Circuit.SmallComps` is the property of a circuit that the light cones and this file give together: after `s` steps the components
+of a smooth operator on `1 ≤ w ≤ J` sites are at most `z ^ w`.
 -/
 
 open Matrix
@@ -285,6 +288,12 @@ theorem Smooth.compNorm_notThrough_le (hq : 1 ≤ q) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   rw [← hN, ← hw]
   have h10 : 0 ≤ Λ ^ 2 * w * N := by positivity
   linarith only [h9, h8, h10]
+
+/-- **Small components after `s` steps**, for every smooth operator and every permutation of the copies. -/
+def Circuit.SmallComps (𝒞 : Circuit n) (q p p' s J : ℕ) (z Λ : ℝ) : Prop :=
+  ∀ (α : Type) [Fintype α] [DecidableEq α] (G : Matrix α α ℂ) (Y : SecOp n q p p' α),
+    Smooth (Λ / Fintype.card (PReg n q p p' × Unit)) G Y → ∀ (π : Equiv.Perm (Fin (p + p'))) (B : Finset (Fin n)), B.card ≤ J →
+      compNorm π B (pT (𝒞.run q p p' α s Y)) ≤ (if B.card = 0 then 2 else z ^ B.card) * refNorm (pT (mixRef n q p p' G))
 
 end StrongKDesign.UnifAdd
 

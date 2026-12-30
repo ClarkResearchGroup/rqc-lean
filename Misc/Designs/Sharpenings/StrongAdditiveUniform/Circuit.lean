@@ -75,7 +75,7 @@ uniform ones after `a` steps and any further gates, the relative entropy to the 
 steps. -/
 def EntropyDecays (k ℓ T₀ : ℕ) (e : ℝ) : Prop :=
   ∀ (r r' : ℕ), (r + 1) + (r' + 1) ≤ k → ∀ (α : Type) [Fintype α] [DecidableEq α] (ρ₀ : SecOp n q (r + 1) (r' + 1) α),
-    ρ₀ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) → (1 - pairProj (n := n) (q := q) r r' α) * ρ₀ = ρ₀ →
+    ρ₀ ∈ Rqc.stateSet (PReg n q (r + 1) (r' + 1) × α) →
       ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ a : ℕ,
         (∀ (l : List (Edge n)) (S : Finset (Fin n)), S.card ≤ ℓ → (bellK α S *
           chanList (r + 1) (r' + 1) α l (𝒞.run q (r + 1) (r' + 1) α a (Rqc.mixId δ ρ₀))).trace.re ≤ 3 * bellU q S) →

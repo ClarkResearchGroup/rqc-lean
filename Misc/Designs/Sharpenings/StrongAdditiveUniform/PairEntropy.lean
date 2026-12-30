@@ -514,7 +514,7 @@ theorem exists_entropyDecays_pairCircuit {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ,
       rw [hA]; ring
     rw [e1]
     linarith only [h1, hA1]
-  · intro r r' hrk α _ _ ρ₀ hρ₀ _ δ hδ0 hδ1 a hcap T hT
+  · intro r r' hrk α _ _ ρ₀ hρ₀ δ hδ0 hδ1 a hcap T hT
     have hcap0 : ∀ (s : ℕ) (S : Finset (Fin n)), S.card ≤ mqL n q k (1 / 5) (e * n) →
         (bellK α S * annChanW (r + 1) (r' + 1) α (reW (⊤ : SimpleGraph (Fin n))) s
           (annChanW (r + 1) (r' + 1) α (reW (⊤ : SimpleGraph (Fin n))) a (Rqc.mixId δ ρ₀))).trace.re ≤

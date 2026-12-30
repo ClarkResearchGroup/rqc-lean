@@ -423,7 +423,7 @@ theorem exists_entropyDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ
   refine ⟨ℓ, max (mqN 1 q k γ e) NF, hℓS, ?_, ?_, ?_⟩
   · rw [Nat.cast_max]
     exact max_le hNle hNFle
-  · intro r r' hrk α _ _ ρ₀ hρ₀ _ δ hδ hδ1 a hcap T hT
+  · intro r r' hrk α _ _ ρ₀ hρ₀ δ hδ hδ1 a hcap T hT
     have hpd : (Rqc.mixId δ ρ₀).PosDef := Rqc.posDef_mixId hρ₀.1 hρ₀.2 hδ hδ1
     rw [run_matchCircuit]
     refine (Drel_matchOut_le (r + 1) (r' + 1) α (a + T) hpd).trans ?_
