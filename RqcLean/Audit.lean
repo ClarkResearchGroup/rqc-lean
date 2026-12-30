@@ -1071,3 +1071,19 @@ import RqcLean
 #print axioms Rqc.sum_smul_mconv_sum_smul
 #print axioms Rqc.map_prod_mul
 #print axioms Rqc.map_inv_mconv
+
+-- Probability/MeasurableSection.lean, Haar/{FourSymmetries, RandomAngle}.lean, Haar/Weingarten/{SiteMomentBound,
+-- RotationMoments, RegionGrowth, SmallRotationCopies, TwoRegions}.lean,
+-- Matrix/Projections/{Transfer, RandomStep, AlmostCommuting}.lean
+#print axioms Rqc.exists_measurable_section
+#print axioms Rqc.exists_measurable_four_symmetries
+#print axioms Rqc.lintegral_negPow_angle_le
+#print axioms Rqc.Weingarten.lintegral_siteXi_rpow_neg_quarter_le
+#print axioms Rqc.Weingarten.exists_smallRotation_moments
+#print axioms Rqc.Weingarten.LieAction.exists_integral_rotation_le
+#print axioms Rqc.Weingarten.norm_conj_tpowι_sub_le_of_isSmallRotation
+#print axioms Rqc.Weingarten.re_inner_normCas_union_le
+#print axioms Rqc.Weingarten.norm_commutator_normCas_le
+#print axioms Rqc.norm_apply_le_of_intertwines
+#print axioms Rqc.norm_specLow_mul_one_sub_specLow_le
+#print axioms Rqc.norm_sq_specLow_apply_le_of_almost_commute

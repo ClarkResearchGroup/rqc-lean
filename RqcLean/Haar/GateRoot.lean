@@ -13,12 +13,12 @@ application `S` is a joint eigenspace of the Casimir operators of the first `i -
 chain, with eigenvalues `v'` and `v`, and `v'/A + B v Q g` is the Casimir operator of the first `i` sites after
 conjugation by the gate `g` on the sites `i, i + 1`, where `A` and `B` are the squared dimensions of these two sites.
 
-* `GateRoot.exists_integral_le_scale`: with `scale = L + v'/A + λ (B v - v'/A) = y^512`, the average of
+* `GateRoot.integral_le_scale`: with `scale = L + v'/A + λ (B v - v'/A) = y^512`, the average of
   `(L + v'/A + B v Q g)^(-1/512)` over a Haar random gate is at most `y⁻¹ (1 + D / y) • 1`. Here `λ ≤ 1` is such that
   the scalar functions `ξ` of the gate that belong to the form have `E ξ^(-1/512) ≤ λ^(-1/512)`, and `D` depends only on
   the constants in `IsGateForm` and on the number of indices `s`.
-* `exists_gate_root_const_site`: for every `κ < λ B ≤ 1` and all large `L` the average is at most
-  `κ^(-1/512) (L + v)^(-1/512) • 1`.
+* `gate_root_const_site`: for every `κ < λ B ≤ 1` and all `L ≥ gateRootConst G κ n C₁` (an explicit number) the average
+  is at most `κ^(-1/512) (L + v)^(-1/512) • 1`.
 * `exists_gate_root_const`: for two qubits (`A = B = 4`, `λ = 10/89`) there is an absolute constant `κ` with
   `2^(-7/9) < κ < 1` such that, for all large `L`,
   `E (L + v'/4 + 4 v Q g)^(-1/512) ≤ κ^(-1/512) (L + v')^(-1/(9 * 512)) (L + v)^(-8/(9 * 512)) • 1`.
@@ -53,7 +53,7 @@ structure GateConst where
   one_le_M₄ : 1 ≤ M₄
 
 /-- The assumptions on the operators `Y s t`, the coefficients `P g s t` and the operators `Q g` in
-`exists_gate_root_const_site`.
+`gate_root_const_site`.
 
 * `Y` is symmetric in its two indices, consists of self-adjoint operators of norm at most `1`, is positive semidefinite
   as a quadratic form, has trace `∑ s, Y s s = 1 - v'/(A B v)`, and its commutators are at most `C₁ v^(-1/2)`.
@@ -266,10 +266,10 @@ end Form
 /-! ### Scalar averages -/
 
 /-- A bound of a negative moment in `ℝ≥0∞` gives a bound of the ordinary integral after a positive shift. -/
-theorem integral_rpow_neg_le {ι : Type*} [Fintype ι] [DecidableEq ι] {x : UGι ι → ℝ} (hx : Continuous x)
-    (hx0 : ∀ g, 0 ≤ x g) {h r R : ℝ} (hh : 0 < h)
-    (hr : 0 ≤ r) (hR : 0 ≤ R) (hb : ∫⁻ g, ENNReal.ofReal (x g) ^ (-r) ∂haarι ι ≤ ENNReal.ofReal R) :
-    ∫ g, (x g + h) ^ (-r) ∂haarι ι ≤ R := by
+theorem integral_rpow_neg_le {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure (UGι ι)} {x : UGι ι → ℝ}
+    (hx : Continuous x) (hx0 : ∀ g, 0 ≤ x g) {h r R : ℝ} (hh : 0 < h)
+    (hr : 0 ≤ r) (hR : 0 ≤ R) (hb : ∫⁻ g, ENNReal.ofReal (x g) ^ (-r) ∂μ ≤ ENNReal.ofReal R) :
+    ∫ g, (x g + h) ^ (-r) ∂μ ≤ R := by
   have hpos : ∀ g, 0 < x g + h := fun g => add_pos_of_nonneg_of_pos (hx0 g) hh
   have hc : Continuous fun g => (x g + h) ^ (-r) :=
     (hx.add continuous_const).rpow_const fun g => Or.inl (hpos g).ne'
@@ -423,13 +423,14 @@ theorem continuous_cfc_Q (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0
 
 omit [FiniteDimensional ℂ S] in
 theorem integrable_quadForm_cfc (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ)
-    (ψ : S) :
-    Integrable (fun g => quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ r) (Q g))) (haarι ι) :=
+    (ψ : S) {μ : Measure (UGι ι)} [IsProbabilityMeasure μ] :
+    Integrable (fun g => quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ r) (Q g))) μ :=
   integrable_of_continuous _ ((quadForm ψ).continuous.comp (continuous_cfc_Q hD hc hb r))
 
 omit [FiniteDimensional ℂ S] in
-theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ) (ψ : S) :
-    Integrable (fun g => (c + b * quadForm ψ (Q g)) ^ r) (haarι ι) := by
+theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (r : ℝ) (ψ : S)
+    {μ : Measure (UGι ι)} [IsProbabilityMeasure μ] :
+    Integrable (fun g => (c + b * quadForm ψ (Q g)) ^ r) μ := by
   refine integrable_of_continuous _ ((continuous_const.add (continuous_const.mul
     ((quadForm ψ).continuous.comp (continuous_Q hD)))).rpow_const fun g => Or.inl ?_)
   have := quadForm_mono (hD.nonneg g) ψ
@@ -438,10 +439,11 @@ theorem integrable_scalar (hD : IsGateForm G C₁ v v' Y P Q) {c b : ℝ} (hc : 
 
 /-- **Small `b`.** The average of the quadratic form of `(c + b Q)^(-r)` is at most `R + K`, where `K` bounds the
 Lipschitz constant and `R` the scalar averages. -/
-theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c b r K R : ℝ} (hc : 0 < c) (hb : 0 ≤ b)
+theorem integral_quadForm_le_of_lipschitz {μ : Measure (UGι ι)} [IsProbabilityMeasure μ]
+    (hD : IsGateForm G C₁ v v' Y P Q) {c b r K R : ℝ} (hc : 0 < c) (hb : 0 ≤ b)
     (hr : 0 < r) (hK : r * c ^ (-1 - r) * b ≤ K) {ψ : S} (hψ : ‖ψ‖ = 1)
-    (hR : ∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂haarι ι ≤ R) :
-    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂haarι ι ≤ R + K := by
+    (hR : ∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂μ ≤ R) :
+    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂μ ≤ R + K := by
   have hK0 : 0 ≤ K := le_trans (mul_nonneg (mul_nonneg hr.le (Real.rpow_nonneg hc.le _)) hb) hK
   have hpt : ∀ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ≤
       (c + b * quadForm ψ (Q g)) ^ (-r) + K := fun g => by
@@ -452,10 +454,10 @@ theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c
     rw [hψ, mul_one] at h3
     have h4 := mul_le_mul_of_nonneg_left (h1.trans h3) hK0
     linarith only [quadForm_cfc_le hD hc hb hr hK hψ g, h4]
-  calc _ ≤ ∫ g, ((c + b * quadForm ψ (Q g)) ^ (-r) + K) ∂haarι ι :=
+  calc _ ≤ ∫ g, ((c + b * quadForm ψ (Q g)) ^ (-r) + K) ∂μ :=
         integral_mono (integrable_quadForm_cfc hD hc hb _ ψ)
           ((integrable_scalar hD hc hb _ ψ).add (integrable_const K)) hpt
-    _ = (∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂haarι ι) + K := by
+    _ = (∫ g, (c + b * quadForm ψ (Q g)) ^ (-r) ∂μ) + K := by
         rw [integral_add (integrable_scalar hD hc hb _ ψ) (integrable_const K), integral_const, probReal_univ,
           one_smul]
     _ ≤ R + K := by linarith only [hR]
@@ -464,12 +466,13 @@ theorem integral_quadForm_le_of_lipschitz (hD : IsGateForm G C₁ v v' Y P Q) {c
 bound the commutators of the operators `Y s t` and let `M` be the number of pairs `(s, t)`. If `E` is at least the
 error of the nearly joint eigenvector and `R` bounds the scalar averages, then the average of the quadratic form of
 `(c + b Q)^(-r)` is at most `R + E + K₀ K √(M E)`, where `K₀` bounds the coefficients. -/
-theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C₁ v v' Y P Q) (m : ℕ) {c b r K R ε E : ℝ}
+theorem integral_quadForm_le_of_commutator [Nontrivial S] {μ : Measure (UGι ι)} [IsProbabilityMeasure μ]
+    (hD : IsGateForm G C₁ v v' Y P Q) (m : ℕ) {c b r K R ε E : ℝ}
     (hr : r = (1 / 2) ^ m) (hc : 0 < c) (hb : 0 ≤ b) (hK : r * c ^ (-1 - r) * b ≤ K)
     (hε : C₁ * v ^ (-(1 / 2) : ℝ) ≤ ε) {J : ℕ} (hJ : 1 ≤ J) {M : ℝ} (hM : M = Fintype.card (υ × υ))
     (hE : M * (16 / J + J * (K * (G.K * M * ε) + 4 * M * ε)) ≤ E)
-    (hR : ∀ φ : S, ‖φ‖ = 1 → ∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂haarι ι ≤ R) {ψ : S} (hψ : ‖ψ‖ = 1) :
-    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂haarι ι ≤ R + E + K * (G.K * √(M * E)) := by
+    (hR : ∀ φ : S, ‖φ‖ = 1 → ∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂μ ≤ R) {ψ : S} (hψ : ‖ψ‖ = 1) :
+    ∫ g, quadForm ψ (cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g)) ∂μ ≤ R + E + K * (G.K * √(M * E)) := by
   have hr0 : 0 < r := by rw [hr]; positivity
   have hK₀ : 0 ≤ G.K := zero_le_one.trans G.one_le_K
   have hK0 : 0 ≤ K := le_trans (mul_nonneg (mul_nonneg hr0.le (Real.rpow_nonneg hc.le _)) hb) hK
@@ -492,8 +495,8 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hM]
       ring
   set T : UGι ι → S →L[ℂ] S := fun g => cfc (fun u : ℝ => (c + b * u) ^ (-r)) (Q g) with hT
-  have hTi : Integrable T (haarι ι) := integrable_of_continuous _ (continuous_cfc_Q hD hc hb _)
-  have hYB : ∀ a : υ × υ, ‖Y a.1 a.2 * (∫ g, T g ∂haarι ι) - (∫ g, T g ∂haarι ι) * Y a.1 a.2‖
+  have hTi : Integrable T μ := integrable_of_continuous _ (continuous_cfc_Q hD hc hb _)
+  have hYB : ∀ a : υ × υ, ‖Y a.1 a.2 * (∫ g, T g ∂μ) - (∫ g, T g ∂μ) * Y a.1 a.2‖
       ≤ K * (G.K * M * ε) := fun a => by
     refine norm_commutator_integral_le hTi _ fun g => ?_
     refine (norm_commutator_cfc_affine_rpow_neg_le (Y a.1 a.2) (hD.nonneg g) hc hb m hr).trans ?_
@@ -501,7 +504,7 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
   obtain ⟨φ, y, hφ, -, hdist, hmax⟩ := exists_near_joint_eigenvector_split (Y := fun a : υ × υ => Y a.1 a.2)
     (fun a => hD.selfAdjoint _ _) (fun a => hD.norm_le_one _ _) hYY hYB hJ
   rw [← hM] at hdist hmax
-  have hform : ∀ χ : S, (⟪χ, (∫ g, T g ∂haarι ι) χ⟫_ℂ).re = ∫ g, quadForm χ (T g) ∂haarι ι := fun χ =>
+  have hform : ∀ χ : S, (⟪χ, (∫ g, T g ∂μ) χ⟫_ℂ).re = ∫ g, quadForm χ (T g) ∂μ := fun χ =>
     re_inner_integral_apply hTi χ
   have hstep := hmax ψ hψ
   rw [hform, hform] at hstep
@@ -526,13 +529,13 @@ theorem integral_quadForm_le_of_commutator [Nontrivial S] (hD : IsGateForm G C�
       _ ≤ G.K * √(M * E) := by
           rw [← Finset.mul_sum]
           exact mul_le_mul_of_nonneg_left hsum hK₀
-  have hφle : ∫ g, quadForm φ (T g) ∂haarι ι ≤ R + K * (G.K * √(M * E)) := by
-    calc _ ≤ ∫ g, ((c + b * quadForm φ (Q g)) ^ (-r) + K * (G.K * √(M * E))) ∂haarι ι :=
+  have hφle : ∫ g, quadForm φ (T g) ∂μ ≤ R + K * (G.K * √(M * E)) := by
+    calc _ ≤ ∫ g, ((c + b * quadForm φ (Q g)) ^ (-r) + K * (G.K * √(M * E))) ∂μ :=
           integral_mono (integrable_quadForm_cfc hD hc hb _ φ)
             ((integrable_scalar hD hc hb _ φ).add (integrable_const _)) fun g =>
             (quadForm_cfc_le hD hc hb hr0 hK hφ g).trans
               (add_le_add_right (mul_le_mul_of_nonneg_left (hQφ g) hK0) _)
-      _ = (∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂haarι ι) + K * (G.K * √(M * E)) := by
+      _ = (∫ g, (c + b * quadForm φ (Q g)) ^ (-r) ∂μ) + K * (G.K * √(M * E)) := by
           rw [integral_add (integrable_scalar hD hc hb _ φ) (integrable_const _), integral_const, probReal_univ,
             one_smul]
       _ ≤ _ := by linarith only [hR φ hφ]
@@ -640,22 +643,30 @@ end Main
 
 /-! ### The average in units of the scale -/
 
+/-- The constant in front of `1 / y` in `integral_le_scale`, for `n` indices and the constant `C₁` in the commutator
+bound. -/
+def scaleConst (G : GateConst) (n : ℕ) (C₁ : ℝ) : ℝ := 2 * errConst G ((n * n : ℕ) : ℝ) |C₁| + G.M₄
+
+theorem scaleConst_nonneg (G : GateConst) (n : ℕ) (C₁ : ℝ) : 0 ≤ scaleConst G n C₁ := by
+  have h1 : 0 ≤ errConst G ((n * n : ℕ) : ℝ) |C₁| := errConst_nonneg G (Nat.cast_nonneg _) (abs_nonneg _)
+  have h2 := G.one_le_M₄
+  unfold scaleConst
+  linarith only [h1, h2]
+
 /-- **The average of `(L + v'/A + B v Q g)^(-1/512)` in units of the scale.** Let `L ≥ 1`, `y ≥ 1` and
 `y^512 = L + v'/A + lam (B v - v'/A)`. The average is at most `y⁻¹ (1 + D / y) • 1`, where `D` depends only on the
-constants `G` and `C₁` and on the number `n` of indices. -/
-theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D : ℝ, 0 ≤ D ∧
-    ∀ {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S]
-      [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ}
-      {Q : UGι ι → S →L[ℂ] S},
-      Fintype.card υ = n → IsGateForm G C₁ v v' Y P Q → ∀ {L y : ℝ}, 1 ≤ L → 1 ≤ y →
-      y ^ 512 = L + v' / G.A + G.lam * (G.B * v - v' / G.A) →
-      ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
-        ≤ (y⁻¹ * (1 + D / y)) • (1 : S →L[ℂ] S) := by
+constants `G` and `C₁` and on the number `n` of indices (`scaleConst`). -/
+theorem integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) {ι S υ : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ}
+    {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n)
+    (hD : IsGateForm G C₁ v v' Y P Q) {L y : ℝ} (hL : 1 ≤ L) (hy : 1 ≤ y)
+    (hscale : y ^ 512 = L + v' / G.A + G.lam * (G.B * v - v' / G.A)) :
+    ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
+      ≤ (y⁻¹ * (1 + scaleConst G n C₁ / y)) • (1 : S →L[ℂ] S) := by
   have hE0 : 0 ≤ errConst G ((n * n : ℕ) : ℝ) |C₁| := errConst_nonneg G (Nat.cast_nonneg _) (abs_nonneg _)
   have hM4 := G.one_le_M₄
   have hM0 : 0 ≤ G.M₄ := by linarith only [hM4]
-  refine ⟨2 * errConst G ((n * n : ℕ) : ℝ) |C₁| + G.M₄, by positivity, ?_⟩
-  intro ι S υ _ _ _ _ _ _ _ v v' Y P Q hn hD L y hL hy hscale
+  unfold scaleConst
   rcases subsingleton_or_nontrivial S with hS | hS
   · exact (Subsingleton.elim _ _).le
   have hcard : (Fintype.card (υ × υ) : ℝ) = ((n * n : ℕ) : ℝ) := by rw [Fintype.card_prod, hn]
@@ -729,13 +740,13 @@ theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D 
       (hct _) (hct _)) ψ
     rw [e1] at e2
     simpa only [map_smul, map_add, smul_eq_mul] using e2
-  have hi1 := integrable_quadForm_cfc hD hac hb0 (-(1 / 512)) ψ
-  have hi2 := integrable_quadForm_cfc hD hac hb0 (-(1 / 4)) ψ
+  have hi1 := integrable_quadForm_cfc hD hac hb0 (-(1 / 512)) ψ (μ := haarι ι)
+  have hi2 := integrable_quadForm_cfc hD hac hb0 (-(1 / 4)) ψ (μ := haarι ι)
   have hi0 := integrable_quadForm_cfc hD (c := L + v' / G.A) (b := G.B * v) (by positivity) (by positivity)
-    (-(1 / 512)) ψ
+    (-(1 / 512)) ψ (μ := haarι ι)
   have hle : ∫ g, quadForm ψ (cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g)) ∂haarι ι ≤
       y⁻¹ * ((1 + D₀ / y) + y⁻¹ * (G.M₄ + D₀ / y)) := by
-    refine (integral_mono hi0 ((hi1.add (hi2.const_mul _)).const_mul _) hop).trans ?_
+    refine (integral_mono hi0 ((hi1.add (hi2.const_mul y⁻¹)).const_mul y⁻¹) hop).trans ?_
     rw [integral_const_mul]
     refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hy0.le)
     calc _ = (∫ g, quadForm ψ (cfc (fun u : ℝ => (a + h + b * u) ^ (-(1 / 512) : ℝ)) (Q g)) ∂haarι ι) +
@@ -756,26 +767,31 @@ theorem exists_integral_le_scale (G : GateConst) (n : ℕ) (C₁ : ℝ) : ∃ D 
 end GateRoot
 
 open GateRoot in
-/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`. For every
-number `n` of indices and every constant `C₁` in the commutator bound there is `L₀ ≥ 1`, such that for all `L ≥ L₀` and
-all data as in `IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most
-`κ^(-1/512) (L + v)^(-1/512) • 1`. -/
-theorem exists_gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B)
-    (hG : G.lam * G.B ≤ 1) (n : ℕ) (C₁ : ℝ) : ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
-    ∀ {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S]
-      [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ}
-      {Q : UGι ι → S →L[ℂ] S}, Fintype.card υ = n → IsGateForm G C₁ v v' Y P Q →
-      ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
-        ≤ (κ ^ (-(1 / 512) : ℝ) * (L + v) ^ (-(1 / 512) : ℝ)) • (1 : S →L[ℂ] S) := by
-  obtain ⟨D, hD0, hmain⟩ := exists_integral_le_scale G n C₁
+/-- The threshold for `L` in `gate_root_const_site`, for `n` indices and the constant `C₁` in the commutator bound. -/
+def gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : ℝ :=
+  max 1 ((scaleConst G n C₁ / ((G.lam * G.B / κ) ^ (1 / 512 : ℝ) - 1)) ^ 512)
+
+theorem one_le_gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : 1 ≤ gateRootConst G κ n C₁ := le_max_left _ _
+
+open GateRoot in
+/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`, let `n` be the
+number of indices and `C₁` the constant in the commutator bound. For all `L ≥ gateRootConst G κ n C₁` and all data as in
+`IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most `κ^(-1/512) (L + v)^(-1/512) • 1`. -/
+theorem gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B) (hG : G.lam * G.B ≤ 1) (n : ℕ)
+    (C₁ : ℝ) {L : ℝ} (hL : gateRootConst G κ n C₁ ≤ L) {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S]
+    [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S}
+    {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n) (hform : IsGateForm G C₁ v v' Y P Q) :
+    ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
+      ≤ (κ ^ (-(1 / 512) : ℝ) * (L + v) ^ (-(1 / 512) : ℝ)) • (1 : S →L[ℂ] S) := by
+  have hD0 := scaleConst_nonneg G n C₁
+  rw [gateRootConst] at hL
+  set D : ℝ := scaleConst G n C₁ with hD
   set ρ : ℝ := G.lam * G.B / κ with hρ
   have hρ1 : 1 < ρ := (one_lt_div hκ0).2 hκ
   have hρ0 : 0 < ρ := by linarith only [hρ1]
   have hκρ : κ * ρ = G.lam * G.B := mul_div_cancel₀ _ hκ0.ne'
   set η : ℝ := ρ ^ (1 / 512 : ℝ) - 1 with hη
   have hη0 : 0 < η := sub_pos.2 (Real.one_lt_rpow hρ1 (by norm_num))
-  refine ⟨max 1 ((D / η) ^ 512), le_max_left _ _, fun L hL => ?_⟩
-  intro ι S υ _ _ _ _ _ _ _ v v' Y P Q hn hform
   have hL1 : 1 ≤ L := (le_max_left _ _).trans hL
   have hL2 : (D / η) ^ 512 ≤ L := (le_max_right _ _).trans hL
   have hv := hform.v_pos
@@ -827,7 +843,7 @@ theorem exists_gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (
           rw [Real.mul_rpow (by positivity) hLv.le, Real.mul_rpow hκ0.le hρ0.le]
           ring
       _ = _ := by rw [h5, mul_one]
-  exact (hmain hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
+  exact (integral_le_scale G n C₁ hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
 
 open GateRoot in
 /-- **Average of a small negative power over a random gate** (Li, arXiv 2612.28380, Lemma 26, on one eigenspace). There
@@ -852,7 +868,8 @@ theorem exists_gate_root_const : ∃ κ : ℝ, (2 : ℝ) ^ (-(7 / 9) : ℝ) < κ
       norm_num
     rw [e]
     exact Real.rpow_lt_rpow (by norm_num) (by norm_num) (by norm_num)
-  obtain ⟨D, hD0, hmain⟩ := exists_integral_le_scale qubitGateConst n C₁
+  have hD0 := scaleConst_nonneg qubitGateConst n C₁
+  set D : ℝ := scaleConst qubitGateConst n C₁ with hD
   -- the room between `κ` and the constant of `scale_ge`
   set ρ : ℝ := (103 / 100 : ℝ) ^ (1 / 9 : ℝ) with hρ
   have hρ1 : 1 < ρ := Real.one_lt_rpow (by norm_num) (by norm_num)
@@ -914,6 +931,6 @@ theorem exists_gate_root_const : ∃ κ : ℝ, (2 : ℝ) ^ (-(7 / 9) : ℝ) < κ
           rw [Real.mul_rpow (by positivity) hW0.le, Real.mul_rpow hκ0.le hρ0.le]
           ring
       _ = _ := by rw [h5, h4, mul_one, mul_assoc]
-  exact (hmain hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
+  exact (integral_le_scale qubitGateConst n C₁ hn hform hL1 hy1 hyσ).trans (smul_one_le_smul_one hbound)
 
 end Rqc

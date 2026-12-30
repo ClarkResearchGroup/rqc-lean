@@ -6,16 +6,16 @@ import RqcLean.Matrix.PartialTrace
 /-!
 # The part of a two-site operator on one site
 
-Let `M` be a Hermitian traceless operator with `tr M² = 1` on two sites of dimension `q`. Its part on the first site is
-`Z = q⁻¹ (tr₂ M) ⊗ 1` (`siteProj`), with squared Hilbert–Schmidt norm `u` (`siteU`); `Y` and `w` (`siteW`) are the same
-for the second site. This file has the algebra for the negative moments of `u` in the case `M = g† ω g` with a Haar
-random gate `g` (`RqcLean/Haar/Weingarten/SiteMomentBound.lean`):
+Let `M` be a Hermitian traceless operator with `tr M² = 1` on two sites of dimensions `|δ₁|` and `|δ₂|`. Its part on the
+first site is `Z = |δ₂|⁻¹ (tr₂ M) ⊗ 1` (`siteProj`), with squared Hilbert–Schmidt norm `u` (`siteU`); `Y` and `w`
+(`siteW`) are the same for the second site. This file has the algebra for the negative moments of `u` in the case
+`M = g† ω g` with a Haar random gate `g` (`RqcLean/Haar/Weingarten/SiteMomentBound.lean`):
 
 * `sum_dSiteComm`: the sum over all matrix units `H = e_{ab}` of the `(a, b)` entry of the derivative of `i[Z, M]` in
-  the direction `M' = i[M, H]` is `2 (1 - w - q² u)`.
+  the direction `M' = i[M, H]` is `2 ((|δ₁| / |δ₂|) (1 - w) - |δ₁| |δ₂| u)`.
 * `hasDerivAt_siteU`, `hasDerivAt_siteComm`: the derivatives of `u` and of the entries of `i[Z, M]` along a curve.
-* **`siteKappa_le`**, `siteKappa_le_self`: `‖[Z, M]‖² ≤ (2/q) u (1 - w)` and `‖[Z, M]‖² ≤ (2/q) u (1 - u)`. For `q ≥ 3`
-  the factor `2/q` is below `1`; this is what makes the moment bound work for these `q`.
+* **`siteKappa_le`**, `siteKappa_le_self`: `‖[Z, M]‖² ≤ (2/|δ₂|) u (1 - w)` and `‖[Z, M]‖² ≤ (2/|δ₂|) u (1 - u)`. These
+  bounds are small enough for the moment bounds as soon as both dimensions are at least two.
 -/
 
 open MeasureTheory Matrix Rqc.Poincare
@@ -25,80 +25,85 @@ noncomputable section
 
 namespace Rqc.Weingarten
 
-variable {δ : Type*} [Fintype δ] [DecidableEq δ]
+variable {δ₁ δ₂ : Type*} [Fintype δ₁] [DecidableEq δ₁] [Fintype δ₂] [DecidableEq δ₂]
 
 /-! ## The part of an operator on one site -/
 
 /-- the partial trace over the second site as a linear map -/
-def ptrR : Matrix (δ × δ) (δ × δ) ℂ →ₗ[ℂ] Matrix δ δ ℂ where
+def ptrR : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ →ₗ[ℂ] Matrix δ₁ δ₁ ℂ where
   toFun := ptraceRight
   map_add' X Y := by ext i j; simp [Finset.sum_add_distrib]
   map_smul' c X := by ext i j; simp [Finset.mul_sum]
 
 /-- the partial trace over the first site as a linear map -/
-def ptrL : Matrix (δ × δ) (δ × δ) ℂ →ₗ[ℂ] Matrix δ δ ℂ where
+def ptrL : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ →ₗ[ℂ] Matrix δ₂ δ₂ ℂ where
   toFun := ptraceLeft
   map_add' X Y := by ext i j; simp [Finset.sum_add_distrib]
   map_smul' c X := by ext i j; simp [Finset.mul_sum]
 
-/-- the part of an operator that acts on the first site only, `q⁻¹ (tr₂ X) ⊗ 1` -/
-def siteProj : Matrix (δ × δ) (δ × δ) ℂ →ₗ[ℂ] Matrix (δ × δ) (δ × δ) ℂ where
-  toFun X := (Fintype.card δ : ℂ)⁻¹ • (ptrR X ⊗ₖ (1 : Matrix δ δ ℂ))
+/-- the part of an operator that acts on the first site only, `|δ₂|⁻¹ (tr₂ X) ⊗ 1` -/
+def siteProj : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ →ₗ[ℂ] Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ where
+  toFun X := (Fintype.card δ₂ : ℂ)⁻¹ • (ptrR X ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ))
   map_add' X Y := by rw [map_add, Matrix.add_kronecker, smul_add]
   map_smul' c X := by rw [map_smul, Matrix.smul_kronecker, smul_comm, RingHom.id_apply]
 
-theorem siteProj_apply (X : Matrix (δ × δ) (δ × δ) ℂ) :
-    siteProj X = (Fintype.card δ : ℂ)⁻¹ • (ptrR X ⊗ₖ (1 : Matrix δ δ ℂ)) := rfl
+omit [Fintype δ₁] [DecidableEq δ₁] in
+theorem siteProj_apply (X : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
+    siteProj X = (Fintype.card δ₂ : ℂ)⁻¹ • (ptrR X ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) := rfl
 
 /-- the squared Hilbert–Schmidt norm of the part on the first site -/
-def siteU (M : Matrix (δ × δ) (δ × δ) ℂ) : ℝ := (ptrR M * ptrR M).trace.re / Fintype.card δ
+def siteU (M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : ℝ := (ptrR M * ptrR M).trace.re / Fintype.card δ₂
 
 /-- the squared Hilbert–Schmidt norm of the part on the second site -/
-def siteW (M : Matrix (δ × δ) (δ × δ) ℂ) : ℝ := (ptrL M * ptrL M).trace.re / Fintype.card δ
+def siteW (M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : ℝ := (ptrL M * ptrL M).trace.re / Fintype.card δ₁
 
 /-- `i [Z, M]`, where `Z` is the part of `M` on the first site -/
-def siteComm (M : Matrix (δ × δ) (δ × δ) ℂ) : Matrix (δ × δ) (δ × δ) ℂ :=
+def siteComm (M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ :=
   Complex.I • (siteProj M * M - M * siteProj M)
 
 /-- the derivative of `siteComm` at `M` in the direction `D` -/
-def dSiteComm (M D : Matrix (δ × δ) (δ × δ) ℂ) : Matrix (δ × δ) (δ × δ) ℂ :=
+def dSiteComm (M D : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ :=
   Complex.I • ((siteProj D * M + siteProj M * D) - (D * siteProj M + M * siteProj D))
 
 /-- the generator of `M ↦ e^(-iθH) M e^(iθH)` -/
-def gen (M H : Matrix (δ × δ) (δ × δ) ℂ) : Matrix (δ × δ) (δ × δ) ℂ := Complex.I • (M * H - H * M)
+def gen (M H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ := Complex.I • (M * H - H * M)
 
-theorem trace_siteProj_mul (X Y : Matrix (δ × δ) (δ × δ) ℂ) :
-    (siteProj X * Y).trace = (Fintype.card δ : ℂ)⁻¹ * (ptrR X * ptrR Y).trace := by
+omit [DecidableEq δ₁] in
+theorem trace_siteProj_mul (X Y : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
+    (siteProj X * Y).trace = (Fintype.card δ₂ : ℂ)⁻¹ * (ptrR X * ptrR Y).trace := by
   rw [siteProj_apply, Matrix.smul_mul, Matrix.trace_smul, trace_kronecker_one_mul, smul_eq_mul]
   rfl
 
-omit [DecidableEq δ] in
-theorem isHermitian_ptrR {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (ptrR M).IsHermitian := by
+omit [Fintype δ₁] [DecidableEq δ₁] [DecidableEq δ₂] in
+theorem isHermitian_ptrR {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (ptrR M).IsHermitian := by
   change (ptraceRight M)ᴴ = ptraceRight M
   rw [← ptraceRight_conjTranspose, hM.eq]
 
-omit [DecidableEq δ] in
-theorem isHermitian_ptrL {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (ptrL M).IsHermitian := by
+omit [Fintype δ₂] [DecidableEq δ₁] [DecidableEq δ₂] in
+theorem isHermitian_ptrL {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (ptrL M).IsHermitian := by
   change (ptraceLeft M)ᴴ = ptraceLeft M
   rw [← ptraceLeft_conjTranspose, hM.eq]
 
-theorem isHermitian_siteProj {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (siteProj M).IsHermitian := by
+omit [Fintype δ₁] [DecidableEq δ₁] in
+theorem isHermitian_siteProj {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (siteProj M).IsHermitian := by
   rw [Matrix.IsHermitian, siteProj_apply, Matrix.conjTranspose_smul, Matrix.conjTranspose_kronecker,
     (isHermitian_ptrR hM).eq, Matrix.conjTranspose_one, star_inv₀, star_natCast]
 
-theorem isHermitian_siteComm {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (siteComm M).IsHermitian := by
+omit [DecidableEq δ₁] in
+theorem isHermitian_siteComm {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) : (siteComm M).IsHermitian := by
   rw [Matrix.IsHermitian, siteComm, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_mul, hM.eq, (isHermitian_siteProj hM).eq, Complex.star_def, Complex.conj_I, neg_smul,
     ← smul_neg, neg_sub]
 
-theorem ofReal_siteU {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) :
+omit [DecidableEq δ₁] in
+theorem ofReal_siteU {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) :
     ((siteU M : ℝ) : ℂ) = (siteProj M * M).trace := by
   rw [trace_siteProj_mul, siteU, Complex.ofReal_div,
     site_ofReal_re_trace_mul (isHermitian_ptrR hM) (isHermitian_ptrR hM), Complex.ofReal_natCast, div_eq_inv_mul]
 
-omit [DecidableEq δ] in
-theorem ofReal_siteW {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) :
-    ((siteW M : ℝ) : ℂ) = (Fintype.card δ : ℂ)⁻¹ * (ptrL M * ptrL M).trace := by
+omit [DecidableEq δ₁] [DecidableEq δ₂] in
+theorem ofReal_siteW {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) :
+    ((siteW M : ℝ) : ℂ) = (Fintype.card δ₁ : ℂ)⁻¹ * (ptrL M * ptrL M).trace := by
   rw [siteW, Complex.ofReal_div, site_ofReal_re_trace_mul (isHermitian_ptrL hM) (isHermitian_ptrL hM),
     Complex.ofReal_natCast, div_eq_inv_mul]
 
@@ -135,14 +140,14 @@ theorem sum_trace_single_mul (S T : Matrix n n ℂ) :
 end Units
 
 /-- the part on the first site as a sum over the matrix units of the second site -/
-theorem siteProj_eq_sum (X : Matrix (δ × δ) (δ × δ) ℂ) :
-    siteProj X = (Fintype.card δ : ℂ)⁻¹ • ∑ s, ∑ t, ((1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ)) * X *
-      ((1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single t s (1 : ℂ)) := by
+theorem siteProj_eq_sum (X : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
+    siteProj X = (Fintype.card δ₂ : ℂ)⁻¹ • ∑ s, ∑ t, ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ)) * X *
+      ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ Matrix.single t s (1 : ℂ)) := by
   rw [siteProj_apply]
   congr 1
   ext ⟨i, k⟩ ⟨j, l⟩
-  have h : ∀ s t, (((1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ)) * X *
-      ((1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single t s (1 : ℂ))) (i, k) (j, l) =
+  have h : ∀ s t, (((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ)) * X *
+      ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ Matrix.single t s (1 : ℂ))) (i, k) (j, l) =
         (if s = k then 1 else 0) * (if s = l then 1 else 0) * X (i, t) (j, t) := by
     intro s t
     rw [mul_one_kronecker_apply, Finset.sum_eq_single t]
@@ -164,12 +169,12 @@ theorem siteProj_eq_sum (X : Matrix (δ × δ) (δ × δ) ℂ) :
   · simp
 
 /-- the sum over matrix units with the part on one site in the middle -/
-theorem sum_sandwich_siteProj (A B C D : Matrix (δ × δ) (δ × δ) ℂ) :
-    ∑ a : δ × δ, ∑ b : δ × δ, (A * siteProj (B * Matrix.single a b (1 : ℂ) * C) * D) a b =
-      (Fintype.card δ : ℂ)⁻¹ * (ptrL (B * A) * ptrL (D * C)).trace := by
-  set F : δ → δ → Matrix (δ × δ) (δ × δ) ℂ := fun s t => (1 : Matrix δ δ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ) with hF
-  have h1 : ∀ E : Matrix (δ × δ) (δ × δ) ℂ, A * siteProj (B * E * C) * D =
-      (Fintype.card δ : ℂ)⁻¹ • ∑ s, ∑ t, (A * F s t * B) * E * (C * F t s * D) := by
+theorem sum_sandwich_siteProj (A B C D : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
+    ∑ a : δ₁ × δ₂, ∑ b : δ₁ × δ₂, (A * siteProj (B * Matrix.single a b (1 : ℂ) * C) * D) a b =
+      (Fintype.card δ₂ : ℂ)⁻¹ * (ptrL (B * A) * ptrL (D * C)).trace := by
+  set F : δ₂ → δ₂ → Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ := fun s t => (1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ Matrix.single s t (1 : ℂ) with hF
+  have h1 : ∀ E : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ, A * siteProj (B * E * C) * D =
+      (Fintype.card δ₂ : ℂ)⁻¹ • ∑ s, ∑ t, (A * F s t * B) * E * (C * F t s * D) := by
     intro E
     rw [siteProj_eq_sum, Matrix.mul_smul, Matrix.smul_mul]
     simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc, hF]
@@ -183,18 +188,19 @@ theorem sum_sandwich_siteProj (A B C D : Matrix (δ × δ) (δ × δ) ℂ) :
     rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hF, trace_one_kronecker_mul, Matrix.trace_single_mul,
       one_smul]
     rfl
-  calc _ = (Fintype.card δ : ℂ)⁻¹ * ∑ s, ∑ t, ∑ a : δ × δ, ∑ b : δ × δ,
+  calc _ = (Fintype.card δ₂ : ℂ)⁻¹ * ∑ s, ∑ t, ∑ a : δ₁ × δ₂, ∑ b : δ₁ × δ₂,
         ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b := by
         simp only [h1, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, ← Finset.mul_sum]
         congr 1
-        calc _ = ∑ a : δ × δ, ∑ s, ∑ b : δ × δ, ∑ t,
+        calc _ = ∑ a : δ₁ × δ₂, ∑ s, ∑ b : δ₁ × δ₂, ∑ t,
               ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_congr rfl fun a _ => Finset.sum_comm
-          _ = ∑ s, ∑ a : δ × δ, ∑ b : δ × δ, ∑ t, ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
+          _ = ∑ s, ∑ a : δ₁ × δ₂, ∑ b : δ₁ × δ₂, ∑ t,
+              ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
               Finset.sum_comm
           _ = _ := by
               refine Finset.sum_congr rfl fun s _ => ?_
-              calc _ = ∑ a : δ × δ, ∑ t, ∑ b : δ × δ,
+              calc _ = ∑ a : δ₁ × δ₂, ∑ t, ∑ b : δ₁ × δ₂,
                     ((A * F s t * B) * Matrix.single a b (1 : ℂ) * (C * F t s * D)) a b :=
                     Finset.sum_congr rfl fun a _ => Finset.sum_comm
                 _ = _ := Finset.sum_comm
@@ -204,17 +210,19 @@ theorem sum_sandwich_siteProj (A B C D : Matrix (δ × δ) (δ × δ) ℂ) :
         simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
         exact Finset.sum_comm
 
-theorem ptrL_one : ptrL (1 : Matrix (δ × δ) (δ × δ) ℂ) = (Fintype.card δ : ℂ) • 1 := by
-  change ptraceLeft (1 : Matrix (δ × δ) (δ × δ) ℂ) = _
+omit [Fintype δ₂] in
+theorem ptrL_one : ptrL (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = (Fintype.card δ₁ : ℂ) • 1 := by
+  change ptraceLeft (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = _
   rw [← Matrix.one_kronecker_one, ptraceLeft_kronecker, Matrix.trace_one]
 
 /-- The sum over matrix units of the derivatives of the entries of `i [Z, M]`. -/
-theorem sum_dSiteComm [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) (h0 : M.trace = 0)
+theorem sum_dSiteComm [Nonempty δ₁] {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hM : M.IsHermitian) (h0 : M.trace = 0)
     (h1 : (M * M).trace = 1) :
     ∑ a, ∑ b, dSiteComm M (gen M (Matrix.single a b 1)) a b =
-      ((2 * (1 - siteW M - (Fintype.card δ : ℝ) ^ 2 * siteU M) : ℝ) : ℂ) := by
-  have hq : (Fintype.card δ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  have e : ∀ H : Matrix (δ × δ) (δ × δ) ℂ, dSiteComm M (gen M H) =
+      ((2 * ((Fintype.card δ₁ : ℝ) / Fintype.card δ₂ * (1 - siteW M) -
+        (Fintype.card δ₁ : ℝ) * Fintype.card δ₂ * siteU M) : ℝ) : ℂ) := by
+  have hq₁ : (Fintype.card δ₁ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have e : ∀ H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ, dSiteComm M (gen M H) =
       1 * siteProj (1 * H * M) * M - 1 * siteProj (M * H * 1) * M - siteProj M * M * H * 1 + siteProj M * H * M +
         M * H * siteProj M - 1 * H * (M * siteProj M) + M * siteProj (M * H * 1) * 1 -
           M * siteProj (1 * H * M) * 1 := by
@@ -225,23 +233,23 @@ theorem sum_dSiteComm [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ} (hM :
     abel
   have hZ : (siteProj M).trace = 0 := by
     have h := trace_siteProj_mul M 1
-    have h2 : ptrR (1 : Matrix (δ × δ) (δ × δ) ℂ) = (Fintype.card δ : ℂ) • 1 := by
-      change ptraceRight (1 : Matrix (δ × δ) (δ × δ) ℂ) = _
+    have h2 : ptrR (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = (Fintype.card δ₂ : ℂ) • 1 := by
+      change ptraceRight (1 : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) = _
       rw [← Matrix.one_kronecker_one, ptraceRight_kronecker, Matrix.trace_one]
     have h3 : (ptrR M).trace = 0 := (trace_ptraceRight M).trans h0
     rw [Matrix.mul_one, h2, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, h3, smul_zero, mul_zero] at h
     exact h
   have hU := ofReal_siteU hM
   have hU' : (M * siteProj M).trace = ((siteU M : ℝ) : ℂ) := by rw [Matrix.trace_mul_comm, hU]
-  have hW := ofReal_siteW hM
+  have hW : (ptrL M * ptrL M).trace = (Fintype.card δ₁ : ℂ) * ((siteW M : ℝ) : ℂ) := by
+    rw [ofReal_siteW hM, mul_inv_cancel_left₀ hq₁]
   have hT : (ptrL (M * M)).trace = 1 := (trace_ptraceLeft (M * M)).trans h1
   simp only [e, Matrix.add_apply, Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   simp only [sum_sandwich_siteProj, sum_sandwich_single]
   simp only [Matrix.one_mul, Matrix.mul_one, ptrL_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, hT, hZ,
-    h0, hU', ← hU, ← hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul]
+    h0, hU', ← hU, hW, Matrix.trace_one, Fintype.card_prod, smul_eq_mul]
   push_cast
-  have hqq := mul_inv_cancel₀ hq
-  linear_combination 2 * hqq
+  ring
 
 /-! ## Derivatives along a path -/
 
@@ -249,9 +257,9 @@ section Derivatives
 
 open scoped Matrix.Norms.Operator
 
-variable {X : ℝ → Matrix (δ × δ) (δ × δ) ℂ} {M D : Matrix (δ × δ) (δ × δ) ℂ}
+variable {X : ℝ → Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} {M D : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
 
-theorem hasDerivAt_siteComm (hX : HasDerivAt X D 0) (h0 : X 0 = M) (a b : δ × δ) :
+theorem hasDerivAt_siteComm (hX : HasDerivAt X D 0) (h0 : X 0 = M) (a b : δ₁ × δ₂) :
     HasDerivAt (fun θ => siteComm (X θ) a b) (dSiteComm M D a b) 0 := by
   have hP : HasDerivAt (fun θ => siteProj (X θ)) (siteProj D) 0 :=
     hasDerivAt_linear (siteProj.restrictScalars ℝ) hX
@@ -264,18 +272,19 @@ theorem hasDerivAt_siteU (hX : HasDerivAt X D 0) (h0 : X 0 = M) :
   have hR : HasDerivAt (fun θ => ptrR (X θ)) (ptrR D) 0 := hasDerivAt_linear (ptrR.restrictScalars ℝ) hX
   have h := hR.mul hR
   rw [h0] at h
-  have h2 := (hasDerivAt_linear (Complex.reLm.comp ((Matrix.traceLinearMap δ ℂ ℂ).restrictScalars ℝ)) h).div_const
-    (Fintype.card δ : ℝ)
+  have h2 := (hasDerivAt_linear (Complex.reLm.comp ((Matrix.traceLinearMap δ₁ ℂ ℂ).restrictScalars ℝ)) h).div_const
+    (Fintype.card δ₂ : ℝ)
   refine h2.congr_deriv ?_
-  change (ptrR D * ptrR M + ptrR M * ptrR D).trace.re / (Fintype.card δ : ℝ) = _
+  change (ptrR D * ptrR M + ptrR M * ptrR D).trace.re / (Fintype.card δ₂ : ℝ) = _
   rw [trace_siteProj_mul, Matrix.trace_add, Matrix.trace_mul_comm (ptrR D), Complex.add_re, ← Complex.ofReal_natCast,
     ← Complex.ofReal_inv, Complex.re_ofReal_mul]
   ring
 
 end Derivatives
 
+omit [DecidableEq δ₁] in
 /-- `tr (Z D) = tr (H · i[Z, M])` for the derivative `D = i [M, H]` -/
-theorem trace_siteProj_mul_gen (M H : Matrix (δ × δ) (δ × δ) ℂ) :
+theorem trace_siteProj_mul_gen (M H : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
     (siteProj M * gen M H).trace = (H * siteComm M).trace := by
   rw [gen, siteComm, Matrix.mul_smul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul, Matrix.mul_sub,
     Matrix.mul_sub, Matrix.trace_sub, Matrix.trace_sub]
@@ -292,20 +301,20 @@ theorem hsRe_self_eq_sum {n : Type*} [Fintype n] (X : Matrix n n ℂ) :
   rw [Complex.star_def, Complex.normSq_eq_conj_mul_self.symm, Complex.ofReal_re]
 
 /-- `‖[z ⊗ 1, R]‖² ≤ 2 ‖z‖² ‖R‖²` for a Hermitian matrix `z` on one site -/
-theorem hsRe_comm_kronecker_le {z : Matrix δ δ ℂ} (hz : z.IsHermitian) (R : Matrix (δ × δ) (δ × δ) ℂ) :
-    hsRe ((z ⊗ₖ (1 : Matrix δ δ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ δ ℂ)))
-      ((z ⊗ₖ (1 : Matrix δ δ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ δ ℂ))) ≤ 2 * (z * z).trace.re * hsRe R R := by
+theorem hsRe_comm_kronecker_le {z : Matrix δ₁ δ₁ ℂ} (hz : z.IsHermitian) (R : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) :
+    hsRe ((z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)))
+      ((z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ))) ≤ 2 * (z * z).trace.re * hsRe R R := by
   obtain ⟨U, a, ha⟩ := exists_unitary_diagonal hz
-  set V : Matrix (δ × δ) (δ × δ) ℂ := (U : Matrix δ δ ℂ) ⊗ₖ (1 : Matrix δ δ ℂ) with hVdef
-  have hV : V ∈ unitaryGroup (δ × δ) ℂ := kronecker_mem_unitary U.2 (one_mem _)
-  have hV' : Vᴴ ∈ unitaryGroup (δ × δ) ℂ := by
+  set V : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ := (U : Matrix δ₁ δ₁ ℂ) ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ) with hVdef
+  have hV : V ∈ unitaryGroup (δ₁ × δ₂) ℂ := kronecker_mem_unitary U.2 (one_mem _)
+  have hV' : Vᴴ ∈ unitaryGroup (δ₁ × δ₂) ℂ := by
     rw [mem_unitaryGroup_iff_mul_conjTranspose, conjTranspose_conjTranspose]
     exact conjTranspose_mul_self_of_mem_unitaryGroup hV
   have hV1 : Vᴴ * V = 1 := conjTranspose_mul_self_of_mem_unitaryGroup hV
   have hV2 : V * Vᴴ = 1 := mul_conjTranspose_self_of_mem_unitaryGroup hV
-  set Δ : Matrix (δ × δ) (δ × δ) ℂ := diagonal fun p => (a p.1 : ℂ) with hΔ
-  have hzV : z ⊗ₖ (1 : Matrix δ δ ℂ) = V * Δ * Vᴴ := by
-    have h1 : Δ = (diagonal fun i => (a i : ℂ)) ⊗ₖ (1 : Matrix δ δ ℂ) := by
+  set Δ : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ := diagonal fun p => (a p.1 : ℂ) with hΔ
+  have hzV : z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ) = V * Δ * Vᴴ := by
+    have h1 : Δ = (diagonal fun i => (a i : ℂ)) ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ) := by
       rw [hΔ, ← diagonal_one, diagonal_kronecker_diagonal]
       simp
     rw [h1, hVdef, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul,
@@ -314,18 +323,18 @@ theorem hsRe_comm_kronecker_le {z : Matrix δ δ ℂ} (hz : z.IsHermitian) (R : 
   have hR : R = V * S * Vᴴ := by
     calc R = (V * Vᴴ) * R * (V * Vᴴ) := by rw [hV2, Matrix.one_mul, Matrix.mul_one]
       _ = V * S * Vᴴ := by simp only [hS, Matrix.mul_assoc]
-  have hc : (z ⊗ₖ (1 : Matrix δ δ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ δ ℂ)) = V * (Δ * S - S * Δ) * Vᴴ := by
-    have h1 : ∀ A B : Matrix (δ × δ) (δ × δ) ℂ, V * A * Vᴴ * (V * B * Vᴴ) = V * (A * B) * Vᴴ := fun A B => by
+  have hc : (z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) * R - R * (z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) = V * (Δ * S - S * Δ) * Vᴴ := by
+    have h1 : ∀ A B : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ, V * A * Vᴴ * (V * B * Vᴴ) = V * (A * B) * Vᴴ := fun A B => by
       calc _ = V * A * (Vᴴ * V) * B * Vᴴ := by simp only [Matrix.mul_assoc]
         _ = _ := by rw [hV1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     rw [hzV, hR, h1, h1, ← Matrix.sub_mul, ← Matrix.mul_sub]
-  have hconj : ∀ A : Matrix (δ × δ) (δ × δ) ℂ, hsRe (V * A * Vᴴ) (V * A * Vᴴ) = hsRe A A := fun A => by
+  have hconj : ∀ A : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ, hsRe (V * A * Vᴴ) (V * A * Vᴴ) = hsRe A A := fun A => by
     rw [hsRe_mul_unitary hV', hsRe_unitary_mul hV]
   have hRS : hsRe R R = hsRe S S := by rw [hR, hconj]
   have htr : (z * z).trace.re = ∑ i, a i ^ 2 := by
-    have h1 : z * z = (U : Matrix δ δ ℂ) * (diagonal fun i => ((a i ^ 2 : ℝ) : ℂ)) * (U : Matrix δ δ ℂ)ᴴ := by
-      calc z * z = (U : Matrix δ δ ℂ) * diagonal (fun i => (a i : ℂ)) * ((U : Matrix δ δ ℂ)ᴴ * (U : Matrix δ δ ℂ)) *
-            diagonal (fun i => (a i : ℂ)) * (U : Matrix δ δ ℂ)ᴴ := by
+    have h1 : z * z = (U : Matrix δ₁ δ₁ ℂ) * (diagonal fun i => ((a i ^ 2 : ℝ) : ℂ)) * (U : Matrix δ₁ δ₁ ℂ)ᴴ := by
+      calc z * z = (U : Matrix δ₁ δ₁ ℂ) * diagonal (fun i => (a i : ℂ)) *
+            ((U : Matrix δ₁ δ₁ ℂ)ᴴ * (U : Matrix δ₁ δ₁ ℂ)) * diagonal (fun i => (a i : ℂ)) * (U : Matrix δ₁ δ₁ ℂ)ᴴ := by
             conv_lhs => rw [ha]
             simp only [Matrix.mul_assoc]
         _ = _ := by
@@ -353,27 +362,29 @@ theorem hsRe_comm_kronecker_le {z : Matrix δ δ ℂ} (hz : z.IsHermitian) (R : 
 
 section Bounds
 
-variable [Nonempty δ] {M : Matrix (δ × δ) (δ × δ) ℂ}
+variable [Nonempty δ₁] [Nonempty δ₂] {M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
 
-omit [DecidableEq δ] [Nonempty δ] in
+omit [DecidableEq δ₁] [DecidableEq δ₂] [Nonempty δ₁] [Nonempty δ₂] in
 theorem siteU_nonneg (hM : M.IsHermitian) : 0 ≤ siteU M := by
   have h := hsRe_self_nonneg (ptrR M)
   rw [hsRe, (isHermitian_ptrR hM).eq] at h
   exact div_nonneg h (Nat.cast_nonneg _)
 
-omit [DecidableEq δ] [Nonempty δ] in
+omit [DecidableEq δ₁] [DecidableEq δ₂] [Nonempty δ₁] [Nonempty δ₂] in
 theorem siteW_nonneg (hM : M.IsHermitian) : 0 ≤ siteW M := by
   have h := hsRe_self_nonneg (ptrL M)
   rw [hsRe, (isHermitian_ptrL hM).eq] at h
   exact div_nonneg h (Nat.cast_nonneg _)
 
+omit [Nonempty δ₁] in
+omit [DecidableEq δ₁] in
 /-- `‖M - Z‖² = 1 - u` -/
 theorem hsRe_sub_siteProj (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (M - siteProj M) (M - siteProj M) = 1 - siteU M := by
-  have hq : (Fintype.card δ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have hq : (Fintype.card δ₂ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have hPP : ptrR (siteProj M) = ptrR M := by
     rw [siteProj_apply, map_smul]
-    change (Fintype.card δ : ℂ)⁻¹ • ptraceRight (ptrR M ⊗ₖ (1 : Matrix δ δ ℂ)) = _
+    change (Fintype.card δ₂ : ℂ)⁻¹ • ptraceRight (ptrR M ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ)) = _
     rw [ptraceRight_kronecker, Matrix.trace_one, smul_smul, inv_mul_cancel₀ hq, one_smul]
   have e1 : hsRe M M = 1 := by rw [hsRe, hM.eq, h1, Complex.one_re]
   have e2 : hsRe (siteProj M) M = siteU M := by
@@ -385,22 +396,23 @@ theorem hsRe_sub_siteProj (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
   ring
 
 /-- the part of an operator that acts on the second site only -/
-def siteProj₂ (M : Matrix (δ × δ) (δ × δ) ℂ) : Matrix (δ × δ) (δ × δ) ℂ :=
-  (Fintype.card δ : ℂ)⁻¹ • ((1 : Matrix δ δ ℂ) ⊗ₖ ptrL M)
+def siteProj₂ (M : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ) : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ :=
+  (Fintype.card δ₁ : ℂ)⁻¹ • ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ ptrL M)
 
+omit [DecidableEq δ₂] [Nonempty δ₂] in
 /-- `‖M - Y‖² = 1 - w` -/
 theorem hsRe_sub_siteProj₂ (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
     hsRe (M - siteProj₂ M) (M - siteProj₂ M) = 1 - siteW M := by
-  have hq : (Fintype.card δ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have hq : (Fintype.card δ₁ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have hY : (siteProj₂ M).IsHermitian := by
     rw [Matrix.IsHermitian, siteProj₂, Matrix.conjTranspose_smul, Matrix.conjTranspose_kronecker,
       (isHermitian_ptrL hM).eq, Matrix.conjTranspose_one, star_inv₀, star_natCast]
-  have hmul : ∀ X, (siteProj₂ M * X).trace = (Fintype.card δ : ℂ)⁻¹ * (ptrL M * ptrL X).trace := fun X => by
+  have hmul : ∀ X, (siteProj₂ M * X).trace = (Fintype.card δ₁ : ℂ)⁻¹ * (ptrL M * ptrL X).trace := fun X => by
     rw [siteProj₂, Matrix.smul_mul, Matrix.trace_smul, trace_one_kronecker_mul, smul_eq_mul]
     rfl
   have hPP : ptrL (siteProj₂ M) = ptrL M := by
     rw [siteProj₂, map_smul]
-    change (Fintype.card δ : ℂ)⁻¹ • ptraceLeft ((1 : Matrix δ δ ℂ) ⊗ₖ ptrL M) = _
+    change (Fintype.card δ₁ : ℂ)⁻¹ • ptraceLeft ((1 : Matrix δ₁ δ₁ ℂ) ⊗ₖ ptrL M) = _
     rw [ptraceLeft_kronecker, Matrix.trace_one, smul_smul, inv_mul_cancel₀ hq, one_smul]
   have e1 : hsRe M M = 1 := by rw [hsRe, hM.eq, h1, Complex.one_re]
   have e2 : hsRe (siteProj₂ M) M = siteW M := by
@@ -410,23 +422,27 @@ theorem hsRe_sub_siteProj₂ (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
   rw [hsRe_sub_left, hsRe_sub_right, hsRe_sub_right, hsRe_symm M (siteProj₂ M), e1, e2, e3]
   ring
 
+omit [Nonempty δ₁] in
+omit [DecidableEq δ₁] in
 theorem siteU_le_one (hM : M.IsHermitian) (h1 : (M * M).trace = 1) : siteU M ≤ 1 := by
   linarith only [hsRe_self_nonneg (M - siteProj M), hsRe_sub_siteProj hM h1]
 
+omit [DecidableEq δ₂] [Nonempty δ₂] in
 theorem siteW_le_one (hM : M.IsHermitian) (h1 : (M * M).trace = 1) : siteW M ≤ 1 := by
   linarith only [hsRe_self_nonneg (M - siteProj₂ M), hsRe_sub_siteProj₂ hM h1]
 
+omit [Nonempty δ₁] in
 /-- the squared norm of `i [Z, M]` if `M` is replaced by `R = M - Y` with `Y` in the commutant of `Z` -/
-theorem hsRe_siteComm_le (hM : M.IsHermitian) {R : Matrix (δ × δ) (δ × δ) ℂ}
+theorem hsRe_siteComm_le (hM : M.IsHermitian) {R : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
     (hR : siteProj M * M - M * siteProj M = siteProj M * R - R * siteProj M) :
-    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ * siteU M * hsRe R R := by
-  have hq0 : (0 : ℝ) < Fintype.card δ := by exact_mod_cast Fintype.card_pos
-  have hqc : (Fintype.card δ : ℂ)⁻¹ = (((Fintype.card δ : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
-  set z : Matrix δ δ ℂ := (Fintype.card δ : ℂ)⁻¹ • ptrR M with hz
+    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ₂ * siteU M * hsRe R R := by
+  have hq0 : (0 : ℝ) < Fintype.card δ₂ := by exact_mod_cast Fintype.card_pos
+  have hqc : (Fintype.card δ₂ : ℂ)⁻¹ = (((Fintype.card δ₂ : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
+  set z : Matrix δ₁ δ₁ ℂ := (Fintype.card δ₂ : ℂ)⁻¹ • ptrR M with hz
   have hzH : z.IsHermitian := by
     rw [Matrix.IsHermitian, hz, Matrix.conjTranspose_smul, (isHermitian_ptrR hM).eq, star_inv₀, star_natCast]
-  have hZ : siteProj M = z ⊗ₖ (1 : Matrix δ δ ℂ) := by rw [siteProj_apply, hz, Matrix.smul_kronecker]
-  have hzz : (z * z).trace.re = siteU M / Fintype.card δ := by
+  have hZ : siteProj M = z ⊗ₖ (1 : Matrix δ₂ δ₂ ℂ) := by rw [siteProj_apply, hz, Matrix.smul_kronecker]
+  have hzz : (z * z).trace.re = siteU M / Fintype.card δ₂ := by
     rw [hz, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, hqc, ← Complex.ofReal_mul, smul_eq_mul,
       Complex.re_ofReal_mul, siteU]
     field_simp
@@ -439,22 +455,24 @@ theorem hsRe_siteComm_le (hM : M.IsHermitian) {R : Matrix (δ × δ) (δ × δ) 
   rw [hzz]
   ring
 
-/-- `κ ≤ (2/q) u (1 - u)` -/
+omit [Nonempty δ₁] in
+/-- `κ ≤ (2/|δ₂|) u (1 - u)` -/
 theorem siteKappa_le_self (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
-    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ * siteU M * (1 - siteU M) := by
+    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ₂ * siteU M * (1 - siteU M) := by
   rw [← hsRe_sub_siteProj hM h1]
   refine hsRe_siteComm_le hM ?_
   rw [Matrix.mul_sub, Matrix.sub_mul]
   abel
 
-/-- `κ ≤ (2/q) u (1 - w)` -/
+/-- `κ ≤ (2/|δ₂|) u (1 - w)` -/
 theorem siteKappa_le (hM : M.IsHermitian) (h1 : (M * M).trace = 1) :
-    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ * siteU M * (1 - siteW M) := by
+    hsRe (siteComm M) (siteComm M) ≤ 2 / Fintype.card δ₂ * siteU M * (1 - siteW M) := by
   rw [← hsRe_sub_siteProj₂ hM h1]
   refine hsRe_siteComm_le hM ?_
   have h2 : siteProj M * siteProj₂ M = siteProj₂ M * siteProj M := by
     rw [siteProj_apply, siteProj₂, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-      ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
+      ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one,
+      smul_comm]
   rw [Matrix.mul_sub, Matrix.sub_mul, h2]
   abel
 
