@@ -1031,3 +1031,7 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.GridK.gridWeakThird
 #print axioms StrongKDesign.relMatchingSharp
 #print axioms StrongKDesign.addMatchingSharp
+#print axioms StrongKDesign.MatchingStrongRelative.strongRelMatchingSharp
+#print axioms StrongKDesign.MatchingStrongRelative.strongRelMatchingSharpLower
+#print axioms StrongKDesign.MatchingStrongRelative.strongRelMatchingPairOrder
+#print axioms StrongKDesign.MatchingStrongRelative.strongRelMatchingOrderLower
