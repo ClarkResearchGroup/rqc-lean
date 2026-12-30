@@ -153,82 +153,112 @@ theorem trace_copyComm (M : Matrix (Reg n q) (Reg n q) ℂ) (X Y : Matrix (PReg 
 end Blocks
 
 variable (n) in
-/-- **The action on operators on `t` copies and a reference.** A matrix acts by the commutator with `copyLie`, a unitary
-`U` by conjugation with `parRepA t 0 α U`. -/
-def refAction : LieAction (Reg n q) (OpSpace n q t α) where
-  rho :=
-    { toFun := fun M => hsCLM (copyComm q t α M)
-      map_add' := fun M N => Rqc.clm_ext_vecE fun X => by
-        rw [_root_.add_apply, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, ← map_add]
-        refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
-        rw [map_add]
-        simp only [copiesBlock_copyComm, lieCommL_apply, lieActι_add, add_mul, mul_add]
-        abel
-      map_smul' := fun c M => Rqc.clm_ext_vecE fun X => by
-        rw [_root_.smul_apply, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, ← map_smul]
-        refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
-        rw [map_smul]
-        simp only [copiesBlock_copyComm, lieCommL_apply, lieActι_smul, Matrix.smul_mul, Matrix.mul_smul, smul_sub,
-          RingHom.id_apply] }
-  map_lie M N := Rqc.clm_ext_vecE fun X => by
-    change hsCLM (copyComm q t α (M * N - N * M)) (vecE X) =
-      hsCLM (copyComm q t α M) (hsCLM (copyComm q t α N) (vecE X)) -
-        hsCLM (copyComm q t α N) (hsCLM (copyComm q t α M) (vecE X))
-    rw [Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, ← map_sub]
+/-- The infinitesimal action of the matrices, as a linear map; the field `rho` of `refAction`. -/
+def refRho : Matrix (Reg n q) (Reg n q) ℂ →ₗ[ℂ] (OpSpace n q t α →L[ℂ] OpSpace n q t α) where
+  toFun M := hsCLM (copyComm q t α M)
+  map_add' M N := Rqc.clm_ext_vecE fun X => by
+    rw [_root_.add_apply, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, ← map_add]
+    refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
+    rw [map_add]
+    simp only [copiesBlock_copyComm, lieCommL_apply, lieActι_add, add_mul, mul_add]
+    abel
+  map_smul' c M := Rqc.clm_ext_vecE fun X => by
+    rw [_root_.smul_apply, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, ← map_smul]
+    refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
+    rw [map_smul]
+    simp only [copiesBlock_copyComm, lieCommL_apply, lieActι_smul, Matrix.smul_mul, Matrix.mul_smul, smul_sub,
+      RingHom.id_apply]
+
+/-- Conjugation with a unitary matrix, as a unitary operator on the Hilbert space of matrices. -/
+def conjUnitary {ι : Type*} [Fintype ι] [DecidableEq ι] : Matrix.unitaryGroup ι ℂ →*
+    unitary (EuclideanSpace ℂ (ι × ι) →L[ℂ] EuclideanSpace ℂ (ι × ι)) where
+  toFun V := ⟨hsCLM (mulConjL (V : Matrix ι ι ℂ)), hsCLM_mulConjL_mem_unitary V.2⟩
+  map_one' := Subtype.ext hsCLM_mulConjL_one
+  map_mul' _ _ := Subtype.ext (hsCLM_mulConjL_mul _ _)
+
+variable (n) in
+/-- The action of the unitaries by conjugation; the field `R` of `refAction`. -/
+def refR : UG (Reg n q) →* unitary (OpSpace n q t α →L[ℂ] OpSpace n q t α) :=
+  conjUnitary.comp (parRepA t 0 α).toMonoidHom
+
+section Fields
+
+variable {q t α}
+
+theorem refRho_vecE (M : Matrix (Reg n q) (Reg n q) ℂ) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    refRho n q t α M (vecE X) = vecE (copyComm q t α M X) := Rqc.hsCLM_vecE _ _
+
+theorem coe_refR (g : UG (Reg n q)) : (refR n q t α g : OpSpace n q t α →L[ℂ] OpSpace n q t α) =
+    hsCLM (mulConjL (parRepA t 0 α g : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)) := rfl
+
+theorem refRho_lie (M N : Matrix (Reg n q) (Reg n q) ℂ) :
+    refRho n q t α (M * N - N * M) = refRho n q t α M * refRho n q t α N - refRho n q t α N * refRho n q t α M :=
+  Rqc.clm_ext_vecE fun X => by
+    rw [_root_.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp]
+    simp only [refRho_vecE]
+    rw [← map_sub]
     refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
     rw [map_sub]
     simp only [copiesBlock_copyComm, lieCommL_apply, lieActι_commutator]
     noncomm_ring
-  map_conjTranspose M := (Rqc.star_hsCLM (trace_copyComm M)).symm
-  map_one := Rqc.clm_ext_vecE fun X => by
-    change hsCLM (copyComm q t α 1) (vecE X) = 0
-    rw [Rqc.hsCLM_vecE, ← map_zero vecE]
-    refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
-    rw [copiesBlock_copyComm, lieCommL_apply, lieActι_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one, sub_self, map_zero]
-  R :=
-    { toFun := fun g => ⟨hsCLM (mulConjL (parRepA t 0 α g : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)),
-        hsCLM_mulConjL_mem_unitary (parRepA t 0 α g).2⟩
-      map_one' := Subtype.ext (by
-        change hsCLM (mulConjL (parRepA t 0 α 1 : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)) = 1
-        rw [Rqc.coe_rep_one, hsCLM_mulConjL_one])
-      map_mul' := fun g g' => Subtype.ext (by
-        change hsCLM (mulConjL (parRepA t 0 α (g * g') : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)) =
-          hsCLM (mulConjL (parRepA t 0 α g : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)) *
-            hsCLM (mulConjL (parRepA t 0 α g' : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ))
-        rw [Rqc.coe_rep_mul, hsCLM_mulConjL_mul]) }
-  continuous_R := continuous_hsCLM_mulConjL (continuous_subtype_val.comp (parRepA t 0 α).continuous_toFun)
-  R_conj g M := Rqc.clm_ext_vecE fun X => by
-    change hsCLM (mulConjL (parRepA t 0 α g : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ))
-      (hsCLM (copyComm q t α M) ((star (hsCLM (mulConjL (parRepA t 0 α g :
-        Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)))) (vecE X))) =
-        hsCLM (copyComm q t α ((g : Matrix (Reg n q) (Reg n q) ℂ) * M * (g : Matrix (Reg n q) (Reg n q) ℂ)ᴴ)) (vecE X)
+
+theorem refRho_one : refRho n q t α 1 = 0 := Rqc.clm_ext_vecE fun X => by
+  rw [refRho_vecE, _root_.zero_apply, ← map_zero vecE]
+  refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
+  rw [copiesBlock_copyComm, lieCommL_apply, lieActι_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
+    Matrix.mul_one, sub_self, map_zero]
+
+theorem refR_conj (g : UG (Reg n q)) (M : Matrix (Reg n q) (Reg n q) ℂ) :
+    (refR n q t α g : OpSpace n q t α →L[ℂ] OpSpace n q t α) * refRho n q t α M *
+        star (refR n q t α g : OpSpace n q t α →L[ℂ] OpSpace n q t α) =
+      refRho n q t α ((g : Matrix (Reg n q) (Reg n q) ℂ) * M * (g : Matrix (Reg n q) (Reg n q) ℂ)ᴴ) :=
+  Rqc.clm_ext_vecE fun X => by
     have hW : Rqc.tpowι t (g : Matrix (Reg n q) (Reg n q) ℂ) * (Rqc.tpowι t (g : Matrix (Reg n q) (Reg n q) ℂ))ᴴ = 1 :=
       Rqc.mul_conjTranspose_self_of_mem_unitaryGroup (Rqc.tpowι_mem_unitaryGroup t g)
     have hW' : ∀ Z : Matrix (Fin t → Reg n q) (Fin t → Reg n q) ℂ, Rqc.tpowι t (g : Matrix (Reg n q) (Reg n q) ℂ) *
         ((Rqc.tpowι t (g : Matrix (Reg n q) (Reg n q) ℂ))ᴴ * Z) = Z := fun Z => by
       rw [← Matrix.mul_assoc, hW, Matrix.one_mul]
-    rw [star_hsCLM_mulConjL, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_refR, star_hsCLM_mulConjL, Rqc.hsCLM_vecE, refRho_vecE,
+      Rqc.hsCLM_vecE, refRho_vecE]
     refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
     rw [copiesBlock_mulConjL, copiesBlock_copyComm, copiesBlock_mulConjL_conjTranspose, copiesBlock_copyComm,
       lieCommL_apply t ((g : Matrix (Reg n q) (Reg n q) ℂ) * M * (g : Matrix (Reg n q) (Reg n q) ℂ)ᴴ),
       ← conj_lieActι t g.2]
     simp only [lieCommL_apply, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, hW, hW', Matrix.mul_one]
-  rho_eq_zero_of_fixed p hp hpp φ h := by
-    obtain ⟨X, rfl⟩ := (vecE (ι := PReg n q t 0 × α)).surjective φ
-    change hsCLM (copyComm q t α p) (vecE X) = 0
-    rw [Rqc.hsCLM_vecE, ← map_zero vecE]
-    refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
-    have h1 : lieActι t p * copiesBlock t a b X = copiesBlock t a b X * lieActι t p :=
-      lieActι_comm_of_forall_norm_one fun z hz => by
-        let g : UG (Reg n q) := ⟨_, one_add_smul_mem_unitaryGroup hp hpp hz⟩
-        have h2 : hsCLM (mulConjL (parRepA t 0 α g : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)) (vecE X) =
-          vecE X := h g z hz rfl
-        rw [Rqc.hsCLM_vecE] at h2
-        have h3 := congrArg (copiesBlock t a b) (vecE.injective h2)
-        rw [copiesBlock_mulConjL] at h3
-        exact Rqc.mul_comm_of_conj_eq (Rqc.tpowι_mem_unitaryGroup t g) h3
-    rw [copiesBlock_copyComm, lieCommL_apply, h1, sub_self, map_zero]
+
+theorem refRho_eq_zero_of_fixed (p : Matrix (Reg n q) (Reg n q) ℂ) (hp : pᴴ = p) (hpp : p * p = p)
+    (φ : OpSpace n q t α)
+    (h : ∀ (g : UG (Reg n q)) (z : ℂ), ‖z‖ = 1 → (g : Matrix (Reg n q) (Reg n q) ℂ) = 1 + (z - 1) • p →
+      (refR n q t α g : OpSpace n q t α →L[ℂ] OpSpace n q t α) φ = φ) : refRho n q t α p φ = 0 := by
+  obtain ⟨X, rfl⟩ := (vecE (ι := PReg n q t 0 × α)).surjective φ
+  rw [refRho_vecE, ← map_zero vecE]
+  refine congrArg vecE (eq_of_copiesBlock fun a b => ?_)
+  have h1 : lieActι t p * copiesBlock t a b X = copiesBlock t a b X * lieActι t p :=
+    lieActι_comm_of_forall_norm_one fun z hz => by
+      obtain ⟨g, hg⟩ : ∃ g : UG (Reg n q), (g : Matrix (Reg n q) (Reg n q) ℂ) = 1 + (z - 1) • p :=
+        ⟨⟨_, one_add_smul_mem_unitaryGroup hp hpp hz⟩, rfl⟩
+      have h2 := h g z hz hg
+      rw [coe_refR, Rqc.hsCLM_vecE] at h2
+      have h3 := congrArg (copiesBlock t a b) (vecE.injective h2)
+      rw [copiesBlock_mulConjL] at h3
+      rw [← hg]
+      exact Rqc.mul_comm_of_conj_eq (Rqc.tpowι_mem_unitaryGroup t g) h3
+  rw [copiesBlock_copyComm, lieCommL_apply, h1, sub_self, map_zero]
+
+end Fields
+
+variable (n) in
+/-- **The action on operators on `t` copies and a reference.** A matrix acts by the commutator with `copyLie`, a unitary
+`U` by conjugation with `parRepA t 0 α U`. -/
+def refAction : LieAction (Reg n q) (OpSpace n q t α) where
+  rho := refRho n q t α
+  map_lie := refRho_lie
+  map_conjTranspose M := (Rqc.star_hsCLM (trace_copyComm M)).symm
+  map_one := refRho_one
+  R := refR n q t α
+  continuous_R := continuous_hsCLM_mulConjL (continuous_subtype_val.comp (parRepA t 0 α).continuous_toFun)
+  R_conj := refR_conj
+  rho_eq_zero_of_fixed := refRho_eq_zero_of_fixed
 
 /-- The Casimir operator of the unitaries on the sites in `S`, divided by the dimension of `S`. -/
 def regionV (S : Finset (Fin n)) : OpSpace n q t α →L[ℂ] OpSpace n q t α := (refAction n q t α).V (splitReg S q)
@@ -438,14 +468,15 @@ theorem commute_regionV_regionCE {S A : Finset (Fin n)} (h : A ⊆ S ∨ S ⊆ A
   rcases h with h | h | h
   · exact key (Or.inl h)
   · have h1 : regionV q t α S * hsCLM (regionCE t 0 α A) = 0 := Rqc.clm_ext_vecE fun X => by
-      rw [mul_apply_eq_comp, Rqc.hsCLM_vecE, regionV_vecE_eq_zero (siteTw_regionCE_subset_fix t 0 h X)]
+      rw [mul_apply_eq_comp, Rqc.hsCLM_vecE, regionV_vecE_eq_zero (siteTw_regionCE_subset_fix (α := α) t 0 h X)]
       rfl
     have h2 : IsSelfAdjoint (hsCLM (regionCE (q := q) t 0 α A)) := by
       rw [hsCLM_regionCE_eq]
       exact (Rqc.IsHSProjection.isStarProjection_hsCLM isHSProjection_regionLow).isSelfAdjoint
     have h3 : hsCLM (regionCE t 0 α A) * regionV q t α S = 0 := by
       have h4 := congrArg star h1
-      rwa [star_mul, star_zero, h2.star_eq, (isSelfAdjoint_regionV S).star_eq] at h4
+      rw [star_mul, h2.star_eq, (isSelfAdjoint_regionV S).star_eq] at h4
+      exact h4.trans (map_zero ContinuousLinearMap.adjoint)
     exact h1.trans h3.symm
   · exact key (Or.inr h)
 
@@ -498,9 +529,7 @@ theorem regionV_le_of_subset (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T)
     rw [Rqc.card_SiteReg, Nat.cast_pow, ← pow_mul, mul_comm]
   rw [h2, h3] at h1
   refine h1.trans_eq ?_
-  first
-    | exact Complex.coe_smul _ _
-    | exact Rqc.clm_ext_vecE fun X => by rw [_root_.smul_apply, _root_.smul_apply]; exact Complex.coe_smul _ _
+  exact Complex.coe_smul _ _
 
 /-- **The degree of a smaller region is not larger**: if `S ⊆ T` and `regionV T ≤ τ`, then `regionV S ≤ 2 (1 + τ)²`. -/
 theorem regionVLow_of_subset (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T) {τ : ℝ} (hτ : 0 ≤ τ) :
@@ -512,9 +541,9 @@ theorem regionVLow_of_subset (hq : 1 ≤ q) {S T : Finset (Fin n)} (h : S ⊆ T)
   have h1 : (s : ℝ) ≤ 1 + τ := by
     rw [hs]
     linarith only [Nat.floor_le hτ]
-  have h2 : hsCLM (regionLow s t S α) * hsCLM (regionLow s t T α) = hsCLM (regionLow (q := q) s t T α) := by
-    rw [← Rqc.hsCLM_comp]
-    exact congrArg hsCLM (LinearMap.ext fun X => regionLow_of_subset hq h X)
+  have h2 : hsCLM (regionLow s t S α) * hsCLM (regionLow s t T α) = hsCLM (regionLow (q := q) s t T α) :=
+    Rqc.clm_ext_vecE fun X => by
+      rw [mul_apply_eq_comp, Rqc.hsCLM_vecE, Rqc.hsCLM_vecE, regionLow_of_subset hq h X]
   have h3 := regionLow_mul_regionVLow (t := t) (α := α) hq T h0
   have h4 : hsCLM (regionLow s t S α) * regionVLow q t α T τ = regionVLow q t α T τ := by
     rw [← h3, ← mul_assoc, h2]
