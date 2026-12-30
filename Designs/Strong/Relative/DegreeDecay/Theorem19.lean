@@ -290,8 +290,9 @@ theorem theorem19 : Theorem19 := by
   · have : NeZero q := ⟨by omega⟩
     obtain ⟨e, he⟩ := Weingarten.exists_isTracelessBasis (Fin q)
     have h := Weingarten.siteMoments_of_three_le (by rw [Fintype.card_fin]; exact hq3) he
-    rw [Fintype.card_fin] at h
-    exact exists_brickworkDegreeDecay_of_siteMoments hq he h (Weingarten.lt_siteMomentConst hq3)
+    refine exists_brickworkDegreeDecay_of_siteMoments hq he h ?_
+    rw [Fintype.card_fin]
+    exact Weingarten.lt_siteMomentConst hq3
 
 /-- **Strong relative-error `k`-designs from brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** -/
 theorem strongRelBrickworkOrder : StrongRelBrickworkOrder := theorem19_imp theorem19
