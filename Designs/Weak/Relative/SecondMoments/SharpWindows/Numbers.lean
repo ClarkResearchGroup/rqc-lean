@@ -7,8 +7,8 @@ import Designs.Weak.Relative.SecondMoments.SharpWindows.Supermartingale
 
 * `exists_smallWeight`: a weight `θ ≤ η/1000` that satisfies `SmallWeight` and `31 (1 - γ)^90 ≤ θ`.
 * `start_exponent_le`: the exponent at the start is at most 1 if `n (T+1) η^(T+1) ≤ 10`.
-* `exists_counts`: `R ≥ (log (n/ε) + log (1 + log n)) / log (1/η) + 110` windows split into `T + 1`, `90` and `t + 1` with
-  `n (T+1) η^(T+1) ≤ 10` and `16 e η^(t+1) ≤ ε`.
+* `exists_counts`: `R ≥ (log (n/ε) + log (1 + log n)) / log (1/η) + 110` windows split into `T + 1`, `90` and `t + 1`
+  with `n (T+1) η^(T+1) ≤ 10` and `16 e η^(t+1) ≤ ε`.
 -/
 
 open private pPrime_nonneg from Designs.Weak.Relative.SecondMoments.SignChain.JointBlocks
@@ -21,7 +21,7 @@ open BlockEquilibration
 
 /-! ## The weight -/
 
-private theorem small_of_bound {q b M : ℝ} (hq : 1 < q) (hb : 0 ≤ b) (hM : 0 < M) (hη : eta q ≤ 9 / 10 * b)
+private theorem small_of_bound {q b M : ℝ} (hq : 1 < q) (hM : 0 < M) (hη : eta q ≤ 9 / 10 * b)
     (h : ∀ j : ℕ, b ^ j * (8 + 9 * pPrime q * j) ^ 2 ≤ M) : SmallWeight q (eta q / (10 * M)) := by
   have h0 := zero_lt_eta hq
   refine ⟨by positivity, fun j => ?_⟩
@@ -67,7 +67,7 @@ theorem exists_smallWeight {q : ℕ} (hq : 2 ≤ q) :
   rcases Nat.eq_or_lt_of_le hq with rfl | hq3
   · have e1 : eta ((2 : ℕ) : ℝ) = 4 / 5 := by norm_num [eta]
     have e2 : pPrime ((2 : ℕ) : ℝ) = 1 / 9 := by norm_num [pPrime]
-    refine ⟨eta ((2 : ℕ) : ℝ) / (10 * 101), small_of_bound (b := 8 / 9) (by norm_num) (by norm_num) (by norm_num) ?_
+    refine ⟨eta ((2 : ℕ) : ℝ) / (10 * 101), small_of_bound (b := 8 / 9) (by norm_num) (by norm_num) ?_
       fun j => ?_, ?_, ?_⟩
     · rw [e1]
       norm_num
@@ -91,7 +91,7 @@ theorem exists_smallWeight {q : ℕ} (hq : 2 ≤ q) :
       unfold pPrime
       field_simp
       ring
-    refine ⟨eta (q : ℝ) / (10 * 383), small_of_bound (b := 2 / 3) hq1 (by norm_num) (by norm_num) ?_ fun j => ?_, ?_, ?_⟩
+    refine ⟨eta (q : ℝ) / (10 * 383), small_of_bound (b := 2 / 3) hq1 (by norm_num) ?_ fun j => ?_, ?_, ?_⟩
     · unfold eta
       rw [div_le_iff₀ (by positivity)]
       nlinarith

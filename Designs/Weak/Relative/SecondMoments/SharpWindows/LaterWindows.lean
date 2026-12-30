@@ -269,7 +269,8 @@ private theorem tilt_partCost_comps_le (hq : 1 < q) (hn : 1 ≤ n) (L : List (Ed
       have hYp : Y.parts ≤ m + 2 := by omega
       have hY1 := Y.one_le_parts hn
       have hcY1 : (1 : ℝ) ≤ comps L Y := by exact_mod_cast one_le_comps hn L Y
-      have hcY2 : (comps L Y : ℝ) ≤ comps (e :: L) X + 1 := by exact_mod_cast (show comps L Y ≤ comps (e :: L) X + 1 by omega)
+      have hcY2 : (comps L Y : ℝ) ≤ comps (e :: L) X + 1 := by
+        exact_mod_cast (show comps L Y ≤ comps (e :: L) X + 1 by omega)
       have hYp' : (Y.parts : ℝ) ≤ m + 2 := by exact_mod_cast hYp
       have hY1' : (1 : ℝ) ≤ Y.parts := by exact_mod_cast hY1
       have g1 : eta q * ((Y.parts : ℝ) - 1) + (1 - eta q) * ((comps L Y : ℝ) - 1) ≤ F + (1 - eta q) := by

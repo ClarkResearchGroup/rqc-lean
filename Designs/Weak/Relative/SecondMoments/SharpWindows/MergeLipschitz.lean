@@ -4,9 +4,9 @@ import Designs.Weak.Relative.SecondMoments.SharpWindows.SwapDecay
 # The effect of one merger on the future swap functions
 
 Let `X'` be the signed partition `X` with the parts `a` and `b` merged. For every set `S` the expectations of the swap
-on `S` in `X` and `X'` differ by at most `(9/4) (|S ∩ a|/|a| + |S ∩ b|/|b|)`, and by nothing if `S` is the whole register
-(`swapW_merge_le`). With the decay of `SwapDecay.lean`, the expected value of `swapSum` after a list with `j` disjoint
-windows differs by at most `(9/2) η^j` between the two initial states (`mergeLip_swapSum`).
+on `S` in `X` and `X'` differ by at most `(9/4) (|S ∩ a|/|a| + |S ∩ b|/|b|)`, and by nothing if `S` is the whole
+register (`swapW_merge_le`). With the decay of `SwapDecay.lean`, the expected value of `swapSum` after a list with `j`
+disjoint windows differs by at most `(9/2) η^j` between the two initial states (`mergeLip_swapSum`).
 
 ## Main definitions
 
@@ -164,7 +164,8 @@ private theorem part_facts (hq : 2 ≤ q) {S F : Finset (Fin n)} (hS : S ≠ uni
   obtain ⟨h0, h1⟩ := inv_le_half hq
   have hle : ∀ {m : ℕ}, 1 ≤ m → q⁻¹ ^ m ≤ 1 / 2 := fun hm =>
     (pow_le_pow_of_le_one h0.le (by linarith) hm).trans (by rw [pow_one]; exact h1)
-  refine ⟨pow_nonneg h0.le _, pow_le_one₀ h0.le (by linarith), pow_nonneg h0.le _, pow_le_one₀ h0.le (by linarith), ?_, ?_⟩
+  refine ⟨pow_nonneg h0.le _, pow_le_one₀ h0.le (by linarith), pow_nonneg h0.le _, pow_le_one₀ h0.le (by linarith), ?_,
+    ?_⟩
   · rw [inP_mul_outP]
     exact hle (card_pos.2 hF)
   · rcases Nat.eq_zero_or_pos (F ∩ S).card with h | h
@@ -219,8 +220,8 @@ private theorem sign_of_empty {X : SLab n} (hX : 0 < X.h q) {a : Fin n} (ha : X.
   rw [ha, h']
   simp [spin]
 
-/-- **One merger, one set of swaps.** Merging the parts `a` and `b` changes the expectation of the swap on `S` by at most
-`(9/4) (|S ∩ a|/|a| + |S ∩ b|/|b|)`, and by nothing if `S` is the whole register. One of the parts may be empty. -/
+/-- **One merger, one set of swaps.** Merging the parts `a` and `b` changes the expectation of the swap on `S` by at
+most `(9/4) (|S ∩ a|/|a| + |S ∩ b|/|b|)`, and by nothing if `S` is the whole register. One of the parts may be empty. -/
 theorem swapW_merge_le (hq : 2 ≤ q) (X : SLab n) {a b : Fin n} (hab : a ≠ b)
     (hne : (X.fib a ∪ X.fib b).Nonempty) (hX : 0 < X.h q) (S : Finset (Fin n)) :
     |swapW q X S / X.h q - swapW q (X.merge a b) S / (X.merge a b).h q| ≤

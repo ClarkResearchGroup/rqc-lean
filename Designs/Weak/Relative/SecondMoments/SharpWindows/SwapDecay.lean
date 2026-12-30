@@ -251,8 +251,9 @@ theorem swapList_siteInd_le (hq : 1 < q) {Φ : (Finset (Fin n) → ℝ) → ℝ}
     · have h2 := hL.mono _ _ (swapStep_siteInd_end hq ha)
       simp only [hL.linear] at h2
       have h3 := hcr _ hc0
-      have h4 : Φ (fun S => uncrossed (e :: L) S * siteInd a S) = 1 / 2 * Φ (fun S => uncrossed L S * siteInd e.1.1 S) +
-          1 / 2 * Φ (fun S => uncrossed L S * siteInd e.1.2 S) + -(1 / 2) * Φ (fun S => uncrossed L S * crossed e S) := by
+      have h4 : Φ (fun S => uncrossed (e :: L) S * siteInd a S) =
+          1 / 2 * Φ (fun S => uncrossed L S * siteInd e.1.1 S) + 1 / 2 * Φ (fun S => uncrossed L S * siteInd e.1.2 S) +
+            -(1 / 2) * Φ (fun S => uncrossed L S * crossed e S) := by
         rw [← hΦ.linear]
         congr 1
         funext S

@@ -41,8 +41,8 @@ private theorem mul_exp_le {p y δ : ℝ} (hp : 0 ≤ p) (hδ : δ ≤ 1) (hy : 
     have h3 : y ^ 2 ≤ δ ^ 2 := sq_le_sq' (abs_le.1 h1).1 (abs_le.1 h1).2
     exact mul_le_mul_of_nonneg_left (by linarith) hp
 
-/-- **One gate.** `pM`, `pI`, `pJ` are the weights of the merge and of the two moves, `H` their sum, and `D`, `DM`, `DI`,
-`DJ` the values of the correction before and after the gate. -/
+/-- **One gate.** `pM`, `pI`, `pJ` are the weights of the merge and of the two moves, `H` their sum, and `D`, `DM`,
+`DI`, `DJ` the values of the correction before and after the gate. -/
 theorem gate_exp_le {pM pI pJ H w w' η DM DI DJ D l δ B : ℝ} (hM : 0 ≤ pM) (hI : 0 ≤ pI) (hJ : 0 ≤ pJ)
     (hsum : pM + pI + pJ = H) (hH : 0 < H)
     (hD : pM * DM + pI * DI + pJ * DJ - H * D = -(w * ((1 - η) * H - pM)))

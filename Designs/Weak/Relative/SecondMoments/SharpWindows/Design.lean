@@ -1,3 +1,4 @@
+import Designs.Model.Windows
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
 import Designs.TwoCopies.VoterReduction.ConnectedBlocksBridge
@@ -9,8 +10,8 @@ import Designs.Weak.Relative.SecondMoments.SharpWindows.Statement
 # The sharp number of connected windows for a weak 2-design: proof
 
 Proof of `Statement.lean`. The windows are used in three groups. After the first
-`(log n + log (1 + log n)) / log ((q² + 1)/(2q))` windows the mean of `exp (θ (N - 1))` is at most `e`, `N` the number of
-parts and `θ` a small constant (`Supermartingale.lean`). The next 90 windows turn this into a bound for `32^(N - 1)`
+`(log n + log (1 + log n)) / log ((q² + 1)/(2q))` windows the mean of `exp (θ (N - 1))` is at most `e`, `N` the number
+of parts and `θ` a small constant (`Supermartingale.lean`). The next 90 windows turn this into a bound for `32^(N - 1)`
 (`tilt_pow_parts_le`). Each of the remaining windows lowers the mean of `4^N (N - 1)` by the factor `η = 2q/(q² + 1)`
 (`tilt_partCost_le`). This mean bounds the distance between the kernel of the circuit and its stationary value from both
 sides (`kernel_bounds`), and the bounds for the kernel give the design (`momentBetween_of_kernel`).
@@ -130,8 +131,8 @@ private theorem h_le_oneG_add {q : ℝ} (hq : 1 < q) (hn : 1 ≤ n) (Y : SLab n)
     have h3 := le_mul_of_one_le_left (fibW_nonneg Y) h2
     linarith [h_le_fibW hq Y, pow_mul_fibW_le (Y := Y) (by omega)]
 
-/-- **Bounds for the kernel.** If the mean of `partCost` at the end is at most `ε` times the weight of the initial state,
-the entries of the kernel are between `1 - ε` and `1 + ε` times their stationary values. -/
+/-- **Bounds for the kernel.** If the mean of `partCost` at the end is at most `ε` times the weight of the initial
+state, the entries of the kernel are between `1 - ε` and `1 + ε` times their stationary values. -/
 theorem kernel_bounds {q ε : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n) {L : List (Edge n)} {σ τ : Config n}
     (h : parity σ = parity τ) (hL : tilt q partCost L (SLab.init τ) ≤ ε * (SLab.init τ).h q) :
     (1 - ε) * sectorWeight q τ ≤ schedKernel q (L.map toGate).reverse σ τ ∧
@@ -194,8 +195,8 @@ theorem momentBetween_of_kernel {q : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n) {S : Lis
 
 /-! ## Windows as a list of lists -/
 
-/-- A list with `R + 1` disjoint windows is the concatenation of `R + 1` windows: the gates between the windows are added
-to them. -/
+/-- A list with `R + 1` disjoint windows is the concatenation of `R + 1` windows: the gates between the windows are
+added to them. -/
 theorem exists_flatten : ∀ (R : ℕ) (l : List (Edge n)), HasWindowsL l (R + 1) IsWindow →
     ∃ Ws : List (List (Edge n)), Ws.length = R + 1 ∧ (∀ W ∈ Ws, IsWindow W) ∧ Ws.flatten = l := by
   have hadd : ∀ {B : List (Edge n)}, IsWindow B → ∀ x y : List (Edge n), IsWindow (x ++ (B ++ y)) := by
