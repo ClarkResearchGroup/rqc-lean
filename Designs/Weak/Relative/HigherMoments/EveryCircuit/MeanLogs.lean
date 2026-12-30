@@ -21,16 +21,16 @@ mean logarithm of at most the sum of the costs of the steps in this part.
 * **`agreesAlongWalk_of_oneWindowBound`**: it holds after one window, with `K = walkConst (z + N)`.
 
 **Proof idea.** *Jensen.* The factors of `linkWeight` commute, because the links of a class have no common block. The
-product of the `(L + V_l)^τ` has mean at most `exp (C N + z)` in the normalised state, so the sum of the `τ ln (L + V_l)`
-has mean at most `C N + z` (`sum_mean_log_le`). Add the at most `m` classes.
+product of the `(L + V_l)^τ` has mean at most `exp (C N + z)` in the normalised state, so the sum of the
+`τ ln (L + V_l)` has mean at most `C N + z` (`sum_mean_log_le`). Add the at most `m` classes.
 *The walk.* `exists_tour`: a walk through the blocks with at most `2 N` steps that uses every link at most twice.
 *One step* (`mean_step_le`). Let `U` be the union so far, and let `{x, y}` be a link with `x ∈ U` and `y` in the next
 block `B'`. If `y ∉ U`, add `y` with `mean_link_le`. Then add `B'` with `mean_regionLog_block_le`. A single block has `V
 = 0` on the averaged state.
 *The constant.* Let `c_l` be the mean of `ln (1 + V_l)` in the normalised state. The sum over all links is at most
-`m (C N + z) / τ`. A step along the link `l` costs `edgeConst q c_l + stepConst q + ln L` with
-`stepConst q = 512 ln 20 + 4096 (9 + 86 q⁶)`, and both constants are at most `4 · 10⁵ q⁶`. The term `ln L` pays for the
-first block, because `ln (1 + V) ≤ ln (L + V)`. Every link is used at most twice.
+`m (C N + z) / τ`. A step along the link `l` costs `edgeConst q c_l + walkStepConst q + ln L` with
+`walkStepConst q = 512 ln 20 + 4096 (9 + 86 q⁶)`, and both constants are at most `4 · 10⁵ q⁶`. The term `ln L` pays
+for the first block, because `ln (1 + V) ≤ ln (L + V)`. Every link is used at most twice.
 -/
 
 open Matrix
@@ -117,11 +117,11 @@ theorem mean_link_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 /
   exact h
 
 /-- The additive constant for one step of the walk. -/
-def stepConst (q : ℕ) : ℝ := 512 * Real.log 20 + 4096 * (9 + 86 * (q : ℝ) ^ 6)
+def walkStepConst (q : ℕ) : ℝ := 512 * Real.log 20 + 4096 * (9 + 86 * (q : ℝ) ^ 6)
 
-theorem stepConst_nonneg (q : ℕ) : 0 ≤ stepConst q := by
+theorem walkStepConst_nonneg (q : ℕ) : 0 ≤ walkStepConst q := by
   have h1 : 0 ≤ Real.log 20 := Real.log_nonneg (by norm_num)
-  unfold stepConst
+  unfold walkStepConst
   positivity
 
 /-- **One step of the walk.** The block `A` contains `y`, and `x ∈ U`. On a vector that is averaged over `A` the mean
@@ -129,11 +129,11 @@ logarithm of `U ∪ A` exceeds that of `U` by at most a constant and the term of
 theorem mean_step_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (hx : x ∈ U) (hy : y ∈ A)
     {Y : OpSpace n q t α} (hY : hsCLM (regionCE t 0 α A) Y = Y) :
     (⟪Y, regionLog q t α L (U ∪ A) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re +
-      edgeConst q * (⟪Y, regionLog q t α 1 {x, y} Y⟫_ℂ).re + stepConst q * ‖Y‖ ^ 2 := by
+      edgeConst q * (⟪Y, regionLog q t α 1 {x, y} Y⟫_ℂ).re + walkStepConst q * ‖Y‖ ^ 2 := by
   have h0 := mul_nonneg (edgeConst_nonneg q) (mean_regionLog_one_le le_rfl {x, y} Y).1
   have h1 : 0 ≤ 512 * Real.log 20 * ‖Y‖ ^ 2 :=
     mul_nonneg (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) (sq_nonneg _)
-  unfold stepConst
+  unfold walkStepConst
   by_cases hyU : y ∈ U
   · have h2 := mean_regionLog_block_le hq hL hb ⟨y, Finset.mem_inter.2 ⟨hy, hyU⟩⟩ hY
     linarith only [h0, h1, h2]
@@ -202,23 +202,16 @@ theorem sum_links_le {L τ c : ℝ} (hL : 1 ≤ L) (hτ : 0 < τ) {P : List (Fin
 /-! ### The walk -/
 
 /-- The link `e` joins the blocks `A` and `B` of `P`. -/
-def Joins (P : List (Finset (Fin n))) (e : Edge n) (A B : Finset (Fin n)) : Prop :=
+def JoinsBlocks (P : List (Finset (Fin n))) (e : Edge n) (A B : Finset (Fin n)) : Prop :=
   A ∈ P ∧ B ∈ P ∧ (e.1.1 ∈ A ∧ e.1.2 ∈ B ∨ e.1.2 ∈ A ∧ e.1.1 ∈ B)
 
-theorem Joins.symm {P : List (Finset (Fin n))} {e : Edge n} {A B : Finset (Fin n)} (h : Joins P e A B) :
-    Joins P e B A :=
+theorem JoinsBlocks.symm {P : List (Finset (Fin n))} {e : Edge n} {A B : Finset (Fin n)} (h : JoinsBlocks P e A B) :
+    JoinsBlocks P e B A :=
   ⟨h.2.1, h.1, h.2.2.elim (fun h => Or.inr ⟨h.2, h.1⟩) fun h => Or.inl ⟨h.2, h.1⟩⟩
 
-/-- Two blocks of a partition with a common site are equal. -/
-theorem ValidP.eq_of_mem {P : List (Finset (Fin n))} (hP : ValidP P) {A B : Finset (Fin n)} (hA : A ∈ P) (hB : B ∈ P)
-    {x : Fin n} (hxA : x ∈ A) (hxB : x ∈ B) : A = B := by
-  by_contra h
-  have : Std.Symm (Disjoint : Finset (Fin n) → Finset (Fin n) → Prop) := ⟨fun _ _ h => h.symm⟩
-  exact Finset.disjoint_left.1 (hP.1.forall hA hB h) hxA hxB
-
 /-- The two blocks of a link are determined by the link. -/
-theorem Joins.unique {P : List (Finset (Fin n))} (hP : ValidP P) {e : Edge n} {A B A' B' : Finset (Fin n)}
-    (h : Joins P e A B) (h' : Joins P e A' B') : B' = A ∨ B' = B := by
+theorem JoinsBlocks.unique {P : List (Finset (Fin n))} (hP : ValidP P) {e : Edge n} {A B A' B' : Finset (Fin n)}
+    (h : JoinsBlocks P e A B) (h' : JoinsBlocks P e A' B') : B' = A ∨ B' = B := by
   obtain ⟨hA, hB, h⟩ := h
   obtain ⟨-, hB', h'⟩ := h'
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases h' with ⟨-, h3⟩ | ⟨-, h3⟩
@@ -230,7 +223,7 @@ theorem Joins.unique {P : List (Finset (Fin n))} (hP : ValidP P) {e : Edge n} {A
 /-- The arithmetic of the constant: `S` is the sum of the means over the links, `N` the number of blocks. -/
 theorem walk_cost_le {q : ℕ} (hq : 2 ≤ q) {L τ C z N S : ℝ} {m : ℕ} (hL : 1 ≤ L) (hτ : 0 < τ) (hC : 0 ≤ C) (hz : 0 ≤ z)
     (hN : 0 ≤ N) (hS : S ≤ m * ((C * N + z) / τ)) :
-    2 * (edgeConst q * S + N * (stepConst q + Real.log L)) ≤ walkConst q L τ C m * (z + N) := by
+    2 * (edgeConst q * S + N * (walkStepConst q + Real.log L)) ≤ walkConst q L τ C m * (z + N) := by
   have h2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = (q : ℝ) ^ 6 := ⟨_, rfl⟩
   have hQ64 : 64 ≤ Q := by
@@ -244,8 +237,8 @@ theorem walk_cost_le {q : ℕ} (hq : 2 ≤ q) {L τ C z N S : ℝ} {m : ℕ} (hL
     unfold edgeConst
     linarith only [hQ4, hQ64]
   have h20 : Real.log 20 ≤ 19 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
-  have hs : stepConst q ≤ 400000 * Q := by
-    unfold stepConst
+  have hs : walkStepConst q ≤ 400000 * Q := by
+    unfold walkStepConst
     rw [← hQ]
     linarith only [h20, hQ64]
   have hl : 0 ≤ Real.log L := Real.log_nonneg hL
@@ -280,8 +273,8 @@ theorem walk_cost_le {q : ℕ} (hq : 2 ≤ q) {L τ C z N S : ℝ} {m : ℕ} (hL
     have h8 := mul_nonneg (mul_nonneg hQ0 hl) hR0
     linarith only [h5, h6, h7, h8]
   -- the blocks
-  have h9 : 2 * (N * (stepConst q + Real.log L)) ≤ 10 ^ 6 * Q * (1 + Real.log L) * (z + N) := by
-    have h5 : stepConst q + Real.log L ≤ 400000 * Q * (1 + Real.log L) := by
+  have h9 : 2 * (N * (walkStepConst q + Real.log L)) ≤ 10 ^ 6 * Q * (1 + Real.log L) * (z + N) := by
+    have h5 : walkStepConst q + Real.log L ≤ 400000 * Q * (1 + Real.log L) := by
       have h6 := mul_le_mul_of_nonneg_right hQ64 hl
       linarith only [hs, h6, hl]
     have h6 := mul_le_mul_of_nonneg_left h5 hN
@@ -360,13 +353,14 @@ theorem agreesAlongWalk_of_oneWindowBound (hq : 2 ≤ q) {L a τ C : ℝ} {m : �
   have hVpos : 1 ≤ V.card := by
     rw [hV, hP.card_blocks]
     exact hP.one_le_nBlocks hn
-  obtain ⟨cost, hcost⟩ : ∃ cost : Edge n → ℝ, cost = fun e => edgeConst q * μ e + (stepConst q + Real.log L) :=
+  obtain ⟨cost, hcost⟩ : ∃ cost : Edge n → ℝ, cost = fun e => edgeConst q * μ e + (walkStepConst q + Real.log L) :=
     ⟨_, rfl⟩
   have hcost0 : ∀ e, 0 ≤ cost e := fun e => by
     rw [hcost]
-    exact add_nonneg (mul_nonneg (edgeConst_nonneg q) (hμ0 e)) (add_nonneg (stepConst_nonneg q) (Real.log_nonneg hL))
+    exact add_nonneg (mul_nonneg (edgeConst_nonneg q) (hμ0 e))
+      (add_nonneg (walkStepConst_nonneg q) (Real.log_nonneg hL))
   have hconn : ∀ A ∈ V, ∀ B ∈ V,
-      Relation.ReflTransGen (fun A B => B ∈ V ∧ ∃ e ∈ Λ.flatten.toFinset, Joins P e A B) A B := fun A hA B hB => by
+      Relation.ReflTransGen (fun A B => B ∈ V ∧ ∃ e ∈ Λ.flatten.toFinset, JoinsBlocks P e A B) A B := fun A hA B hB => by
     refine Relation.ReflTransGen.mono ?_ _ _
       (hΛ.connected A ((hmem A).1 hA).1 B ((hmem B).1 hB).1 ((hmem A).1 hA).2 ((hmem B).1 hB).2)
     rintro A' B' ⟨hA', hB', c, hc, l, hl, h1⟩
@@ -379,15 +373,15 @@ theorem agreesAlongWalk_of_oneWindowBound (hq : 2 ≤ q) {L a τ C : ℝ} {m : �
     rintro A c B ⟨e, -, -, rfl⟩
     exact hcost0 e)
   rw [hSV'] at hB hBS
-  have hsF : ∑ e ∈ F, cost e ≤ edgeConst q * (∑ e ∈ Λ.flatten.toFinset, μ e) + N * (stepConst q + Real.log L) := by
-    have h1 : ∑ e ∈ F, cost e = edgeConst q * (∑ e ∈ F, μ e) + F.card * (stepConst q + Real.log L) := by
+  have hsF : ∑ e ∈ F, cost e ≤ edgeConst q * (∑ e ∈ Λ.flatten.toFinset, μ e) + N * (walkStepConst q + Real.log L) := by
+    have h1 : ∑ e ∈ F, cost e = edgeConst q * (∑ e ∈ F, μ e) + F.card * (walkStepConst q + Real.log L) := by
       rw [hcost, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
     have h2 : (F.card : ℝ) ≤ N := by
       rw [← hVN]
       exact_mod_cast (Nat.le_succ _).trans hF
     rw [h1]
     exact add_le_add (mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg hFE fun e _ _ => hμ0 e)
-      (edgeConst_nonneg q)) (mul_le_mul_of_nonneg_right h2 (add_nonneg (stepConst_nonneg q) (Real.log_nonneg hL)))
+      (edgeConst_nonneg q)) (mul_le_mul_of_nonneg_right h2 (add_nonneg (walkStepConst_nonneg q) (Real.log_nonneg hL)))
   refine ⟨k, B, c, ?_, fun i hi => (hmem _).1 (hB i hi), fun A hA hA0 => hBS A ((hmem A).2 ⟨hA, hA0⟩), hc, ?_, ?_⟩
   · -- the number of steps
     have h1 : (k : ℝ) ≤ 2 * N := by
@@ -404,7 +398,7 @@ theorem agreesAlongWalk_of_oneWindowBound (hq : 2 ≤ q) {L a τ C : ℝ} {m : �
     rw [← hnorm]
     refine mean_walk_le hL (fun i hi => hfix _ ((hmem _).1 (hB i hi)).1) (fun i hi U hU => ?_) hij hj
     obtain ⟨e, -, ⟨-, hB', he⟩, hce⟩ := hstep i hi
-    have h1 : c i - Real.log L = edgeConst q * μ e + stepConst q := by
+    have h1 : c i - Real.log L = edgeConst q * μ e + walkStepConst q := by
       rw [hce, hcost]
       ring
     have h2 := hμe e
