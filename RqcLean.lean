@@ -89,6 +89,7 @@ import RqcLean.Haar.Commutant
 import RqcLean.Haar.Conj
 import RqcLean.Haar.DegreeFiltration
 import RqcLean.Haar.DiagMoments
+import RqcLean.Haar.FourSymmetries
 import RqcLean.Haar.GateRoot
 import RqcLean.Haar.GroupTwirl
 import RqcLean.Haar.Index
@@ -106,6 +107,7 @@ import RqcLean.Haar.PauliTwirl
 import RqcLean.Haar.Poincare.Coupling
 import RqcLean.Haar.Poincare.Path
 import RqcLean.Haar.Poincare.ShortLog
+import RqcLean.Haar.RandomAngle
 import RqcLean.Haar.RowDirichlet
 import RqcLean.Haar.TensorPower
 import RqcLean.Haar.Twirl1
@@ -123,6 +125,7 @@ import RqcLean.Haar.Weingarten.ContractionForm
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
+import RqcLean.Haar.Weingarten.DegreeEigenvalue
 import RqcLean.Haar.Weingarten.FirstCopyTwirl
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.FormulaIndex
@@ -189,6 +192,7 @@ import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
+import RqcLean.Matrix.Projections.Resolvent
 import RqcLean.Matrix.Projections.SpinTriangle
 import RqcLean.Matrix.Projections.ThreeProjections
 import RqcLean.Matrix.Projections.TwoLayers
@@ -206,6 +210,7 @@ import RqcLean.Probability.IIDSkip
 import RqcLean.Probability.IIDTail
 import RqcLean.Probability.IIDWord
 import RqcLean.Probability.Integrable
+import RqcLean.Probability.MeasurableSection
 import RqcLean.Probability.Minkowski
 import RqcLean.Probability.Path
 import RqcLean.Probability.RandomPairing
