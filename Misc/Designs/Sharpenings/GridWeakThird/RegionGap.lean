@@ -1,20 +1,20 @@
-import Designs.Weak.Relative.HigherMoments.ChainGap.WindowBound
 import Designs.Weak.Relative.HigherMoments.Merging.WindowGap
-import Designs.Weak.Relative.HigherMoments.TwoCopyControl.AnyGraph
-import Misc.Designs.Sharpenings.GridStrongRel.RowSum
 import Misc.Designs.Sharpenings.GridWeakThird.Defs
 
 /-!
 # The gap of a word of gates on a part of the sites
 
-* `hsN_partition_window`: let `P` be a partition, and `W` a word on the sites of `S` that joins all sites of `S`. On matrices
-  that the block twirls of `P` fix and that vanish once the blocks at `S` are joined, `W` contracts the squared norm by
-  `2q/(q² + 1)`. For single sites and `S` equal to all sites this is `hsN_chanList_le_of_isWindow`.
+* `hsN_partition_window`: let `P` be a partition, and `W` a word on the sites of `S` that joins all sites of `S`. On
+  matrices that the block twirls of `P` fix and that vanish once the blocks at `S` are joined, `W` contracts the squared
+  norm by `2q/(q² + 1)`. For single sites and `S` equal to all sites this is `hsN_chanList_le_of_isWindow`.
 * `hsN_region_jump`: let `W` be a word on the sites of `G ∪ S`. On matrices that the twirl of `G` fixes and the twirl of
-  `G ∪ S` maps to zero, `W` contracts the squared norm by `δ`, if the weight `wt` of every nonempty part of `S` along
-  `W^rev W` is at most `δ²`. The weight is a factor `2q/(q² + 1)` for each conflict. It is that of two copies.
+  `G ∪ S` maps to zero, `W` contracts the squared norm by `δ`, if the weight `mwt` of every nonempty part of `S` along
+  `W^rev W` is at most `δ²`. The weight is a factor `2q/(q² + 1)` for each conflict, on the worst path of the set.
 
-The second theorem is for `q ≥ 3`, or `q = 2` and at most three copies, where the three-site bound holds.
+Both theorems are for every `q ≥ 2` and every number of copies. They use the numbers `K(A) = ‖E_A X‖²` for the twirls
+`E_A` of sets `A` of sites. By `exists_blockWeight` there is a weight `φ` of the size of a set with this property: if a
+gate has exactly one end in `A`, and `K ≤ c φ` holds at the two sets that can follow, then `K(A) ≤ 2q/(q² + 1) c φ(|A|)`
+after the gate. So a conflict gives the factor `2q/(q² + 1)` for the larger one of the two bounds.
 -/
 
 open Finset Matrix
@@ -25,7 +25,7 @@ namespace StrongKDesign.GridK
 
 open StrongDesign
 open BlockEquilibration (eta zero_lt_eta eta_le_one)
-open StrongDesign.GridWeak (wt)
+open StrongDesign.GridWeak (maxAct mwt)
 
 variable {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 
@@ -40,10 +40,10 @@ private theorem region_hsRe_sq_le (A B : MatA) : Rqc.hsRe A B ^ 2 ≤ hsN A * hs
   rw [← hsNorm_sq A, ← hsNorm_sq B, ← mul_pow]
   exact sq_le_sq' (abs_le.1 h).1 (abs_le.1 h).2
 
-/-- **Many rounds determine one word.** `E` is a conditional expectation that fixes `V`. If `m` rounds of `W`, `W^rev` and `E`
-contract the squared norm of `V` by `C δ^(2m)` for every `m`, then `W` contracts it by `δ`. -/
-theorem hsN_chanList_le_of_rounds {E : MatA →ₗ[ℂ] MatA} (hE : Rqc.IsCondExp E) (W : List (Edge n)) {δ C : ℝ} (hδ : 0 ≤ δ)
-    {V : MatA} (hV : E V = V)
+/-- **Many rounds determine one word.** `E` is a conditional expectation that fixes `V`. If `m` rounds of `W`, `W^rev`
+and `E` contract the squared norm of `V` by `C δ^(2m)` for every `m`, then `W` contracts it by `δ`. -/
+theorem hsN_chanList_le_of_rounds {E : MatA →ₗ[ℂ] MatA} (hE : Rqc.IsCondExp E) (W : List (Edge n)) {δ C : ℝ}
+    (hδ : 0 ≤ δ) {V : MatA} (hV : E V = V)
     (h : ∀ m : ℕ, hsN ((fun X => E (chanList t 0 α W.reverse (chanList t 0 α W X)))^[m] V) ≤ C * δ ^ (2 * m) * hsN V) :
     hsN (chanList t 0 α W V) ≤ δ * hsN V := by
   obtain ⟨f, hf⟩ : ∃ f : MatA → MatA, f = fun X => E (chanList t 0 α W.reverse (chanList t 0 α W X)) := ⟨_, rfl⟩
@@ -267,18 +267,29 @@ private theorem norm_sq_gate_le_of_weight {V ι : Type*} [NormedAddCommGroup V] 
     have h7 := mul_le_mul_of_nonneg_left hφ hc
     linarith only [h4, h5, h6, h7]
 
+/-- One gate with exactly one end in `A`: a bound for the two sets that can follow gives a bound for `A` that is better
+by the factor `lam`. -/
+private theorem hsN_region_conflict_le (hq : 2 ≤ q) {lam : ℝ} {φ : ℕ → ℝ}
+    (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) lam φ) {c : ℝ} (hc : 0 ≤ c) {X : MatA} {A : Finset (Fin n)}
+    {x y : Fin n} (hx : x ∈ A) (hy : y ∉ A)
+    (h1 : hsN (regionCE t 0 α (insert y A) X) ≤ c * φ (insert y A).card)
+    (h2 : (A.erase x).Nonempty → hsN (regionCE t 0 α (A.erase x) X) ≤ c * φ (A.erase x).card) :
+    hsN (regionCE t 0 α A (regionCE t 0 α {x, y} X)) ≤ lam * (c * φ A.card) := by
+  rw [← norm_sq_regionOp, ← regionOp_vecE]
+  refine norm_sq_gate_le_of_weight w (regionProj_regionOp (n := n) (q := q) t 0 α hq) hc hx hy ?_ fun h3 => ?_
+  · rw [norm_sq_regionOp, ← Finset.card_insert_of_notMem hy]
+    exact h1
+  · rw [norm_sq_regionOp, ← Finset.card_erase_of_mem hx]
+    exact h2 (Finset.card_pos.1 (by rw [Finset.card_erase_of_mem hx]; omega))
+
 /-- A pair `x ∈ A`, `y ∉ A` of sites of `T` improves a bound for the parts of `T` by the factor `lam`. -/
 private theorem hsN_region_pair_le (hq : 2 ≤ q) {lam : ℝ} {φ : ℕ → ℝ}
     (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) lam φ) {T : Finset (Fin n)} {c : ℝ} (hc : 0 ≤ c) {X : MatA}
     (hX : ∀ A ⊆ T, A.Nonempty → hsN (regionCE t 0 α A X) ≤ c * φ A.card) {A : Finset (Fin n)} (hA : A ⊆ T)
     {x y : Fin n} (hx : x ∈ A) (hy : y ∉ A) (hyT : y ∈ T) :
-    hsN (regionCE t 0 α A (regionCE t 0 α {x, y} X)) ≤ lam * (c * φ A.card) := by
-  rw [← norm_sq_regionOp_regionOp]
-  refine norm_sq_gate_le_of_weight w (regionProj_regionOp (n := n) (q := q) t 0 α hq) hc hx hy ?_ fun h2 => ?_
-  · rw [norm_sq_regionOp, ← Finset.card_insert_of_notMem hy]
-    exact hX _ (Finset.insert_subset hyT hA) (Finset.insert_nonempty _ _)
-  · rw [norm_sq_regionOp, ← Finset.card_erase_of_mem hx]
-    exact hX _ ((Finset.erase_subset x A).trans hA) (Finset.card_pos.1 (by rw [Finset.card_erase_of_mem hx]; omega))
+    hsN (regionCE t 0 α A (regionCE t 0 α {x, y} X)) ≤ lam * (c * φ A.card) :=
+  hsN_region_conflict_le t α hq w hc hx hy (hX _ (Finset.insert_subset hyT hA) (Finset.insert_nonempty _ _))
+    fun h => hX _ ((Finset.erase_subset x A).trans hA) h
 
 /-- A word on the sites of `T` keeps a bound for the parts of `T`, and improves it at the sets that a gate cuts. Without
 such a gate the value does not increase. -/
@@ -316,7 +327,8 @@ private theorem hsN_region_word_le (hq : 2 ≤ q) {lam : ℝ} {φ : ℕ → ℝ}
       · rw [List.mem_singleton.1 h'] at hfA
         exact absurd hfA he
 
-/-- **One round.** `W`, the reversed word and the twirls of the blocks improve a bound for the parts of `T` by `lam²`. -/
+/-- **One round.** `W`, the reversed word and the twirls of the blocks improve a bound for the parts of `T` by
+`lam²`. -/
 private theorem partition_round (hq : 2 ≤ q) {lam : ℝ} {φ : ℕ → ℝ} (hlam0 : 0 < lam) (hlam1 : lam < 1)
     (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) lam φ) {P : List (Finset (Fin n))} (hP : ValidP P)
     {T : Finset (Fin n)} (hblk : ∀ B ∈ P, Disjoint T B ∨ B ⊆ T) {W : List (Edge n)}
@@ -410,9 +422,9 @@ private theorem eta_cast_lt_one (hq : 2 ≤ q) : 0 < eta (q : ℝ) ∧ eta (q : 
   rw [div_lt_one (by positivity)]
   nlinarith only [hq2]
 
-/-- **One window between the blocks of a partition.** The gates of `W` are on `S`, and one of them is in conflict with every
-proper nonempty part of `S`. Then `W` contracts the squared norm by `2q/(q² + 1)` on matrices that the block twirls of `P` fix
-and the twirl of `P` with the blocks at `S` joined maps to zero. The number of copies is arbitrary. -/
+/-- **One window between the blocks of a partition.** The gates of `W` are on `S`, and one of them is in conflict with
+every proper nonempty part of `S`. Then `W` contracts the squared norm by `2q/(q² + 1)` on matrices that the block
+twirls of `P` fix and the twirl of `P` with the blocks at `S` joined maps to zero. The number of copies is arbitrary. -/
 theorem hsN_partition_window (hq : 2 ≤ q) {P : List (Finset (Fin n))} (hP : ValidP P) {S : Finset (Fin n)}
     {W : List (Edge n)} (hW : ∀ e ∈ W, e.1.1 ∈ S ∧ e.1.2 ∈ S)
     (hc : ∀ A ⊆ S, A.Nonempty → A ≠ S → ∃ e ∈ W, IsConflict A e) {V : MatA} (hV : partCE t α P V = V)
@@ -465,154 +477,100 @@ theorem hsN_partition_window (hq : 2 ≤ q) {P : List (Finset (Fin n))} (hP : Va
     subst hf
     exact main m
 
-/-! ## The rule of two copies -/
+/-! ## The weight along the worst path -/
 
-/-- `[a] = q^a - q^(-a)`, the weight of a block of `a` sites. -/
-def qWeight (q a : ℕ) : ℝ := (q : ℝ) ^ a - 1 / (q : ℝ) ^ a
+private theorem region_mem_pullback (A : Finset (Fin n)) (u v x : Fin n) :
+    x ∈ BlockEquilibration.pullback A u v ↔ (if x = u then v else x) ∈ A := by
+  simp [BlockEquilibration.pullback, BlockEquilibration.relabel, Function.update_apply]
 
-private theorem qWeight_zero (q : ℕ) : qWeight q 0 = 0 := by
-  unfold qWeight
-  rw [pow_zero, div_one, sub_self]
+private theorem region_pullback_of_mem {A : Finset (Fin n)} {u v : Fin n} (hv : v ∈ A) :
+    BlockEquilibration.pullback A u v = insert u A := by
+  ext x
+  rw [region_mem_pullback, Finset.mem_insert]
+  split_ifs with hx
+  · exact iff_of_true hv (Or.inl hx)
+  · exact (or_iff_right hx).symm
 
-private theorem qWeight_eq (hq : 2 ≤ q) (a : ℕ) : qWeight q a = (((q : ℝ) ^ a) ^ 2 - 1) / (q : ℝ) ^ a := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  have hz : (q : ℝ) ^ a ≠ 0 := (pow_pos hq0 a).ne'
-  unfold qWeight
-  rw [eq_div_iff hz, sub_mul, div_mul_cancel₀ _ hz, ← pow_two]
+private theorem region_pullback_of_notMem {A : Finset (Fin n)} {u v : Fin n} (hv : v ∉ A) :
+    BlockEquilibration.pullback A u v = A.erase u := by
+  ext x
+  rw [region_mem_pullback, Finset.mem_erase]
+  split_ifs with hx
+  · exact iff_of_false hv fun h => h.1 hx
+  · exact (and_iff_right hx).symm
 
-private theorem qWeight_nonneg (hq : 2 ≤ q) (a : ℕ) : 0 ≤ qWeight q a := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have h1 : (1 : ℝ) ≤ (q : ℝ) ^ a := one_le_pow₀ hq1
-  unfold qWeight
-  exact sub_nonneg.2 (((div_le_one (by linarith only [h1])).2 h1).trans h1)
+/-- `maxAct` at a gate with exactly one end in `A`, with the two sets written out. -/
+private theorem maxAct_of_conflict (r : ℝ) {e : Edge n} {A : Finset (Fin n)} (h : IsConflict A e)
+    (F : Finset (Fin n) → ℝ) : maxAct r e F A =
+      eta r * max (F (insert e.1.1 (insert e.1.2 A))) (F ((A.erase e.1.1).erase e.1.2)) := by
+  rcases h with ⟨hi, hj⟩ | ⟨hi, hj⟩
+  · have hc : BlockEquilibration.Crosses A (e.1.1, e.1.2) := fun h' => hj (h'.1 hi)
+    have h1 : insert e.1.1 (insert e.1.2 A) = insert e.1.2 A :=
+      Finset.insert_eq_of_mem (Finset.mem_insert_of_mem hi)
+    have h2 : (A.erase e.1.1).erase e.1.2 = A.erase e.1.1 :=
+      Finset.erase_eq_of_notMem fun h' => hj (Finset.mem_of_mem_erase h')
+    rw [h1, h2, maxAct, ite_eq_left hc, region_pullback_of_notMem hj, region_pullback_of_mem hi, max_comm]
+  · have hc : BlockEquilibration.Crosses A (e.1.1, e.1.2) := fun h' => hi (h'.2 hj)
+    have h1 : insert e.1.1 (insert e.1.2 A) = insert e.1.1 A := by rw [Finset.insert_eq_of_mem hj]
+    have h2 : (A.erase e.1.1).erase e.1.2 = A.erase e.1.2 := by rw [Finset.erase_eq_of_notMem hi]
+    rw [h1, h2, maxAct, ite_eq_left hc, region_pullback_of_mem hj, region_pullback_of_notMem hi]
 
-private theorem qWeight_one_pos (hq : 2 ≤ q) : 0 < qWeight q 1 := by
-  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq0 : (0 : ℝ) < q := by linarith only [hq2]
-  rw [qWeight_eq hq, pow_one]
-  exact div_pos (by nlinarith only [hq2]) hq0
+private theorem maxAct_of_not_conflict (r : ℝ) {e : Edge n} {A : Finset (Fin n)} (h : ¬ IsConflict A e)
+    (F : Finset (Fin n) → ℝ) : maxAct r e F A = F A := by
+  refine GridWeak.maxAct_of_iff r ⟨fun h1 => ?_, fun h2 => ?_⟩ F
+  · exact by_contra fun h2 => h (Or.inl ⟨h1, h2⟩)
+  · exact by_contra fun h1 => h (Or.inr ⟨h1, h2⟩)
 
-private theorem qWeight_one (hq : 2 ≤ q) : qWeight q 1 = (q : ℝ) / ((q : ℝ) ^ 2 + 1) * qWeight q 2 := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  rw [qWeight_eq hq, qWeight_eq hq, pow_one, div_mul_div_comm, div_eq_div_iff (by positivity) (by positivity)]
-  ring
-
-/-- The two numbers of the one-gate inequality for a block of `m + 1` sites. -/
-private theorem qWeight_succ_mul (hq : 2 ≤ q) {m : ℕ} (hm : 1 ≤ m) :
-    qWeight q (m + 1) * (1 - cornerSq ((q : ℝ) ^ 2) m) = (q : ℝ) / ((q : ℝ) ^ 2 + 1) * qWeight q (m + 1 + 1) ∧
-      qWeight q (m + 1) * cornerSq ((q : ℝ) ^ 2) m = (q : ℝ) / ((q : ℝ) ^ 2 + 1) * qWeight q m := by
-  have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-  have hq0 : (0 : ℝ) < q := by linarith only [hq2]
-  have ha : (1 : ℝ) < (q : ℝ) ^ 2 := by nlinarith only [hq2]
-  have hz : (0 : ℝ) < (q : ℝ) ^ m := pow_pos hq0 m
-  obtain ⟨-, p2, -, p4, -⟩ := values_pos ha hm
-  have ey : ((q : ℝ) ^ 2) ^ m = ((q : ℝ) ^ m) ^ 2 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
-  have e1 : (q : ℝ) ^ (m + 1) = (q : ℝ) ^ m * q := pow_succ _ _
-  have e2 : (q : ℝ) ^ (m + 1 + 1) = (q : ℝ) ^ m * q * q := by rw [pow_succ, pow_succ]
-  rw [ey] at p4
-  constructor
-  · rw [qWeight_eq hq (m + 1), qWeight_eq hq (m + 1 + 1), one_sub_cornerSq ha hm, ey, e2, e1]
-    generalize (q : ℝ) ^ m = z at hz p4 ⊢
-    have d1 : z * q * ((((q : ℝ) ^ 2) ^ 2 - 1) * ((q : ℝ) ^ 2 * z ^ 2 - 1)) ≠ 0 :=
-      (mul_pos (mul_pos hz hq0) (mul_pos p2 p4)).ne'
-    have d2 : ((q : ℝ) ^ 2 + 1) * (z * q * q) ≠ 0 := by positivity
-    rw [div_mul_div_comm, div_mul_div_comm, div_eq_div_iff d1 d2]
-    ring
-  · have ec : cornerSq ((q : ℝ) ^ 2) m = (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 - 1) * (((q : ℝ) ^ m) ^ 2 - 1) /
-        ((((q : ℝ) ^ 2) ^ 2 - 1) * ((q : ℝ) ^ 2 * ((q : ℝ) ^ m) ^ 2 - 1)) := by
-      unfold cornerSq
-      rw [pow_succ' ((q : ℝ) ^ 2) m, ey]
-    rw [qWeight_eq hq (m + 1), qWeight_eq hq m, ec, e1]
-    generalize (q : ℝ) ^ m = z at hz p4 ⊢
-    have d1 : z * q * ((((q : ℝ) ^ 2) ^ 2 - 1) * ((q : ℝ) ^ 2 * z ^ 2 - 1)) ≠ 0 :=
-      (mul_pos (mul_pos hz hq0) (mul_pos p2 p4)).ne'
-    have d2 : ((q : ℝ) ^ 2 + 1) * z ≠ 0 := by positivity
-    rw [div_mul_div_comm, div_mul_div_comm, div_eq_div_iff d1 d2]
-    ring
-
-/-- One gate at the boundary of a block: the rule of two copies as an inequality. -/
-theorem qWeight_mul_hsN_gate_le (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {A : Finset (Fin n)} {x y : Fin n}
-    (hx : x ∈ A) (hy : y ∉ A) (V : MatA) :
-    qWeight q A.card * hsN (regionCE t 0 α A (regionCE t 0 α {x, y} V)) ≤
-      (q : ℝ) / ((q : ℝ) ^ 2 + 1) * (qWeight q (insert y A).card * hsN (regionCE t 0 α (insert y A) V) +
-        qWeight q (A.erase x).card * hsN (regionCE t 0 α (A.erase x) V)) := by
-  have hcard : 1 ≤ A.card := Finset.card_pos.2 ⟨x, hx⟩
-  rcases hcard.eq_or_lt with h1 | h1
-  · have hAx : A = {x} := by
-      obtain ⟨z, hz⟩ := Finset.card_eq_one.1 h1.symm
-      rw [hz, Finset.mem_singleton] at hx
-      rw [hz, hx]
-    subst hAx
-    have c1 : (insert y {x} : Finset (Fin n)).card = 2 := by
-      rw [Finset.card_insert_of_notMem hy, Finset.card_singleton]
-    have c2 : (({x} : Finset (Fin n)).erase x).card = 0 := by simp
-    rw [siteTw_regionCE_subset_fix α t 0 (Finset.singleton_subset_iff.2 (Finset.mem_insert_self x {y})), c1, c2,
-      Finset.card_singleton, Finset.pair_comm y x, qWeight_zero, qWeight_one hq]
-    exact le_of_eq (by ring)
-  · obtain ⟨m, hm⟩ : ∃ m, A.card = m + 1 := ⟨A.card - 1, by omega⟩
-    have hm1 : 1 ≤ m := by omega
-    have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have ha : (1 : ℝ) < (q : ℝ) ^ 2 := by nlinarith only [hq2]
-    have h3 : PathGap.ThreeSiteBound q (t + 0) := threeSiteBound_of (k := t + 0) hqt
-    have hb : BlockSq (regionOp (n := n) (q := q) t 0 α) 1 1 (A.card - 1) (cornerSq ((q : ℝ) ^ 2) m) := by
-      rw [hm, Nat.add_sub_cancel]
-      exact blockSq_regionOp_of_threeSiteBound t 0 α hq h3 hm1
-    have h2 := (regionProj_regionOp (n := n) (q := q) t 0 α hq).norm_sq_gate_le hx hy (cornerSq_nonneg ha m) hb
-      (Rqc.vecE V)
-    rw [norm_sq_regionOp_regionOp, norm_sq_regionOp, norm_sq_regionOp] at h2
-    obtain ⟨i1, i2⟩ := qWeight_succ_mul hq hm1
-    have h5 := mul_le_mul_of_nonneg_left h2 (qWeight_nonneg hq (m + 1))
-    rw [Finset.card_insert_of_notMem hy, Finset.card_erase_of_mem hx, hm, Nat.add_sub_cancel]
-    refine h5.trans (le_of_eq ?_)
-    linear_combination hsN (regionCE t 0 α (insert y A) V) * i1 + hsN (regionCE t 0 α (A.erase x) V) * i2
-
-/-- The same for a gate, with the two sets in the form of `gateAct`. -/
-private theorem qWeight_mul_hsN_gateCE_le (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {A : Finset (Fin n)} {e : Edge n}
-    (he : IsConflict A e) (V : MatA) :
-    qWeight q A.card * hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤ eta (q : ℝ) / 2 *
-      (qWeight q (insert e.1.1 (insert e.1.2 A)).card * hsN (regionCE t 0 α (insert e.1.1 (insert e.1.2 A)) V) +
-        qWeight q ((A.erase e.1.1).erase e.1.2).card *
-          hsN (regionCE t 0 α ((A.erase e.1.1).erase e.1.2) V)) := by
-  have h0 : eta (q : ℝ) / 2 = (q : ℝ) / ((q : ℝ) ^ 2 + 1) := by
-    unfold eta
-    ring
-  rw [h0, gateCE_eq_regionCE_pair]
-  rcases he with ⟨h1, h2⟩ | ⟨h1, h2⟩
+/-- The step of `hsN_region_conflict_le` for a gate, with the two sets in the form of `maxAct_of_conflict`. -/
+private theorem hsN_region_gateCE_le (hq : 2 ≤ q) {lam : ℝ} {φ : ℕ → ℝ}
+    (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) lam φ) {c : ℝ} (hc : 0 ≤ c) {V : MatA} {A : Finset (Fin n)}
+    {e : Edge n} (he : IsConflict A e)
+    (h1 : hsN (regionCE t 0 α (insert e.1.1 (insert e.1.2 A)) V) ≤ c * φ (insert e.1.1 (insert e.1.2 A)).card)
+    (h2 : ((A.erase e.1.1).erase e.1.2).Nonempty →
+      hsN (regionCE t 0 α ((A.erase e.1.1).erase e.1.2) V) ≤ c * φ ((A.erase e.1.1).erase e.1.2).card) :
+    hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤ lam * (c * φ A.card) := by
+  rw [gateCE_eq_regionCE_pair]
+  rcases he with ⟨hi, hj⟩ | ⟨hi, hj⟩
   · have e1 : insert e.1.1 (insert e.1.2 A) = insert e.1.2 A :=
-      Finset.insert_eq_of_mem (Finset.mem_insert_of_mem h1)
+      Finset.insert_eq_of_mem (Finset.mem_insert_of_mem hi)
     have e2 : (A.erase e.1.1).erase e.1.2 = A.erase e.1.1 :=
-      Finset.erase_eq_of_notMem fun h => h2 (Finset.mem_of_mem_erase h)
-    rw [e1, e2]
-    exact qWeight_mul_hsN_gate_le t α hq hqt h1 h2 V
-  · have e1 : insert e.1.1 (insert e.1.2 A) = insert e.1.1 A := by rw [Finset.insert_eq_of_mem h2]
-    have e2 : (A.erase e.1.1).erase e.1.2 = A.erase e.1.2 := by rw [Finset.erase_eq_of_notMem h1]
-    rw [e1, e2, Finset.pair_comm e.1.1 e.1.2]
-    exact qWeight_mul_hsN_gate_le t α hq hqt h2 h1 V
+      Finset.erase_eq_of_notMem fun h => hj (Finset.mem_of_mem_erase h)
+    rw [e1] at h1
+    rw [e2] at h2
+    exact hsN_region_conflict_le t α hq w hc hi hj h1 h2
+  · have e1 : insert e.1.1 (insert e.1.2 A) = insert e.1.1 A := by rw [Finset.insert_eq_of_mem hj]
+    have e2 : (A.erase e.1.1).erase e.1.2 = A.erase e.1.2 := by rw [Finset.erase_eq_of_notMem hi]
+    rw [e1] at h1
+    rw [e2] at h2
+    rw [Finset.pair_comm e.1.1 e.1.2]
+    exact hsN_region_conflict_le t α hq w hc hj hi h1 h2
 
-/-- One gate keeps a bound by a function `F` of the sets, if `F` follows the rule `gateAct` of two copies. The second
-statement is for the complement in `R`. -/
-private theorem qWeight_step (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {R : Finset (Fin n)} {e : Edge n}
-    (he : e.1.1 ∈ R ∧ e.1.2 ∈ R) {V : MatA} {b : ℝ} (F : Finset (Fin n) → ℝ) {A : Finset (Fin n)} (hA : A ⊆ R) :
-    ((∀ B ⊆ R, qWeight q B.card * hsN (regionCE t 0 α B V) ≤ F B * b) →
-      qWeight q A.card * hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤
-        WeakRelativeLower.gateAct (q : ℝ) e F A * b) ∧
-    ((∀ B ⊆ R, qWeight q B.card * hsN (regionCE t 0 α B V) ≤ F (R \ B) * b) →
-      qWeight q A.card * hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤
-        WeakRelativeLower.gateAct (q : ℝ) e F (R \ A) * b) := by
+/-- One gate keeps a bound by `c φ` times a function `F ≥ 0` of the sets, if `F` is replaced by `maxAct q e F`. The
+second statement is for the complement in `R`. -/
+private theorem hsN_region_step (hq : 2 ≤ q) {φ : ℕ → ℝ}
+    (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) (eta (q : ℝ)) φ) {R : Finset (Fin n)} {e : Edge n}
+    (he : e.1.1 ∈ R ∧ e.1.2 ∈ R) {V : MatA} {c : ℝ} (hc : 0 ≤ c) {F : Finset (Fin n) → ℝ} (hF : ∀ B, 0 ≤ F B)
+    {A : Finset (Fin n)} (hA : A ⊆ R) (hA0 : A.Nonempty) :
+    ((∀ B ⊆ R, B.Nonempty → hsN (regionCE t 0 α B V) ≤ F B * c * φ B.card) →
+      hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤ maxAct (q : ℝ) e F A * c * φ A.card) ∧
+    ((∀ B ⊆ R, B.Nonempty → hsN (regionCE t 0 α B V) ≤ F (R \ B) * c * φ B.card) →
+      hsN (regionCE t 0 α A (gateCE t 0 α e V)) ≤ maxAct (q : ℝ) e F (R \ A) * c * φ A.card) := by
   have hU : insert e.1.1 (insert e.1.2 A) ⊆ R := Finset.insert_subset he.1 (Finset.insert_subset he.2 hA)
   have hD : (A.erase e.1.1).erase e.1.2 ⊆ R :=
     ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _)).trans hA
-  have hr : 0 ≤ eta (q : ℝ) / 2 := div_nonneg (eta_cast_lt_one hq).1.le zero_le_two
-  by_cases hc : IsConflict A e
-  · have h0 := qWeight_mul_hsN_gateCE_le t α hq hqt hc V
-    have hc' : IsConflict (R \ A) e := by
-      rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  have hmono : ∀ {a b : ℝ} (B : Finset (Fin n)), a ≤ b → a * c * φ B.card ≤ b * c * φ B.card := fun B h =>
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h hc) (w.pos _).le
+  by_cases hcon : IsConflict A e
+  · have hcon' : IsConflict (R \ A) e := by
+      rcases hcon with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Or.inr ⟨fun h => (Finset.mem_sdiff.1 h).2 h1, Finset.mem_sdiff.2 ⟨he.2, h2⟩⟩
       · exact Or.inl ⟨Finset.mem_sdiff.2 ⟨he.1, h1⟩, fun h => (Finset.mem_sdiff.1 h).2 h2⟩
     refine ⟨fun h => ?_, fun h => ?_⟩
-    · rw [GridSharp.gateAct_of_conflict _ hc]
-      have h3 := mul_le_mul_of_nonneg_left (add_le_add (h _ hU) (h _ hD)) hr
-      linarith only [h0, h3]
+    · have h3 := hsN_region_gateCE_le t α hq w (mul_nonneg (le_max_of_le_left (hF _)) hc) hcon
+        ((h _ hU (Finset.insert_nonempty _ _)).trans (hmono _ (le_max_left _ (F ((A.erase e.1.1).erase e.1.2)))))
+        fun h0 => (h _ hD h0).trans (hmono _ (le_max_right (F (insert e.1.1 (insert e.1.2 A))) _))
+      rw [maxAct_of_conflict _ hcon]
+      exact h3.trans_eq (by ring)
     · have s1 : insert e.1.1 (insert e.1.2 (R \ A)) = R \ ((A.erase e.1.1).erase e.1.2) := by
         ext i
         have a1 : i = e.1.1 → i ∈ R := fun h => by rw [h]; exact he.1
@@ -623,107 +581,110 @@ private theorem qWeight_step (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3
         ext i
         simp only [Finset.mem_insert, Finset.mem_sdiff, Finset.mem_erase, ne_eq]
         tauto
-      rw [GridSharp.gateAct_of_conflict _ hc', s1, s2]
-      have h3 := mul_le_mul_of_nonneg_left (add_le_add (h _ hU) (h _ hD)) hr
-      linarith only [h0, h3]
-  · have h0 := mul_le_mul_of_nonneg_left (hsN_regionCE_gateCE_le hc V) (qWeight_nonneg hq A.card)
-    have hc' : ¬ IsConflict (R \ A) e := by
+      have h3 := hsN_region_gateCE_le t α hq w (mul_nonneg (le_max_of_le_left (hF _)) hc) hcon
+        ((h _ hU (Finset.insert_nonempty _ _)).trans
+          (hmono _ (le_max_right (F (R \ ((A.erase e.1.1).erase e.1.2))) _)))
+        fun h0 => (h _ hD h0).trans (hmono _ (le_max_left _ (F (R \ insert e.1.1 (insert e.1.2 A)))))
+      rw [maxAct_of_conflict _ hcon', s1, s2]
+      exact h3.trans_eq (by ring)
+  · have h0 := hsN_regionCE_gateCE_le hcon V
+    have hcon' : ¬ IsConflict (R \ A) e := by
       rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-      · exact hc (Or.inr ⟨(Finset.mem_sdiff.1 h1).2, by_contra fun h => h2 (Finset.mem_sdiff.2 ⟨he.2, h⟩)⟩)
-      · exact hc (Or.inl ⟨by_contra fun h => h1 (Finset.mem_sdiff.2 ⟨he.1, h⟩), (Finset.mem_sdiff.1 h2).2⟩)
+      · exact hcon (Or.inr ⟨(Finset.mem_sdiff.1 h1).2, by_contra fun h => h2 (Finset.mem_sdiff.2 ⟨he.2, h⟩)⟩)
+      · exact hcon (Or.inl ⟨by_contra fun h => h1 (Finset.mem_sdiff.2 ⟨he.1, h⟩), (Finset.mem_sdiff.1 h2).2⟩)
     refine ⟨fun h => ?_, fun h => ?_⟩
-    · rw [GridSharp.gateAct_of_not_conflict _ hc]
-      exact h0.trans (h A hA)
-    · rw [GridSharp.gateAct_of_not_conflict _ hc']
-      exact h0.trans (h A hA)
+    · rw [maxAct_of_not_conflict _ hcon]
+      exact h0.trans (h A hA hA0)
+    · rw [maxAct_of_not_conflict _ hcon']
+      exact h0.trans (h A hA hA0)
 
-private theorem wt_nil_of_nonempty (r : ℝ) {A : Finset (Fin n)} (hA : A.Nonempty) :
-    wt r ([] : List (Edge n)) A = 1 := by
-  have h : wt r ([] : List (Edge n)) A = if A = ∅ then 0 else 1 := rfl
+private theorem mwt_nil_of_nonempty (r : ℝ) {A : Finset (Fin n)} (hA : A.Nonempty) :
+    mwt r ([] : List (Edge n)) A = 1 := by
+  have h : mwt r ([] : List (Edge n)) A = if A = ∅ then 0 else 1 := rfl
   rw [h, ite_eq_right hA.ne_empty]
 
-/-- A word on the sites of `R`: the blocks inside `R` follow the weight `wt`, if the block `R` itself has the value `0`. -/
-theorem qWeight_mul_hsN_le_wt (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {R : Finset (Fin n)} {W : List (Edge n)}
-    (hW : ∀ e ∈ W, e.1.1 ∈ R ∧ e.1.2 ∈ R) {V : MatA} (hV : regionCE t 0 α R V = 0) {b : ℝ} (hb : 0 ≤ b)
-    (h : ∀ A ⊆ R, A.Nonempty → qWeight q A.card * hsN (regionCE t 0 α A V) ≤ b) {A : Finset (Fin n)} (hA : A ⊆ R)
-    (_hA0 : A.Nonempty) : qWeight q A.card * hsN (regionCE t 0 α A (chanList t 0 α W V)) ≤ wt q W.reverse A * b ∧
-      qWeight q A.card * hsN (regionCE t 0 α A (chanList t 0 α W V)) ≤ wt q W.reverse (R \ A) * b := by
-  have aux : (∀ B ⊆ R, qWeight q B.card * hsN (regionCE t 0 α B (chanList t 0 α W V)) ≤ wt (q : ℝ) W.reverse B * b) ∧
-      ∀ B ⊆ R, qWeight q B.card * hsN (regionCE t 0 α B (chanList t 0 α W V)) ≤ wt (q : ℝ) W.reverse (R \ B) * b := by
-    clear hA
+/-- A word on the sites of `R`: a bound `c φ` for the parts of `R` improves by the weight `mwt` of the set, and also by
+that of its complement in `R`, if the twirl of `R` itself gives `0`. -/
+theorem hsN_region_le_mwt (hq : 2 ≤ q) {φ : ℕ → ℝ}
+    (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) (eta (q : ℝ)) φ) {R : Finset (Fin n)} {W : List (Edge n)}
+    (hW : ∀ e ∈ W, e.1.1 ∈ R ∧ e.1.2 ∈ R) {V : MatA} (hV : regionCE t 0 α R V = 0) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ A ⊆ R, A.Nonempty → hsN (regionCE t 0 α A V) ≤ c * φ A.card) {A : Finset (Fin n)} (hA : A ⊆ R)
+    (hA0 : A.Nonempty) :
+    hsN (regionCE t 0 α A (chanList t 0 α W V)) ≤ mwt (q : ℝ) W.reverse A * c * φ A.card ∧
+      hsN (regionCE t 0 α A (chanList t 0 α W V)) ≤ mwt (q : ℝ) W.reverse (R \ A) * c * φ A.card := by
+  have hq1 : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
+  have aux : (∀ B ⊆ R, B.Nonempty →
+        hsN (regionCE t 0 α B (chanList t 0 α W V)) ≤ mwt (q : ℝ) W.reverse B * c * φ B.card) ∧
+      ∀ B ⊆ R, B.Nonempty →
+        hsN (regionCE t 0 α B (chanList t 0 α W V)) ≤ mwt (q : ℝ) W.reverse (R \ B) * c * φ B.card := by
+    clear hA hA0
     induction W using List.reverseRecOn with
     | nil =>
       rw [List.reverse_nil]
-      refine ⟨fun B hB => ?_, fun B hB => ?_⟩
-      · rcases B.eq_empty_or_nonempty with h0 | h0
-        · refine le_of_eq ?_
-          rw [h0, Finset.card_empty, qWeight_zero, zero_mul, GridWeak.wt_empty, zero_mul]
-        · rw [wt_nil_of_nonempty _ h0, one_mul]
-          exact h B hB h0
+      refine ⟨fun B hB h0 => ?_, fun B hB h0 => ?_⟩
+      · rw [mwt_nil_of_nonempty _ h0, one_mul]
+        exact h B hB h0
       · rcases (R \ B).eq_empty_or_nonempty with h1 | h1
         · have h2 : B = R := Finset.Subset.antisymm hB (Finset.sdiff_eq_empty_iff_subset.1 h1)
           have h3 : hsN (regionCE t 0 α B (chanList t 0 α [] V)) = 0 := by
             rw [chanList_nil, h2, hV]
             simp [hsN]
           refine le_of_eq ?_
-          rw [h3, h1, GridWeak.wt_empty, mul_zero, zero_mul]
-        · rw [wt_nil_of_nonempty _ h1, one_mul]
-          rcases B.eq_empty_or_nonempty with h0 | h0
-          · rw [h0, Finset.card_empty, qWeight_zero, zero_mul]
-            exact hb
-          · exact h B hB h0
+          rw [h3, h1, GridWeak.mwt_empty, zero_mul, zero_mul]
+        · rw [mwt_nil_of_nonempty _ h1, one_mul]
+          exact h B hB h0
     | append_singleton W e ih =>
       obtain ⟨i1, i2⟩ := ih fun f hf => hW f (List.mem_append_left _ hf)
       have he := hW e (List.mem_append_right _ (List.mem_singleton_self e))
       have e1 : (W ++ [e]).reverse = e :: W.reverse := by simp
       have e2 : chanList t 0 α (W ++ [e]) V = gateCE t 0 α e (chanList t 0 α W V) := by
         rw [chanList_append, chanList_cons, chanList_nil]
-      rw [e1, e2, GridWeak.wt_cons]
-      exact ⟨fun B hB => (qWeight_step t α hq hqt he (wt (q : ℝ) W.reverse) hB).1 i1,
-        fun B hB => (qWeight_step t α hq hqt he (wt (q : ℝ) W.reverse) hB).2 i2⟩
-  exact ⟨aux.1 A hA, aux.2 A hA⟩
+      have hF := GridWeak.mwt_nonneg hq1 W.reverse
+      rw [e1, e2, GridWeak.mwt_cons]
+      exact ⟨fun B hB h0 => (hsN_region_step t α hq w he hc hF hB h0).1 i1,
+        fun B hB h0 => (hsN_region_step t α hq w he hc hF hB h0).2 i2⟩
+  exact ⟨aux.1 A hA hA0, aux.2 A hA hA0⟩
 
 /-! ## A large block and a set next to it -/
 
-/-- **One round.** The word `l` and the twirl of `G` improve a bound for all nonempty parts of `S ∪ G` by the factor `d`. The
-sets that cut `G` follow from the others by the maximum principle. -/
-private theorem jump_round (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {G S : Finset (Fin n)}
+/-- **One round.** The word `l` and the twirl of `G` improve a bound for all nonempty parts of `S ∪ G` by the factor
+`d`. The sets that cut `G` follow from the others by the maximum principle. -/
+private theorem jump_round (hq : 2 ≤ q) {φ : ℕ → ℝ}
+    (w : BlockWeight (regionOp (n := n) (q := q) t 0 α) (eta (q : ℝ)) φ) {G S : Finset (Fin n)}
     {l : List (Edge n)} (hl : ∀ e ∈ l, e.1.1 ∈ S ∪ G ∧ e.1.2 ∈ S ∪ G) {d : ℝ} (hd : 0 ≤ d)
-    (hwt : ∀ A ⊆ S, A.Nonempty → wt (q : ℝ) l.reverse A ≤ d) {b : ℝ} (hb0 : 0 ≤ b) {X : MatA}
+    (hwt : ∀ A ⊆ S, A.Nonempty → mwt (q : ℝ) l.reverse A ≤ d) {c : ℝ} (hc : 0 ≤ c) {X : MatA}
     (hX0 : regionCE t 0 α (S ∪ G) X = 0)
-    (hb : ∀ A ⊆ S ∪ G, A.Nonempty → qWeight q A.card * hsN (regionCE t 0 α A X) ≤ b) {Y : MatA}
+    (hb : ∀ A ⊆ S ∪ G, A.Nonempty → hsN (regionCE t 0 α A X) ≤ c * φ A.card) {Y : MatA}
     (hY : Y = regionCE t 0 α G (chanList t 0 α l X)) :
     regionCE t 0 α G Y = Y ∧ regionCE t 0 α (S ∪ G) Y = 0 ∧
-      ∀ A ⊆ S ∪ G, A.Nonempty → qWeight q A.card * hsN (regionCE t 0 α A Y) ≤ d * b := by
+      ∀ A ⊆ S ∪ G, A.Nonempty → hsN (regionCE t 0 α A Y) ≤ d * c * φ A.card := by
   obtain ⟨-, hr1⟩ := eta_cast_lt_one (q := q) hq
-  have hdb : 0 ≤ d * b := mul_nonneg hd hb0
   have hYfix : regionCE t 0 α G Y = Y := by rw [hY, (isCondExp_regionCE t 0 α G).idem]
   have hY0 : regionCE t 0 α (S ∪ G) Y = 0 := by
     rw [hY, regionCE_regionCE_of_subset' α t 0 Finset.subset_union_right,
       BrickWalls.regionCE_chanList_of_inside t α hl, hX0]
   have hs : ∀ A, A ∈ (S ∪ G).powerset.erase ∅ ↔ A ⊆ S ∪ G ∧ A.Nonempty := fun A => by
     rw [Finset.mem_erase, Finset.mem_powerset, Finset.nonempty_iff_ne_empty, and_comm]
-  have main : ∀ m : ℝ, 0 ≤ m →
-      (∀ A ∈ (S ∪ G).powerset.erase ∅, qWeight q A.card * hsN (regionCE t 0 α A Y) ≤ m * 1) →
-      ∀ A ∈ (S ∪ G).powerset.erase ∅, qWeight q A.card * hsN (regionCE t 0 α A Y) ≤ eta (q : ℝ) * (m * 1) ∨
-        qWeight q A.card * hsN (regionCE t 0 α A Y) ≤ d * b * 1 := by
+  have hmono : ∀ {a : ℝ} (A : Finset (Fin n)), a ≤ d → a * c * φ A.card ≤ d * c * φ A.card := fun A h =>
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h hc) (w.pos _).le
+  have main : ∀ m : ℝ, 0 ≤ m → (∀ A ∈ (S ∪ G).powerset.erase ∅, hsN (regionCE t 0 α A Y) ≤ m * φ A.card) →
+      ∀ A ∈ (S ∪ G).powerset.erase ∅, hsN (regionCE t 0 α A Y) ≤ eta (q : ℝ) * (m * φ A.card) ∨
+        hsN (regionCE t 0 α A Y) ≤ d * c * φ A.card := by
     intro m hm hmb A hA
     obtain ⟨hA, hA0⟩ := (hs A).1 hA
     by_cases hsp : Disjoint A G ∨ G ⊆ A
     · right
-      rw [mul_one]
-      have h1 : qWeight q A.card * hsN (regionCE t 0 α A Y) ≤
-          qWeight q A.card * hsN (regionCE t 0 α A (chanList t 0 α l X)) := by
+      have h1 : hsN (regionCE t 0 α A Y) ≤ hsN (regionCE t 0 α A (chanList t 0 α l X)) := by
         rw [hY]
-        exact mul_le_mul_of_nonneg_left (hsN_region_region_le t α hsp _) (qWeight_nonneg hq _)
-      obtain ⟨h2, h3⟩ := qWeight_mul_hsN_le_wt t α hq hqt hl hX0 hb0 hb hA hA0
+        exact hsN_region_region_le t α hsp _
+      obtain ⟨h2, h3⟩ := hsN_region_le_mwt t α hq w hl hX0 hc hb hA hA0
       rcases hsp with hsp | hsp
       · have hAS : A ⊆ S := fun x hx =>
           (Finset.mem_union.1 (hA hx)).resolve_right (Finset.disjoint_left.1 hsp hx)
-        exact h1.trans (h2.trans (mul_le_mul_of_nonneg_right (hwt A hAS hA0) hb0))
-      · refine h1.trans (h3.trans (mul_le_mul_of_nonneg_right ?_ hb0))
+        exact h1.trans (h2.trans (hmono A (hwt A hAS hA0)))
+      · refine h1.trans (h3.trans (hmono A ?_))
         rcases ((S ∪ G) \ A).eq_empty_or_nonempty with h4 | h4
-        · rw [h4, GridWeak.wt_empty]
+        · rw [h4, GridWeak.mwt_empty]
           exact hd
         · refine hwt _ (fun x hx => ?_) h4
           obtain ⟨h5, h6⟩ := Finset.mem_sdiff.1 hx
@@ -736,84 +697,61 @@ private theorem jump_round (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) 
         have h1 := siteTw_regionCE_subset_fix α t 0
           (Finset.insert_subset hxG (Finset.singleton_subset_iff.2 hyG)) Y
         rwa [hYfix] at h1
-      have h1 := qWeight_mul_hsN_gate_le t α hq hqt hx hyA Y
-      rw [hfix] at h1
-      have h2 := hmb (insert y A) ((hs _).2
-        ⟨Finset.insert_subset (Finset.mem_union_right _ hyG) hA, Finset.insert_nonempty _ _⟩)
-      have h3 : qWeight q (A.erase x).card * hsN (regionCE t 0 α (A.erase x) Y) ≤ m * 1 := by
-        rcases (A.erase x).eq_empty_or_nonempty with h4 | h4
-        · rw [h4, Finset.card_empty, qWeight_zero, zero_mul, mul_one]
-          exact hm
-        · exact hmb _ ((hs _).2 ⟨(Finset.erase_subset x A).trans hA, h4⟩)
-      have h5 : (0 : ℝ) ≤ (q : ℝ) / ((q : ℝ) ^ 2 + 1) := by positivity
-      have h6 := mul_le_mul_of_nonneg_left (add_le_add h2 h3) h5
-      refine (h1.trans h6).trans (le_of_eq ?_)
-      unfold eta
-      ring
-  refine ⟨hYfix, hY0, fun A hA hA0 => ?_⟩
-  have h1 := region_le_of_max (s := (S ∪ G).powerset.erase ∅)
-    (K := fun A => qWeight q A.card * hsN (regionCE t 0 α A Y)) (φ := fun _ => 1) (fun _ _ => one_pos) hr1 hdb main A
-    ((hs A).2 ⟨hA, hA0⟩)
-  exact h1.trans_eq (mul_one _)
+      have h1 := hsN_region_pair_le t α hq w hm (fun B hB hB0 => hmb B ((hs B).2 ⟨hB, hB0⟩)) hA hx hyA
+        (Finset.mem_union_right _ hyG)
+      rwa [hfix] at h1
+  exact ⟨hYfix, hY0, fun A hA hA0 => region_le_of_max (s := (S ∪ G).powerset.erase ∅)
+    (K := fun A => hsN (regionCE t 0 α A Y)) (φ := fun A => φ A.card) (fun A _ => w.pos _) hr1 (mul_nonneg hd hc) main A
+    ((hs A).2 ⟨hA, hA0⟩)⟩
 
-/-- **The gap between a large block and a set `S` next to it.** -/
-theorem hsN_region_jump (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3) {G S : Finset (Fin n)} (hG : G.Nonempty)
-    (hGS : Disjoint S G) {W : List (Edge n)} (hW : ∀ e ∈ W, e.1.1 ∈ S ∪ G ∧ e.1.2 ∈ S ∪ G) {δ : ℝ} (hδ : 0 ≤ δ)
-    (hwt : ∀ A ⊆ S, A.Nonempty → wt q (W.reverse ++ W) A ≤ δ ^ 2) {V : MatA} (hV : regionCE t 0 α G V = V)
+/-- **The gap between a large block and a set `S` next to it.** The number of copies is arbitrary. -/
+theorem hsN_region_jump (hq : 2 ≤ q) {G S : Finset (Fin n)} (hG : G.Nonempty) {W : List (Edge n)}
+    (hW : ∀ e ∈ W, e.1.1 ∈ S ∪ G ∧ e.1.2 ∈ S ∪ G) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hwt : ∀ A ⊆ S, A.Nonempty → mwt q (W.reverse ++ W) A ≤ δ ^ 2) {V : MatA} (hV : regionCE t 0 α G V = V)
     (hV0 : regionCE t 0 α (S ∪ G) V = 0) : hsN (chanList t 0 α W.reverse V) ≤ δ * hsN V := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hw1 := qWeight_one_pos hq
+  obtain ⟨φ, w⟩ := exists_blockWeight n t 0 α hq
+  obtain ⟨C, hC, hb⟩ := exists_blockBound w.pos V
   obtain ⟨x, hx⟩ := hG
-  have _ := hGS
   have hl : ∀ e ∈ W.reverse ++ W, e.1.1 ∈ S ∪ G ∧ e.1.2 ∈ S ∪ G := fun e he => by
     rcases List.mem_append.1 he with he | he
     · exact hW e (List.mem_reverse.1 he)
     · exact hW e he
   have hrev : (W.reverse ++ W).reverse = W.reverse ++ W := by rw [List.reverse_append, List.reverse_reverse]
-  have hwt' : ∀ A ⊆ S, A.Nonempty → wt (q : ℝ) (W.reverse ++ W).reverse A ≤ δ ^ 2 := by
+  have hwt' : ∀ A ⊆ S, A.Nonempty → mwt (q : ℝ) (W.reverse ++ W).reverse A ≤ δ ^ 2 := by
     rw [hrev]
     exact hwt
   obtain ⟨f, hf⟩ : ∃ f : MatA → MatA,
     f = fun X => regionCE t 0 α G (chanList t 0 α W.reverse.reverse (chanList t 0 α W.reverse X)) := ⟨_, rfl⟩
   have hfa : ∀ X, f X = regionCE t 0 α G (chanList t 0 α (W.reverse ++ W) X) := fun X => by
     rw [hf, chanList_append, List.reverse_reverse]
-  have hN : 0 ≤ (q : ℝ) ^ n * hsN V := mul_nonneg (pow_nonneg (zero_le_one.trans hq1) n) (hsN_nonneg V)
+  have hN : 0 ≤ C * hsN V := mul_nonneg hC (hsN_nonneg V)
   have key : ∀ m : ℕ, regionCE t 0 α G (f^[m] V) = f^[m] V ∧ regionCE t 0 α (S ∪ G) (f^[m] V) = 0 ∧
       ∀ A ⊆ S ∪ G, A.Nonempty →
-        qWeight q A.card * hsN (regionCE t 0 α A (f^[m] V)) ≤ δ ^ (2 * m) * ((q : ℝ) ^ n * hsN V) := by
+        hsN (regionCE t 0 α A (f^[m] V)) ≤ δ ^ (2 * m) * (C * hsN V) * φ A.card := by
     intro m
     induction m with
     | zero =>
-      refine ⟨hV, hV0, fun A _ _ => ?_⟩
+      refine ⟨hV, hV0, fun A _ hA => ?_⟩
       rw [Nat.mul_zero, pow_zero, one_mul]
-      have h1 : A.card ≤ n := (Finset.card_le_univ A).trans_eq (Fintype.card_fin n)
-      have h2 : qWeight q A.card ≤ (q : ℝ) ^ n := by
-        have h3 : (0 : ℝ) ≤ 1 / (q : ℝ) ^ A.card := by positivity
-        have h4 : (q : ℝ) ^ A.card ≤ (q : ℝ) ^ n := pow_le_pow_right₀ hq1 h1
-        unfold qWeight
-        linarith only [h3, h4]
-      exact mul_le_mul h2 (hsN_map_le (isCondExp_regionCE t 0 α A) V) (hsN_nonneg _)
-        (pow_nonneg (zero_le_one.trans hq1) n)
+      exact hb A hA
     | succ m ih =>
       obtain ⟨-, i2, i3⟩ := ih
       have e : f^[m + 1] V = regionCE t 0 α G (chanList t 0 α (W.reverse ++ W) (f^[m] V)) := by
         rw [Function.iterate_succ_apply', hfa]
-      obtain ⟨r1, r2, r3⟩ := jump_round t α hq hqt hl (sq_nonneg δ) hwt'
+      obtain ⟨r1, r2, r3⟩ := jump_round t α hq w hl (sq_nonneg δ) hwt'
         (mul_nonneg (pow_nonneg hδ (2 * m)) hN) i2 i3 e
       refine ⟨r1, r2, fun A hA hA0 => (r3 A hA hA0).trans (le_of_eq ?_)⟩
       rw [show 2 * (m + 1) = 2 * m + 2 by ring, pow_add]
       ring
-  have main : ∀ m : ℕ, hsN (f^[m] V) ≤ (q : ℝ) ^ n / qWeight q 1 * δ ^ (2 * m) * hsN V := fun m => by
+  have main : ∀ m : ℕ, hsN (f^[m] V) ≤ C * φ 1 * δ ^ (2 * m) * hsN V := fun m => by
     obtain ⟨k1, -, k3⟩ := key m
     have hfix : regionCE t 0 α {x} (f^[m] V) = f^[m] V := by
       have h1 := siteTw_regionCE_subset_fix α t 0 (Finset.singleton_subset_iff.2 hx) (f^[m] V)
       rwa [k1] at h1
     have h1 := k3 {x} (Finset.singleton_subset_iff.2 (Finset.mem_union_right _ hx)) (Finset.singleton_nonempty x)
-    rw [hfix, Finset.card_singleton, mul_comm (qWeight q 1)] at h1
-    refine ((le_div_iff₀ hw1).2 h1).trans (le_of_eq ?_)
-    ring
-  refine hsN_chanList_le_of_rounds t α (isCondExp_regionCE t 0 α G) W.reverse
-    (C := (q : ℝ) ^ n / qWeight q 1) hδ hV fun m => ?_
+    rw [hfix, Finset.card_singleton] at h1
+    exact h1.trans (le_of_eq (by ring))
+  refine hsN_chanList_le_of_rounds t α (isCondExp_regionCE t 0 α G) W.reverse (C := C * φ 1) hδ hV fun m => ?_
   subst hf
   exact main m
 

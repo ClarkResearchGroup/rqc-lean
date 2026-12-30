@@ -5,9 +5,9 @@ import Misc.Designs.Sharpenings.GridWeakThird.Regions
 /-!
 # The jump: all islands disappear at once
 
-`s = 2 D (P₀ + 1)` layers are read at a partition that is flat off `J`. Every island is joined to the block around it, except
-with weight `siteLoss`. If this fails, the sites near the island are bad. The islands are independent, because their light
-cones are disjoint. The leading term of the depth comes from this step.
+`s = 2 D (P₀ + 1)` layers are read at a partition that is flat off `J`. Every island is joined to the block around it,
+except with weight `siteLoss`. If this fails, the sites near the island are bad. The islands are independent, because
+their light cones are disjoint. The leading term of the depth comes from this step.
 
 * `IslandState`: the partition while some islands are not yet treated. `IslandState.glue`, `IslandState.iso`: this state
   survives the two results at one island.
@@ -22,7 +22,7 @@ namespace StrongKDesign.GridK
 
 open StrongDesign
 open BlockEquilibration (eta zero_lt_eta eta_le_one)
-open StrongDesign.GridWeak (box dg cone cuts slab wt)
+open StrongDesign.GridWeak (box dg cone cuts slab)
 
 variable {q L D : ℕ}
 
@@ -95,8 +95,8 @@ private theorem jump_notMem_block {n : ℕ} {P : List (Finset (Fin n))} (hP : Va
 
 /-! ## The state while the islands are treated -/
 
-/-- The partition `Q` when the islands `S x`, `x ∈ F`, are not yet treated: their sites are single, each of them has a block
-around it, and every edge of the grid is in one block, inside `J`, or at one of these islands. -/
+/-- The partition `Q` when the islands `S x`, `x ∈ F`, are not yet treated: their sites are single, each of them has a
+block around it, and every edge of the grid is in one block, inside `J`, or at one of these islands. -/
 structure IslandState (S : Fin (L ^ D) → Finset (Fin (L ^ D))) (s : ℕ) (F J : Finset (Fin (L ^ D)))
     (Q : List (Finset (Fin (L ^ D)))) : Prop where
   valid : ValidP Q
@@ -219,8 +219,8 @@ private theorem mix_le {H E δ A B T : ℝ} (hH : 0 ≤ H) (hE : 0 ≤ E) (hδ0 
     _ ≤ H * E * Real.exp δ := h3
     _ = H * (E * Real.exp δ) := by ring
 
-/-- **Induction over the islands.** The word `c` is read at every island `S x`, `x ∈ F`. There it joins the island to its
-block except with weight `δ x`. -/
+/-- **Induction over the islands.** The word `c` is read at every island `S x`, `x ∈ F`. There it joins the island to
+its block except with weight `δ x`. -/
 private theorem islands_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
     (Y : Matrix (PReg (L ^ D) q t 0 × α) (PReg (L ^ D) q t 0 × α) ℂ) (l c : List (Edge (L ^ D)))
     {S : Fin (L ^ D) → Finset (Fin (L ^ D))} {s : ℕ} (hs : 1 ≤ s)
@@ -306,10 +306,10 @@ private theorem islands_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
 /-! ## The jump -/
 
 /-- **The jump.** Let `H exp (y |J'|)` bound the squared norm at every partition that is flat off `J'`, for the word `l`
-followed by any `s` layers. Then after the `s` layers of the jump the exponent contains only the sites that are not tame,
-and the sum of `siteLoss` over all sites. -/
-theorem jump_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (hqt : 3 ≤ q ∨ q = 2 ∧ t ≤ 3)
-    (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+followed by any `s` layers. Then after the `s` layers of the jump the exponent contains only the sites that are not
+tame, and the sum of `siteLoss` over all sites. -/
+theorem jump_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q) (hD : 2 ≤ D)
+    {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1)
     (Y : Matrix (PReg (L ^ D) q t 0 × α) (PReg (L ^ D) q t 0 × α) ℂ) (l : List (Edge (L ^ D))) (a : ℕ)
     {m w P₀ : ℕ} (hw : 4 * (2 * D * (P₀ + 1)) ≤ w) (hL : 2 * (m * w + 2 * (2 * D * (P₀ + 1))) + 2 ≤ L) {H y : ℝ}
@@ -337,8 +337,8 @@ theorem jump_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤
     exact ⟨v, thick_mono subset_rfl (by omega) h4, h1⟩
   -- the state before the first island
   have hst : IslandState S (2 * D * (P₀ + 1)) F (wild J m w) (isoP P (univ.biUnion S)) := by
-    refine ⟨validP_isoP hP _, fun x _ z hz => jump_single_mem_isoP P (mem_biUnion.2 ⟨x, mem_univ x, hz⟩), fun x hx => ?_,
-      fun y₁ y₂ ha => ?_⟩
+    refine ⟨validP_isoP hP _, fun x _ z hz => jump_single_mem_isoP P (mem_biUnion.2 ⟨x, mem_univ x, hz⟩),
+      fun x hx => ?_, fun y₁ y₂ ha => ?_⟩
     · obtain ⟨h1, -, -, h2⟩ := hSG x ((hF x).1 hx)
       refine ⟨G x \ univ.biUnion S, jump_sdiff_mem_isoP _ h1, fun u hu => ?_⟩
       have h4 : u ∈ thick (S x) (4 * (2 * D * (P₀ + 1))) := thick_mono subset_rfl (by omega) hu
@@ -374,9 +374,9 @@ theorem jump_le (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤
         regionCE t 0 α (S x ∪ G') V = 0 →
           hsN (chanList t 0 α (coneIn Cs.flatten (thick (S x) (2 * D * (P₀ + 1)))).reverse V) ≤
             siteLoss q D P₀ (m * w + 2 * (2 * D * (P₀ + 1))) x * hsN V := by
-    intro x G' hG' hdis hW V hV hV0
-    refine hsN_region_jump t α hq hqt hG' hdis hW (siteLoss_nonneg hq D P₀ _ x) (fun A hA _ => ?_) hV hV0
-    have h1 := wt_cone_double_le hq hD hσ hpair x (R := m * w) (P := P₀) (a := a) (hSb x) hL hA
+    intro x G' hG' _ hW V hV hV0
+    refine hsN_region_jump t α hq hG' hW (siteLoss_nonneg hq D P₀ _ x) (fun A hA _ => ?_) hV hV0
+    have h1 := mwt_cone_double_le hq hD hσ hpair x (R := m * w) (P := P₀) (a := a) (hSb x) hL hA
     rw [hCs] at h1
     exact h1
   have hmain : procK t α Y (l ++ Cs.flatten) (isoP P (univ.biUnion S)) ≤

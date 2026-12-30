@@ -510,7 +510,7 @@ private theorem rest_le_aux {K : List (Edge (L ^ D)) → List (Finset (Fin (L ^ 
     K ((w₀ ++ slab L D σ (2 * D * a) (2 * D * (2 * N))) ++ Cs.flatten) P ≤
       Real.exp (restLoss D Λ N Cs.length * J.card) := by
   have hL0 : 0 < L := by omega
-  have hn : 1 ≤ L ^ D := pow_pos hL0 D
+  have hn : 1 ≤ L ^ D := Nat.succ_le_of_lt (pow_pos hL0 D)
   have hΛ0 : 0 < Λ := one_pos.trans_le hΛ
   obtain ⟨Z, hZ⟩ : ∃ Z : ℝ, Z = (2 * (4 * D * N + Cs.length) + 1) ^ D * J.card := ⟨_, rfl⟩
   have hZ0 : 0 ≤ Z := by rw [hZ]; positivity
@@ -589,7 +589,7 @@ theorem rest_le {k t : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hL : 2 ≤ L) {σ : �
     {J : Finset (Fin (L ^ D))} (hJ : FlatOff P J) :
     procK t _ Y ((w₀ ++ slab L D σ (2 * D * a) (2 * D * (2 * N))) ++ Cs.flatten) P ≤
       hsN (haarCE t 0 _ Y) * Real.exp (restLoss D Λ N Cs.length * J.card) := by
-  have hn : 1 ≤ L ^ D := pow_pos (by omega : 0 < L) D
+  have hn : 1 ≤ L ^ D := Nat.succ_le_of_lt (pow_pos (by omega : 0 < L) D)
   have hidx := fun (l : List (Edge (L ^ D))) (P : List (Finset (Fin (L ^ D)))) (hP : ValidP P) =>
     procK_le_exp hq hk hn ht hY l hP
   rcases (hsN_nonneg (haarCE t 0 (Fin t → Reg (L ^ D) q) Y)).eq_or_lt with h0 | h0
