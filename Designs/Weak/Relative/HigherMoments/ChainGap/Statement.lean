@@ -2,7 +2,7 @@ import Results.LowerBounds.ChainDepth
 import Results.SpectralGap
 
 /-!
-# The spectral gap of nearest-neighbour circuits on an open chain, for every number of copies: statements
+# The spectral gap of nearest-neighbour circuits on an open chain, for `k` copies: statements
 
 This file has definitions only. It imports Mathlib and files of `Results/`, and is an audit surface; the proofs are in
 `WindowBound.lean` and `Extremal.lean`.
@@ -46,7 +46,8 @@ of dimension `q`. Every gate acts on two neighbouring sites of the open chain, a
 every pair of neighbours occurs. The order and the repetitions are arbitrary. Let `q ≥ 3`, or `q = 2` and `k ≤ 3`. On
 `k` copies, the average over the circuit `S` with independent Haar gates differs from the average over a Haar random
 unitary on all sites by at most `2q/(q² + 1) · cos(π/n)` in the operator norm for the Hilbert–Schmidt inner product,
-for every reference system `R`. By `BrickworkExtremalChain` the constant is the best possible for `k ≥ 2`. -/
+for every reference system `R`. For `k ≥ 2` the constant is the best possible, because one period of brickwork attains
+it (`twoCopyRate_le_of_sqNorm` in `Designs/Weak/Relative/SecondMoments/BrickworkExtremal.lean`). -/
 def ChainWindowGap : Prop :=
   ∀ (q n k L : ℕ) (S : Fin L → Edge n), (3 ≤ q ∨ q = 2 ∧ k ≤ 3) → 2 ≤ n →
     OnChain (List.ofFn S) → IsWindow (List.ofFn S) →
@@ -65,7 +66,7 @@ def ChainWindowProductGap : Prop :=
       sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤
         (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) * Real.cos (Real.pi / n)) ^ (2 * T) * sqNorm X
 
-/-- **Brickwork is extremal on an open chain, for every number of copies.** Let `q ≥ 3` and `k ≥ 2`, or `q = 2` and
+/-- **Brickwork is extremal on an open chain, for `k` copies.** Let `q ≥ 3` and `k ≥ 2`, or `q = 2` and
 `k ∈ {2, 3}`, and let `c ≥ 0`. If `‖M X - E X‖ ≤ c ‖X‖` holds on `k` copies for one period of brickwork on an open chain
 of `n ≥ 2` sites, with either parity `s` of the first layer, then it holds for every list of gates on neighbouring
 sites that connects all sites, in any order, and for every reference system `R`. -/
