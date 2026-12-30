@@ -12,6 +12,8 @@ import Designs.LowerBounds.EveryCircuitStrongRel.Proof
 import Designs.LowerBounds.EveryCircuitStrongRel.SiteMatrix
 import Designs.LowerBounds.GateCount.Proof
 import Designs.LowerBounds.GateCount.Sign
+import Designs.LowerBounds.MirroredBrickwork.Law
+import Designs.LowerBounds.MirroredBrickwork.Proof
 import Designs.LowerBounds.NestedCuts.Proof
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.LowerBounds.RandomEdge.Proof

@@ -167,6 +167,8 @@ import Designs.LowerBounds.EveryCircuitStrongRel.Proof
 import Designs.LowerBounds.EveryCircuitStrongRel.SiteMatrix
 import Designs.LowerBounds.GateCount.Proof
 import Designs.LowerBounds.GateCount.Sign
+import Designs.LowerBounds.MirroredBrickwork.Law
+import Designs.LowerBounds.MirroredBrickwork.Proof
 import Designs.LowerBounds.NestedCuts.Proof
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.LowerBounds.RandomEdge.Proof
@@ -631,6 +633,8 @@ import Designs.TwoCopies.WeightFunction.WeightOneGate
 import Designs.TwoCopies.WeightFunction.WeightRandomEdges
 import Designs.TwoCopies.WeightFunction.WeightWindows
 import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.Weak.ConnectedBlocks.Additive
+import Designs.Weak.ConnectedBlocks.Statement
 import Designs.Weak.Relative.HigherMoments.BoundaryExamples
 import Designs.Weak.Relative.HigherMoments.Brickwork.ChainCuts
 import Designs.Weak.Relative.HigherMoments.Brickwork.ContractCopy

@@ -724,6 +724,11 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
 #print axioms StrongDesign.relativeDesignSharpWindows
+-- The same for additive error, and mirrored brickwork, which needs that many connected blocks to leading order in n
+-- (statements in Designs/Weak/ConnectedBlocks/Statement.lean)
+#print axioms StrongDesign.additiveDesignConnectedBlocks
+#print axioms StrongDesign.mirroredBrickworkRelativeLower
+#print axioms StrongDesign.mirroredBrickworkAdditiveLower
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
