@@ -11,7 +11,7 @@ Each of them is a statement with explicit numbers.
 ## Main definitions
 
 * `Grows`: a nonempty support has more than `x` sites after `T` steps, except with probability `δ`;
-* `Stays`: a support with more than `x` sites keeps more than `x` sites for `T` steps, except with probability `δ`;
+* `Stays`: a support with more than `y` sites has more than `x` sites after up to `T` steps, except with probability `δ`;
 * `EntropyDecays`, `EntropyDecaysFwd`: the relative entropy to the Haar average is at most `e` after `T₀` steps;
 * `CompDecays`: the recursion for the components on small sets of sites;
 * `Merges`: one step lowers the potential of a partition of the sites;
@@ -66,9 +66,9 @@ def suppStep (F : Finset (Fin n) → ℝ) (V : Finset (Fin n)) : ℝ :=
 /-- A nonempty support has more than `x` sites after `T` steps, except with probability `δ`. -/
 def Grows (T : ℕ) (x δ : ℝ) : Prop := ∀ V : Finset (Fin n), V.Nonempty → (𝒞.suppStep q)^[T] (smallInd x) V ≤ δ
 
-/-- A support with more than `x` sites keeps more than `x` sites for up to `T` steps, except with probability `δ`. -/
-def Stays (T : ℕ) (x δ : ℝ) : Prop :=
-  ∀ s ≤ T, ∀ V : Finset (Fin n), x < V.card → (𝒞.suppStep q)^[s] (smallInd x) V ≤ δ
+/-- A support with more than `y` sites has more than `x` sites after up to `T` steps, except with probability `δ`. -/
+def Stays (T : ℕ) (y x δ : ℝ) : Prop :=
+  ∀ s ≤ T, ∀ V : Finset (Fin n), y < V.card → (𝒞.suppStep q)^[s] (smallInd x) V ≤ δ
 
 /-- **Entropy decay in the mixed sectors.** If the weights of the Bell pairs on at most `ℓ` sites are at most three times the
 uniform ones after `a` steps and any further gates, the relative entropy to the Haar average is at most `e` after `T₀` more
@@ -88,12 +88,12 @@ def EntropyDecaysFwd (k T₀ : ℕ) (e : ℝ) : Prop :=
     ρ₀ ∈ Rqc.stateSet (PReg n q p 0 × α) → ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ T, T₀ ≤ T →
       Rqc.Drel (𝒞.run q p 0 α T (Rqc.mixId δ ρ₀)) (haarCE p 0 α (Rqc.mixId δ ρ₀)) ≤ e
 
-/-- **The recursion for the components.** If all components on `w ≤ J` sites are at most `z ^ w` at every time, their squares
-have a sum of at most `D` after `T` steps. -/
-def CompDecays (t J : ℕ) (z D : ℝ) (T : ℕ) : Prop :=
+/-- **The recursion for the components.** If all components on `w ≤ J` sites are at most `z ^ w` at every time, the squares of
+those on `w ≤ J'` sites have a sum of at most `D` after `T` steps. -/
+def CompDecays (t J J' : ℕ) (z D : ℝ) (T : ℕ) : Prop :=
   ∀ (α : Type) [Fintype α] [DecidableEq α] (Z : SecOp n q t 0 α) (π : Equiv.Perm (Fin t)) (N : ℝ), 0 < N →
     (∀ (s : ℕ) (B : Finset (Fin n)), 1 ≤ B.card → B.card ≤ J → compNorm π B (𝒞.run q t 0 α s Z) ≤ z ^ B.card * N) →
-      ∑ B : Finset (Fin n), (if 1 ≤ B.card ∧ B.card ≤ J then compNorm π B (𝒞.run q t 0 α T Z) ^ 2 else 0) ≤ D * N ^ 2
+      ∑ B : Finset (Fin n), (if 1 ≤ B.card ∧ B.card ≤ J' then compNorm π B (𝒞.run q t 0 α T Z) ^ 2 else 0) ≤ D * N ^ 2
 
 /-- **Merging.** One step lowers the potential `crossPot` of a partition by `μ` times the number of separated pairs per site. The
 statement allows for an additive constant `D`. -/
