@@ -228,7 +228,6 @@ private theorem eq_corner (hD : 2 ≤ D) (hab : a < b)
       by_cases hk : k = j
       · rw [hk, Function.update_self, ite_eq_left (mem_insert_self j s)]
       · rw [Function.update_of_ne hk]
-        change (if k ∈ s then c k + (b : ℤ) else u k) = if k ∈ insert j s then c k + (b : ℤ) else u k
         by_cases hks : k ∈ s
         · have h2 : k ∈ insert j s := mem_insert_of_mem hks
           rw [ite_eq_left hks, ite_eq_left h2]

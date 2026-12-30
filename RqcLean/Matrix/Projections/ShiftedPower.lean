@@ -43,6 +43,7 @@ theorem re_inner_of_eigenvector {c : ℝ} {y : H} (h : A y = (c : ℂ) • y) : 
 
 variable [CompleteSpace H]
 
+omit [CompleteSpace H] in
 /-- The eigenvalues of a nonnegative operator are nonnegative. -/
 theorem eigenvalue_nonneg_of_nonneg (hA : 0 ≤ A) {c : ℝ} {y : H} (h0 : y ≠ 0) (h : A y = (c : ℂ) • y) : 0 ≤ c := by
   have h1 : 0 ≤ (⟪y, A y⟫_ℂ).re := (ContinuousLinearMap.nonneg_iff_isPositive.1 hA).re_inner_nonneg_right y

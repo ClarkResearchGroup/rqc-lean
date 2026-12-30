@@ -46,12 +46,12 @@ theorem rateC_pos (hq : 2 ≤ q) (hd1 : d < 1) : 0 < rateC q d := by
   unfold rateC
   exact mul_pos (sub_pos.2 hd1) (sub_pos.2 h1)
 
-theorem rateC_le_one (hq : 2 ≤ q) (hd0 : 0 < d) (hd1 : d < 1) : rateC q d ≤ 1 := by
+theorem rateC_le_one (hq : 2 ≤ q) (hd0 : 0 < d) (_hd1 : d < 1) : rateC q d ≤ 1 := by
   obtain ⟨h0, h1⟩ := eta_bounds hq
   have h2 : (1 - d) * (1 - eta q) ≤ 1 * 1 :=
     mul_le_mul (by linarith only [hd0]) (by linarith only [h0]) (by linarith only [h1]) zero_le_one
   unfold rateC
-  linarith only [h2, hd1]
+  linarith only [h2]
 
 private theorem lossConst_nonneg' (hq : 2 ≤ q) : 0 ≤ lossConst q :=
   lossConst_nonneg (by linarith only [hq])
