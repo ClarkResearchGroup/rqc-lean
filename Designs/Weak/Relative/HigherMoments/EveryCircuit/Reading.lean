@@ -142,6 +142,10 @@ def linkWeight (q t : ℕ) (α : Type) [Fintype α] [DecidableEq α] (L τ : ℝ
     OpSpace n q t α →L[ℂ] OpSpace n q t α :=
   (c.map fun l => shiftRpow L (regionV q t α {l.1.1, l.1.2}) τ).prod
 
+-- WORK IN PROGRESS (remove before the merge). Division of the proof: the agent of this file proves the induction and the
+-- case `pass`. A second agent proves the start (`ReadingStart.lean`) and the cases `meet`, `turn`, `rest`
+-- (`ReadingMeet.lean`). The definition of the thread weights and the invariants belongs in `ReadingWeights.lean`:
+-- whoever writes it first commits it at once, and both use it.
 /-- **Soundness of the instructions.** Let `T` be the threads for a class `c` of links in different blocks, and let the
 gates of `W`, in some order, be read with `k` events until no thread is left. Then the mean value of the product of the
 links after the window costs at most `readCost L C` for each event and each site of `T`. -/
