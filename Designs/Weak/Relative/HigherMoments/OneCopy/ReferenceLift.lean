@@ -342,6 +342,7 @@ theorem hsRe_refCas_le {s : ℕ} (hst : s ≤ t) (ht : 1 ≤ t) (hN : 4 * t ^ 2 
     (hX : regionLow s t g α X = X) : hsRe X (refCas t α g X) ≤ 5 / 2 * s * hsRe X X := by
   obtain ⟨N, hNdef⟩ : ∃ N : ℝ, N = Fintype.card (↥g → Fin q) := ⟨_, rfl⟩
   have ht' : (1 : ℝ) ≤ t := by exact_mod_cast ht
+  have ht0 : (0 : ℝ) < t := lt_of_lt_of_le zero_lt_one ht'
   have hst' : (s : ℝ) ≤ t := by exact_mod_cast hst
   have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   have hN' : 4 * (t : ℝ) ^ 2 ≤ N := by

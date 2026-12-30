@@ -346,6 +346,7 @@ theorem exists_copy_small_defect {t : ℕ} (ht : 1 ≤ t) {α : Type*} [Fintype 
         hsRe X (rowOv t α g c X))).sum ≤ (N * hsRe X X + hsRe X (casSum t α w l X)) / (2 * t) := by
   have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
   have ht0 : (0 : ℝ) < t := lt_of_lt_of_le zero_lt_one ht1
+  have htn : 0 < t := ht
   obtain ⟨x, hx⟩ : ∃ x : ℝ, x = hsRe X X := ⟨_, rfl⟩
   have hx0 : 0 ≤ x := by rw [hx]; exact Rqc.hsRe_self_nonneg X
   rw [← hx]
