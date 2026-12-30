@@ -1,5 +1,6 @@
 import Results.Constants
 import Results.ConstantsInternal
+import Results.Definitions.AdditiveEquivalence
 import Results.Definitions.AdditiveError
 import Results.Definitions.CoherentDesigns
 import Results.Definitions.DesignVariants

@@ -19,7 +19,7 @@ Folders of `Results/`:
 
 | Folder or file | Content |
 |---|---|
-| `Definitions/` | the definitions of approximate designs and of the laws of circuits; `Designs.lean`, `Laws.lean` and `Equivalence.lean` are shared with the public repository |
+| `Definitions/` | the definitions of approximate designs and of the laws of circuits, and how the definitions are related |
 | `Constants.lean`, `ConstantsInternal.lean` | the constants and counts that occur in the statements; what these constants unfold to |
 | `Strong/Additive/`, `Strong/Relative.lean` | upper bounds for queries to `U`, `Uᵀ`, `U†`, `Ū`, with additive and with relative error |
 | `Weak/Additive.lean`, `Weak/AdditiveFromRelative.lean`, `Weak/Relative/` | upper bounds for queries to `U` only |
@@ -29,7 +29,7 @@ Folders of `Designs/`:
 
 | Folder | Content |
 |---|---|
-| `ApproxDesign/` | proofs of the equivalences between the forms of the definitions of approximate designs (`Results/Definitions/Equivalence.lean`); shared with the public repository |
+| `ApproxDesign/` | proofs of the equivalences between the forms of the definitions of approximate designs (`Results/Definitions/Equivalence.lean`), and of the comparison of strong designs with additive error (`Results/Definitions/AdditiveEquivalence.lean`) |
 | `Model/` | the objects that the statements are about, and what follows directly from the definitions: gates, schedules, random edges and matchings, the notions of error used in proofs; `TwoQueries/` for experiments with two queries |
 | `Graphs/` | graphs without gates: grids, trees, tilings, packings, colourings, edge weights |
 | `Constants/` | bounds on the constants of `Results/`, and constants of intermediate results for `k` copies |
@@ -104,10 +104,8 @@ Projects with their own README describe their layout there.
   intermediate statements of a folder is called `Statement.lean`. No two paths differ only in upper and lower case.
 - **Definitions of approximate designs.** They are in `Results/Definitions/`: `Designs.lean`, `DesignVariants.lean`,
   `CoherentDesigns.lean` (query types chosen in superposition; proofs in `Designs/Operational/Coherent/`), `AdditiveError.lean` (the diamond
-  norm for parallel queries to `U`), and `Laws.lean`,
-  `ScheduleLaw.lean` for the laws of circuits. `Designs.lean`, `Equivalence.lean`, `Laws.lean` and the proofs of the equivalences
-  (`Designs/ApproxDesign/{Basic, Parallel, MomentOrder, Equivalence, StrongMono}.lean`) are the same files as in the public repository, except
-  for import lines and for paths in docstrings, and are changed only together with it. The other notions of error (`SErrLe`, `MeasErrLe`,
+  norm for parallel queries, each of any type), and `Laws.lean`,
+  `ScheduleLaw.lean` for the laws of circuits. The proofs of the equivalences are in `Designs/ApproxDesign/`. The other notions of error (`SErrLe`, `MeasErrLe`,
   `WeakRelLe`, Choi matrices, two-copy channels) are intermediate forms for proofs.
   A theorem in `Results/` is stated with `IsStrongDesign`, `IsCoherentDesign`, `IsWeakDesign`, `IsRelativeDesign` or `IsStrongRelativeDesign`; its proof ends with
   an equivalence from `Designs/Operational/{Strong, Relative, Graph}.lean`. The `k`-designs with additive error in

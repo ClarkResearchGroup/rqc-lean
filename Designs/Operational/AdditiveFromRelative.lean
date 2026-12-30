@@ -1,4 +1,5 @@
 import Designs.ApproxDesign.MomentOrder
+import Designs.ApproxDesign.TraceNorm
 import Designs.Model.Compose
 import Designs.Model.TwoQueries.CircuitTwirl
 import Designs.Operational.Strong
@@ -206,36 +207,6 @@ theorem trace_moment_sub_sq (ν : Measure (UG ι)) [IsProbabilityMeasure ν]
   ring
 
 /-! ## The trace norm -/
-
-/-- A Hermitian matrix is diagonal in an orthonormal basis of eigenvectors, the columns of `V`. -/
-theorem exists_eq_conj_diagonal_eigenvalues {m : Type} [Fintype m] [DecidableEq m] {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    ∃ V : Matrix m m ℂ, Vᴴ * V = 1 ∧ V * Vᴴ = 1 ∧ A = V * diagonal (fun i => (hA.eigenvalues i : ℂ)) * Vᴴ :=
-  ⟨hA.eigenvectorUnitary, (Unitary.mem_iff.mp hA.eigenvectorUnitary.2).1,
-    (Unitary.mem_iff.mp hA.eigenvectorUnitary.2).2, hA.spectral_theorem⟩
-
-/-- The trace norm of a Hermitian matrix is the sum of the absolute values of its eigenvalues. -/
-theorem traceNorm_eq_sum_abs_eigenvalues {m : Type} [Fintype m] [DecidableEq m] {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    traceNorm A = ∑ i, |hA.eigenvalues i| := by
-  obtain ⟨V, hV, -, hAV⟩ := exists_eq_conj_diagonal_eigenvalues hA
-  have hsq : Aᴴ * A = V * diagonal (fun i => ((hA.eigenvalues i ^ 2 : ℝ) : ℂ)) * Vᴴ := by
-    rw [hA.eq]
-    conv_lhs => rw [hAV]
-    rw [show ∀ D : Matrix m m ℂ, V * D * Vᴴ * (V * D * Vᴴ) = V * (D * (Vᴴ * V) * D) * Vᴴ from
-      fun D => by simp only [Matrix.mul_assoc], hV, Matrix.mul_one, diagonal_mul_diagonal]
-    simp only [sq, Complex.ofReal_mul]
-  have hroots := (isHermitian_conjTranspose_mul_self A).roots_charpoly_eq_eigenvalues
-  have hchar : (Aᴴ * A).charpoly = (diagonal fun i => ((hA.eigenvalues i ^ 2 : ℝ) : ℂ)).charpoly := by
-    rw [hsq, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
-  have hprod : (∏ i, (Polynomial.X - Polynomial.C ((hA.eigenvalues i ^ 2 : ℝ) : ℂ))).roots =
-      Finset.univ.val.map fun i => ((hA.eigenvalues i ^ 2 : ℝ) : ℂ) := by
-    have h := Polynomial.roots_multiset_prod_X_sub_C
-      (Finset.univ.val.map fun i => ((hA.eigenvalues i ^ 2 : ℝ) : ℂ))
-    rwa [Multiset.map_map] at h
-  rw [hchar, charpoly_diagonal, hprod] at hroots
-  have h := congrArg (fun s => (s.map fun z : ℂ => √z.re).sum) hroots
-  simp only [Multiset.map_map, Function.comp_def, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re,
-    Real.sqrt_sq_eq_abs] at h
-  exact h.symm
 
 /-- Some Hermitian unitary attains the trace norm of a Hermitian matrix. -/
 theorem exists_sign_eq_traceNorm {m : Type} [Fintype m] [DecidableEq m] {A : Matrix m m ℂ} (hA : A.IsHermitian) :

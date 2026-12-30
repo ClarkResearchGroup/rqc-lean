@@ -197,6 +197,17 @@ made in parallel. `IsWeakDesign` also allows adaptive experiments, so these theo
 | `AdditiveOfRelativeCircuit` | Additive error from relative error, fixed schedules. If the circuit with schedule `S` followed by the reversed schedule, all gates being independent, has relative error `ε²`, then the circuit `S` has additive error at most `ε` for `t` parallel queries to `U`. | `Designs/Operational/AdditiveFromRelative.lean` |
 | `AdditiveOfRelativeDepth` | Additive error from relative error, gates on independent random pairs of sites. If `T'` gates give relative error `ε²`, then every `T ≥ T'/2` gates give additive error at most `ε` for `t` parallel queries to `U`. | `Designs/Operational/AdditiveFromRelative.lean` |
 
+### `Definitions/AdditiveEquivalence.lean`
+
+Additive error is here the largest diamond norm over all choices of the types of `t` parallel queries (`AdditiveLe` in
+`Definitions/AdditiveError.lean`).
+
+| Statement | Beginning of its docstring | Proof in |
+|---|---|---|
+| `AdditiveOfStrong` | A strong `ε`-design has additive error at most `2ε`. | `Designs/ApproxDesign/Additive.lean` |
+| `StrongIffAdditive` | For two queries and an ensemble that is invariant under products of single-site unitaries, `ν` is a strong `ε`-design iff its additive error is at most `2ε`. | `Designs/ApproxDesign/Additive.lean` |
+| `StrongIffAdditiveCircuit` | A circuit of Haar-random gates in which every site is touched is a strong `ε`-approximate 2-design iff its additive error is at most `2ε`. | `Designs/ApproxDesign/Additive.lean` |
+
 ### `Definitions/CoherentDesigns.lean`
 
 | Statement | Beginning of its docstring | Proof in |

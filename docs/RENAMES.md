@@ -3163,6 +3163,26 @@ conclusion. The hypotheses on 2-designs are unchanged.
 | `StrongRelGridQubits`, `strongRelGridQubits` | `StrongRelGridOrder`, `strongRelGridOrder` |
 | `RelBrickworkQubits`, `relBrickworkQubits` | `RelBrickworkLinear`, `relBrickworkLinear` |
 
+## Merge of the public repository (29 December 2026)
+
+Modules of the public repository `rqc-lean` (at e02f6246) that had no counterpart here. Everything else in it was already
+here, under the names in the sections above, or is replaced as listed in the second table.
+
+| public | here |
+|---|---|
+| `ApproxDesign.AdditiveStatement` | `Results.Definitions.AdditiveError` (definitions), `Results.Definitions.AdditiveEquivalence`, `Results.Weak.AdditiveFromRelative` |
+| `ApproxDesign.Additive`, `ApproxDesign.ParallelTypes` | `Designs.ApproxDesign.Additive` |
+| `ApproxDesign.Teleport`, `ApproxDesign.TraceNorm` | `Designs.ApproxDesign.Teleport`, `Designs.ApproxDesign.TraceNorm` |
+| `ApproxDesign.LocalInvariance`: `LocallyInvariant`, `locallyInvariant_*` | `Designs.ApproxDesign.ProductInvariance`: `ProductInvariant`, `productInvariant_*` (`LocallyInvariant` is a condition on one site here) |
+| `ApproxDesign.RoundTrip` | `Designs.Operational.AdditiveFromRelative` |
+| `RqcLean.Matrix.FourthRoot` | `RqcLean.Matrix.Functions.FourthRoot` |
+
+| public, not copied | here |
+|---|---|
+| `ApproxDesign.TwoQuery` | `Designs.Operational.{Strong, Relative, TwoQuery}` |
+| `ApproxDesign.{CircuitStatement, Circuits, LowerBounds}`: circuit theorems restated with `IsStrongDesign`, `IsRelativeDesign` | the theorems that they restate, on the main line or in `Misc/Designs/`; the main-line bounds are stated with these definitions in `Results/` |
+| `PathGap.Sector.QuarticDefect` and the longer proofs in `PathGap` | shorter proofs of the same theorems in `HigherMoment/PathGap/` |
+
 ## Boundaries of small sets (29 December 2026)
 
 | old | new |

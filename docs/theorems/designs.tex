@@ -82,6 +82,75 @@ whose measurement has two outcomes; \texttt{StrongDesign.MeasurableEquivalence} 
 companions with suffix \texttt{Meas} (\texttt{strongDesignUniversalMeas}, \dots) state the measurable-error conclusions
 (\texttt{Designs/TwoCopies/MeasurableError/Statement.lean} or, for superseded results, \texttt{Misc/}).
 
+For every number $t$ of queries let $\Phi_\nu(X)=\mathbb E_\nu\,U^{\otimes t}X\,U^{\dagger\otimes t}$ be the $t$-copy channel of an
+ensemble $\nu$. A strong $\varepsilon$-approximate $t$-design and a relative-error $\varepsilon$ $t$-design are defined as for $t=2$,
+with $t$ queries and with $\Phi_\nu$.
+
+\paragraph{Additive error.} The usual \emph{additive error} is the diamond norm
+$\|\Phi_\nu-\Phi_{\mathrm{Haar}}\|_\diamond$, which covers experiments that make all $t$ queries to $U$ in parallel. To
+compare it with strong designs, choose a type $w_k(U)\in\{U,U^T,U^\dagger,\bar U\}$ for each copy, let
+\[
+\Phi^w_\nu(X)=\mathbb E_\nu\,W X W^\dagger,\qquad W=w_1(U)\otimes\cdots\otimes w_t(U),
+\]
+and call $\max_w\|\Phi^w_\nu-\Phi^w_{\mathrm{Haar}}\|_\diamond$ the additive error for all query types. The usual one is
+the term in which every $w_k(U)$ is $U$.
+
+\begin{theorem}[Strong designs and additive error]\label{thm:additive}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every $t$, a strong $\varepsilon$-approximate $t$-design has additive error at most $2\varepsilon$ for all
+  query types.
+\item[(b)] Let $\nu$ be an ensemble on $n$ qudits such that $(v_1\otimes\cdots\otimes v_n)U$ and
+  $U(v_1\otimes\cdots\otimes v_n)$ have the same law as $U$ for all single-site unitaries $v_i$. Then $\nu$ is a strong
+  $\varepsilon$-approximate 2-design if and only if its additive error for all query types is at most $2\varepsilon$, so
+  adaptive queries gain nothing. This holds for every circuit $C_S$ in which every site is touched by a gate.
+\end{enumerate}
+\end{theorem}
+\noindent Lean: \texttt{ApproxDesign.additiveOfStrong}, \texttt{strongIffAdditive}, \texttt{strongIffAdditiveCircuit}
+(\texttt{Results/Definitions/AdditiveEquivalence.lean}).
+
+In (b), Bob replaces an adaptive experiment by a parallel one through teleportation, and may have to change the types: $U$
+followed by $U^\dagger$ becomes $U^T$ and $U^\dagger$ in parallel. Copies of $U$ and $\bar U$ alone, as in the additive
+error of strong designs in arXiv:2509.26310, do not suffice. For the gates $(1,2),(3,4),(2,3)$ on four qubits, half the
+largest diamond norm is $64/85$ with $U$ and $\bar U$ and $16/17$ with all four types (an exact computation, not in Lean).
+
+\paragraph{Additive error against relative error at twice the depth.} Relative error bounds every single outcome, and
+additive error an average over outcomes. The next theorem bounds the average by the root-mean-square, whose square is at
+most a relative error at twice the depth. Let $\nu_{\mathrm{rt}}$ be the law of the \emph{round trip} $V^{-1}U$, where
+$U$ and $V$ are independent with law $\nu$: first $U$ acts, then the inverse of an independent copy. For a schedule $S$
+let $S^{\mathrm{rev}}$ be the same pairs in reverse order. Here the additive error is the usual one, for queries to $U$
+only.
+
+\begin{theorem}[Additive error from relative error at twice the length]\label{thm:roundtrip}
+Let $t\ge0$ and $\varepsilon\ge0$.
+\begin{enumerate}
+\item[(a)] For every ensemble $\nu$: if $\nu_{\mathrm{rt}}$ is a relative-error $\varepsilon^2$ $t$-design, then
+  $\|\Phi_\nu-\Phi_{\mathrm{Haar}}\|_\diamond\le\varepsilon$.
+\item[(b)] For every schedule $S$: if the circuit with schedule $S$ followed by $S^{\mathrm{rev}}$, all gates being
+  independent, is a relative-error $\varepsilon^2$ $t$-design, then $C_S$ has additive error at most $\varepsilon$.
+\item[(c)] Let the gates act on independent random pairs of sites, drawn from any fixed distribution. If $T'$ gates give a
+  relative-error $\varepsilon^2$ $t$-design, then every number $T\ge T'/2$ of gates gives additive error at most
+  $\varepsilon$.
+\end{enumerate}
+\end{theorem}
+\noindent Lean (\texttt{Results/Weak/AdditiveFromRelative.lean}, namespace \texttt{ApproxDesign}):\\
+\texttt{additiveOfRelativeRoundTrip}, \texttt{additiveOfRelativeCircuit},
+\texttt{additiveOfRelativeDepth}.
+
+If $T_{\mathrm{add}}(\varepsilon)$ and $T_{\mathrm{rel}}(\varepsilon)$ are the smallest numbers of random gates with
+additive and relative error at most $\varepsilon$ ($\infty$ if there is none), then (c) says
+$T_{\mathrm{add}}(\varepsilon)\le\lceil\frac12T_{\mathrm{rel}}(\varepsilon^2)\rceil$.
+
+\emph{Proof idea for (a).} Let $\Delta=\Phi_\nu-\Phi_{\mathrm{Haar}}$, let $X$ be a state, and let
+$\sigma=\Phi_{\mathrm{Haar}}(X)$, which commutes with every $U^{\otimes t}$ (reference systems are suppressed). For
+$Y=\sigma^{-1/4}X\sigma^{-1/4}$, with the inverse taken on the support of $\sigma$, which contains that of $X$, this
+gives $\Delta(X)=\sigma^{1/4}\Delta(Y)\sigma^{1/4}$, and by Cauchy--Schwarz
+\[
+\|\Delta(X)\|_1^2\le\tr(\sigma)\,\tr\bigl(\Delta(Y)^2\bigr)
+=\tr\bigl(Y\,(\Phi_{\nu_{\mathrm{rt}}}-\Phi_{\mathrm{Haar}})(Y)\bigr)
+\le\varepsilon^2\tr\bigl(Y\,\Phi_{\mathrm{Haar}}(Y)\bigr)=\varepsilon^2 .
+\]
+
 %======================================================================
 \section{Relative-error 2-designs}
 

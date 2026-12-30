@@ -169,6 +169,12 @@ This file is a non-default target (`lake build HeadlineAudit`).  To compare agai
 #print axioms ApproxDesign.coherentIffStrongTwo
 #print axioms ApproxDesign.coherentSeparation
 
+/-! ### `Results/Definitions/AdditiveEquivalence.lean` -/
+
+#print axioms ApproxDesign.additiveOfStrong
+#print axioms ApproxDesign.strongIffAdditive
+#print axioms ApproxDesign.strongIffAdditiveCircuit
+
 /-! ### `Results/Weak/AdditiveFromRelative.lean` -/
 
 #print axioms ApproxDesign.additiveOfRelativeRoundTrip
@@ -372,6 +378,9 @@ example : ApproxDesign.RelativeImpliesWeak := ApproxDesign.relativeImpliesWeak
 example : ApproxDesign.CoherentDoubling := ApproxDesign.coherentDoubling
 example : ApproxDesign.CoherentIffStrongTwo := ApproxDesign.coherentIffStrongTwo
 example : ApproxDesign.CoherentSeparation := ApproxDesign.coherentSeparation
+example : ApproxDesign.AdditiveOfStrong := ApproxDesign.additiveOfStrong
+example : ApproxDesign.StrongIffAdditive := ApproxDesign.strongIffAdditive
+example : ApproxDesign.StrongIffAdditiveCircuit := ApproxDesign.strongIffAdditiveCircuit
 example : ApproxDesign.AdditiveOfRelativeRoundTrip := ApproxDesign.additiveOfRelativeRoundTrip
 example : ApproxDesign.AdditiveOfRelativeCircuit := ApproxDesign.additiveOfRelativeCircuit
 example : ApproxDesign.AdditiveOfRelativeDepth := ApproxDesign.additiveOfRelativeDepth

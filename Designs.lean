@@ -1,8 +1,12 @@
+import Designs.ApproxDesign.Additive
 import Designs.ApproxDesign.Basic
 import Designs.ApproxDesign.Equivalence
 import Designs.ApproxDesign.MomentOrder
 import Designs.ApproxDesign.Parallel
+import Designs.ApproxDesign.ProductInvariance
 import Designs.ApproxDesign.StrongMono
+import Designs.ApproxDesign.Teleport
+import Designs.ApproxDesign.TraceNorm
 import Designs.Constants.AnyGraph
 import Designs.Constants.AnyGraphStatement
 import Designs.Constants.Basic
