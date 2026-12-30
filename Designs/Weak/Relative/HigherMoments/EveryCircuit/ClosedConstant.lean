@@ -171,7 +171,13 @@ theorem linearConst_window_le (hq : 2 ≤ q) :
     linearConst q (windowL q) (windowA q) (windowTau q) (windowC q) (windowClasses q) ≤
       Real.exp (3000 * (q : ℝ) ^ 6) := by
   have hx := sixty_four_le_pow hq
-  obtain ⟨hL, -, -, -, hτ, -, hC, -⟩ := oneWindowBound hq
+  have h := stepBounds hq (one_le_gateL (one_le_two.trans hq)) (gateAverageBound_gateL hq)
+  have hL : 1 ≤ windowL q := h.one_le_L
+  have hτ : 0 < windowTau q := h.readTau_pos
+  have hC : 0 ≤ windowC q := by
+    have h0 := h.readCost_nonneg
+    unfold windowC
+    linarith only [h0]
   have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg q
   have hlL : 0 ≤ Real.log (windowL q) := Real.log_nonneg hL
   have hi : 0 ≤ (windowTau q)⁻¹ := inv_nonneg.2 hτ.le
