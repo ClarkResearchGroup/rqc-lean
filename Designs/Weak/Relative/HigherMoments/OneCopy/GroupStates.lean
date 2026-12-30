@@ -4,13 +4,13 @@ import Designs.Weak.Relative.HigherMoments.Merging.SiteTwirls
 /-!
 # Partitions into averaged blocks and groups of low degree: definitions
 
-The proof of `RelStarSweeps` and `RelGraphWindows` (`Results/Weak/Relative/HigherMomentsWindows.lean`) follows the
-squared norm of an operator on `t` copies after two kinds of projections. A partition of the sites into *blocks* is
-averaged: the Haar twirl of every block is applied. A coarser partition into *groups* carries less information: on
-every group the operator is projected to low degree. The logarithm of the squared norm is compared with a weight
-`u (number of groups - 1) + v f(blocks)`, where `f` measures the size of a partition. For the star `f` is the number of
-blocks minus one, for a graph the number of edges between different blocks. The groups are always counted by their
-number, also for a graph: one group costs of order `log k`, and two groups can have many edges between them.
+The criterion for circuits made of windows (`Criterion.lean`) follows the squared norm of an operator on `t` copies
+after two kinds of projections. A partition of the sites into *blocks* is averaged: the Haar twirl of every block is
+applied. A coarser partition into *groups* carries less information: on every group the operator is projected to low
+degree. The logarithm of the squared norm is compared with a weight `u (number of groups - 1) + v f(blocks)`, where
+`f` measures the size of a partition. For the star `f` is the number of blocks minus one, for a graph the number of
+edges between different blocks. The groups are always counted by their number, also for a graph: one group costs of
+order `log k`, and two groups can have many edges between them.
 
 This file contains the definitions that all parts of the proof share, and the two conditions on the windows of a
 circuit.

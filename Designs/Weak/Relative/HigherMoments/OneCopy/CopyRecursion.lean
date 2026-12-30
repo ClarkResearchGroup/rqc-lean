@@ -4,9 +4,9 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.RemoveCopy
 /-!
 # Every step gains or removes a copy
 
-Part A of the plan, first half. `HasExcess q f u v D t X B` says that after the gates `X` the squared norm is at most
-`exp (B + weight)` times that of the Haar average, for `t` copies. This file bounds `B` by a recursion in the number
-of steps and in the number of copies.
+`HasExcess q f u v D t X B` says that after the gates `X` the squared norm is at most `exp (B + weight)` times that of
+the Haar average, for `t` copies. This file bounds `B` by a recursion in the number of steps and in the number of
+copies.
 
 ## Main results
 

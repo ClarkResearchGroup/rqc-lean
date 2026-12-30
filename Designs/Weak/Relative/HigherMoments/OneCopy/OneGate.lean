@@ -5,16 +5,14 @@ import RqcLean.Matrix.Projections.ShiftedPower
 /-!
 # One gate that leaves a region
 
-Part C of the plan, first piece; also used in part D. Let `S` be a set of sites and `e` a gate with exactly one end in
-`S`. After the average over the gate, a small Casimir operator of `S` implies a small one of `S` together with the
-other end of the gate, up to a factor and a power.
+Let `S` be a set of sites and `e` a gate with exactly one end in `S`. After the average over the gate, a small Casimir
+operator of `S` implies a small one of `S` together with the other end of the gate, up to a factor and a power.
 
 ## Main results
 
 * **`gate_shiftRpow_le`**: the inequality for the powers `(L + regionV)^(-r)`, for all `r ≤ 1/512`, with the factor
   `10`. Here `L` is any shift for which the bound for one gate holds, for example `gateL q`.
 * **`norm_gate_leaving_le`**: the same with the spectral projections, with the factor `10 L` and the exponent `1/512`.
-  This is (3.2) of the paper proof.
 
 **Proof idea.** `GateAverageBound` (`GateConstant.lean`) is this
 inequality for the exponent `1/512` and the register `α × (Fin q × Fin q)`. A region `S` and

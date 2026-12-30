@@ -8,7 +8,7 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.GroupStates
 
 If every window connects all sites, then a small weight of the form `w (number of blocks - 1)` decreases exponentially
 in the number of windows. No other property of the windows is used. This is the condition `FineDecay` of the criterion
-for the size `extraBlocks`; it is applied to the star.
+for the size `extraBlocks`.
 
 * **`fineDecay_of_isWindow`**, with explicit constants; `exists_fineDecay_of_isWindow` without them.
 * `MergeRec.le_exp_windows`: the same for every function that satisfies the merge recursion, with the potential as

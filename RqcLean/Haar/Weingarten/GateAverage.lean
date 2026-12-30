@@ -461,8 +461,8 @@ def siteGateConst (δ₁ δ₂ : Type) [Fintype δ₁] [Fintype δ₂] [Nonempty
 
 /-- **The average over one gate, sites of any dimension.** Suppose that the scalar functions of the gate have the
 negative moments `SiteMoments` with a constant `lam`, and let `κ < lam |δ₂|² ≤ 1`. Then for all `L` above the explicit
-number `gateRootConst` the average of `R(g) (L + V_i)^(-1/512) R(g)*` is at most `κ^(-1/512) (L + V_{i+1})^(-1/512)`. The
-factor with `V_{i-1}` has exponent `0`; it is there so that the statement has the same form as for qubits. -/
+number `gateRootConst` the average of `R(g) (L + V_i)^(-1/512) R(g)*` is at most `κ^(-1/512) (L + V_{i+1})^(-1/512)`.
+The factor with `V_{i-1}` has exponent `0`; it is there so that the statement has the same form as for qubits. -/
 theorem LieAction.integral_conj_le_site {δ₁ δ₂ W : Type} [Fintype δ₁] [DecidableEq δ₁] [Fintype δ₂]
     [DecidableEq δ₂] [Fintype W] [DecidableEq W] [Nonempty δ₁] [Nonempty δ₂] {e : W → Matrix δ₁ δ₁ ℂ}
     (he : IsTracelessBasis e) {lam M₄ κ : ℝ} (hmom : SiteMoments (fun a => siteEmb δ₂ (e a)) lam M₄) (hlam : 0 < lam)

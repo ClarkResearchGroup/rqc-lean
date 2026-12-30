@@ -5,8 +5,8 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.CopyRecursion
 /-!
 # The criterion: one window makes groups, and small weights decay
 
-Part A of the plan, second half. This is the common part of `RelStarSweeps` and `RelGraphWindows`
-(`Results/Weak/Relative/HigherMomentsWindows.lean`).
+A criterion for circuits that contain many windows of a given class: two conditions on one window (`WindowLaw`, in
+`GroupStates.lean`) imply a weak `k`-design with relative error after `C (k + log n + log (1/ε))` windows.
 
 ## Main results
 

@@ -3,7 +3,7 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.AverageOneCopy
 /-!
 # One copy can be removed at a price that does not contain the degree
 
-Part B of the plan. Consider a partition into blocks and groups and an operator `Y ⪰ 0` on `t + 1` copies. Either the
+Consider a partition into blocks and groups and an operator `Y ⪰ 0` on `t + 1` copies. Either the
 projection to degree at most `s` on the groups makes the squared norm smaller by a factor `exp (-Λ)`, or there is one
 copy such that averaging this copy costs a factor `(2(t+1))^(20 · groups)` and a constant for each block. The number
 of groups occurs with a logarithm and the number of blocks without. In `hsN_partCE_succ_le` the price is

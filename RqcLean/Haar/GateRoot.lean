@@ -774,13 +774,14 @@ def gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : ℝ :=
 theorem one_le_gateRootConst (G : GateConst) (κ : ℝ) (n : ℕ) (C₁ : ℝ) : 1 ≤ gateRootConst G κ n C₁ := le_max_left _ _
 
 open GateRoot in
-/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`, let `n` be the
-number of indices and `C₁` the constant in the commutator bound. For all `L ≥ gateRootConst G κ n C₁` and all data as in
-`IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most `κ^(-1/512) (L + v)^(-1/512) • 1`. -/
-theorem gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B) (hG : G.lam * G.B ≤ 1) (n : ℕ)
-    (C₁ : ℝ) {L : ℝ} (hL : gateRootConst G κ n C₁ ≤ L) {ι S υ : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup S]
-    [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ} {Y : υ → υ → S →L[ℂ] S}
-    {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n) (hform : IsGateForm G C₁ v v' Y P Q) :
+/-- **Average of a small negative power over a random gate, sites of any dimension.** Let `κ < lam B ≤ 1`, let `n` be
+the number of indices and `C₁` the constant in the commutator bound. For all `L ≥ gateRootConst G κ n C₁` and all data
+as in `IsGateForm` the average of `(L + v'/A + B v Q g)^(-1/512)` is at most `κ^(-1/512) (L + v)^(-1/512) • 1`. -/
+theorem gate_root_const_site (G : GateConst) {κ : ℝ} (hκ0 : 0 < κ) (hκ : κ < G.lam * G.B) (hG : G.lam * G.B ≤ 1)
+    (n : ℕ) (C₁ : ℝ) {L : ℝ} (hL : gateRootConst G κ n C₁ ≤ L) {ι S υ : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup S] [InnerProductSpace ℂ S] [CompleteSpace S] [FiniteDimensional ℂ S] [Fintype υ] {v v' : ℝ}
+    {Y : υ → υ → S →L[ℂ] S} {P : UGι ι → υ → υ → ℝ} {Q : UGι ι → S →L[ℂ] S} (hn : Fintype.card υ = n)
+    (hform : IsGateForm G C₁ v v' Y P Q) :
     ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ (-(1 / 512) : ℝ)) (Q g) ∂haarι ι
       ≤ (κ ^ (-(1 / 512) : ℝ) * (L + v) ^ (-(1 / 512) : ℝ)) • (1 : S →L[ℂ] S) := by
   have hD0 := scaleConst_nonneg G n C₁

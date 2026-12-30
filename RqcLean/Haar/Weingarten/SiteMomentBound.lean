@@ -679,8 +679,8 @@ theorem siteMoments_of_quarter {W δ : Type*} [Fintype W] [Fintype δ] [Decidabl
 /-- **The negative moments of a random gate on two sites of any dimensions at least two**, with the constant
 `√(3 |δ₂|)` in the moment of order `-1/4`. -/
 theorem lintegral_siteXi_rpow_neg_quarter_le (h₁ : 2 ≤ Fintype.card δ₁) (h₂ : 2 ≤ Fintype.card δ₂)
-    {W : Type*} [Fintype W] [DecidableEq W] {e : W → Matrix δ₁ δ₁ ℂ} (he : IsTracelessBasis e) {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ}
-    (hω : ω.IsHermitian) (hω0 : ω.trace = 0) (hω1 : (ω * ω).trace = 1) :
+    {W : Type*} [Fintype W] [DecidableEq W] {e : W → Matrix δ₁ δ₁ ℂ} (he : IsTracelessBasis e)
+    {ω : Matrix (δ₁ × δ₂) (δ₁ × δ₂) ℂ} (hω : ω.IsHermitian) (hω0 : ω.trace = 0) (hω1 : (ω * ω).trace = 1) :
     ∫⁻ g, ENNReal.ofReal (siteXi (fun a => siteEmb δ₂ (e a)) ω g) ^ (-(1 / 4) : ℝ) ∂haarι (δ₁ × δ₂) ≤
       ENNReal.ofReal √(3 * Fintype.card δ₂) := by
   have : Nonempty δ₁ := Fintype.card_pos_iff.1 (by omega)

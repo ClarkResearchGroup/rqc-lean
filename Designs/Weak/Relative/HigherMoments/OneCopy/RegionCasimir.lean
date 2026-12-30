@@ -9,12 +9,11 @@ import RqcLean.Matrix.Projections.SpectralStep
 /-!
 # The Casimir operator of a region, on copies with a reference
 
-Shared by the parts C and D of the plan. The unitaries of the register act on operators on `t` copies and a reference
-by conjugation with `U^{⊗t} ⊗ 1`. For a set `S` of sites, `regionV q t α S` is the Casimir operator of this action for
-the unitaries on `S`, divided by the dimension `q^|S|`. It is a nonnegative operator on the Hilbert space of
-operators; it vanishes on the range of the average over `S`, it is at least the degree on `S`, and at most twice the
-square of the degree. In contrast to the projections to low degree it can be compared before and after a gate that
-leaves `S`.
+The unitaries of the register act on operators on `t` copies and a reference by conjugation with `U^{⊗t} ⊗ 1`. For a
+set `S` of sites, `regionV q t α S` is the Casimir operator of this action for the unitaries on `S`, divided by the
+dimension `q^|S|`. It is a nonnegative operator on the Hilbert space of operators; it vanishes on the range of the
+average over `S`, it is at least the degree on `S`, and at most twice the square of the degree. In contrast to the
+projections to low degree it can be compared before and after a gate that leaves `S`.
 
 `copiesAction` (`RqcLean/Haar/Weingarten/LieActionCopies.lean`) is the same action without a reference.
 
