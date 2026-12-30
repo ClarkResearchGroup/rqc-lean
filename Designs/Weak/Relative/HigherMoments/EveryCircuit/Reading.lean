@@ -150,7 +150,8 @@ def linkWeight (q t : ℕ) (α : Type) [Fintype α] [DecidableEq α] (L τ : ℝ
 -- `ReadInv`), on top of `readFactors` of `ReadingFactors.lean`, which is used as it is: please commit that file. General
 -- operator lemmas follow in `StateOperators.lean`, one of which turns a local operator inequality into one for the whole
 -- state; `pass` can use it too. If you already have your own definitions, say so in a comment here.
--- The cases without cost (`slide`, `pick`, `lift`, `flip`, `drop`, `perm`) are in `ReadingFree.lean` (a third agent).
+-- DECIDED: all instructions are proved in `ReadingForms.lean`, `ReadingSteps.lean`, `ReadingRun.lean`; there is no
+-- `ReadingFree.lean`, and `ReadingWeights.lean` will be removed.
 /-- **Soundness of the instructions.** Let `T` be the threads for a class `c` of links in different blocks, and let the
 gates of `W`, in some order, be read with `k` events until no thread is left. Then the mean value of the product of the
 links after the window costs at most `readCost L C` for each event and each site of `T`. -/
