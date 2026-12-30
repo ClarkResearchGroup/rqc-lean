@@ -21,7 +21,7 @@ entropy `θ²/16` of Haar, and the blocks are reassembled. The move costs a dist
 * `drel_filtered_le`: entropy decay of one harmonic block with Bell weights at most `D₀ α^|A|`;
 * `sum_abs_le_of_filtered`: the bound for one mixed sector;
 * `middleWinAt_of_blockDecay`: the middle conclusion from the decay of the harmonic blocks;
-* **`middleSweepSeed`**: `MiddleSweepSeed` holds, with the constant `sweepC q g / 10`.
+* **`middleSweepSeed`**: `MiddleSweepSeed` holds, with the constant `sweepC q g / 40`.
 -/
 
 open Matrix
@@ -603,7 +603,7 @@ theorem middleSweepSeed : MiddleSweepSeed := by
   obtain ⟨hY1, hY2, hY3, hY4, hY5⟩ := sweepC_factors (show 1 ≤ 1 + Real.log q by linarith only [hx]) hG hg1
   obtain ⟨hΛ1, hL1, hLΛ, -⟩ := mw_logs hk hn hθ hθ2
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hsC : sweepC q g / 10 * rowA k n θ = 2000000000000 * ((1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2 *
+  have hsC : sweepC q g / 40 * rowA k n θ = 2000000000000 * ((1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2 *
       (k * Real.log (2 * k) * Real.log (2 * n * k / θ))) := by
     unfold sweepC rowA
     ring

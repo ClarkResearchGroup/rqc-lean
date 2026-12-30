@@ -23,7 +23,7 @@ open StrongDesign
 def MiddleSweepSeed : Prop :=
   ∀ (q g : ℕ), 2 ≤ q → 1 ≤ g →
     ∀ (k n : ℕ) (θ : ℝ) (G : SimpleGraph (Fin n)), 2 ≤ k → 2 ≤ n → 0 < θ → θ ≤ 1 / 2 → G.Connected →
-      ∃ N : ℕ, (N : ℝ) ≤ sweepC q g / 10 * rowA k n θ ∧
+      ∃ N : ℕ, (N : ℝ) ≤ sweepC q g / 40 * rowA k n θ ∧
         MiddleWinAt n q k (Tiled N (GraphSweep G g)) θ 1 (θ ^ 2 / (64 * (k : ℝ) ^ 2))
 
 end StrongKDesign

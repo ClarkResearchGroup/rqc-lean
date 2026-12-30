@@ -30,10 +30,10 @@ open StrongDesign
 `q` only; in these theorems it is multiplied by a power of `k` and logarithms. -/
 def randomEdgePolyC (q : ℕ) : ℝ := 2 * 10 ^ 9 * (1 + Real.log q) ^ 2
 
-/-- The constant `2 · 10¹³ (1 + log q)³ (g (1 + log g))²` of the theorems on strong `k`-designs from consecutive
+/-- The constant `8 · 10¹³ (1 + log q)³ (g (1 + log g))²` of the theorems on strong `k`-designs from consecutive
 sweeps, in which every gate of a sweep shares a site with at most `g` earlier and at most `g` later gates of the sweep. For a sweep
 that has every edge of a graph of maximum degree `Δ` once, `g = 2Δ` is enough. -/
-def sweepC (q g : ℕ) : ℝ := 2 * 10 ^ 13 * (1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2
+def sweepC (q g : ℕ) : ℝ := 8 * 10 ^ 13 * (1 + Real.log q) ^ 3 * (g * (1 + Real.log g)) ^ 2
 
 /-- For a connected graph with `E` edges and maximum degree at most `q²`, `mcS q · E · (diam G + log (n/η))` uniformly
 random edges form a strong 2-design with error `η`. For `q = 2` the value is about `7.6 · 10³`. -/
