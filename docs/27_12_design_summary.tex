@@ -53,7 +53,7 @@ On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at mo
 Once a circuit is a 2-design, it does not take much longer to become a $k$-design. Let $T_k(\eps)$ be the time to reach a $k$-design with error~$\eps$. For weak relative error and any fixed circuit that takes $O(n)$ gates to connect all sites, counted in connections,
 \[ T_k(\eps)\;\le\;C\,\bigl(T_2(\eps)+k\bigr). \]
 1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
-\[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps^4/k^6\bigr)+C\,k\log k\,\log(nk/\eps). \]
+\[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps/k^4\bigr)+C\,k\log k\,\log(nk/\eps). \]
 For strong relative error and any periodic circuit, counted in periods, or random edges of any connected graph,
 \[ T_k(\eps)\;\le\;\bigl\lceil 7.2\,k+C\log(1/\eps)/n\bigr\rceil\,T_2(1/2). \]
 For random edges the factor $k$ is necessary. For the other errors and random edges, with $\ell$ as above,
@@ -117,7 +117,7 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
 {\small For trees, $\lesssim$ and $\gtrsim$ are up to constant factors; for qubits the rows are $b\le3$, $b=4$, $5\le b\le13$, $14\le b\le34$ and $b\ge35$. In the third of these rows, the strong bound for sweeps is for one sweep of $O(1)$ layers, repeated. For qubits with $23\le b\le34$, the strong bound for random edges is not yet formalized in Lean.}
 
 \newpage
-\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^6$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
+\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
 \begin{tabular}{@{}L{6.35cm}L{3.2cm}L{5.1cm}L{2.75cm}@{}}
