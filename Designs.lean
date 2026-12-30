@@ -636,6 +636,9 @@ import Designs.Weak.Relative.HigherMoments.Brickwork.Periods
 import Designs.Weak.Relative.HigherMoments.Brickwork.ProjectionCost
 import Designs.Weak.Relative.HigherMoments.Brickwork.Proof
 import Designs.Weak.Relative.HigherMoments.Brickwork.Statement
+import Designs.Weak.Relative.HigherMoments.ChainGap.Extremal
+import Designs.Weak.Relative.HigherMoments.ChainGap.Statement
+import Designs.Weak.Relative.HigherMoments.ChainGap.WindowBound
 import Designs.Weak.Relative.HigherMoments.Criteria.Boundary
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement

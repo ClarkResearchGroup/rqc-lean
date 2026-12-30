@@ -334,12 +334,12 @@ theorem hsN_chanList_le_of_potRec {lam : ℝ} {Z : List (Finset (Fin n)) → ℝ
   rw [List.nil_append, partCE_chanList_singlesP t α hg] at h
   exact h.trans (le_of_eq (by ring))
 
-/-- **Many windows.** Let every window bring `‖X‖²` down by the factor `lam` if `E X = 0`. Then a word with `T`
-disjoint windows brings it down by the factor `lam^T`. -/
-theorem hsN_chanList_le_of_windows {lam : ℝ} (hlam : 0 ≤ lam)
-    (hW : ∀ {B : List (Edge n)}, IsWindow B → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
+/-- **Many windows.** Let every word of the type `P`, for example every window, bring `‖X‖²` down by the factor `lam` if
+`E X = 0`. Then a word with `T` disjoint blocks of the type `P` brings it down by the factor `lam^T`. -/
+theorem hsN_chanList_le_of_windows {P : List (Edge n) → Prop} {lam : ℝ} (hlam : 0 ≤ lam)
+    (hW : ∀ {B : List (Edge n)}, P B → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
       haarCE t 0 α X = 0 → hsN (chanList t 0 α B X) ≤ lam * hsN X) {T : ℕ} :
-    ∀ {l : List (Edge n)}, HasWindowsL l T IsWindow → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
+    ∀ {l : List (Edge n)}, HasWindowsL l T P → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
       haarCE t 0 α X = 0 → hsN (chanList t 0 α l X) ≤ lam ^ T * hsN X := by
   induction T with
   | zero =>
@@ -361,11 +361,11 @@ theorem hsN_chanList_le_of_windows {lam : ℝ} (hlam : 0 ≤ lam)
         rw [pow_succ]
         ring
 
-/-- **The gap of a word with `T` disjoint windows**: `‖M X - E X‖² ≤ lam^T ‖X‖²` for every `X`. -/
-theorem hsN_chanList_sub_haarCE_le_of_windows {lam : ℝ} (hlam : 0 ≤ lam)
-    (hW : ∀ {B : List (Edge n)}, IsWindow B → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
+/-- **The gap of a word with `T` disjoint blocks of the type `P`**: `‖M X - E X‖² ≤ lam^T ‖X‖²` for every `X`. -/
+theorem hsN_chanList_sub_haarCE_le_of_windows {P : List (Edge n) → Prop} {lam : ℝ} (hlam : 0 ≤ lam)
+    (hW : ∀ {B : List (Edge n)}, P B → ∀ {X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ},
       haarCE t 0 α X = 0 → hsN (chanList t 0 α B X) ≤ lam * hsN X) {T : ℕ}
-    {l : List (Edge n)} (hl : HasWindowsL l T IsWindow) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
+    {l : List (Edge n)} (hl : HasWindowsL l T P) (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) :
     hsN (chanList t 0 α l X - haarCE t 0 α X) ≤ lam ^ T * hsN X := by
   have hE := isCondExp_haarCE (n := n) (q := q) t 0 α
   have hZ : haarCE t 0 α (X - haarCE t 0 α X) = 0 := by rw [map_sub, hE.idem, sub_self]
@@ -420,13 +420,13 @@ theorem sqNorm_moment_sub_eq {L : ℕ} (S : Fin L → Edge n) (Y : Matrix (PReg 
   rw [e]
   exact hsN_submatrix_relabel _ _
 
-/-- **The gap from the contraction of one window.** If the average `M` of every window satisfies `‖M Y‖² ≤ lam ‖Y‖²` for
-all `Y` with `E Y = 0`, then a circuit with `T` disjoint windows satisfies `‖M X - E X‖² ≤ lam^T ‖X‖²` for every
-`X`. -/
-theorem sqNorm_moment_sub_le_of_windows {lam : ℝ} (hlam : 0 ≤ lam)
-    (hW : ∀ {B : List (Edge n)}, IsWindow B → ∀ {Y : Matrix (PReg n q k 0 × R) (PReg n q k 0 × R) ℂ},
+/-- **The gap from the contraction of one window.** If the average `M` of every word of the type `P`, for example of
+every window, satisfies `‖M Y‖² ≤ lam ‖Y‖²` for all `Y` with `E Y = 0`, then a circuit with `T` disjoint blocks of the
+type `P` satisfies `‖M X - E X‖² ≤ lam^T ‖X‖²` for every `X`. -/
+theorem sqNorm_moment_sub_le_of_windows {P : List (Edge n) → Prop} {lam : ℝ} (hlam : 0 ≤ lam)
+    (hW : ∀ {B : List (Edge n)}, P B → ∀ {Y : Matrix (PReg n q k 0 × R) (PReg n q k 0 × R) ℂ},
       haarCE k 0 R Y = 0 → hsN (chanList k 0 R B Y) ≤ lam * hsN Y) {L T : ℕ}
-    {S : Fin L → Edge n} (hS : HasWindows S T IsWindow)
+    {S : Fin L → Edge n} (hS : HasWindows S T P)
     (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ) :
     sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ lam ^ T * sqNorm X := by
   obtain ⟨Y, rfl⟩ : ∃ Y : Matrix (PReg n q k 0 × R) (PReg n q k 0 × R) ℂ,
@@ -434,7 +434,7 @@ theorem sqNorm_moment_sub_le_of_windows {lam : ℝ} (hlam : 0 ≤ lam)
     ⟨X.submatrix (fwdEquiv n q k R).symm (fwdEquiv n q k R).symm, by
       rw [Matrix.submatrix_submatrix, Equiv.symm_comp_self, Matrix.submatrix_id_id]⟩
   rw [sqNorm_moment_sub_eq]
-  refine (hsN_chanList_sub_haarCE_le_of_windows hlam hW ((hasWindows_iff S T IsWindow).1 hS) Y).trans (le_of_eq ?_)
+  refine (hsN_chanList_sub_haarCE_le_of_windows hlam hW ((hasWindows_iff S T P).1 hS) Y).trans (le_of_eq ?_)
   exact congrArg (lam ^ T * ·) (hsN_submatrix_relabel _ _).symm
 
 /-- **The gap from a potential.** If the squared norms `procK Y` of all matrices `Y` satisfy the recursion with a

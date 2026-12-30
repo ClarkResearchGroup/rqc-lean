@@ -19,7 +19,7 @@ average of one period of brickwork on an open chain of `n` sites, `E` the global
 
 * `brickworkBound_of_chainLayers`: a bound for the two layers of the chain on the register is the bound `BrickworkBound`
   of the folder `HigherMoment/PathGap`.
-* **`twoCopyRate_le_of_chainBrickwork`**: the lower bound `μ ≤ c`.
+* **`twoCopyRate_le_of_chainBrickwork`**: the lower bound `μ ≤ c`, for every number `k ≥ 2` of copies.
 * **`brickworkTwoCopyNorm : BrickworkTwoCopyNorm`**,
   **`brickworkExtremalTwoCopies : BrickworkExtremalTwoCopies`**.
 -/
@@ -33,7 +33,7 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (moment circuitLaw fwdEquiv)
 
-variable {n q : ℕ}
+variable {n q k : ℕ}
 
 /-! ## The lower bound -/
 
@@ -73,34 +73,36 @@ theorem brickworkBound_of_chainLayers {t : ℕ} (hq : 1 ≤ q) {c : ℝ}
   rw [Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul, mul_left_comm] at h1
   exact le_of_mul_le_mul_left h1 (by exact_mod_cast Finset.card_pos.2 Finset.univ_nonempty)
 
-/-- If the odd layer followed by the even layer contracts by `c` for two copies, then
+/-- If the odd layer followed by the even layer contracts by `c` for `k ≥ 2` copies, then
 `2q/(q² + 1) · cos(π/n) ≤ c`. -/
-theorem twoCopyRate_le_of_chainLayers (hq : 2 ≤ q) (hn : 2 ≤ n) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ Y : TwoMat n q, haarCE 2 0 Unit Y = 0 →
-      hsN (chanList 2 0 Unit (chainLayer n 0) (chanList 2 0 Unit (chainLayer n 1) Y)) ≤ c ^ 2 * hsN Y) :
+theorem twoCopyRate_le_of_chainLayers (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 2 ≤ k) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ Y : Matrix (PReg n q k 0 × Unit) (PReg n q k 0 × Unit) ℂ, haarCE k 0 Unit Y = 0 →
+      hsN (chanList k 0 Unit (chainLayer n 0) (chanList k 0 Unit (chainLayer n 1) Y)) ≤ c ^ 2 * hsN Y) :
     twoCopyRate q n ≤ c := by
-  have hE := isCondExp_haarCE (n := n) (q := q) 2 0 Unit
-  have hB : PathGap.BrickworkBound q 2 n c := brickworkBound_of_chainLayers (t := 2) (by omega) fun Y => by
-    have hZ : haarCE 2 0 Unit (Y - haarCE 2 0 Unit Y) = 0 := by rw [map_sub, hE.idem, sub_self]
-    have e : chanList 2 0 Unit (chainLayer n 0) (chanList 2 0 Unit (chainLayer n 1) Y) - haarCE 2 0 Unit Y =
-        chanList 2 0 Unit (chainLayer n 0) (chanList 2 0 Unit (chainLayer n 1) (Y - haarCE 2 0 Unit Y)) := by
+  have hE := isCondExp_haarCE (n := n) (q := q) k 0 Unit
+  have hB : PathGap.BrickworkBound q k n c := brickworkBound_of_chainLayers (t := k) (by omega) fun Y => by
+    have hZ : haarCE k 0 Unit (Y - haarCE k 0 Unit Y) = 0 := by rw [map_sub, hE.idem, sub_self]
+    have e : chanList k 0 Unit (chainLayer n 0) (chanList k 0 Unit (chainLayer n 1) Y) - haarCE k 0 Unit Y =
+        chanList k 0 Unit (chainLayer n 0) (chanList k 0 Unit (chainLayer n 1) (Y - haarCE k 0 Unit Y)) := by
       rw [map_sub, map_sub, chanList_haarCE, chanList_haarCE]
     rw [e]
     exact (h _ hZ).trans (mul_le_mul_of_nonneg_left (hsN_sub_map_le hE Y) (sq_nonneg c))
-  have h1 := PathGap.sharpTheorem q 2 n hq le_rfl hn _ (PathGap.pathGapAt_of_brickworkBound hc hB)
+  have h1 := PathGap.sharpTheorem q k n hq hk hn _ (PathGap.pathGapAt_of_brickworkBound hc hB)
   have e : twoCopyRate q n = 2 * PathGap.overlap q * Real.cos (Real.pi / n) := by
     unfold twoCopyRate PathGap.overlap
     rw [mul_div_assoc]
   rw [e]
   linarith only [h1]
 
-/-- **The lower bound.** If `‖M Y - E Y‖ ≤ c ‖Y‖` for one period of brickwork on two copies, then
+/-- **The lower bound.** If `‖M Y - E Y‖ ≤ c ‖Y‖` for one period of brickwork on `k ≥ 2` copies, then
 `2q/(q² + 1) · cos(π/n) ≤ c`. -/
-theorem twoCopyRate_le_of_chainBrickwork (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ Y : TwoMat n q, hsN (chanList 2 0 Unit (chainBrickwork n s 2) Y - haarCE 2 0 Unit Y) ≤ c ^ 2 * hsN Y) :
+theorem twoCopyRate_le_of_chainBrickwork (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 2 ≤ k) (s : ℕ) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ Y : Matrix (PReg n q k 0 × Unit) (PReg n q k 0 × Unit) ℂ,
+      hsN (chanList k 0 Unit (chainBrickwork n s 2) Y - haarCE k 0 Unit Y) ≤ c ^ 2 * hsN Y) :
     twoCopyRate q n ≤ c := by
-  have h0 : ∀ Y : TwoMat n q, haarCE 2 0 Unit Y = 0 → hsN (chanList 2 0 Unit (chainLayer n ((s + 1) % 2))
-      (chanList 2 0 Unit (chainLayer n (s % 2)) Y)) ≤ c ^ 2 * hsN Y := fun Y hY => by
+  have h0 : ∀ Y : Matrix (PReg n q k 0 × Unit) (PReg n q k 0 × Unit) ℂ, haarCE k 0 Unit Y = 0 →
+      hsN (chanList k 0 Unit (chainLayer n ((s + 1) % 2)) (chanList k 0 Unit (chainLayer n (s % 2)) Y)) ≤
+        c ^ 2 * hsN Y := fun Y hY => by
     have h1 := h Y
     rw [hY, sub_zero, chainBrickwork_succ n s 1, chanList_append, chainBrickwork_succ n s 0, chanList_append] at h1
     exact h1
@@ -108,19 +110,19 @@ theorem twoCopyRate_le_of_chainBrickwork (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ)
   · rw [hs, show (s + 1) % 2 = 1 by omega] at h0
     refine le_of_forall_pos_le_add fun ε hε => ?_
     have hc' : 0 < c + ε := add_pos_of_nonneg_of_pos hc hε
-    refine twoCopyRate_le_of_chainLayers hq hn hc'.le fun Y hY =>
+    refine twoCopyRate_le_of_chainLayers hq hn hk hc'.le fun Y hY =>
       hsN_two_lists_swap_le (pairwise_chainLayer n 1) (pairwise_chainLayer n 0) hc' (fun Z hZ => (h0 Z hZ).trans ?_) hY
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hc (le_add_of_nonneg_right hε.le) 2) (hsN_nonneg Z)
   · rw [hs, show (s + 1) % 2 = 0 by omega] at h0
-    exact twoCopyRate_le_of_chainLayers hq hn hc h0
+    exact twoCopyRate_le_of_chainLayers hq hn hk hc h0
 
 /-- The lower bound in the form of the statement. -/
-theorem twoCopyRate_le_of_sqNorm (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ X : Matrix ((Fin 2 → Reg n q) × Unit) ((Fin 2 → Reg n q) × Unit) ℂ,
-      sqNorm (moment (circuitLaw q (chainBrickwork n s 2).get) 2 X - moment (haar (Reg n q)) 2 X) ≤
+theorem twoCopyRate_le_of_sqNorm (hq : 2 ≤ q) (hn : 2 ≤ n) (hk : 2 ≤ k) (s : ℕ) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ X : Matrix ((Fin k → Reg n q) × Unit) ((Fin k → Reg n q) × Unit) ℂ,
+      sqNorm (moment (circuitLaw q (chainBrickwork n s 2).get) k X - moment (haar (Reg n q)) k X) ≤
         c ^ 2 * sqNorm X) : twoCopyRate q n ≤ c := by
-  refine twoCopyRate_le_of_chainBrickwork hq hn s hc fun Y => ?_
-  have h1 := h (Y.submatrix (fwdEquiv n q 2 Unit) (fwdEquiv n q 2 Unit))
+  refine twoCopyRate_le_of_chainBrickwork hq hn hk s hc fun Y => ?_
+  have h1 := h (Y.submatrix (fwdEquiv n q k Unit) (fwdEquiv n q k Unit))
   rw [sqNorm_moment_sub_eq, List.ofFn_get] at h1
   exact h1.trans_eq (congrArg (c ^ 2 * ·) (hsN_submatrix_relabel _ _))
 
@@ -130,12 +132,12 @@ theorem twoCopyRate_le_of_sqNorm (hq : 2 ≤ q) (hn : 2 ≤ n) (s : ℕ) {c : �
 theorem brickworkTwoCopyNorm : BrickworkTwoCopyNorm := fun q n s hq hn =>
   ⟨⟨twoCopyRate_nonneg hn, fun X => twoCopyWindowProductGap q n _ 1 _ hq hn
     ((hasWindows_get_iff _ _ _).2 (hasWindowsL_chainBrickwork hn 1 s)) Unit X⟩,
-    fun _ hc => twoCopyRate_le_of_sqNorm hq hn s hc.1 hc.2⟩
+    fun _ hc => twoCopyRate_le_of_sqNorm hq hn le_rfl s hc.1 hc.2⟩
 
 /-- **One-dimensional brickwork is extremal for two copies**: the proof of `BrickworkExtremalTwoCopies`. -/
 theorem brickworkExtremalTwoCopies : BrickworkExtremalTwoCopies := fun q n s _ hq hn hc h L S hS R _ _ X =>
   (twoCopyWindowGap q n L S hq hn hS R X).trans (mul_le_mul_of_nonneg_right
-    (pow_le_pow_left₀ (twoCopyRate_nonneg hn) (twoCopyRate_le_of_sqNorm hq hn s hc h) 2) (hsN_nonneg X))
+    (pow_le_pow_left₀ (twoCopyRate_nonneg hn) (twoCopyRate_le_of_sqNorm hq hn le_rfl s hc h) 2) (hsN_nonneg X))
 
 end StrongKDesign
 

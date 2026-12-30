@@ -20,6 +20,7 @@ over any sites, in every sector `(p, p')` and with a reference system.
 * **`regionCE_union_fixed`**: an operator fixed by the twirls over `S` and `T` is fixed by the twirl over `S ∪ T`, if `S`
   and `T` have a common site and `q ≥ 2`;
 * **`hsN_regionCE_three_le`**: `‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ (q / (q² + 1))²` for `q ≥ 3`;
+  `hsN_regionCE_three_le_of_threeSiteBound`: the same from `PathGap.ThreeSiteBound`;
 * **`hsN_regionCE_three_le_qubit`**: `‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ 1/4` for `q = 2`;
 * **`hsN_regionCE_four_le_qubit`**: `‖E_{a,b} E_{b,c,d} − E_{a,b,c,d}‖² ≤ 4/21` for `q = 2`.
 -/
@@ -177,8 +178,10 @@ def fourEmb {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (h
     Fin 4 ↪ Fin n :=
   ⟨![a, b, c, d], fun i j h => by fin_cases i <;> fin_cases j <;> simp_all [eq_comm]⟩
 
-/-- **Three sites, `q ≥ 3`**: `‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ (q / (q² + 1))²`. -/
-theorem hsN_regionCE_three_le (hq : 3 ≤ q) {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+/-- **Three sites, from the three-site bound of the library `PathGap`**:
+`‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ (q / (q² + 1))²`. -/
+theorem hsN_regionCE_three_le_of_threeSiteBound (h3 : PathGap.ThreeSiteBound q (p + p')) {a b c : Fin n}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
     hsRe (regionCE p p' α {a, b} (regionCE p p' α {b, c} X) - regionCE p p' α {a, b, c} X)
         (regionCE p p' α {a, b} (regionCE p p' α {b, c} X) - regionCE p p' α {a, b, c} X) ≤
@@ -188,19 +191,27 @@ theorem hsN_regionCE_three_le (hq : 3 ≤ q) {a b c : Fin n} (hab : a ≠ b) (ha
     rw [map_insert, map_singleton]; exact pair_comm b a
   have h2 : ({0, 1} : Finset (Fin 3)).map s = {b, c} := by
     rw [map_insert, map_singleton]; exact pair_comm c b
-  have h3 : (univ : Finset (Fin 3)).map s = {a, b, c} := by
+  have hu : (univ : Finset (Fin 3)).map s = {a, b, c} := by
     have : (univ : Finset (Fin 3)) = {2, 1, 0} := by decide
     rw [this, map_insert, map_insert, map_singleton]; rfl
   have key := hsN_regionCE_le_of_regionTwirl s p p' α (S := {1, 2}) (T := {0, 1}) (c := PathGap.overlap q ^ 2)
     (fun Y => ?_) X
-  · rwa [h1, h2, h3] at key
-  · have h := PathGap.threeSiteTheorem q (p + p') hq Y
+  · rwa [h1, h2, hu] at key
+  · have h := h3 Y
     have e0 : PathGap.edgeSites (n := 3) 0 = {0, 1} := by decide
     have e1 : PathGap.edgeSites (n := 3) 1 = {1, 2} := by decide
     rw [← PathGap.edgeTwirlL_apply, ← PathGap.edgeTwirlL_apply, ← PathGap.globalTwirlL_apply,
       PathGap.edgeTwirlL_eq_regionTwirl, PathGap.edgeTwirlL_eq_regionTwirl, PathGap.globalTwirlL_eq_regionTwirl,
       e0, e1] at h
     exact h
+
+/-- **Three sites, `q ≥ 3`**: `‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ (q / (q² + 1))²`. -/
+theorem hsN_regionCE_three_le (hq : 3 ≤ q) {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (X : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    hsRe (regionCE p p' α {a, b} (regionCE p p' α {b, c} X) - regionCE p p' α {a, b, c} X)
+        (regionCE p p' α {a, b} (regionCE p p' α {b, c} X) - regionCE p p' α {a, b, c} X) ≤
+      PathGap.overlap q ^ 2 * hsRe X X :=
+  hsN_regionCE_three_le_of_threeSiteBound p p' α (PathGap.threeSiteTheorem q (p + p') hq) hab hac hbc X
 
 /-- **Three qubits**: `‖E_{a,b} E_{b,c} − E_{a,b,c}‖² ≤ (1/2)²`. -/
 theorem hsN_regionCE_three_le_qubit {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
