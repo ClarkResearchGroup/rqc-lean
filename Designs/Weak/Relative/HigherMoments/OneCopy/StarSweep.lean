@@ -165,7 +165,10 @@ theorem exists_makesGroups_starSweep {q : ℕ} (hq : 2 ≤ q) {a : ℝ} (ha : 0 
       obtain ⟨y, hy⟩ := hne
       obtain ⟨e, he, hey⟩ := hB.touches hn y
       exact ⟨e, he, hey.imp (fun h => by rw [h]; exact hy) fun h => by rw [h]; exact hy⟩
-    have h2 := hst.chanList_le hq (hK s hs) (hgate α) hu hY B hB.1 P A 0 [] (P.erase A) hst
+    have hg : BlockGateBound q t α n C₀ c := by
+      intro R S e hRS he
+      exact hgate α hRS he
+    have h2 := hst.chanList_le hq (hK s hs) hg hu hY B hB.1 P A 0 [] (P.erase A) hst
     -- the projections of this state do nothing after the averages
     have h3 : openOp q t α s P A 0 ([] ++ P.erase A) (Rqc.vecE (chanList t 0 α B Y)) =
         partOp q t α P (Rqc.vecE (chanList t 0 α B Y)) := by
