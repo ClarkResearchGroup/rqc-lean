@@ -562,8 +562,8 @@ theorem form_step_le (hO : ReadBounds av V L C c b s₀) (h0 : Fits (P₀ ++ R�
       (∀ A ∈ P, A ⊆ S) → factorsOp V L (P ++ R₀) (l ++ R) * avgs av (P ++ R₀) =
         factorsOp V L (P ++ R₀) l * avgs av P * K := fun {P _ l} hP hS => by
     have h3 := (ActsOn.avgs hO hS).commute_factorsOp hRoff
-    rw [factorsOp_append, avgs_append, factorsOp_congr (hblk hP.valid), hK, mul_assoc, mul_assoc, ← mul_assoc (avgs av P),
-      h3.eq, mul_assoc]
+    rw [factorsOp_append, avgs_append, factorsOp_congr (hblk hP.valid), hK, mul_assoc, mul_assoc,
+      ← mul_assoc (avgs av P), h3.eq, mul_assoc]
   have hact : ∀ {P : List (Finset (Fin n))} {m' : Option (Fin n)} {l : List (Factor n)}, Fits (P ++ R₀) m' (l ++ R) →
       (∀ A ∈ P, A ⊆ S) → (∀ x ∈ factorSites l, x ∈ S) →
         ActsOn av V L S (factorsOp V L (P ++ R₀) l * avgs av P) := fun hP hS hl =>
