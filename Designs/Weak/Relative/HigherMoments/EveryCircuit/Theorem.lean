@@ -1,3 +1,4 @@
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ClosedConstant
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Step
 import Results.Weak.Relative.HigherMoments
 
@@ -5,15 +6,14 @@ import Results.Weak.Relative.HigherMoments
 # Every fixed circuit: `k + log n + log (1/ε)` windows
 
 The target of this folder. It is `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`) with a smaller number of
-windows: the factor `log (2k)` is absent. The constant is explicit and very large.
+windows: the factor `log (2k)` is absent. The constant is `exp (3000 q^6)`.
 
 ## Main definitions and results
 
-* `linearConst q L a τ C m`: the constant that follows from a bound for one window with the constants `L a τ C m`.
 * **`relKDesignLinear_of_oneWindowBound`**: the theorem follows from the bound for one window. 200 windows are a step
   (`stepPays_of_oneWindowBound`), and the recursion in the number of copies (`isRelativeDesign_of_stepPays`) needs
-  nothing else on the windows but that they connect all sites.
-* `everyCircuitConst q`: the constant of the theorem.
+  nothing else on the windows but that they connect all sites. The constant `linearConst q L a τ C m` is defined in
+  `ClosedConstant.lean`, where it is bounded by `exp (3000 q^6)` for the constants of `oneWindowBound`.
 * `RelKDesignLinear`, **`relKDesignLinear`**: the statement and the theorem.
 -/
 
@@ -23,10 +23,6 @@ namespace StrongKDesign
 
 open StrongDesign
 open ApproxDesign (IsRelativeDesign circuitLaw)
-
-/-- The constant that follows from a bound for one window with the constants `L a τ C m` (`OneWindowBound`). -/
-def linearConst (q : ℕ) (L a τ C : ℝ) (m : ℕ) : ℝ :=
-  10 ^ 24 * (q : ℝ) ^ 6 * (1 + Real.log q) ^ 2 * (1 + Real.log L) * (1 + m * (C + 1) / τ) / a ^ 2
 
 /-- The constant of the criterion for the steps in `stepPays_of_oneWindowBound` is at most `linearConst`. -/
 theorem stepsConst_le_linearConst {q : ℕ} (hq : 2 ≤ q) {L a τ C : ℝ} (m : ℕ) (hL : 1 ≤ L) (ha : 0 < a) (ha1 : a ≤ 1)
@@ -74,23 +70,22 @@ theorem relKDesignLinear_of_oneWindowBound {q : ℕ} (hq : 2 ≤ q) {L a τ C : 
     (fun _ hWs hlen => stepPays_of_oneWindowBound hq hL hb ha ha1 hτ hC h hn hWs hlen) hS hε hε1
     ((mul_le_mul_of_nonneg_right (stepsConst_le_linearConst hq m hL ha ha1 hτ hC) h1).trans hK)
 
-/-- The constant of the theorem for all fixed circuits. -/
-def everyCircuitConst (q : ℕ) : ℝ :=
-  linearConst q (windowL q) (windowA q) (windowTau q) (windowC q) (windowClasses q)
-
 /-- **Weak relative-error `k`-designs on every architecture, linear in `k`.** For `q ≥ 2` every fixed schedule on `n ≥
-2` sites that contains `K ≥ everyCircuitConst q · (k + log n + log (1/ε))` disjoint windows is a weak `k`-design with
+2` sites that contains `K ≥ exp (3000 q^6) · (k + log n + log (1/ε))` disjoint windows is a weak `k`-design with
 relative error `ε ≤ 1`. A window is a block of consecutive gates that connects all `n` sites; the gates between the
 windows are arbitrary. -/
 def RelKDesignLinear : Prop :=
   ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → HasWindows S K IsWindow →
-    everyCircuitConst q * (k + Real.log n + Real.log (1 / ε)) ≤ K → IsRelativeDesign (circuitLaw q S) k ε
+    Real.exp (3000 * (q : ℝ) ^ 6) * (k + Real.log n + Real.log (1 / ε)) ≤ K → IsRelativeDesign (circuitLaw q S) k ε
 
-/-- **Every fixed circuit with `everyCircuitConst q · (k + log n + log (1/ε))` windows is a weak `k`-design with
+/-- **Every fixed circuit with `exp (3000 q^6) · (k + log n + log (1/ε))` windows is a weak `k`-design with
 relative error `ε`.** -/
-theorem relKDesignLinear : RelKDesignLinear := fun _ _ _ _ _ S _ hq hk hn hε hε1 hS hK => by
+theorem relKDesignLinear : RelKDesignLinear := fun _ k n _ _ S ε hq hk hn hε hε1 hS hK => by
   obtain ⟨hL, hb, ha, ha1, hτ, -, hC, h⟩ := oneWindowBound hq
-  exact relKDesignLinear_of_oneWindowBound hq hL hb ha ha1 hτ hC h S hk hn hε hε1 hS hK
+  have h1 : 0 ≤ k + Real.log n + Real.log (1 / ε) := add_nonneg (add_nonneg (Nat.cast_nonneg _)
+    (Real.log_natCast_nonneg _)) (Real.log_nonneg ((one_le_div hε).2 hε1))
+  exact relKDesignLinear_of_oneWindowBound hq hL hb ha ha1 hτ hC h S hk hn hε hε1 hS
+    ((mul_le_mul_of_nonneg_right (linearConst_window_le hq) h1).trans hK)
 
 end StrongKDesign
 
