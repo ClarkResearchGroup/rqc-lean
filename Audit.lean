@@ -1021,7 +1021,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Designs/Weak/Relative/HigherMoments/Merging/WindowGap.lean)
 #print axioms StrongKDesign.windowGap
 #print axioms StrongKDesign.windowProductGap
-#print axioms StrongKDesign.sqNorm_moment_sub_le_of_potRec
+#print axioms StrongKDesign.hsN_chanList_le_of_isWindow
 -- The best constant for two copies, which one-dimensional brickwork attains (statements in Results/SpectralGap.lean,
 -- proofs in Designs/Weak/Relative/SecondMoments/{WindowGap, BrickworkExtremal}.lean)
 #print axioms StrongKDesign.twoCopyWindowGap

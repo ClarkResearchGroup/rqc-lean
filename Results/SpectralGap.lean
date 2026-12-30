@@ -10,18 +10,18 @@ Take any list of two-site gates that connects all `n ≥ 2` sites, with independ
 called a window. Its `k`-copy average `M` maps a matrix `X` to the mean of `(U^{⊗k} ⊗ 1) X (U^{⊗k} ⊗ 1)†` over the
 circuit `U`. Let `E` be the same average for a Haar random unitary on all sites. Then
 
-  `‖M X - E X‖² ≤ (28/29) ‖X‖²` for every `X`,
+  `‖M X - E X‖² ≤ 2q/(q² + 1) ‖X‖²` for every `X`,
 
-with the Hilbert–Schmidt norm `‖X‖² = tr(X† X)`. So `M - E` has operator norm at most `√(28/29) < 0.983`. The constant
-does not depend on the local dimension `q ≥ 2`, on `n` or `k`, on the graph, on the order or the depth of the circuit,
-or on how often a pair of sites occurs.
+with the Hilbert–Schmidt norm `‖X‖² = tr(X† X)`. For qubits the factor is `4/5`, and it is smaller for larger `q`. So
+`M - E` has operator norm at most `√(4/5) < 0.895`. The constant does not depend on `n` or `k`, on the graph, on the
+order or the depth of the circuit, or on how often a pair of sites occurs.
 
 If a circuit is repeated periodically, `T` periods have the average `M^T`, and `M^T - E = (M - E)^T`. So one period of
 every periodic circuit has a spectral gap bounded below by an absolute constant.
 
 * `WindowGap`: the bound for one window.
 * `WindowProductGap`: a circuit that contains `T` disjoint windows, which may all be different, has the factor
-  `(28/29)^T`. The gates between the windows are arbitrary.
+  `(2q/(q² + 1))^T`. The gates between the windows are arbitrary.
 
 For two copies, `k = 2`, the best constant for each `n` and `q` is known, and one-dimensional brickwork attains it. Put
 `μ = 2q/(q² + 1) · cos(π/n)`.
@@ -59,20 +59,21 @@ def sqNorm {ι : Type*} [Fintype ι] (X : Matrix ι ι ℂ) : ℝ := (Xᴴ * X).
 /-- **The spectral gap of every circuit that connects all sites.** Let `S` be a list of gates on `n ≥ 2` sites of
 dimension `q ≥ 2` whose graph is connected. The average of `(U^{⊗k} ⊗ 1) X (U^{⊗k} ⊗ 1)†` over the circuit `S` with
 independent Haar gates differs from the average over a Haar random unitary on all sites by a matrix of squared
-Hilbert–Schmidt norm at most `28/29` times that of `X`, for every number `k` of copies, every reference system `R` and
-every matrix `X`. -/
+Hilbert–Schmidt norm at most `2q/(q² + 1)` times that of `X`, for every number `k` of copies, every reference system `R`
+and every matrix `X`. -/
 def WindowGap : Prop :=
   ∀ (q n k L : ℕ) (S : Fin L → Edge n), 2 ≤ q → 2 ≤ n → IsWindow (List.ofFn S) →
     ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ),
-      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ 28 / 29 * sqNorm X
+      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ 2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1) * sqNorm X
 
 /-- **The gap of a product of different windows.** If the circuit `S` contains `T` disjoint windows, blocks of
-consecutive gates each of which connects all `n ≥ 2` sites, then the factor in `WindowGap` is `(28/29)^T`. The windows
-may be different, and the gates between them are arbitrary. -/
+consecutive gates each of which connects all `n ≥ 2` sites, then the factor in `WindowGap` is `(2q/(q² + 1))^T`. The
+windows may be different, and the gates between them are arbitrary. -/
 def WindowProductGap : Prop :=
   ∀ (q n k L T : ℕ) (S : Fin L → Edge n), 2 ≤ q → 2 ≤ n → HasWindows S T IsWindow →
     ∀ (R : Type) [Fintype R] [DecidableEq R] (X : Matrix ((Fin k → Reg n q) × R) ((Fin k → Reg n q) × R) ℂ),
-      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤ (28 / 29) ^ T * sqNorm X
+      sqNorm (moment (circuitLaw q S) k X - moment (haar (Reg n q)) k X) ≤
+        (2 * (q : ℝ) / ((q : ℝ) ^ 2 + 1)) ^ T * sqNorm X
 
 /-- **The spectral gap for two copies, for every circuit that connects all sites.** Let `S` be a list of gates on
 `n ≥ 2` sites of dimension `q ≥ 2` whose graph is connected. On two copies, the average over the circuit `S` with
