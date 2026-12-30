@@ -1,6 +1,5 @@
-import Designs.Strong.Relative.DegreeDecay.ShortChain
+import Designs.Weak.Relative.HigherMoments.OneCopy.GateConstant
 import Designs.Weak.Relative.HigherMoments.OneCopy.RegionCasimir
-import RqcLean.Haar.Weingarten.SiteMomentBound
 import RqcLean.Matrix.Projections.ShiftedPower
 
 /-!
@@ -12,11 +11,13 @@ other end of the gate, up to a factor and a power.
 
 ## Main results
 
-* **`exists_gate_shiftRpow_le`**: the inequality for the powers `(L + regionV)^(-r)`, for all small `r`.
-* **`exists_norm_gate_leaving_le`**: the same with the spectral projections. This is (3.2) of the paper proof.
+* **`gate_shiftRpow_le`**: the inequality for the powers `(L + regionV)^(-r)`, for all `r ≤ 1/512`, with the factor
+  `10`. Here `L` is any shift for which the bound for one gate holds, for example `gateL q`.
+* **`norm_gate_leaving_le`**: the same with the spectral projections, with the factor `10 L` and the exponent `1/512`.
+  This is (3.2) of the paper proof.
 
-**Proof idea.** `LieAction.exists_integral_conj_le_site` (`RqcLean/Haar/Weingarten/GateAverage.lean`) is this
-inequality for the exponent `1/512` and the register `α × (Fin q × Fin q)` (`exists_gateAverageBound`). A region `S` and
+**Proof idea.** `GateAverageBound` (`GateConstant.lean`) is this
+inequality for the exponent `1/512` and the register `α × (Fin q × Fin q)`. A region `S` and
 a gate in any position give such a splitting of the register (`exists_pairSplitting`). Smaller exponents and the
 spectral projections follow by `RqcLean/Matrix/Projections/ShiftedPower.lean`.
 -/
@@ -29,51 +30,6 @@ namespace StrongKDesign
 
 open StrongDesign Rqc.Weingarten
 open Rqc (hsCLM shiftRpow splitReg vecE)
-
-/-! ## The bound for one gate, for every site dimension -/
-
-/-- The bound for the average over one gate holds for every `q ≥ 2`, with constants that depend on `q`. -/
-theorem exists_gateAverageBound {q : ℕ} (hq : 2 ≤ q) : ∃ κ L : ℝ, 0 < κ ∧ κ ≤ 1 ∧ 1 ≤ L ∧
-    GateAverageBound q κ L 0 1 := by
-  have : NeZero q := ⟨by omega⟩
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-  -- the negative moments of the scalar functions of the gate
-  obtain ⟨W, _, _, e, he, lam, M₄, hlam, hmom⟩ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
-      (e : W → Matrix (Fin q) (Fin q) ℂ) (_ : IsTracelessBasis e) (lam M₄ : ℝ), 0 < lam ∧
-      SiteMoments (fun a => siteEmb (Fin q) (e a)) lam M₄ := by
-    rcases (by omega : q = 2 ∨ 3 ≤ q) with rfl | hq3
-    · refine ⟨Fin 3, inferInstance, inferInstance, _, isTracelessBasis_pauliMat, 10 / 89, 2, by norm_num, ?_⟩
-      simp only [siteEmb_pauliMat]
-      exact siteMoments_halfPauli
-    · obtain ⟨T, hT⟩ := exists_isTracelessBasis (Fin q)
-      have h := siteMoments_of_three_le (δ := Fin q) (by rwa [Fintype.card_fin]) hT
-      refine ⟨Fin (Fintype.card (Fin q) * Fintype.card (Fin q) - 1), inferInstance, inferInstance, T, hT, _, _, ?_, h⟩
-      rw [Fintype.card_fin]
-      exact (inv_pos.2 (pow_pos hq0 3)).trans (lt_siteMomentConst hq3)
-  -- a smaller constant, so that `mu q² ≤ 1`
-  obtain ⟨mu, hmu⟩ : ∃ mu, mu = min lam ((q : ℝ) ^ 2)⁻¹ := ⟨_, rfl⟩
-  have hmu0 : 0 < mu := by
-    rw [hmu]
-    exact lt_min hlam (inv_pos.2 (pow_pos hq0 2))
-  have hmu1 : mu ≤ lam := by
-    rw [hmu]
-    exact min_le_left _ _
-  have hmu2 : mu * (q : ℝ) ^ 2 ≤ 1 := by
-    have h1 : mu ≤ ((q : ℝ) ^ 2)⁻¹ := by
-      rw [hmu]
-      exact min_le_right _ _
-    have h := mul_le_mul_of_nonneg_right h1 (sq_nonneg (q : ℝ))
-    rwa [inv_mul_cancel₀ (pow_pos hq0 2).ne'] at h
-  have hmom' : SiteMoments (fun a => siteEmb (Fin q) (e a)) mu M₄ := fun ω h1 h2 h3 => by
-    refine ⟨(hmom ω h1 h2 h3).1.trans ?_, (hmom ω h1 h2 h3).2⟩
-    rw [ENNReal.rpow_neg, ENNReal.rpow_neg, ENNReal.inv_le_inv]
-    exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hmu1) (by norm_num)
-  have h0 : 0 < mu * (q : ℝ) ^ 2 := mul_pos hmu0 (pow_pos hq0 2)
-  obtain ⟨L, hL, hb⟩ := LieAction.exists_integral_conj_le_site (δ₂ := Fin q) (κ := mu * (q : ℝ) ^ 2 / 2) he hmom' hmu0
-    (by rwa [Fintype.card_fin]) (half_pos h0) (by
-      rw [Fintype.card_fin]
-      exact half_lt_self h0)
-  exact ⟨mu * (q : ℝ) ^ 2 / 2, L, half_pos h0, by linarith only [hmu2, h0], hL, hb⟩
 
 /-! ## A region and a gate in any position -/
 
@@ -226,16 +182,17 @@ theorem gate_shiftRpow_le_of_bound {κ L : ℝ} (hq : 1 ≤ q) (hb : GateAverage
 
 end Region
 
-/-- **One gate at a region, for powers.** The constants depend on `q` only. The set `S ∪ {e.1.1, e.1.2}` is `S` and the
-other end of the gate. -/
-theorem exists_gate_shiftRpow_le {q : ℕ} (hq : 2 ≤ q) : ∃ L C r₀ : ℝ, 1 ≤ L ∧ 1 ≤ C ∧ 0 < r₀ ∧ r₀ ≤ 1 ∧
-    ∀ {n t : ℕ} (α : Type) [Fintype α] [DecidableEq α] {S : Finset (Fin n)} {e : Edge n}, IsConflict S e →
-      ∀ r : ℝ, 0 < r → r ≤ r₀ →
-        hsCLM (gateCE t 0 α e) * shiftRpow L (regionV q t α S) (-r) * hsCLM (gateCE t 0 α e) ≤
-          C • (shiftRpow L (regionV q t α (S ∪ {e.1.1, e.1.2})) (-r) * hsCLM (gateCE t 0 α e)) := by
-  obtain ⟨κ, L, hκ, hκ1, hL, hb⟩ := exists_gateAverageBound hq
-  have hκc : 1 ≤ κ ^ (-(1 / 512) : ℝ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hκ hκ1 (by norm_num)
-  refine ⟨L, κ ^ (-(1 / 512) : ℝ), 1 / 512, hL, hκc, by norm_num, by norm_num, fun {n t} α _ _ {S e} he r hr hr' => ?_⟩
+section Gate
+
+variable {n q t : ℕ} {α : Type} [Fintype α] [DecidableEq α] {S : Finset (Fin n)} {e : Edge n} {L : ℝ}
+
+/-- **One gate at a region, for powers.** The set `S ∪ {e.1.1, e.1.2}` is `S` and the other end of the gate. -/
+theorem gate_shiftRpow_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (he : IsConflict S e)
+    {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1 / 512) :
+    hsCLM (gateCE t 0 α e) * shiftRpow L (regionV q t α S) (-r) * hsCLM (gateCE t 0 α e) ≤
+      (10 : ℝ) • (shiftRpow L (regionV q t α (S ∪ {e.1.1, e.1.2})) (-r) * hsCLM (gateCE t 0 α e)) := by
+  have hκc : 1 ≤ (1 / 10 : ℝ) ^ (-(1 / 512) : ℝ) :=
+    Real.one_le_rpow_of_pos_of_le_one_of_nonpos (by norm_num) (by norm_num) (by norm_num)
   have hE : IsStarProjection (hsCLM (gateCE (q := q) t 0 α e)) :=
     Rqc.IsHSProjection.isStarProjection_hsCLM (Rqc.isHSProjection_groupTwirl _ _)
   have hEW : Commute (hsCLM (gateCE t 0 α e)) (regionV q t α (S ∪ {e.1.1, e.1.2})) := by
@@ -243,30 +200,42 @@ theorem exists_gate_shiftRpow_le {q : ℕ} (hq : 2 ≤ q) : ∃ L C r₀ : ℝ, 
     exact (commute_regionV_regionCE (Or.inl Finset.subset_union_right)).symm
   have h := Rqc.conj_shiftRpow_le_of_le (one_pos.trans_le hL) hE (regionV_nonneg S) (regionV_nonneg _)
     (commute_regionV (Or.inl Finset.subset_union_left)) hEW (one_pos.trans_le hκc) (by norm_num)
-    (gate_shiftRpow_le_of_bound (by omega) hb he) hr.le hr'
+    (gate_shiftRpow_le_of_bound (by omega) hb he) hr hr'
   refine h.trans ?_
-  -- the constant `C^(r/r₀)` is at most `C`
+  -- the constant `C^(512 r)` is at most `C`
   have hpos : 0 ≤ shiftRpow L (regionV q t α (S ∪ {e.1.1, e.1.2})) (-r) * hsCLM (gateCE t 0 α e) :=
     (Rqc.commute_shiftRpow hEW (-r)).symm.mul_nonneg (cfc_nonneg fun v hv => Real.rpow_nonneg
       (add_nonneg (zero_le_one.trans hL) (spectrum_nonneg_of_nonneg (regionV_nonneg _) hv)) _) hE.nonneg
   refine smul_le_smul_of_nonneg_right ?_ hpos
-  calc _ ≤ (κ ^ (-(1 / 512) : ℝ)) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hκc ((div_le_one (by norm_num)).2 hr')
+  calc _ ≤ ((1 / 10 : ℝ) ^ (-(1 / 512) : ℝ)) ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hκc ((div_le_one (by norm_num)).2 hr')
     _ = _ := Real.rpow_one _
+    _ ≤ 10 := tenth_rpow_le
 
 /-- **One gate at a region, for spectral projections.** On operators with `regionV ≤ τ` on `S` and `regionV > w` on
 `S` and the other end of the gate, the average over the gate has norm at most a power of `(1 + τ) / (1 + w)`. -/
+theorem norm_gate_leaving_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (he : IsConflict S e)
+    {τ w : ℝ} (hτ : 0 ≤ τ) (hw : 0 ≤ w) :
+    ‖hsCLM (gateCE t 0 α e) * regionVLow q t α S τ * (1 - regionVLow q t α (S ∪ {e.1.1, e.1.2}) w)‖ ^ 2 ≤
+      10 * L ^ (1 / 512 : ℝ) * ((1 + τ) / (1 + w)) ^ (1 / 512 : ℝ) := by
+  refine Rqc.norm_sq_mul_specLow_mul_le hL (Rqc.IsHSProjection.isStarProjection_hsCLM
+    (Rqc.isHSProjection_groupTwirl _ _))
+    (regionV_nonneg S) (regionV_nonneg _) (commute_regionV (Or.inl Finset.subset_union_left)) ?_
+    (by norm_num) (by norm_num) (gate_shiftRpow_le hq hL hb he (by norm_num) le_rfl) hτ hw
+  rw [gateCE_eq_regionCE_pair]
+  exact (commute_regionV_regionCE (Or.inl Finset.subset_union_right)).symm
+
+end Gate
+
+/-- `norm_gate_leaving_le` for the shift `gateL q`. -/
 theorem exists_norm_gate_leaving_le {q : ℕ} (hq : 2 ≤ q) : ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧ ∀ {n t : ℕ} (α : Type)
     [Fintype α] [DecidableEq α] {S : Finset (Fin n)} {e : Edge n}, IsConflict S e → ∀ τ w : ℝ, 0 ≤ τ → 0 ≤ w →
       ‖hsCLM (gateCE t 0 α e) * regionVLow q t α S τ * (1 - regionVLow q t α (S ∪ {e.1.1, e.1.2}) w)‖ ^ 2 ≤
-        C * ((1 + τ) / (1 + w)) ^ c := by
-  obtain ⟨L, C, r, hL, hC, hr, -, h⟩ := exists_gate_shiftRpow_le hq
-  refine ⟨C * L ^ r, r, one_le_mul_of_one_le_of_one_le hC (Real.one_le_rpow hL hr.le), hr,
-    fun {n t} α _ _ {S e} he τ w hτ hw => ?_⟩
-  refine Rqc.norm_sq_mul_specLow_mul_le hL (Rqc.IsHSProjection.isStarProjection_hsCLM (Rqc.isHSProjection_groupTwirl _ _))
-    (regionV_nonneg S) (regionV_nonneg _) (commute_regionV (Or.inl Finset.subset_union_left)) ?_
-    (zero_le_one.trans hC) hr.le (h α he r hr le_rfl) hτ hw
-  rw [gateCE_eq_regionCE_pair]
-  exact (commute_regionV_regionCE (Or.inl Finset.subset_union_right)).symm
+        C * ((1 + τ) / (1 + w)) ^ c :=
+  have hL := one_le_gateL (q := q) (by omega)
+  ⟨10 * gateL q ^ (1 / 512 : ℝ), 1 / 512, one_le_mul_of_one_le_of_one_le (by norm_num)
+    (Real.one_le_rpow hL (by norm_num)), by norm_num, fun {_ _} _ _ _ {_ _} he _ _ hτ hw =>
+      norm_gate_leaving_le hq hL (gateAverageBound_gateL hq) he hτ hw⟩
 
 end StrongKDesign
 

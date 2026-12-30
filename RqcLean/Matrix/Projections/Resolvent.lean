@@ -43,6 +43,7 @@ theorem hsRe_add_smul_self (X V : Matrix ι ι ℂ) (b : ℝ) :
   have h1 : hsRe (X + (b : ℂ) • V) (X + (b : ℂ) • V) =
       hsRe X X + b * hsRe X V + (b * hsRe V X + b * (b * hsRe V V)) := by
     simp only [hsRe_add_left, hsRe_add_right, hsRe_smul_left, hsRe_smul_right]
+    ring
   rw [h1, hsRe_symm V X]
   ring
 
@@ -70,8 +71,6 @@ theorem hsRe_map_le_sq_of_form_le {W : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι
     have h5 : M * hsRe (W U) (W U) ≤ M * (M ^ 2 * hsRe U U) := by linarith only [h2, h3, h4]
     exact le_of_mul_le_mul_left h5 h
 
-variable [DecidableEq ι]
-
 /-! ## Generators of positive maps -/
 
 /-- `W` is self-adjoint and nonnegative for the Hilbert–Schmidt pairing, and `W X = K X + X K - T X` with a Hermitian
@@ -98,7 +97,7 @@ theorem zero : IsPosGenerator (0 : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ
     rw [LinearMap.zero_apply, LinearMap.zero_apply, Matrix.conjTranspose_zero], fun X _ => by
     rw [LinearMap.zero_apply]
     exact PosSemidef.zero, fun X => by
-    rw [LinearMap.zero_apply, LinearMap.zero_apply, Matrix.zero_mul, Matrix.mul_zero, add_zero, sub_zero]⟩
+    simp only [LinearMap.zero_apply, Matrix.zero_mul, Matrix.mul_zero, add_zero, sub_zero]⟩
 
 theorem add (h : IsPosGenerator W) (h' : IsPosGenerator W') : IsPosGenerator (W + W') where
   trace_symm X Y := by
@@ -181,6 +180,8 @@ theorem eq_zero_of_add_smul_eq_zero (h : IsPosGenerator W) {b : ℝ} (hb : 0 ≤
     rw [hsRe, Matrix.mul_zero, Matrix.trace_zero, Complex.zero_re]
   rw [hX, h3] at h2
   exact absurd h1 (not_lt.2 h2)
+
+variable [DecidableEq ι]
 
 /-- The negative and the positive part of a Hermitian matrix are orthogonal. -/
 theorem _root_.Rqc.matNegPart_mul_matPosPart {X : Matrix ι ι ℂ} (hX : X.IsHermitian) :
