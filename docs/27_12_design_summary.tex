@@ -106,15 +106,13 @@ Bounded degree, $\maxdeg\le q^2$ & \sharpval{\log n} & \sharpval{\diam} & \sharp
 Bounded degree, $\maxdeg>q^2$ & \sharpval{\log n} & $n\,(\diam/n)^{\log_{\maxdeg-1}q^2}$ & \sharpval{n\log n} & \sharpval{n^2}\\
 $D$-dimensional grid (brickwork) & \known{\sharpval{\log n}}{3} & \sharpval{n^{1/D}} & \sharpval{n\log n} & \sharpval{n^{1+1/D}}\\
 Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & \sharpval{n\log n}\\
-\phantom{Complete $b$-ary tree, }\ $b=q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ $q^2<b\lesssim q^2\log q^2$ & \sharpval{\log n} & $\log^2n$ & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ $q^2\log q^2\lesssim b\lesssim q^4$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ fixed $b\gtrsim q^4$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^3n$\\
+\phantom{Complete $b$-ary tree, }\ intermediate $b$ & \sharpval{\log n} & $\log^2n$ & \sharpval{n\log n} & $n\log^2n$\\
+\phantom{Complete $b$-ary tree, }\ fixed large $b$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^3n$\\
 \bottomrule
 \end{tabular}}
 
 \smallskip
-{\small For trees, $\lesssim$ and $\gtrsim$ are up to constant factors; for qubits the rows are $b\le3$, $b=4$, $5\le b\le13$, $14\le b\le34$ and $b\ge35$. In the third of these rows, the strong bound for sweeps is for one sweep of $O(1)$ layers, repeated. For qubits with $23\le b\le34$, the strong bound for random edges is not yet formalized in Lean.}
+{\small For trees, large $b$ means at least order $q^2\log q^2$ for sweeps ($b\ge16$ for qubits) and at least order $q^4$ for random edges ($b\ge43$ for qubits). Strong additive error then takes at least $e^{c\sqrt{\log n}}$ sweeps, or $n\,e^{c\sqrt{\log n}}$ random edges. Intermediate $b$ starts at $q^2$ and, for qubits, ends at $13$ for sweeps and $34$ for random edges. We do not expect the strong bounds there to be sharp, and they are not fully formalized in Lean; the one for sweeps is for one sweep of $O(1)$ layers, repeated. For large $b$, the lower bounds are in Lean for sweeps with $q=2$, $b\ge17$ and for random edges with $b\ge8q^4$.}
 
 \newpage
 \textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
