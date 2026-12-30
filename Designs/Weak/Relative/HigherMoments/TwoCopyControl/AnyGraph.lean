@@ -314,60 +314,74 @@ theorem DominatedBy.schedSq_pow (hq : 2 ≤ q) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 
     rw [schedSq_pow_succ, schedSq_pow_succ]
     exact (ih.schedCE hq hθ0 hθ1 hc w S).schedCE hq hθ0 hθ1 hc w (reversedSchedule S)
 
-/-- **The start.** The state `|0…0⟩⟨0…0|` on both copies minus its Haar average bounds every `X` with `E X = 0`. -/
-theorem exists_dominatedBy [NeZero q] (hq : 2 ≤ q) (hn : 2 ≤ n) (hφ : ∀ a, 1 ≤ a → 0 < φ a)
+/-- **The start.** A matrix on two copies whose pairings are positive, except those with the identity and the global swap,
+bounds every `X` with `E X = 0`. -/
+theorem exists_dominatedBy (hn : 2 ≤ n) (hφ : ∀ a, 1 ≤ a → 0 < φ a) {Z : TwoMat n q}
+    (h0 : ∀ A, 0 ≤ (wallPair Z A).re) (h1 : ∀ A, ¬ Absorbed A → 0 < (wallPair Z A).re)
     {X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
-    ∃ c, 0 ≤ c ∧ DominatedBy φ θ c X (purityExcess n q) := by
+    ∃ c, 0 ≤ c ∧ DominatedBy φ θ c X Z := by
   obtain ⟨c₁, h₁⟩ := (Set.finite_range fun A : Finset (Fin n) =>
-    hsN X / (φ A.card * (wallPair (purityExcess n q) A).re ^ θ)).bddAbove
-  obtain ⟨c₂, h₂⟩ := (Set.finite_range fun x : Fin n => hsN X / (wallPair (purityExcess n q) {x}).re ^ θ).bddAbove
+    hsN X / (φ A.card * (wallPair Z A).re ^ θ)).bddAbove
+  obtain ⟨c₂, h₂⟩ := (Set.finite_range fun x : Fin n => hsN X / (wallPair Z {x}).re ^ θ).bddAbove
   have hc : 0 ≤ max 0 (max c₁ c₂) := le_max_left _ _
-  refine ⟨max 0 (max c₁ c₂), hc, wallPair_purityExcess_nonneg hq, fun A hA => ?_, fun x => ?_⟩
+  refine ⟨max 0 (max c₁ c₂), hc, h0, fun A hA => ?_, fun x => ?_⟩
   · by_cases hu : A = Finset.univ
     · rw [hu, ← haarCE_eq_regionCE_univ, hX]
-      refine (le_of_eq (by simp [hsN])).trans (mul_nonneg hc (mul_nonneg (hφ _ ?_).le
-        (Real.rpow_nonneg (wallPair_purityExcess_nonneg hq _) _)))
+      refine (le_of_eq (by simp [hsN])).trans (mul_nonneg hc (mul_nonneg (hφ _ ?_).le (Real.rpow_nonneg (h0 _) _)))
       rw [Finset.card_univ, Fintype.card_fin]
       omega
-    · have hpos := mul_pos (hφ _ (Finset.card_pos.2 hA)) (Real.rpow_pos_of_pos (wallPair_purityExcess_pos (q := q) hq
-        (A := A) (by
+    · have hpos := mul_pos (hφ _ (Finset.card_pos.2 hA)) (Real.rpow_pos_of_pos (h1 A (by
           rintro (h | h)
           · exact hA.ne_empty h
           · exact hu h)) θ)
       refine (hsN_map_le (isCondExp_regionCE t t' α A) X).trans ((div_le_iff₀ hpos).1 ?_)
       exact (h₁ ⟨A, rfl⟩).trans ((le_max_left _ _).trans (le_max_right _ _))
-  · have hpos := Real.rpow_pos_of_pos (wallPair_purityExcess_pos (q := q) hq (A := {x}) (by
+  · have hpos := Real.rpow_pos_of_pos (h1 {x} (by
       rintro (h | h)
       · exact Finset.singleton_ne_empty x h
-      · have h1 := congrArg Finset.card h
-        rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at h1
+      · have h2 := congrArg Finset.card h
+        rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at h2
         omega)) θ
     refine (hsN_sub_map_le (isCondExp_regionCE t t' α {x}) X).trans ((div_le_iff₀ hpos).1 ?_)
     exact (h₂ ⟨x, rfl⟩).trans ((le_max_right _ _).trans (le_max_right _ _))
 
 /-! ## The comparison -/
 
+/-- **The purities decay with the rate `δ`.** There is a matrix `Z` on two copies whose pairings are positive, except those
+with the identity and the global swap, and the pairings of `(Φ†Φ)^m Z` with the swaps outside one site are of order
+`δ^(2m)`. -/
+def PurityDecay (q : ℕ) (S : RandomSchedule n) (δ : ℝ) : Prop :=
+  ∃ Z : TwoMat n q, (∀ A, 0 ≤ (wallPair Z A).re) ∧ (∀ A, ¬ Absorbed A → 0 < (wallPair Z A).re) ∧
+    ∃ C, 0 ≤ C ∧ ∀ (m : ℕ) (x : Fin n), (wallPair ((schedSq 2 0 Unit S ^ m) Z) {x}).re ≤ C * δ ^ (2 * m)
+
+/-- A bound for `Φ` on two copies is a rate of decay of the purities: start with the state `|0…0⟩⟨0…0|` on both copies
+minus its Haar average. -/
+theorem purityDecay_of_hsN (hq : 2 ≤ q) {S : RandomSchedule n} {δ : ℝ} (hδ : 0 ≤ δ)
+    (h2 : ∀ Z : TwoMat n q, haarCE 2 0 Unit Z = 0 → hsN (schedCE 2 0 Unit S Z) ≤ δ ^ 2 * hsN Z) :
+    PurityDecay q S δ := by
+  have : NeZero q := ⟨by omega⟩
+  obtain ⟨C, hC, hZ⟩ := exists_wallPair_schedSq_pow_le hδ h2 (haarCE_purityExcess (n := n) (q := q))
+  exact ⟨purityExcess n q, wallPair_purityExcess_nonneg hq, fun _ hA => wallPair_purityExcess_pos hq hA, C, hC,
+    fun m x => hZ m {x}⟩
+
 /-- **Two copies control every sector.** Let `Φ` be the average over a random circuit, with any distribution of the list
-of gates. If `‖Φ Z‖ ≤ δ ‖Z‖` for all `Z` on two copies with `E Z = 0`, then `‖Φ X‖² ≤ δ^θ ‖X‖²` for all `X` with
-`E X = 0`, on `t` copies of the unitary and `t'` copies of its conjugate, whenever there is a weight with the exponent
+of gates. If the purities decay with the rate `δ`, then `‖Φ X‖² ≤ δ^θ ‖X‖²` for all `X` with `E X = 0`, on `t` copies of the unitary and `t'` copies of its conjugate, whenever there is a weight with the exponent
 `θ`. -/
 theorem hsN_schedCE_le_of_purityWeight (hq : 2 ≤ q) (hn : 2 ≤ n) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     (w : PurityWeight (regionOp (n := n) (q := q) t t' α) ((q : ℝ) / ((q : ℝ) ^ 2 + 1)) θ φ) {S : RandomSchedule n}
-    {δ : ℝ} (hδ : 0 ≤ δ)
-    (h2 : ∀ Z : TwoMat n q, haarCE 2 0 Unit Z = 0 → hsN (schedCE 2 0 Unit S Z) ≤ δ ^ 2 * hsN Z)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hd : PurityDecay q S δ)
     {X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
     hsN (schedCE t t' α S X) ≤ δ ^ θ * hsN X := by
-  have : NeZero q := ⟨by omega⟩
-  obtain ⟨c, hc, hD⟩ := exists_dominatedBy (θ := θ) hq hn w.pos hX
-  obtain ⟨C, hC, hZ⟩ := exists_wallPair_schedSq_pow_le hδ h2 (haarCE_purityExcess (n := n) (q := q))
+  obtain ⟨Z, hZ0, hZ1, C, hC, hZ⟩ := hd
+  obtain ⟨c, hc, hD⟩ := exists_dominatedBy (θ := θ) hn w.pos hZ0 hZ1 hX
   let x : Fin n := ⟨0, by omega⟩
   refine hsN_schedCE_le_of_pow t t' α (C := c * (φ 1 + 1) * C ^ θ) (Real.rpow_nonneg hδ θ) S X fun m => ?_
   have hm := hD.schedSq_pow hq hθ0.le hθ1 hc w S m
   have h3 := hm.block {x} (Finset.singleton_nonempty x)
   have h4 := hm.site x
   rw [Finset.card_singleton] at h3
-  have h5 : (wallPair ((schedSq 2 0 Unit S ^ m) (purityExcess n q)) {x}).re ^ θ ≤ C ^ θ * (δ ^ θ) ^ (2 * m) := by
-    refine (Real.rpow_le_rpow (hm.nonneg _) (hZ m {x}) hθ0.le).trans (le_of_eq ?_)
+  have h5 : (wallPair ((schedSq 2 0 Unit S ^ m) Z) {x}).re ^ θ ≤ C ^ θ * (δ ^ θ) ^ (2 * m) := by
+    refine (Real.rpow_le_rpow (hm.nonneg _) (hZ m x) hθ0.le).trans (le_of_eq ?_)
     rw [Real.mul_rpow hC (pow_nonneg hδ _), ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hδ,
       ← Real.rpow_mul hδ, mul_comm θ]
   have h7 := mul_le_mul_of_nonneg_left h5 (mul_nonneg hc (add_nonneg (w.pos 1 le_rfl).le zero_le_one))
@@ -391,25 +405,23 @@ theorem blockSq_regionOp_of_threeSiteBound (hq : 2 ≤ q) (h3 : PathGap.ThreeSit
 
 variable {t t' α}
 
-/-- **Two copies control every sector in which the three-site bound holds**: `‖Φ X‖² ≤ δ ‖X‖²`. -/
-theorem hsN_schedCE_le_of_two (hq : 2 ≤ q) (hn : 2 ≤ n) (h3 : PathGap.ThreeSiteBound q (t + t'))
-    {S : RandomSchedule n} {δ : ℝ} (hδ : 0 ≤ δ)
-    (h2 : ∀ Z : TwoMat n q, haarCE 2 0 Unit Z = 0 → hsN (schedCE 2 0 Unit S Z) ≤ δ ^ 2 * hsN Z)
+/-- **The purities control every sector in which the three-site bound holds**: `‖Φ X‖² ≤ δ ‖X‖²`. -/
+theorem hsN_schedCE_le_of_decay (hq : 2 ≤ q) (hn : 2 ≤ n) (h3 : PathGap.ThreeSiteBound q (t + t'))
+    {S : RandomSchedule n} {δ : ℝ} (hδ : 0 ≤ δ) (hd : PurityDecay q S δ)
     {X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
     hsN (schedCE t t' α S X) ≤ δ * hsN X := by
   have h := hsN_schedCE_le_of_purityWeight hq hn one_pos le_rfl
-    (purityWeight_of_corner hq fun l hl => blockSq_regionOp_of_threeSiteBound (n := n) t t' α hq h3 hl) hδ h2 hX
+    (purityWeight_of_corner hq fun l hl => blockSq_regionOp_of_threeSiteBound (n := n) t t' α hq h3 hl) hδ hd hX
   rwa [Real.rpow_one] at h
 
-/-- **Two copies control every sector, for qubits**: `‖Φ X‖² ≤ δ^(2/3) ‖X‖²`. -/
-theorem hsN_schedCE_le_of_two_qubit (hn : 2 ≤ n) {S : RandomSchedule n} {δ : ℝ} (hδ : 0 ≤ δ)
-    (h2 : ∀ Z : TwoMat n 2, haarCE 2 0 Unit Z = 0 → hsN (schedCE 2 0 Unit S Z) ≤ δ ^ 2 * hsN Z)
-    {X : Matrix (PReg n 2 t t' × α) (PReg n 2 t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
+/-- **The purities control every sector, for qubits**: `‖Φ X‖² ≤ δ^(2/3) ‖X‖²`. -/
+theorem hsN_schedCE_le_of_decay_qubit (hn : 2 ≤ n) {S : RandomSchedule n} {δ : ℝ} (hδ : 0 ≤ δ)
+    (hd : PurityDecay 2 S δ) {X : Matrix (PReg n 2 t t' × α) (PReg n 2 t t' × α) ℂ} (hX : haarCE t t' α X = 0) :
     hsN (schedCE t t' α S X) ≤ δ ^ (2 / 3 : ℝ) * hsN X := by
   have hB := blockBounds_regionOp_qubit (n := n) t t' α
   have w := purityWeight_qubit (hB.corner_half 1 le_rfl) fun l hl => (hB.corner l hl).mono (by norm_num)
   refine hsN_schedCE_le_of_purityWeight (φ := fun a => if a = 1 then 1 else 2.16 * (1 / 2) ^ a) le_rfl hn
-    (by norm_num) (by norm_num) ?_ hδ h2 hX
+    (by norm_num) (by norm_num) ?_ hδ hd hX
   rw [show ((2 : ℕ) : ℝ) / (((2 : ℕ) : ℝ) ^ 2 + 1) = 2 / 5 by norm_num]
   exact w
 
@@ -419,13 +431,13 @@ end Channel
 
 /-- **Two copies control `k` copies, for every random circuit on every graph**: the proof of `GapOfTwoCopies`. -/
 theorem gapOfTwoCopies : GapOfTwoCopies := fun q n k _ _ hqk hn hδ h2 _ _ _ X =>
-  sqNorm_le_of_hsN_schedCE_le hδ (fun _ hY =>
-    hsN_schedCE_le_of_two (by omega) hn (threeSiteBound_of (k := k + 0) hqk) hδ (hsN_schedCE_le_of_sqNorm h2) hY) X
+  sqNorm_le_of_hsN_schedCE_le hδ (fun _ hY => hsN_schedCE_le_of_decay (by omega) hn
+    (threeSiteBound_of (k := k + 0) hqk) hδ (purityDecay_of_hsN (by omega) hδ (hsN_schedCE_le_of_sqNorm h2)) hY) X
 
 /-- **Two copies control `k` copies, for qubits and every `k`**: the proof of `GapOfTwoCopiesQubit`. -/
 theorem gapOfTwoCopiesQubit : GapOfTwoCopiesQubit := fun _ _ _ _ hn hδ h2 _ _ _ X =>
   sqNorm_le_of_hsN_schedCE_le (Real.rpow_nonneg hδ _) (fun _ hY =>
-    hsN_schedCE_le_of_two_qubit hn hδ (hsN_schedCE_le_of_sqNorm h2) hY) X
+    hsN_schedCE_le_of_decay_qubit hn hδ (purityDecay_of_hsN le_rfl hδ (hsN_schedCE_le_of_sqNorm h2)) hY) X
 
 end StrongKDesign
 

@@ -1,10 +1,9 @@
-import Designs.Strong.Relative.BurnIn
+import Designs.Strong.Relative.FromTwoDesigns.Blocks
 import Designs.Strong.Relative.FromTwoDesigns.Statement
 import Designs.Strong.Relative.FromTwoDesigns.TraceBound
-import Designs.Weak.Relative.HigherMoments.TwoCopyControl.AnyGraph
 
 /-!
-# Strong `k`-designs from approximate 2-designs: proof
+# Strong `k`-designs from 2-designs with an additive error: proof
 
 The proof of `StrongRelOfTwoDesigns`. Write `Φ` for the average over a random circuit and `E` for the one over Haar.
 
@@ -14,7 +13,7 @@ The proof of `StrongRelOfTwoDesigns`. Write `Φ` for the average over a random c
    bounds multiply: `T` blocks have the bound `a^T` (`traceBound_concat`).
 3. In the Hilbert–Schmidt norm this is `‖Φ - E‖ ≤ δ` with `δ = 2 q^n a^T` on two copies (`TraceBound.hsN_le`).
 4. Two copies control all others: `‖Φ - E‖ ≤ δ^(1/3)` for every choice of `k` queries to `U` and `Ū`
-   (`hsN_schedCE_le_of_two`, `hsN_schedCE_le_of_two_qubit`).
+   (`hsN_schedCE_le_of_decay`, `hsN_schedCE_le_of_decay_qubit`).
 5. A Hilbert–Schmidt bound `δ^(1/3)` gives the relative error `q^(2nk) δ^(1/3)` (`isStrongRelativeDesign_of_hsN`).
 
 Step 4 is where the gates have to be Haar random.
@@ -36,30 +35,11 @@ open ApproxDesign (DiamondLe moment scheduleLaw fwdEquiv traceNorm)
 
 variable {n q : ℕ}
 
-/-! ## Blocks run one after the other -/
+/-! ## The difference to Haar -/
 
-section Blocks
+section Difference
 
 variable (t t' : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
-
-/-- The average over a circuit followed by an independent one is the composition of the averages. -/
-theorem schedCE_append (A B : RandomSchedule n) (Z : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
-    schedCE t t' α (A.append B) Z = schedCE t t' α B (schedCE t t' α A Z) := by
-  have h : ∀ i, schedCE t t' α B (((A.prob i : ℝ) : ℂ) • chanList t t' α (A.sched i) Z) =
-      ∑ j, ((A.prob i * B.prob j : ℝ) : ℂ) • chanList t t' α (A.sched i ++ B.sched j) Z := fun i => by
-    rw [map_smul, schedCE_apply, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [smul_smul, ← Complex.ofReal_mul, chanList_append]
-  rw [schedCE_apply, schedCE_apply t t' α A, map_sum, Finset.sum_congr rfl fun i _ => h i]
-  exact Fintype.sum_prod_type fun ω : A.Ω × B.Ω =>
-    ((A.prob ω.1 * B.prob ω.2 : ℝ) : ℂ) • chanList t t' α (A.sched ω.1 ++ B.sched ω.2) Z
-
-/-- The average over the empty circuit is the identity. -/
-theorem schedCE_fixed_nil (Z : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
-    schedCE t t' α (RandomSchedule.fixed []) Z = Z := by
-  rw [schedCE_apply]
-  exact (Fintype.sum_unique fun _ : Unit => ((1 : ℝ) : ℂ) • Z).trans
-    ((congrArg (· • Z) Complex.ofReal_one).trans (one_smul ℂ Z))
 
 /-- `Φ - E` for a random circuit. -/
 def schedDiff (S : RandomSchedule n) : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ →ₗ[ℂ]
@@ -79,15 +59,7 @@ theorem schedDiff_concat_singleton (B : RandomSchedule n) :
   rw [schedCE_fixed_nil] at h
   exact congrArg (· - haarCE t t' α Z) h
 
-theorem haarCE_sub_haarCE (X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
-    haarCE t t' α (X - haarCE t t' α X) = 0 := by
-  rw [map_sub, (isCondExp_haarCE (n := n) (q := q) t t' α).idem, sub_self]
-
-theorem hsN_sub_haarCE_le (X : Matrix (PReg n q t t' × α) (PReg n q t t' × α) ℂ) :
-    hsN (X - haarCE t t' α X) ≤ hsN X :=
-  hsN_sub_map_le (isCondExp_haarCE t t' α) X
-
-end Blocks
+end Difference
 
 /-! ## Two copies -/
 
@@ -135,26 +107,6 @@ theorem hsN_schedCE_le_of_traceBound (hq : 1 ≤ q) {S : RandomSchedule n} {b : 
         mul_le_mul_of_nonneg_left hc (by positivity)
     _ = (2 * b * (q : ℝ) ^ n) ^ 2 := by ring
 
-/-! ## The Choi matrix -/
-
-/-- The Choi matrix of a random circuit is the image of the entangled state under the average. -/
-theorem measChoi_scheduleLaw (p p' : ℕ) (S : RandomSchedule n) :
-    measChoi p p' (scheduleLaw q S) = schedCE p p' (PReg n q p p') S (bellOmega (PReg n q p p')) := by
-  rw [← groupTwirl_scheduleLaw_parRepA, Rqc.groupTwirl_apply, measChoi_eq_mint]
-  ext s s'
-  simp only [Rqc.mint, Matrix.of_apply, coe_parRepA, bellOmega_conj_apply, vecMulVec_apply, Pi.star_apply, sectorVec]
-
-theorem hsN_bellOmega (X : Type*) [Fintype X] [DecidableEq X] : hsN (bellOmega X) = (Fintype.card X : ℝ) ^ 2 := by
-  have h : ∀ x : X × X, ‖bellVec X x‖ ^ 2 = if x.1 = x.2 then 1 else 0 := fun x => by
-    unfold bellVec
-    split_ifs <;> simp
-  have h1 : ∑ x : X × X, ‖bellVec X x‖ ^ 2 = Fintype.card X := by
-    rw [Finset.sum_congr rfl fun x _ => h x, Fintype.sum_prod_type]
-    simp
-  rw [hsN_eq_sum, ← h1, sq, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [bellOmega, vecMulVec_apply, Pi.star_apply, norm_mul, norm_star, mul_pow, mul_comm]
-
 /-! ## The theorem -/
 
 /-- The number of blocks of the theorem: `a^T q^(8m) ≤ ε³`. -/
@@ -171,31 +123,6 @@ theorem pow_mul_pow_le_of_div_log_le (hq : 1 ≤ q) {a ε : ℝ} {m T : ℕ} (ha
   refine Real.exp_le_exp.2 ?_
   push_cast
   linarith only [hT]
-
-/-- **Strong relative error from a Hilbert–Schmidt bound on two copies**: if `‖Φ - E‖ ≤ x³ ≤ 1` on two copies, then the
-circuit is a strong `k`-design with relative error `q^(2nk) x`. -/
-theorem isStrongRelativeDesign_scheduleLaw_of_two (hq : 2 ≤ q) (hn : 2 ≤ n) {S : RandomSchedule n} {x ε : ℝ}
-    (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
-    (h2 : ∀ Z : TwoMat n q, haarCE 2 0 Unit Z = 0 → hsN (schedCE 2 0 Unit S Z) ≤ (x ^ 3) ^ 2 * hsN Z) {k : ℕ}
-    (hε : (q : ℝ) ^ (k * n) * (x * (q : ℝ) ^ (k * n)) ≤ ε) :
-    ApproxDesign.IsStrongRelativeDesign (scheduleLaw q S) k ε := by
-  have hδ : 0 ≤ x ^ 3 := pow_nonneg hx0 3
-  have hsec : ∀ p p' : ℕ, ∀ Y : Matrix (PReg n q p p' × PReg n q p p') (PReg n q p p' × PReg n q p p') ℂ,
-      haarCE p p' (PReg n q p p') Y = 0 → hsN (schedCE p p' (PReg n q p p') S Y) ≤ x ^ 2 * hsN Y := by
-    intro p p' Y hY
-    rcases hq.eq_or_lt with rfl | hq3
-    · have h := hsN_schedCE_le_of_two_qubit hn hδ h2 hY
-      rwa [← Real.rpow_natCast x 3, ← Real.rpow_mul hx0, show ((3 : ℕ) : ℝ) * (2 / 3) = (2 : ℕ) by norm_num,
-        Real.rpow_natCast] at h
-    · exact (hsN_schedCE_le_of_two hq hn (threeSiteBound_of (k := p + p') (.inl hq3)) hδ h2 hY).trans
-        (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hx0 hx1 (by norm_num)) (hsN_nonneg Y))
-  refine isStrongRelativeDesign_of_hsN (by omega) (by positivity) (fun p p' hp => ?_) hε
-  have h := hsec p p' _ (haarCE_sub_haarCE p p' (PReg n q p p') (bellOmega (PReg n q p p')))
-  rw [map_sub, schedCE_haarCE] at h
-  rw [measChoi_scheduleLaw, measChoi_haar, mul_pow]
-  refine h.trans (mul_le_mul_of_nonneg_left ((hsN_sub_haarCE_le _ _ _ _).trans ?_) (sq_nonneg x))
-  rw [hsN_bellOmega]
-  exact pow_le_pow_left₀ (Nat.cast_nonneg _) (card_preg_le (by omega) hp) 2
 
 /-- **Approximate 2-designs form a strong `k`-design with relative error**: the proof of `StrongRelOfTwoDesigns`. -/
 theorem strongRelOfTwoDesigns : StrongRelOfTwoDesigns := by
@@ -237,7 +164,7 @@ theorem strongRelOfTwoDesigns : StrongRelOfTwoDesigns := by
   have hx1 : x ≤ 1 := hx ▸ Real.rpow_le_one hδ0 hδ1 (by norm_num)
   have hx3 : x ^ 3 = δ := by
     rw [hx, ← Real.rpow_natCast, ← Real.rpow_mul hδ0, show (1 / 3 : ℝ) * ((3 : ℕ) : ℝ) = 1 by norm_num, Real.rpow_one]
-  refine isStrongRelativeDesign_scheduleLaw_of_two hq hn hx0 hx1 (hx3 ▸ h2) ?_
+  refine isStrongRelativeDesign_scheduleLaw_of_decay hq hn hx0 hx1 (hx3 ▸ purityDecay_of_hsN hq hδ0 h2) ?_
   rw [hQ]
   refine (pow_le_pow_iff_left₀ (by positivity) hε.le three_ne_zero).1 (le_of_eq_of_le ?_ h4)
   rw [← hx3]

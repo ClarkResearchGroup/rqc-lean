@@ -3,14 +3,21 @@ import Results.Definitions.DesignVariants
 import Results.Definitions.ScheduleLaw
 
 /-!
-# Strong `k`-designs from approximate 2-designs: statement
+# Strong `k`-designs from approximate 2-designs: statements
 
-This file has definitions only. It imports files of `Results/`, and is an audit surface; the proof is in `Proof.lean`.
+This file has definitions only. It imports files of `Results/`, and is an audit surface; the proofs are in
+`StrongProof.lean` and `AdditiveProof.lean`.
 
-`StrongRelOfTwoDesigns`: take independent random circuits of two-site Haar gates, each of which is a 2-design with an
-additive error of at most `a < 1`, in the weakest sense: the diamond norm for two parallel queries to `U`. Run one after
-the other, about `(8 n k log q + 3 log (1/ε)) / log (1/a)` of them form a `k`-design with relative error `ε` for all
-queries to `U, Uᵀ, U†, Ū`. Nothing else about the circuits enters: no graph, no order of the gates, no distribution.
+Take independent random circuits of two-site Haar gates, each of which is an approximate 2-design, and run them one after the
+other. How many of them form a `k`-design with relative error `ε` for all queries to `U, Uᵀ, U†, Ū`?
+
+* `StrongRelOfStrongTwoDesigns`: if each one is a strong 2-design with relative error `1/2`, then `9 k` of them, plus
+  `9 log (1/ε) / (2 n log q)`. So the depth of a strong `k`-design is at most `9 k` times the depth of a strong 2-design.
+* `StrongRelOfStrongTwoDesignsGeneral`: the same for any relative error `a` of the 2-designs.
+* `StrongRelOfTwoDesigns`: if each one is only a 2-design with an additive error `a < 1`, in the weakest sense (the diamond
+  norm for two parallel queries to `U`), then about `(8 n k log q + 3 log (1/ε)) / log (1/a)` of them.
+
+Nothing else about the circuits enters: no graph, no order of the gates, no distribution.
 
 The gates must be Haar random. Random Clifford gates have the same averages on two copies, and they never form a
 `k`-design for large `k`.
@@ -23,7 +30,26 @@ namespace StrongKDesign
 open StrongDesign
 open ApproxDesign (DiamondLe IsStrongRelativeDesign scheduleLaw)
 
-/-- **Approximate 2-designs form a strong `k`-design with relative error.** Let `Bs` be a list of independent random
+/-- **`9 k` strong 2-designs form a strong `k`-design.** Let `Bs` be a list of independent random circuits of two-site Haar
+gates on `n ≥ 2` sites of dimension `q ≥ 2`, run one after the other. Each of them is a random list of gates, with any
+distribution. Suppose that each one is a strong 2-design with relative error `1/2`. If their number is at least
+`9 k + 9 log (1/ε) / (2 n log q)`, then the whole circuit is a strong `k`-design with relative error `ε ≤ 1`. -/
+def StrongRelOfStrongTwoDesigns : Prop :=
+  ∀ (q n k : ℕ) (Bs : List (RandomSchedule n)) (ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
+    (∀ B ∈ Bs, IsStrongRelativeDesign (scheduleLaw q B) 2 (1 / 2)) →
+    9 * k + 9 * Real.log (1 / ε) / (2 * (n * Real.log q)) ≤ Bs.length →
+    IsStrongRelativeDesign (scheduleLaw q (RandomSchedule.concat Bs)) k ε
+
+/-- **Strong 2-designs with any relative error.** The same circuits, each one a strong 2-design with relative error `a`, where
+`n a < q^n + 1 - n`. If their number is at least `3 (2 n k log q + log (1/ε)) / log ((q^n + 1 - n)/(n a))`, then the whole
+circuit is a strong `k`-design with relative error `ε ≤ 1`. For constant `a` and large `n` this is about `6 k`. -/
+def StrongRelOfStrongTwoDesignsGeneral : Prop :=
+  ∀ (q n k : ℕ) (Bs : List (RandomSchedule n)) (a ε : ℝ), 2 ≤ q → 2 ≤ n → 1 ≤ k → 0 < a → n * a < (q : ℝ) ^ n + 1 - n →
+    0 < ε → ε ≤ 1 → (∀ B ∈ Bs, IsStrongRelativeDesign (scheduleLaw q B) 2 a) →
+    3 * (2 * (n * k * Real.log q) + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ n + 1 - n) / (n * a)) ≤ Bs.length →
+    IsStrongRelativeDesign (scheduleLaw q (RandomSchedule.concat Bs)) k ε
+
+/-- **2-designs with an additive error form a strong `k`-design with relative error.** Let `Bs` be a list of independent random
 circuits of two-site Haar gates on `n ≥ 2` sites of dimension `q ≥ 2`, run one after the other. Each of them is a random
 list of gates, with any distribution. Suppose that each one is a 2-design with additive error at most `a < 1`: for two
 parallel queries to `U`, the diamond norm of the difference to Haar is at most `a`. If their number is at least
