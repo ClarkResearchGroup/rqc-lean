@@ -47,7 +47,7 @@ where any $\ell$ consecutive layers connect all sites. The same holds for random
 \highlight{2}{Strong 2-designs form when operators have spread}
 A circuit becomes a strong 2-design once local operators have spread over the whole system. For any periodic architecture, with $\Tspread$ the time this takes and $T_2(\eps)$ the time to reach a strong 2-design with additive error~$\eps$,
 \[ \Tspread\;\le\;T_2(\eps)\;\le\;C\log(n/\eps)\;\Tspread. \]
-On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at most $q^2$, with $q$ the local dimension, order $\text{diameter}+\log n$ passes over all edges are enough. At high degree the behavior is qualitatively different. Trees with random edges have a sharp phase transition in the number of children per site: below the threshold operators spread through the tree quickly, above it they get stuck at the high-degree sites. For qubits the threshold is somewhere between 34 and 43. \see{Table 1}
+On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at most $q^2$, with $q$ the local dimension, order $\text{diameter}+\log n$ passes over all edges are enough. At high degree the behavior is qualitatively different. Trees with random edges have a sharp phase transition in the number of children per site: below the threshold operators spread through the tree quickly, above it they get stuck at the high-degree sites. For qubits the threshold is somewhere between 34 and 43; these two numbers are not yet formalized in Lean. \see{Table 1}
 
 \highlight{3}{$k$-designs form soon after 2-designs}
 Once a circuit is a 2-design, it does not take much longer to become a $k$-design. Let $T_k(\eps)$ be the time to reach a $k$-design with error~$\eps$. For weak relative error and any fixed circuit that takes $O(n)$ gates to connect all sites, counted in connections,
@@ -112,7 +112,7 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
 \end{tabular}}
 
 \smallskip
-{\small For trees, $\lesssim$ and $\gtrsim$ are up to constant factors; for qubits the rows are $b\le3$, $b=4$, $5\le b\le13$, $14\le b\le34$ and $b\ge35$. In the third of these rows, the strong bound for sweeps is for one sweep of $O(1)$ layers, repeated.}
+{\small For trees, $\lesssim$ and $\gtrsim$ are up to constant factors; for qubits the rows are $b\le3$, $b=4$, $5\le b\le13$, $14\le b\le34$ and $b\ge35$. In the third of these rows, the strong bound for sweeps is for one sweep of $O(1)$ layers, repeated. For qubits with $23\le b\le34$, the strong bound for random edges is not yet formalized in Lean.}
 
 \newpage
 \textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^6$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
