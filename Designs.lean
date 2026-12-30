@@ -660,6 +660,8 @@ import Designs.Weak.Relative.HigherMoments.EveryCircuit.Reading
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingFactors
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingForms
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingOrder
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingRun
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingSteps
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Recursion
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.RemoveCopy
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Reorder
