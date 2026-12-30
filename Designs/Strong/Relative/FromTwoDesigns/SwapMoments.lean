@@ -12,7 +12,7 @@ Let `F_A` be the swap of the two copies of the sites outside `A` (`wallOp A`), a
 * `f(U)` is a sum of squares `∑ |h_i(U)|²` of linear forms `h_i` in the entries of `U ⊗ Ū` (`trace_wallOp_conj`): expand the two
   swaps in matrix units outside `A` and outside `B`.
 * For a unitary `U` the constant `q^|A| q^|B|` is a part of `f`, and what is left is again a sum of squares
-  (`sum_normSq_blockForm_sub`). It is the part of the traceless operators.
+  (`sum_normSq_partialForm_sub`). It is the part of the traceless operators.
 * So an ensemble with a strong relative error `ε` for two queries has
   **`|tr (F_A Φ(F_B)) - tr (F_A E(F_B))| ≤ ε (tr (F_A E(F_B)) - q^|A| q^|B|)`**, where `E` is the average over Haar
   (`abs_wallPair_sub_le_of_strongRel`). Without the subtraction of the constant the right side would be larger by a factor
@@ -36,7 +36,7 @@ section Squares
 variable {I J X X' Y Y' : Type*} [Fintype I] [Fintype J] [Fintype X] [Fintype X'] [Fintype Y] [Fintype Y']
 
 /-- For `I = X × X'` and `J = Y × Y'`: the sum of `V(x c, y a) conj V(x d, y b)` over `x` and `y`. -/
-def blockForm (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) (i : (X' × X') × (Y' × Y')) : ℂ :=
+def partialForm (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) (i : (X' × X') × (Y' × Y')) : ℂ :=
   ∑ r : X × Y, V (e (r.1, i.1.1)) (f (r.2, i.2.1)) * star (V (e (r.1, i.1.2)) (f (r.2, i.2.2)))
 
 /-- The coordinates in `X` from the first argument, those in `X'` from the second one. -/
@@ -51,13 +51,13 @@ def squareEquiv (e : X × X' ≃ I) (f : Y × Y' ≃ J) :
   left_inv t := by simp only [Equiv.symm_apply_apply]
   right_inv p := by simp only [Prod.mk.eta, Equiv.apply_symm_apply]
 
-theorem sum_normSq_blockForm (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) :
-    ∑ i, (Complex.normSq (blockForm V e f i) : ℂ) = ∑ p : I × I, ∑ r : J × J,
+theorem sum_normSq_partialForm (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) :
+    ∑ i, (Complex.normSq (partialForm V e f i) : ℂ) = ∑ p : I × I, ∑ r : J × J,
       V (glue e p) (glue f r) * V (glue e p.swap) (glue f r.swap) * star (V p.1 r.1 * V p.2 r.2) := by
-  have h1 : ∀ i : (X' × X') × (Y' × Y'), (Complex.normSq (blockForm V e f i) : ℂ) = ∑ s : (X × Y) × (X × Y),
+  have h1 : ∀ i : (X' × X') × (Y' × Y'), (Complex.normSq (partialForm V e f i) : ℂ) = ∑ s : (X × Y) × (X × Y),
       V (e (s.1.1, i.1.1)) (f (s.1.2, i.2.1)) * star (V (e (s.1.1, i.1.2)) (f (s.1.2, i.2.2))) *
         star (V (e (s.2.1, i.1.1)) (f (s.2.2, i.2.1)) * star (V (e (s.2.1, i.1.2)) (f (s.2.2, i.2.2)))) := fun i => by
-    rw [← Complex.mul_conj, ← Complex.star_def, blockForm, star_sum, Finset.sum_mul_sum,
+    rw [← Complex.mul_conj, ← Complex.star_def, partialForm, star_sum, Finset.sum_mul_sum,
       Fintype.sum_prod_type (α₁ := X × Y) (α₂ := X × Y)]
   rw [Finset.sum_congr rfl fun i _ => h1 i, ← Fintype.sum_prod_type', ← Fintype.sum_prod_type']
   refine Fintype.sum_equiv (squareEquiv e f) _ _ fun t => ?_
@@ -89,29 +89,29 @@ def diagEquiv (e : X × X' ≃ I) (f : Y × Y' ≃ J) : (X' × Y') × (X × Y) �
   right_inv p := by simp only [Prod.mk.eta, Equiv.apply_symm_apply]
 
 omit [DecidableEq X'] [DecidableEq Y'] in
-theorem sum_re_blockForm_diag (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) :
-    ∑ p : X' × Y', (blockForm V e f ((p.1, p.1), (p.2, p.2))).re = ∑ p : I × J, Complex.normSq (V p.1 p.2) := by
-  have h1 : ∀ p : X' × Y', (blockForm V e f ((p.1, p.1), (p.2, p.2))).re =
+theorem sum_re_partialForm_diag (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) :
+    ∑ p : X' × Y', (partialForm V e f ((p.1, p.1), (p.2, p.2))).re = ∑ p : I × J, Complex.normSq (V p.1 p.2) := by
+  have h1 : ∀ p : X' × Y', (partialForm V e f ((p.1, p.1), (p.2, p.2))).re =
       ∑ r : X × Y, Complex.normSq (V (e (r.1, p.1)) (f (r.2, p.2))) := fun p => by
-    rw [blockForm, Complex.re_sum]
+    rw [partialForm, Complex.re_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
   rw [Finset.sum_congr rfl fun p _ => h1 p, ← Fintype.sum_prod_type']
   exact Fintype.sum_equiv (diagEquiv e f) _ _ fun t => rfl
 
 /-- Subtract the constant `κ` from the forms with a diagonal index. -/
-theorem sum_normSq_blockForm_sub (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) (κ : ℝ) :
-    ∑ i, Complex.normSq (blockForm V e f i - ((if IsDiag i then κ else 0 : ℝ) : ℂ)) =
-      ∑ i, Complex.normSq (blockForm V e f i) - 2 * κ * ∑ p : I × J, Complex.normSq (V p.1 p.2) +
+theorem sum_normSq_partialForm_sub (V : Matrix I J ℂ) (e : X × X' ≃ I) (f : Y × Y' ≃ J) (κ : ℝ) :
+    ∑ i, Complex.normSq (partialForm V e f i - ((if IsDiag i then κ else 0 : ℝ) : ℂ)) =
+      ∑ i, Complex.normSq (partialForm V e f i) - 2 * κ * ∑ p : I × J, Complex.normSq (V p.1 p.2) +
         κ ^ 2 * (Fintype.card X' * Fintype.card Y') := by
-  have h1 : ∀ i, Complex.normSq (blockForm V e f i - ((if IsDiag i then κ else 0 : ℝ) : ℂ)) =
-      Complex.normSq (blockForm V e f i) + if IsDiag i then κ ^ 2 - 2 * κ * (blockForm V e f i).re else 0 := fun i => by
+  have h1 : ∀ i, Complex.normSq (partialForm V e f i - ((if IsDiag i then κ else 0 : ℝ) : ℂ)) =
+      Complex.normSq (partialForm V e f i) + if IsDiag i then κ ^ 2 - 2 * κ * (partialForm V e f i).re else 0 := fun i => by
     split_ifs
     · rw [Complex.normSq_apply, Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
       ring
     · rw [Complex.ofReal_zero, sub_zero, add_zero]
   rw [Finset.sum_congr rfl fun i _ => h1 i, Finset.sum_add_distrib, sum_isDiag, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, sum_re_blockForm_diag, Finset.sum_const, Finset.card_univ, Fintype.card_prod, nsmul_eq_mul]
+    ← Finset.mul_sum, sum_re_partialForm_diag, Finset.sum_const, Finset.card_univ, Fintype.card_prod, nsmul_eq_mul]
   push_cast
   ring
 
@@ -141,7 +141,7 @@ theorem card_split (q : ℕ) (A : Finset (Fin n)) :
 /-- **The pairing of two swaps through `U ⊗ U` is a sum of squares.** -/
 theorem trace_wallOp_conj (A B : Finset (Fin n)) (U : UG (Reg n q)) :
     (wallOp A * ((parRepA 2 0 Unit U : TwoMat n q) * wallOp B * (parRepA 2 0 Unit U : TwoMat n q)ᴴ)).trace =
-      ∑ i, (Complex.normSq (blockForm (U : Matrix (Reg n q) (Reg n q) ℂ) (splitE q A) (splitE q B) i) : ℂ) := by
+      ∑ i, (Complex.normSq (partialForm (U : Matrix (Reg n q) (Reg n q) ℂ) (splitE q A) (splitE q B) i) : ℂ) := by
   have h1 : ∀ x : Two n q, (wallOp A * ((parRepA 2 0 Unit U : TwoMat n q) * wallOp B *
       (parRepA 2 0 Unit U : TwoMat n q)ᴴ) : TwoMat n q) x x = ∑ y : Two n q, (parRepA 2 0 Unit U : TwoMat n q) (wallPerm A x)
         (wallPerm B y) * star ((parRepA 2 0 Unit U : TwoMat n q) x y) := fun x => by
@@ -152,7 +152,7 @@ theorem trace_wallOp_conj (A B : Finset (Fin n)) (U : UG (Reg n q)) :
         (wallPerm S (pairE n q p)).1.1 1 = glue (splitE q S) p.swap := fun S p => by
     rw [glue_splitE, glue_splitE]
     exact ⟨rfl, rfl⟩
-  rw [sum_normSq_blockForm, Matrix.trace, ← (pairE n q).sum_comp]
+  rw [sum_normSq_partialForm, Matrix.trace, ← (pairE n q).sum_comp]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [Matrix.diag_apply, h1, ← (pairE n q).sum_comp]
   refine Finset.sum_congr rfl fun r _ => ?_
@@ -204,7 +204,7 @@ theorem sum_normSq_entries (U : UG (Reg n q)) :
 theorem secForm_tracelessForm (A B : Finset (Fin n)) (U : UG (Reg n q))
     (i : (({i // ¬ i ∈ A} → Fin q) × ({i // ¬ i ∈ A} → Fin q)) × (({i // ¬ i ∈ B} → Fin q) × ({i // ¬ i ∈ B} → Fin q))) :
     secForm (tracelessForm A B i) (U : Matrix (Reg n q) (Reg n q) ℂ) =
-      blockForm (U : Matrix (Reg n q) (Reg n q) ℂ) (splitE q A) (splitE q B) i -
+      partialForm (U : Matrix (Reg n q) (Reg n q) ℂ) (splitE q A) (splitE q B) i -
         ((if IsDiag i then (Fintype.card (Reg n q) : ℝ) / ((Fintype.card ({i // ¬ i ∈ A} → Fin q) : ℝ) *
           Fintype.card ({i // ¬ i ∈ B} → Fin q)) else 0 : ℝ) : ℂ) := by
   have hlin : ∀ (z w : PReg n q 1 1 × PReg n q 1 1 → ℂ) (c : ℝ) (V : Matrix (Reg n q) (Reg n q) ℂ),
@@ -216,7 +216,7 @@ theorem secForm_tracelessForm (A B : Finset (Fin n)) (U : UG (Reg n q))
     rw [secForm_pickForm, ← sum_normSq_entries U, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [parRep_entryIdx, Complex.star_def, Complex.mul_conj]
-  rw [tracelessForm, hlin, h2, secForm_pickForm, blockForm, ← Complex.ofReal_mul]
+  rw [tracelessForm, hlin, h2, secForm_pickForm, partialForm, ← Complex.ofReal_mul]
   congr 1
   · exact Finset.sum_congr rfl fun r _ => parRep_entryIdx _ _ _ _ _
   · congr 1
@@ -237,7 +237,7 @@ theorem sum_normSq_tracelessForm (hq : 1 ≤ q) (A B : Finset (Fin n)) (U : UG (
     have := nonempty_reg (n := n) hq
     exact_mod_cast Fintype.card_pos
   have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  rw [Finset.sum_congr rfl fun i _ => congrArg Complex.normSq (secForm_tracelessForm A B U i), sum_normSq_blockForm_sub,
+  rw [Finset.sum_congr rfl fun i _ => congrArg Complex.normSq (secForm_tracelessForm A B U i), sum_normSq_partialForm_sub,
     sum_normSq_entries, trace_wallOp_conj, ← Complex.ofReal_sum, Complex.ofReal_re]
   obtain ⟨N, hNdef⟩ : ∃ N : ℝ, N = Fintype.card (Reg n q) := ⟨_, rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : ℝ, a = Fintype.card ({i // ¬ i ∈ A} → Fin q) := ⟨_, rfl⟩
