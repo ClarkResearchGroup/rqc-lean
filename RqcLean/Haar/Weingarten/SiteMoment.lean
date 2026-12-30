@@ -72,10 +72,12 @@ theorem trace_siteProj_mul (X Y : Matrix (δ × δ) (δ × δ) ℂ) :
   rw [siteProj_apply, Matrix.smul_mul, Matrix.trace_smul, trace_kronecker_one_mul, smul_eq_mul]
   rfl
 
+omit [DecidableEq δ] in
 theorem isHermitian_ptrR {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (ptrR M).IsHermitian := by
   change (ptraceRight M)ᴴ = ptraceRight M
   rw [← ptraceRight_conjTranspose, hM.eq]
 
+omit [DecidableEq δ] in
 theorem isHermitian_ptrL {M : Matrix (δ × δ) (δ × δ) ℂ} (hM : M.IsHermitian) : (ptrL M).IsHermitian := by
   change (ptraceLeft M)ᴴ = ptraceLeft M
   rw [← ptraceLeft_conjTranspose, hM.eq]

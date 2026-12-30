@@ -62,10 +62,12 @@ theorem continuous_rot (ω : Matrix (δ × δ) (δ × δ) ℂ) : Continuous (rot
   have h : Continuous fun g : UGι (δ × δ) => (g : Matrix (δ × δ) (δ × δ) ℂ) := continuous_subtype_val
   exact (h.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul h
 
+omit [DecidableEq δ] in
 theorem continuous_siteU : Continuous (siteU (δ := δ)) := by
   have h : Continuous (ptrR (δ := δ)) := ptrR.continuous_of_finiteDimensional
   exact (Complex.continuous_re.comp (h.matrix_mul h).matrix_trace).div_const _
 
+omit [DecidableEq δ] in
 theorem continuous_siteW : Continuous (siteW (δ := δ)) := by
   have h : Continuous (ptrL (δ := δ)) := ptrL.continuous_of_finiteDimensional
   exact (Complex.continuous_re.comp (h.matrix_mul h).matrix_trace).div_const _
