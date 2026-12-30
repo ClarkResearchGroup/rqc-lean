@@ -213,8 +213,7 @@ theorem ovlClose_average {m Ω : Type*} [Fintype m] [DecidableEq m] [Fintype Ω]
     have h3 : X * (r • Q c) = r • (X * Q c) := Matrix.mul_smul _ _ _
     have h4 : (r • Q c) * X = r • (Q c * X) := Matrix.smul_mul _ _ _
     rw [hR, fromBlocks_conjTranspose, fromBlocks_multiply, fromBlocks_multiply, h1]
-    simp only [conjTranspose_one, conjTranspose_zero, Matrix.zero_mul, Matrix.mul_zero, add_zero, Matrix.one_mul,
-      Matrix.mul_one]
+    simp only [conjTranspose_one, conjTranspose_zero, Matrix.mul_zero, add_zero, Matrix.one_mul, Matrix.mul_one]
     rw [h2, h3, h4]
   have hZH : (N⁻¹ • ∑ c, r • (X * Q c))ᴴ = N⁻¹ • ∑ c, r • (Q c * X) := by
     rw [conjTranspose_smul, conjTranspose_sum, star_trivial]

@@ -53,7 +53,7 @@ theorem isCoherentDesign_cat_of_aOvlLe {a b : ℕ} (ha : 1 ≤ a) (S : Fin a →
     IsCoherentDesign (circuitLaw q (cat S T)) k (3 * ((2 * k + 1) * (√(2 * η₁) + √(2 * η₂))) ^ 2) :=
   ApproxDesign.isCoherentDesign_of_measure_sq (m₁ := gateMeasure q a) (m₂ := gateMeasure q b)
     (A := circU (q := q) S) (B := circU (q := q) T) (continuous_circU S).measurable (continuous_circU T).measurable
-    (fun ζ hζ f _ => ApproxDesign.lawAvg_phase ha S hζ f) h₁ h₂
+    (fun _ hζ f _ => ApproxDesign.lawAvg_phase ha S hζ f) h₁ h₂
     (fun f hf => (ApproxDesign.integral_circuitLaw (q := q) (cat S T) hf).trans (lawAvg_cat S T f))
 
 /-- **The two-block lift with an error of second order** (`QuadraticLift`). -/
