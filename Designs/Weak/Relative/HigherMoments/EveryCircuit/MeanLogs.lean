@@ -17,7 +17,7 @@ mean logarithm of at most the sum of the costs of the steps in this part.
 * `AgreesAlongWalk P K Z`: there is a walk through all nonempty blocks of `P` with at most `K` steps, and costs of the
   steps with sum at most `K`, that bound the mean logarithm of every part of the walk. The links do not occur in this
   statement, and it is all that the removal of a copy uses (`RemoveCopy.lean`).
-* `walkConst q L a τ C m`: the constant.
+* `walkConst q L τ C m`: the constant.
 * **`agreesAlongWalk_of_oneWindowBound`**: it holds after one window, with `K = walkConst (z + N)`.
 
 **Proof idea.** *Jensen.* The factors of `linkWeight` commute, because the links of a class have no common block. The
@@ -171,7 +171,7 @@ theorem mean_walk_le (hL : 1 ≤ L) {Y : OpSpace n q t α} {B : ℕ → Finset (
     have h1 := hstep k (by omega) _ (hB k hik)
     rw [← hU k hik] at h1
     rw [Finset.sum_Ico_succ_top hik]
-    have h2 := ih (by omega)
+    have h2 := ih hik (by omega)
     linarith only [h1, h2, hlog]
 
 end Step
@@ -367,7 +367,8 @@ theorem agreesAlongWalk_of_oneWindowBound (hq : 2 ≤ q) {L a τ C : ℝ} {m : �
     exact add_nonneg (mul_nonneg (edgeConst_nonneg q) (hμ0 e)) (add_nonneg (stepConst_nonneg q) (Real.log_nonneg hL))
   have hconn : ∀ A ∈ V, ∀ B ∈ V,
       Relation.ReflTransGen (fun A B => B ∈ V ∧ ∃ e ∈ Λ.flatten.toFinset, Joins P e A B) A B := fun A hA B hB => by
-    refine (hΛ.connected A ((hmem A).1 hA).1 B ((hmem B).1 hB).1 ((hmem A).1 hA).2 ((hmem B).1 hB).2).mono ?_
+    refine Relation.ReflTransGen.mono ?_ _ _
+      (hΛ.connected A ((hmem A).1 hA).1 B ((hmem B).1 hB).1 ((hmem A).1 hA).2 ((hmem B).1 hB).2)
     rintro A' B' ⟨hA', hB', c, hc, l, hl, h1⟩
     refine ⟨(hmem B').2 ⟨hB', h1.elim (fun h => ⟨_, h.2⟩) fun h => ⟨_, h.2⟩⟩, l, ?_, hA', hB', h1⟩
     exact List.mem_toFinset.2 (List.mem_flatten.2 ⟨c, hc, hl⟩)
