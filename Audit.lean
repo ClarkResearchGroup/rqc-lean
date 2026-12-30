@@ -1004,6 +1004,9 @@ carry a `#print axioms` line in its own file. Every report should read
 -- Results/Weak/Relative/HigherMoments.lean and Designs/Weak/Relative/HigherMoments/Criteria/Statement.lean)
 #print axioms StrongKDesign.relKDesign
 #print axioms StrongKDesign.relKDesignAdaptive
+-- Every fixed circuit without the factor log(2k) (statement and proof in
+-- Designs/Weak/Relative/HigherMoments/EveryCircuit/Theorem.lean)
+#print axioms StrongKDesign.relKDesignLinear
 -- The general theorem for independent steps behind them (Designs/Weak/Relative/HigherMoments/Steps/Proof.lean)
 #print axioms StrongKDesign.relIndependentSteps
 #print axioms StrongKDesign.hsN_stepChan_le

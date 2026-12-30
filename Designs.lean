@@ -645,6 +645,7 @@ import Designs.Weak.Relative.HigherMoments.EveryCircuit.CopyChoice
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.CopyLabels
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.FewBlocks
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Frontier
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.FrontierStage
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Instructions
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.LabelPatterns
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Links
@@ -660,14 +661,17 @@ import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingWeights
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Recursion
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.RemoveCopy
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Reorder
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.SideLinks
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.SmallSets
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Step
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.StepBoundsProof
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Theorem
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.TourThreads
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Tours
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Transport
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.TransportBlocks
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.TransportOperator
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.Waiting
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.WalkClusters
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.WindowLinks
 import Designs.Weak.Relative.HigherMoments.Matchings.CopyRecursion
