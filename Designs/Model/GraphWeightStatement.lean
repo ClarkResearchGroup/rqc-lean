@@ -16,6 +16,8 @@ the `2E` ordered adjacent pairs), all choices independent: the law `iidLawW n q 
 ## Main definitions
 
 * `reEdges G`, `reE G`, `reW G`: the edges of `G`, their number, the uniform weight on ordered edges.
+* `cutEdges G A`: the number of edges of `G` from `A` to its complement.
+* `cutCap k A = min(|A|, |Aᶜ|, log (2k))`: the size of the smaller side of a cut, but at most `log (2k)`.
 * `reChat = h / (n E)`: sparsest-cut constant of `reW G` for edge expansion at least `h`.
 * `reT2 n q E h η = ⌈34 (E/h) log (2n/η)⌉`: gates of a strong 2-design at accuracy `η`. It does not depend on `q`.
 
@@ -39,6 +41,14 @@ def reE {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℕ := (reEdg
 /-- The uniform weight on the ordered edges of `G`: `1/(2E)` on each of the `2E` ordered adjacent pairs. -/
 def reW {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Edge n → ℝ :=
   fun e => if G.Adj e.1.1 e.1.2 then 1 / (2 * (reE G : ℝ)) else 0
+
+/-- The number of edges of `G` from `A` to its complement. -/
+def cutEdges {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (A : Finset (Fin n)) : ℕ :=
+  ((A ×ˢ Aᶜ).filter fun x => G.Adj x.1 x.2).card
+
+/-- The size of the smaller side of the cut `A | Aᶜ`, but at most `log (2k)`. -/
+def cutCap {n : ℕ} (k : ℕ) (A : Finset (Fin n)) : ℝ :=
+  min (min (A.card : ℝ) (Aᶜ.card : ℝ)) (Real.log (2 * k))
 
 /-- Sparsest-cut constant of the uniform ordered-edge weight: `h / (n E)`. -/
 def reChat (n E : ℕ) (h : ℝ) : ℝ := h / ((n : ℝ) * (E : ℝ))
