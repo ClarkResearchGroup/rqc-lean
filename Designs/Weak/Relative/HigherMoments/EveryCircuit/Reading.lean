@@ -231,7 +231,7 @@ end Concrete
 /-- **Soundness of the instructions.** Let `T` be the threads for a class `c` of links in different blocks, and let the
 gates of `W`, in some order, be read with `k` events until no thread is left. Then the mean value of the product of the
 links after the window costs at most `readCost L C` for each event and each site of `T`. -/
-theorem reading_le {q : ℕ} (hq : 2 ≤ q) {L C c b s₀ : ℝ} (h : StepBounds q L C c b s₀) {W W' : List (Edge n)}
+theorem reading_le {q : ℕ} (_hq : 2 ≤ q) {L C c b s₀ : ℝ} (h : StepBounds q L C c b s₀) {W W' : List (Edge n)}
     {P : List (Finset (Fin n))} (hP : ValidP P) {Λ : List (List (Edge n))} (hΛ : LinkFamily P Λ) {d : List (Edge n)}
     (hd : d ∈ Λ) {T : List (Thread n)} (hT : IsStart P d T) (hW : Reorder W W') {k : ℕ} {f : Option (Edge n)}
     (hrun : Run ⟨T, none, none⟩ W' k ⟨[], none, f⟩) (t : ℕ) (α : Type) [Fintype α] [DecidableEq α]
