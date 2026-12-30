@@ -2,26 +2,29 @@ import Designs.Weak.Relative.HigherMoments.OneCopy.AveragedBlock
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 import RqcLean.Haar.LowDegree
 import RqcLean.Probability.CauchySchwarz
+import RqcLean.Matrix.Projections.ShiftedPower
 
 /-!
 # The logarithm of the Casimir operator is subadditive along an edge
 
-`regionLog q t α L S = ln(L + regionV S)`. The constants `L`, `a₀`, `C₀` below depend on `q` only.
+`regionLog q t α L S = ln(L + regionV S)`. Here `L` is any shift for which the bound for one gate holds, for example
+`gateL q`. The constants depend on `q` only: `edgeConst q = 1024 (q⁴ + 1)` and
+`logConst q = 512 ln 20 + 4096 (9 + 86 q⁶)`.
 
 ## Main results
 
-* **`exists_regionLog_insert_le`** (Lemma 1): for a region `U`, a site `x ∈ U` and a site `y ∉ U`,
-  `ln(L + V_(U ∪ y)) ≤ ln(L + V_U) + a₀ ln(1 + V_{x,y}) + C₀` as operators, with `a₀ = 1024 (q⁴ + 1)`.
-* **`exists_mean_regionLog_le`**: the mean values in a vector `Y`. Part (a) is Lemma 1; the term with `a₀` is absent if
-  `Y` is invariant under the unitaries on the edge. Part (b) adds a block `A` of any size that meets `U`, if `Y` is
-  invariant under the unitaries on `A`. The constant `L` is the same in all parts.
+* **`regionLog_insert_le`** (Lemma 1): for a region `U`, a site `x ∈ U` and a site `y ∉ U`,
+  `ln(L + V_(U ∪ y)) ≤ ln(L + V_U) + edgeConst q ln(1 + V_{x,y}) + 512 ln 20` as operators.
+* **`mean_regionLog_le`**: the mean values in a vector `Y`. Part (a) is Lemma 1; the term with `edgeConst q` is absent
+  if `Y` is invariant under the unitaries on the edge. Part (b) adds a block `A` of any size that meets `U`, if `Y` is
+  invariant under the unitaries on `A`. `exists_mean_regionLog_le` is the same with `L = gateL q`.
 
-**Proof idea of Lemma 1.** Let `ψ` be an eigenvector of `V_(U ∪ y)` on which `V_e` lies in `[s, s + 1)`. It has degree at
-most `s` on the edge `e`, so it is the average of `κ(g) R(g) ψ` over the unitaries on `e` with a kernel `κ` whose norm is
-at most a power of `s + 1`: the edge has two sites, whatever the size of `U`. By the Cauchy–Schwarz inequality
+**Proof idea of Lemma 1.** Let `ψ` be an eigenvector of `V_(U ∪ y)` on which `V_e` lies in `[s, s + 1)`. It has degree
+at most `s` on the edge `e`, so it is the average of `κ(g) R(g) ψ` over the unitaries on `e` with a kernel `κ` whose
+norm is at most a power of `s + 1`: the edge has two sites, whatever the size of `U`. By the Cauchy–Schwarz inequality
 `‖(L + V_U)^(-r) ψ‖²` is at most `‖κ‖²` times the average of `‖(L + V_U)^(-r) R(g) ψ‖²`, which is bounded by the
-inequality for one gate. The sum over `s` gives `(L + V_U)^(-2r) ≤ C (L + V_(U ∪ y))^(-2r) (1 + V_e)^b`, and the logarithm
-is operator monotone (`CFC.log_le_log`).
+inequality for one gate. The sum over `s` gives `(L + V_U)^(-2r) ≤ C (L + V_(U ∪ y))^(-2r) (1 + V_e)^b`, and the
+logarithm is operator monotone (`CFC.log_le_log`).
 
 **Proof idea of (b).** The bound for an averaged block and `ln u ≤ u - 1`.
 -/
@@ -52,7 +55,6 @@ theorem isStarProjection_shell (A : H →L[ℂ] H) (s : ℕ) : IsStarProjection 
     unfold shell
     rw [← cfc_mul _ _ A (Rqc.continuousOn_real_spectrum A _) (Rqc.continuousOn_real_spectrum A _)]
     refine cfc_congr fun x _ => ?_
-    dsimp only
     split_ifs <;> norm_num
   isSelfAdjoint := cfc_predicate _ _
 
@@ -82,12 +84,13 @@ theorem sum_inv_sq_le (K : ℕ) : ∑ s ∈ Finset.range K, (1 / ((s : ℝ) + 1)
     push_cast
     have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg K
     have h1 : (1 / ((K : ℝ) + 1)) ^ 2 ≤ 2 / ((K : ℝ) + 1) - 2 / ((K : ℝ) + 1 + 1) := by
-      rw [div_sub_div _ _ (by positivity) (by positivity), one_div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
+      rw [div_sub_div _ _ (by positivity) (by positivity), _root_.one_div_pow, div_le_div_iff₀
+          (by positivity) (by positivity)]
       nlinarith only [hK, mul_nonneg hK (by linarith only [hK] : (0 : ℝ) ≤ K + 1)]
     linarith only [ih, h1]
 
-/-- **The sum over the shells.** If `T` has norm at most `√c (s + 1)^m` on the part of `φ` with `⌊A⌋ = s`, for every `s`,
-then `‖T φ‖² ≤ 2 c ⟨φ, (1 + A)^(2m+2) φ⟩`. -/
+/-- **The sum over the shells.** If `T` has norm at most `√c (s + 1)^m` on the part of `φ` with `⌊A⌋ = s`, for every
+`s`, then `‖T φ‖² ≤ 2 c ⟨φ, (1 + A)^(2m+2) φ⟩`. -/
 theorem norm_sq_apply_le_of_shells (hA : 0 ≤ A) {c : ℝ} (hc : 0 ≤ c) (m : ℕ) (φ : H)
     (h : ∀ s : ℕ, ‖T (shell A s φ)‖ ^ 2 ≤ c * ((s : ℝ) + 1) ^ (2 * m) * ‖shell A s φ‖ ^ 2) :
     ‖T φ‖ ^ 2 ≤ 2 * c * (⟪φ, shiftRpow 1 A ((2 * m + 2 : ℕ) : ℝ) φ⟫_ℂ).re := by
@@ -157,6 +160,192 @@ theorem norm_sq_apply_le_of_shells (hA : 0 ≤ A) {c : ℝ} (hc : 0 ≤ c) (m : 
 
 end Shells
 
+/-! ## Commuting operators on a Hilbert space -/
+
+section Abstract
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  {A B V W E : H →L[ℂ] H} {L : ℝ}
+
+omit [CompleteSpace H] in
+theorem inner_self_eq_ofReal_norm_sq (ψ : H) : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
+  rw [inner_self_eq_norm_sq_to_K]
+  norm_cast
+
+theorem norm_sq_apply_eq_re_inner (hB : IsSelfAdjoint B) (φ : H) : ‖B φ‖ ^ 2 = (⟪φ, (B * B) φ⟫_ℂ).re := by
+  have h1 : ⟪φ, (B * B) φ⟫_ℂ = ⟪B φ, B φ⟫_ℂ := by
+    rw [mul_apply_eq_comp]
+    exact (hB.isSymmetric φ (B φ)).symm
+  rw [h1, inner_self_eq_ofReal_norm_sq, Complex.ofReal_re]
+
+/-- If the average of `R(g) B² R(g)⁻¹` is at most `D`, then the average of `‖B R(g) ψ‖²` is at most `⟨ψ, D ψ⟩`. -/
+theorem integral_norm_sq_rotate_le {ι : Type*} [Fintype ι] [DecidableEq ι] (R : UG ι →* unitary (H →L[ℂ] H))
+    (hR : Continuous fun g => (R g : H →L[ℂ] H)) (hB : IsSelfAdjoint B) {D : H →L[ℂ] H}
+    (hD : ∫ g, (R g : H →L[ℂ] H) * (B * B) * star (R g : H →L[ℂ] H) ∂haarι ι ≤ D) (ψ : H) :
+    ∫ g, ‖B ((R g : H →L[ℂ] H) ψ)‖ ^ 2 ∂haarι ι ≤ (⟪ψ, D ψ⟫_ℂ).re := by
+  obtain ⟨F, hF⟩ : ∃ F : UG ι → H →L[ℂ] H, F = fun g => (R g : H →L[ℂ] H) * (B * B) * star (R g : H →L[ℂ] H) :=
+    ⟨_, rfl⟩
+  have hFc : Continuous F := by
+    rw [hF]
+    exact (hR.mul continuous_const).mul hR.star
+  have h2 : ∀ g, ‖B ((R g : H →L[ℂ] H) ψ)‖ ^ 2 = (⟪ψ, F g⁻¹ ψ⟫_ℂ).re := fun g => by
+    have e1 : ((R g⁻¹ : unitary (H →L[ℂ] H)) : H →L[ℂ] H) = star (R g : H →L[ℂ] H) := by
+      rw [map_inv]
+      rfl
+    have e3 : F g⁻¹ = star (R g : H →L[ℂ] H) * (B * B) * (R g : H →L[ℂ] H) := by
+      rw [hF]
+      change (R g⁻¹ : H →L[ℂ] H) * (B * B) * star (R g⁻¹ : H →L[ℂ] H) = _
+      rw [e1, star_star]
+    rw [e3, norm_sq_apply_eq_re_inner hB, mul_apply_eq_comp (star _ * _), mul_apply_eq_comp (star _),
+      ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+  have h3 : ∫ g, (⟪ψ, F g⁻¹ ψ⟫_ℂ).re ∂haarι ι = (⟪ψ, (∫ g, F g ∂haarι ι) ψ⟫_ℂ).re := by
+    rw [Rqc.re_inner_integral_apply (Rqc.integrable_of_continuous _ hFc)]
+    exact integral_inv_eq_self (fun g => (⟪ψ, F g ψ⟫_ℂ).re) (haarι ι)
+  rw [← hF] at hD
+  rw [integral_congr_ae (.of_forall h2), h3]
+  exact Rqc.re_inner_le_of_le hD ψ
+
+theorem isStrictlyPositive_shiftRpow (hL : 0 < L) (hA : 0 ≤ A) (r : ℝ) : IsStrictlyPositive (shiftRpow L A r) := by
+  have h1 : ∀ r' : ℝ, shiftRpow L A r' * shiftRpow L A (-r') = 1 := fun r' => by
+    rw [← Rqc.shiftRpow_add hL hA, add_neg_cancel, Rqc.shiftRpow_zero hA]
+  have h2 := h1 (-r)
+  rw [neg_neg] at h2
+  exact IsStrictlyPositive.iff_of_unital.2 ⟨cfc_nonneg fun z hz =>
+    Real.rpow_nonneg (add_nonneg hL.le (spectrum_nonneg_of_nonneg hA hz)) _, ⟨⟨_, _, h1 r, h2⟩, rfl⟩⟩
+
+/-- `ln(L + A)`. -/
+def shiftLog (L : ℝ) (A : H →L[ℂ] H) : H →L[ℂ] H := cfc (fun z : ℝ => Real.log (L + z)) A
+
+theorem isSelfAdjoint_shiftLog (L : ℝ) (A : H →L[ℂ] H) : IsSelfAdjoint (shiftLog L A) := cfc_predicate _ _
+
+variable [FiniteDimensional ℂ H]
+
+theorem shiftLog_apply_of_eigenvector (hA : IsSelfAdjoint A) {ψ : H} {c : ℝ} (h : A ψ = (c : ℂ) • ψ) (L : ℝ) :
+    shiftLog L A ψ = ((Real.log (L + c) : ℝ) : ℂ) • ψ := Rqc.cfc_apply_of_eigenvector hA h _
+
+theorem log_shiftRpow (hL : 0 < L) (hA : 0 ≤ A) (r : ℝ) : CFC.log (shiftRpow L A r) = r • shiftLog L A :=
+  Rqc.clm_ext_of_eigenvectors (IsSelfAdjoint.of_nonneg hA) fun c v hv => by
+    rcases eq_or_ne v 0 with rfl | hv0
+    · rw [map_zero, map_zero]
+    have hc := Rqc.eigenvalue_nonneg_of_nonneg hA hv0 hv
+    have h1 : CFC.log (shiftRpow L A r) v = ((Real.log ((L + c) ^ r) : ℝ) : ℂ) • v :=
+      Rqc.cfc_apply_of_eigenvector (Rqc.isSelfAdjoint_shiftRpow _ _)
+        (Rqc.shiftRpow_apply_of_eigenvector hL hA hv r) _
+    rw [h1, Rqc.real_smul_clm_eq, _root_.smul_apply, shiftLog_apply_of_eigenvector (IsSelfAdjoint.of_nonneg hA) hv,
+      smul_smul, ← Complex.ofReal_mul, Real.log_rpow (by linarith only [hL, hc])]
+
+/-- The logarithm of `20 (L + W)^(-1/512) (1 + E)^b` for commuting `W` and `E`. -/
+theorem log_edge_le (hL : 0 < L) (hW : 0 ≤ W) (hE : 0 ≤ E) (cEW : Commute W E) (b : ℝ) :
+    CFC.log ((20 : ℝ) • (shiftRpow L W (-(1 / 512)) * shiftRpow 1 E b)) ≤
+      Real.log 20 • (1 : H →L[ℂ] H) + (-(1 / 512) : ℝ) • shiftLog L W + b • shiftLog 1 E := by
+  have hWs := IsSelfAdjoint.of_nonneg hW
+  have hEs := IsSelfAdjoint.of_nonneg hE
+  obtain ⟨Z, hZ⟩ : ∃ Z, Z = (20 : ℝ) • (shiftRpow L W (-(1 / 512)) * shiftRpow 1 E b) := ⟨_, rfl⟩
+  rw [← hZ]
+  have cGW := Rqc.commute_shiftRpow (L := 1) cEW b
+  have cWG := (Rqc.commute_shiftRpow (L := L) cGW.symm (-(1 / 512))).symm
+  have cWE := (Rqc.commute_shiftRpow (L := L) cEW.symm (-(1 / 512))).symm
+  have cWW : Commute (shiftRpow L W (-(1 / 512))) W := (Rqc.commute_shiftRpow (Commute.refl _) _).symm
+  have cGE : Commute (shiftRpow 1 E b) E := (Rqc.commute_shiftRpow (Commute.refl _) _).symm
+  have hZsa : IsSelfAdjoint Z := by
+    rw [hZ]
+    exact Rqc.isSelfAdjoint_real_smul _ (((Rqc.isSelfAdjoint_shiftRpow _ _).commute_iff
+      (Rqc.isSelfAdjoint_shiftRpow _ _)).1 cWG)
+  have cZW : Commute Z W := by
+    rw [hZ, Rqc.real_smul_clm_eq]
+    exact (cWW.mul_left cGW.symm).smul_left _
+  have cZE : Commute Z E := by
+    rw [hZ, Rqc.real_smul_clm_eq]
+    exact (cWE.mul_left cGE).smul_left _
+  have cLW : Commute (shiftLog L W) W := (Commute.refl _).cfc_real _
+  have cLE : Commute (shiftLog L W) E := cEW.cfc_real _
+  have cEW' : Commute (shiftLog 1 E) W := cEW.symm.cfc_real _
+  have cEE : Commute (shiftLog 1 E) E := (Commute.refl _).cfc_real _
+  have cB : ∀ {T : H →L[ℂ] H}, Commute (shiftLog L W) T → Commute (shiftLog 1 E) T →
+      Commute (Real.log 20 • (1 : H →L[ℂ] H) + (-(1 / 512) : ℝ) • shiftLog L W + b • shiftLog 1 E) T :=
+    fun {T} h2 h3 => by
+      rw [Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq]
+      exact (((Commute.one_left T).smul_left _).add_left (h2.smul_left _)).add_left (h3.smul_left _)
+  refine Rqc.le_of_joint_eigenvectors (V := W) (W := E) (cfc_predicate (p := IsSelfAdjoint) Real.log Z)
+    (((Rqc.isSelfAdjoint_real_smul _ (IsSelfAdjoint.one _)).add
+      (Rqc.isSelfAdjoint_real_smul _ (isSelfAdjoint_shiftLog _ _))).add
+        (Rqc.isSelfAdjoint_real_smul _ (isSelfAdjoint_shiftLog _ _)))
+    hWs hEs cEW (cZW.cfc_real _) (cZE.cfc_real _) (cB cLW cEW') (cB cLE cEE) fun w l ψ hψ hw hl => ?_
+  have hw0 := Rqc.eigenvalue_nonneg_of_nonneg hW hψ hw
+  have hl0 := Rqc.eigenvalue_nonneg_of_nonneg hE hψ hl
+  have hLw : 0 < L + w := by linarith only [hL, hw0]
+  have h1l : 0 < 1 + l := by linarith only [hl0]
+  have h3 : Z ψ = ((20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b) : ℝ) : ℂ) • ψ := by
+    rw [hZ, Rqc.real_smul_clm_eq, _root_.smul_apply, mul_apply_eq_comp,
+      Rqc.shiftRpow_apply_of_eigenvector zero_lt_one hE hl, map_smul, Rqc.shiftRpow_apply_of_eigenvector hL hW hw,
+      smul_smul, smul_smul, ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+    congr 2
+    ring
+  have h4 : CFC.log Z ψ = ((Real.log (20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b)) : ℝ) : ℂ) • ψ :=
+    Rqc.cfc_apply_of_eigenvector hZsa h3 _
+  have h5 : Real.log (20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b)) =
+      Real.log 20 + -(1 / 512) * Real.log (L + w) + b * Real.log (1 + l) := by
+    rw [Real.log_mul (by norm_num) (mul_pos (Real.rpow_pos_of_pos hLw _) (Real.rpow_pos_of_pos h1l _)).ne',
+      Real.log_mul (Real.rpow_pos_of_pos hLw _).ne' (Real.rpow_pos_of_pos h1l _).ne', Real.log_rpow hLw,
+      Real.log_rpow h1l, add_assoc]
+  refine le_of_eq ?_
+  rw [h4, h5, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, _root_.add_apply, _root_.add_apply,
+    _root_.smul_apply, _root_.smul_apply, _root_.smul_apply, one_apply_eq_self, shiftLog_apply_of_eigenvector hWs hw,
+    shiftLog_apply_of_eigenvector hEs hl, smul_smul, smul_smul, ← add_smul, ← add_smul, ← Complex.ofReal_mul,
+    ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_add]
+
+/-- The logarithm of the inequality for powers. -/
+theorem shiftLog_le_of_shiftRpow_le (hL : 0 < L) (hV : 0 ≤ V) (hW : 0 ≤ W) (hE : 0 ≤ E) (cEW : Commute W E) {b : ℝ}
+    (h : shiftRpow L V (-(1 / 512)) ≤ (20 : ℝ) • (shiftRpow L W (-(1 / 512)) * shiftRpow 1 E b)) :
+    shiftLog L W ≤ shiftLog L V + (512 * b) • shiftLog 1 E + (512 * Real.log 20) • (1 : H →L[ℂ] H) := by
+  have h3 := (CFC.log_le_log h (isStrictlyPositive_shiftRpow hL hV _)).trans (log_edge_le hL hW hE cEW b)
+  rw [log_shiftRpow hL hV, ← sub_nonneg] at h3
+  rw [← sub_nonneg]
+  refine (smul_nonneg (by norm_num : (0 : ℝ) ≤ 512) h3).trans_eq ?_
+  module
+
+/-- **From one shell to all.** On the part of an eigenvector of `W` with `⌊E⌋ = s` let `(L + V)^(-1/512)` be at most
+`10 (s + 1)^(2m)` times `(L + W)^(-1/512)`. Then it is at most `20 (L + W)^(-1/512) (1 + E)^(2m+2)`. -/
+theorem shiftRpow_le_of_shells (hL : 0 < L) (hV : 0 ≤ V) (hW : 0 ≤ W) (hE : 0 ≤ E) (cVW : Commute W V)
+    (cEW : Commute W E) (m : ℕ) (h : ∀ (w : ℝ) (φ : H), W φ = (w : ℂ) • φ → ∀ s : ℕ,
+      ‖shiftRpow L V (-(1 / 1024)) (shell E s φ)‖ ^ 2 ≤
+        10 * (L + w) ^ (-(1 / 512) : ℝ) * ((s : ℝ) + 1) ^ (2 * m) * ‖shell E s φ‖ ^ 2) :
+    shiftRpow L V (-(1 / 512)) ≤
+      (20 : ℝ) • (shiftRpow L W (-(1 / 512)) * shiftRpow 1 E ((2 * m + 2 : ℕ) : ℝ)) := by
+  have hWs := IsSelfAdjoint.of_nonneg hW
+  have cGW := Rqc.commute_shiftRpow (L := 1) cEW ((2 * m + 2 : ℕ) : ℝ)
+  have cWG := (Rqc.commute_shiftRpow (L := L) cGW.symm (-(1 / 512))).symm
+  have cWW : Commute W (shiftRpow L W (-(1 / 512))) := Rqc.commute_shiftRpow (Commute.refl _) _
+  have cA := (Rqc.commute_shiftRpow (L := L) cVW (-(1 / 512))).symm
+  have cB : Commute ((20 : ℝ) • (shiftRpow L W (-(1 / 512)) * shiftRpow 1 E ((2 * m + 2 : ℕ) : ℝ))) W := by
+    rw [Rqc.real_smul_clm_eq]
+    exact (cWW.symm.mul_left cGW.symm).smul_left _
+  refine Rqc.le_of_joint_eigenvectors (V := W) (W := W) (Rqc.isSelfAdjoint_shiftRpow _ _)
+    (Rqc.isSelfAdjoint_real_smul _ (((Rqc.isSelfAdjoint_shiftRpow _ _).commute_iff
+      (Rqc.isSelfAdjoint_shiftRpow _ _)).1 cWG))
+    hWs hWs (Commute.refl _) cA cA cB cB fun w _ φ hφ0 hw _ => ?_
+  have hw0 := Rqc.eigenvalue_nonneg_of_nonneg hW hφ0 hw
+  obtain ⟨a, ha⟩ : ∃ a, a = (L + w) ^ (-(1 / 512) : ℝ) := ⟨_, rfl⟩
+  have ha0 : 0 ≤ a := by
+    rw [ha]
+    exact Real.rpow_nonneg (by linarith only [hL, hw0]) _
+  -- the left side is a norm
+  have h1 : (⟪φ, shiftRpow L V (-(1 / 512)) φ⟫_ℂ).re = ‖shiftRpow L V (-(1 / 1024)) φ‖ ^ 2 := by
+    have e2 : shiftRpow L V (-(1 / 512)) = shiftRpow L V (-(1 / 1024)) * shiftRpow L V (-(1 / 1024)) := by
+      rw [← Rqc.shiftRpow_add hL hV]
+      norm_num
+    rw [e2, norm_sq_apply_eq_re_inner (Rqc.isSelfAdjoint_shiftRpow _ _)]
+  have h2 := h w φ hw
+  rw [← ha] at h2
+  have h3 := norm_sq_apply_le_of_shells hE (mul_nonneg (by norm_num) ha0) m φ h2
+  rw [h1]
+  refine h3.trans_eq ?_
+  rw [Rqc.real_smul_clm_eq, _root_.smul_apply, cWG.eq, mul_apply_eq_comp, Rqc.shiftRpow_apply_of_eigenvector hL hW hw,
+    map_smul, inner_smul_right, inner_smul_right, Complex.re_ofReal_mul, Complex.re_ofReal_mul, ← ha]
+  ring
+
+end Abstract
+
 /-! ## The number of functions of a given degree -/
 
 theorem add_choose_le (m s : ℕ) : (m + s).choose m ≤ (s + 1) ^ m := by
@@ -192,15 +381,7 @@ variable {n q t : ℕ} {α : Type} [Fintype α] [DecidableEq α] {S : Finset (Fi
 
 /-- The eigenvalues of `regionV` are nonnegative. -/
 theorem eigenvalue_regionV_nonneg {ψ : OpSpace n q t α} (hψ : ψ ≠ 0) {c : ℝ}
-    (h : regionV q t α S ψ = (c : ℂ) • ψ) : 0 ≤ c := by
-  have h5 : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
-    rw [inner_self_eq_norm_sq_to_K]
-    norm_cast
-  have h6 := (ContinuousLinearMap.nonneg_iff_isPositive.1
-    (regionV_nonneg (q := q) (t := t) (α := α) S)).re_inner_nonneg_right ψ
-  rw [h, inner_smul_right, h5, ← Complex.ofReal_mul] at h6
-  have h7 : 0 ≤ c * ‖ψ‖ ^ 2 := h6
-  exact le_of_mul_le_mul_right (by rwa [zero_mul]) (pow_pos (norm_pos_iff.2 hψ) 2)
+    (h : regionV q t α S ψ = (c : ℂ) • ψ) : 0 ≤ c := Rqc.eigenvalue_nonneg_of_nonneg (regionV_nonneg S) hψ h
 
 theorem continuous_R_region (S : Finset (Fin n)) : Continuous fun g : UG (↥S → Fin q) =>
     ((refAction n q t α).R (embFstU (splitReg S q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α) :=
@@ -230,8 +411,8 @@ theorem vecE_eq_integral_of_regionLow {s : ℕ} {X : Matrix (PReg n q t 0 × α)
   rw [refAction_R_vecE]
   rfl
 
-/-- **An operator on a vector of low degree** is bounded by its average over the unitaries on the region, times the number
-of functions of this degree. -/
+/-- **An operator on a vector of low degree** is bounded by its average over the unitaries on the region, times the
+number of functions of this degree. -/
 theorem norm_sq_apply_le_of_regionLow {s : ℕ} {ψ : OpSpace n q t α} (hψ : hsCLM (regionLow s t S α) ψ = ψ)
     (T : OpSpace n q t α →L[ℂ] OpSpace n q t α) :
     ‖T ψ‖ ^ 2 ≤ ((s : ℝ) + 1) ^ (2 * (q ^ S.card) ^ 2) * ∫ g, ‖T (((refAction n q t α).R (embFstU (splitReg S q) g) :
@@ -283,16 +464,21 @@ theorem norm_sq_apply_le_of_regionLow {s : ℕ} {ψ : OpSpace n q t α} (hψ : h
 /-- The part of a vector on which `regionV S` has integer part `s` has degree at most `s`. -/
 theorem regionLow_shell (hq : 1 ≤ q) (S : Finset (Fin n)) (s : ℕ) (φ : OpSpace n q t α) :
     hsCLM (regionLow s t S α) (shell (regionV q t α S) s φ) = shell (regionV q t α S) s φ := by
-  have h : hsCLM (regionLow s t S α) * shell (regionV q t α S) s = shell (regionV q t α S) s :=
-    Rqc.clm_ext_of_eigenvectors (isSelfAdjoint_regionV S) fun c v hv => by
-      rw [mul_apply_eq_comp, shell_apply_of_eigenvector (isSelfAdjoint_regionV S) hv, map_smul]
-      split_ifs with h1
-      · obtain ⟨X, rfl⟩ := (vecE (ι := PReg n q t 0 × α)).surjective v
-        have h2 : c < s + 1 := by
-          have h3 := Nat.lt_floor_add_one c
-          rwa [h1] at h3
-        rw [Rqc.hsCLM_vecE, regionLow_eq_self_of_eigenvector hq hv h2]
-      · rw [Complex.ofReal_zero, zero_smul, zero_smul]
+  obtain ⟨V, hV⟩ : ∃ V, V = regionV q t α S := ⟨_, rfl⟩
+  have hVs : IsSelfAdjoint V := by
+    rw [hV]
+    exact isSelfAdjoint_regionV S
+  rw [← hV]
+  have h : hsCLM (regionLow s t S α) * shell V s = shell V s := Rqc.clm_ext_of_eigenvectors hVs fun c v hv => by
+    rw [mul_apply_eq_comp, shell_apply_of_eigenvector hVs hv, map_smul]
+    split_ifs with h1
+    · obtain ⟨X, rfl⟩ := (vecE (ι := PReg n q t 0 × α)).surjective v
+      have h2 : c < s + 1 := by
+        have h3 := Nat.lt_floor_add_one c
+        rwa [h1] at h3
+      rw [hV] at hv
+      rw [Rqc.hsCLM_vecE, regionLow_eq_self_of_eigenvector hq hv h2]
+    · rw [Complex.ofReal_zero, zero_smul, zero_smul]
   exact DFunLike.congr_fun h φ
 
 end LowDegree
@@ -312,61 +498,34 @@ theorem integral_norm_sq_gate_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverage
       (((refAction n q t α).R (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α) ψ)‖ ^ 2
         ∂haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q) ≤ 10 * ((L + w) ^ (-(1 / 512) : ℝ) * ‖ψ‖ ^ 2) := by
   have hL0 : 0 < L := zero_lt_one.trans_le hL
-  set P := refAction n q t α with hP
-  let F : UG (↥({x} ∪ {y} : Finset (Fin n)) → Fin q) → OpSpace n q t α →L[ℂ] OpSpace n q t α := fun g =>
-    (P.R (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α) *
-      shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) *
-        star (P.R (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α)
-  have hFc : Continuous F :=
-    ((continuous_R_region ({x} ∪ {y})).mul continuous_const).mul (continuous_R_region ({x} ∪ {y})).star
-  have h1 : ∫ g, F g ∂haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q) ≤
-      (1 / 10 : ℝ) ^ (-(1 / 512) : ℝ) • shiftRpow L (regionV q t α (R ∪ ({x} ∪ {y}))) (-(1 / 512)) :=
-    (Rqc.integral_reindexUG (twoSites hxy q).symm F).symm.trans_le (integral_gate_shiftRpow_le P hq hb hR hxy)
-  have h2 : ∀ g, ‖shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024))
-      ((P.R (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α) ψ)‖ ^ 2 =
-        (⟪ψ, F g⁻¹ ψ⟫_ℂ).re := fun g => by
-    obtain ⟨U, hU⟩ : ∃ U : OpSpace n q t α →L[ℂ] OpSpace n q t α, U = P.R (embFstU (splitReg ({x} ∪ {y}) q) g) :=
-      ⟨_, rfl⟩
-    have e1 : ((P.R (embFstU (splitReg ({x} ∪ {y}) q) g⁻¹) : unitary (OpSpace n q t α →L[ℂ] OpSpace n q t α)) :
-        OpSpace n q t α →L[ℂ] OpSpace n q t α) = star U := by
-      rw [map_inv, map_inv, hU]
-      rfl
-    obtain ⟨B, hB⟩ : ∃ B, B = shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) := ⟨_, rfl⟩
-    have hBsa : IsSelfAdjoint B := by
-      rw [hB]
-      exact Rqc.isSelfAdjoint_shiftRpow _ _
-    have e2 : shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) = B * B := by
-      rw [hB, ← Rqc.shiftRpow_add hL0 (regionV_nonneg _)]
-      norm_num
-    have e3 : F g⁻¹ = star U * (B * B) * U := by
-      change (P.R (embFstU (splitReg ({x} ∪ {y}) q) g⁻¹) : OpSpace n q t α →L[ℂ] OpSpace n q t α) *
-        shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) *
-          star (P.R (embFstU (splitReg ({x} ∪ {y}) q) g⁻¹) : OpSpace n q t α →L[ℂ] OpSpace n q t α) = _
-      rw [e1, e2, star_star]
-    have e4 : ⟪ψ, (star U * (B * B) * U) ψ⟫_ℂ = ⟪B (U ψ), B (U ψ)⟫_ℂ := by
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
-        ContinuousLinearMap.adjoint_inner_right]
-      exact (hBsa.isSymmetric (U ψ) (B (U ψ))).symm
-    rw [e3, e4, ← hU, ← hB, inner_self_eq_norm_sq_to_K]
-    norm_cast
-  have h3 : ∫ g, (⟪ψ, F g⁻¹ ψ⟫_ℂ).re ∂haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q) =
-      (⟪ψ, (∫ g, F g ∂haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q)) ψ⟫_ℂ).re := by
-    rw [Rqc.re_inner_integral_apply (Rqc.integrable_of_continuous _ hFc)]
-    exact integral_inv_eq_self (fun g => (⟪ψ, F g ψ⟫_ℂ).re) (haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q))
-  have h4 := Rqc.re_inner_le_of_le h1 ψ
-  have h5 : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
-    rw [inner_self_eq_norm_sq_to_K]
-    norm_cast
-  rw [Rqc.real_smul_clm_eq, _root_.smul_apply, inner_smul_right, Complex.re_ofReal_mul,
-    Rqc.shiftRpow_apply_of_eigenvector hL0 (regionV_nonneg _) hψ, inner_smul_right, h5, ← Complex.ofReal_mul,
-    Complex.ofReal_re] at h4
-  rw [integral_congr_ae (.of_forall h2), h3]
   rcases eq_or_ne ψ 0 with hψ0 | hψ0
-  · rw [hψ0, map_zero, inner_zero_right, Complex.zero_re, norm_zero]
-    norm_num
+  · simp only [hψ0, map_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, integral_zero,
+      mul_zero, le_refl]
   have hw := eigenvalue_regionV_nonneg hψ0 hψ
-  exact h4.trans (mul_le_mul_of_nonneg_right tenth_rpow_le
-    (mul_nonneg (Real.rpow_nonneg (by linarith only [hL0, hw]) _) (sq_nonneg _)))
+  obtain ⟨B, hB⟩ : ∃ B, B = shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) := ⟨_, rfl⟩
+  have hBsa : IsSelfAdjoint B := by
+    rw [hB]
+    exact Rqc.isSelfAdjoint_shiftRpow _ _
+  have e2 : shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) = B * B := by
+    rw [hB, ← Rqc.shiftRpow_add hL0 (regionV_nonneg _)]
+    norm_num
+  have h0 := integral_gate_shiftRpow_le (refAction n q t α) hq hb hR hxy
+  have h1 : ∫ g, ((refAction n q t α).R (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α) *
+      shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) * star ((refAction n q t α).R
+        (embFstU (splitReg ({x} ∪ {y}) q) g) : OpSpace n q t α →L[ℂ] OpSpace n q t α)
+          ∂haarι (↥({x} ∪ {y} : Finset (Fin n)) → Fin q) ≤
+      (1 / 10 : ℝ) ^ (-(1 / 512) : ℝ) • shiftRpow L (regionV q t α (R ∪ ({x} ∪ {y}))) (-(1 / 512)) :=
+    (Rqc.integral_reindexUG (twoSites hxy q).symm _).symm.trans_le h0
+  rw [e2] at h1
+  have h2 := integral_norm_sq_rotate_le ((refAction n q t α).R.comp (embFstU (splitReg ({x} ∪ {y}) q)))
+    (continuous_R_region ({x} ∪ {y})) hBsa h1 ψ
+  rw [← hB]
+  refine h2.trans ?_
+  rw [Rqc.real_smul_clm_eq, _root_.smul_apply, inner_smul_right, Complex.re_ofReal_mul,
+    Rqc.shiftRpow_apply_of_eigenvector hL0 (regionV_nonneg _) hψ, inner_smul_right, inner_self_eq_ofReal_norm_sq,
+    ← Complex.ofReal_mul, Complex.ofReal_re]
+  exact mul_le_mul_of_nonneg_right tenth_rpow_le
+    (mul_nonneg (Real.rpow_nonneg (by linarith only [hL0, hw]) _) (sq_nonneg _))
 
 /-- **The inequality for powers**: `(L + V_(R ∪ x))^(-1/512) ≤ 20 (L + V_(R ∪ {x, y}))^(-1/512) (1 + V_{x,y})^b` with
 `b = 2 q⁴ + 2`. -/
@@ -382,59 +541,17 @@ theorem shiftRpow_edge_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q
     commute_regionV (Or.inr (Or.inl (Finset.union_subset_union (Finset.Subset.refl _) Finset.subset_union_left)))
   have cEW : Commute (regionV q t α (R ∪ ({x} ∪ {y}))) (regionV q t α ({x} ∪ {y})) :=
     commute_regionV (Or.inr (Or.inl Finset.subset_union_right))
-  have cGW := Rqc.commute_shiftRpow (L := 1) cEW ((2 * (q ^ 2) ^ 2 + 2 : ℕ) : ℝ)
-  have cWG := (Rqc.commute_shiftRpow (L := L) cGW.symm (-(1 / 512))).symm
-  have cWW : Commute (regionV q t α (R ∪ ({x} ∪ {y}))) (shiftRpow L (regionV q t α (R ∪ ({x} ∪ {y}))) (-(1 / 512))) :=
-    Rqc.commute_shiftRpow (Commute.refl _) _
-  have cA := (Rqc.commute_shiftRpow (L := L) cUW (-(1 / 512))).symm
-  have cB : Commute ((20 : ℝ) • (shiftRpow L (regionV q t α (R ∪ ({x} ∪ {y}))) (-(1 / 512)) *
-      shiftRpow 1 (regionV q t α ({x} ∪ {y})) ((2 * (q ^ 2) ^ 2 + 2 : ℕ) : ℝ))) (regionV q t α (R ∪ ({x} ∪ {y}))) := by
-    rw [Rqc.real_smul_clm_eq]
-    exact (cWW.symm.mul_left cGW.symm).smul_left _
-  refine Rqc.le_of_joint_eigenvectors (V := regionV q t α (R ∪ ({x} ∪ {y}))) (W := regionV q t α (R ∪ ({x} ∪ {y})))
-    (Rqc.isSelfAdjoint_shiftRpow _ _)
-    (Rqc.isSelfAdjoint_real_smul _ (((Rqc.isSelfAdjoint_shiftRpow _ _).commute_iff
-      (Rqc.isSelfAdjoint_shiftRpow _ _)).1 cWG))
-    (isSelfAdjoint_regionV _) (isSelfAdjoint_regionV _) (Commute.refl _) cA cA cB cB fun w _ φ hφ0 hw _ => ?_
-  have hw0 := eigenvalue_regionV_nonneg hφ0 hw
-  obtain ⟨a, ha⟩ : ∃ a, a = (L + w) ^ (-(1 / 512) : ℝ) := ⟨_, rfl⟩
-  have ha0 : 0 ≤ a := by
-    rw [ha]
-    exact Real.rpow_nonneg (by linarith only [hL0, hw0]) _
-  -- the left side is a norm
-  have h1 : (⟪φ, shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) φ⟫_ℂ).re =
-      ‖shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) φ‖ ^ 2 := by
-    have e2 : shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 512)) =
-        shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) * shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) := by
-      rw [← Rqc.shiftRpow_add hL0 (regionV_nonneg _)]
-      norm_num
-    have e3 := (Rqc.isSelfAdjoint_shiftRpow (L := L) (regionV q t α (R ∪ {x})) (-(1 / 1024))).isSymmetric φ
-      (shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) φ)
-    rw [e2, mul_apply_eq_comp]
-    refine (congrArg Complex.re e3.symm).trans ?_
-    change (⟪shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) φ,
-      shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) φ⟫_ℂ).re = _
-    rw [inner_self_eq_norm_sq_to_K]
-    norm_cast
-  -- one shell
-  have h2 : ∀ s : ℕ, ‖shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)) (shell (regionV q t α ({x} ∪ {y})) s φ)‖ ^ 2 ≤
-      10 * a * ((s : ℝ) + 1) ^ (2 * (q ^ 2) ^ 2) * ‖shell (regionV q t α ({x} ∪ {y})) s φ‖ ^ 2 := fun s => by
-    have h3 := norm_sq_apply_le_of_regionLow (regionLow_shell (t := t) (α := α) hq ({x} ∪ {y}) s φ)
-      (shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)))
-    rw [hcard] at h3
-    have h4 : regionV q t α (R ∪ ({x} ∪ {y})) (shell (regionV q t α ({x} ∪ {y})) s φ) =
-        (w : ℂ) • shell (regionV q t α ({x} ∪ {y})) s φ :=
-      Rqc.apply_eigenvector_of_commute (cEW.symm.cfc_real _) hw
-    have h5 := integral_norm_sq_gate_le hq hL hb hR hxy h4
-    rw [← ha] at h5
-    refine (h3.trans (mul_le_mul_of_nonneg_left h5 (by positivity))).trans_eq ?_
-    ring
-  have h3 := norm_sq_apply_le_of_shells (regionV_nonneg ({x} ∪ {y})) (mul_nonneg (by norm_num) ha0) ((q ^ 2) ^ 2) φ h2
-  rw [h1]
-  refine h3.trans_eq ?_
-  rw [Rqc.real_smul_clm_eq, _root_.smul_apply, cWG.eq, mul_apply_eq_comp,
-    Rqc.shiftRpow_apply_of_eigenvector hL0 (regionV_nonneg _) hw, map_smul, inner_smul_right, inner_smul_right,
-    Complex.re_ofReal_mul, Complex.re_ofReal_mul, ← ha]
+  refine shiftRpow_le_of_shells hL0 (regionV_nonneg _) (regionV_nonneg _) (regionV_nonneg _) cUW cEW ((q ^ 2) ^ 2)
+    fun w φ hw s => ?_
+  have h3 := norm_sq_apply_le_of_regionLow (regionLow_shell (t := t) (α := α) hq ({x} ∪ {y}) s φ)
+    (shiftRpow L (regionV q t α (R ∪ {x})) (-(1 / 1024)))
+  rw [hcard] at h3
+  have h4 : regionV q t α (R ∪ ({x} ∪ {y})) (shell (regionV q t α ({x} ∪ {y})) s φ) =
+      (w : ℂ) • shell (regionV q t α ({x} ∪ {y})) s φ :=
+    Rqc.apply_eigenvector_of_commute (cEW.symm.cfc_real _) hw
+  have h5 := integral_norm_sq_gate_le hq hL hb hR hxy h4
+  refine (h3.trans (mul_le_mul_of_nonneg_left h5 (by positivity))).trans_eq ?_
+  generalize ‖shell (regionV q t α ({x} ∪ {y})) s φ‖ = z
   ring
 
 end OneEdge
@@ -448,38 +565,18 @@ variable {n q t : ℕ} {α : Type} [Fintype α] [DecidableEq α] {U A : Finset (
 variable (q t α) in
 /-- `ln(L + V_S)` for the normalized Casimir operator `V_S` of the region `S`. -/
 def regionLog (L : ℝ) (S : Finset (Fin n)) : OpSpace n q t α →L[ℂ] OpSpace n q t α :=
-  cfc (fun z : ℝ => Real.log (L + z)) (regionV q t α S)
+  shiftLog L (regionV q t α S)
 
 theorem isSelfAdjoint_regionLog (L : ℝ) (S : Finset (Fin n)) : IsSelfAdjoint (regionLog q t α L S) :=
-  cfc_predicate _ _
+  isSelfAdjoint_shiftLog _ _
 
 theorem regionLog_apply_of_eigenvector {S : Finset (Fin n)} {ψ : OpSpace n q t α} {c : ℝ}
     (h : regionV q t α S ψ = (c : ℂ) • ψ) (L : ℝ) : regionLog q t α L S ψ = ((Real.log (L + c) : ℝ) : ℂ) • ψ :=
-  Rqc.cfc_apply_of_eigenvector (isSelfAdjoint_regionV S) h _
-
-theorem isStrictlyPositive_shiftRpow_regionV (hL : 0 < L) (S : Finset (Fin n)) (r : ℝ) :
-    IsStrictlyPositive (shiftRpow L (regionV q t α S) r) := by
-  have h1 : ∀ r' : ℝ, shiftRpow L (regionV q t α S) r' * shiftRpow L (regionV q t α S) (-r') = 1 := fun r' => by
-    rw [← Rqc.shiftRpow_add hL (regionV_nonneg _), add_neg_cancel, Rqc.shiftRpow_zero (regionV_nonneg _)]
-  have h2 := h1 (-r)
-  rw [neg_neg] at h2
-  exact IsStrictlyPositive.iff_of_unital.2 ⟨cfc_nonneg fun z hz =>
-    Real.rpow_nonneg (add_nonneg hL.le (spectrum_nonneg_of_nonneg (regionV_nonneg _) hz)) _, ⟨⟨_, _, h1 r, h2⟩, rfl⟩⟩
-
-theorem log_shiftRpow_regionV (hL : 0 < L) (S : Finset (Fin n)) (r : ℝ) :
-    CFC.log (shiftRpow L (regionV q t α S) r) = r • regionLog q t α L S :=
-  Rqc.clm_ext_of_eigenvectors (isSelfAdjoint_regionV S) fun c v hv => by
-    rcases eq_or_ne v 0 with rfl | hv0
-    · rw [map_zero, map_zero]
-    have hc := eigenvalue_regionV_nonneg hv0 hv
-    have h1 : CFC.log (shiftRpow L (regionV q t α S) r) v = ((Real.log ((L + c) ^ r) : ℝ) : ℂ) • v :=
-      Rqc.cfc_apply_of_eigenvector (Rqc.isSelfAdjoint_shiftRpow _ _)
-        (Rqc.shiftRpow_apply_of_eigenvector hL (regionV_nonneg _) hv r) _
-    rw [h1, Rqc.real_smul_clm_eq, _root_.smul_apply, regionLog_apply_of_eigenvector hv, smul_smul, ← Complex.ofReal_mul,
-      Real.log_rpow (by linarith only [hL, hc])]
+  shiftLog_apply_of_eigenvector (isSelfAdjoint_regionV S) h _
 
 /-- **Lemma 1 with given constants**: the logarithm of the Casimir operator is subadditive along an edge. -/
-theorem regionLog_insert_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (hx : x ∈ U) (hy : y ∉ U) :
+theorem regionLog_insert_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (hx : x ∈ U)
+    (hy : y ∉ U) :
     regionLog q t α L (insert y U) ≤ regionLog q t α L U + (1024 * ((q : ℝ) ^ 4 + 1)) • regionLog q t α 1 {x, y} +
       (512 * Real.log 20) • (1 : OpSpace n q t α →L[ℂ] OpSpace n q t α) := by
   have hL0 : 0 < L := zero_lt_one.trans_le hL
@@ -496,85 +593,17 @@ theorem regionLog_insert_le (hq : 1 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound
   have hsub : ({x, y} : Finset (Fin n)) ⊆ insert y U := by
     rw [e3, ← e2]
     exact Finset.subset_union_right
-  obtain ⟨b, hbdef⟩ : ∃ b : ℝ, b = ((2 * (q ^ 2) ^ 2 + 2 : ℕ) : ℝ) := ⟨_, rfl⟩
-  have hb' : b = 2 * ((q : ℝ) ^ 4 + 1) := by
-    rw [hbdef]
+  have hb' : 512 * ((2 * (q ^ 2) ^ 2 + 2 : ℕ) : ℝ) = 1024 * ((q : ℝ) ^ 4 + 1) := by
     push_cast
     ring
-  rw [← hbdef] at h1
-  obtain ⟨Z, hZ⟩ : ∃ Z, Z = (20 : ℝ) • (shiftRpow L (regionV q t α (insert y U)) (-(1 / 512)) *
-    shiftRpow 1 (regionV q t α {x, y}) b) := ⟨_, rfl⟩
-  rw [← hZ] at h1
-  have cEW : Commute (regionV q t α (insert y U)) (regionV q t α {x, y}) := commute_regionV (Or.inr (Or.inl hsub))
-  have cGW := Rqc.commute_shiftRpow (L := 1) cEW b
-  have cWG := (Rqc.commute_shiftRpow (L := L) cGW.symm (-(1 / 512))).symm
-  have cWE := (Rqc.commute_shiftRpow (L := L) cEW.symm (-(1 / 512))).symm
-  have cWW : Commute (shiftRpow L (regionV q t α (insert y U)) (-(1 / 512))) (regionV q t α (insert y U)) :=
-    (Rqc.commute_shiftRpow (Commute.refl _) _).symm
-  have cGE : Commute (shiftRpow 1 (regionV q t α {x, y}) b) (regionV q t α {x, y}) :=
-    (Rqc.commute_shiftRpow (Commute.refl _) _).symm
-  have hZsa : IsSelfAdjoint Z := by
-    rw [hZ]
-    exact Rqc.isSelfAdjoint_real_smul _ (((Rqc.isSelfAdjoint_shiftRpow _ _).commute_iff
-      (Rqc.isSelfAdjoint_shiftRpow _ _)).1 cWG)
-  have cZW : Commute Z (regionV q t α (insert y U)) := by
-    rw [hZ, Rqc.real_smul_clm_eq]
-    exact (cWW.mul_left cGW.symm).smul_left _
-  have cZE : Commute Z (regionV q t α {x, y}) := by
-    rw [hZ, Rqc.real_smul_clm_eq]
-    exact (cWE.mul_left cGE).smul_left _
-  have cLW : Commute (regionLog q t α L (insert y U)) (regionV q t α (insert y U)) := (Commute.refl _).cfc_real _
-  have cLE : Commute (regionLog q t α L (insert y U)) (regionV q t α {x, y}) := cEW.cfc_real _
-  have cEW' : Commute (regionLog q t α 1 {x, y}) (regionV q t α (insert y U)) := cEW.symm.cfc_real _
-  have cEE : Commute (regionLog q t α 1 {x, y}) (regionV q t α {x, y}) := (Commute.refl _).cfc_real _
-  have cB : ∀ {V : OpSpace n q t α →L[ℂ] OpSpace n q t α}, Commute (regionLog q t α L (insert y U)) V →
-      Commute (regionLog q t α 1 {x, y}) V → Commute (Real.log 20 • (1 : OpSpace n q t α →L[ℂ] OpSpace n q t α) +
-        (-(1 / 512) : ℝ) • regionLog q t α L (insert y U) + b • regionLog q t α 1 {x, y}) V := fun {V} h2 h3 => by
-    rw [Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq]
-    exact (((Commute.one_left V).smul_left _).add_left (h2.smul_left _)).add_left (h3.smul_left _)
-  -- the logarithm of the right side
-  have h2 : CFC.log Z ≤ Real.log 20 • (1 : OpSpace n q t α →L[ℂ] OpSpace n q t α) +
-      (-(1 / 512) : ℝ) • regionLog q t α L (insert y U) + b • regionLog q t α 1 {x, y} := by
-    refine Rqc.le_of_joint_eigenvectors (V := regionV q t α (insert y U)) (W := regionV q t α {x, y})
-      (cfc_predicate (p := IsSelfAdjoint) Real.log Z)
-      (((Rqc.isSelfAdjoint_real_smul _ (IsSelfAdjoint.one _)).add
-        (Rqc.isSelfAdjoint_real_smul _ (isSelfAdjoint_regionLog _ _))).add
-          (Rqc.isSelfAdjoint_real_smul _ (isSelfAdjoint_regionLog _ _)))
-      (isSelfAdjoint_regionV _) (isSelfAdjoint_regionV _) cEW (cZW.cfc_real _) (cZE.cfc_real _) (cB cLW cEW') (cB cLE cEE)
-      fun w l ψ hψ hw hl => ?_
-    have hw0 := eigenvalue_regionV_nonneg hψ hw
-    have hl0 := eigenvalue_regionV_nonneg hψ hl
-    have hLw : 0 < L + w := by linarith only [hL0, hw0]
-    have h1l : 0 < 1 + l := by linarith only [hl0]
-    have h3 : Z ψ = ((20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b) : ℝ) : ℂ) • ψ := by
-      rw [hZ, Rqc.real_smul_clm_eq, _root_.smul_apply, mul_apply_eq_comp,
-        Rqc.shiftRpow_apply_of_eigenvector zero_lt_one (regionV_nonneg _) hl, map_smul,
-        Rqc.shiftRpow_apply_of_eigenvector hL0 (regionV_nonneg _) hw, smul_smul, smul_smul, ← Complex.ofReal_mul,
-        ← Complex.ofReal_mul]
-      congr 2
-      ring
-    have h4 : CFC.log Z ψ = ((Real.log (20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b)) : ℝ) : ℂ) • ψ :=
-      Rqc.cfc_apply_of_eigenvector hZsa h3 _
-    have h5 : Real.log (20 * ((L + w) ^ (-(1 / 512) : ℝ) * (1 + l) ^ b)) =
-        Real.log 20 + -(1 / 512) * Real.log (L + w) + b * Real.log (1 + l) := by
-      rw [Real.log_mul (by norm_num) (mul_pos (Real.rpow_pos_of_pos hLw _) (Real.rpow_pos_of_pos h1l _)).ne',
-        Real.log_mul (Real.rpow_pos_of_pos hLw _).ne' (Real.rpow_pos_of_pos h1l _).ne', Real.log_rpow hLw,
-        Real.log_rpow h1l, add_assoc]
-    refine le_of_eq ?_
-    rw [h4, h5, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, _root_.add_apply, _root_.add_apply,
-      _root_.smul_apply, _root_.smul_apply, _root_.smul_apply, one_apply_eq_self, regionLog_apply_of_eigenvector hw,
-      regionLog_apply_of_eigenvector hl, smul_smul, smul_smul, ← add_smul, ← add_smul, ← Complex.ofReal_mul,
-      ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_add]
-  have h3 := (CFC.log_le_log h1 (isStrictlyPositive_shiftRpow_regionV hL0 U _)).trans h2
-  rw [log_shiftRpow_regionV hL0, ← sub_nonneg] at h3
-  rw [← sub_nonneg]
-  refine (smul_nonneg (by norm_num : (0 : ℝ) ≤ 512) h3).trans_eq ?_
-  rw [hb']
-  module
+  have h2 := shiftLog_le_of_shiftRpow_le hL0 (regionV_nonneg U) (regionV_nonneg (insert y U)) (regionV_nonneg {x, y})
+    (commute_regionV (Or.inr (Or.inl hsub))) h1
+  rwa [hb'] at h2
 
-/-- **An averaged block**: for a vector `Y` that is invariant under the unitaries on a block `A` that meets `U`, the mean of
-the logarithm grows by at most a constant when `A` is added to `U`. -/
-theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (hAU : (A ∩ U).Nonempty)
+/-- **An averaged block**: for a vector `Y` that is invariant under the unitaries on a block `A` that meets `U`, the
+mean of the logarithm grows by at most a constant when `A` is added to `U`. -/
+theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1)
+    (hAU : (A ∩ U).Nonempty)
     {Y : OpSpace n q t α} (hY : hsCLM (regionCE t 0 α A) Y = Y) :
     (⟪Y, regionLog q t α L (U ∪ A) Y⟫_ℂ).re ≤
       (⟪Y, regionLog q t α L U Y⟫_ℂ).re + 4096 * (9 + 86 * (q : ℝ) ^ 6) * ‖Y‖ ^ 2 := by
@@ -595,7 +624,8 @@ theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageB
   have cUW : Commute (regionV q t α U) (regionV q t α (U ∪ A)) := commute_regionV (Or.inl Finset.subset_union_left)
   have cLU : Commute (regionLog q t α L U) (regionV q t α (U ∪ A)) := cUW.cfc_real _
   have cLW : Commute (regionLog q t α L (U ∪ A)) (regionV q t α (U ∪ A)) := (Commute.refl _).cfc_real _
-  have hconj : ∀ {T : OpSpace n q t α →L[ℂ] OpSpace n q t α}, IsSelfAdjoint T → IsSelfAdjoint (E * T * E) := fun {T} hT => by
+  have hconj : ∀ {T : OpSpace n q t α →L[ℂ] OpSpace n q t α}, IsSelfAdjoint T → IsSelfAdjoint (E * T * E) :=
+    fun {T} hT => by
     have h := hT.conjugate E
     rwa [hEp.isSelfAdjoint.star_eq] at h
   have key : E * regionLog q t α L (U ∪ A) * E ≤ E * regionLog q t α L U * E + (4096 * K) • E := by
@@ -622,12 +652,14 @@ theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageB
     have e2 : ⟪ψ, Z⟫_ℂ = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by rw [← hZZ, ← hEZ, hsym, ← hZ, hEZ]
     have e3 : (⟪ψ, ((4096 * K) • E) ψ⟫_ℂ).re = 4096 * K * ‖Z‖ ^ 2 := by
       rw [Rqc.real_smul_clm_eq, _root_.smul_apply, inner_smul_right, ← hZ, e2, ← Complex.ofReal_mul, Complex.ofReal_re]
-    rw [_root_.add_apply, inner_add_right, Complex.add_re, e1, e1, e3, regionLog_apply_of_eigenvector hvZ, inner_smul_right,
+    rw [_root_.add_apply, inner_add_right, Complex.add_re, e1, e1, e3, regionLog_apply_of_eigenvector hvZ,
+      inner_smul_right,
       hZZ, ← Complex.ofReal_mul, Complex.ofReal_re]
     -- the distribution of the Casimir operator of `U` in `Z`
     obtain ⟨N, p, l, hp, hl, hsum, hf, -⟩ := exists_spectral_weights (regionV_nonneg (q := q) (t := t) (α := α) U) Z
     have h1 : (⟪Z, regionLog q t α L U Z⟫_ℂ).re = ∑ i, p i * Real.log (L + l i) := hf _
-    have h2 : (⟪Z, shiftRpow L (regionV q t α U) (-(1 / 1024)) Z⟫_ℂ).re = ∑ i, p i * (L + l i) ^ (-(1 / 1024) : ℝ) := hf _
+    have h2 : (⟪Z, shiftRpow L (regionV q t α U) (-(1 / 1024)) Z⟫_ℂ).re =
+      ∑ i, p i * (L + l i) ^ (-(1 / 1024) : ℝ) := hf _
     have h3 : ∑ i, p i * (L + l i) ^ (-(1 / 1024) : ℝ) ≤
         Real.exp (4 * K) * ((L + v) ^ (-(1 / 1024) : ℝ) * ‖Z‖ ^ 2) := by
       have h4 := Rqc.re_inner_le_of_le hpow Z
@@ -652,7 +684,7 @@ theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageB
       have h6 := Real.log_le_sub_one_of_pos (div_pos h5 ha0)
       rw [Real.log_div h5.ne' ha0.ne', Real.log_rpow hLl, div_eq_mul_inv] at h6
       refine (mul_le_mul_of_nonneg_left h6 (hp i)).trans_eq ?_
-      ring
+      rw [mul_sub, mul_one, ← mul_assoc]
     have h5 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => h4 i
     have h6 : ∑ i, p i * (-(1 / 1024) * Real.log (L + l i) - Real.log a) =
         -(1 / 1024) * (∑ i, p i * Real.log (L + l i)) - Real.log a * ‖Z‖ ^ 2 := by
@@ -670,7 +702,8 @@ theorem mean_regionLog_block_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageB
   have e1 : ∀ T : OpSpace n q t α →L[ℂ] OpSpace n q t α, ⟪Y, (E * T * E) Y⟫_ℂ = ⟪Y, T Y⟫_ℂ := fun T => by
     rw [mul_apply_eq_comp, mul_apply_eq_comp, hsym, hY]
   have e2 : (⟪Y, ((4096 * K) • E) Y⟫_ℂ).re = 4096 * K * ‖Y‖ ^ 2 := by
-    rw [Rqc.real_smul_clm_eq, _root_.smul_apply, inner_smul_right, hY, Complex.re_ofReal_mul, inner_self_eq_norm_sq_to_K]
+    rw [Rqc.real_smul_clm_eq, _root_.smul_apply, inner_smul_right, hY, Complex.re_ofReal_mul,
+      inner_self_eq_norm_sq_to_K]
     norm_cast
   rwa [_root_.add_apply, inner_add_right, Complex.add_re, e1, e1, e2] at h1
 
@@ -685,21 +718,66 @@ theorem regionLog_one_apply_eq_zero {S : Finset (Fin n)} {Y : OpSpace n q t α} 
 
 end Log
 
-/-- **Lemma 1: the logarithm of the Casimir operator is subadditive along an edge.** The constants depend on `q` only. -/
-theorem exists_regionLog_insert_le {q : ℕ} (hq : 2 ≤ q) : ∃ L a₀ C₀ : ℝ, 1 ≤ L ∧ 0 ≤ a₀ ∧ 0 ≤ C₀ ∧ ∀ {n t : ℕ} (α : Type)
-    [Fintype α] [DecidableEq α] {U : Finset (Fin n)} {x y : Fin n}, x ∈ U → y ∉ U →
-      regionLog q t α L (insert y U) ≤ regionLog q t α L U + a₀ • regionLog q t α 1 {x, y} +
-        C₀ • (1 : OpSpace n q t α →L[ℂ] OpSpace n q t α) := by
-  obtain ⟨L, hL, hb⟩ := exists_gateAverageBound_tenth hq
-  exact ⟨L, 1024 * ((q : ℝ) ^ 4 + 1), 512 * Real.log 20, hL, by positivity,
-    mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num)), fun {n t} α _ _ {U x y} hx hy =>
-      regionLog_insert_le (by omega) hL hb hx hy⟩
+/-- The factor of the term of the edge in `regionLog_insert_le`. -/
+def edgeConst (q : ℕ) : ℝ := 1024 * ((q : ℝ) ^ 4 + 1)
+
+theorem edgeConst_nonneg (q : ℕ) : 0 ≤ edgeConst q := by
+  unfold edgeConst
+  positivity
+
+/-- The additive constant in `mean_regionLog_le`. -/
+def logConst (q : ℕ) : ℝ := 512 * Real.log 20 + 4096 * (9 + 86 * (q : ℝ) ^ 6)
+
+theorem logConst_nonneg (q : ℕ) : 0 ≤ logConst q := by
+  have h1 : 0 ≤ Real.log 20 := Real.log_nonneg (by norm_num)
+  unfold logConst
+  positivity
+
+section Mean
+
+variable {n q t : ℕ} {α : Type} [Fintype α] [DecidableEq α] {U A : Finset (Fin n)} {x y : Fin n} {L : ℝ}
+
+/-- **Mean values of the logarithm**, one more site `y`, joined to `U` by the edge `{x, y}`. The vector `Y` need not be
+normalized. -/
+theorem mean_regionLog_insert_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (hx : x ∈ U)
+    (hy : y ∉ U) (Y : OpSpace n q t α) : (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤
+      (⟪Y, regionLog q t α L U Y⟫_ℂ).re + edgeConst q * (⟪Y, regionLog q t α 1 {x, y} Y⟫_ℂ).re +
+        logConst q * ‖Y‖ ^ 2 := by
+  have h3 := Rqc.re_inner_le_of_le (regionLog_insert_le (t := t) (α := α) (by omega) hL hb hx hy) Y
+  have h4 : (⟪Y, Y⟫_ℂ).re = ‖Y‖ ^ 2 := by
+    rw [inner_self_eq_norm_sq_to_K]
+    norm_cast
+  rw [Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, _root_.add_apply, _root_.add_apply, _root_.smul_apply,
+    _root_.smul_apply, one_apply_eq_self, inner_add_right, inner_add_right, inner_smul_right, inner_smul_right,
+    Complex.add_re, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, h4] at h3
+  have h5 : 0 ≤ 4096 * (9 + 86 * (q : ℝ) ^ 6) * ‖Y‖ ^ 2 := by positivity
+  unfold edgeConst logConst
+  linarith only [h3, h5]
 
 /-- **Mean values of the logarithm** in a vector `Y`, which need not be normalized.
 (a) One more site `y`, joined to `U` by the edge `{x, y}`; without the term of the edge if `Y` is invariant under the
 unitaries on the edge.
-(b) A block `A` of any size that meets `U`, if `Y` is invariant under the unitaries on `A`.
-The constants depend on `q` only. -/
+(b) A block `A` of any size that meets `U`, if `Y` is invariant under the unitaries on `A`. -/
+theorem mean_regionLog_le (hq : 2 ≤ q) (hL : 1 ≤ L) (hb : GateAverageBound q (1 / 10) L 0 1) (Y : OpSpace n q t α) :
+    (∀ {x y : Fin n}, x ∈ U → y ∉ U → (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤
+      (⟪Y, regionLog q t α L U Y⟫_ℂ).re + edgeConst q * (⟪Y, regionLog q t α 1 {x, y} Y⟫_ℂ).re +
+        logConst q * ‖Y‖ ^ 2) ∧
+    (∀ {x y : Fin n}, x ∈ U → y ∉ U → hsCLM (regionCE t 0 α {x, y}) Y = Y →
+      (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re + logConst q * ‖Y‖ ^ 2) ∧
+    ∀ {A : Finset (Fin n)}, (A ∩ U).Nonempty → hsCLM (regionCE t 0 α A) Y = Y →
+      (⟪Y, regionLog q t α L (U ∪ A) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re + logConst q * ‖Y‖ ^ 2 := by
+  refine ⟨fun hx hy => mean_regionLog_insert_le hq hL hb hx hy Y, fun {x y} hx hy hY => ?_, fun {A} hAU hY => ?_⟩
+  · have h3 := mean_regionLog_insert_le hq hL hb hx hy Y
+    rwa [regionLog_one_apply_eq_zero hY, inner_zero_right, Complex.zero_re, mul_zero, add_zero] at h3
+  · have h3 := mean_regionLog_block_le hq hL hb hAU hY
+    have h4 : 0 ≤ 512 * Real.log 20 * ‖Y‖ ^ 2 :=
+      mul_nonneg (mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))) (sq_nonneg _)
+    unfold logConst
+    linarith only [h3, h4]
+
+end Mean
+
+/-- `mean_regionLog_le` for the shift `gateL q`. -/
 theorem exists_mean_regionLog_le {q : ℕ} (hq : 2 ≤ q) : ∃ L a₀ C₀ : ℝ, 1 ≤ L ∧ 0 ≤ a₀ ∧ 0 ≤ C₀ ∧ ∀ {n t : ℕ} (α : Type)
     [Fintype α] [DecidableEq α] {U : Finset (Fin n)} (Y : OpSpace n q t α),
       (∀ {x y : Fin n}, x ∈ U → y ∉ U → (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤
@@ -707,35 +785,9 @@ theorem exists_mean_regionLog_le {q : ℕ} (hq : 2 ≤ q) : ∃ L a₀ C₀ : �
       (∀ {x y : Fin n}, x ∈ U → y ∉ U → hsCLM (regionCE t 0 α {x, y}) Y = Y →
         (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re + C₀ * ‖Y‖ ^ 2) ∧
       ∀ {A : Finset (Fin n)}, (A ∩ U).Nonempty → hsCLM (regionCE t 0 α A) Y = Y →
-        (⟪Y, regionLog q t α L (U ∪ A) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re + C₀ * ‖Y‖ ^ 2 := by
-  obtain ⟨L, hL, hb⟩ := exists_gateAverageBound_tenth hq
-  obtain ⟨C₁, hC₁⟩ : ∃ C₁, C₁ = 512 * Real.log 20 := ⟨_, rfl⟩
-  obtain ⟨C₂, hC₂⟩ : ∃ C₂, C₂ = 4096 * (9 + 86 * (q : ℝ) ^ 6) := ⟨_, rfl⟩
-  have h1 : 0 ≤ C₁ := by
-    rw [hC₁]
-    exact mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))
-  have h2 : 0 ≤ C₂ := by
-    rw [hC₂]
-    positivity
-  refine ⟨L, 1024 * ((q : ℝ) ^ 4 + 1), C₁ + C₂, hL, by positivity, add_nonneg h1 h2, fun {n t} α _ _ {U} Y => ?_⟩
-  have hn := sq_nonneg ‖Y‖
-  have ha : ∀ {x y : Fin n}, x ∈ U → y ∉ U → (⟪Y, regionLog q t α L (insert y U) Y⟫_ℂ).re ≤
-      (⟪Y, regionLog q t α L U Y⟫_ℂ).re + 1024 * ((q : ℝ) ^ 4 + 1) * (⟪Y, regionLog q t α 1 {x, y} Y⟫_ℂ).re +
-        (C₁ + C₂) * ‖Y‖ ^ 2 := fun {x y} hx hy => by
-    have h3 := Rqc.re_inner_le_of_le (regionLog_insert_le (t := t) (α := α) (by omega) hL hb hx hy) Y
-    have h4 : (⟪Y, Y⟫_ℂ).re = ‖Y‖ ^ 2 := by
-      rw [inner_self_eq_norm_sq_to_K]
-      norm_cast
-    rw [← hC₁, Rqc.real_smul_clm_eq, Rqc.real_smul_clm_eq, _root_.add_apply, _root_.add_apply, _root_.smul_apply,
-      _root_.smul_apply, one_apply_eq_self, inner_add_right, inner_add_right, inner_smul_right, inner_smul_right,
-      Complex.add_re, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, h4] at h3
-    linarith only [h3, mul_nonneg h2 hn]
-  refine ⟨ha, fun {x y} hx hy hY => ?_, fun {A} hAU hY => ?_⟩
-  · have h3 := ha hx hy
-    rwa [regionLog_one_apply_eq_zero hY, inner_zero_right, Complex.zero_re, mul_zero, add_zero] at h3
-  · have h3 := mean_regionLog_block_le hq hL hb hAU hY
-    rw [← hC₂] at h3
-    linarith only [h3, mul_nonneg h1 hn]
+        (⟪Y, regionLog q t α L (U ∪ A) Y⟫_ℂ).re ≤ (⟪Y, regionLog q t α L U Y⟫_ℂ).re + C₀ * ‖Y‖ ^ 2 :=
+  ⟨gateL q, edgeConst q, logConst q, one_le_gateL (by omega), edgeConst_nonneg q, logConst_nonneg q,
+    fun {_ _} _ _ _ {_} Y => mean_regionLog_le hq (one_le_gateL (by omega)) (gateAverageBound_gateL hq) Y⟩
 
 end StrongKDesign
 
