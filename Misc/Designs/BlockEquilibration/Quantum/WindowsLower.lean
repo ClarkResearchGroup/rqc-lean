@@ -1,25 +1,25 @@
-import Designs.Graphs.Staircase
-import Designs.Model.Windows
+import Designs.LowerBounds.MirroredBrickwork.Law
 import Designs.Operational.Relative
 import Designs.Operational.RelativeForms
+import Designs.Strong.Relative.BrickworkDesign
 import Misc.Designs.BlockEquilibration.BrickworkLower.Layer
 import Misc.Designs.BlockEquilibration.Quantum.BrickworkLower
 import Misc.Designs.BlockEquilibration.WindowsLowerStatement
 
 /-!
-# The number of connected windows for a weak 2-design cannot be lowered: proof
+# The number of connected blocks that mirrored brickwork needs, with the error: proof
 
-Proof of `Misc/Designs/BlockEquilibration/WindowsLowerStatement.lean`. The schedule `zigzag n R` has the brickwork
-layers `R, R-1 | R-1, R-2 | ... | 1, 0 | 0` in firing order, so it has `R` windows. The channel of a layer on two copies
-is a projection, so a layer that is applied twice in a row counts once, and the channel of `zigzag n R` on two copies is
-that of `R + 1` layers of brickwork (`schedKernel_zigzag`). The lower bound `BrickworkDepthLower` for the depth of
-brickwork applies.
+Proof of `Misc/Designs/BlockEquilibration/WindowsLowerStatement.lean`. Mirrored brickwork with `R ≥ 1` connected
+blocks has the law of `R + 1` layers of brickwork (`circuitLaw_mirroredBrickwork`). The lower bound
+`BrickworkDepthLower` for the depth of brickwork is about brickwork whose last layer has the edges `(i, i + 1)` with
+even `i`. If the last layer is the other one, we append one more layer; the circuit is still a design with the same
+error. So the depth is at most `R + 2`.
 
 ## Main results
 
-* `hasWindowsL_zigzag`, `schedKernel_zigzag`: the windows and the kernel of the schedule.
-* `relativeDesignWindowsLowerAll : RelativeDesignWindowsLowerAll`.
-* `relativeDesignWindowsLower : RelativeDesignWindowsLower`.
+* `momentBetween_brickwork`: weak 2-designs from `chainBrickwork` in terms of `BlockEquilibration.brickwork`.
+* `mirroredBrickworkRelativeLowerAll : MirroredBrickworkRelativeLowerAll`.
+* `mirroredBrickworkRelativeLowerSharp : MirroredBrickworkRelativeLowerSharp`.
 -/
 
 open private brickwork_covers from Misc.Designs.BlockEquilibration.Quantum.BrickworkLower
@@ -28,101 +28,103 @@ noncomputable section
 
 namespace StrongDesign
 
+open ApproxDesign (IsRelativeDesign circuitLaw)
 open BlockEquilibration StrongKDesign
 
 variable {n : ℕ}
 
-/-! ## The schedule -/
+/-! ## Brickwork as a list of gates -/
 
-/-- A gate as an edge. -/
-private def ofGate (g : Gate n) : Edge n := ⟨(g.fst, g.snd), g.ne⟩
+/-- The gate `(i, i + 1)` of the layer of parity `par`, if `i` has this parity and `i + 1` is a site. -/
+private def nextGate (n par : ℕ) (i : Fin n) : Option (Gate n) :=
+  if h : i.val % 2 = par % 2 ∧ i.val + 1 < n then
+    some ⟨i, ⟨i.val + 1, h.2⟩, fun hc => by simpa using congrArg Fin.val hc⟩
+  else none
 
-/-- A brickwork layer as a list of edges. -/
-private def edgeLayer (n par : ℕ) : List (Edge n) := (BlockEquilibration.brickLayer n par).map ofGate
+/-- The two definitions of a brickwork layer give the same list of gates. -/
+theorem map_toGate_chainLayer (n par : ℕ) :
+    (chainLayer n (par % 2)).map toGate = BlockEquilibration.brickLayer n par := by
+  rcases n with _ | m
+  · rfl
+  have key : ∀ I : List (Fin m), ((I.filter fun i => i.1 % 2 = par % 2).map (pathEdge (m + 1))).map toGate =
+      I.filterMap (nextGate (m + 1) par ∘ Fin.castSucc) := by
+    intro I
+    induction I with
+    | nil => rfl
+    | cons i I ih =>
+      have hi : i.1 + 1 < m + 1 := by omega
+      by_cases h : i.1 % 2 = par % 2
+      · have h1 : (nextGate (m + 1) par ∘ Fin.castSucc) i = some (toGate (pathEdge (m + 1) i)) :=
+          dite_eq_left (⟨h, hi⟩ : i.castSucc.val % 2 = par % 2 ∧ i.castSucc.val + 1 < m + 1)
+        rw [List.filterMap_cons_some h1, ← ih, List.filter_cons_of_pos (by simpa using h), List.map_cons,
+          List.map_cons]
+      · have h1 : (nextGate (m + 1) par ∘ Fin.castSucc) i = none := dite_eq_right fun h' => h h'.1
+        rw [List.filterMap_cons_none h1, ← ih, List.filter_cons_of_neg (by simpa using h)]
+  have hlast : nextGate (m + 1) par (Fin.last m) = none := dite_eq_right fun h => lt_irrefl _ h.2
+  refine (key (List.finRange m)).trans ?_
+  change _ = (List.finRange (m + 1)).filterMap (nextGate (m + 1) par)
+  rw [List.finRange_succ_last, List.filterMap_append, List.filterMap_map, List.filterMap_cons_none hlast,
+    List.filterMap_nil, List.append_nil]
 
-/-- The brickwork layers `R, R-1 | R-1, R-2 | ... | 1, 0 | 0`, in firing order. -/
-def zigzag (n : ℕ) : ℕ → List (Edge n)
-  | 0 => edgeLayer n 0
-  | R + 1 => (edgeLayer n (R + 1) ++ edgeLayer n R) ++ zigzag n R
-
-private theorem map_toGate_edgeLayer (par : ℕ) :
-    (edgeLayer n par).map toGate = BlockEquilibration.brickLayer n par := by
-  rw [edgeLayer, List.map_map]
-  exact List.map_id _
-
-/-- Two consecutive layers connect all sites. -/
-private theorem isWindow_layers (hn : 2 ≤ n) (R : ℕ) : IsWindow (edgeLayer n (R + 1) ++ edgeLayer n R) := by
-  refine SimpleGraph.Connected.mono (SimpleGraph.fromEdgeSet_mono ?_) (stair_isWindow hn)
-  rintro z ⟨e, he, rfl⟩
-  obtain ⟨i, rfl⟩ := List.mem_ofFn.1 he
-  have hi := i.2
-  have key : ∀ par, i.1 % 2 = par % 2 → ∃ e' ∈ edgeLayer n par, edgeSym (stairGate n i) = edgeSym e' := by
-    intro par hp
-    obtain ⟨g, hg, h1, h2⟩ := brickLayer_exists (n := n) (par := par) (i := i.1) (by omega) hp
-    refine ⟨ofGate g, List.mem_map.2 ⟨g, hg, rfl⟩, ?_⟩
-    have e1 : (stairGate n i).1.1 = g.fst := Fin.ext h1.symm
-    have e2 : (stairGate n i).1.2 = g.snd := Fin.ext h2.symm
-    unfold edgeSym
-    rw [e1, e2]
+/-- If the last layer of `chainBrickwork n s T` has the edges `(i, i + 1)` with even `i`, then it acts on two copies as
+`BlockEquilibration.brickwork n T`. -/
+private theorem schedKernel_chainBrickwork {q : ℝ} (hq : 1 < q) : ∀ T s : ℕ, (s + T) % 2 = 1 →
+    schedKernel q (toGateList (chainBrickwork n s T).get) = schedKernel q (BlockEquilibration.brickwork n T)
+  | 0, _, _ => by
+    rw [toGateList_get]
     rfl
-  rcases (by omega : i.1 % 2 = (R + 1) % 2 ∨ i.1 % 2 = R % 2) with h | h
-  · obtain ⟨e', he', h'⟩ := key _ h
-    exact ⟨e', List.mem_append_left _ he', h'⟩
-  · obtain ⟨e', he', h'⟩ := key _ h
-    exact ⟨e', List.mem_append_right _ he', h'⟩
+  | T + 1, s, h => by
+    rw [toGateList_get, chainBrickwork_succ', List.map_append, List.reverse_append, (by omega : s % 2 = T % 2),
+      map_toGate_chainLayer, wc_schedKernel_append, schedKernel_brickLayer_reverse hq, ← toGateList_get,
+      schedKernel_chainBrickwork hq T (s + 1) (by omega), brickwork_succ, wc_schedKernel_append]
 
-/-- `zigzag n R` has `R` disjoint windows. -/
-theorem hasWindowsL_zigzag (hn : 2 ≤ n) : ∀ R : ℕ, HasWindowsL (zigzag n R) R IsWindow
-  | 0 => hasWindowsL_zero _ _
-  | R + 1 => hasWindowsL_succ.2 ⟨[], _, _, isWindow_layers hn R, hasWindowsL_zigzag hn R, rfl⟩
-
-/-! ## The kernel -/
-
-private theorem toGateList_zigzag_succ (R : ℕ) :
-    toGateList (zigzag n (R + 1)).get =
-      toGateList (zigzag n R).get ++
-        ((BlockEquilibration.brickLayer n R).reverse ++ (BlockEquilibration.brickLayer n (R + 1)).reverse) := by
-  rw [toGateList_get, toGateList_get, zigzag, List.map_append, List.map_append, List.reverse_append,
-    List.reverse_append, map_toGate_edgeLayer, map_toGate_edgeLayer]
-
-/-- **A layer that is applied twice counts once**: on two copies, `zigzag n R` acts as `R + 1` layers of brickwork. -/
-theorem schedKernel_zigzag {q : ℝ} (hq : 1 < q) (R : ℕ) :
-    schedKernel q (toGateList (zigzag n R).get) = schedKernel q (BlockEquilibration.brickwork n (R + 1)) := by
-  induction R with
-  | zero =>
-    have h : BlockEquilibration.brickwork n (0 + 1) = BlockEquilibration.brickLayer n 0 := by
-      simp [BlockEquilibration.brickwork]
-    rw [toGateList_get, zigzag, map_toGate_edgeLayer, schedKernel_brickLayer_reverse hq, h]
-  | succ R ih =>
-    rw [toGateList_zigzag_succ, wc_schedKernel_append, wc_schedKernel_append, ih, schedKernel_brickLayer_reverse hq,
-      schedKernel_brickLayer_reverse hq, brickwork_succ (R + 1), wc_schedKernel_append, brickwork_succ R,
-      wc_schedKernel_append, ← mul_assoc, mul_assoc (schedKernel q (BlockEquilibration.brickwork n R)),
-      schedKernel_brickLayer_mul_self hq]
-
-private theorem mem_zigzag {e : Edge n} (he : e ∈ edgeLayer n 0) : ∀ R, e ∈ zigzag n R
-  | 0 => he
-  | R + 1 => List.mem_append_right _ (mem_zigzag he R)
-
-private theorem zigzag_covers (hev : Even n) (R : ℕ) (k : Fin n) :
-    ∃ e ∈ toGateList (zigzag n R).get, k = e.fst ∨ k = e.snd := by
+private theorem chainBrickwork_covers (hev : Even n) {s T : ℕ} (hs : (s + (T + 1)) % 2 = 1) (k : Fin n) :
+    ∃ e ∈ toGateList (chainBrickwork n s (T + 1)).get, k = e.fst ∨ k = e.snd := by
   obtain ⟨g, hg, h⟩ := brickwork_covers hev le_rfl k
   have hg' : g ∈ BlockEquilibration.brickLayer n 0 := by simpa [BlockEquilibration.brickwork] using hg
+  rw [← map_toGate_chainLayer] at hg'
   refine ⟨g, ?_, h⟩
-  rw [toGateList_get, List.mem_reverse, List.mem_map]
-  exact ⟨ofGate g, mem_zigzag (List.mem_map.2 ⟨g, hg', rfl⟩) R, rfl⟩
+  rw [toGateList_get, List.mem_reverse, chainBrickwork_succ, List.map_append, (by omega : (s + T) % 2 = 0 % 2)]
+  exact List.mem_append_right _ hg'
 
-/-- If `zigzag n R` is a weak 2-design, then so are `R + 1` layers of brickwork. -/
-private theorem momentBetween_brickwork {q R : ℕ} {ε : ℝ} (hev : Even n) (hq : 2 ≤ q)
-    (h : ApproxDesign.IsRelativeDesign (ApproxDesign.circuitLaw q (zigzag n R).get) 2 ε) :
-    MomentBetween (q := q) (BlockEquilibration.brickwork n (R + 1)) (1 - ε) (1 + ε) := by
-  have h1 := (momentBetween_iff_weakRelLe (q := q) (by omega) (zigzag n R).get ε).2
-    ((isRelativeDesign_circuitLaw_iff (q := q) (by omega) (zigzag n R).get 2 ε).1 h)
+/-- **The two definitions of brickwork.** If `T ≥ 1` layers of `chainBrickwork` are a weak 2-design with relative error
+`ε` and the last layer has the edges `(i, i + 1)` with even `i`, then the second moment of
+`BlockEquilibration.brickwork n T` is between `1 - ε` and `1 + ε` times the Haar second moment. -/
+theorem momentBetween_brickwork {q s T : ℕ} {ε : ℝ} (hev : Even n) (hq : 2 ≤ q) (hs : (s + T) % 2 = 1) (hT : 1 ≤ T)
+    (h : IsRelativeDesign (circuitLaw q (chainBrickwork n s T).get) 2 ε) :
+    MomentBetween (q := q) (BlockEquilibration.brickwork n T) (1 - ε) (1 + ε) := by
+  obtain ⟨T, rfl⟩ : ∃ T', T = T' + 1 := ⟨T - 1, by omega⟩
+  have h1 := (momentBetween_iff_weakRelLe (q := q) (by omega) (chainBrickwork n s (T + 1)).get ε).2
+    ((isRelativeDesign_circuitLaw_iff (q := q) (by omega) (chainBrickwork n s (T + 1)).get 2 ε).1 h)
   intro X _ _ ρ hρ
   have h2 := h1 X ρ hρ
-  rw [circuitMoment_eq hq (zigzag_covers hev R), schedKernel_zigzag (by exact_mod_cast hq)] at h2
-  rwa [circuitMoment_eq hq (brickwork_covers hev (Nat.le_add_left 1 R))]
+  rw [circuitMoment_eq hq (chainBrickwork_covers hev hs), schedKernel_chainBrickwork (by exact_mod_cast hq) _ _ hs]
+    at h2
+  rwa [circuitMoment_eq hq (brickwork_covers hev hT)]
 
-/-! ## The number of windows -/
+/-- One more layer keeps the relative error. -/
+private theorem isRelativeDesign_layer {q s T : ℕ} {ε : ℝ} (hq : 2 ≤ q)
+    (h : IsRelativeDesign (circuitLaw q (chainBrickwork n s T).get) 2 ε) :
+    IsRelativeDesign (circuitLaw q (chainBrickwork n s (T + 1)).get) 2 ε := by
+  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  rw [chainBrickwork_succ, circuitLaw_get_append]
+  exact h.mconv_left _
+
+/-- If mirrored brickwork with `R` connected blocks is a weak 2-design, then so is brickwork of some depth at most
+`R + 2`. -/
+private theorem exists_brickwork {q s R : ℕ} {ε : ℝ} (hev : Even n) (hq : 2 ≤ q)
+    (h : IsRelativeDesign (circuitLaw q (mirroredBrickwork n s R).get) 2 ε) :
+    ∃ T, 1 ≤ T ∧ T ≤ R + 2 ∧ MomentBetween (q := q) (BlockEquilibration.brickwork n T) (1 - ε) (1 + ε) := by
+  have h1 : IsRelativeDesign (circuitLaw q (chainBrickwork n s (R + 1)).get) 2 ε := by
+    rcases Nat.eq_zero_or_pos R with rfl | hR
+    · exact isRelativeDesign_layer (T := 0) hq h
+    · rwa [circuitLaw_mirroredBrickwork (by omega) s hR] at h
+  rcases Nat.mod_two_eq_zero_or_one (s + (R + 1)) with hs | hs
+  · exact ⟨R + 2, by omega, le_rfl,
+      momentBetween_brickwork hev hq (by omega) (by omega) (isRelativeDesign_layer hq h1)⟩
+  · exact ⟨R + 1, by omega, by omega, momentBetween_brickwork hev hq hs (by omega) h1⟩
+
+/-! ## The number of connected blocks -/
 
 /-- For `n ≥ 4` the angle `π/n` is between `0` and `0.7875`, and `cos(π/n) ≥ 1 - 4.97/n² ≥ 0.68`. -/
 private theorem angle_bounds (hn : 4 ≤ n) :
@@ -180,11 +182,31 @@ private theorem one_lt_rate {q : ℕ} (hq : 2 ≤ q) : 5 / 4 ≤ ((q : ℝ) ^ 2 
   rw [le_div_iff₀ (by positivity)]
   nlinarith only [hq2]
 
+/-- `log ((q² + 1)/(2q)) ≥ log (5/4) ≥ 0.223`. -/
+private theorem log_rate_ge {q : ℕ} (hq : 2 ≤ q) : 0.223 ≤ Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) := by
+  refine le_trans ?_ (Real.log_le_log (by norm_num) (one_lt_rate hq))
+  have h1 : Real.log ((5 / 4 : ℝ) ^ 3) = 3 * Real.log (5 / 4) := by
+    rw [Real.log_pow]
+    norm_num
+  have h2 : Real.log ((5 / 4 : ℝ) ^ 3) = Real.log 2 + Real.log (125 / 128) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    norm_num
+  have h3 := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 125 / 128)
+  have h4 : (1 : ℝ) - (125 / 128)⁻¹ = -0.024 := by norm_num
+  rw [h4] at h3
+  linarith only [h1, h2, h3, Real.log_two_gt_d9]
+
+private theorem log_ten_le : Real.log 10 ≤ 2.32 := by
+  have h1 : Real.log ((10 : ℝ) ^ 3) ≤ Real.log ((2 : ℝ) ^ 10) := Real.log_le_log (by norm_num) (by norm_num)
+  rw [Real.log_pow, Real.log_pow] at h1
+  push_cast at h1
+  linarith only [h1, Real.log_two_lt_d9]
+
 /-- **The lower bound for every `ε > 0`.** -/
-theorem relativeDesignWindowsLowerAll : RelativeDesignWindowsLowerAll := by
-  intro n q R ε hev hn hq hε hR
-  refine ⟨_, (zigzag n R).get, (hasWindows_get_iff _ _ _).2 (hasWindowsL_zigzag (by omega) R), fun h => ?_⟩
-  have h1 := brickworkDepthLower n q (R + 1) ε hev hn hq (Nat.le_add_left 1 R) hε (momentBetween_brickwork hev hq h)
+theorem mirroredBrickworkRelativeLowerAll : MirroredBrickworkRelativeLowerAll := by
+  intro n q s R ε hev hn hq hε h
+  obtain ⟨T, hT, hTR, hmom⟩ := exists_brickwork hev hq h
+  have h1 := brickworkDepthLower n q T ε hev hn hq hT hε hmom
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   obtain ⟨-, -, -, hc⟩ := angle_bounds hn
@@ -199,33 +221,29 @@ theorem relativeDesignWindowsLowerAll : RelativeDesignWindowsLowerAll := by
   have h2 := Real.log_le_log (by positivity) (amplitude_ge hn hq hε)
   rw [hrate] at h1
   have h3 := (div_le_div_of_nonneg_right h2 hlog.le).trans h1
-  push_cast at h3
-  linarith only [h3, hR]
+  have h4 : (T : ℝ) ≤ R + 2 := by exact_mod_cast hTR
+  linarith only [h3, h4]
 
-/-- **The coefficient `1/log ((q² + 1)/(2q))` cannot be lowered.** -/
-theorem relativeDesignWindowsLower : RelativeDesignWindowsLower := by
-  intro n q R ε hev hn hq hε hR
+/-- **The lower bound with the coefficient `1/log ((q² + 1)/(2q))`.** -/
+theorem mirroredBrickworkRelativeLowerSharp : MirroredBrickworkRelativeLowerSharp := by
+  intro n q s R ε hev hn hq hε h
   have hε0 : 0 < ε := (Real.exp_pos _).trans_le hε
-  refine relativeDesignWindowsLowerAll n q R ε hev hn hq hε0 ?_
+  have hR := mirroredBrickworkRelativeLowerAll n q s R ε hev hn hq hε0 h
   have hn4 : (4 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith only [hn4]
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   obtain ⟨-, -, hc1, hc⟩ := angle_bounds hn
   have hc0 : 0 < Real.cos (Real.pi / n) := lt_of_lt_of_le (by norm_num) hc
-  have hrate := one_lt_rate hq
   have hr0 : 0 < ((q : ℝ) ^ 2 + 1) / (2 * q) := by positivity
-  -- the two rates
-  obtain ⟨l, hl⟩ : ∃ l, l = Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) := ⟨_, rfl⟩
+  -- the two rates `l` and `l + d`
+  have hl := log_rate_ge hq
   obtain ⟨d, hd⟩ : ∃ d, d = -Real.log (Real.cos (Real.pi / n)) := ⟨_, rfl⟩
-  have hsum : Real.log (((q : ℝ) ^ 2 + 1) / (2 * q * Real.cos (Real.pi / n))) = l + d := by
-    rw [← div_div, Real.log_div hr0.ne' hc0.ne', hl, hd]
+  have hsum : Real.log (((q : ℝ) ^ 2 + 1) / (2 * q * Real.cos (Real.pi / n))) =
+      Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) + d := by
+    rw [← div_div, Real.log_div hr0.ne' hc0.ne', hd]
     ring
-  have hl5 : 1 / 5 ≤ l := by
-    have h1 := Real.one_sub_inv_le_log_of_pos hr0
-    have h2 : (((q : ℝ) ^ 2 + 1) / (2 * q))⁻¹ ≤ 4 / 5 :=
-      (inv_anti₀ (by norm_num) hrate).trans_eq (by norm_num)
-    rw [hl]
-    linarith only [h1, h2]
+  rw [hsum] at hR
+  generalize Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) = l at hl hR ⊢
   have hd0 : 0 ≤ d := by
     rw [hd]
     exact neg_nonneg.2 (Real.log_nonpos hc0.le (Real.cos_le_one _))
@@ -240,45 +258,29 @@ theorem relativeDesignWindowsLower : RelativeDesignWindowsLower := by
       linarith only [h2, mul_le_mul_of_nonneg_left hc hd0, hc1]
     rw [le_div_iff₀ (by positivity)] at h4
     linarith only [h4]
-  -- the logarithms
-  obtain ⟨Z, hZ⟩ : ∃ Z, Z = Real.log (n / ε) := ⟨_, rfl⟩
-  have hlogn : Real.log n ≤ (n : ℝ) ^ 2 / 8 := by
-    have h1 := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < n / 2)
-    rw [Real.log_div hn0.ne' two_ne_zero] at h1
-    have h2 := Real.log_two_lt_d9
-    nlinarith only [h1, h2, hn4]
-  have hZn : Z ≤ 9 / 8 * (n : ℝ) ^ 2 := by
+  -- the logarithm `Z = log (n/ε)`
+  have hZ10 : Real.log (n / (10 * ε)) = Real.log (n / ε) - Real.log 10 := by
+    rw [mul_comm, ← div_div, Real.log_div (by positivity) (by norm_num)]
+  have hZn : Real.log (n / ε) ≤ 1.5 * n := by
     have h1 := (Real.le_log_iff_exp_le hε0).2 hε
-    rw [hZ, Real.log_div hn0.ne' hε0.ne']
-    linarith only [h1, hlogn]
-  have hZ10 : Real.log (n / (10 * ε)) = Z - Real.log 10 := by
-    rw [hZ, mul_comm, ← div_div, Real.log_div (by positivity) (by norm_num)]
-  have h10 : Real.log 10 ≤ 2.4 := by
-    rw [Real.log_le_iff_le_exp (by norm_num)]
-    have h1 : (2.7 : ℝ) ^ 12 ≤ Real.exp 1 ^ 12 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith only [Real.exp_one_gt_d9]) 12
-    have h2 : Real.exp 1 ^ 12 = Real.exp 2.4 ^ 5 := by
-      rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
-      norm_num
-    refine le_of_pow_le_pow_left₀ (by norm_num : 5 ≠ 0) (Real.exp_pos _).le (le_trans ?_ (h2 ▸ h1))
-    norm_num
-  rw [hsum, hZ10, lt_div_iff₀ (by linarith only [hl5, hd0])]
-  rw [← hl, ← hZ] at hR
-  have hl0 : 0 < l := by linarith only [hl5]
-  -- `Z d ≤ 8.23`, so `(Z / l) d ≤ 41.15`
-  have hZ0 : 0 ≤ Z / l := by
-    linarith only [hR, (Nat.cast_nonneg R : (0 : ℝ) ≤ R)]
-  have hZd : Z * d ≤ 8.23 := by
-    have h1 := mul_le_mul_of_nonneg_right hZn hd0
-    linarith only [h1, hdn]
-  have hZd' : Z / l * d ≤ 41.15 := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hl0]
-    linarith only [hZd, hl5]
-  have h1 : ((R : ℝ) + 1) * (l + d) ≤ (Z / l - 219) * (l + d) :=
-    mul_le_mul_of_nonneg_right (by linarith only [hR]) (by linarith only [hl0, hd0])
-  have h2 : Z / l * l = Z := div_mul_cancel₀ _ hl0.ne'
-  have h3 : (Z / l - 219) * (l + d) = Z / l * l + Z / l * d - 219 * l - 219 * d := by ring
-  rw [h3, h2] at h1
-  linarith only [h1, hZd', h10, hl5, hd0]
+    have h2 := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < n / 2)
+    rw [Real.log_div hn0.ne' two_ne_zero] at h2
+    rw [Real.log_div hn0.ne' hε0.ne']
+    linarith only [h1, h2, Real.log_two_lt_d9]
+  rw [hZ10] at hR
+  generalize Real.log (n / ε) = Z at hZn hR ⊢
+  have hl0 : 0 < l := by linarith only [hl]
+  -- it is enough that `Z / l - 28 ≤ (Z - log 10) / (l + d)`
+  refine le_trans ?_ hR
+  suffices hmain : Z / l - 28 ≤ (Z - Real.log 10) / (l + d) by linarith only [hmain]
+  rw [le_div_iff₀ (by linarith only [hl0, hd0])]
+  have h1 : Z / l * l = Z := div_mul_cancel₀ _ hl0.ne'
+  have h2 : Z / l * d ≤ 6.73 * n * d := by
+    refine mul_le_mul_of_nonneg_right ?_ hd0
+    rw [div_le_iff₀ hl0]
+    linarith only [hZn, hn0, mul_le_mul_of_nonneg_left hl hn0.le]
+  have h3 : d * (6.73 * n - 28) ≤ d * (0.53 * (n : ℝ) ^ 2) :=
+    mul_le_mul_of_nonneg_left (by nlinarith only [sq_nonneg ((n : ℝ) - 6.35), hn0]) hd0
+  linarith only [h1, h2, h3, hdn, hl, log_ten_le]
 
 end StrongDesign

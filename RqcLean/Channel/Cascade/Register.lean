@@ -2,39 +2,45 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.Topology.Sion
 import RqcLean.Channel.Cascade.Equivariant
-import RqcLean.Matrix.Functions.PowersStormer
+import RqcLean.Channel.OverlapDistance
 import RqcLean.Matrix.Positive.Factorization
 
 /-!
 # Two-factor cascades: one register for the real and the ideal factor
 
-Let `μ` and `ν` be two finite laws on `G` that no test of `g ↦ τ g ⊗ 1` distinguishes with advantage more than `η`
-(`TestBound τ μ ν η`). Then the registers that purify `μ` and `ν` embed isometrically into one register, in such a way that
-the purifications of *every* equivariant state family with coefficients in `τ` are close to each other. The embeddings
-do not depend on the family.
+Let `μ` and `ν` be two finite laws on `G` such that for every unit vector `ψ` the states `(τ g ⊗ 1) ψ`, averaged over `μ`
+and over `ν`, have purifications with overlap at least `1 − η` (`OverlapBound τ μ ν η`). Then the registers that purify `μ`
+and `ν` embed isometrically into one register, in such a way that the purifications of *every* equivariant state family with
+coefficients in `τ` are close to each other. The embeddings do not depend on the family.
+
+If no test of `g ↦ τ g ⊗ 1` distinguishes `μ` from `ν` with advantage more than `η` (`TestBound τ μ ν η`), then
+`OverlapBound τ μ ν η` holds (`TestBound.overlapBound`).
 
 Sources: Anthropic note 000117, "Two weak make one strong, against quantum queries"
 (github.com/anthropics/crypto-notes, MIT / CC0), Lemma 4.4; the use of Sion's theorem and the closure under direct sums are
 adapted from its Lean files `TwoWeak/Background/Minimax.lean` and `TwoWeak/Adaptive/Isometry.lean`. Also
-`two-factor-cascade-strong-designs.pdf` (22 Dec 2026), section 4. The theorems of Uhlmann and Fuchs–van de Graaf used there
-are replaced by the Powers–Størmer inequality `Rqc.trace_sq_sub_le_of_effect`.
+`two-factor-cascade-strong-designs.pdf` (22 Dec 2026), section 4. The theorem of Fuchs–van de Graaf used there is replaced
+by the Powers–Størmer inequality (`StrongKDesign.OvlClose.of_effClose`), and that of Uhlmann by `exists_contraction_mul_eq`.
 
 ## Main results
 
 * `exists_forall_nonneg_of_convex`: a consequence of Sion's theorem. If every function in a convex set of continuous
   concave functions is nonnegative somewhere on a compact convex set, then all are nonnegative at one point.
-* `TestBound.abs_avg_sub_le`: the test bound holds for effects tested directly on an equivariant family.
-* `TestBound.exists_contraction`: one family has a contraction `W` with `overlap μ ν W φ ≥ (1 − η) ‖φ 1‖²`.
-* `TestBound.exists_contraction_forall`: one `W` serves all families.
+* `TestBound.overlapBound`: the test bound gives the overlap bound, without loss.
+* `exists_contraction_of_ovlClose`: if the averaged states of `μ` and `ν` are close in overlap, their amplitude matrices are
+  matched by a contraction.
+* `OverlapBound.exists_contraction`: one family has a contraction `W` with `overlap μ ν W φ ≥ (1 − η) ‖φ 1‖²`.
+* `OverlapBound.exists_contraction_forall`: one `W` serves all families.
 * `exists_commonRegister`: isometries `R`, `K`, chosen once, with
   `‖μ.purify R φ − ν.purify K φ‖² ≤ 2 η ‖φ 1‖²` for every family.
 
-Tests of `τ` reach every family through `Equivariant.exists_input`: an equivariant family with coefficients in `τ` has the
-same inner products as `g ↦ (τ g ⊗ 1) ψ` for a fixed `ψ`.
+The bound for `τ` reaches every family through `Equivariant.exists_input`: an equivariant family with coefficients in `τ` has
+the same inner products as `g ↦ (τ g ⊗ 1) ψ` for a fixed `ψ`, and `overlap μ ν W φ` depends only on the inner products.
 -/
 
 open Matrix
 open scoped Kronecker ComplexOrder
+open StrongKDesign (OvlClose ovlClose_iff_exists_amp)
 
 noncomputable section
 
@@ -105,91 +111,52 @@ theorem exists_posSemidef_mul_self {A : Matrix n n ℂ} (hA : A.PosSemidef) :
 
 end Contraction
 
-/-! ## From tests of the representation to one contraction for one family -/
+/-! ## One contraction for two averaged states -/
 
-section Register
+section Amplitudes
 
-variable {G Y H I J : Type} [Group G] [Fintype Y] [DecidableEq Y] [Fintype H] [Fintype I] [Fintype J]
-  {τ : G →* unitaryGroup Y ℂ} {μ : FinLaw G I} {ν : FinLaw G J} {η : ℝ} {φ : G → H → ℂ}
+variable {G H H' I J : Type} [Fintype H] [Fintype H'] [Fintype I] [Fintype J] {μ : FinLaw G I} {ν : FinLaw G J}
 
-/-- The test bound for effects tested directly on a family `φ` that has the inner products of `g ↦ (τ g ⊗ 1) ψ`. -/
-theorem TestBound.abs_avg_sub_le [DecidableEq H] (h : TestBound τ μ ν η) {ψ : Y × Y → ℂ}
-    (hψ : ∀ g g', star (φ g) ⬝ᵥ φ g' = star (repExt τ Y g *ᵥ ψ) ⬝ᵥ (repExt τ Y g' *ᵥ ψ)) (h1 : vecNormSq (φ 1) = 1)
-    {M : Matrix H H ℂ} (hM : M.PosSemidef) (hM1 : (1 - M).PosSemidef) :
-    |(μ.avg fun g => (star (φ g) ⬝ᵥ (M *ᵥ φ g)).re) - ν.avg fun g => (star (φ g) ⬝ᵥ (M *ᵥ φ g)).re| ≤ η := by
-  classical
-  -- a contraction `T` maps `(τ g ⊗ 1) ψ` to `φ g` at all points of the two laws
-  let pt : I ⊕ J → G := Sum.elim μ.pt ν.pt
-  let A : Matrix H (I ⊕ J) ℂ := of fun i m => φ (pt m) i
-  let B : Matrix (Y × Y) (I ⊕ J) ℂ := of fun i m => (repExt τ Y (pt m) *ᵥ ψ) i
-  have hAB : Aᴴ * A = Bᴴ * B := by
-    ext m m'
-    exact hψ (pt m) (pt m')
-  obtain ⟨T, hT, hT1⟩ := exists_contraction_mul_eq hAB
-  have hpt (m : I ⊕ J) : φ (pt m) = T *ᵥ (repExt τ Y (pt m) *ᵥ ψ) := by
-    funext i
-    exact congrFun (congrFun hT i) m
-  have hq (m : I ⊕ J) : star (φ (pt m)) ⬝ᵥ (M *ᵥ φ (pt m)) =
-      star (repExt τ Y (pt m) *ᵥ ψ) ⬝ᵥ ((Tᴴ * M * T) *ᵥ (repExt τ Y (pt m) *ᵥ ψ)) := by
-    rw [hpt m, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
-  have hψ1 : vecNormSq ψ = 1 := by
-    have e := hψ 1 1
-    rw [repExt_one, one_mulVec, star_dotProduct_self, star_dotProduct_self, h1] at e
-    exact_mod_cast e.symm
-  have hE1 : (1 - Tᴴ * M * T).PosSemidef := by
-    have e : 1 - Tᴴ * M * T = (1 - Tᴴ * T) + Tᴴ * (1 - M) * T := by
-      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one]
-      abel
-    rw [e]
-    exact hT1.add (hM1.conjTranspose_mul_mul_same T)
-  have key := h Y ψ hψ1 (Tᴴ * M * T) (hM.conjTranspose_mul_mul_same T) hE1
-  have eμ : (μ.avg fun g => (star (φ g) ⬝ᵥ (M *ᵥ φ g)).re) =
-      μ.avg fun g => (star (repExt τ Y g *ᵥ ψ) ⬝ᵥ ((Tᴴ * M * T) *ᵥ (repExt τ Y g *ᵥ ψ))).re :=
-    Finset.sum_congr rfl fun i _ => congrArg (fun z : ℂ => μ.wt i • z.re) (hq (Sum.inl i))
-  have eν : (ν.avg fun g => (star (φ g) ⬝ᵥ (M *ᵥ φ g)).re) =
-      ν.avg fun g => (star (repExt τ Y g *ᵥ ψ) ⬝ᵥ ((Tᴴ * M * T) *ᵥ (repExt τ Y g *ᵥ ψ))).re :=
-    Finset.sum_congr rfl fun j _ => congrArg (fun z : ℂ => ν.wt j • z.re) (hq (Sum.inr j))
-  rw [eμ, eν]
-  exact key
+/-- The overlap depends only on the inner products of the family. -/
+theorem overlap_congr {φ : G → H → ℂ} {x : G → H' → ℂ} (h : ∀ g g', star (φ g) ⬝ᵥ φ g' = star (x g) ⬝ᵥ x g')
+    (W : Matrix I J ℂ) : overlap μ ν W φ = overlap μ ν W x := by
+  have key {K : Type} [Fintype K] (y : G → K → ℂ) (m : I) (j : J) : ((μ.amp y)ᴴ * ν.amp y) m j =
+      star (√(μ.wt m) : ℂ) * √(ν.wt j) * (star (y (μ.pt m)) ⬝ᵥ y (ν.pt j)) := by
+    simp only [Matrix.mul_apply, conjTranspose_apply, FinLaw.amp_apply, dotProduct, Pi.star_apply, star_mul',
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => by ring
+  unfold overlap
+  refine congrArg Complex.re (Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun j _ => ?_)
+  rw [key φ, key x, h]
 
-/-- One contraction for one unit family: Powers–Størmer, then the square roots of the two averaged states are written as
-contractions times amplitude matrices. -/
-theorem TestBound.exists_contraction_of_unit [DecidableEq I] [DecidableEq J] (h : TestBound τ μ ν η) (hφ : Equivariant φ)
-    {ψ : Y × Y → ℂ}
-    (hψ : ∀ g g', star (φ g) ⬝ᵥ φ g' = star (repExt τ Y g *ᵥ ψ) ⬝ᵥ (repExt τ Y g' *ᵥ ψ)) (h1 : vecNormSq (φ 1) = 1) :
-    ∃ W : Matrix I J ℂ, (1 - Wᴴ * W).PosSemidef ∧ 1 - η ≤ overlap μ ν W φ := by
-  classical
-  obtain ⟨S₁, hS₁, e₁⟩ := exists_posSemidef_mul_self (posSemidef_self_mul_conjTranspose (μ.amp φ))
-  obtain ⟨S₂, hS₂, e₂⟩ := exists_posSemidef_mul_self (posSemidef_self_mul_conjTranspose (ν.amp φ))
-  have hPS := trace_sq_sub_le_of_effect hS₁ hS₂ (δ := η) fun M hM hM1 => by
-    rw [e₁, e₂, Matrix.mul_sub, trace_sub, Complex.sub_re, μ.trace_mul_amp_mul_conjTranspose,
-      ν.trace_mul_amp_mul_conjTranspose, μ.avg_re, ν.avg_re]
-    exact h.abs_avg_sub_le hψ h1 hM hM1
-  have t₁ : (S₁ * S₁).trace.re = 1 := by
-    rw [e₁, μ.trace_amp_mul_conjTranspose]
-    simp only [hφ.vecNormSq_eq, h1, μ.avg_const]
-  have t₂ : (S₂ * S₂).trace.re = 1 := by
-    rw [e₂, ν.trace_amp_mul_conjTranspose]
-    simp only [hφ.vecNormSq_eq, h1, ν.avg_const]
-  have hov : 1 - η ≤ (S₁ * S₂).trace.re := by
-    have e : ((S₁ - S₂) * (S₁ - S₂)).trace.re =
-        (S₁ * S₁).trace.re + (S₂ * S₂).trace.re - 2 * (S₁ * S₂).trace.re := by
-      rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, trace_sub, trace_sub, trace_sub, trace_mul_comm S₂ S₁]
-      simp only [Complex.sub_re]
-      ring
-    rw [e, t₁, t₂] at hPS
-    linarith
-  obtain ⟨W₁, f₁, c₁⟩ := exists_contraction_mul_eq (A := S₁) (B := (μ.amp φ)ᴴ) (by
-    rw [hS₁.isHermitian.eq, e₁, conjTranspose_conjTranspose])
-  obtain ⟨W₂, f₂, c₂⟩ := exists_contraction_mul_eq (A := S₂) (B := (ν.amp φ)ᴴ) (by
-    rw [hS₂.isHermitian.eq, e₂, conjTranspose_conjTranspose])
+/-- If the averages of a unit family over `μ` and over `ν` have purifications with overlap at least `1 − η`, then a contraction
+between the registers of `μ` and `ν` attains this overlap: every purification is a contraction times the amplitude matrix. -/
+theorem exists_contraction_of_ovlClose [DecidableEq H] [DecidableEq I] [DecidableEq J] {x : G → H → ℂ} {η : ℝ}
+    (hx : ∀ g, vecNormSq (x g) = 1) (h : OvlClose (μ.amp x * (μ.amp x)ᴴ) (ν.amp x * (ν.amp x)ᴴ) η) :
+    ∃ W : Matrix I J ℂ, (1 - Wᴴ * W).PosSemidef ∧ 1 - η ≤ overlap μ ν W x := by
+  obtain ⟨A, B, hA, hB, hAB⟩ := ovlClose_iff_exists_amp.1 h
+  have t₁ : (A * Aᴴ).trace.re = 1 := by
+    rw [hA, μ.trace_amp_mul_conjTranspose]
+    simp only [hx, μ.avg_const]
+  have t₂ : (B * Bᴴ).trace.re = 1 := by
+    rw [hB, ν.trace_amp_mul_conjTranspose]
+    simp only [hx, ν.avg_const]
+  have hov : 1 - η ≤ (A * Bᴴ).trace.re := by
+    rw [StrongKDesign.re_trace_sub_mul_conjTranspose_sub, t₁, t₂] at hAB
+    linarith only [hAB]
+  obtain ⟨W₁, f₁, c₁⟩ := exists_contraction_mul_eq (A := Aᴴ) (B := (μ.amp x)ᴴ) (by
+    rw [conjTranspose_conjTranspose, conjTranspose_conjTranspose, hA])
+  obtain ⟨W₂, f₂, c₂⟩ := exists_contraction_mul_eq (A := Bᴴ) (B := (ν.amp x)ᴴ) (by
+    rw [conjTranspose_conjTranspose, conjTranspose_conjTranspose, hB])
   refine ⟨(W₁ᴴ * W₂)ᴴᵀ, posSemidef_one_sub_map_star (posSemidef_one_sub_conjTranspose_mul c₁ c₂), hov.trans_eq ?_⟩
-  -- `tr S₁ S₂ = tr (W₁ᴴ W₂) (Bᴴ A)`, the complex conjugate of the sum in `overlap`
-  have e : (S₁ * S₂).trace = ((W₁ᴴ * W₂) * ((μ.amp φ)ᴴ * ν.amp φ)ᴴ).trace := by
-    conv_lhs => rw [← hS₁.isHermitian.eq, f₁, f₂]
-    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, trace_mul_comm]
+  -- `tr A Bᴴ = tr (W₁ᴴ W₂) (Nᴴ M)` for the amplitude matrices `M`, `N`: the complex conjugate of the sum in `overlap`
+  have hA' : A = μ.amp x * W₁ᴴ := by
+    have e := congrArg conjTranspose f₁
+    rwa [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_conjTranspose] at e
+  have e : (A * Bᴴ).trace = ((W₁ᴴ * W₂) * ((μ.amp x)ᴴ * ν.amp x)ᴴ).trace := by
+    rw [f₂, hA', conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, trace_mul_comm]
     simp only [Matrix.mul_assoc]
-  have e' : (∑ m, ∑ j, (W₁ᴴ * W₂)ᴴᵀ m j * ((μ.amp φ)ᴴ * ν.amp φ) m j) = star (S₁ * S₂).trace := by
+  have e' : (∑ m, ∑ j, (W₁ᴴ * W₂)ᴴᵀ m j * ((μ.amp x)ᴴ * ν.amp x) m j) = star (A * Bᴴ).trace := by
     rw [e, trace, star_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [diag_apply, Matrix.mul_apply, star_sum]
@@ -197,8 +164,45 @@ theorem TestBound.exists_contraction_of_unit [DecidableEq I] [DecidableEq J] (h 
     rw [star_mul', ← conjTranspose_apply, ← conjTranspose_apply, conjTranspose_conjTranspose, transpose_apply]
   rw [overlap, e', Complex.star_def, Complex.conj_re]
 
+end Amplitudes
+
+/-! ## From the representation to one contraction for one family -/
+
+section Register
+
+variable {G Y H I J : Type} [Group G] [Fintype Y] [DecidableEq Y] [Fintype H] [Fintype I] [Fintype J]
+  {τ : G →* unitaryGroup Y ℂ} {μ : FinLaw G I} {ν : FinLaw G J} {η : ℝ} {φ : G → H → ℂ}
+
+/-- For every workspace and every unit input vector `ψ`, the states `(τ g ⊗ 1) ψ` averaged over `μ` and over `ν` have
+purifications with overlap at least `1 − η`. -/
+def OverlapBound (τ : G →* unitaryGroup Y ℂ) (μ : FinLaw G I) (ν : FinLaw G J) (η : ℝ) : Prop :=
+  ∀ (W : Type) [Fintype W] [DecidableEq W] (ψ : Y × W → ℂ), vecNormSq ψ = 1 →
+    OvlClose (μ.amp (fun g => repExt τ W g *ᵥ ψ) * (μ.amp fun g => repExt τ W g *ᵥ ψ)ᴴ)
+      (ν.amp (fun g => repExt τ W g *ᵥ ψ) * (ν.amp fun g => repExt τ W g *ᵥ ψ)ᴴ) η
+
+/-- **From tests to overlaps**, without loss (Powers–Størmer). -/
+theorem TestBound.overlapBound (h : TestBound τ μ ν η) : OverlapBound τ μ ν η := by
+  intro W _ _ ψ hψ
+  refine StrongKDesign.OvlClose.of_effClose (posSemidef_self_mul_conjTranspose _) (posSemidef_self_mul_conjTranspose _)
+    fun M hM hM1 => ?_
+  rw [μ.trace_mul_amp_mul_conjTranspose, ν.trace_mul_amp_mul_conjTranspose, μ.avg_re, ν.avg_re]
+  exact h W ψ hψ M hM hM1
+
+/-- One contraction for one unit family `φ` that has the inner products of `g ↦ (τ g ⊗ 1) ψ`. -/
+theorem OverlapBound.exists_contraction_of_unit [DecidableEq I] [DecidableEq J] (h : OverlapBound τ μ ν η)
+    {ψ : Y × Y → ℂ}
+    (hψ : ∀ g g', star (φ g) ⬝ᵥ φ g' = star (repExt τ Y g *ᵥ ψ) ⬝ᵥ (repExt τ Y g' *ᵥ ψ)) (h1 : vecNormSq (φ 1) = 1) :
+    ∃ W : Matrix I J ℂ, (1 - Wᴴ * W).PosSemidef ∧ 1 - η ≤ overlap μ ν W φ := by
+  have hψ1 : vecNormSq ψ = 1 := by
+    have e := hψ 1 1
+    rw [repExt_one, one_mulVec, star_dotProduct_self, star_dotProduct_self, h1] at e
+    exact_mod_cast e.symm
+  obtain ⟨W, hW, hov⟩ := exists_contraction_of_ovlClose (x := fun g => repExt τ Y g *ᵥ ψ)
+    (fun g => (vecNormSq_mulVec (conjTranspose_repExt_mul_self τ g) ψ).trans hψ1) (h Y ψ hψ1)
+  exact ⟨W, hW, hov.trans_eq (overlap_congr (x := fun g => repExt τ Y g *ᵥ ψ) hψ W).symm⟩
+
 /-- One contraction for one family of any norm. -/
-theorem TestBound.exists_contraction [DecidableEq I] [DecidableEq J] (h : TestBound τ μ ν η) (hφ : Equivariant φ)
+theorem OverlapBound.exists_contraction [DecidableEq I] [DecidableEq J] (h : OverlapBound τ μ ν η) (hφ : Equivariant φ)
     (hc : IsCoeff τ φ) :
     ∃ W : Matrix I J ℂ, (1 - Wᴴ * W).PosSemidef ∧ (1 - η) * vecNormSq (φ 1) ≤ overlap μ ν W φ := by
   obtain h0 | hpos := (vecNormSq_nonneg (φ 1)).eq_or_lt
@@ -208,7 +212,8 @@ theorem TestBound.exists_contraction [DecidableEq I] [DecidableEq J] (h : TestBo
     have hcn : ‖c‖ ^ 2 = (vecNormSq (φ 1))⁻¹ := by
       rw [hcdef, Complex.norm_real, Real.norm_eq_abs, sq_abs, inv_pow, Real.sq_sqrt hpos.le]
     obtain ⟨ψ, hψ⟩ := (hφ.smul c).exists_input (hc.smul c)
-    obtain ⟨W, hW, hov⟩ := h.exists_contraction_of_unit (hφ.smul c) hψ (by
+    obtain ⟨W, hW, hov⟩ := h.exists_contraction_of_unit (φ := fun g => c • φ g) hψ (by
+      show vecNormSq (c • φ 1) = 1
       rw [vecNormSq_smul, hcn, inv_mul_cancel₀ hpos.ne'])
     refine ⟨W, hW, ?_⟩
     rwa [overlap_smul, hcn, inv_mul_eq_div, le_div_iff₀ hpos] at hov
@@ -218,7 +223,7 @@ theorem TestBound.exists_contraction [DecidableEq I] [DecidableEq J] (h : TestBo
 open scoped Matrix.Norms.L2Operator in
 /-- **One contraction for all families.** Sion's theorem applies because the class of equivariant families with
 coefficients in `τ` is closed under direct sums `√a φ ⊕ √b φ'`. -/
-theorem TestBound.exists_contraction_forall [DecidableEq I] [DecidableEq J] (h : TestBound τ μ ν η) :
+theorem OverlapBound.exists_contraction_forall [DecidableEq I] [DecidableEq J] (h : OverlapBound τ μ ν η) :
     ∃ W : Matrix I J ℂ, (1 - Wᴴ * W).PosSemidef ∧
       ∀ (H : Type) [Fintype H] (φ : G → H → ℂ), Equivariant φ → IsCoeff τ φ →
         (1 - η) * vecNormSq (φ 1) ≤ overlap μ ν W φ := by
@@ -253,10 +258,10 @@ theorem TestBound.exists_contraction_forall [DecidableEq I] [DecidableEq J] (h :
 
 /-! ## The common register -/
 
-/-- **One register for the real and the ideal factor.** Under the test bound there are isometries `R` and `K` into
+/-- **One register for the real and the ideal factor.** Under the overlap bound there are isometries `R` and `K` into
 `I ⊕ J`, chosen once, such that the two purifications of every equivariant family with coefficients in `τ` are at squared
 distance at most `2 η ‖φ 1‖²`. -/
-theorem exists_commonRegister [DecidableEq I] [DecidableEq J] (h : TestBound τ μ ν η) :
+theorem exists_commonRegister [DecidableEq I] [DecidableEq J] (h : OverlapBound τ μ ν η) :
     ∃ (R : Matrix (I ⊕ J) I ℂ) (K : Matrix (I ⊕ J) J ℂ), Rᴴ * R = 1 ∧ Kᴴ * K = 1 ∧
       ∀ (H : Type) [Fintype H] (φ : G → H → ℂ), Equivariant φ → IsCoeff τ φ →
         vecNormSq (μ.purify R φ - ν.purify K φ) ≤ 2 * η * vecNormSq (φ 1) := by

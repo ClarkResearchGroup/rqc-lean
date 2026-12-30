@@ -29,6 +29,7 @@ finite cubature for both factors and for Haar (`TwoWeak/Background/Cubature.lean
 * `sErrLe_of_measure`: if the law of `A` and the inverse law of `B` have parallel errors at most `η₁` and `η₂` in
   every sector `p + p' ≤ k`, then `B y · A x` has strong `k`-error at most `(2k + 1)(√(2η₁) + √(2η₂))`.
 * `kProb_smul`: `kProb w c (ζ • U) = kProb w c U` for `|ζ| = 1`.
+* `re_trace_mem_moments`, `parProb_mem_moments`: the outcome probabilities of parallel queries are moment functions.
 -/
 
 open Matrix MeasureTheory Rqc.Cascade
@@ -119,27 +120,35 @@ theorem trace_mul_conjTranspose_eq {X : Type} [Fintype X] (P B : Matrix X X ℂ)
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, conjTranspose_apply]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
-/-- Outcome probabilities of a parallel test of a sector `p + p' ≤ k` are moment functions. -/
-theorem parProb_mem_moments (hτ : CarriesDeg τ k) {p p' : ℕ} (hpp : p + p' ≤ k) {α Ω : Type} [Fintype α]
-    [DecidableEq α] [Fintype Ω] (t : ParTest n q p p' α Ω) (o : Ω) :
-    (fun g : UG (Reg n q) => (parProb t (g : Matrix (Reg n q) (Reg n q) ℂ) o : ℂ)) ∈ moments τ := by
+/-- The expectation of a matrix `M` in the output state of the parallel queries of a sector `p + p' ≤ k` is a moment
+function. -/
+theorem re_trace_mem_moments (hτ : CarriesDeg τ k) {p p' : ℕ} (hpp : p + p' ≤ k) {α : Type} [Fintype α] [DecidableEq α]
+    (M ρ : Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ) :
+    (fun g : UG (Reg n q) => ((M * ((parRep p p' (g : Matrix (Reg n q) (Reg n q) ℂ) ⊗ₖ (1 : Matrix α α ℂ)) * ρ *
+      (parRep p p' (g : Matrix (Reg n q) (Reg n q) ℂ) ⊗ₖ (1 : Matrix α α ℂ))ᴴ)).trace.re : ℂ)) ∈ moments τ := by
   let A : UG (Reg n q) → Matrix (PReg n q p p' × α) (PReg n q p p' × α) ℂ :=
     fun g => parRep p p' (g : Matrix (Reg n q) (Reg n q) ℂ) ⊗ₖ (1 : Matrix α α ℂ)
   have hA : LinFam (degSpan n q p p') A :=
     LinFam.kronecker_one (P := fun g : UG (Reg n q) => parRep p p' (g : Matrix (Reg n q) (Reg n q) ℂ))
       fun x y => Submodule.subset_span ⟨(x, y), rfl⟩
-  have hP : LinFam (degSpan n q p p') fun g => t.M o * A g * t.ρ := (hA.mul_left _).mul_right _
-  have e : (fun g : UG (Reg n q) => (t.M o * (A g * t.ρ * (A g)ᴴ)).trace) =
-      ∑ x, ∑ y, fun g : UG (Reg n q) => star (A g x y) * (t.M o * A g * t.ρ) x y := by
+  have hP : LinFam (degSpan n q p p') fun g => M * A g * ρ := (hA.mul_left _).mul_right _
+  have e : (fun g : UG (Reg n q) => (M * (A g * ρ * (A g)ᴴ)).trace) =
+      ∑ x, ∑ y, fun g : UG (Reg n q) => star (A g x y) * (M * A g * ρ) x y := by
     funext g
-    rw [show t.M o * (A g * t.ρ * (A g)ᴴ) = t.M o * A g * t.ρ * (A g)ᴴ by simp only [Matrix.mul_assoc],
+    rw [show M * (A g * ρ * (A g)ᴴ) = M * A g * ρ * (A g)ᴴ by simp only [Matrix.mul_assoc],
       trace_mul_conjTranspose_eq]
     simp only [Finset.sum_apply]
-  have hmem : (fun g : UG (Reg n q) => (t.M o * (A g * t.ρ * (A g)ᴴ)).trace) ∈ moments τ := by
+  have hmem : (fun g : UG (Reg n q) => (M * (A g * ρ * (A g)ᴴ)).trace) ∈ moments τ := by
     rw [e]
     exact Submodule.sum_mem _ fun x _ => Submodule.sum_mem _ fun y _ =>
       star_mul_mem_moments (hτ _ _ hpp (hA x y)) (hτ _ _ hpp (hP x y))
   exact re_mem_moments hmem
+
+/-- Outcome probabilities of a parallel test of a sector `p + p' ≤ k` are moment functions. -/
+theorem parProb_mem_moments (hτ : CarriesDeg τ k) {p p' : ℕ} (hpp : p + p' ≤ k) {α Ω : Type} [Fintype α]
+    [DecidableEq α] [Fintype Ω] (t : ParTest n q p p' α Ω) (o : Ω) :
+    (fun g : UG (Reg n q) => (parProb t (g : Matrix (Reg n q) (Reg n q) ℂ) o : ℂ)) ∈ moments τ :=
+  re_trace_mem_moments hτ hpp (t.M o) t.ρ
 
 /-- The average over the second factor, as a function of the first, is a moment function. -/
 theorem avg_kProb_mem_moments_left (hτ : CarriesDeg τ k) {r : ℕ} (hr : r ≤ k) (w : Word r) {α κ Ω : Type}
@@ -225,7 +234,7 @@ theorem sErrLe_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] 
       funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp t o)
     rw [e1, e2]
     exact h₂ p p' hpp α' Ω' t
-  have hh := hybrid_tv_le hτ hνinv' hT₁ hT₂ hr w c
+  have hh := hybrid_tv_le hτ hνinv' hT₁.overlapBound hT₂.overlapBound hr w c
   -- the real side
   have hreal (o : Ω) :
       ∫ p, kProb w c ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) * (A p.1 : Matrix (Reg n q) (Reg n q) ℂ)) o ∂m₁.prod m₂ =

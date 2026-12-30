@@ -1,3 +1,4 @@
+import Designs.KCopies.Averages.OverlapError
 import Designs.KCopies.TwoHalves.Proof
 import Designs.Model.RandomEdgeErrors
 import Designs.Operational.Coherent.Hybrid
@@ -12,8 +13,9 @@ import Designs.Operational.Coherent.SecondOrder
   at most `(2t + 1)(√(2η₁) + √(2η₂))`. The proof is that of `StrongKDesign.sErrLe_of_measure`, with
   `coherent_hybrid_tv_le` for `hybrid_tv_le`; the phase is removed from the averages by the invariance of the law of `A`.
 * `isCoherentDesign_of_measure`: the same as a statement about the ensemble `B A`.
-* `coherent_tv_sq_le_of_measure`, `isCoherentDesign_of_measure_sq`: if the parallel errors are small up to the order `2t`, the
-  coherent error is at most three times the square of that bound.
+* `coherent_tv_sq_le_of_measure`, `isCoherentDesign_of_measure_sq`: if the overlap errors (`AOvlLe`) of `A` and of the inverse
+  of `B` are at most `η₁` and `η₂` up to the order `2t`, the coherent error is at most three times the square of that bound. A
+  parallel error `η` gives overlap error `η`, but the overlap error can be of the order of the square of the parallel error.
 * `coherent_tv_le_of_finLaw`: the passage from arbitrary laws to finite ones, common to both.
 * `lawAvg_phase`: the law of a circuit with at least one gate is invariant under a global phase.
 * `aFwdLe_conjTranspose_of_isStrongDesign`: the inverse of a strong design has small parallel errors.
@@ -186,22 +188,58 @@ private theorem avg_avg_twirl_haar {J : Type} [Fintype J] {ν : FinLaw (UG (Reg 
 
 end Averages
 
-/-- **From laws to finite laws.** Let `B` and `A` have parallel errors at most `η₂` (inverse of `B`) and `η₁` up to the order
-`k ≥ t`. A bound `C` for the experiment `x` that holds for all finite laws on the unitary group with the corresponding test
+section Sectors
+
+variable {T : Type} [Fintype T] [DecidableEq T] {τ : UG (Reg n q) →* unitaryGroup T ℂ} {k p p' : ℕ} {W : Type} [Fintype W]
+  [DecidableEq W]
+
+/-- A finite law with the moments of the ensemble `a` has the same averaged output state on a pure input. -/
+private theorem isAvgState_sectorState (hτ : CarriesDeg τ k) (hpp : p + p' ≤ k) {a : Avg n q} {I : Type} [Fintype I]
+    {μ : FinLaw (UG (Reg n q)) I}
+    (hμ : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ,
+      (fun g : UG (Reg n q) => (f (g : Matrix (Reg n q) (Reg n q) ℂ) : ℂ)) ∈ moments τ →
+        (μ.avg fun g : UG (Reg n q) => f (g : Matrix (Reg n q) (Reg n q) ℂ)) = a f)
+    (v : PReg n q p p' × W → ℂ) : IsAvgState a p p' (vecMulVec v (star v)) (sectorState μ v) := by
+  refine ⟨posSemidef_sectorState μ v, fun M _ => ?_⟩
+  rw [trace_mul_sectorState]
+  exact hμ (fun U : Matrix (Reg n q) (Reg n q) ℂ => (M * ((parRep p p' U ⊗ₖ (1 : Matrix W W ℂ)) * vecMulVec v (star v) *
+    (parRep p p' U ⊗ₖ (1 : Matrix W W ℂ))ᴴ)).trace.re) (re_trace_mem_moments hτ hpp M (vecMulVec v (star v)))
+
+/-- The overlap error of an ensemble bounds that of a finite law with the same moments, on every unit vector. -/
+private theorem ovlClose_sectorState {a : Avg n q} {η : ℝ} (h : ParOvlLe a p p' η) (hτ : CarriesDeg τ k)
+    (hpp : p + p' ≤ k) {I J : Type} [Fintype I] [Fintype J] {μ : FinLaw (UG (Reg n q)) I} {ν : FinLaw (UG (Reg n q)) J}
+    (hμ : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ,
+      (fun g : UG (Reg n q) => (f (g : Matrix (Reg n q) (Reg n q) ℂ) : ℂ)) ∈ moments τ →
+        (μ.avg fun g : UG (Reg n q) => f (g : Matrix (Reg n q) (Reg n q) ℂ)) = a f)
+    (hν : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ,
+      (fun g : UG (Reg n q) => (f (g : Matrix (Reg n q) (Reg n q) ℂ) : ℂ)) ∈ moments τ →
+        (ν.avg fun g : UG (Reg n q) => f (g : Matrix (Reg n q) (Reg n q) ℂ)) = haarLaw (n := n) (q := q) f)
+    (v : PReg n q p p' × W → ℂ) (hv : vecNormSq v = 1) : OvlClose (sectorState μ v) (sectorState ν v) η := by
+  have htr : (vecMulVec v (star v)).trace = 1 := by
+    rw [trace_vecMulVec, dotProduct_comm, star_dotProduct_self, hv, Complex.ofReal_one]
+  obtain ⟨X, Y, hX, hY, hXY⟩ := h W (vecMulVec v (star v)) (posSemidef_vecMulVec_self_star v) htr
+  rw [isAvgState_unique hX (isAvgState_sectorState hτ hpp hμ v),
+    isAvgState_unique hY (isAvgState_sectorState hτ hpp hν v)] at hXY
+  exact hXY
+
+end Sectors
+
+/-- **From laws to finite laws.** Let `B` and `A` have overlap errors at most `η₂` (inverse of `B`) and `η₁` up to the order
+`k ≥ t`. A bound `C` for the experiment `x` that holds for all finite laws on the unitary group with the corresponding overlap
 bounds holds for the laws of `B` and `A`. Only here is the invariance under a global phase used: an experiment with
 prescribed types never sees a phase. -/
 theorem coherent_tv_le_of_finLaw {k : ℕ} (ht : t ≤ k) {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    (m₁ : Measure X) (m₂ : Measure Y) [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q)) (B : Y → UG (Reg n q))
-    (hA : Measurable A) (hB : Measurable B)
+    (m₁ : Measure X) (m₂ : Measure Y) [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q))
+    (B : Y → UG (Reg n q)) (hA : Measurable A) (hB : Measurable B)
     (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
       ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
-    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) k η₁)
-    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) k η₂)
+    {η₁ η₂ : ℝ} (h₁ : AOvlLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) k η₁)
+    (h₂ : AOvlLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) k η₂)
     (x : CoherentExperiment (Reg n q) t) {C : ℝ}
     (H : ∀ {T : Type} [Fintype T] [DecidableEq T] {τ : UG (Reg n q) →* unitaryGroup T ℂ}, CarriesDeg τ k →
       ∀ {I₁ I₂ J : Type} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] [Fintype J] [DecidableEq J]
         {μ₁ : FinLaw (UG (Reg n q)) I₁} {μ₂ : FinLaw (UG (Reg n q)) I₂} {ν : FinLaw (UG (Reg n q)) J}, LeftInv τ ν →
-        TestBound τ μ₁ ν η₂ → TestBound τ μ₂ ν η₁ →
+        OverlapBound τ μ₁ ν η₂ → OverlapBound τ μ₂ ν η₁ →
         tv (fun o => μ₁.avg fun g₁ : UG (Reg n q) => μ₂.avg fun g₂ : UG (Reg n q) =>
               (x.M o * x.run ((g₁ : Matrix (Reg n q) (Reg n q) ℂ)ᴴ * g₂)).trace.re)
           (fun o => ν.avg fun g₁ : UG (Reg n q) => ν.avg fun g₂ : UG (Reg n q) =>
@@ -239,27 +277,13 @@ theorem coherent_tv_le_of_finLaw {k : ℕ} (ht : t ≤ k) {X Y : Type*} [Measura
   have hsum : ∀ a' b' : ℕ, a' ≠ b' → a' ≤ 2 * k → b' ≤ 2 * k →
       ∑ j, rootPhase (2 * k + 1) j ^ a' * star (rootPhase (2 * k + 1) j) ^ b' = 0 :=
     fun a' b' hab ha hb => rootPhase_sum_eq_zero hab (by omega) (by omega)
-  -- test bounds of the twirled finite laws
-  have hT₂ : TestBound τ (μ₂.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₁ := by
-    refine testBound_twirl μ₂ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
-    have e1 : (fun o => μ₂.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => ∫ x, parProb s (A x : Matrix (Reg n q) (Reg n q) ℂ) o ∂m₁ :=
-      funext fun o => avg_real_eq hμ₂ (parProb_mem_moments hτ hpp s o)
-    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
-      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
-    rw [e1, e2]
-    exact h₁ p p' hpp α' Ω' s
-  have hT₁ : TestBound τ (μ₁.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₂ := by
-    refine testBound_twirl μ₁ ν (fun p p' hpp α' Ω' _ _ _ s => ?_) _ _ (coe_rootU _) hsum
-    have e1 : (fun o => μ₁.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => ∫ y, parProb s (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ o ∂m₂ :=
-      funext fun o => avg_real_eq hμ₁ (parProb_mem_moments hτ hpp s o)
-    have e2 : (fun o => ν.avg fun U : UG (Reg n q) => parProb s (U : Matrix (Reg n q) (Reg n q) ℂ) o) =
-        fun o => haarLaw (n := n) (q := q) fun U => parProb s U o :=
-      funext fun o => avg_real_eq hν (parProb_mem_moments hτ hpp s o)
-    rw [e1, e2]
-    exact h₂ p p' hpp α' Ω' s
+  -- overlap bounds of the twirled finite laws
+  have hT₂ : OverlapBound τ (μ₂.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₁ :=
+    overlapBound_twirl μ₂ ν (fun p p' hpp W _ _ v hv => ovlClose_sectorState (h₁ p p' hpp) hτ hpp
+      (fun _ hf => avg_real_eq hμ₂ hf) (fun _ hf => avg_real_eq hν hf) v hv) _ _ (coe_rootU _) hsum
+  have hT₁ : OverlapBound τ (μ₁.twirl (rootU (2 * k + 1))) (ν.twirl (rootU (2 * k + 1))) η₂ :=
+    overlapBound_twirl μ₁ ν (fun p p' hpp W _ _ v hv => ovlClose_sectorState (h₂ p p' hpp) hτ hpp
+      (fun _ hf => avg_real_eq hμ₁ hf) (fun _ hf => avg_real_eq hν hf) v hv) _ _ (coe_rootU _) hsum
   have hh := H hτ hνinv' hT₁ hT₂
   have hreal (o : x.Outcome) :
       ((μ₁.twirl (rootU (2 * k + 1))).avg fun g₁ : UG (Reg n q) =>
@@ -303,19 +327,23 @@ theorem coherent_tv_le_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableS
     tv (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
           (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) (x.prob (haar (Reg n q))) ≤
       (2 * t + 1) * (√(2 * η₁) + √(2 * η₂)) := by
-  refine coherent_tv_le_of_finLaw le_rfl m₁ m₂ A B hA hB hphase h₁ h₂ x fun hτ => fun hν hT₁ hT₂ => ?_
+  have h₁' : AOvlLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) t η₁ :=
+    fun p p' hpp => parOvlLe_of_parErrLe m₁ A hA (h₁ p p' hpp)
+  have h₂' : AOvlLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) t η₂ :=
+    fun p p' hpp => parOvlLe_of_parErrLe m₂ (fun y => star (B y)) (continuous_star.measurable.comp hB) (h₂ p p' hpp)
+  refine coherent_tv_le_of_finLaw le_rfl m₁ m₂ A B hA hB hphase h₁' h₂' x fun hτ => fun hν hT₁ hT₂ => ?_
   rw [add_comm (√(2 * η₁))]
   exact coherent_hybrid_tv_le hτ hν hT₁ hT₂ le_rfl x
 
-/-- **The two-block lift with an error of second order.** With parallel errors at the order `2t` instead of `t`, the bound of
-`coherent_tv_le_of_measure` is replaced by three times its square. -/
+/-- **The two-block lift with an error of second order.** With overlap errors at the order `2t` instead of parallel errors at the
+order `t`, the bound of `coherent_tv_le_of_measure` is replaced by three times its square. -/
 theorem coherent_tv_sq_le_of_measure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] (m₁ : Measure X) (m₂ : Measure Y)
     [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] (A : X → UG (Reg n q)) (B : Y → UG (Reg n q))
     (hA : Measurable A) (hB : Measurable B)
     (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
       ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
-    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
-    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
+    {η₁ η₂ : ℝ} (h₁ : AOvlLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
+    (h₂ : AOvlLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
     (x : CoherentExperiment (Reg n q) t) :
     tv (fun o => ∫ p, (x.M o * x.run ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) *
           (A p.1 : Matrix (Reg n q) (Reg n q) ℂ))).trace.re ∂m₁.prod m₂) (x.prob (haar (Reg n q))) ≤
@@ -393,15 +421,15 @@ theorem isCoherentDesign_of_measure {X Y : Type*} [MeasurableSpace X] [Measurabl
   rw [e]
   exact coherent_tv_le_of_measure m₁ m₂ A B hA hB hphase h₁ h₂ x
 
-/-- **The two-block lift with an error of second order**, as a statement about an ensemble. `ν` is the law of `B y · A x` with independent `x ∼ m₁`,
-`y ∼ m₂`. -/
+/-- **The two-block lift with an error of second order**, as a statement about an ensemble. `ν` is the law of `B y · A x` with
+independent `x ∼ m₁`, `y ∼ m₂`. -/
 theorem isCoherentDesign_of_measure_sq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {m₁ : Measure X} {m₂ : Measure Y}
     [IsProbabilityMeasure m₁] [IsProbabilityMeasure m₂] {A : X → UG (Reg n q)} {B : Y → UG (Reg n q)}
     (hA : Measurable A) (hB : Measurable B)
     (hphase : ∀ ζ : ℂ, star ζ * ζ = 1 → ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f →
       ∫ x, f (ζ • (A x : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁ = ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁)
-    {η₁ η₂ : ℝ} (h₁ : AFwdLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
-    (h₂ : AFwdLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
+    {η₁ η₂ : ℝ} (h₁ : AOvlLe (fun f => ∫ x, f (A x : Matrix (Reg n q) (Reg n q) ℂ) ∂m₁) (2 * t) η₁)
+    (h₂ : AOvlLe (fun f => ∫ y, f (B y : Matrix (Reg n q) (Reg n q) ℂ)ᴴ ∂m₂) (2 * t) η₂)
     {ν : Measure (UG (Reg n q))} [IsProbabilityMeasure ν]
     (hν : ∀ f : Matrix (Reg n q) (Reg n q) ℂ → ℝ, Continuous f → ∫ U, f (U : Matrix (Reg n q) (Reg n q) ℂ) ∂ν =
       ∫ p, f ((B p.2 : Matrix (Reg n q) (Reg n q) ℂ) * (A p.1 : Matrix (Reg n q) (Reg n q) ℂ)) ∂m₁.prod m₂) :

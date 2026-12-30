@@ -69,6 +69,7 @@ import Designs.KCopies.Averages.GateRules
 import Designs.KCopies.Averages.Independent
 import Designs.KCopies.Averages.IndependentRules
 import Designs.KCopies.Averages.IndependentSplit
+import Designs.KCopies.Averages.OverlapError
 import Designs.KCopies.Averages.RandomEdge
 import Designs.KCopies.Averages.Region
 import Designs.KCopies.Averages.RegionSplit
@@ -167,6 +168,8 @@ import Designs.LowerBounds.EveryCircuitStrongRel.Proof
 import Designs.LowerBounds.EveryCircuitStrongRel.SiteMatrix
 import Designs.LowerBounds.GateCount.Proof
 import Designs.LowerBounds.GateCount.Sign
+import Designs.LowerBounds.MirroredBrickwork.Law
+import Designs.LowerBounds.MirroredBrickwork.Proof
 import Designs.LowerBounds.NestedCuts.Proof
 import Designs.LowerBounds.NestedCuts.Statement
 import Designs.LowerBounds.RandomEdge.Proof
@@ -400,6 +403,7 @@ import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringBurnIn
 import Designs.Strong.Additive.HigherMoments.Sweeps.ColouringSites
 import Designs.Strong.Additive.HigherMoments.Sweeps.Design
 import Designs.Strong.Additive.HigherMoments.Sweeps.FromHarmonic
+import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleOverlap
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeed
 import Designs.Strong.Additive.HigherMoments.Sweeps.MiddleSeedStatement
 import Designs.Strong.Additive.HigherMoments.Sweeps.Ordinary
@@ -631,6 +635,8 @@ import Designs.TwoCopies.WeightFunction.WeightOneGate
 import Designs.TwoCopies.WeightFunction.WeightRandomEdges
 import Designs.TwoCopies.WeightFunction.WeightWindows
 import Designs.TwoCopies.WeightFunction.WindowDesigns
+import Designs.Weak.ConnectedBlocks.Additive
+import Designs.Weak.ConnectedBlocks.Statement
 import Designs.Weak.Relative.HigherMoments.BoundaryExamples
 import Designs.Weak.Relative.HigherMoments.Brickwork.ChainCuts
 import Designs.Weak.Relative.HigherMoments.Brickwork.ContractCopy

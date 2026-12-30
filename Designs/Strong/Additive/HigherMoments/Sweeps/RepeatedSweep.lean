@@ -106,37 +106,36 @@ theorem log_le_rowA {k n : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 
   have hkl : 1 ≤ (k : ℝ) * Real.log (2 * k) := one_le_mul_of_one_le_of_one_le (by linarith) h1
   refine ⟨le_mul_of_one_le_left (by linarith) hkl, by linarith, Real.log_le_log hn0 hnX⟩
 
-/-- The logarithms of a two-copy count at the seed accuracy `ε' = ε⁴ / (160000 k⁶)` of `SweepSharpDesign`:
+/-- The logarithms of a two-copy count at the seed accuracy `ε' = ε / (10000 k⁴)` of `SweepSharpDesign`:
 `0 ≤ log (n/ε') ≤ log (2n/ε') ≤ 13 log (2nk/ε)`. -/
 theorem headline_seed_log {n k : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    0 ≤ Real.log (n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ∧
-      Real.log (n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ≤ Real.log (2 * n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ∧
-      Real.log (2 * n / (ε ^ 4 / (160000 * (k : ℝ) ^ 6))) ≤ 13 * Real.log (2 * n * k / ε) := by
+    0 ≤ Real.log (n / (ε / (10000 * (k : ℝ) ^ 4))) ∧
+      Real.log (n / (ε / (10000 * (k : ℝ) ^ 4))) ≤ Real.log (2 * n / (ε / (10000 * (k : ℝ) ^ 4))) ∧
+      Real.log (2 * n / (ε / (10000 * (k : ℝ) ^ 4))) ≤ 13 * Real.log (2 * n * k / ε) := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h2 := (headline_logs hk hn hε hε1).2
-  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6) with hε'
+  set ε' := ε / (10000 * (k : ℝ) ^ 4) with hε'
   have hε'0 : 0 < ε' := by positivity
   refine ⟨?_, Real.log_le_log (by positivity) (div_le_div_of_nonneg_right (by linarith only [hn2]) hε'0.le), ?_⟩
   · refine Real.log_nonneg ?_
     rw [hε', le_div_iff₀ (by positivity), one_mul, div_le_iff₀ (by positivity)]
-    have h4 : ε ^ 4 ≤ 1 := pow_le_one₀ hε.le hε1
-    have h6 : (1 : ℝ) ≤ (k : ℝ) ^ 6 := one_le_pow₀ (by linarith only [hk2])
-    have h7 : 1 ≤ (n : ℝ) * (160000 * (k : ℝ) ^ 6) :=
-      one_le_mul_of_one_le_of_one_le (by linarith only [hn2]) (by linarith only [h6])
-    exact h4.trans h7
-  · have hX : 2 * (n : ℝ) / ε' ≤ 2 ^ 18 * (2 * n * k / ε) ^ 6 := by
-      have e : 2 * (n : ℝ) / ε' = 160000 * (2 * n * (k ^ 6 / ε ^ 4)) := by
-        rw [hε']
-        field_simp
-      have e' : (2 * n * k / ε) ^ 6 = (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by
+    have h4 : (1 : ℝ) ≤ (k : ℝ) ^ 4 := one_le_pow₀ (by linarith only [hk2])
+    have h5 : 1 ≤ (n : ℝ) * (10000 * (k : ℝ) ^ 4) :=
+      one_le_mul_of_one_le_of_one_le (by linarith only [hn2]) (by linarith only [h4])
+    exact hε1.trans h5
+  · have hX : 2 * (n : ℝ) / ε' ≤ 2 ^ 14 * (2 * n * k / ε) ^ 4 := by
+      have e : 2 * (n : ℝ) / ε' = 10000 * (2 * n * (k ^ 4 / ε)) := by
+        rw [hε', div_div_eq_mul_div]
+        ring
+      have e' : (2 * n * k / ε) ^ 4 = (2 * (n : ℝ)) ^ 4 * (k ^ 4 / ε ^ 4) := by
         rw [div_pow, mul_pow, mul_div_assoc]
-      have h3 : 2 * (n : ℝ) ≤ (2 * n) ^ 6 := le_self_pow₀ (by linarith only [hn2]) (by norm_num)
-      have h4 : (k : ℝ) ^ 6 / ε ^ 4 ≤ k ^ 6 / ε ^ 6 :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_of_le_one hε.le hε1 (by norm_num))
+      have h3 : 2 * (n : ℝ) ≤ (2 * n) ^ 4 := le_self_pow₀ (by linarith only [hn2]) (by norm_num)
+      have h4 : (k : ℝ) ^ 4 / ε ≤ k ^ 4 / ε ^ 4 :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_of_le_one hε.le hε1 (by norm_num))
       have h5 := mul_le_mul h3 h4 (by positivity) (by positivity)
       rw [e, e']
-      have h6 : 0 ≤ (2 * (n : ℝ)) ^ 6 * (k ^ 6 / ε ^ 6) := by positivity
+      have h6 : 0 ≤ (2 * (n : ℝ)) ^ 4 * (k ^ 4 / ε ^ 4) := by positivity
       linarith only [h5, h6]
     have h := Real.log_le_log (by positivity) hX
     rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h
@@ -144,7 +143,7 @@ theorem headline_seed_log {n k : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hn : 2 ≤ n) (
     linarith only [h, h2, Real.log_two_lt_d9]
 
 /-- **`PeriodicProfileDesign` holds.** `SweepSharpDesign` is applied with `g = 2Δ`; the logarithm of the two-copy
-count at the seed accuracy `ε⁴ / (160000 k⁶)` is absorbed in the step from `sweepC q (2Δ)` to `sweepC q (2Δ + 1)`. -/
+count at the seed accuracy `ε / (10000 k⁴)` is absorbed in the step from `sweepC q (2Δ)` to `sweepC q (2Δ + 1)`. -/
 theorem periodicProfileDesign : PeriodicProfileDesign := by
   intro q Δ hq k n χ ε G _ B₀ R M S hk hn hε hε1 hconn hdeg hB hS hR
   have hΔ : 1 ≤ Δ := by
@@ -157,7 +156,7 @@ theorem periodicProfileDesign : PeriodicProfileDesign := by
   obtain ⟨hA, h2, -⟩ := log_le_rowA hk hn hε hε1
   obtain ⟨h0, h1, hlog⟩ := headline_seed_log hk hn hε hε1
   have hlog0 := h0.trans h1
-  set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6)
+  set ε' := ε / (10000 * (k : ℝ) ^ 4)
   have hW := boundarySum_nonneg G
   have hR0 : 0 ≤ boundaryR₂ Δ G ε' := by
     unfold boundaryR₂
@@ -210,7 +209,7 @@ theorem periodicDesign : PeriodicDesign := by
   · refine H k n ε G (fun B => B = B₀) _ R M S hk hn hε hε1 hconn
       (fun B h => h ▸ graphSweep_of_layeredSweep hconn hdeg (by omega) hB) (Hd n G B₀ hn hconn hdeg hB) hS ?_
     rw [min_eq_right h] at hR
-    set ε' := ε ^ 4 / (160000 * (k : ℝ) ^ 6)
+    set ε' := ε / (10000 * (k : ℝ) ^ 4)
     change 2 * (⌈Cd * (sweepPhi q Δ G + Real.log ((n : ℝ) / ε'))⌉₊ : ℝ) + Cp * L ≤ R
     have hR0 : 0 ≤ Cd * (sweepPhi q Δ G + Real.log (n / ε')) := mul_nonneg hCd.le (by linarith)
     have hceil := (Nat.ceil_lt_add_one hR0).le

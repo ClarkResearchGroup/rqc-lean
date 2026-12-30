@@ -53,9 +53,9 @@ On a $D$-dimensional grid both are of order $n^{1/D}$. On graphs of degree at mo
 Once a circuit is a 2-design, it does not take much longer to become a $k$-design. Let $T_k(\eps)$ be the time to reach a $k$-design with error~$\eps$. For weak relative error and any fixed circuit that takes $O(n)$ gates to connect all sites, counted in connections,
 \[ T_k(\eps)\;\le\;C\,\bigl(T_2(\eps)+k\bigr). \]
 1D brickwork shows that this cannot be improved in general, except for the constant $C$. For strong additive error and a periodic architecture with boundedly many gates per site in each period,
-\[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps^4/k^6\bigr)+C\,k\log k\,\log(nk/\eps). \]
+\[ T_k(\eps)\;\le\;2\,T_2\bigl(c\,\eps/k^4\bigr)+C\,k\log k\,\log(nk/\eps). \]
 For strong relative error and any periodic circuit, counted in periods, or random edges of any connected graph,
-\[ T_k(\eps)\;\le\;\Bigl\lceil 4.8\,\Bigl(1+\frac{\log_q n}{n}\Bigr)\Bigl(k+\frac{\log_q(1/\eps)}{2n}\Bigr)\Bigr\rceil\,T_2(1/2). \]
+\[ T_k(\eps)\;\le\;\bigl\lceil 4.8\,\bigl(1+\tfrac1n\log_q n\bigr)\bigl(k+\tfrac1{2n}\log_q\tfrac1\eps\bigr)\bigr\rceil\,T_2(1/2). \]
 For random edges the factor $k$ is necessary. For the other errors and random edges, with $\ell$ as above,
 \begin{align*}
 T_k(\eps)&\;\le\;C\,\bigl(T_2(\eps)+\ell\,(k+\log n)\log k\bigr)&&\text{(weak relative)},\\
@@ -106,18 +106,16 @@ Bounded degree, $\maxdeg\le q^2$ & \sharpval{\log n} & \sharpval{\diam} & \sharp
 Bounded degree, $\maxdeg>q^2$ & \sharpval{\log n} & $n\,(\diam/n)^{\log_{\maxdeg-1}q^2}$ & \sharpval{n\log n} & \sharpval{n^2}\\
 $D$-dimensional grid (brickwork) & \known{\sharpval{\log n}}{3} & \sharpval{n^{1/D}} & \sharpval{n\log n} & \sharpval{n^{1+1/D}}\\
 Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & \sharpval{n\log n}\\
-\phantom{Complete $b$-ary tree, }\ $b=q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ $q^2<b\lesssim q^2\log q^2$ & \sharpval{\log n} & $\log^2n$ & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ $q^2\log q^2\lesssim b\lesssim q^4$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n\log^2n$\\
-\phantom{Complete $b$-ary tree, }\ fixed $b\gtrsim q^4$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^3n$\\
+\phantom{Complete $b$-ary tree, }\ intermediate $b$ & \sharpval{\log n} & $\log^2n$ & \sharpval{n\log n} & $n\log^2n$\\
+\phantom{Complete $b$-ary tree, }\ fixed large $b$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^3n$\\
 \bottomrule
 \end{tabular}}
 
 \smallskip
-{\small For trees, $\lesssim$ and $\gtrsim$ are up to constant factors; for qubits the rows are $b\le3$, $b=4$, $5\le b\le13$, $14\le b\le34$ and $b\ge35$. In the third of these rows, the strong bound for sweeps is for one sweep of $O(1)$ layers, repeated. For qubits with $23\le b\le34$, the strong bound for random edges is not yet formalized in Lean.}
+{\small For trees, large $b$ means at least order $q^2\log q^2$ for sweeps ($b\ge16$ for qubits) and at least order $q^4$ for random edges ($b\ge43$ for qubits). Strong additive error then takes at least $e^{c\sqrt{\log n}}$ sweeps, or $n\,e^{c\sqrt{\log n}}$ random edges. Intermediate $b$ starts at $q^2$ and, for qubits, ends at $13$ for sweeps and $34$ for random edges. We do not expect the strong bounds there to be sharp, and they are not fully formalized in Lean; the one for sweeps is for one sweep of $O(1)$ layers, repeated. For large $b$, the lower bounds are in Lean for sweeps with $q=2$, $b\ge17$ and for random edges with $b\ge8q^4$.}
 
 \newpage
-\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^6$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
+\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
 \begin{tabular}{@{}L{6.35cm}L{3.2cm}L{5.1cm}L{2.75cm}@{}}
@@ -164,7 +162,7 @@ Brickwork, 2D & $k=2$ & \sharpval{\surp{0.55}\log n} & \sharpval{\surp{1.10}\log
 (square grid) & $k=3$ & \rng{0.55\log n}{2.38\log n} & \rng{1.10\log n}{4.75\log n} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & ?\\
  & $k\ge4$ & ? & ? & $''$ & ?\\
 \midrule
-Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.51\,n}{12.4\,n}\\
+Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
 $D\ge3$ & $k=3$ & \rng{0.55\log n}{2.38\log n} & \rng{1.09\log n}{4.75\log n} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
  & $k\ge4$ & ? & ? & $''$ & ?\\
 \midrule
@@ -189,8 +187,8 @@ Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5
 
 $4.48=1/\log\frac54$, $1.09=1/\log\frac52$, and $1.67=\frac53$ is the inverse speed at which an operator spreads in 1D brickwork. The entry for matchings with $k\ge6$ is for even $k$; an odd $k$ has the value of $k-1$. It is $1.54\,n$ at $k=6$ and $1.67\,n$ at $k=8$, and grows like $0.23\,\frac{k}{\log k}\,n$ for large $k$.
 
-For 2D brickwork at $k=2$, the grid has open boundary, and the two layers of one direction come before the two of the other. The necessary and the sufficient depth have the same constant, but it is defined by a limit, without a closed formula, and the digits shown are numerical. That the two depths agree is proved in Lean for strong additive and strong relative error, and for weak additive and weak relative error with periodic boundary. For the two weak errors with open boundary it is proved only on paper; for weak additive error the lower bound with open boundary is proved in Lean. The strong relative constant is $2.19$ for even side length and $2.20$ for odd. For local dimension $q\to\infty$ the weak relative, strong additive and strong relative depths approach $\log n/\log\frac{q^2+1}2$, $2\sqrt n$ and $2n$.
-In $D\ge3$ dimensions such constants exist as well for all four errors, but only the bounds shown are known. For weak additive and weak relative error this is proved for periodic boundary, and the bounds $1.12$ and $2.24$ for open boundary.
+For 2D brickwork at $k=2$, the grid has open boundary for strong error and periodic boundary for weak error, and the two layers of one direction come before the two of the other. The necessary and the sufficient depth have the same constant, but it is defined by a limit, without a closed formula, and the digits shown are numerical. The strong relative constant is $2.19$ for even side length and $2.20$ for odd. For local dimension $q\to\infty$ the weak relative, strong additive and strong relative depths approach $\log n/\log\frac{q^2+1}2$, $2\sqrt n$ and $2n$.
+In $D\ge3$ dimensions such constants exist as well, with the same boundaries, but only the bounds shown are known.
 
 Fastest and slowest: each bold entry is the exact minimum (fastest) or maximum (slowest), to leading order, and is reached by the architecture named below it. ``Fastest circuit'' is among all circuits of Haar-random two-site gates without ancillas; in the rows on graphs, every gate acts on a uniformly random edge of a connected graph. \emph{Hub circuit}: a hypercube circuit on all sites, between two deeper circuits that act mostly on a hub of $n/\log n$ sites, for $n$ a power of 2. \emph{Hub graph}: separate cliques connected only through a small central hub. A \emph{lollipop} is a complete graph with a path attached to one of its sites. For strong additive error the path has $\frac n3$ sites, and $0.12$ is $\frac{2}{27}\cdot\frac{q^2+1}{q^2-1}=\frac{10}{81}$. For strong relative error the path has $L$ sites with $1\ll L\ll n$, and $3.47$ is $\frac{q^2+1}{(q-1)^2}\log q=5\log2$. For weak relative error the path has $n^{1-o(1)}$ but $o(n)$ sites, and $2.5$ is $\frac{q^2+1}{2(q-1)^2}$.\par}
 \newpage

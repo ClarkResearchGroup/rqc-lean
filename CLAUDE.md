@@ -17,6 +17,7 @@ Orientation: `MAP.md` (libraries, folders, imports, audits), `README.md` (headli
 ## Rules
 
 - Never introduce a global `axiom`. Every headline theorem prints only `[propext, Classical.choice, Quot.sound]` under `#print axioms`.
+- **The root `README.md` is protected.** Do not edit it unless the owner has approved the exact text, word for word: show the old and the new wording and wait for a yes. A general request ("update the README"), or approval of the result it describes, is not enough. This also holds for subagents, for commits on branches and for merges that change it.
 - **Statement files** import only Mathlib or other protected files (those of `BrauerLevels` also import its `PermDefs.lean`) and are the audit surface for what is proved. Do not change them without saying so. They are:
   - every file in `Results/`;
   - every file outside `Misc/` whose name ends in `Statement.lean`;

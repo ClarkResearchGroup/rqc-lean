@@ -30,6 +30,7 @@ import RqcLean.Channel.HSToTotalVariation
 import RqcLean.Channel.HaarStep
 import RqcLean.Channel.Index
 import RqcLean.Channel.Kraus
+import RqcLean.Channel.OverlapDistance
 import RqcLean.Channel.PolarIsometry
 import RqcLean.Channel.PullTwirl
 import RqcLean.Channel.TraceAdjoint
