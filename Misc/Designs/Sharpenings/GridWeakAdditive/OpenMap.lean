@@ -7,7 +7,6 @@ import Misc.Designs.Sharpenings.GridWeakAdditive.HalfPlane
 
 * `schedAct_slab`: the circuit on the open grid as a set process; `opartner` leaves the sites without a gate fixed.
 * `proj_opartner`: away from the sides this is the process of the infinite grid.
-* `wt_interior_le`: the weight of a set in a box that stays away from all sides is at most `supWeight`.
 -/
 
 open Finset
@@ -116,85 +115,6 @@ theorem proj_opartner [NeZero L] (i : Fin D) (p : Fin 2) {v : Fin D → ℤ} (hv
     rw [TorusWeak.partner_self]
     split_ifs <;> omega
   rw [opartner, hl, ite_eq_left hc]
-
-/-- The `t`-th layer of the open grid in a list of layers. -/
-private theorem getElem_layers {α : Type} (g : ℕ → α) (a s t : ℕ) (ht : t < ((List.range' a s).map g).length) :
-    ((List.range' a s).map g)[t] = g (a + t) := by
-  simp only [List.getElem_map, List.getElem_range', one_mul]
-
-/-- **Interior**: a box that stays away from all sides. -/
-theorem wt_interior_le (hq : 2 ≤ q) (hσ : Paired D σ) (z : Fin (L ^ D)) {ρ a s R : ℕ} (hR : ρ + s ≤ R)
-    (hL : 2 * R + 2 ≤ L) (hcut : cuts z R = ∅) {A : Finset (Fin (L ^ D))} (hA : A ⊆ box z ρ) :
-    wt (q : ℝ) (slab L D σ (2 * D * a) s) A ≤ supWeight q σ s := by
-  have : NeZero L := ⟨by omega⟩
-  have hcut' : ∀ j, R < dg z j ∧ dg z j + R + 1 < L := fun j => by
-    have h : j ∉ cuts z R := by
-      rw [hcut]
-      exact notMem_empty j
-    rw [cuts, mem_filter] at h
-    have h' : ¬(dg z j ≤ R ∨ L ≤ dg z j + R + 1) := fun hh => h ⟨mem_univ _, hh⟩
-    omega
-  have hcube : ∀ (x : Fin D → ℤ) (r : ℕ),
-      x ∈ TorusWeak.cube (lift z) r ↔ ∀ j, |x j - (dg z j : ℤ)| ≤ r := fun x r => TorusWeak.mem_cube
-  have hA' : A.image lift ⊆ TorusWeak.cube (lift z) ρ := by
-    intro u hu
-    obtain ⟨x, hx, rfl⟩ := mem_image.1 hu
-    refine (hcube _ _).2 fun j => ?_
-    have h := GridWeak.mem_box.1 (hA hx) j
-    change |(dg x j : ℤ) - (dg z j : ℤ)| ≤ ρ
-    rw [abs_le]
-    omega
-  have hAA : (A.image lift).image (TorusWeak.proj L D) = A := by
-    rw [image_image]
-    exact (image_congr fun x _ => TorusWeak.proj_lift x).trans image_id
-  have hd : ∀ (t : ℕ) (ht : t < (TorusWeak.dirs σ (2 * D * a) s).length),
-      (TorusWeak.dirs σ (2 * D * a) s)[t] = brickPartner (σ (2 * D * a + t)).1 (σ (2 * D * a + t)).2 :=
-    fun t ht => getElem_layers (fun t => brickPartner (σ t).1 (σ t).2) _ _ _ ht
-  have key : run (hop q) ((List.range' (2 * D * a) s).map fun t => opartner (L := L) (σ t).1 (σ t).2)
-        (fun B => if B = ∅ then (0 : ℝ) else 1) ((A.image lift).image (TorusWeak.proj L D)) =
-      run (hop q) (TorusWeak.dirs σ (2 * D * a) s)
-        (fun B => if B.image (TorusWeak.proj L D) = ∅ then (0 : ℝ) else 1) (A.image lift) := by
-    refine TorusWeak.run_image (TorusWeak.proj L D) (TorusWeak.dirs σ (2 * D * a) s) _ ?_
-      (fun t => (↑(TorusWeak.cube (lift z) (ρ + t)) : Set (Fin D → ℤ))) ?_ ?_ ?_ _
-      (coe_subset.2 hA')
-    · rw [TorusWeak.length_dirs, List.length_map, List.length_range']
-    · intro t ht x hx
-      have h1 := (hcube _ _).1 (mem_coe.1 hx)
-      refine ⟨mem_coe.2 ((hcube _ _).2 fun j => (h1 j).trans (by omega)),
-        mem_coe.2 ((hcube _ _).2 fun j => ?_)⟩
-      rw [hd t ht]
-      have h2 := abs_le.1 (h1 j)
-      have h3 := abs_le.1 (TorusWeak.abs_brickPartner_le (σ (2 * D * a + t)).1 (σ (2 * D * a + t)).2 x j)
-      rw [abs_le]
-      push_cast at h2 ⊢
-      omega
-    · rw [TorusWeak.length_dirs]
-      exact TorusWeak.proj_injOn (lift z) (ρ := ρ + s) (by omega)
-    · intro t ht ht' x hx
-      rw [TorusWeak.length_dirs] at ht
-      have h1 := (hcube _ _).1 (mem_coe.1 hx)
-      have hv : ∀ j, 0 < x j ∧ x j + 1 < L := fun j => by
-        have h2 := abs_le.1 (h1 j)
-        have h3 := hcut' j
-        push_cast at h2
-        omega
-      have h4 := getElem_layers (fun t => opartner (L := L) (σ t).1 (σ t).2) (2 * D * a) s t ht'
-      rw [hd t, h4]
-      exact proj_opartner _ _ hv
-  have hf : (fun B : Finset (Fin D → ℤ) => if B.image (TorusWeak.proj L D) = ∅ then (0 : ℝ) else 1) =
-      TorusWeak.ne := by
-    funext B
-    by_cases hB : B = ∅
-    · simp [TorusWeak.ne, hB]
-    · simp [TorusWeak.ne, hB]
-  have h1 : wt (q : ℝ) (slab L D σ (2 * D * a) s) A =
-      run (hop q) ((List.range' (2 * D * a) s).map fun t => opartner (L := L) (σ t).1 (σ t).2)
-        (fun B => if B = ∅ then (0 : ℝ) else 1) A := by
-    unfold GridWeak.wt
-    exact congrFun (schedAct_slab (2 * D * a) s _) A
-  rw [hAA, hf, TorusWeak.dirs_period hσ, ← TorusWeak.setWeight_eq] at key
-  rw [h1, key]
-  exact TorusWeak.setWeight_le_sup hq σ s _
 
 end StrongDesign.GridAdditive.Side
 

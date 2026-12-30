@@ -22,6 +22,7 @@
 % black entry that others proved at the same time
 \newcommand{\conc}[2]{\leavevmode#1\,{\footnotesize[#2]}}
 \usepackage{microtype}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
 \usepackage{enumitem}
 \setlist[itemize]{parsep=0pt}
 \setlist[itemize,1]{label=$\bullet$,leftmargin=1.6em,labelsep=0.6em,itemsep=6pt,topsep=4pt}
@@ -167,9 +168,9 @@ Brickwork, 1D & $k=2$ & \plainval{2.24\log n} & \plainval{4.48\log n} & \plainva
  & $k\ge3$ & \plainval{''} & \plainval{''} & \rng{1.67\,n}{3.33\,n} & \rng{6.21\,n}{3.11\,kn}\\
 \midrule
 Brickwork, 2D & $k=2$ & \plainval{\surp{0.55}\log n} & \plainval{\surp{1.10}\log n} & \plainval{2.54\,\sqrt n} & \plainval{2.19\,n}\\
- & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
+ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.10\log n}{4.48\log n} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
 \midrule
-Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
+Brickwork, & $k=2$ & \plainval{b_D\log n} & \plainval{2b_D\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
 $D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
 \midrule
 Perfect & $k=2$ & \plainval{0.55\log n} & \plainval{1.09\log n} & \plainval{2.67\log n} & \plainval{1.51\,n}\\
@@ -190,9 +191,27 @@ Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5
 \end{tabular}}
 
 \smallskip
-{\small For matchings with $k\ge6$ the entry is for even $k$; an odd $k$ has the value of $k-1$. For brickwork in $D\ge2$ dimensions the two layers of each direction follow each other; the digits of the 2D constants at $k=2$, and so of $5.7$, are numerical.
+{\small For matchings with $k\ge6$ the entry is for even $k$; an odd $k$ has the value of $k-1$. For brickwork in $D\ge2$ dimensions the two layers of each direction follow each other; the digits of the 2D constants, and so of $5.7$, are numerical. $b_D$: coefficient of $\log n$ for weak additive error in $D$ dimensions at $k=2$, see the chart. For $D\ge3$, $k=2$, the strong bounds also have a sharp constant, known only within the ranges given.
 
 \emph{Mirrored brickwork}: the two layers $A$, $B$ of 1D brickwork in the order $AB|BA|AB|\cdots$, so that every second layer repeats the one before it and has no effect. Highlight 5 describes the lollipop, the hub circuit and the hub graph (separate cliques around a small central hub).\par}
+\bigskip
+\begin{center}
+{\small\textbf{Brickwork approaches perfect matching as $D$ grows}\\ distance of $b_D$ from the perfect matching value $b_\infty=1/(2\log\frac52)=0.545678$, for qubits at $k=2$}
+
+\smallskip
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=11.5cm,height=6.2cm,axis lines=left,axis line style={gray!70},
+  xmin=0.6,xmax=6.4,ymin=2e-9,ymax=10,xtick={1,...,6},ytick={1,1e-2,1e-4,1e-6,1e-8},yminorticks=false,
+  ymajorgrids,grid style={gray!22},tick style={gray!70},tick label style={font=\footnotesize},label style={font=\small},
+  xticklabel style={align=center},
+  xticklabels={{$D=1$\\$2.240710$},{$2$\\$0.55046$},{$3$\\$0.545852$},{$4$\\$0.545685$},{$5$\\$0.5456786$},{$6$\\$0.5456783$}},
+  xlabel={Dimension $D$, with the value of $b_D$ below it},ylabel={$b_D-b_\infty$}]
+\addplot[black,line width=0.8pt,mark=*,mark size=2.2pt] coordinates {(1,1.695)(2,4.78e-3)(3,1.74e-4)(4,6.91e-6)(5,2.76e-7)(6,1.1e-8)};
+\end{semilogyaxis}
+\end{tikzpicture}
+
+{\small $D=1$ is exact; $D=2$ to $6$ are numerical.\par}
+\end{center}
 \newpage
 \textbf{Table 4. Heuristic and numerical results at $k=2$ (likely sharp)}: leading term for large $n$ at fixed error, for qubits, in layers unless a row says gates. \surptext{\textbf{Red}}: a surprise to us. From \href{https://github.com/ClarkResearchGroup/rqc_t2_asymptotics}{\texttt{github.com/ClarkResearchGroup/rqc\_t2\_asymptotics}}, which also has formulas for general $q$.
 
