@@ -55,7 +55,6 @@ The most defensible contributors list for this project contains either all human
     - Niklas Ziereis 
     - Salvatore F.E. Oliviero
 - Those who contributed to discussions about the shape and goals of the repository:
-    - Antonio Mele
     - Júlia Barberà
     - Teo Parella
     - Jens Eisert
