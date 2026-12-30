@@ -3294,3 +3294,40 @@ The constants are `gateRootConst` and `siteGateConst`.
 | `exists_gate_root_const_site` (`RqcLean/Haar/GateRoot`) | `gate_root_const_site`, for every `L ≥ gateRootConst G κ n C₁` |
 | `GateRoot.exists_integral_le_scale` | `GateRoot.integral_le_scale`, with `GateRoot.scaleConst` |
 | `LieAction.exists_integral_conj_le_site` (`RqcLean/Haar/Weingarten/GateAverage`) | `LieAction.integral_conj_le_site`, for every `L` above an explicit number |
+
+## Anticoncentration and relative error: any layouts, and the minimum cut (30 December 2026)
+
+`COL` is `Designs/Weak/Relative/SecondMoments/Collision`.
+
+| statement | change |
+|---|---|
+| `AnticoncentrationRelative` (`Results/Weak/Relative/Anticoncentration`) | a list `Ws` of connected layouts, which may all be different; before, `m` copies of one layout `W`. Use `Ws = List.replicate m W` for the old form |
+| `AnticoncentrationRelativeLayers` (same file) | added: a fixed sequence of layers, with the definition `layerGates` |
+| `AnticoncentrationRelativeRandomEdges` (same file) | the count is `C (E/c) (1 + log⁺ (M/ε))` with `c` the minimum cut (`IsMinCut G c`); before, `C E (1 + log⁺ (M/ε))` |
+| `BlockEquilibration.CollisionRelative` (`COL/Statement`) | a list of `L₀ + m` connected words; before, copies of one word |
+| `BlockEquilibration.CollisionRelativeRandomEdges` (`COL/RandomEdges/Statement`) | `E/c` in place of `E`, for a `c`-edge-connected graph; `c = 1` is the old form |
+| `looseRare_randomEdges` (`COL/RandomEdges/Loose`), `anticoncentrationRelativeRandomEdges_of` (`COL/RandomEdges/Circuit`) | same names, with `E/c` in place of `E` |
+| `RandomEdges.relativeDesign_of_lengths`, `RandomEdges.abs_mean_kernel_le` (`COL/RandomEdges/Circuit`) | same names in the namespace `BlockEquilibration.Collision`, for any law of the edges and any real number `E` |
+
+`AG` is `Misc/Designs/Sharpenings/AnticoncentrationGeneral`; no file of it is left.
+
+| old | new |
+|---|---|
+| `AG/{Defs, RandomListing, UnitOrder, UnitWeight}` | `COL/Slices/{Defs, RandomListing, UnitOrder, UnitWeight}` |
+| `AG/Slices` | `COL/Slices/CutCost` |
+| `AG/TreeRounding` | `RqcLean/Graph/TreeRounding` |
+| `AG/{GraphOrders, EdgeSlice}` | `COL/RandomEdges/{GraphOrders, EdgeSlice}` |
+| `AnticoncentrationRelativeLayouts`, `CollisionRelativeWords` (`AG/Statement`) and their proofs (`AG/{LayoutCircuit, Words, Main}`) | `AnticoncentrationRelative`, `CollisionRelative`; proofs in `COL/{Circuit, Main}` |
+| `AnticoncentrationRelativeLayers` and `layerGates` (`AG/Statement`), proof (`AG/LayoutCircuit`) | `Results/Weak/Relative/Anticoncentration`, proof in `COL/Layers` |
+| `AnticoncentrationRelativeMinCut`, `CollisionRelativeMinCut` (`AG/Statement`) and their proofs (`AG/{MinCutCircuit, MinCutChain}`) | `AnticoncentrationRelativeRandomEdges`, `CollisionRelativeRandomEdges`; proofs in `COL/RandomEdges/{Circuit, Main}` |
+| `looseRare_minCut`, `edgeStep_minCut_le`, `iterate_edgeStep_minCut_le`, `abs_mean_relDev_le_of_rate` (`AG/LooseMinCut`) | `looseRare_randomEdges` (`COL/RandomEdges/Loose`), `edgeStep_transient_le`, `iterate_edgeStep_le`, `abs_mean_relDev_le_of` (`COL/RandomEdges/Averages`) |
+| `abs_mean_kernel_le_law`, `relativeDesign_of_lengths_real` (`AG/MinCutCircuit`), `exists_burn_in_minCut` (`AG/MinCutChain`) | `abs_mean_kernel_le`, `relativeDesign_of_lengths` (`COL/RandomEdges/Circuit`), `exists_burn_in` (`COL/RandomEdges/Main`) |
+| `sum_map_eq_sum_count` (`COL/RandomEdges/Step`) | `COL/Slices/RandomListing` |
+| lemmas of `COL/RandomEdges/Main` on averages over the schedule | `COL/RandomEdges/Averages`, namespace unchanged |
+| `repeated`, `reverse_repeated`, `setAct_repeated_le`, `exists_words`, `relDev_repeated_append` and the other lemmas on powers of one word (`COL/Defs`, `COL/Main`) | deleted; `exists_words_weight`, `setAct_flatten_le`, `relDev_flatten_append` (`COL/Main`) |
+| `reverse_map_repeated`, `mem_flatten_replicate` (`COL/Circuit`) | deleted; `reverse_map_flatten` |
+| `unitList`, `colourWeight`, `exists_average_bound` and the lemmas on them (`COL/UnitAverage`, `COL/MainSteps`) | deleted; `exists_mixture_weight` (`COL/Slices/UnitWeight`) and `exists_unit_order` (`COL/Slices/UnitOrder`) |
+| `abs_act_unitState_sub_le_average`, `abs_act_mixture_sub_le` (`COL/MainSteps`) | deleted; `exists_mixture_weight` |
+| `guarded` and its lemmas, `iterate_le`, `cuts_cons_le`, `cuts_le_length` (`COL/Walks`) | deleted; `applySlices_le` (`COL/Slices/CutCost`) |
+| `sep`, `sepPair`, `exists_order_graph`, `stepBound_edgeStep` and their lemmas (`COL/RandomEdges/Step`) | deleted; `exists_graph_orders` (`COL/RandomEdges/GraphOrders`) and `exists_sliceBound_edgeStep` (`COL/RandomEdges/EdgeSlice`) |
+| `exists_burn_in`, `iterate_edgeStep_le`, `abs_mean_relDev_le_of` (`COL/RandomEdges/Main`), `LooseMean.cut_ge` (`COL/RandomEdges/Loose`) | same names with `E/c` (`COL/RandomEdges/{Main, Averages}`); `inv_edges_div_cut_le_cutW` (`COL/RandomEdges/CutProbability`) |

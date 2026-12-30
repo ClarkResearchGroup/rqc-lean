@@ -97,7 +97,8 @@ theorem hubCircuitDesign : HubCircuitDesign := by
   have ht₃ : (1 / 2 : ℝ) ^ 2 ^ (2 * hubBits D) ≤
       (2 : ℝ) ^ (midLayers q η D + m) * (1 / 2) ^ 2 ^ (2 * hubBits D) :=
     le_mul_of_one_le_left (pow_nonneg (by norm_num) _) (one_le_pow₀ one_le_two)
-  have hz : 2 * (z₁ + 4 * (1 / 2) ^ 2 ^ (2 * hubBits D)) ≤ y := by linarith only [hzy, ht₂, ht₃]
+  have ht₄ := ht₃.trans ht₂
+  have hz : 2 * (z₁ + 4 * (1 / 2) ^ 2 ^ (2 * hubBits D)) ≤ y := by linarith only [hzy, ht₄]
   -- most matchings are good
   obtain ⟨B, hB, hgood⟩ := hc₃ (D - hubBits D) (c * D) hd₂ (Nat.mul_le_mul hc3 (Nat.sub_le _ _))
   have hdes : ∀ σ : Matchings c D, σ ∉ B → IsStrongDesign (circuitLaw q (hubCircuit q η c D σ).get) 2 ε := by

@@ -15,8 +15,9 @@ weak 2-design with relative error `ε` at the depth `log (n/ε) / log (1/b)`, up
   its maximum over the starting sets decays like `b ^ T`.
 * No closed form of `b` is known. Proved here is `2/(q² + 1) ≤ b < 1`. For qubits in two dimensions the numerical value
   `b ≈ 0.403` gives the depth `1.10 log (n/ε)`; this is not part of the theorem.
-* The boundary is periodic. On the open grid sets at the sides have a rate of their own, and it is not proved in Lean
-  that they do not dominate.
+* The boundary is periodic. On the open grid sets at the sides have a rate of their own. For `D = 2` it is small enough
+  not to matter (`GridAdditive.Side.wt_side_le`), which is used for weak additive error on the open grid
+  (`GridWeakAdditiveSharp`). For `D ≥ 3` this is not proved in Lean.
 -/
 
 open Filter Topology

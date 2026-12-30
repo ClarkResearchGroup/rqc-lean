@@ -86,8 +86,8 @@ theorem isStrongDesign_scheduleLaw_of_most {n q : ℕ} [NeZero q] (X : RandomSch
       rw [ite_eq_right hω, add_zero]
       exact mul_le_mul_of_nonneg_left h1 hp
   refine (advantage_le_sum X Q₁ Q₂ x).trans ((Finset.sum_le_sum fun ω _ => hterm ω).trans ?_)
-  rw [RandomLaw.sum_mul_add_ite B X.prob ε₁ X.sum_prob]
-  exact add_le_add le_rfl hB
+  have hsum := RandomLaw.sum_mul_add_ite B X.prob ε₁ X.sum_prob
+  exact (le_of_eq hsum).trans (add_le_add le_rfl hB)
 
 end HubCircuitSmall
 

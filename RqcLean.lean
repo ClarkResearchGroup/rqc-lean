@@ -84,6 +84,7 @@ import RqcLean.Entropy.Weighted.Twirl
 import RqcLean.Graph.EdgeBoundary
 import RqcLean.Graph.TreeBlockCover
 import RqcLean.Graph.TreeListing
+import RqcLean.Graph.TreeRounding
 import RqcLean.Graph.WalkResolvent
 import RqcLean.Haar.Basic
 import RqcLean.Haar.Commutant

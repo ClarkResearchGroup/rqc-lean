@@ -1,3 +1,4 @@
+import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.CutProbability
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.Step
 import Designs.Weak.Relative.SecondMoments.Collision.RandomEdges.TrackedMean
 import Designs.Weak.Relative.SecondMoments.Collision.SmallBlocks.Loose
@@ -5,15 +6,16 @@ import Designs.Weak.Relative.SecondMoments.Collision.SmallBlocks.Loose
 /-!
 # Small blocks are rare: random edges
 
-`looseRare_randomEdges`: for every `c` and `η > 0` there is a constant `C` that depends on `q`, `c`, `η` only such that
-after `C E` independent uniformly random edges of a connected graph with `E` edges, from every start, the averaged
-density is a mixture of unit states with parts of at least `c` sites and rare single sites.
+`looseRare_randomEdges`: for every `c₀` and `η > 0` there is a constant `C` that depends on `q`, `c₀`, `η` only such that
+after `C E/c` independent uniformly random edges of a connected graph with `E` edges and at least `c` edges in every
+cut, from every start, the averaged density is a mixture of unit states with parts of at least `c₀` sites and rare
+single sites.
 
 The edges are divided into a first part of `t₀` edges, after which the labels have almost forgotten the start
 (`LooseMean.good_mean`), and a second part of `t₁` edges. The block chain is started from single sites with the labels
 after the first part. The mixture runs over these labels, the edges of the second part and the outcomes of their gates
 (`LooseMean.Hist`). Every set of sites that is neither empty nor full is left by a random edge with probability at least
-`1/E` (`LooseMean.cut_ge`), so that both parts have order `E` edges.
+`c/E` (`inv_edges_div_cut_le_cutW`), so that both parts have order `E/c` edges.
 -/
 
 open Finset StrongDesign StrongKDesign
@@ -149,22 +151,6 @@ theorem rate_le {E lam K a t : ℝ} (hl : 0 ≤ lam) (hlE : lam * E = 1) (ha : 0
   calc K * a = lam * E * (K * a) := by rw [hlE, one_mul]
     _ = lam * a * (K * E) := by ring
     _ ≤ lam * a * t := mul_le_mul_of_nonneg_left ht (mul_nonneg hl ha)
-
-/-- A random edge of a connected graph with `E` edges leaves a set that is neither empty nor full with probability at
-least `1/E`. -/
-theorem cut_ge (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : G.Connected) (A : Finset (Fin n)) (h0 : A ≠ ∅)
-    (h1 : A ≠ univ) : ((reE G : ℕ) : ℝ)⁻¹ ≤ cutW (reW G) A := by
-  obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 h0
-  obtain ⟨y, hy⟩ : ∃ y, y ∉ A := by
-    by_contra h
-    push Not at h
-    exact h1 (Finset.eq_univ_iff_forall.2 h)
-  have h2 : (1 : ℝ) ≤ ((SetChain.bd G A).card : ℝ) := by exact_mod_cast SetChain.one_le_card_bd G hG hx hy
-  have h3 : (0 : ℝ) ≤ ((reE G : ℕ) : ℝ)⁻¹ := inv_nonneg.2 (Nat.cast_nonneg _)
-  have h4 : cutW (reW G) A = ((SetChain.bd G A).card : ℝ) / ((reE G : ℕ) : ℝ) := cutW_reW G A
-  rw [h4, div_eq_mul_inv]
-  calc ((reE G : ℕ) : ℝ)⁻¹ = 1 * ((reE G : ℕ) : ℝ)⁻¹ := (one_mul _).symm
-    _ ≤ ((SetChain.bd G A).card : ℝ) * ((reE G : ℕ) : ℝ)⁻¹ := mul_le_mul_of_nonneg_right h2 h3
 
 /-! ## Any law of the edges -/
 
@@ -330,10 +316,11 @@ theorem exists_eps (hq : 1 < q) : ∃ ε κ : ℝ, 0 < ε ∧ growRate q * (1 + 
 
 end LooseMean
 
-/-- **Small blocks are rare after order `E` random edges.** -/
-theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη : 0 < η) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ (n T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → G.Connected →
-      C * reE G ≤ T → ∀ a : Config n, LooseRare q c η (meanAct q (reW G) T (pointDensity q a)) := by
+/-- **Small blocks are rare after order `E/c` random edges.** -/
+theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c₀ : ℕ) {η : ℝ} (hη : 0 < η) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (n T c : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → G.Connected → 1 ≤ c →
+      G.IsEdgeConnected c → C * ((reE G : ℝ) / c) ≤ T → ∀ a : Config n,
+        LooseRare q c₀ η (meanAct q (reW G) T (pointDensity q a)) := by
   have hq1 : 1 < q := by linarith
   have hr := signCost_pos hq1
   have hm0 := pPrime_pos hq1
@@ -363,7 +350,7 @@ theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη
     rw [hK₀]
     exact div_mul_cancel₀ _ ha0.ne'
   -- the constant for the second part
-  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = shrink q ^ (c + 2) * δ ^ (c + 2) := ⟨_, rfl⟩
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = shrink q ^ (c₀ + 2) * δ ^ (c₀ + 2) := ⟨_, rfl⟩
   have hS0 : 0 < S := by
     rw [hS]
     exact mul_pos (pow_pos (shrink_pos hq1) _) (pow_pos hδ0 _)
@@ -376,12 +363,12 @@ theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη
     rw [hK₁]
     exact div_mul_cancel₀ _ hb0.ne'
   refine ⟨K₀ + K₁ + 1, by linarith, ?_⟩
-  intro n T G inst hn hG hT a
+  intro n T c G inst hn hG hc1 hc hT a
   have hEpos : 0 < reE G := reE_pos hn hG
-  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = ((reE G : ℕ) : ℝ) := ⟨_, rfl⟩
+  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = (reE G : ℝ) / c := ⟨_, rfl⟩
   have hE1 : 1 ≤ E := by
     rw [hE]
-    exact_mod_cast hEpos
+    exact one_le_edges_div_cut hn G hG hc1 hc
   have hE0 : 0 < E := by linarith
   have hT' : (K₀ + K₁ + 1) * E ≤ (T : ℝ) := by
     rw [hE]
@@ -399,7 +386,7 @@ theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη
   have hcut : ∀ A : Finset (Fin n), A ≠ ∅ → A ≠ univ → lam ≤ cutW (reW G) A := by
     intro A h0 h1
     rw [hlam, hE]
-    exact LooseMean.cut_ge G hG A h0 h1
+    exact inv_edges_div_cut_le_cutW hn G hG hc A h0 h1
   -- the two numbers of edges
   obtain ⟨t₀, ht₀⟩ : ∃ t₀ : ℕ, t₀ = ⌈K₀ * E⌉₊ := ⟨_, rfl⟩
   have h1 : K₀ * E ≤ (t₀ : ℝ) := by
@@ -421,7 +408,7 @@ theorem looseRare_randomEdges {q : ℝ} (hq : 2 ≤ q) (c : ℕ) {η : ℝ} (hη
     linarith
   rw [ht₁]
   refine LooseMean.looseRare_mean hq1 hn (reW_nonneg G) (sum_reW hEpos) hl0 hl1 hcut hε.le hκ hκ1.le hδ0 hδ1 hδη
-    (C := c + 2) (Nat.le_add_left 2 c) (Nat.le_add_right c 2) ?_ ?_ a
+    (C := c₀ + 2) (Nat.le_add_left 2 c₀) (Nat.le_add_right c₀ 2) ?_ ?_ a
   · -- the labels have almost forgotten the start
     have k1 : (ε / signCost q)⁻¹ ≤ lam * pPrime q / 4 * (t₀ : ℝ) := by
       have k2 := LooseMean.rate_le hl0 hlE ha0.le h1

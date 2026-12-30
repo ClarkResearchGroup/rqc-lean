@@ -239,8 +239,8 @@ theorem SiteMap.isLayer_congr {V : Type} {low low' : V → Prop} {up up' : V →
 theorem SiteMap.isLayer_img_pairs (e : Fin (2 ^ D) ≃ Site T m N a) {i : ℕ} (hi : i < D) :
     HubCircuit.IsLayer (fun v : Site T m N a => (e.symm v).val.testBit i = false)
       (fun v : Site T m N a => e (Hypercube.flp D i (e.symm v))) (img e (hcLayer D i)) := by
-  unfold img
-  exact HubCircuit.Mid.isLayer_map e (SiteMap.isLayer_pairs hi)
+  have h1 := HubCircuit.Mid.isLayer_map e (SiteMap.isLayer_pairs hi)
+  exact h1
 
 /-! ## The middle -/
 
@@ -443,8 +443,9 @@ theorem img_cellLayer (e : Fin (2 ^ D) ≃ Site T m N a) (he : IsSiteMap e) (hD 
   -- the layer on the slots
   have h5 : HubCircuit.IsLayer (fun s : Slot N a => (θ.symm s).val.testBit i = false)
       (fun s : Slot N a => θ (Hypercube.flp (3 * h) i (θ.symm s)))
-      ((pairs (hcLayer (3 * h) i)).map (Prod.map θ θ)) :=
-    HubCircuit.Mid.isLayer_map θ (SiteMap.isLayer_pairs hi)
+      ((pairs (hcLayer (3 * h) i)).map (Prod.map θ θ)) := by
+    have h6 := HubCircuit.Mid.isLayer_map θ (SiteMap.isLayer_pairs hi)
+    exact h6
   refine ⟨fun g hg => ?_, fun c => ?_⟩
   · have h6 : g.2 = (g.1.1, θ (Hypercube.flp (3 * h) i (θ.symm g.1.2))) := ((h4.2 g).1 hg).2
     have h7 := congrArg Prod.fst h6
