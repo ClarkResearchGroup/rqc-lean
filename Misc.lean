@@ -140,6 +140,7 @@ import Misc.Designs.BlockEquilibration.BrickworkLower.Rayleigh
 import Misc.Designs.BlockEquilibration.BrickworkLowerStatement
 import Misc.Designs.BlockEquilibration.Quantum.BrickworkCircuit
 import Misc.Designs.BlockEquilibration.Quantum.BrickworkLower
+import Misc.Designs.BlockEquilibration.Quantum.WindowsLower
 import Misc.Designs.BlockEquilibration.RandomEdge.Algebra
 import Misc.Designs.BlockEquilibration.RandomEdge.Depth
 import Misc.Designs.BlockEquilibration.RandomEdge.Labels
@@ -174,6 +175,7 @@ import Misc.Designs.BlockEquilibration.WallCost.Smoothing
 import Misc.Designs.BlockEquilibration.WallCost.Union
 import Misc.Designs.BlockEquilibration.WallCostCexStatement
 import Misc.Designs.BlockEquilibration.WallCostStatement
+import Misc.Designs.BlockEquilibration.WindowsLowerStatement
 import Misc.Designs.ExactTwoDesigns.Basics
 import Misc.Designs.ExactTwoDesigns.Braid
 import Misc.Designs.ExactTwoDesigns.Design

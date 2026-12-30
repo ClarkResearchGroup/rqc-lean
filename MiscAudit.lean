@@ -230,6 +230,8 @@ example : StrongKDesign.AllToAllKDesignGap := StrongKDesign.allToAllKDesignGap
 #print axioms BlockEquilibration.brickworkRelErrorLower
 #print axioms BlockEquilibration.brickworkCircuitLower
 #print axioms BlockEquilibration.brickworkDepthLower
+#print axioms StrongDesign.relativeDesignWindowsLower
+#print axioms StrongDesign.relativeDesignWindowsLowerAll
 #print axioms BlockEquilibration.expMoment
 #print axioms BlockEquilibration.lemmaC
 #print axioms BlockEquilibration.windowMoment

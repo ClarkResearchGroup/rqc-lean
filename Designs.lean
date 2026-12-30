@@ -775,6 +775,16 @@ import Designs.Weak.Relative.SecondMoments.CriterionStatement
 import Designs.Weak.Relative.SecondMoments.CrossingRate
 import Designs.Weak.Relative.SecondMoments.Matchings
 import Designs.Weak.Relative.SecondMoments.Merges
+import Designs.Weak.Relative.SecondMoments.SharpWindows.Correction
+import Designs.Weak.Relative.SecondMoments.SharpWindows.Design
+import Designs.Weak.Relative.SecondMoments.SharpWindows.GateForms
+import Designs.Weak.Relative.SecondMoments.SharpWindows.LaterWindows
+import Designs.Weak.Relative.SecondMoments.SharpWindows.MergeLipschitz
+import Designs.Weak.Relative.SecondMoments.SharpWindows.Numbers
+import Designs.Weak.Relative.SecondMoments.SharpWindows.Statement
+import Designs.Weak.Relative.SecondMoments.SharpWindows.Supermartingale
+import Designs.Weak.Relative.SecondMoments.SharpWindows.SwapDecay
+import Designs.Weak.Relative.SecondMoments.SharpWindows.SwapFunctions
 import Designs.Weak.Relative.SecondMoments.SignChain.Algebra
 import Designs.Weak.Relative.SecondMoments.SignChain.Defs
 import Designs.Weak.Relative.SecondMoments.SignChain.GateSplit

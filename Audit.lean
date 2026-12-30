@@ -723,6 +723,7 @@ carry a `#print axioms` line in its own file. Every report should read
 -- weak 2-designs with relative error (statements in Results/Weak/Relative/SecondMoments.lean, variants in
 -- Designs/Weak/Relative/SecondMoments/ArchitecturesStatement.lean)
 #print axioms StrongDesign.relativeDesignFixedSchedule
+#print axioms StrongDesign.relativeDesignSharpWindows
 #print axioms StrongDesign.relativeDesignBlocks
 #print axioms StrongDesign.relativeDesignEdges
 #print axioms StrongDesign.relativeDesignTree
