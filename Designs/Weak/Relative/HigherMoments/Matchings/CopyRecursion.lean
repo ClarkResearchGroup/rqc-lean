@@ -56,11 +56,6 @@ theorem sum_card_le_of_disjoint {L : List (Finset (Fin n))} (hL : L.Pairwise Dis
     rw [List.map_cons, List.sum_cons]
     linarith only [h1, h2]
 
-/-- The contribution of a block to the potential is at most `1`. -/
-theorem log_potZ_le_one (a : ℕ) : Real.log (potZ a) ≤ 1 := by
-  rw [Real.log_le_iff_le_exp (potZ_pos a)]
-  exact (potZ_le a).trans (by linarith only [Real.exp_one_gt_d9])
-
 /-- The contribution of a block to the potential is at most its size. -/
 theorem log_potZ_le_card (a : ℕ) : Real.log (potZ a) ≤ a := by
   rcases Nat.eq_zero_or_pos a with rfl | ha

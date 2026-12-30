@@ -3277,3 +3277,13 @@ variables, and `2 ≤ q` (and `1 ≤ D`) among the hypotheses.
 |---|---|
 | `TwoMat` (`Misc/Designs/ExactTwoDesigns/Basics`) and everything up to `ext_of_wallOp` in `Misc/Designs/ExactTwoDesigns/SiteTwirl` | `Designs/CutBounds/SiteTwirl` |
 | `hsN_chanList_le_of_windows`, `hsN_chanList_sub_haarCE_le_of_windows` (`Designs/Weak/Relative/HigherMoments/Merging/WindowGap`) | same names; the hypothesis is the contraction of one window instead of a potential |
+
+## Explicit constants for the average over one gate (30 December 2026)
+
+The constants are `gateRootConst` and `siteGateConst`.
+
+| old | new |
+|---|---|
+| `exists_gate_root_const_site` (`RqcLean/Haar/GateRoot`) | `gate_root_const_site`, for every `L ≥ gateRootConst G κ n C₁` |
+| `GateRoot.exists_integral_le_scale` | `GateRoot.integral_le_scale`, with `GateRoot.scaleConst` |
+| `LieAction.exists_integral_conj_le_site` (`RqcLean/Haar/Weingarten/GateAverage`) | `LieAction.integral_conj_le_site`, for every `L` above an explicit number |

@@ -166,7 +166,19 @@ derived in `Steps/Corollaries`:
 - a fixed circuit with `2 · 10⁶ log(q) (k min(L, n) + L log n + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`);
 - `1/c` times as many random gates, if every cut has weight at least `c` (`relRandomEdge`).
 
-The argument uses the norm of a gate against a block that it touches in one site (`Designs/Strong/Relative/Matchings/BlockNorms`), but no 2-design count, no
+A second theorem for fixed circuits has no factor `log(2k)`: every fixed circuit that contains `exp(3000 q⁶) (k + log n + log(1/ε))` disjoint windows, each
+of which connects all `n` sites, is a weak `k`-design with relative error `ε`, for every `k` (`relKDesignLinear`, `EveryCircuit/Theorem`). The gates
+between the windows are arbitrary, and nothing is assumed about the depth of a window or the degrees of its graph. The constant depends on
+the local dimension only and is very large. The proof is in `EveryCircuit/` and `OneCopy/` and uses the merging inequality
+below; steps 2 to 5 of the list describe the theorems with a factor `log(2k)`. Its own steps are:
+
+- for every partition into blocks there are pairs of sites (links) that connect all blocks, such that after one window the product of small powers of the
+  Casimir operators of the links has a mean of at most `exp(C · blocks)` (`oneWindowBound`, `EveryCircuit/WindowLinks`);
+- so the blocks agree along a walk through all of them (`EveryCircuit/MeanLogs`), and then one copy can be removed at a price whose exponent does not
+  grow with the number of copies, or the state is already close to the Haar average (`EveryCircuit/RemoveCopy`);
+- a recursion in the number of copies then needs order `k + log n` steps of 200 windows each (`isRelativeDesign_of_stepPays`, `EveryCircuit/Recursion`).
+
+The argument of `relIndependentSteps` uses the norm of a gate against a block that it touches in one site (`Designs/Strong/Relative/Matchings/BlockNorms`), but no 2-design count, no
 entropy and no strong-design result.
 
 `relRandomEdgeMatched` (`Designs/Weak/Relative/HigherMoments/RandomEdges/MatchedProof`) is the matched form for uniformly random edges of a connected graph: `T₂` gates with

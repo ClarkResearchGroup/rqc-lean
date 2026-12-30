@@ -13,10 +13,11 @@ divided by the dimension.
 
 ## Main results
 
-* **`LieAction.exists_integral_conj_le_site`**: let `t = 1/512`, and let the scalar functions
+* **`LieAction.integral_conj_le_site`**: let `t = 1/512`, and let the scalar functions
   `ξ_ω(g) = ∑ a, (tr (ω g E_a g†))²` of a random gate have `E ξ_ω^(-t) ≤ λ^(-t)` and `E ξ_ω^(-1/4) < ∞`, uniformly in
-  `ω` (`SiteMoments`). For `κ < λ |δ₂|² ≤ 1` and large `L` the average of `R(g) (L + V_i)^(-t) R(g)*` over a Haar random
-  gate `g` on the sites `i` and `i + 1` is at most `κ^(-t) (L + V_{i+1})^(-t)`.
+  `ω` (`SiteMoments`). For `κ < λ |δ₂|² ≤ 1` and all `L` above an explicit number (`gateRootConst`) the average of
+  `R(g) (L + V_i)^(-t) R(g)*` over a Haar random gate `g` on the sites `i` and `i + 1` is at most
+  `κ^(-t) (L + V_{i+1})^(-t)`.
 * **`LieAction.exists_integral_conj_le`**: for two qubits the average is at most
   `κ^(-t) (L + V_{i-1})^(-t/9) (L + V_{i+1})^(-8t/9)`, with absolute constants `κ > 2^(-7/9)` and `L`. This is Lemma 26
   of Li (arXiv 2612.28380).
@@ -107,14 +108,15 @@ def SiteMoments (E : W → Matrix δ δ ℂ) (lam M₄ : ℝ) : Prop :=
     ∫⁻ g, ENNReal.ofReal (siteXi E ω g) ^ (-(1 / 512) : ℝ) ∂haarι δ ≤ ENNReal.ofReal lam ^ (-(1 / 512) : ℝ) ∧
     ∫⁻ g, ENNReal.ofReal (siteXi E ω g) ^ (-(1 / 4) : ℝ) ∂haarι δ ≤ ENNReal.ofReal M₄
 
-/-- A bound for the negative moments of all `ξ_i` holds for the convex combinations `∑_i p_i ξ_i`. -/
-theorem lintegral_convex_siteXi_le {υ : Type*} [Fintype υ] {E : W → Matrix δ δ ℂ} {p : υ → ℝ}
+/-- A bound for the negative moments of all `ξ_i` holds for the convex combinations `∑_i p_i ξ_i`, for every law `μ` of
+the gate. -/
+theorem lintegral_convex_siteXi_le {υ : Type*} [Fintype υ] {μ : Measure (UGι δ)} {E : W → Matrix δ δ ℂ} {p : υ → ℝ}
     {ω : υ → Matrix δ δ ℂ} (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) {t : ℝ} (ht : 0 < t) {B : ENNReal}
-    (h : ∀ i, ∫⁻ g, ENNReal.ofReal (siteXi E (ω i) g) ^ (-t) ∂haarι δ ≤ B) :
-    ∫⁻ g, ENNReal.ofReal (∑ i, p i * siteXi E (ω i) g) ^ (-t) ∂haarι δ ≤ B := by
-  calc _ ≤ ∫⁻ g, ∑ i, ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) ∂haarι δ :=
+    (h : ∀ i, ∫⁻ g, ENNReal.ofReal (siteXi E (ω i) g) ^ (-t) ∂μ ≤ B) :
+    ∫⁻ g, ENNReal.ofReal (∑ i, p i * siteXi E (ω i) g) ^ (-t) ∂μ ≤ B := by
+  calc _ ≤ ∫⁻ g, ∑ i, ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) ∂μ :=
         lintegral_mono fun g => negPow_sum_le hp hp1 (fun i => siteXi_nonneg _ _ _) ht
-    _ = ∑ i, ENNReal.ofReal (p i) * ∫⁻ g, negPow t (siteXi E (ω i) g) ∂haarι δ := by
+    _ = ∑ i, ENNReal.ofReal (p i) * ∫⁻ g, negPow t (siteXi E (ω i) g) ∂μ := by
         have hm : ∀ i, Measurable fun g => ENNReal.ofReal (p i) * negPow t (siteXi E (ω i) g) :=
           fun i => ((measurable_negPow t).comp (continuous_siteXi E (ω i)).measurable).const_mul _
         rw [lintegral_finsetSum _ fun i _ => hm i]
@@ -307,15 +309,16 @@ theorem gateConj_apply_of_cas_eq_zero {L : ℝ} (hL : 0 < L) (s : ℝ) (g : UGι
 /-- **One joint eigenvector with `v > 0`.** `J` maps `E` isometrically into the joint eigenspace, `Q g` is the operator
 `Q(g)` on `E`, and `K` is a bound for the average on `E`. -/
 theorem integral_re_inner_gateConj_le_of_pos [Nonempty α] [Nonempty δ₁] [Nonempty δ₂]
-    (hA : G.A = (Fintype.card δ₁ : ℝ) ^ 2) (hB : G.B = (Fintype.card δ₂ : ℝ) ^ 2) (he : IsTracelessBasis e)
+    {μ : Measure (UGι (δ₁ × δ₂))} [IsProbabilityMeasure μ] (hA : G.A = (Fintype.card δ₁ : ℝ) ^ 2)
+    (hB : G.B = (Fintype.card δ₂ : ℝ) ^ 2) (he : IsTracelessBasis e)
     {L : ℝ} (hL : 0 < L) (s : ℝ) {c v v' K C₁ : ℝ}
     (hc : c = Fintype.card (α × (δ₁ × δ₂)) * v) {E υ : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [CompleteSpace E] [Fintype υ] {Y : υ → υ → E →L[ℂ] E} {p : UGι (δ₁ × δ₂) → υ → υ → ℝ}
     {Q : UGι (δ₁ × δ₂) → E →L[ℂ] E} (hform : IsGateForm G C₁ v v' Y p Q) (J : E →ₗᵢ[ℂ] H)
     (hJ : ∀ x, J x ∈ P.casSpace c v') (hJQ : ∀ g x, P.siteQ c (fun a => siteEmb δ₂ (e a)) g (J x) = J (Q g x))
-    (hK : ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) ∂haarι (δ₁ × δ₂) ≤
+    (hK : ∫ g, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) ∂μ ≤
       K • (1 : E →L[ℂ] E)) (x : E) :
-    ∫ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re ∂haarι (δ₁ × δ₂) ≤ K * ‖J x‖ ^ 2 := by
+    ∫ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re ∂μ ≤ K * ‖J x‖ ^ 2 := by
   have hv := hform.v_pos
   have hv' := hform.v'_nonneg
   have hA0 : 0 < G.A := by linarith only [G.one_le_A]
@@ -323,7 +326,7 @@ theorem integral_re_inner_gateConj_le_of_pos [Nonempty α] [Nonempty δ₁] [Non
   have h1 : ∀ g, (⟪J x, P.gateConj L s g (J x)⟫_ℂ).re =
       (⟪x, cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g) x⟫_ℂ).re := fun g => by
     rw [P.gateConj_apply_isometry hA hB he hL s hv hv' hc g J hJ (hform.nonneg g) (hJQ g) x, J.inner_map_map]
-  have hint : Integrable (fun g => cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g)) (haarι (δ₁ × δ₂)) :=
+  have hint : Integrable (fun g => cfc (fun u : ℝ => (L + v' / G.A + G.B * v * u) ^ s) (Q g)) μ :=
     integrable_of_continuous _ (GateRoot.continuous_cfc_Q hform (by positivity) (by positivity) s)
   simp only [h1]
   rw [← re_inner_integral_apply hint x, J.norm_map]
@@ -440,49 +443,50 @@ theorem LieAction.integral_conj_le_of_gateForm {α δ₁ δ₂ W H : Type} [Fint
     exact P.integral_re_inner_gateConj_le_of_pos hA hB he hL0 _ hv hform (P.casSpace c v').subtypeₗᵢ (fun x => x.2)
       (fun g x => (coe_compress_apply (P.siteQ_mem_casSpace _ g) x).symm) (hroot hform) ⟨ψ, hψ, hψ'⟩
 
+/-- The constants of the gate form of a gate on two sites with the configurations `δ₁` and `δ₂`, for a basis of `w`
+traceless matrices on the first site and the negative moments `lam` and `M₄`. -/
+def siteGateConst (δ₁ δ₂ : Type) [Fintype δ₁] [Fintype δ₂] [Nonempty δ₁] [Nonempty δ₂] (w : ℕ) {lam : ℝ} (M₄ : ℝ)
+    (hlam : 0 < lam) (hlamB : lam * (Fintype.card δ₂ : ℝ) ^ 2 ≤ 1) : GateConst where
+  A := (Fintype.card δ₁ : ℝ) ^ 2
+  B := (Fintype.card δ₂ : ℝ) ^ 2
+  K := w + 1
+  lam := lam
+  M₄ := max 1 M₄
+  one_le_A := one_le_pow₀ (by exact_mod_cast Fintype.card_pos)
+  one_le_B := one_le_pow₀ (by exact_mod_cast Fintype.card_pos)
+  one_le_K := le_add_of_nonneg_left (Nat.cast_nonneg _)
+  lam_pos := hlam
+  lam_le_one := (le_mul_of_one_le_right hlam.le (one_le_pow₀ (by exact_mod_cast Fintype.card_pos))).trans hlamB
+  one_le_M₄ := le_max_left _ _
+
 /-- **The average over one gate, sites of any dimension.** Suppose that the scalar functions of the gate have the
-negative moments `SiteMoments` with a constant `lam`, and let `κ < lam |δ₂|² ≤ 1`. Then for large `L` the average of
-`R(g) (L + V_i)^(-1/512) R(g)*` is at most `κ^(-1/512) (L + V_{i+1})^(-1/512)`. The factor with `V_{i-1}` has exponent
-`0`; it is there so that the statement has the same form as for qubits. -/
-theorem LieAction.exists_integral_conj_le_site {δ₁ δ₂ W : Type} [Fintype δ₁] [DecidableEq δ₁] [Fintype δ₂]
+negative moments `SiteMoments` with a constant `lam`, and let `κ < lam |δ₂|² ≤ 1`. Then for all `L` above the explicit
+number `gateRootConst` the average of `R(g) (L + V_i)^(-1/512) R(g)*` is at most `κ^(-1/512) (L + V_{i+1})^(-1/512)`.
+The factor with `V_{i-1}` has exponent `0`; it is there so that the statement has the same form as for qubits. -/
+theorem LieAction.integral_conj_le_site {δ₁ δ₂ W : Type} [Fintype δ₁] [DecidableEq δ₁] [Fintype δ₂]
     [DecidableEq δ₂] [Fintype W] [DecidableEq W] [Nonempty δ₁] [Nonempty δ₂] {e : W → Matrix δ₁ δ₁ ℂ}
     (he : IsTracelessBasis e) {lam M₄ κ : ℝ} (hmom : SiteMoments (fun a => siteEmb δ₂ (e a)) lam M₄) (hlam : 0 < lam)
-    (hlamB : lam * (Fintype.card δ₂ : ℝ) ^ 2 ≤ 1) (hκ0 : 0 < κ) (hκ : κ < lam * (Fintype.card δ₂ : ℝ) ^ 2) :
-    ∃ L : ℝ, 1 ≤ L ∧ ∀ {α H : Type} [Fintype α] [DecidableEq α] [Nonempty α] [NormedAddCommGroup H]
-      [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H] (P : LieAction (α × (δ₁ × δ₂)) H),
-      ∫ g, (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H) *
-          shiftRpow L (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) (-(1 / 512)) *
-          star (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H) ∂haarι (δ₁ × δ₂) ≤
-        κ ^ (-(1 / 512) : ℝ) •
-          (shiftRpow L (P.V (Equiv.refl (α × (δ₁ × δ₂)))) (-(0 * (1 / 512))) *
-            shiftRpow L ((((Fintype.card (α × (δ₁ × δ₂)) : ℝ)⁻¹ : ℝ) : ℂ) • P.cas) (-(1 * (1 / 512)))) := by
-  have hd₁ : (1 : ℝ) ≤ Fintype.card δ₁ := by exact_mod_cast Fintype.card_pos
-  have hd₂ : (1 : ℝ) ≤ Fintype.card δ₂ := by exact_mod_cast Fintype.card_pos
-  have hlam1 : lam ≤ 1 := (le_mul_of_one_le_right hlam.le (one_le_pow₀ hd₂)).trans hlamB
-  let G : GateConst :=
-    { A := (Fintype.card δ₁ : ℝ) ^ 2
-      B := (Fintype.card δ₂ : ℝ) ^ 2
-      K := Fintype.card W + 1
-      lam := lam
-      M₄ := max 1 M₄
-      one_le_A := one_le_pow₀ hd₁
-      one_le_B := one_le_pow₀ hd₂
-      one_le_K := le_add_of_nonneg_left (Nat.cast_nonneg _)
-      lam_pos := hlam
-      lam_le_one := hlam1
-      one_le_M₄ := le_max_left _ _ }
+    (hlamB : lam * (Fintype.card δ₂ : ℝ) ^ 2 ≤ 1) (hκ0 : 0 < κ) (hκ : κ < lam * (Fintype.card δ₂ : ℝ) ^ 2) {L : ℝ}
+    (hL : gateRootConst (siteGateConst δ₁ δ₂ (Fintype.card W) M₄ hlam hlamB) κ
+      (Fintype.card (δ₁ × δ₂) * Fintype.card (δ₁ × δ₂) - 1) 8 ≤ L)
+    {α H : Type} [Fintype α] [DecidableEq α] [Nonempty α] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [FiniteDimensional ℂ H] [CompleteSpace H] (P : LieAction (α × (δ₁ × δ₂)) H) :
+    ∫ g, (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H) *
+        shiftRpow L (P.V (Equiv.prodAssoc α δ₁ δ₂).symm) (-(1 / 512)) *
+        star (P.R (embSndU (Equiv.refl (α × (δ₁ × δ₂))) g) : H →L[ℂ] H) ∂haarι (δ₁ × δ₂) ≤
+      κ ^ (-(1 / 512) : ℝ) •
+        (shiftRpow L (P.V (Equiv.refl (α × (δ₁ × δ₂)))) (-(0 * (1 / 512))) *
+          shiftRpow L ((((Fintype.card (α × (δ₁ × δ₂)) : ℝ)⁻¹ : ℝ) : ℂ) • P.cas) (-(1 * (1 / 512)))) := by
+  set G : GateConst := siteGateConst δ₁ δ₂ (Fintype.card W) M₄ hlam hlamB with hG
   have hmom' : SiteMoments (fun a => siteEmb δ₂ (e a)) G.lam G.M₄ := fun ω h1 h2 h3 =>
     ⟨(hmom ω h1 h2 h3).1, (hmom ω h1 h2 h3).2.trans (ENNReal.ofReal_le_ofReal (le_max_right _ _))⟩
-  obtain ⟨L, hL1, hL⟩ := exists_gate_root_const_site G hκ0 hκ hlamB
-    (Fintype.card (Fin (Fintype.card (δ₁ × δ₂) * Fintype.card (δ₁ × δ₂) - 1))) 8
-  have hL0 : 0 < L := by linarith only [hL1]
-  refine ⟨L, hL1, fun {α H} _ _ _ _ _ _ _ P => ?_⟩
+  have hL0 : 0 < L := zero_lt_one.trans_le ((one_le_gateRootConst _ _ _ _).trans hL)
   refine P.integral_conj_le_of_gateForm (G := G) rfl rfl ?_ he hmom' hκ0 (hκ.le.trans hlamB) hL0 (by norm_num)
     fun {S _ _ _ _ v v' Y p Q} hform => ?_
   · change (Fintype.card W : ℝ) ≤ (Fintype.card W + 1) ^ 2
     have h : (0 : ℝ) ≤ Fintype.card W := Nat.cast_nonneg _
     nlinarith only [h]
-  · refine (hL L le_rfl rfl hform).trans_eq ?_
+  · refine (gate_root_const_site G hκ0 hκ hlamB _ 8 hL (Fintype.card_fin _) hform).trans_eq ?_
     rw [zero_mul, neg_zero, Real.rpow_zero, mul_one, one_mul]
 
 /-- **The average over one gate on two qubits.** -/

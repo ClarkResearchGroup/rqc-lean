@@ -1071,3 +1071,17 @@ import RqcLean
 #print axioms Rqc.sum_smul_mconv_sum_smul
 #print axioms Rqc.map_prod_mul
 #print axioms Rqc.map_inv_mconv
+
+-- Haar/GateRoot.lean, Haar/Weingarten/{SiteMomentBound, GateAverage, DegreeEigenvalue, RowOverlap}.lean,
+-- Matrix/HilbertSchmidt/OffDiagonal.lean, Matrix/Projections/{CommutingProducts, Resolvent, ShiftedPower}.lean
+#print axioms Rqc.gate_root_const_site
+#print axioms Rqc.Weingarten.lintegral_siteXi_rpow_neg_quarter_le
+#print axioms Rqc.Weingarten.LieAction.integral_conj_le_site
+#print axioms Rqc.Weingarten.lowDegree_eq_self_of_regionCas_eigenvalue
+#print axioms Rqc.Weingarten.hsRe_rowOverlap_le
+#print axioms Rqc.Weingarten.le_sum_hsRe_rowOverlap
+#print axioms Rqc.GramTriple.sq_hsRe_le
+#print axioms Rqc.exp_mul_le_hsRe_listComp
+#print axioms Rqc.IsPosGenerator.exists_smoothing
+#print axioms Rqc.conj_shiftRpow_le_of_le
+#print axioms Rqc.norm_sq_mul_specLow_mul_le

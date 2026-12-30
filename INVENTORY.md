@@ -37,18 +37,22 @@ Mathematics
     whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
     `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
     diameter, for brickwork and for matchings they are only shown to exist.
-    **Weak relative error without `log (2k)`.** Order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
-    `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders. On a grid in `D` dimensions a factor
-    `(log 2k)^(1/D)` remains, and `RelKDesign` (every fixed circuit) has the full factor. For independent random gates the
+    **Weak relative error without `log (2k)`.** For every fixed circuit, `exp(3000 q⁶) (k + log n + log(1/ε))` disjoint windows, each of which
+    connects all `n` sites, are enough, for every `k` (`relKDesignLinear`,
+    `Designs/Weak/Relative/HigherMoments/EveryCircuit/Theorem`; not in `Results/` yet). The constant is very large, so
+    `relKDesign`, with the factor `log (2k)` and the constant `2 · 10⁶ log q`, gives fewer windows unless `k` is enormous. With
+    moderate constants order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
+    `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders; on a grid in `D` dimensions such bounds have a
+    factor `(log 2k)^(1/D)`. For independent random gates the
     order is settled for every distribution of the pairs, if `log n ≤ k` and `k⁸ ≤ qⁿ`: `k / h + log(1/ε) / c`
     (`relRandomEdgeOrder`), so there these factors are necessary. For fixed circuits order
     `(k + log n) / h + log(1/ε)` windows are enough (`relWindowsBoundary`), where `h` compares the gates across small sets with
     the gates at a site. Open:
-    * larger `k`, except for one-dimensional brickwork;
+    * random gates and random matchings with `k⁸ > qⁿ`;
     * random gates with `k < log n`, where the necessity of `(log n) / h` is not proved in general;
-    * fixed circuits: whether a factor `log (2k)` is ever necessary. For gates between neighbours on a path every
-      window has `h` at most `1 / log (2k)` for large `n`, although brickwork needs no such factor. So `relWindowsBoundary`
-      does not give the right order for graphs with bottlenecks. The lower bound for every circuit, `relCutSizeOrderLower`,
+    * fixed circuits: a constant of moderate size in `relKDesignLinear`. For gates between neighbours on a path every window has `h` at
+      most `1 / log (2k)` for large `n`, so `relWindowsBoundary`, whose constant is moderate, does not give the right order
+      for graphs with bottlenecks. The lower bound for every circuit, `relCutSizeOrderLower`,
       has a factor `1 / log k`;
     * random matchings: the lower bound is of order `k / log(1 + min(n, k)) + log (n/ε)`, the second term for even `n` and `ε` not exponentially small in `n` (`relMatchingOrderLower`,
       `relativeDepthLowerMatchings`), the upper bound of order `k + log (n/ε)` (`relMatchingLinear`).

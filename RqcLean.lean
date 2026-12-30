@@ -123,6 +123,7 @@ import RqcLean.Haar.Weingarten.ContractionForm
 import RqcLean.Haar.Weingarten.CycleSum
 import RqcLean.Haar.Weingarten.Degree2
 import RqcLean.Haar.Weingarten.Degree3
+import RqcLean.Haar.Weingarten.DegreeEigenvalue
 import RqcLean.Haar.Weingarten.FirstCopyTwirl
 import RqcLean.Haar.Weingarten.Formula
 import RqcLean.Haar.Weingarten.FormulaIndex
@@ -144,6 +145,7 @@ import RqcLean.Haar.Weingarten.LowDegreeCasimir
 import RqcLean.Haar.Weingarten.Newton
 import RqcLean.Haar.Weingarten.PermCycles
 import RqcLean.Haar.Weingarten.Polarization
+import RqcLean.Haar.Weingarten.RowOverlap
 import RqcLean.Haar.Weingarten.SiteCasimir
 import RqcLean.Haar.Weingarten.SiteMoment
 import RqcLean.Haar.Weingarten.SiteMomentBound
@@ -168,6 +170,7 @@ import RqcLean.Matrix.Functions.PowersStormer
 import RqcLean.Matrix.Functions.SquareRoot
 import RqcLean.Matrix.HilbertSchmidt.Bicommutant
 import RqcLean.Matrix.HilbertSchmidt.Norm
+import RqcLean.Matrix.HilbertSchmidt.OffDiagonal
 import RqcLean.Matrix.HilbertSchmidt.Projection
 import RqcLean.Matrix.InvariantSubspace
 import RqcLean.Matrix.KroneckerProduct
@@ -184,10 +187,14 @@ import RqcLean.Matrix.Projections.AlmostOrthogonal
 import RqcLean.Matrix.Projections.Atoms
 import RqcLean.Matrix.Projections.Chain
 import RqcLean.Matrix.Projections.CommutingFamilies
+import RqcLean.Matrix.Projections.CommutingProducts
 import RqcLean.Matrix.Projections.DeleteGates
 import RqcLean.Matrix.Projections.Eigenspaces
 import RqcLean.Matrix.Projections.EvenOddChain
 import RqcLean.Matrix.Projections.FixedVectors
+import RqcLean.Matrix.Projections.Resolvent
+import RqcLean.Matrix.Projections.ShiftedPower
+import RqcLean.Matrix.Projections.SpectralStep
 import RqcLean.Matrix.Projections.SpinTriangle
 import RqcLean.Matrix.Projections.ThreeProjections
 import RqcLean.Matrix.Projections.TwoLayers

@@ -74,6 +74,11 @@ theorem potZ_le (m : ℕ) : potZ m ≤ 257 / 100 := by
   unfold potZ
   split <;> norm_num
 
+/-- The contribution of a block to the potential is at most `1`. -/
+theorem log_potZ_le_one (m : ℕ) : Real.log (potZ m) ≤ 1 := by
+  rw [Real.log_le_iff_le_exp (potZ_pos m)]
+  exact (potZ_le m).trans (by linarith only [Real.exp_one_gt_d9])
+
 /-- The weight of a merge is a probability. -/
 theorem mergeP_mem (a b : ℕ) : 0 ≤ mergeP a b ∧ mergeP a b ≤ 1 := by
   unfold mergeP splitLoss
