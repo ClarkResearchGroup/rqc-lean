@@ -17,21 +17,8 @@ We resolve a wide range of open questions about approximate unitary designs in c
 - Exact leading constants for several standard architectures
 - Explicit constructions of the fastest and slowest-scrambling possible architectures in various classes
 
-For a more detailed human-readable summary, see [Notes/27_12_design_summary.pdf](Notes/27_12_design_summary.pdf). 
+For a detailed human-readable summary, including tables of key bounds and a list of open questions, see [Notes/27_12_design_summary.pdf](Notes/27_12_design_summary.pdf). 
 
-Most of these results are as expected. However, a few surprises and questions that remain open:
-- Are there any architectures for which the asymptotic scaling in $n$ depends on $k$? For every case we've checked, the $k = 2$ asymptotics extend to all moment orders. We can prove this for some broad classes, but we have failed to prove that it holds universally. 
-- What is the tight k-scaling? 
-    - Our lower and upper bounds mostly have the same asymptotics in $n$, but not in $k$.
-    - For every type of error except strong relative, for every known case, the leading-order constants at large $n$ are also independent of $k$.
-    - For weak relative error, one-dimensional brickwork has depth $\Theta(k + \log(n/\varepsilon))$ for $k \le q^{n/2}$, for every local dimension $q$. The factor $\log k$ of the general theorem is not needed there.
-    - For weak relative error and random gates the $k$-scaling depends on the architecture: order $nk$ gates for uniformly random pairs of sites and order $nk \log k$ for random edges of a path, for $\log n \le k \le q^{n/8}$.
-    - For strong relative error, at least one architecture is known to be $\Theta(kn)$ and another is known to be $\Theta\left(\frac{k}{\log k} n\right)$. So, surprisingly, the $k$-scaling is at least sometimes dependent on the architecture. 
-- Strong additive error is much more sensitive to architecture than other notions of convergence. This shows up in several places:
-    - The architecture that forms a strong additive-error 2-design with the fewest gates is not the same as the fastest architecture for all other measures.
-    - For high-degree trees, there is a phase transition from log depth to superpolylogarithmic as degree increases. We do not know the exact degree at which this transition happens or whether there is another phase between.   
-    - Depth does not always correspond to lightcone spreading. It seems instead to be determined by a less standard notion of operator spreading, which is usually the same as lightcone spreading but occasionally much slower. 
-    
 ## Spectral gaps
 The spectral gap of the $t$-th moment operator of a 1D brickwork circuit with n qudits of any dimension is exactly $1-\frac{2q}{q^2+1} \cos\left(\frac{\pi}{n}\right)$. The proof extends the ideas of [arXiv:2609.40164](https://arxiv.org/abs/2609.40164) to $q \ne 2$. 
 
