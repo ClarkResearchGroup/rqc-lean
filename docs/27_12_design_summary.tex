@@ -25,6 +25,9 @@
 \setlist[itemize,1]{label=$\bullet$,leftmargin=1.6em,labelsep=0.6em,itemsep=6pt,topsep=4pt}
 \setlist[itemize,2]{label=$\circ$,leftmargin=2em,labelsep=0.6em,itemsep=3pt,topsep=3pt}
 \usepackage[hidelinks]{hyperref}
+% entries proved on paper only; empty both macros once everything is in Lean
+\newcommand{\paper}{{}^{\dagger}}
+\newcommand{\papernote}{ $\dagger$: not yet in Lean.}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\TAC}{T_{\mathrm{AC}}}
 \newcommand{\Trel}{T_{\mathrm{rel}}}
@@ -70,11 +73,11 @@ We find the 2-design depth of several standard circuits exactly, to leading orde
 \highlight{5}{The fastest and slowest architectures}
 No circuit of Haar-random two-site gates without ancillas becomes a 2-design in fewer layers than the perfect matching ensemble, to leading order. For qubits it needs $0.55\log n$ layers (weak additive), $1.09\log n$ (weak relative), $2.67\log n$ (strong additive) and $1.51\,n$ (strong relative). If we want the fewest gates instead of the fewest layers, a different random circuit is best for strong additive error: a hypercube circuit on all sites, placed between two deeper circuits that act mostly on a small hub of $n/\log n$ sites. It needs only $0.27\,n\log n$ gates, and no random circuit with fewer gates is even a weak additive design.
 
-If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
+If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster$\paper$ to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
 
 
 \smallskip
-\textbf{Status.} Most of the results in Tables 1 to 3 are proved in Lean 4; the others have written proofs by AI agents, some of them being formalized. Table 4 is heuristic and numerical.
+\textbf{Status.} Tables 1 to 3 are proved in Lean 4, except for the entries marked $\dagger$, which so far have only written proofs by AI agents, and for what the notes under the tables say. Table 4 is heuristic and numerical.
 
 \newpage
 {\Large Tables}
@@ -87,7 +90,7 @@ For circuits on a graph, $\edges$: number of edges; $\mincut$: fewest edges acro
 \textbf{Table 1. Sufficient size for $k=2$}, up to factors that depend only on $q$ and, in rows where they are bounded or fixed, on $\maxdeg$, $\expan$, $D$ and $b$. \emph{Block}: a run of consecutive gates that connects all sites. \emph{Sweep}: every edge of the graph once, in any order.
 \emph{Random edges}: each gate on a uniformly random edge.
 \surptext{\textbf{Red}}: a surprise to us. \textbf{Bold}: also necessary up to such factors; where an entry covers many circuits, in the worst case.
-{\color{knowncol}\textbf{Grey}}: the sufficient size is already in the literature. Black: not found there in this form, though weaker versions may be known.
+{\color{knowncol}\textbf{Grey}}: the sufficient size is already in the literature. Black: not found there in this form, though weaker versions may be known.\papernote
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.32}
 \begin{tabular}{@{}L{6.1cm}L{2.2cm}L{3.4cm}L{2.3cm}L{3.1cm}@{}}
@@ -107,7 +110,7 @@ Bounded degree, $\maxdeg\le q^2$ & \sharpval{\log n} & \sharpval{\diam} & \sharp
 Bounded degree, $\maxdeg>q^2$ & \sharpval{\log n} & $n\,(\diam/n)^{\log_{\maxdeg-1}q^2}$ & \sharpval{n\log n} & \sharpval{n^2}\\
 $D$-dimensional grid (brickwork) & \known{\sharpval{\log n}}{3} & \sharpval{n^{1/D}} & \sharpval{n\log n} & \sharpval{n^{1+1/D}}\\
 Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \sharpval{n\log n} & \sharpval{n\log n}\\
-\phantom{Complete $b$-ary tree, }\ intermediate $b$ & \sharpval{\log n} & $\log^2n$ & \sharpval{n\log n} & $n\log^2n$\\
+\phantom{Complete $b$-ary tree, }\ intermediate $b$ & \sharpval{\log n} & $\log^2n\paper$ & \sharpval{n\log n} & $n\log^2n\paper$\\
 \phantom{Complete $b$-ary tree, }\ fixed large $b$ & \sharpval{\log n} & $\surp{n}\,(\log n/n)^{\log_bq^2}$ & \sharpval{n\log n} & $n^{\surp{2-\log_bq^2}}\log^2n$\\
 \bottomrule
 \end{tabular}}
@@ -136,7 +139,7 @@ Perfect matching (layers) & $k+\log n$ & $k\log k\,\log(nk)$ & \sharpval{nk/\log
 \end{tabular}}
 
 \smallskip
-The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. In 1D and for matchings they are sufficient for every $k$. For $D\ge2$ they are for $k\le e^{cn^{1/D}}$, if the two layers of each direction follow each other; for larger $k$, $nk$ is sufficient. That the orders in bold are also necessary is known for $k\le2^{cn}$. The weak relative bounds for matchings and random pairs are in Lean for $k\le2^{n/8}$; for larger $k$, an extra factor $\log k$ is sufficient. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
+The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. In 1D and for matchings they are sufficient for every $k$. For $D\ge2$ they are for $k\le e^{cn^{1/D}}$, if the two layers of each direction follow each other; for larger $k$, $nk$ is sufficient. That the orders in bold are also necessary is known for $k\le2^{cn}$; for matchings and strong relative error this is in Lean only if $k$ is at most a power of $n$. The weak relative bounds for matchings and random pairs are in Lean for $k\le2^{n/8}$; for larger $k$, an extra factor $\log k$ is sufficient. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
 
 \medskip
 {\small\textbf{Papers cited at grey entries} (not a bibliography).
@@ -149,10 +152,10 @@ The weak relative bounds for all fixed circuits and for random edges extend the 
 The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1] for $k\le2^n$. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
 
 \newpage
-\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.
+\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.\papernote
 
 {\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}L{1.95cm}L{1.45cm}C{3.45cm}C{3.45cm}C{4.05cm}C{3.3cm}@{}}
+\begin{tabular}{@{}L{1.95cm}L{1.45cm}C{3.45cm}C{3.55cm}C{4.15cm}C{3.1cm}@{}}
 \toprule
 Architecture & & Weak additive & Weak relative & Strong additive & Strong relative\\
 \midrule
@@ -160,14 +163,14 @@ Brickwork, 1D & $k=2$ & \plainval{2.24\log n} & \plainval{4.48\log n} & \plainva
  & $k\ge3$ & \plainval{''} & \plainval{''} & \rng{1.67\,n}{3.33\,n} & \rng{6.21\,n}{3.11\,kn}\\
 \midrule
 Brickwork, 2D & $k=2$ & \plainval{\surp{0.55}\log n} & \plainval{\surp{1.10}\log n} & \plainval{2.54\,\sqrt n} & \plainval{2.19\,n}\\
- & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
+ & $k\ge3$ & \rng{0.55\log n}{2.24\log n\paper} & \rng{1.09\log n}{4.48\log n\paper} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
 \midrule
 Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
-$D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
+$D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n\paper} & \rng{1.09\log n}{4.48\log n\paper} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
 \midrule
 Perfect & $k=2$ & \plainval{0.55\log n} & \plainval{1.09\log n} & \plainval{2.67\log n} & \plainval{1.51\,n}\\
-matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\log n}{5.35\log n} & \plainval{''}\\
- & $k\ge6$ & \plainval{''} & \plainval{''} & $''$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
+matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''\paper} & \plainval{''\paper} & \rng{2.67\log n}{5.35\log n\paper} & \plainval{''\paper}\\
+ & $k\ge6$ & \plainval{''\paper} & \plainval{''\paper} & $''\paper$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n\paper}\\[13pt]
 \midrule
 Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \plainval{1.25\,n\log n} & \plainval{1.16\,n^2}\\
 (gates) & $k\ge3$ & ? & ? & ? & \rng{0.31\,kn^2}{0.58\,kn^2}\\
@@ -175,7 +178,7 @@ Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \pl
 \multicolumn{6}{@{}l}{\textbf{Fastest and slowest architectures}}\\[2pt]
 Fastest circuit\newline (layers) & $k=2$ & \by{0.55\log n}{perfect matching} & \by{1.09\log n}{perfect matching} & \by{2.67\log n}{perfect matching} & \by{1.51\,n}{perfect matching}\\\addlinespace[3.5pt]
 Fastest circuit\newline (gates) & $k=2$ & \by{0.27\,n\log n}{perfect matching} & \by{0.55\,n\log n}{perfect matching} & \by{0.27\,n\log n}{\surptext{hub circuit}} & \by{0.76\,n^2}{perfect matching}\\\addlinespace[3.5pt]
-Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
+Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n\paper}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
 Slowest circuit\newline (blocks) & $k=2$ & \by{2.24\log n}{mirrored brickwork} & \by{4.48\log n}{mirrored brickwork} & \rng{1.67\,n}{3.11\,n} & \by{6.21\,n}{mirrored brickwork}\\\addlinespace[3.5pt]
 Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5\,n^2\log n}{lollipop} & \by{0.12\,n^3}{lollipop} & \by{3.47\,n^3}{lollipop}\\\addlinespace[3.5pt]
  & $k\ge3$ & ? & ? & $0.12\,n^3\le{?}\le0.25\,n^3$ & \rng{3.47\,n^3}{3.47\,kn^3}\\
