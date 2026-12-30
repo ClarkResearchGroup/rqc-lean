@@ -191,7 +191,7 @@ theorem HasExcess.steps (hq : 2 ≤ q) (hn : 1 ≤ n) (hf : IsSize f) (hu : ∀ 
       (add_sub_cancel_right _ _).le
 
 /-- Every step halves the weight of the blocks. -/
-theorem FineBound.steps (hv : 0 < v) (ht : t ≤ k) {α : Type} [Fintype α] [DecidableEq α] {b : ℝ}
+theorem FineBound.steps (_hv : 0 < v) (ht : t ≤ k) {α : Type} [Fintype α] [DecidableEq α] {b : ℝ}
     (Ms : List (List (Edge n))) : (∀ M ∈ Ms, StepHalves q f u v D k M) → ∀ (w : ℝ)
       (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ), 0 < w → w ≤ v → Y.PosSemidef → SiteInvariant t α Y →
       FineBound f t w b Y → FineBound f t ((1 / 2) ^ Ms.length * w) b (chanList t 0 α Ms.flatten Y) := by

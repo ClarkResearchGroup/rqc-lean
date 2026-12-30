@@ -66,7 +66,7 @@ theorem one_le_stepPrice {q : ℕ} (hq : 2 ≤ q) {L a τ C : ℝ} (m : ℕ) (hL
 /-- **From one window to a step.** Any 200 consecutive windows are a step, with the weight `a / 4` and the price
 `stepPrice`. -/
 theorem stepPays_of_oneWindowBound {q : ℕ} (hq : 2 ≤ q) {L a τ C : ℝ} {m : ℕ} (hL : 1 ≤ L)
-    (hb : GateAverageBound q (1 / 10) L 0 1) (ha : 0 < a) (ha1 : a ≤ 1) (hτ : 0 < τ) (hC : 0 ≤ C)
+    (hgate : GateAverageBound q (1 / 10) L 0 1) (ha : 0 < a) (ha1 : a ≤ 1) (hτ : 0 < τ) (hC : 0 ≤ C)
     (h : OneWindowBound q L a τ C m) {n : ℕ} {Ws : List (List (Edge n))} (hn : 2 ≤ n) (hWs : ∀ B ∈ Ws, IsWindow B)
     (hlen : Ws.length = 200) : StepPays q (a / 4) (stepPrice q L a τ C m) Ws.flatten := by
   -- the weight
@@ -155,7 +155,7 @@ theorem stepPays_of_oneWindowBound {q : ℕ} (hq : 2 ≤ q) {L a τ C : ℝ} {m 
     rcases List.eq_nil_or_concat Ws with h4 | ⟨Vs, W, h4⟩
     · rw [h4] at hlen
       exact absurd hlen (by simp)
-    · exact ⟨Vs, W, h4⟩
+    · exact ⟨Vs, W, h4.trans List.concat_eq_append⟩
   have hVl : Vs.length = 199 := by
     rw [List.length_append, List.length_singleton] at hlen
     omega
@@ -194,7 +194,7 @@ theorem stepPays_of_oneWindowBound {q : ℕ} (hq : 2 ≤ q) {L a τ C : ℝ} {m 
     have h5 := mul_le_mul_of_nonneg_right hK4 hz.le
     linarith only [h5, hN, hz]
   have hagree : AgreesAlongWalk P (K * z) w := by
-    have h5 := agreesAlongWalk_of_oneWindowBound hq hL hb hτ hC h Y' hn1 hW hP hY'b hz.le (by rw [← hw]; exact h4.le)
+    have h5 := agreesAlongWalk_of_oneWindowBound hq hL hgate hτ hC h Y' hn1 hW hP hY'b hz.le (by rw [← hw]; exact h4.le)
     rw [← hw, ← hK₁d] at h5
     refine h5.mono ?_
     rw [hK, mul_assoc]
