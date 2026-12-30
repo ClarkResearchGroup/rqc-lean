@@ -41,7 +41,7 @@ Folders of `Designs/`:
 | `Strong/Additive/HigherMoments/` | strong `k`-designs: `Criteria/` (any fixed circuit with enough connected windows), `Sweeps/` (with designed schedules in `Sweeps/Chosen/`), `RandomEdges/`, `Matchings/` |
 | `Strong/Relative/` | strong `k`-designs with relative error: one-dimensional brickwork, random matchings, uniformly random pairs; `BurnIn.lean` has the criterion behind the three. `DegreeDecay/`: Theorem 19 of Li for every `q` (two brickwork layers contract traceless operators on `j` copies by a power of `j`), and the depth `n k / log k` for brickwork, matchings and grids |
 | `Weak/Relative/SecondMoments/` | weak 2-designs with relative error: the crossing-rate criterion and its consequences per architecture |
-| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality; `Capped*.lean`: removing copies when small blocks remain), `Criteria/` (any fixed circuit), `RandomEdges/`, `Matchings/`, `Brickwork/` (depth `k + log(n/ε)`). `RandomEdges/Boundary.lean`, `Criteria/Boundary.lean`, `BoundaryExamples.lean`: bounds through the boundaries of all sets, where a set counts with at most `log 2k` sites |
+| `Weak/Relative/HigherMoments/` | weak `k`-designs with relative error: `Merging/` (the merging inequality; `Capped*.lean`: removing copies when small blocks remain), `Criteria/` (any fixed circuit), `RandomEdges/`, `Matchings/`, `Brickwork/` (depth `k + log(n/ε)`). `RandomEdges/Boundary.lean`, `RandomEdges/MatchedCut.lean`, `Criteria/Boundary.lean`, `BoundaryExamples.lean`: bounds through the boundaries of all sets, where a set counts with at most `log 2k` sites; `Criteria/Boundary.lean` is for fixed circuits and gives weights to the gates of a window |
 | `LowerBounds/` | proofs of lower bounds on designs that no upper-bound proof uses, one folder per theorem. Guide: `Designs/LowerBounds/README.md` |
 
 ## The libraries
@@ -121,7 +121,8 @@ Projects with their own README describe their layout there.
 - **Trees.** The detailed results on random edges of complete trees go in `Designs/Strong/Additive/SecondMoments/Trees/`; tree bounds that follow directly from a
   general theorem stay with that theorem.
 - **Lower bounds.** The proof of a lower bound on a design goes in `Designs/LowerBounds/`, one folder per theorem, and its statement in
-  `Results/LowerBounds/`. Only the audit files and `Misc` import them. A lower bound that an upper-bound proof uses goes in `Designs/CutBounds/` or
+  `Results/LowerBounds/`. A theorem that gives the exact order, with both bounds, may be stated with the upper bounds (`RelRandomEdgeOrder`,
+  `MatchingRelOrder`, `BrickworkRelOrder`). Only the audit files and `Misc` import the proofs. A lower bound that an upper-bound proof uses goes in `Designs/CutBounds/` or
   stays with that proof (for example `Designs/CutBounds/OneCut.lean`), and tree bounds stay in `Designs/Strong/Additive/SecondMoments/Trees/`.
 - **`Misc/`** holds results that are proved but not on the main line: superseded ones, side projects, unfinished parts. It is divided
   by topic: everything about unitary designs is in `Misc/Designs/<library before 25 Dec 2026>/`, the general theory of adaptive tests in
