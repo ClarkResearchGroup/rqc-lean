@@ -994,6 +994,14 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.minCutRandomEdges
 #print axioms StrongKDesign.expanderRandomEdges
 #print axioms StrongKDesign.boundedDegreeRandomEdges
+#print axioms StrongKDesign.slowestCircuitWeak
+#print axioms StrongKDesign.slowestCircuitStrongRelUpper
+#print axioms StrongKDesign.mirroredBrickworkStrongRelLower
+#print axioms StrongKDesign.slowestCircuitStrongAddUpper
+#print axioms StrongKDesign.mirroredBrickworkStrongAddLower
+#print axioms StrongKDesign.gridStrongRelMultiple
+#print axioms StrongKDesign.gridStrongRelThird
+#print axioms StrongKDesign.gridStrongRelThirdExplicit
 #print axioms StrongKDesign.broomRandomEdges
 #print axioms StrongKDesign.boundedDegreeRandomEdgesSharp
 #print axioms StrongKDesign.relFixedCircuitMatched

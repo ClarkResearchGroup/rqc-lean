@@ -775,8 +775,10 @@ import Misc.Designs.StrongKDesign.Witness.Support
 import Misc.Designs.SummaryTables.Constants
 import Misc.Designs.SummaryTables.FromTwoDesigns
 import Misc.Designs.SummaryTables.Graphs
+import Misc.Designs.SummaryTables.GridStrongRelThird
 import Misc.Designs.SummaryTables.HigherMoments
 import Misc.Designs.SummaryTables.SkippedSites
+import Misc.Designs.SummaryTables.SlowestCircuit
 import Misc.Designs.SummaryTables.Spreading
 import Misc.Designs.SummaryTables.Trees
 import Misc.Designs.Trees.CrossingBound
