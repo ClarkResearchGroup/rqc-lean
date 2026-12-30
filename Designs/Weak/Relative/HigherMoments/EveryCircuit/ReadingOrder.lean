@@ -12,8 +12,8 @@ three classes, and the threads of one class are joined together.
 ## Main definitions and results
 
 * `Station`, `tourIn`, `tourOut`: the threads between the neighbours of a tour, before and after the reading.
-* `Stage`: the statement for the induction, with open ends (`TourRun` in `OpenTours`). `Stage.join`, `Stage.exit`: the
-  steps of the induction.
+* `OpenStage`: the statement for the induction, with open ends (`TourRun` in `OpenTours`). `OpenStage.join`,
+  `OpenStage.exit`: the steps of the induction.
 * **`exists_stage`**: the order, the tour and the runs.
 
 **Order.** Let `W = g :: U`, so that `g` fires first and is read last. If `u` is not on `g`, read as for `U`; the gate
@@ -105,7 +105,7 @@ theorem tourOut_eq_links {ι : Type*} (st : ι → Station n) (c : Fin 3) : ∀ 
 
 /-- For the gates `p` and the site `u` there is a tour through the entries `A` and the exits `Z` with prescribed classes
 before the first and after the last station, such that the runs exist also with open ends. -/
-def Stage (p : List (Edge n)) (u : Fin n) (A Z : List (Fin n)) (J : Option (Edge n) → Prop) : Prop :=
+def OpenStage (p : List (Edge n)) (u : Fin n) (A Z : List (Fin n)) (J : Option (Edge n) → Prop) : Prop :=
   ∀ α β : Fin 3, α ≠ β → ∃ w : List (Fin 3 × (Fin n ⊕ Fin n)),
     (w.map Prod.snd).Perm (A.map Sum.inl ++ Z.map Sum.inr) ∧ (w.map Prod.fst).head? = some α ∧
       (w.map Prod.fst ++ [β]).IsChain (· ≠ ·) ∧ ∀ (l r : Fin n → List (Fin n)) (b : Fin n → Fin n),
@@ -160,28 +160,28 @@ end Stations
 
 private theorem exists_third : ∀ α β : Fin 3, ∃ δ : Fin 3, α ≠ δ ∧ δ ≠ β := by decide
 
-namespace Stage
+namespace OpenStage
 
 variable {p p₁ p₂ : List (Edge n)} {u v : Fin n} {A A' A₁ A₂ Z Z' Z₁ Z₂ : List (Fin n)} {g : Edge n}
   {J J' : Option (Edge n) → Prop}
 
-theorem mono (h : Stage p u A Z J) (hJ : ∀ f, J f → J' f) : Stage p u A Z J' := by
+theorem mono (h : OpenStage p u A Z J) (hJ : ∀ f, J f → J' f) : OpenStage p u A Z J' := by
   intro α β hαβ
   obtain ⟨w, h1, h2, h3, h4⟩ := h α β hαβ
   exact ⟨w, h1, h2, h3, fun l r b hl hb => (h4 l r b hl hb).mono hJ⟩
 
-theorem perm (h : Stage p u A Z J) (hA : A.Perm A') (hZ : Z.Perm Z') : Stage p u A' Z' J := by
+theorem perm (h : OpenStage p u A Z J) (hA : A.Perm A') (hZ : Z.Perm Z') : OpenStage p u A' Z' J := by
   intro α β hαβ
   obtain ⟨w, h1, h2, h3, h4⟩ := h α β hαβ
   exact ⟨w, h1.trans ((hA.map _).append (hZ.map _)), h2, h3, fun l r b hl hb =>
     h4 l r b (fun a ha => hl a (hA.mem_iff.1 ha)) fun z hz => hb z (hZ.mem_iff.1 hz)⟩
 
 /-- **Two readings and the gate that joins them.** Each of the two may have no station, but not both. -/
-theorem join (hg : IsGate g u v) (h₁ : A₁ ++ Z₁ ≠ [] → Stage p₁ u A₁ Z₁ fun _ => True)
-    (h₂ : A₂ ++ Z₂ ≠ [] → Stage p₂ v A₂ Z₂ fun _ => True) (hne : (A₁ ++ Z₁) ++ (A₂ ++ Z₂) ≠ []) (hu : ¬ Touched p₂ u)
-    (hA₂ : ∀ a ∈ A₂, a ≠ u ∧ ¬ Touched p₁ a) (hZ₁ : ∀ z ∈ Z₁, z ≠ u ∧ z ≠ v ∧ ¬ Touched p₂ z)
+theorem join (hg : IsGate g u v) (h₁ : A₁ ++ Z₁ ≠ [] → OpenStage p₁ u A₁ Z₁ fun _ => True)
+    (h₂ : A₂ ++ Z₂ ≠ [] → OpenStage p₂ v A₂ Z₂ fun _ => True) (hne : (A₁ ++ Z₁) ++ (A₂ ++ Z₂) ≠ [])
+    (hu : ¬ Touched p₂ u) (hA₂ : ∀ a ∈ A₂, a ≠ u ∧ ¬ Touched p₁ a) (hZ₁ : ∀ z ∈ Z₁, z ≠ u ∧ z ≠ v ∧ ¬ Touched p₂ z)
     (hZ₂ : ∀ z ∈ Z₂, z ≠ u ∧ z ≠ v) :
-    Stage (g :: (p₂ ++ p₁)) u (A₁ ++ A₂) (Z₁ ++ Z₂) fun f => f = some g := by
+    OpenStage (g :: (p₂ ++ p₁)) u (A₁ ++ A₂) (Z₁ ++ Z₂) fun f => f = some g := by
   intro α β hαβ
   have ht : ∀ x, (x ≠ u ∧ ¬ Touched (g :: (p₂ ++ p₁)) x) ↔ x ≠ u ∧ x ≠ v ∧ ¬ Touched p₂ x ∧ ¬ Touched p₁ x := by
     intro x
@@ -245,8 +245,8 @@ theorem join (hg : IsGate g u v) (h₁ : A₁ ++ Z₁ ≠ [] → Stage p₁ u A�
         ⟨((hl₂ a ha).2.2 x hx).1, ((hl₂ a ha).2.2 x hx).2.1⟩) fun z hz => ⟨hZ₂ z hz, (hb₂ z hz).1, (hb₂ z hz).2.1⟩)
 
 /-- **An exit at the site `v` of the last gate** is put at the end of the tour. -/
-theorem exit (hg : IsGate g u v) (h : A ++ Z ≠ [] → Stage (g :: p) u A Z fun f => f = some g)
-    (hZ : ∀ z ∈ Z, z ≠ u ∧ z ≠ v) : Stage (g :: p) u A (Z ++ [v]) fun _ => True := by
+theorem exit (hg : IsGate g u v) (h : A ++ Z ≠ [] → OpenStage (g :: p) u A Z fun f => f = some g)
+    (hZ : ∀ z ∈ Z, z ≠ u ∧ z ≠ v) : OpenStage (g :: p) u A (Z ++ [v]) fun _ => True := by
   intro α β hαβ
   have hv : Touched (g :: p) v := touched_cons.2 (Or.inl ((hg.onGate_iff v).2 (Or.inr rfl)))
   have hv' : ∀ x, ¬ Touched (g :: p) x → x ≠ v := by
@@ -276,7 +276,7 @@ theorem exit (hg : IsGate g u v) (h : A ++ Z ≠ [] → Stage (g :: p) u A Z fun
 
 /-- There is no gate. Then the only station is the entry at `u`. -/
 theorem no_gate (hA : A.Nodup) (hA' : ∀ a ∈ A, a = u ∨ Touched [] a) (hZ : ∀ z ∈ Z, z ≠ u ∧ Touched [] z)
-    (hne : A ++ Z ≠ []) : Stage ([] : List (Edge n)) u A Z fun _ => True := by
+    (hne : A ++ Z ≠ []) : OpenStage ([] : List (Edge n)) u A Z fun _ => True := by
   have h0 : ∀ x : Fin n, ¬ Touched [] x := by simp [Touched]
   have hZ0 : Z = [] := List.eq_nil_iff_forall_not_mem.2 fun z hz => h0 z (hZ z hz).2
   subst hZ0
@@ -294,7 +294,7 @@ theorem no_gate (hA : A.Nodup) (hA' : ∀ a ∈ A, a = u ∨ Touched [] a) (hZ :
   intro α β hαβ
   exact ⟨[(α, .inl u)], by simp, rfl, by simpa using hαβ, fun l r b _ _ => TourRun.single_entry rfl rfl⟩
 
-end Stage
+end OpenStage
 
 /-! ## The depth-first search -/
 
@@ -311,11 +311,11 @@ private theorem exists_split {κ : Type*} (P : κ → Prop) (t : List κ) : ∃ 
 theorem exists_stage_aux (N : ℕ) : ∀ W : List (Edge n), W.length ≤ N → ∀ u : Fin n, ∃ p r : List (Edge n),
     Reorder W (r ++ p) ∧ (∀ e ∈ r, ¬ OnGate e u) ∧ ∀ A Z : List (Fin n), A.Nodup → Z.Nodup →
       (∀ a ∈ A, a = u ∨ Touched p a) → (∀ z ∈ Z, z ≠ u ∧ Touched p z) → A ++ Z ≠ [] →
-        Stage p u A Z fun _ => True := by
+        OpenStage p u A Z fun _ => True := by
   have h0 : ∀ u : Fin n, ∃ p r : List (Edge n), Reorder [] (r ++ p) ∧ (∀ e ∈ r, ¬ OnGate e u) ∧
       ∀ A Z : List (Fin n), A.Nodup → Z.Nodup → (∀ a ∈ A, a = u ∨ Touched p a) → (∀ z ∈ Z, z ≠ u ∧ Touched p z) →
-        A ++ Z ≠ [] → Stage p u A Z fun _ => True := fun u =>
-    ⟨[], [], .refl _, by simp, fun A Z hA _ hA' hZ hne => Stage.no_gate hA hA' hZ hne⟩
+        A ++ Z ≠ [] → OpenStage p u A Z fun _ => True := fun u =>
+    ⟨[], [], .refl _, by simp, fun A Z hA _ hA' hZ hne => OpenStage.no_gate hA hA' hZ hne⟩
   induction N with
   | zero =>
     intro W hW u
@@ -359,9 +359,9 @@ theorem exists_stage_aux (N : ℕ) : ∀ W : List (Edge n), W.length ≤ N → �
         have mZ₀ : ∀ a ∈ Z₀, a ∈ Z := fun a ha => b1.mem_iff.1 (List.mem_append_left _ ha)
         have mZ₁ : ∀ a ∈ Z₁, a ∈ Z₀ := fun a ha => c1.mem_iff.1 (List.mem_append_right _ ha)
         have mZ₂ : ∀ a ∈ Z₂, a ∈ Z₀ := fun a ha => c1.mem_iff.1 (List.mem_append_left _ ha)
-        have hj : A ++ Z₀ ≠ [] → Stage (g :: (p₂ ++ p₁)) u A Z₀ fun f => f = some g := by
+        have hj : A ++ Z₀ ≠ [] → OpenStage (g :: (p₂ ++ p₁)) u A Z₀ fun f => f = some g := by
           intro hne'
-          refine (Stage.join (A₁ := A₁) (A₂ := A₂) (Z₁ := Z₁) (Z₂ := Z₂) hg
+          refine (OpenStage.join (A₁ := A₁) (A₂ := A₂) (Z₁ := Z₁) (Z₂ := Z₂) hg
             (h3 A₁ Z₁ hAn.of_append_left hZ₀n.of_append_right a2 fun z hz => ?_)
             (k3 A₂ Z₂ hAn.of_append_right hZ₀n.of_append_left (fun a ha => ?_) fun z hz => ?_) ?_ hp₂ (fun a ha => ?_)
             (fun z hz => ?_) fun z hz => ?_).perm a1 (List.perm_append_comm.trans c1)
@@ -401,7 +401,7 @@ theorem exists_stage_aux (N : ℕ) : ∀ W : List (Edge n), W.length ≤ N → �
           have h2 : t = [] := List.eq_nil_iff_forall_not_mem.2 fun x hx =>
             (List.nodup_cons.1 hn3).1 (h3' x (List.mem_cons_of_mem _ hx) ▸ hx)
           subst h2
-          exact (Stage.exit hg hj fun z hz => ⟨(hZ' z (mZ₀ z hz)).1, b2 z hz⟩).perm (List.Perm.refl A) b1
+          exact (OpenStage.exit hg hj fun z hz => ⟨(hZ' z (mZ₀ z hz)).1, b2 z hz⟩).perm (List.Perm.refl A) b1
 
 /-! ## The statement -/
 
