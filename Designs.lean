@@ -640,6 +640,7 @@ import Designs.Weak.Relative.HigherMoments.Criteria.Boundary
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 import Designs.Weak.Relative.HigherMoments.Criteria.Statement
 import Designs.Weak.Relative.HigherMoments.EntryMoments
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ClosedConstant
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.CommutingPowers
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.CopyChoice
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.CopyLabels
@@ -656,8 +657,9 @@ import Designs.Weak.Relative.HigherMoments.EveryCircuit.OpenTours
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.OperatorPowers
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.ProductLogs
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Reading
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingFactors
+import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingForms
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingOrder
-import Designs.Weak.Relative.HigherMoments.EveryCircuit.ReadingWeights
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Recursion
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.RemoveCopy
 import Designs.Weak.Relative.HigherMoments.EveryCircuit.Reorder

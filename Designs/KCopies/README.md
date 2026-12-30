@@ -166,10 +166,10 @@ derived in `Steps/Corollaries`:
 - a fixed circuit with `2 · 10⁶ log(q) (k min(L, n) + L log n + log(1/ε))` disjoint connected windows, `L = log(2k)` (`relKDesign`);
 - `1/c` times as many random gates, if every cut has weight at least `c` (`relRandomEdge`).
 
-A second theorem for fixed circuits has no factor `log(2k)`: every fixed circuit that contains `C(q) (k + log n + log(1/ε))` disjoint windows, each
+A second theorem for fixed circuits has no factor `log(2k)`: every fixed circuit that contains `exp(3000 q⁶) (k + log n + log(1/ε))` disjoint windows, each
 of which connects all `n` sites, is a weak `k`-design with relative error `ε`, for every `k` (`relKDesignLinear`, `EveryCircuit/Theorem`). The gates
-between the windows are arbitrary, and nothing is assumed about the depth of a window or the degrees of its graph. `C(q)` depends on the local
-dimension only; it is explicit (`everyCircuitConst`) and very large. The proof is in `EveryCircuit/` and `OneCopy/` and uses the merging inequality
+between the windows are arbitrary, and nothing is assumed about the depth of a window or the degrees of its graph. The constant depends on
+the local dimension only and is very large. The proof is in `EveryCircuit/` and `OneCopy/` and uses the merging inequality
 below; steps 2 to 5 of the list describe the theorems with a factor `log(2k)`. Its own steps are:
 
 - for every partition into blocks there are pairs of sites (links) that connect all blocks, such that after one window the product of small powers of the

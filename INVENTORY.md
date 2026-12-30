@@ -37,9 +37,9 @@ Mathematics
     whose error is linear in the parallel error. The constants of the `k log(2k)` theorems do not depend on `k`; in
     `sweepSharpDesign`, `periodicProfileDesign` and `rowExpander` they are explicit (`sweepC`), in the theorems with the
     diameter, for brickwork and for matchings they are only shown to exist.
-    **Weak relative error without `log (2k)`.** For every fixed circuit, `C(q) (k + log n + log(1/ε))` disjoint windows, each of which
+    **Weak relative error without `log (2k)`.** For every fixed circuit, `exp(3000 q⁶) (k + log n + log(1/ε))` disjoint windows, each of which
     connects all `n` sites, are enough, for every `k` (`relKDesignLinear`,
-    `Designs/Weak/Relative/HigherMoments/EveryCircuit/Theorem`; not in `Results/` yet). `C(q)` is explicit but very large, so
+    `Designs/Weak/Relative/HigherMoments/EveryCircuit/Theorem`; not in `Results/` yet). The constant is very large, so
     `relKDesign`, with the factor `log (2k)` and the constant `2 · 10⁶ log q`, gives fewer windows unless `k` is enormous. With
     moderate constants order `k + log n` is proved for one-dimensional brickwork (every `k`), and for
     `k⁸ ≤ qⁿ` for random matchings, random pairs and bounded-degree expanders; on a grid in `D` dimensions such bounds have a
@@ -51,7 +51,8 @@ Mathematics
     * random gates and random matchings with `k⁸ > qⁿ`;
     * random gates with `k < log n`, where the necessity of `(log n) / h` is not proved in general;
     * fixed circuits: a constant of moderate size in `relKDesignLinear`. For gates between neighbours on a path every window has `h` at
-      most `1 / log (2k)` for large `n`, so `relWindowsBoundary`, whose constant is moderate, does not give the right order for graphs with bottlenecks. The lower bound for every circuit, `relCutSizeOrderLower`,
+      most `1 / log (2k)` for large `n`, so `relWindowsBoundary`, whose constant is moderate, does not give the right order
+      for graphs with bottlenecks. The lower bound for every circuit, `relCutSizeOrderLower`,
       has a factor `1 / log k`;
     * random matchings: the lower bound is of order `k / log(1 + min(n, k)) + log (n/ε)`, the second term for even `n` and `ε` not exponentially small in `n` (`relMatchingOrderLower`,
       `relativeDepthLowerMatchings`), the upper bound of order `k + log (n/ε)` (`relMatchingLinear`).
