@@ -10,10 +10,11 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.CompleteGraph
 `T` gates on independent uniformly random pairs of sites. The first gates are a weak `k`-design with relative error `1`
 (`relRandomEdge`). For the others one needs the norm of one random gate `Φ = E_e P_e` on the matrices with `E X = 0`.
 
-A random matching is a sequence of about `n/2` disjoint uniformly random pairs. The loss `‖X‖² − ‖L X‖²` of a matching `L` is
-at most the sum of the losses of its pairs (`sum_defect_le`), and the average loss of a matching is at least
-`(1 − r) ‖X‖²` for every `r > 2 / (q² + 1)` and many sites (`exists_avgLe_regionOp`). So the average loss of one pair is at
-least `(2/n) (1 − r) ‖X‖²`. As `Φ` is an average of orthogonal projections, its norm is at most `1 − (2/n) (1 − r)`.
+A random matching is a sequence of about `n/2` disjoint uniformly random pairs. The loss `‖X‖² − ‖L X‖²` of a matching
+`L` is at most the sum of the losses of its pairs (`sum_defect_le`), and the average loss of a matching is at least
+`(1 − r) ‖X‖²` for every `r > 2 / (q² + 1)` and many sites (`exists_avgLe_regionOp`). So the average loss of one pair
+is at least `(2/n) (1 − r) ‖X‖²`. As `Φ` is an average of orthogonal projections, its norm is at most
+`1 − (2/n) (1 − r)`.
 
 ## Main results
 
@@ -163,7 +164,8 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
   have hn0 : (0 : ℝ) < n := by linarith only [hnR]
   have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  have hQ : 0 ≤ n * k * Real.log q := mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  have hQ : 0 ≤ n * k * Real.log q :=
+    mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
   -- the weight
   rw [← me_reW_top hn2]
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
@@ -175,14 +177,14 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
   rw [hc] at hcut
   set w := reW (⊤ : SimpleGraph (Fin n)) with hw
   -- the burn-in
-  set T₀ := ⌈2 * 10 ^ 12 * Real.log q / (2 / n) * relCount k n 1⌉₊ with hT₀
+  set T₀ := ⌈2 * 10 ^ 6 * Real.log q / (2 / n) * relCount k n 1⌉₊ with hT₀
   have hburn : IsRelativeDesign (randomEdgeLaw q w T₀) k 1 :=
     relRandomEdge q k n w (2 / n) T₀ 1 hq hk hn2 one_pos le_rfl (by positivity) hcut (Nat.le_ceil _)
-  rw [show 2 * 10 ^ 12 * Real.log q / (2 / (n : ℝ)) * relCount k n 1 = n * (10 ^ 12 * (Real.log q * relCount k n 1)) by
+  rw [show 2 * 10 ^ 6 * Real.log q / (2 / (n : ℝ)) * relCount k n 1 = n * (10 ^ 6 * (Real.log q * relCount k n 1)) by
     field_simp] at hT₀
-  rw [mul_assoc (2 * 10 ^ 12)] at hT
+  rw [mul_assoc (2 * 10 ^ 6)] at hT
   set W := Real.log q * relCount k n 1 with hWdef
-  have hT₀1 : (T₀ : ℝ) < n * (10 ^ 12 * W) + 1 :=
+  have hT₀1 : (T₀ : ℝ) < n * (10 ^ 6 * W) + 1 :=
     hT₀ ▸ Nat.ceil_lt_add_one (mul_nonneg hn0.le (by linarith only [hW]))
   have hmain : n * ((n * k * Real.log q + Real.log (1 / ε) + 6 * W) / (2 * γ)) + T₀ ≤ T := by
     refine le_trans ?_ hT
@@ -208,11 +210,13 @@ theorem randomPairsRelDesign : RandomPairsRelDesign := by
     have h2 := mul_le_mul_of_nonneg_right h1 hγ.le
     linarith only [h2, hγ2]
   refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * (2 / n * γ)) hq hk hε (fun p p' hp V =>
-    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
   · have h := hsN_annChanW_sub_haarCE_le_of hcut.1 hcut.2.1 hκ0 (hgap n hn p p' (PReg n q p p')) T₁
       (measChoi p p' (randomEdgeLaw q w T₀))
-    rw [measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1 T₀, ← annChanW_add, haarCE_annChanW _ _ _ _ hcut.2.1, ← measChoi_haar,
-      ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1, ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1] at h
+    rw [measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1 T₀, ← annChanW_add, haarCE_annChanW _ _ _ _ hcut.2.1,
+      ← measChoi_haar, ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1,
+      ← measChoi_randomEdgeLaw p p' hcut.1 hcut.2.1] at h
     refine h.trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (pow_pos hκ0 _).le ?_ 2) (hsN_nonneg _))
     rw [← mul_neg, Real.exp_nat_mul]
     refine pow_le_pow_left₀ hκ0.le ?_ T₁

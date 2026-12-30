@@ -286,10 +286,6 @@ theorem dropCopy_groupTwirl {G : Type*} [Group G] [TopologicalSpace G] [CompactS
   Rqc.map_groupTwirl μ (π := (parRepA (t + 1) 0 α).comp φ) (σ := (parRepA t 0 (Reg n q × α)).comp φ)
     (dropCopy t α) (fun g Y => dropCopy_conj t α (φ g) Y) X
 
-theorem dropCopy_gateCE (e : Edge n) (X : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ) :
-    dropCopy t α (gateCE (t + 1) 0 α e X) = gateCE t 0 (Reg n q × α) e (dropCopy t α X) :=
-  dropCopy_groupTwirl t α _ (gateRep e) X
-
 theorem dropCopy_haarCE (X : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ) :
     dropCopy t α (haarCE (t + 1) 0 α X) = haarCE t 0 (Reg n q × α) (dropCopy t α X) :=
   Rqc.map_groupTwirl (haar (Reg n q)) (π := parRepA (t + 1) 0 α) (σ := parRepA t 0 (Reg n q × α))

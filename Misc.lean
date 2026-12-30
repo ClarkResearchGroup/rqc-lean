@@ -293,9 +293,11 @@ import Misc.Designs.Sharpenings.Merge.BrickworkStatement
 import Misc.Designs.Sharpenings.Merge.Count
 import Misc.Designs.Sharpenings.Merge.EveryCircuit
 import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
+import Misc.Designs.Sharpenings.Merge.InitialCost
 import Misc.Designs.Sharpenings.Merge.Merging
 import Misc.Designs.Sharpenings.Merge.Parallel
 import Misc.Designs.Sharpenings.Merge.ParallelStatement
+import Misc.Designs.Sharpenings.Merge.PathPair
 import Misc.Designs.Sharpenings.Merge.Recursion
 import Misc.Designs.Sharpenings.Merge.Statement
 import Misc.Designs.Sharpenings.Merge.Walls

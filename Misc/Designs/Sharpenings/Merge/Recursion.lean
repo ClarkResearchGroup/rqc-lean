@@ -10,12 +10,10 @@ gate form one block (`keepGateP`), so the number of blocks increases by at most 
 
 ## Main results
 
-* **`mergeRecursionBound`**: the proof of `MergeRecursionBound`.
-* `ValidP.keepGate`, `nBlocks_merge`, `nBlocks_keepGateP_le`: the partition after a failed merge, and the numbers of
-  blocks after both outcomes.
-
-The proof is that of `mergeRec_procK`, with `hsN_merge_le` for the partition `keepGateP`: its block `{x, y}` lies inside
-the gate, so the twirl of the gate absorbs it.
+* **`mergeRecursionBound`**: the proof of `MergeRecursionBound`. It is that of `mergeRec_procK`
+  (`Designs/Weak/Relative/HigherMoments/Merging/Merge.lean`), with another bound for the gap.
+* `nBlocks_merge`, `nBlocks_keepGateP_le`: a merge decreases the number of blocks by one, and a failed merge increases
+  it by at most one.
 -/
 
 open Matrix
@@ -26,27 +24,17 @@ namespace StrongKDesign
 
 open StrongDesign
 
-variable {n : ℕ} {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))}
-
-/-- A failed merge gives a partition. -/
-theorem ValidP.keepGate (h : ValidP (A :: B :: R)) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
-    ValidP (keepGateP e A B R) := by
-  have h3 := ((h.split h₁ h₂).perm (P' := {e.1.1} :: {e.1.2} :: A.erase e.1.1 :: B.erase e.1.2 :: R)
-    ((List.Perm.swap _ _ _).trans ((List.perm_middle (l₁ := [A.erase e.1.1, B.erase e.1.2])).cons _))).merge
-  rw [← Finset.insert_eq] at h3
-  exact h3.perm (List.Perm.swap _ _ _)
-
 /-- A merge of two nonempty blocks decreases the number of blocks by one. -/
-theorem nBlocks_merge (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
-    nBlocks ((A ∪ B) :: R) + 1 = nBlocks (A :: B :: R) := by
+theorem nBlocks_merge {n : ℕ} {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
+    (h₂ : e.1.2 ∈ B) : nBlocks ((A ∪ B) :: R) + 1 = nBlocks (A :: B :: R) := by
   have hA := Finset.ne_empty_of_mem h₁
   have hB := Finset.ne_empty_of_mem h₂
   have hAB := Finset.ne_empty_of_mem (Finset.mem_union_left B h₁)
   simp only [nBlocks_cons, hA, hB, hAB, ite_false]
 
 /-- A failed merge increases the number of blocks by at most one. -/
-theorem nBlocks_keepGateP_le (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) :
-    nBlocks (keepGateP e A B R) ≤ nBlocks (A :: B :: R) + 1 := by
+theorem nBlocks_keepGateP_le {n : ℕ} {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))} (h₁ : e.1.1 ∈ A)
+    (h₂ : e.1.2 ∈ B) : nBlocks (keepGateP e A B R) ≤ nBlocks (A :: B :: R) + 1 := by
   have hA := Finset.ne_empty_of_mem h₁
   have hB := Finset.ne_empty_of_mem h₂
   simp only [keepGateP, nBlocks_cons, hA, hB, ite_false]
@@ -97,7 +85,7 @@ theorem mergeRecursionBound : MergeRecursionBound := fun n q t α _ _ Y hq => {
       · exact Or.inr ⟨by simp [n₁], B, by simp, Finset.erase_subset _ _⟩
       · exact Or.inr ⟨by simp [Finset.disjoint_left.1 (hAR S hS) h₁, Finset.disjoint_left.1 (hBR S hS) h₂],
           S, by simp [hS], subset_rfl⟩
-    · unfold mergeLoss; split_ifs <;> [norm_num; exact sub_lt_self 1 (by positivity)]
+    · exact sub_le_self 1 (mergeLoss_nonneg q)
     · intro V hV hFV
       have fix : ∀ S ∈ A :: B :: R, regionCE t 0 α S V = V := fun S hS => by
         rw [← hV, regionCE_partCE t α hP1 hS subset_rfl]

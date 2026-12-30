@@ -11,7 +11,7 @@ the product of the twirls of the blocks of a partition `P` is bounded by the glo
 constant per additional block.
 
 * `one_le_relKappa`: the constant is at least one.
-* `relKappa_log_le`: its logarithm is at most a constant times `k log (2 k)`.
+* `log_relKappa_le`: its logarithm is at most `34 k log (2 k) + 4 k log q`.
 * `regionCE_comp_cpLe`: `E_S ∘ E_T ≤_CP κ E_{S ∪ T}` for all regions `S`, `T`, also disjoint ones.
 * `hsN_le_of_cpLe`: for conditional expectations, `E ≤_CP C E'` gives `‖E Z‖² ≤ C ‖E' Z‖²` on PSD matrices.
 * `hsN_partCE_le`: `‖E_P Z‖² ≤ κ^(blocks − 1) ‖E_haar Z‖²` for every positive semidefinite `Z`.
@@ -262,15 +262,13 @@ theorem hsN_partCE_le_pow {n q k t : ℕ} (α : Type*) [Fintype α] [DecidableEq
   rw [← haarCE_eq_regionCE_univ] at h
   exact (hsN_map_le (isCondExp_partCE t α hP.1) Z).trans (hsN_le_of_cpLe hid (isCondExp_haarCE t 0 α) h hZ)
 
-/-- The logarithm of `relKappa q k` is at most a constant, which depends only on `q`, times `k log (2 k)`. -/
-theorem relKappa_log_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
-    1 + Real.log (relKappa q k) ≤ (34 + 4 * (Real.log q / Real.log 2)) * (k * Real.log (2 * k)) := by
+/-- The logarithm of `relKappa q k` is at most `34 k log (2k) + 4 k log q - 1`. -/
+theorem log_relKappa_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
+    1 + Real.log (relKappa q k) ≤ 34 * (k * Real.log (2 * k)) + 4 * k * Real.log q := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hlog2 := Real.log_two_gt_d9
-  have h2q : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
   have hL : Real.log 2 ≤ Real.log (2 * k) := Real.log_le_log two_pos (by linarith only [hk1])
-  have hlq : 0 < Real.log q := by linarith only [hlog2, h2q]
   -- the overlap: `q ^ ℓ ≤ 24 q k ^ 2`
   have hℓ : relOverlap q k * Real.log q ≤ Real.log q + 2 * Real.log (2 * k) + 3 * Real.log 2 := by
     have h1 : q ^ (relOverlap q k - 1) < 24 * k ^ 2 :=
@@ -296,17 +294,12 @@ theorem relKappa_log_le {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
     push_cast
     ring
   have h1 := mul_le_mul_of_nonneg_left hℓ (by positivity : (0 : ℝ) ≤ 4 * k)
-  have h2 : Real.log q ≤ Real.log q / Real.log 2 * Real.log (2 * k) := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ (Real.log_pos one_lt_two)]
-    exact mul_le_mul_of_nonneg_left hL hlq.le
-  have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * k)
   have h4 := mul_le_mul_of_nonneg_left hL (by positivity : (0 : ℝ) ≤ 12 * k)
   have h5 : 4 / 3 ≤ 2 * (k * Real.log (2 * k)) := by
     have := mul_le_mul hk1 hL (Real.log_pos one_lt_two).le (by positivity)
     linarith only [this, hlog2]
   rw [e]
-  have h6 : 0 ≤ k * Real.log (2 * k) := by linarith only [h5]
-  linarith only [h1, h3, h4, h5, h6, hglue]
+  linarith only [h1, h4, h5, hglue]
 
 end StrongKDesign
 

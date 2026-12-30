@@ -18,6 +18,8 @@ counts with `cutCap k A = min(|A|, |Aᶜ|, log (2k))`, and `h` is a constant wit
 across `A`) for every `A`. The count is `(k + log n) / h` plus a term for `ε`; it has no factor `log (2k)`. All
 statements assume `k⁸ ≤ qⁿ`, and their constants depend on `q` only (and on the dimension of the grid).
 
+The upper bounds in this file follow from `RelIndependentSteps` (`Results/Weak/Relative/HigherMoments.lean`).
+
 * `RelRandomEdgeBoundary`: random gates with any distribution of the pairs.
 * `RelRandomEdgeOrder`: for `k ≥ log n` this count has the exact order, for every distribution of the pairs:
   `k / h + log (1/ε) / c` gates are enough and are necessary, up to constants, if `h` and `c` are chosen as large as
@@ -96,14 +98,14 @@ def RelGridRandomEdge : Prop :=
         Real.log (1 / ε))) ≤ T →
       IsRelativeDesign (randomEdgeLaw q (reW G) T) k ε
 
-/-- The gate list `W` has boundary at least `h`: the gates of `W` can be given weights `x i ≥ 0` such that the gates at
-every site have total weight at most `1`, and the gates with exactly one end in `A` have total weight at least
-`h · min(|A|, |Aᶜ|, log (2k))`, for every nonempty proper set `A` of sites. Repeated gates count separately. If every
-site has at most `Δ ≥ 1` gates, then the weights `1/Δ` satisfy the condition on the sites. -/
+/-- The gate list `W` has boundary at least `h`: for every nonempty proper set `A` of sites the gates of `W` can be
+given weights `x i ≥ 0`, which may depend on `A`, such that the gates at every site have total weight at most `1`, and
+the gates with exactly one end in `A` have total weight at least `h · min(|A|, |Aᶜ|, log (2k))`. Repeated gates count
+separately. If every site has at most `Δ ≥ 1` gates, then the weights `1/Δ` satisfy the condition on the sites. -/
 def HasBoundary {n : ℕ} (k : ℕ) (h : ℝ) (W : List (Edge n)) : Prop :=
-  ∃ x : Fin W.length → ℝ, (∀ i, 0 ≤ x i) ∧
+  ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → ∃ x : Fin W.length → ℝ, (∀ i, 0 ≤ x i) ∧
     (∀ v : Fin n, ∑ i with (W.get i).1.1 = v ∨ (W.get i).1.2 = v, x i ≤ 1) ∧
-    ∀ A : Finset (Fin n), A.Nonempty → A ≠ Finset.univ → h * cutCap k A ≤ ∑ i with IsConflict A (W.get i), x i
+    h * cutCap k A ≤ ∑ i with IsConflict A (W.get i), x i
 
 /-- **Fixed circuits, in terms of the gates across the boundaries of small sets.** If `k⁸ ≤ qⁿ`, then every fixed
 schedule with `K ≥ C ((k + log n) / h + log(1/ε))` disjoint windows, each of which has boundary at least `h > 0`

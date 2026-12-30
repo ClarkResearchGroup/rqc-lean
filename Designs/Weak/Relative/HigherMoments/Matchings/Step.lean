@@ -52,7 +52,7 @@ theorem stepGain_of_mean (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (h
   have hK := (mergeRec_procK t α hq V).affine hx y
   -- a fixed value of the block
   have hg : ∀ S : List (Edge n), x * procK t α V S P + y ≤
-      Real.exp (b + a * potPhi P) * Real.exp (-(a / 1000 * (conflictSet P S).card)) := by
+      Real.exp (b + a * potPhi P) * Real.exp (-(a / 58 * (conflictSet P S).card)) := by
     intro S
     have h1 := window_claim hK ha ha' [] (fun P' hP' => hf P' hP') S P hP
         (conflictSet P S) fun A hA => by
@@ -61,22 +61,22 @@ theorem stepGain_of_mean (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (h
       exact ⟨List.mem_toFinset.1 hA, nonempty_iff_ne_empty.2 hne, e, he, hc⟩
     rw [← Real.exp_add, ← sub_eq_add_neg]
     exact h1
-  have hz0 : 0 ≤ a / 1000 := by positivity
-  have hz1 : a / 1000 ≤ 1 / 4 := by linarith only [ha']
-  have hE := hexp P hP hM (a / 1000) hz0 hz1
+  have hz0 : 0 ≤ a / 58 := by positivity
+  have hz1 : a / 58 ≤ 1 / 4 := by linarith only [ha']
+  have hE := hexp P hP hM (a / 58) hz0 hz1
   calc x * f' P + y ≤ x * B.mean (fun S => procK t α V S P) + y := by
         linarith only [mul_le_mul_of_nonneg_left (hf' P) hx]
     _ = B.mean fun S => x * procK t α V S P + y := by
         rw [RandomSchedule.mean_add, RandomSchedule.mean_const, RandomSchedule.mean_const_mul]
     _ ≤ B.mean fun S => Real.exp (b + a * potPhi P) *
-          Real.exp (-(a / 1000 * (conflictSet P S).card)) :=
+          Real.exp (-(a / 58 * (conflictSet P S).card)) :=
         B.mean_mono hg
     _ = Real.exp (b + a * potPhi P) * B.mean fun S =>
-        Real.exp (-(a / 1000 * (conflictSet P S).card)) :=
+        Real.exp (-(a / 58 * (conflictSet P S).card)) :=
         B.mean_const_mul _ _
-    _ ≤ Real.exp (b + a * potPhi P) * Real.exp (-(r * (a / 1000) * nBlocks P)) :=
+    _ ≤ Real.exp (b + a * potPhi P) * Real.exp (-(r * (a / 58) * nBlocks P)) :=
         mul_le_mul_of_nonneg_left hE (Real.exp_pos _).le
-    _ = Real.exp (b + a * potPhi P - r * (a / 1000) * nBlocks P) := by
+    _ = Real.exp (b + a * potPhi P - r * (a / 58) * nBlocks P) := by
         rw [← Real.exp_add, ← sub_eq_add_neg]
 
 /-! ## The exponential moment for one random matching -/

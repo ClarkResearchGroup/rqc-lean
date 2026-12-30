@@ -15,20 +15,23 @@ A partition is a list of pairwise disjoint sets of sites that covers all sites. 
 several times; `nBlocks` counts the nonempty ones. The proof follows the squared norm `procK Y l P` of a matrix after
 the gates of the word `l` and the Haar twirls of the blocks of `P`. Removing the last gate of `l` either leaves `P`
 alone or replaces it by a mixture of two partitions: the two blocks that the gate joins are merged, or both ends of the
-gate are split off. `MergeRec` records this recursion for a real function of words and partitions, so that the iteration
-is arithmetic of real numbers.
+gate are taken out of their blocks and form a block of their own. `MergeRec` records this recursion for a real function
+of words and partitions, so that the iteration is arithmetic of real numbers.
 
 ## Main definitions
 
-* `ValidP`, `nBlocks`, `singlesP`, `splitP`: partitions, the number of blocks, the partition into single sites, and the
-  partition after the ends of a gate are split off.
-* `mergeP`, `MergeRec`: the weight of the merged partition, and the recursion in the last gate.
+* `ValidP`, `nBlocks`, `singlesP`: partitions, the number of blocks, and the partition into single sites.
+* `keepGateP`: the partition after a failed merge, in which the two ends of the gate form one block. `splitP`: the same
+  with two single sites instead of that block.
+* `splitLoss`, `mergeP`, `MergeRec`: the weight `splitLoss a + splitLoss b` of a failed merge of blocks of `a` and `b`
+  sites, the weight `mergeP a b` of the merged partition, and the recursion in the last gate.
 * `partCE`, `procK`: the product of the block twirls, and the squared norm that is iterated.
 * `PairGapAt`: a lower bound for the gap of one gate that joins two blocks.
 
 ## Main results
 
-* `ValidP.perm`, `ValidP.merge`, `ValidP.split`, `validP_singlesP`: the operations on partitions give partitions.
+* `ValidP.perm`, `ValidP.merge`, `ValidP.split`, `ValidP.keepGate`, `validP_singlesP`: the operations on partitions
+  give partitions.
 * `ValidP.one_le_nBlocks`, `ValidP.nBlocks_le`: a partition of `n ≥ 1` sites has between `1` and `n` nonempty blocks.
 * `ValidP.card_blocks`: the nonempty blocks are distinct as sets, because a nonempty set is not disjoint from itself.
 * `ValidP.not_absorbed`: if there are two nonempty blocks, then no nonempty block contains all sites.
@@ -54,6 +57,11 @@ def ValidP (P : List (Finset (Fin n))) : Prop := P.Pairwise Disjoint ∧ ∀ x, 
 def splitP (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) : List (Finset (Fin n)) :=
   A.erase e.1.1 :: {e.1.1} :: B.erase e.1.2 :: {e.1.2} :: R
 
+/-- The partition `A :: B :: R` after a failed merge at the gate `e`: the two ends of `e` are taken out of `A` and `B`
+and form one block. The remainders of `A` and `B` may be empty. -/
+def keepGateP (e : Edge n) (A B : Finset (Fin n)) (R : List (Finset (Fin n))) : List (Finset (Fin n)) :=
+  A.erase e.1.1 :: {e.1.1, e.1.2} :: B.erase e.1.2 :: R
+
 /-- The number of nonempty blocks of `P`. -/
 def nBlocks (P : List (Finset (Fin n))) : ℕ := P.countP fun A => decide (A ≠ ∅)
 
@@ -62,19 +70,23 @@ def singlesP (n : ℕ) : List (Finset (Fin n)) := (List.finRange n).map fun x =>
 
 /-! ## The recursion in the last gate -/
 
-/-- The weight of the merged partition when a gate joins blocks of sizes `a` and `b`: `103/200` if one of them has at
-most one site, and `9/25` otherwise. -/
-def mergeP (a b : ℕ) : ℝ := if min a b ≤ 1 then 103 / 200 else 9 / 25
+/-- The contribution of a block of `m` sites to the weight of a failed merge: nothing for a single site, `1/4` for two
+sites and `1/5` for more. -/
+def splitLoss (m : ℕ) : ℝ := if m ≤ 1 then 0 else if m = 2 then 1 / 4 else 1 / 5
+
+/-- The weight of the merged partition when a gate joins blocks of `a` and `b` sites. It is between `1/2` and `1`, and
+two single sites always merge. -/
+def mergeP (a b : ℕ) : ℝ := 1 - (splitLoss a + splitLoss b)
 
 /-- The recursion in the last gate for a real function `K` of gate words and partitions. The value does not depend on
 the order of the blocks, a gate inside a block does not increase it, and a gate that joins two blocks bounds it by a
-mixture of the values for the merged and for the split partition. -/
+mixture of the values for the merged partition and for `keepGateP`. -/
 structure MergeRec (K : List (Edge n) → List (Finset (Fin n)) → ℝ) : Prop where
   perm : ∀ l P P', ValidP P → P.Perm P' → K l P = K l P'
   inside : ∀ l P (e : Edge n) A, ValidP P → A ∈ P → e.1.1 ∈ A → e.1.2 ∈ A → K (l ++ [e]) P ≤ K l P
   merge : ∀ l (e : Edge n) A B R, ValidP (A :: B :: R) → e.1.1 ∈ A → e.1.2 ∈ B →
     K (l ++ [e]) (A :: B :: R) ≤ mergeP A.card B.card * K l ((A ∪ B) :: R) +
-      (1 - mergeP A.card B.card) * K l (splitP e A B R)
+      (1 - mergeP A.card B.card) * K l (keepGateP e A B R)
 
 /-! ## Facts about partitions -/
 
@@ -131,6 +143,14 @@ theorem ValidP.split {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin 
       · exact Or.inr (Or.inr (Or.inr (Or.inl hxe)))
       · exact Or.inr (Or.inr (Or.inl ⟨hxe, hx⟩))
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨S, hS, hx⟩)))
+
+/-- A failed merge gives a partition. -/
+theorem ValidP.keepGate {e : Edge n} {A B : Finset (Fin n)} {R : List (Finset (Fin n))}
+    (h : ValidP (A :: B :: R)) (h₁ : e.1.1 ∈ A) (h₂ : e.1.2 ∈ B) : ValidP (keepGateP e A B R) := by
+  have h3 := ((h.split h₁ h₂).perm (P' := {e.1.1} :: {e.1.2} :: A.erase e.1.1 :: B.erase e.1.2 :: R)
+    ((List.Perm.swap _ _ _).trans ((List.perm_middle (l₁ := [A.erase e.1.1, B.erase e.1.2])).cons _))).merge
+  rw [← Finset.insert_eq] at h3
+  exact h3.perm (List.Perm.swap _ _ _)
 
 /-- The single sites form a partition. -/
 theorem validP_singlesP (n : ℕ) : ValidP (singlesP n) := by

@@ -1,5 +1,6 @@
 import Designs.Strong.Relative.BrickworkDesign
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
+import Misc.Designs.Sharpenings.Merge.InitialCost
 import Misc.Designs.Sharpenings.Sharp1D.Iterate
 import Misc.Designs.Sharpenings.Sharp1D.Statement
 
@@ -20,7 +21,8 @@ A circuit whose first half and reversed second half satisfy the norm bound has r
 (`relDesignLe_of_hsN`). For one half, follow the partition of the chain into intervals from the last layer to the first
 one. A layer removes a wall between two intervals with probability at least `11/20` and otherwise replaces it by its two
 neighbours (`hsN_layer_le`). This alone gives a rate per layer that depends on the merging bound. It is
-used only in two stretches of order `log log (n/ε)` layers, and in the first layers, whose number depends on `k` and `q`.
+used only in two stretches of order `log log (n/ε)` layers, and in the first layers, whose number depends on `k` and
+`q`.
 
 * After the last stretch the walls are rare, so that they form short runs at large distance.
 * In between, `j` layers remove a run of walls with probability `1 - r ^ (2 j)`, where `r` is the exact norm of two

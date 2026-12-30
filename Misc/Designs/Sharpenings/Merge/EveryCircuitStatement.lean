@@ -5,7 +5,7 @@ import Results.Weak.Relative.HigherMoments
 # Weak relative-error `k`-designs on every architecture, with a smaller constant: statement
 
 `RelKDesignSharp` has the hypotheses and the conclusion of `RelKDesign` (`Results/Weak/Relative/HigherMoments.lean`).
-The number of windows is `200000 log₂(q) mergeCount k n ε` in place of `4 · 10¹¹ log(q) relCount k n ε`. With
+The number of windows is `200000 log₂(q) mergeCount k n ε` in place of `2 · 10⁶ log(q) relCount k n ε`. With
 `L = log(2k)`,
 
 * `mergeCount k n ε = k L log(1 + n/L) + log(1/ε)`,

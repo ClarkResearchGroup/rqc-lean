@@ -1,6 +1,6 @@
 import Designs.Strong.Relative.BrickworkNorm
 import Designs.Weak.Relative.HigherMoments.Merging.InitialCost
-import Designs.Weak.Relative.HigherMoments.Merging.PathPair
+import Misc.Designs.Sharpenings.Merge.PathPair
 import Misc.Designs.Sharpenings.Sharp1D.RunSum
 
 /-!

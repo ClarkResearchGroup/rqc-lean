@@ -8,7 +8,7 @@ import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 
 `T` alternating layers of brickwork on an open chain of `n ≥ 2` sites, with independent Haar gates on `U(q²)` and
 `q ≥ 2`, form a strong `k`-design with two-sided relative error `ε ≤ 1` if
-`T ≥ (n k log q + log (1/ε)) / brickRate q + 10¹² log(q) relCount k n 1`. The matching lower bound is in
+`T ≥ (n k log q + log (1/ε)) / brickRate q + 5 · 10⁶ log(q) relCount k n 1`. The matching lower bound is in
 `Results/Strong/Relative.lean`.
 
 ## Proof
@@ -16,10 +16,11 @@ import Designs.Weak.Relative.HigherMoments.Criteria.Proof
 By `hsN_chainBrickwork_sub_haarCE_le` the averaged channel of the circuit differs from the global twirl by at most
 `exp (− brickRate q (T − 1))` in Hilbert–Schmidt operator norm, in every sector and for every reference. Two consecutive
 layers contain every edge of the chain, so they are a window. Hence `2 K` layers contain `K` windows, and with
-`K ≥ 4 · 10¹¹ log(q) relCount k n 1` they are a weak `k`-design with relative error `1` (`relKDesign`). With these layers as a
-burn-in, `isStrongRelativeDesign_of_burnIn_count` gives the count.
+`K ≥ 2 · 10⁶ log(q) relCount k n 1` they are a weak `k`-design with relative error `1` (`relKDesign`). With these layers
+as a burn-in, `isStrongRelativeDesign_of_burnIn_count` gives the count.
 
-For all `k` and all `ε > 0` the criterion `strongRelLe_of_chanList_contraction`, without a burn-in, has the factor `q^(2nk)`.
+For all `k` and all `ε > 0` the criterion `strongRelLe_of_chanList_contraction`, without a burn-in, has the factor
+`q^(2nk)`.
 
 ## Main results
 
@@ -123,13 +124,14 @@ theorem brickworkRelDesign : BrickworkRelDesign := by
   have hρ := brickRate_pos hq
   have hW := one_le_log_mul_relCount hq hk (by omega : 1 ≤ n)
   have hE : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).2 hε1)
-  have hQ : 0 ≤ n * k * Real.log q := mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
+  have hQ : 0 ≤ n * k * Real.log q :=
+    mul_nonneg (by positivity) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q)))
   change (n * k * Real.log q + Real.log (1 / ε)) / brickRate q + _ ≤ (T : ℝ) at hT
-  rw [mul_assoc (10 ^ 12 : ℝ)] at hT
-  set K := ⌈4 * 10 ^ 11 * Real.log q * relCount k n 1⌉₊ with hK
+  rw [mul_assoc (5 * 10 ^ 6 : ℝ)] at hT
+  set K := ⌈2 * 10 ^ 6 * Real.log q * relCount k n 1⌉₊ with hK
   rw [mul_assoc] at hK
   set W := Real.log q * relCount k n 1 with hWdef
-  have hK1 : (K : ℝ) < 4 * 10 ^ 11 * W + 1 := hK ▸ Nat.ceil_lt_add_one (by linarith only [hW])
+  have hK1 : (K : ℝ) < 2 * 10 ^ 6 * W + 1 := hK ▸ Nat.ceil_lt_add_one (by linarith only [hW])
   have hmain : (n * k * Real.log q + Real.log (1 / ε) + 6 * W) / brickRate q + (2 * K + 1) ≤ T := by
     have h1 : 6 * W / brickRate q ≤ 30 * W := by
       rw [div_le_iff₀ hρ]
@@ -149,7 +151,8 @@ theorem brickworkRelDesign : BrickworkRelDesign := by
       (Nat.le_ceil _)
   have := nonempty_reg (n := n) (show 1 ≤ q by omega)
   refine isStrongRelativeDesign_of_burnIn_count (D := T₁ * brickRate q) hq hk hε (fun p p' hp V =>
-    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)])) (fun p p' _ => ?_) ?_
+    (formAvg_sectorVec_le hburn hp V).trans (by linarith only [(Nat.cast_nonneg k.factorial : (0 : ℝ) ≤ _)]))
+    (fun p p' _ => ?_) ?_
   · have h := hsN_chainBrickwork_sub_haarCE_le p p' (PReg n q p p') hq hn (s + 2 * K) (T₁ + 1)
       (measChoi p p' (circuitLaw q (chainBrickwork n s (2 * K)).get))
     rw [← exp_neg_brickRate hq, ← Real.exp_nat_mul, Nat.add_sub_cancel, mul_neg, measChoi_circuitLaw, ← chanList_append,
@@ -160,8 +163,8 @@ theorem brickworkRelDesign : BrickworkRelDesign := by
     linarith only [hmain]
 
 /-- **Strong relative-error `k`-designs from one-dimensional brickwork, for every `k` and every `ε > 0`**, in depth
-`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. `BrickworkRelDesign` (`Results/Strong/Relative.lean`) has half of the
-main term, and a burn-in. -/
+`1 + (2 n k log q + log (1/ε)) / log ((q² + 1) / (2 q))`. `BrickworkRelDesign` (`Results/Strong/Relative.lean`) has
+half of the main term, and a burn-in. -/
 def BrickworkRelDesignAll : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ n → 0 < ε →
     ∀ T : ℕ, 1 + (2 * n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) ≤ T →

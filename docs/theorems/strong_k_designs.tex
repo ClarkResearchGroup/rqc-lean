@@ -236,7 +236,7 @@ The terms with $M_0$ below are the cost of a burn-in: the first part of the circ
 \begin{theorem}[One-dimensional brickwork, relative error]\label{t:relbrick}
 Let $q\ge2$, $k\ge1$, $n\ge2$ and $0<\varepsilon\le1$. On an open chain of $n$ sites
 \[
-T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}+10^{12}\log(q)\,M_0
+T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac{q^2+1}{2q}}+5\cdot10^6\log(q)\,M_0
 \]
 alternating layers of brickwork form a strong $k$-design with relative error $\varepsilon$.
 \end{theorem}
@@ -246,7 +246,7 @@ alternating layers of brickwork form a strong $k$-design with relative error $\v
 Let every layer apply gates to an independent, uniformly random matching of $\lfloor n/2\rfloor$ pairs of the $n$ sites. For all
 $q\ge2$ and $\frac2{q^2+1}<r<1$ there is $n_0(q,r)$ such that, for $n\ge n_0(q,r)$, $k\ge1$ and $0<\varepsilon\le1$,
 \[
-T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac1r}+10^{13}\log(q)\,M_0
+T\ \ge\ \frac{nk\log q+\log\frac1\varepsilon}{\log\frac1r}+10^7\log(q)\,M_0
 \]
 layers form a strong $k$-design with relative error $\varepsilon$.
 \end{theorem}
@@ -256,7 +256,7 @@ layers form a strong $k$-design with relative error $\varepsilon$.
 Let each gate act on an independent, uniformly random pair of the $n$ sites. For all $q\ge2$ and $0<\gamma<\frac{q^2-1}{q^2+1}$ there
 is $n_0(q,\gamma)$ such that, for $n\ge n_0(q,\gamma)$, $k\ge1$ and $0<\varepsilon\le1$,
 \[
-T\ \ge\ n\left(\frac{nk\log q+\log\frac1\varepsilon}{2\gamma}+2\cdot10^{12}\log(q)\,M_0\right)
+T\ \ge\ n\left(\frac{nk\log q+\log\frac1\varepsilon}{2\gamma}+2\cdot10^6\log(q)\,M_0\right)
 \]
 gates form a strong $k$-design with relative error $\varepsilon$.
 \end{theorem}
@@ -384,14 +384,34 @@ $t\ge\bigl(\log n-c(q,\varepsilon)\bigr)/\bigl(2\log(q^2+1)\bigr)$, provided $q^
 A circuit is a weak $k$-design \emph{with relative error} $\varepsilon$ if its $k$-copy channel lies between $(1-\varepsilon)$ and
 $(1+\varepsilon)$ times the one of a Haar-random unitary, in the completely positive order.
 
+\begin{theorem}[Independent steps]\label{t:relsteps}
+Let $q\ge2$, $k\ge1$, $n\ge2$, $0<\varepsilon\le1$, $c>0$ and $h>0$. A circuit has $T$ independent steps. Step $i$ applies a gate to the pair $e$
+with probability $w_i(e)$, and no gate with the remaining probability. For a set $A$ of sites let
+$s_k(A)=\min\bigl(|A|,\,n-|A|,\,\log2k\bigr)$. A run $J$ of consecutive steps is a \emph{crossing run} if for every nonempty proper set $A$ there
+are numbers $0\le y_i(e)\le w_i(e)$, $i\in J$, such that
+\[
+\sum_{i\in J}\ \sum_{e\ni x}y_i(e)\le1\quad\text{for every site }x,\qquad
+\sum_{i\in J}\ \sum_{e\text{ crosses }A}y_i(e)\ \ge\ \max\bigl(c,\,h\,s_k(A)\bigr).
+\]
+Suppose that $k^8\le q^n$ or $h\min(\log2k,\,n)\le c$. If the circuit contains
+\[
+K\ \ge\ 2\cdot10^6\log(q)\Bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\Bigr)
+\]
+disjoint crossing runs, then it is a weak $k$-design with relative error $\varepsilon$.
+\end{theorem}
+{\raggedright\noindent Lean: \lean{relIndependentSteps} (\lean{Results/Weak/Relative/HigherMoments.lean}), with the definition
+\lean{IsCrossingRun} (\lean{Designs/Model/StepScheduleStatement.lean}). A fixed circuit has steps with one gate of probability $1$, and for
+random gates every step is a run, with $y_i=w_i$. Theorem~\ref{t:rel} is the case $h=c/\min(\log2k,n)$, with $c=1$ in part~(a), and
+Theorem~\ref{t:relboundary}(a), (b) are the case $k^8\le q^n$, with $c=1$ in part~(b).\par}
+
 \begin{theorem}[Every architecture]\label{t:rel}
 Let $q\ge2$, $k\ge1$, $0<\varepsilon\le1$ and $\ell=\log(2k)$, and let
 $M=k\min(\ell,n)+\ell\log n+\log\frac1\varepsilon$.
 \begin{enumerate}
-\item[(a)] Any fixed circuit that contains $4\cdot10^{11}\log(q)\,M$ disjoint blocks, each a run of consecutive gates that
+\item[(a)] Any fixed circuit that contains $2\cdot10^6\log(q)\,M$ disjoint blocks, each a run of consecutive gates that
 connects all $n$ sites, is a weak $k$-design with relative error $\varepsilon$.
 \item[(b)] Let each gate act on a random pair drawn from a distribution that gives probability at least $c>0$ to the pairs crossing
-any cut of the sites into two nonempty parts. After $\frac{2\cdot10^{12}\log q}c\,M$ gates the circuit is a weak $k$-design with
+any cut of the sites into two nonempty parts. After $\frac{2\cdot10^6\log q}c\,M$ gates the circuit is a weak $k$-design with
 relative error $\varepsilon$.
 \end{enumerate}
 In both cases every adaptive experiment with $k$ queries that are all to $U$ or $U^T$, or all to $U^\dagger$ or $\bar U$, also has error
@@ -442,9 +462,9 @@ $s_k(A)=\min\bigl(|A|,\,n-|A|,\,\log2k\bigr)$.
 \item[(a)] Let each gate act on a random pair drawn from a distribution for which a pair crosses $A$ with probability at least $c>0$ and
 at least $h\,s_k(A)$, $h>0$, for every nonempty proper set $A$. Then $C(q)\bigl(\frac{k+\log n}h+\frac1c\log\frac1\varepsilon\bigr)$ gates form a
 weak $k$-design with relative error $\varepsilon$.
-\item[(b)] Let $h>0$. Say that a list of gates has \emph{boundary at least $h$} if its gates can be given weights $x_i\ge0$ such that the
-gates at every site have total weight at most $1$ and the gates that cross $A$ have total weight at least $h\,s_k(A)$, for every nonempty
-proper set $A$. Repeated gates count separately. Then every fixed circuit that contains
+\item[(b)] Let $h>0$. Say that a list of gates has \emph{boundary at least $h$} if for every nonempty proper set $A$ its gates can be given
+weights $x_i\ge0$, which may depend on $A$, such that the gates at every site have total weight at most $1$ and the gates that cross $A$ have
+total weight at least $h\,s_k(A)$. Repeated gates count separately. Then every fixed circuit that contains
 $C(q)\bigl(\frac{k+\log n}h+\log\frac1\varepsilon\bigr)$ disjoint runs of consecutive gates, each with boundary at least $h$, is a weak
 $k$-design with relative error $\varepsilon$. The runs may be different from each other.
 \item[(c)] Let $n\ge3$, and let $T_2$ random gates as in (a) form a weak $2$-design with additive error $\varepsilon\le\frac14$. Then

@@ -8,14 +8,12 @@ import Designs.Strong.Additive.HigherMoments.RandomEdges.Law.HsGap
 
 ## Main results
 
-* `annK_succ_le_exp`: one random gate improves an exponential bound by the factor `exp (-a / 2000 · G)`, where `G` is
+* `annK_succ_le_exp`: one random gate improves an exponential bound by the factor `exp (-a / 116 · G)`, where `G` is
   the average number of blocks in conflict with the gate.
 * `stepGain_annK`: one random gate improves an exponential bound at the rate `c / 2` for partitions with at least `M`
   blocks, if on average at least `c` times the number of blocks are in conflict with the gate for all such partitions.
 * `card_conflictBlocks_le`: a gate is in conflict with at most two blocks of a partition.
 * `sum_conflictBlocks_eq`: the average number of blocks in conflict is the sum of the cut weights of the blocks.
-* `mul_nBlocks_le_sum_conflictBlocks`: it is at least `c` times the number of nonempty blocks, if all cuts have weight
-  at least `c` and there are at least two blocks.
 * `annK_succ_le`: the squared norm after one more random gate is at most the average over the fixed gates.
 
 **Proof idea.** By convexity of the squared norm, one random gate is at most the average over its pair of sites of the
@@ -67,18 +65,6 @@ theorem sum_conflictBlocks_eq {n : ℕ} (w : Edge n → ℝ) (P : List (Finset (
     by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
   rw [Finset.sum_congr rfl fun e _ => h e, Finset.sum_comm]
 
-/-- If all cuts have weight at least `c`, then the average number of blocks in conflict with a random gate is at least
-`c` times the number of nonempty blocks, for a partition with at least two of them. -/
-theorem mul_nBlocks_le_sum_conflictBlocks {n : ℕ} {w : Edge n → ℝ} {c : ℝ} (hw : IsCutBoundE w c)
-    {P : List (Finset (Fin n))} (hP : ValidP P) (h₂ : 2 ≤ nBlocks P) :
-    c * nBlocks P ≤ ∑ e, w e * (conflictBlocks P e).card := by
-  classical
-  rw [sum_conflictBlocks_eq, ← hP.card_blocks, mul_comm, ← nsmul_eq_mul]
-  refine Finset.card_nsmul_le_sum _ _ _ fun A hA => ?_
-  obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
-  have hne := Finset.nonempty_iff_ne_empty.2 hne
-  exact hw.2.2.2 A hne fun hu => hP.not_absorbed h₂ (List.mem_toFinset.1 hA) hne (Or.inr hu)
-
 /-- One random gate followed by the twirls of the blocks has at most the average of the squared norms for fixed
 gates. -/
 theorem annK_succ_le {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] {w : Edge n → ℝ} (hw0 : ∀ e, 0 ≤ w e)
@@ -88,29 +74,29 @@ theorem annK_succ_le {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableE
   simp only [annChanW_succ, avgGateCEw_apply, map_sum, LinearMap.map_smul, chanList_cons, chanList_nil]
   exact hsN_sum_smul_le hw0 hw1 _
 
-/-- One random gate improves an exponential bound in the potential by the factor `exp (-a / 2000 · G)`, where `G` is the
+/-- One random gate improves an exponential bound in the potential by the factor `exp (-a / 116 · G)`, where `G` is the
 average number of blocks of the partition in conflict with the gate. -/
 theorem annK_succ_le_exp {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (hq : 2 ≤ q)
     {w : Edge n → ℝ}
     (hw0 : ∀ e, 0 ≤ w e) (hw1 : ∑ e, w e = 1) (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) (s : ℕ)
-    {x y a b : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ a) (ha' : a ≤ 1 / 200000)
+    {x y a b : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ a) (ha' : a ≤ 1)
     (hf : ∀ P, ValidP P → x * annK t α w Y s P + y ≤ Real.exp (b + a * potPhi P)) {P : List (Finset (Fin n))}
     (hP : ValidP P) :
     x * annK t α w Y (s + 1) P + y ≤
-      Real.exp (b + a * potPhi P - a / 2000 * ∑ e, w e * (conflictBlocks P e).card) := by
+      Real.exp (b + a * potPhi P - a / 116 * ∑ e, w e * (conflictBlocks P e).card) := by
   set V := annChanW t 0 α w s Y with hV
   have hK := (mergeRec_procK t α hq V).affine hx y
-  have hg : ∀ e, x * procK t α V [e] P + y ≤ Real.exp (b + a * potPhi P - a / 1000 * (conflictBlocks P e).card) :=
+  have hg : ∀ e, x * procK t α V [e] P + y ≤ Real.exp (b + a * potPhi P - a / 58 * (conflictBlocks P e).card) :=
     fun e => by
     refine window_claim hK ha ha' [] (fun P hP => hf P hP) [e] P hP _ fun A hA => ?_
     obtain ⟨hA, hc⟩ := Finset.mem_filter.1 hA
     obtain ⟨hA, hne⟩ := Finset.mem_filter.1 hA
     exact ⟨List.mem_toFinset.1 hA, Finset.nonempty_iff_ne_empty.2 hne, e, List.mem_singleton_self e, hc⟩
-  have hs0 : 0 ≤ a / 1000 := by positivity
-  have hs1 : a / 1000 ≤ 1 / 4 := by linarith only [ha']
-  have hz : a / 2000 = a / 1000 / 2 := by ring
+  have hs0 : 0 ≤ a / 58 := by positivity
+  have hs1 : a / 58 ≤ 1 / 4 := by linarith only [ha']
+  have hz : a / 116 = a / 58 / 2 := by ring
   rw [hz]
-  generalize a / 1000 = z at *
+  generalize a / 58 = z at *
   generalize b + a * potPhi P = X at *
   have hg' : ∀ e, x * procK t α V [e] P + y ≤ Real.exp X * (1 - z / 2 * (conflictBlocks P e).card) := fun e => by
     have h2 : ((conflictBlocks P e).card : ℝ) ≤ 2 := by exact_mod_cast card_conflictBlocks_le hP e
@@ -146,7 +132,7 @@ theorem stepGain_annK {n q : ℕ} (t : ℕ) (α : Type*) [Fintype α] [Decidable
     StepGain (c / 2) M (annK t α w Y s) (annK t α w Y (s + 1)) := by
   intro x y a b hx ha ha' hf P hP h₂
   refine (annK_succ_le_exp t α hq hw0 hw1 Y s hx ha ha' hf hP).trans (Real.exp_le_exp.2 ?_)
-  have h := mul_le_mul_of_nonneg_left (hcut P hP h₂) (by positivity : 0 ≤ a / 2000)
+  have h := mul_le_mul_of_nonneg_left (hcut P hP h₂) (by positivity : 0 ≤ a / 116)
   linarith only [h]
 
 end StrongKDesign

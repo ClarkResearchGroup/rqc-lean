@@ -68,7 +68,7 @@ theorem relIidDesignLe_of_classes {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C 
         (G.edgeFinset.card : ℝ) / c * Real.log (1 / ε)) ≤ T →
       ∀ t ≤ k, RelIidDesignLe q t (reW G) T ε := by
   have hlq0 : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  refine ⟨11 * 10 ^ 10 * (4 * Real.log q + 64), mul_pos (by norm_num) (by linarith only [hlq0]),
+  refine ⟨23 * 10 ^ 5 * Real.log q * 68, by have := half_le_log_q hq; positivity,
     fun k n G _ c ε X T hk hn hconn hc1 hcut hcn hX hXc hε hε1 hT t ht => ?_⟩
   rw [← reE_eq_card_edgeFinset] at hcn hX hXc hT
   obtain ⟨J, hJ, hJ', hJ1⟩ := exists_scale_count n
@@ -90,25 +90,22 @@ theorem relIidDesignLe_of_classes {q : ℕ} (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C 
   have hy : 0 ≤ Real.log (1 + Real.log n) :=
     Real.log_nonneg (le_add_of_nonneg_right (Real.log_natCast_nonneg n))
   -- the three terms of the count
-  have h3 : (reE G : ℝ) / c * (Real.log q * (k * min (Real.log (2 * k)) n)) ≤
-      X * (Real.log q * (k * Real.log (2 * k))) :=
-    mul_le_mul hXc (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (min_le_left _ _) hk0) hlq0)
-      (mul_nonneg hlq0 (mul_min_log_nonneg k n)) hX0
+  have h3 : (reE G : ℝ) / c * (k * min (Real.log (2 * k)) n) ≤ X * (k * Real.log (2 * k)) :=
+    mul_le_mul hXc (mul_le_mul_of_nonneg_left (min_le_left _ _) hk0) (mul_min_log_nonneg k n) hX0
   have h4 := mul_le_mul_of_nonneg_left h1 hL0
   have hW : 0 ≤ (reE G : ℝ) / c * Real.log (1 / ε) := mul_nonneg hE0 hl
-  have h5 := mul_nonneg hlq0 hW
   have hXL : 0 ≤ X * Real.log (2 * k) := mul_nonneg hX0 hL0
-  have h6 := mul_nonneg hlq0 (mul_nonneg hXL hy)
+  have h6 := mul_nonneg hXL hy
   have h7 := mul_nonneg hXL (sub_nonneg.2 hk1)
   rw [h2, h2]
-  generalize (reE G : ℝ) / c * (Real.log q * (k * min (Real.log (2 * k)) n)) = A at *
+  generalize (reE G : ℝ) / c * (k * min (Real.log (2 * k)) n) = A at *
   generalize (reE G : ℝ) / c * Real.log (1 / ε) = W at *
   generalize Real.log (2 * k) * (((J : ℝ) + 1) * (16 * X)) = B at *
   generalize Real.log (1 + Real.log n) = y at *
-  have h8 : 4 * A + B + 4 * W ≤ (4 * Real.log q + 64) * (X * (Real.log (2 * k) * (k + y)) + W) := by
-    linarith only [h3, h4, h5, h6, h7, hW]
-  calc _ ≤ 11 * 10 ^ 10 * ((4 * Real.log q + 64) * (X * (Real.log (2 * k) * (k + y)) + W)) :=
-        mul_le_mul_of_nonneg_left h8 (by norm_num)
+  have h8 : 4 * A + B + 4 * W ≤ 68 * (X * (Real.log (2 * k) * (k + y)) + W) := by
+    linarith only [h3, h4, h6, h7, hW]
+  calc _ ≤ 23 * 10 ^ 5 * Real.log q * (68 * (X * (Real.log (2 * k) * (k + y)) + W)) :=
+        mul_le_mul_of_nonneg_left h8 (mul_nonneg (by norm_num) hlq0)
     _ = _ := by ring
 
 /-- On two sites every circuit with at least two gates has relative error `0`. -/

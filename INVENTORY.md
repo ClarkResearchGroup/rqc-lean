@@ -62,9 +62,9 @@ Code hygiene
 14. **Definitions of single architectures in general folders.** Several cannot move until definitions are split out of Statement files; the table at the end of `Designs/KCopies/README.md` lists them. `starGraph`, which three files of `Results/` use, is in a file on random edges (`Designs/Strong/Additive/HigherMoments/RandomEdges/GateCountDefsStatement.lean`) and belongs with the graphs in `Designs/Graphs/`.
 15. **Two names for one count.** `reBd` (`Results/LowerBounds/Geometry.lean`) and `cutEdges` (`Designs/Model/GraphWeightStatement.lean`) both count the edges of a graph that leave a set of sites.
 16. **Edge law in `RelativeDesignEdges` and `RelativeDesignTree`.** Both statements carry two hypotheses `h0`, `h1` that make the uniform weight a probability distribution. They follow from the graph having an edge, and `randomEdgeLaw`, which the other statements use, is defined without them.
-17. **Merging step of the weak relative-error designs.** `mergingBound` (`Misc/Designs/Sharpenings/Merge/`) could replace
-    `SiteGap.lean` and `Potential.lean` in `Designs/Weak/Relative/HigherMoments/Merging/`, with the number of blocks as potential.
-    Estimated saving 250 to 350 lines, not tried; `RandomEdges/OneGate.lean` and `Iterate.lean` would have to be adapted.
+17. **Constant of the weak relative-error designs.** `relIndependentSteps` has the constant `2 · 10⁶`. Several lemmas behind it are
+    stated with a margin of about 2 (`capGain_stepChan_run`, `stepGain_stepChan_run`, `hsN_partCE_le_dropCopies`, `start_of_capGain`). With sharper
+    numbers there, a count on paper gives `5 · 10⁵`. Not tried in Lean.
 18. **Anticoncentration and relative error: what is proved on paper only.** `AnticoncentrationRelative` adds copies of one
     connected layout; layouts that connect all sites but are all different (sweeps in a changing order, on graphs of
     unbounded degree) are not covered. Also not in Lean: gates that are present only with some probability, random edges

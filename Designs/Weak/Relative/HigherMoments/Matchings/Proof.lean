@@ -7,9 +7,10 @@ import Designs.Strong.Relative.Contraction
 import Designs.Strong.Relative.MatchingDesign
 import Designs.Strong.Relative.Matchings.LayerNorm
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
+import Designs.Weak.Relative.HigherMoments.Matchings.CopyRecursion
 import Designs.Weak.Relative.HigherMoments.Matchings.IdleSite
-import Designs.Weak.Relative.HigherMoments.Merging.CopyChannels
 import Designs.Weak.Relative.HigherMoments.Merging.Count
+import Designs.Weak.Relative.HigherMoments.Merging.ManyRates
 import Results.Weak.Relative.HigherMoments
 import RqcLean.Channel.HSToRelativeError
 
@@ -18,20 +19,20 @@ import RqcLean.Channel.HSToRelativeError
 
 One random matching improves an exponential bound in the merging argument at a constant rate
 (`stepGain_matchOut`), and the average over random matchings acts in the same way on every number of
-copies (`copyChan_matchOut`). So the induction over the number of copies
-(`hsN_partCE_singlesP_le_third`) applies, and a number of layers of order
-`k min(L, n) + L log n + log (1 / ε)`, `L = log (2 k)`, replaces the same number of windows.
+copies (`dropChan_matchOut`). So the recursion in the number of copies
+(`hsN_partCE_singlesP_le_of_rate`) applies, and order `k min(L, n) + L log n + log (1 / ε)` layers are
+enough, where `L = log (2 k)`.
 
 ## Main results
 
-* **`hsN_matchOut_le`**: after `1490 · 10⁹ log(q) relCount k n ε` layers the squared norm of a PSD
+* **`hsN_matchOut_le`**: after `245 · 10⁴ log(q) relCount k n ε` layers the squared norm of a PSD
   matrix is at most `1 + ε` times its squared norm after the global Haar twirl. This holds for every
   `n ≥ 2`, also for odd `n`.
-* **`relMatching : RelMatching`**: `3 · 10¹² log(q) relCount k n ε` layers are a weak `k`-design
+* **`relMatching : RelMatching`**: `5 · 10⁶ log(q) relCount k n ε` layers are a weak `k`-design
   with relative error `ε`. The layers are divided into two parts, and `hsN_matchOut_le` is applied
   to both.
-* **`relMatchingRate : RelMatchingRate`**: the term `log (1 / ε) / log (1 / r)` for every `r > 2 /
-  (q² + 1)` and many sites. The first and the last layers are a burn-in with error `1`, and the
+* **`relMatchingRate : RelMatchingRate`**: the term `log (1 / ε) / log (1 / r)` for every
+  `r > 2 / (q² + 1)` and many sites. The first and the last layers are a burn-in with error `1`, and the
   layers between them contract at the rate `r` (`exists_layerAvg_norm`).
 -/
 
@@ -85,59 +86,24 @@ theorem pow_div_pow_le_third {k m : ℕ} (hq : 1 ≤ q) (hn : 2 ≤ n) {ε : ℝ
 
 /-! ## The norm bound -/
 
-/-- Removing one copy commutes with the average over `s` random matchings. -/
-theorem dropCopy_matchOut (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (s : ℕ)
-    (Y : Matrix (PReg n q (t + 1) 0 × α) (PReg n q (t + 1) 0 × α) ℂ) :
-    dropCopy t α (matchOut (t + 1) 0 α n s Y) = matchOut t 0 (Reg n q × α) n s (dropCopy t α Y) := by
-  rw [matchOut_apply, matchOut_apply, map_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [LinearMap.map_smul_of_tower, dropCopy_chanList]
-
-/-- The average over `s` random matchings acts in the same way on every number of copies. -/
-theorem copyChan_matchOut (s : ℕ) :
-    CopyChan (n := n) (q := q) fun t α _ _ => matchOut t 0 α n s where
-  pos := fun t α _ _ _ hY => posSemidef_matchOut t 0 α s hY
-  haar := fun t α _ _ Y => haarCE_matchOut t 0 α s Y
-  drop := fun t α _ _ Y => dropCopy_matchOut t α s Y
-
-/-- After `1483 · 10⁹ log(q) relCount k n ε` layers and the twirls of all single sites the squared
+/-- After `24 · 10⁵ log(q) relCount k n ε` layers and the twirls of all single sites the squared
 norm of a PSD matrix is at most `1 + ε / 3` times its squared norm after the global Haar twirl. -/
 theorem hsN_partCE_singlesP_matchOut_le {k s : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ}
-    (hε : 0 < ε) (hε1 : ε ≤ 1) (hs : 1483 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ s) {t : ℕ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) (hs : 24 * 10 ^ 5 * (Real.log q * relCount k n ε) ≤ s) {t : ℕ}
     (ht : t ≤ k) (α : Type) [Fintype α] [DecidableEq α]
     {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
     (hY : Y.PosSemidef) :
     hsN (partCE t α (singlesP n) (matchOut t 0 α n s Y)) ≤ (1 + ε / 3) * hsN (haarCE t 0 α Y) := by
-  have hn1 : 1 ≤ n := by omega
-  have hR : RateScales n 0 (fun l => if l = 0 then 1 else n) (fun _ => 1 / 8)
-      ((1 + Real.log n) / (1 / 8)) := RateScales.single hn1 (by norm_num) (by norm_num)
-  have hstep : ∀ (t : ℕ) (α : Type) [Fintype α] [DecidableEq α]
-      (Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ), ∀ j < s, ∀ l : ℕ, l ≤ 0 →
-      StepGain (1 / 8 : ℝ) (2 * if l = 0 then 1 else n)
-        (fun P => hsN (partCE t α P (matchOut t 0 α n j Y)))
-        fun P => hsN (partCE t α P (matchOut t 0 α n (j + 1) Y)) := by
-    intro t α _ _ Y j _ l hl
-    obtain rfl : l = 0 := by omega
-    rw [ite_eq_left rfl, mul_one]
-    exact stepGain_matchOut t α hq Y j
-  have hbound : 4 * 10 ^ 10 * (Real.log q * (k * min (Real.log (2 * k)) n) / (1 / 8) +
-      Real.log (2 * k) * ((((0 : ℕ) : ℝ) + 1) * ((1 + Real.log n) / (1 / 8))) +
-      Real.log (1 / ε) / (1 / 8)) ≤ (s : ℝ) := by
-    have h1 := singleScale_count_le hq hk hn1 hε hε1 (by norm_num : (0 : ℝ) < 1 / 8)
-    have h2 := mul_nonneg (Real.log_natCast_nonneg q) (relCount_nonneg k n hε hε1)
-    have e : 3 * (Real.log q * relCount k n ε) / (1 / 8) = 24 * (Real.log q * relCount k n ε) := by
-      ring
-    refine (mul_le_mul_of_nonneg_left h1 (by norm_num)).trans ?_
-    rw [e]
-    linarith only [h2, hs]
-  exact hsN_partCE_singlesP_le_third (J := 0) (N := s) (Ψ := fun j t α _ _ => matchOut t 0 α n j)
-    hq hk hn1 hR (fun j => copyChan_matchOut j) hstep hε hε1 hbound ht α hY
+  refine hsN_partCE_singlesP_le_of_rate (N := s) (Ψ := fun j t α _ _ => matchOut t 0 α n j) hq hk (by omega)
+    (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num) (fun j => dropChan_matchOut j)
+    (fun t α _ _ Y j _ => stepGain_matchOut t α hq Y j) hε hε1 ((le_of_eq ?_).trans hs) ht α hY
+  ring
 
-/-- **Norm bound for random matchings.** After `1490 · 10⁹ log(q) relCount k n ε` layers, for every
+/-- **Norm bound for random matchings.** After `245 · 10⁴ log(q) relCount k n ε` layers, for every
 `t ≤ k` and every PSD matrix, the squared norm is at most `1 + ε` times the squared norm after the
 global Haar twirl. -/
 theorem hsN_matchOut_le {k a : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε)
-    (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a) {t : ℕ} (ht : t ≤ k)
+    (hε1 : ε ≤ 1) (ha : 245 * 10 ^ 4 * (Real.log q * relCount k n ε) ≤ a) {t : ℕ} (ht : t ≤ k)
     (α : Type) [Fintype α] [DecidableEq α] {Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
     (hY : Y.PosSemidef) :
     hsN (matchOut t 0 α n a Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y) := by
@@ -183,7 +149,7 @@ theorem hsN_matchOut_le {k a : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n)
       linarith only [hm2, hDu, hu, ha]
     exact_mod_cast h1
   obtain ⟨s, rfl⟩ : ∃ s, a = s + (m + 1) := ⟨a - (m + 1), by omega⟩
-  have hs : 1483 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ s := by
+  have hs : 24 * 10 ^ 5 * (Real.log q * relCount k n ε) ≤ s := by
     push_cast at ha
     linarith only [hm2, hDu, hu, ha]
   have h1 := hsN_partCE_singlesP_matchOut_le hq hk hn hε hε1 hs ht α hY
@@ -246,13 +212,14 @@ theorem isRelativeDesign_matchingSchedule_of {k T : ℕ} (hq : 1 ≤ q) {ε : �
   rw [hM, hH]
   exact h t ht
 
-/-- The two PSD inequalities for `a + b` layers, if both `a` and `b` are at least the count of
-`hsN_matchOut_le`. -/
-theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hn : 2 ≤ n) {ε : ℝ}
-    (hε : 0 < ε) (hε1 : ε ≤ 1) (ha : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ a)
-    (hb : 1490 * 10 ^ 9 * (Real.log q * relCount k n ε) ≤ b) {t : ℕ} (ht : t ≤ k) (α : Type)
-    [Fintype α] [DecidableEq α] {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
-    (hΩ : Ω.PosSemidef) :
+/-- The two PSD inequalities for `a + b` layers, if `a` layers and `b` layers each bring the squared norm of every PSD
+matrix to at most `1 + ε` times its squared norm after the global Haar twirl. -/
+theorem matchOut_sandwich_of_hsN {t a b : ℕ} {α : Type*} [Fintype α] [DecidableEq α] {ε : ℝ} (hε : 0 ≤ ε)
+    (ha : ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, Y.PosSemidef →
+      hsN (matchOut t 0 α n a Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y))
+    (hb : ∀ Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ, Y.PosSemidef →
+      hsN (matchOut t 0 α n b Y) ≤ (1 + ε) * hsN (haarCE t 0 α Y))
+    {Ω : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ} (hΩ : Ω.PosSemidef) :
     (matchOut t 0 α n (a + b) Ω - ((1 - ε : ℝ) : ℂ) • haarCE t 0 α Ω).PosSemidef ∧
       (((1 + ε : ℝ) : ℂ) • haarCE t 0 α Ω - matchOut t 0 α n (a + b) Ω).PosSemidef :=
   relSandwich_of_hsN (M := matchOut t 0 α n (a + b)) (M₁ := matchOut t 0 α n a)
@@ -260,9 +227,7 @@ theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) 
     (isCondExp_haarCE t 0 α) (matchOut_add t 0 α a b) (hsRe_matchOut t α b)
     (fun _ hX => posSemidef_matchOut t 0 α (a + b) hX)
     (matchOut_haarCE t 0 α (a + b)) (haarCE_matchOut t 0 α a) (haarCE_matchOut t 0 α b)
-    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + b) hA hB X) hε.le
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha ht α hY)
-    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb ht α hY) hΩ
+    (fun _ _ X hA hB => matchOut_mul_mul_of_haarCE_fixed t 0 α (a + b) hA hB X) hε ha hb hΩ
 
 /-! ## The two theorems -/
 
@@ -270,14 +235,14 @@ theorem matchOut_sandwich_of_counts {k a b : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) 
 theorem relMatching : RelMatching := by
   intro q k n T ε hq hk hn hε hε1 hT
   have hu := one_le_six_mul_log_mul_relCount hq hk (by omega : 1 ≤ n) hε hε1
-  rw [mul_assoc (3 * 10 ^ 12 : ℝ)] at hT
+  rw [mul_assoc (5 * 10 ^ 6 : ℝ)] at hT
   obtain ⟨u, hu'⟩ : ∃ u : ℝ, u = Real.log q * relCount k n ε := ⟨_, rfl⟩
   rw [← hu'] at hu hT
-  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈1490 * 10 ^ 9 * u⌉₊ := ⟨_, rfl⟩
-  have ha1 : 1490 * 10 ^ 9 * u ≤ a := by
+  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈245 * 10 ^ 4 * u⌉₊ := ⟨_, rfl⟩
+  have ha1 : 245 * 10 ^ 4 * u ≤ a := by
     rw [ha]
     exact Nat.le_ceil _
-  have ha2 : (a : ℝ) < 1490 * 10 ^ 9 * u + 1 := by
+  have ha2 : (a : ℝ) < 245 * 10 ^ 4 * u + 1 := by
     rw [ha]
     exact Nat.ceil_lt_add_one (by linarith only [hu])
   have haT : a + a ≤ T := by
@@ -287,11 +252,11 @@ theorem relMatching : RelMatching := by
     exact_mod_cast h
   obtain ⟨b, rfl⟩ : ∃ b, T = a + b := ⟨T - a, by omega⟩
   have hab : a ≤ b := by omega
-  have hb1 : 1490 * 10 ^ 9 * u ≤ b := ha1.trans (by exact_mod_cast hab)
+  have hb1 : 245 * 10 ^ 4 * u ≤ b := ha1.trans (by exact_mod_cast hab)
   rw [hu'] at ha1 hb1
   refine isRelativeDesign_matchingSchedule_of (by omega) fun t ht => ?_
-  exact matchOut_sandwich_of_counts hq hk hn hε hε1 ha1 hb1 ht (PReg n q t 0)
-    (posSemidef_bellOmega (PReg n q t 0))
+  exact matchOut_sandwich_of_hsN hε.le (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 ha1 ht (PReg n q t 0) hY)
+    (fun _ hY => hsN_matchOut_le hq hk hn hε hε1 hb1 ht (PReg n q t 0) hY) (posSemidef_bellOmega (PReg n q t 0))
 
 /-- **A burn-in on both sides.** If `a` layers at most double the squared norm after the global
 twirl, for PSD matrices, and the averaged layer contracts at the rate `r`, then `a + (j + a)` layers
@@ -381,16 +346,16 @@ theorem relMatchingRate : RelMatchingRate := by
   have hn1 : n₁ ≤ n := (le_max_left _ _).trans hn
   have hn2 : 2 ≤ n := (le_max_right _ _).trans hn
   have hu := one_le_six_mul_log_mul_relCount hq hk (by omega : 1 ≤ n) one_pos le_rfl
-  rw [mul_assoc (4 * 10 ^ 12 : ℝ)] at hT
+  rw [mul_assoc (5 * 10 ^ 6 : ℝ)] at hT
   obtain ⟨u, hu'⟩ : ∃ u : ℝ, u = Real.log q * relCount k n 1 := ⟨_, rfl⟩
   rw [← hu'] at hu hT
   have hE : 0 ≤ Real.log (1 / ε) / Real.log (1 / r) :=
     div_nonneg (Real.log_nonneg (by rwa [one_le_div hε])) hρ.le
-  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈1490 * 10 ^ 9 * u⌉₊ := ⟨_, rfl⟩
-  have ha1 : 1490 * 10 ^ 9 * u ≤ a := by
+  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌈245 * 10 ^ 4 * u⌉₊ := ⟨_, rfl⟩
+  have ha1 : 245 * 10 ^ 4 * u ≤ a := by
     rw [ha]
     exact Nat.le_ceil _
-  have ha2 : (a : ℝ) < 1490 * 10 ^ 9 * u + 1 := by
+  have ha2 : (a : ℝ) < 245 * 10 ^ 4 * u + 1 := by
     rw [ha]
     exact Nat.ceil_lt_add_one (by linarith only [hu])
   have haT : a + a ≤ T := by

@@ -1,7 +1,7 @@
 import Designs.Weak.Relative.HigherMoments.Criteria.Proof
-import Designs.Weak.Relative.HigherMoments.Merging.Count
 import Misc.Designs.Sharpenings.Merge.Count
 import Misc.Designs.Sharpenings.Merge.EveryCircuitStatement
+import Misc.Designs.Sharpenings.Merge.InitialCost
 
 /-!
 # Weak relative-error `k`-designs on every architecture, with an explicit constant: proof

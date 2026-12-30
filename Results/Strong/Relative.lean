@@ -17,13 +17,13 @@ one-dimensional brickwork need depth of order `n`, and random pairs of order `n`
 upper and lower bounds. On a general architecture, order `n k + log (1/ε)` disjoint windows suffice for fixed `q`; the
 depth can be larger, for example of order `n²` on a star.
 
-* `BrickworkRelDesign`, `MatchingRelDesign`: one-dimensional brickwork and independent random matchings, with the main term
-  `(n k log q + log (1/ε)) / rate` layers. `RandomPairsRelDesign`: gates on uniformly random pairs of sites, with the main
-  term `n (n k log q + log (1/ε)) / (2 γ)` gates. The first part of the circuit is used as a burn-in: it forms a weak
-  `k`-design with relative error `1`, which costs a multiple of `relCount k n 1 = k min(L, n) + L log n` layers,
-  `L = log(2k)`. This is `o(n k)` if `log k = o(n)`; its explicit constant is far from optimal. The last two hold for
-  many sites. Versions without a burn-in, with a larger main term for `k ≥ 3` and smaller counts for few sites, are in
-  `Misc/Designs/Sharpenings/LayerMoment/`.
+* `BrickworkRelDesign`, `MatchingRelDesign`: one-dimensional brickwork and independent random matchings, with the main
+  term `(n k log q + log (1/ε)) / rate` layers. `RandomPairsRelDesign`: gates on uniformly random pairs of sites, with
+  the main term `n (n k log q + log (1/ε)) / (2 γ)` gates. The first part of the circuit is used as a burn-in: it
+  forms a weak `k`-design with relative error `1`, which costs a multiple of `relCount k n 1 = k min(L, n) + L log n`
+  layers, `L = log(2k)`. This is `o(n k)` if `log k = o(n)`; its explicit constant is far from optimal. The last two
+  hold for many sites. Versions without a burn-in, with a larger main term for `k ≥ 3` and smaller counts for few
+  sites, are in `Misc/Designs/Sharpenings/LayerMoment/`.
 * `StrongRelBrickworkOrder`: for one-dimensional brickwork, depth of order `n k / log (1 + k) + log (1/ε)`. The
   constant is not explicit and is very large. `StrongRelDepthOrder` (`Results/LowerBounds/StrongRelativeOrder.lean`) is
   the lower bound of the same order in `n` and `k`, for `k` up to `q^(n−1) / 4` in each of the two sectors.
@@ -33,12 +33,12 @@ depth can be larger, for example of order `n²` on a star.
   `n k / log (1 + k) + log (1/ε)`, if the side is at least a multiple of `1 + log k`.
 * `WeakToStrongRelative`: for every ensemble, weak relative error `δ` gives strong relative error `q^(2nk) δ`.
 * `StrongRelKDesign`, `StrongRelRandomEdge`: consequences for every architecture, with counts of order `n k + log (1/ε)`
-  for fixed `q`: disjoint windows of a fixed schedule, respectively random gates in units of `1/c`, where `c` is the least
-  weight of a cut. Special cases are brickwork in `D` dimensions (`GridBrickworkRelDesign`), random edges of a connected
-  graph (`StrongRelRandomEdgeGraph`) and random pairs for all `n ≥ 2` (`StrongRelRandomPairs`). The constants are explicit
-  and far from optimal.
-* `MatchingRelOrder`, `BrickworkRelOrder`: larger counts without a burn-in, for all `n ≥ 2` and `ε > 0`, together with the
-  lower bound `mixedGateBound n q (1 + ε)`, which is of order `n`.
+  for fixed `q`: disjoint windows of a fixed schedule, respectively random gates in units of `1/c`, where `c` is the
+  least weight of a cut. Special cases are brickwork in `D` dimensions (`GridBrickworkRelDesign`), random edges of a
+  connected graph (`StrongRelRandomEdgeGraph`) and random pairs for all `n ≥ 2` (`StrongRelRandomPairs`). The
+  constants are explicit and far from optimal.
+* `MatchingRelOrder`, `BrickworkRelOrder`: larger counts without a burn-in, for all `n ≥ 2` and `ε > 0`, together with
+  the lower bound `mixedGateBound n q (1 + ε)`, which is of order `n`.
 -/
 
 noncomputable section
@@ -49,21 +49,23 @@ open StrongDesign
 open ApproxDesign (IsRelativeDesign IsStrongRelativeDesign scheduleLaw circuitLaw randomEdgeLaw)
 
 /-- **Strong relative-error `k`-designs from independent random matchings** in depth
-`(n k log q + log (1/ε)) / log (1/r) + 10¹³ log(q) (k min(L, n) + L log n)`, where `L = log(2k)`, for every
+`(n k log q + log (1/ε)) / log (1/r) + 10⁷ log(q) (k min(L, n) + L log n)`, where `L = log(2k)`, for every
 `r > 2 / (q² + 1)` and all large `n`. How large `n` must be depends on `q` and `r` only, not on `k` or `ε`. -/
 def MatchingRelDesign : Prop :=
   ∀ (q : ℕ) (r : ℝ), 2 ≤ q → 2 / ((q : ℝ) ^ 2 + 1) < r → r < 1 →
     ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
-      ∀ T : ℕ, (n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / r) + 10 ^ 13 * Real.log q * relCount k n 1 ≤ T →
+      ∀ T : ℕ, (n * k * Real.log q + Real.log (1 / ε)) / Real.log (1 / r) +
+          10 ^ 7 * Real.log q * relCount k n 1 ≤ T →
         IsStrongRelativeDesign (scheduleLaw q (matchingSchedule n T)) k ε
 
 /-- **Strong relative-error `k`-designs from uniformly random pairs of sites**: `T` gates with
-`T ≥ n ((n k log q + log (1/ε)) / (2 γ) + 2 · 10¹² log(q) (k min(L, n) + L log n))`, where `L = log(2k)`, for every
+`T ≥ n ((n k log q + log (1/ε)) / (2 γ) + 2 · 10⁶ log(q) (k min(L, n) + L log n))`, where `L = log(2k)`, for every
 `γ < (q² − 1) / (q² + 1)` and all large `n`. How large `n` must be depends on `q` and `γ` only, not on `k` or `ε`. -/
 def RandomPairsRelDesign : Prop :=
   ∀ (q : ℕ) (γ : ℝ), 2 ≤ q → 0 < γ → γ < ((q : ℝ) ^ 2 - 1) / ((q : ℝ) ^ 2 + 1) →
     ∃ n₀ : ℕ, ∀ (n k : ℕ) (ε : ℝ), n₀ ≤ n → 1 ≤ k → 0 < ε → ε ≤ 1 →
-      ∀ T : ℕ, n * ((n * k * Real.log q + Real.log (1 / ε)) / (2 * γ) + 2 * 10 ^ 12 * Real.log q * relCount k n 1) ≤ T →
+      ∀ T : ℕ, n * ((n * k * Real.log q + Real.log (1 / ε)) / (2 * γ) +
+          2 * 10 ^ 6 * Real.log q * relCount k n 1) ≤ T →
         IsStrongRelativeDesign (randomEdgeLaw q (unifW n) T) k ε
 
 /-- The edges `(i, i + 1)` of the open chain of `n` sites with `i % 2 = r`. -/
@@ -76,12 +78,12 @@ def chainBrickwork (n s T : ℕ) : List (Edge n) :=
   (List.range T).flatMap fun t => chainLayer n ((s + t) % 2)
 
 /-- **Strong relative-error `k`-designs from one-dimensional brickwork** in depth
-`(n k log q + log (1/ε)) / log ((q² + 1) / (2 q)) + 10¹² log(q) (k min(L, n) + L log n)`, where `L = log(2k)`, for
+`(n k log q + log (1/ε)) / log ((q² + 1) / (2 q)) + 5 · 10⁶ log(q) (k min(L, n) + L log n)`, where `L = log(2k)`, for
 `k ≥ 1`, `n ≥ 2` and `ε ≤ 1`. -/
 def BrickworkRelDesign : Prop :=
   ∀ (q k n s : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
     ∀ T : ℕ, (n * k * Real.log q + Real.log (1 / ε)) / Real.log (((q : ℝ) ^ 2 + 1) / (2 * q)) +
-        10 ^ 12 * Real.log q * relCount k n 1 ≤ T →
+        5 * 10 ^ 6 * Real.log q * relCount k n 1 ≤ T →
       IsStrongRelativeDesign (circuitLaw q (chainBrickwork n s T).get) k ε
 
 /-- **Strong relative-error `k`-designs from brickwork in depth of order `n k / log (1 + k) + log (1/ε)`.** For every
@@ -113,56 +115,57 @@ def StrongRelGridOrder : Prop :=
     C * (((L ^ D : ℕ) : ℝ) * k / Real.log (1 + k) + Real.log (1 / ε)) ≤ s →
     IsStrongRelativeDesign (circuitLaw q (brickwork L D (2 * D * s) σ).get) k ε
 
-/-- **Weak relative error implies strong relative error**, for every ensemble of unitaries on `n` sites: a weak `k`-design
-with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. -/
+/-- **Weak relative error implies strong relative error**, for every ensemble of unitaries on `n` sites: a weak
+`k`-design with relative error `δ` is a strong `k`-design with relative error `q^(2nk) δ`. -/
 def WeakToStrongRelative : Prop :=
   ∀ (n q k : ℕ) (ν : MeasureTheory.Measure (UG (Reg n q))) (δ : ℝ), 1 ≤ q → 0 ≤ δ →
     IsRelativeDesign ν k δ → IsStrongRelativeDesign ν k ((q : ℝ) ^ (2 * n * k) * δ)
 
-/-- **Strong relative-error `k`-designs on every architecture.** For `q ≥ 2` and `k ≥ 1`, every fixed schedule on `n ≥ 2`
-sites that contains `K ≥ 2 · 10¹² log(q) (n k log q + log (1/ε))` disjoint windows is a strong `k`-design with relative error
-`ε ≤ 1`. A window is a block of consecutive gates that connects all `n` sites; the gates between the windows are arbitrary.
-For fixed `q` the count is of order `n k + log (1/ε)`. The constant is far from optimal, and so is its growth with `q`, like
-`(log q)²`. -/
+/-- **Strong relative-error `k`-designs on every architecture.** For `q ≥ 2` and `k ≥ 1`, every fixed schedule on
+`n ≥ 2` sites that contains `K ≥ 10⁷ log(q) (n k log q + log (1/ε))` disjoint windows is a strong `k`-design with
+relative error `ε ≤ 1`. A window is a block of consecutive gates that connects all `n` sites; the gates between the
+windows are arbitrary. For fixed `q` the count is of order `n k + log (1/ε)`. The constant is far from optimal, and so
+is its growth with `q`, like `(log q)²`. -/
 def StrongRelKDesign : Prop :=
   ∀ (q k n L K : ℕ) (S : Fin L → Edge n) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
     HasWindows S K IsWindow →
-    2 * 10 ^ 12 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) ≤ K →
+    10 ^ 7 * Real.log q * (n * k * Real.log q + Real.log (1 / ε)) ≤ K →
     IsStrongRelativeDesign (circuitLaw q S) k ε
 
-/-- **Strong relative-error `k`-designs from random edges.** Each gate acts on a pair of sites drawn independently from a
-probability distribution `w`. Let `q ≥ 2` and `k ≥ 1`. If for every nonempty proper set of sites a gate has exactly one end in
-the set with probability at least `c > 0`, then `T ≥ (10¹³ log(q) / c) (n k log q + log (1/ε))` gates form a strong `k`-design
-with relative error `ε ≤ 1`. -/
+/-- **Strong relative-error `k`-designs from random edges.** Each gate acts on a pair of sites drawn independently
+from a probability distribution `w`. Let `q ≥ 2` and `k ≥ 1`. If for every nonempty proper set of sites a gate has
+exactly one end in the set with probability at least `c > 0`, then `T ≥ (10⁷ log(q) / c) (n k log q + log (1/ε))`
+gates form a strong `k`-design with relative error `ε ≤ 1`. -/
 def StrongRelRandomEdge : Prop :=
   ∀ (q k n : ℕ) (w : Edge n → ℝ) (c : ℝ) (T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 → 0 < c →
-    IsCutBoundE w c → 10 ^ 13 * Real.log q / c * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
+    IsCutBoundE w c → 10 ^ 7 * Real.log q / c * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (randomEdgeLaw q w T) k ε
 
-/-- **Strong relative-error `k`-designs from brickwork in `D` dimensions**, side `L`, `n = L^D` sites: `2 D s` layers with
-`s ≥ 2 · 10¹² log(q) (n k log q + log (1/ε))`, for every order `σ` of the `2 D` layers. This is a special case of
+/-- **Strong relative-error `k`-designs from brickwork in `D` dimensions**, side `L`, `n = L^D` sites: `2 D s` layers
+with `s ≥ 10⁷ log(q) (n k log q + log (1/ε))`, for every order `σ` of the `2 D` layers. This is a special case of
 `StrongRelKDesign`: `2 D` consecutive layers are a window. -/
 def GridBrickworkRelDesign : Prop :=
   ∀ (q D k L s M : ℕ) (ε : ℝ) (σ : ℕ → Fin D × Fin 2) (S : Fin M → Edge (L ^ D)),
     2 ≤ q → 1 ≤ D → 1 ≤ k → 2 ≤ L → 0 < ε → ε ≤ 1 → IsBrickOrder D σ →
     List.ofFn S = brickwork L D (2 * D * s) σ →
-    2 * 10 ^ 12 * Real.log q * (((L ^ D : ℕ) : ℝ) * k * Real.log q + Real.log (1 / ε)) ≤ s →
+    10 ^ 7 * Real.log q * (((L ^ D : ℕ) : ℝ) * k * Real.log q + Real.log (1 / ε)) ≤ s →
     IsStrongRelativeDesign (circuitLaw q S) k ε
 
 /-- **Strong relative-error `k`-designs from uniformly random edges of a connected graph** with `E` edges and edge
-connectivity at least `m ≥ 1`: `T ≥ 10¹³ log(q) (E/m) (n k log q + log (1/ε))` gates. For every connected graph one can take
-`m = 1`. This is a special case of `StrongRelRandomEdge`. -/
+connectivity at least `m ≥ 1`: `T ≥ 10⁷ log(q) (E/m) (n k log q + log (1/ε))` gates. For every connected graph one
+can take `m = 1`. This is a special case of `StrongRelRandomEdge`. -/
 def StrongRelRandomEdgeGraph : Prop :=
   ∀ (q k n m T : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 1 ≤ m →
     G.Connected → G.IsEdgeConnected m → 0 < ε → ε ≤ 1 →
-    10 ^ 13 * Real.log q * ((reE G : ℝ) / m) * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
+    10 ^ 7 * Real.log q * ((reE G : ℝ) / m) * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (randomEdgeLaw q (reW G) T) k ε
 
 /-- **Strong relative-error `k`-designs from uniformly random pairs of sites, for all `n ≥ 2`**:
-`T ≥ 5 · 10¹² log(q) n (n k log q + log (1/ε))` gates. `RandomPairsRelDesign` has a much smaller constant, for many sites. -/
+`T ≥ 5 · 10⁶ log(q) n (n k log q + log (1/ε))` gates. `RandomPairsRelDesign` has a much smaller constant, for many
+sites. -/
 def StrongRelRandomPairs : Prop :=
   ∀ (q k n T : ℕ) (ε : ℝ), 2 ≤ q → 1 ≤ k → 2 ≤ n → 0 < ε → ε ≤ 1 →
-    5 * 10 ^ 12 * Real.log q * n * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
+    5 * 10 ^ 6 * Real.log q * n * (n * k * Real.log q + Real.log (1 / ε)) ≤ T →
     IsStrongRelativeDesign (randomEdgeLaw q (unifW n) T) k ε
 
 /-- **Linear depth from both sides, random matchings.** For `k ≥ 2` and `ε > 0`, `T` independent random matching layers

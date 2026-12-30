@@ -14,6 +14,7 @@ Elementary inequalities between `cutCap k A = min(|A|, |Aᶜ|, log (2k))`, which
 * `min_capLen_le`, `half_le_cutCap`: `min(|A|, m) ≤ 5 cutCap k A` for at most half of the sites, and `cutCap k A ≥ 1/2`.
 * **`mul_restCap_le_sum`**: if `h · cutCap k A ≤ f A` for every nonempty proper set, then `h · restCap m B P` is at most
   five times the sum of `f` over the nonempty blocks of `P`, for a largest block `B`.
+* `cutW_eq_sum_ite`: the weight of the pairs with exactly one end in `A`, as a sum over all pairs.
 -/
 
 noncomputable section
@@ -23,6 +24,14 @@ namespace StrongKDesign
 open StrongDesign
 
 variable {n q : ℕ}
+
+/-- The weight of the pairs with exactly one end in `A`, in the form of `IsCutBoundE`. -/
+theorem cutW_eq_sum_ite (w : Edge n → ℝ) (A : Finset (Fin n)) :
+    cutW w A = ∑ e : Edge n, if (e.1.1 ∈ A ↔ e.1.2 ∈ A) then 0 else w e := by
+  unfold cutW
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  by_cases h₁ : e.1.1 ∈ A <;> by_cases h₂ : e.1.2 ∈ A <;> simp [IsConflict, h₁, h₂]
 
 /-- The smallest `m` with `2 k² ≤ q^m`. -/
 def capLen (q k : ℕ) : ℕ := Nat.clog q (2 * k ^ 2)

@@ -16,16 +16,16 @@ bounds the price of this step for the squared norm after the twirls of the block
   global twirl; every block costs a constant that does not depend on its size, and every site outside of all of them
   costs a constant factor per copy.
 * `hsN_partCE_large_le`: the resulting inequality for the squared norms after the twirls of the large blocks.
-* **`exists_removal_const`**: `‖E_P Z‖² ≤ exp (C τ h) ‖E_P (dropCopies Z)‖²` for `Z ⪰ 0` on `h + t ≤ k` copies, if
-  `h + t ≤ τ h`, `2 k² ≤ q^m`, `2 k² ≤ q^|B|` and `restCap m B P ≤ τ`. `C` depends on `q` only.
+* **`hsN_partCE_le_dropCopies`**: `‖E_P Z‖² ≤ exp (100 log(q) τ h) ‖E_P (dropCopies Z)‖²` for `Z ⪰ 0` on `h + t ≤ k`
+  copies, if `h + t ≤ τ h`, `2 k² ≤ q^m`, `2 k² ≤ q^|B|` and `restCap m B P ≤ τ`.
 
 **Proof idea.** Call a block large if it has at least `m` sites, or if it is `B`. The twirl of a large block in all
 copies is at most `3 (h + t choose h)` times independent twirls of the block in the first `h` and in the last `t` copies
 (`Rqc.Weingarten.regionTwirl_cpLe_split`). In the first `h` copies the twirls of the large blocks compose to at most
 `κ^(number - 1)` times the twirl of their union (`relIdx_partCE_comp_cpLe`), and this is at most `2 q^(2 h s)` times the
 global twirl, where `s` is the number of sites in small blocks (`Rqc.Weingarten.regionTwirl_cpLe_extend`). The
-logarithms of the binomial coefficient and of `κ` are at most of order `h log (2k)`, hence of order `h m`. The small
-blocks are not changed.
+logarithms of the binomial coefficient and of `κ` are at most of order `h log (2k) + h log q`, hence of order
+`h m log q`. The small blocks are not changed.
 -/
 
 open Matrix MeasureTheory
@@ -273,10 +273,14 @@ theorem card_le_sum_card_of_cover (S : List (Finset (Fin n))) (V : Finset (Fin n
 
 /-! ## The cost -/
 
-/-- The constant of one further large block: `3 (h + t choose h) κ ≤ exp (c h m log q)`. -/
-theorem removal_block_cost {k m h t : ℕ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h + t ≤ k) (hm : 2 * k ^ 2 ≤ q ^ m) :
-    3 * ((h + t).choose h : ℝ) * relKappa q h ≤
-      Real.exp ((37 + 4 * (Real.log q / Real.log 2)) * Real.log q * (h * m)) := by
+/-- `log q ≥ 0.69` for `q ≥ 2`. -/
+theorem log_natCast_ge (hq : 2 ≤ q) : 69 / 100 ≤ Real.log q := by
+  have h : Real.log 2 ≤ Real.log q := Real.log_le_log two_pos (by exact_mod_cast hq)
+  linarith only [h, Real.log_two_gt_d9]
+
+/-- The constant of one further large block: `3 (h + t choose h) κ ≤ exp (41 log(q) h m)`. -/
+theorem copies_block_cost {k m h t : ℕ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h + t ≤ k) (hm : 2 * k ^ 2 ≤ q ^ m) :
+    3 * ((h + t).choose h : ℝ) * relKappa q h ≤ Real.exp (41 * Real.log q * (h * m)) := by
   have hk1 : 1 ≤ k := by omega
   have hh0 : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hhk : (h : ℝ) ≤ k := by exact_mod_cast (by omega : h ≤ k)
@@ -285,6 +289,12 @@ theorem removal_block_cost {k m h t : ℕ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hL2 : Real.log 2 ≤ Real.log (2 * k) := Real.log_le_log two_pos (by linarith only [hh0, hhk])
   have hLh : Real.log (2 * h) ≤ Real.log (2 * k) := Real.log_le_log (by positivity) (by linarith only [hhk])
+  have hm1 : (1 : ℝ) ≤ m := by
+    have h1 : m ≠ 0 := by
+      rintro rfl
+      rw [pow_zero] at hm
+      nlinarith only [hm, hk1]
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 h1
   have hLm : Real.log (2 * k) ≤ m * Real.log q := by
     have h1 : (2 * k : ℝ) ≤ (q : ℝ) ^ m := by
       have h2 : 2 * k ≤ q ^ m := le_trans (by nlinarith only [hk1]) hm
@@ -302,47 +312,39 @@ theorem removal_block_cost {k m h t : ℕ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h
   have hlch : Real.log ((h + t).choose h : ℝ) ≤ h * Real.log (2 * k) := by
     rw [← Real.log_pow]
     exact Real.log_le_log hch0 hch
-  have hlκ := relKappa_log_le hq hh
-  set D : ℝ := 34 + 4 * (Real.log q / Real.log 2) with hD
-  have hD0 : 0 ≤ D := by positivity
-  have h4 : D * (h * Real.log (2 * h)) ≤ D * (h * Real.log (2 * k)) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLh (by positivity)) hD0
+  have hlκ := log_relKappa_le hq hh
+  have h4 : h * Real.log (2 * h) ≤ h * Real.log (2 * k) := mul_le_mul_of_nonneg_left hLh (by positivity)
   have h5 : Real.log 2 ≤ h * Real.log (2 * k) :=
     hL2.trans (le_mul_of_one_le_left (hl2.le.trans hL2) hh0)
-  have h6 : (3 + D) * (h * Real.log (2 * k)) ≤ (3 + D) * (h * (m * Real.log q)) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLm (by positivity)) (by linarith only [hD0])
+  have h6 : h * Real.log (2 * k) ≤ h * (m * Real.log q) := mul_le_mul_of_nonneg_left hLm (by positivity)
+  have h7 : h * Real.log q ≤ h * (m * Real.log q) :=
+    mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hlq.le hm1) (by positivity)
   rw [← Real.log_le_iff_le_exp (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_mul (by norm_num) hch0.ne']
-  have e : (37 + 4 * (Real.log q / Real.log 2)) * Real.log q * (h * m) = (3 + D) * (h * (m * Real.log q)) := by
-    rw [hD]
-    ring
-  rw [e]
-  linarith only [h3, hlch, hlκ, h4, h5, h6]
+  linarith only [h3, hlch, hlκ, h4, h5, h6, h7]
 
-/-- The product of all constants is at most `exp (C τ h)`. -/
-theorem removal_total_cost {k m h t g s : ℕ} {τ : ℝ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h + t ≤ k)
+/-- The product of all constants is at most `exp (100 log(q) τ h)`. -/
+theorem copies_total_cost {k m h t g s : ℕ} {τ : ℝ} (hq : 2 ≤ q) (hh : 1 ≤ h) (hk : h + t ≤ k)
     (hm : 2 * k ^ 2 ≤ q ^ m) (hτ : 1 ≤ τ) (hhτ : ((h + t : ℕ) : ℝ) ≤ τ * h) (hgs : ((g * m + s : ℕ) : ℝ) ≤ τ) :
     (3 * ((h + t).choose h : ℝ)) ^ (g + 1) * (relKappa q h ^ g * (2 * ((q : ℝ) ^ s) ^ (2 * h))) ≤
-      Real.exp ((4 + (39 + 4 * (Real.log q / Real.log 2)) * Real.log q) * τ * h) := by
+      Real.exp (100 * Real.log q * τ * h) := by
   have hh0 : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
   have hκ : 1 ≤ relKappa q h := one_le_relKappa (by omega)
-  have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast hq)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hlq := log_natCast_ge hq
+  have hlq0 : 0 ≤ Real.log q := by linarith only [hlq]
   push_cast at hgs
   have hm0 : (0 : ℝ) ≤ g * m := by positivity
   have hs0 : (0 : ℝ) ≤ s := by positivity
-  set D : ℝ := 37 + 4 * (Real.log q / Real.log 2) with hD
-  have hD0 : 0 ≤ D := by positivity
   -- the further large blocks
-  have h1 : (3 * ((h + t).choose h : ℝ) * relKappa q h) ^ g ≤ Real.exp (D * Real.log q * (h * τ)) := by
-    refine (pow_le_pow_left₀ (by positivity) (removal_block_cost hq hh hk hm) g).trans ?_
+  have h1 : (3 * ((h + t).choose h : ℝ) * relKappa q h) ^ g ≤ Real.exp (41 * Real.log q * (h * τ)) := by
+    refine (pow_le_pow_left₀ (by positivity) (copies_block_cost hq hh hk hm) g).trans ?_
     rw [← Real.exp_nat_mul]
     refine Real.exp_le_exp.2 ?_
-    have h2 : D * Real.log q * (h * (g * m)) ≤ D * Real.log q * (h * τ) :=
+    have h2 : 41 * Real.log q * (h * (g * m)) ≤ 41 * Real.log q * (h * τ) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by linarith only [hgs, hs0]) (by positivity))
         (by positivity)
-    calc (g : ℝ) * (D * Real.log q * (h * m)) = D * Real.log q * (h * (g * m)) := by ring
+    calc (g : ℝ) * (41 * Real.log q * (h * m)) = 41 * Real.log q * (h * (g * m)) := by ring
       _ ≤ _ := h2
   -- the block `B`
   have h2 : 3 * ((h + t).choose h : ℝ) ≤ Real.exp (2 + τ * h) := by
@@ -373,36 +375,28 @@ theorem removal_total_cost {k m h t g s : ℕ} {τ : ℝ} (hq : 2 ≤ q) (hh : 1
           ((3 * ((h + t).choose h : ℝ)) * (2 * ((q : ℝ) ^ s) ^ (2 * h))) := by
         rw [mul_pow _ (relKappa q h)]
         ring
-    _ ≤ Real.exp (D * Real.log q * (h * τ)) * (Real.exp (2 + τ * h) * Real.exp (1 + 2 * Real.log q * (h * τ))) :=
+    _ ≤ Real.exp (41 * Real.log q * (h * τ)) *
+          (Real.exp (2 + τ * h) * Real.exp (1 + 2 * Real.log q * (h * τ))) :=
         mul_le_mul h1 (mul_le_mul h2 h3 (by positivity) (by positivity)) (by positivity) (by positivity)
-    _ = Real.exp (D * Real.log q * (h * τ) + (2 + τ * h + (1 + 2 * Real.log q * (h * τ)))) := by
+    _ = Real.exp (41 * Real.log q * (h * τ) + (2 + τ * h + (1 + 2 * Real.log q * (h * τ)))) := by
         rw [← Real.exp_add, ← Real.exp_add]
     _ ≤ _ := by
         refine Real.exp_le_exp.2 ?_
-        have e : (4 + (39 + 4 * (Real.log q / Real.log 2)) * Real.log q) * τ * h =
-            4 * (τ * h) + (D + 2) * Real.log q * (h * τ) := by
-          rw [hD]
-          ring
-        rw [e]
-        linarith only [hτh]
+        have h4 := mul_le_mul_of_nonneg_right hlq (zero_le_one.trans hτh)
+        linarith only [hτh, h4]
 
 /-! ## The theorem -/
 
-/-- **Removing `h` of `h + t ≤ k` copies, several large blocks.** There is a constant `C > 0`, which depends on `q`
-only, such that for every partition `P` with a block `B`, `2 k² ≤ q^|B|`, and for every `m` with `2 k² ≤ q^m`, the
-squared norm after the twirls of the blocks is at most `exp (C τ h)` times the same quantity for `dropCopies Z` on `t`
-copies, if `h + t ≤ τ h` and `restCap m B P ≤ τ`. -/
-theorem exists_removal_const (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k m h t : ℕ) (τ : ℝ) (α : Type) [Fintype α]
-    [DecidableEq α] (P : List (Finset (Fin n))) (B : Finset (Fin n))
-    (Z : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ),
-    h + t ≤ k → 1 ≤ h → 2 * k ^ 2 ≤ q ^ m → 1 ≤ τ → ((h + t : ℕ) : ℝ) ≤ τ * h → ValidP P → B ∈ P →
-    2 * k ^ 2 ≤ q ^ B.card → (restCap m B P : ℝ) ≤ τ → Z.PosSemidef →
-    hsN (partCE (h + t) α P Z) ≤ Real.exp (C * τ * h) *
+/-- **Removing `h` of `h + t ≤ k` copies, several large blocks.** For every partition `P` with a block `B`,
+`2 k² ≤ q^|B|`, and for every `m` with `2 k² ≤ q^m`, the squared norm after the twirls of the blocks is at most
+`exp (100 log(q) τ h)` times the same quantity for `dropCopies Z` on `t` copies, if `h + t ≤ τ h` and
+`restCap m B P ≤ τ`. -/
+theorem hsN_partCE_le_dropCopies (hq : 2 ≤ q) {k m h t : ℕ} {τ : ℝ} (α : Type) [Fintype α] [DecidableEq α]
+    {P : List (Finset (Fin n))} {B : Finset (Fin n)} {Z : Matrix (PReg n q (h + t) 0 × α) (PReg n q (h + t) 0 × α) ℂ}
+    (hk : h + t ≤ k) (hh : 1 ≤ h) (hm : 2 * k ^ 2 ≤ q ^ m) (hτ : 1 ≤ τ) (hhτ : ((h + t : ℕ) : ℝ) ≤ τ * h)
+    (hP : ValidP P) (hB : B ∈ P) (hBq : 2 * k ^ 2 ≤ q ^ B.card) (hcap : (restCap m B P : ℝ) ≤ τ) (hZ : Z.PosSemidef) :
+    hsN (partCE (h + t) α P Z) ≤ Real.exp (100 * Real.log q * τ * h) *
       hsN (partCE t ((Fin h → Reg n q) × α) P (dropCopies h t α Z)) := by
-  have hlq : 0 < Real.log q := Real.log_pos (by exact_mod_cast hq)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  refine ⟨4 + (39 + 4 * (Real.log q / Real.log 2)) * Real.log q, by positivity, ?_⟩
-  intro n k m h t τ α _ _ P B Z hk hh hm hτ hhτ hP hB hBq hcap hZ
   set big := (P.erase B).filter fun A => decide (m ≤ A.card) with hbig
   set small := (P.erase B).filter fun A => !decide (m ≤ A.card) with hsmall
   have hperm : P.Perm (small ++ B :: big) := by
@@ -430,7 +424,7 @@ theorem exists_removal_const (hq : 2 ≤ q) : ∃ C : ℝ, 0 < C ∧ ∀ (n k m 
     exact_mod_cast (Nat.add_le_add_left hs _).trans (length_mul_add_sum_card_le m (P.erase B))
   rw [partCE_perm (h + t) α hP.1 hperm, partCE_perm t ((Fin h → Reg n q) × α) hP.1 hperm, partCE_append_apply,
     partCE_append_apply, ← dropCopies_partCE]
-  exact h1.trans (mul_le_mul_of_nonneg_right (removal_total_cost hq hh hk hm hτ hhτ hgs) (hsN_nonneg _))
+  exact h1.trans (mul_le_mul_of_nonneg_right (copies_total_cost hq hh hk hm hτ hhτ hgs) (hsN_nonneg _))
 
 end StrongKDesign
 
