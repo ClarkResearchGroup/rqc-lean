@@ -3,9 +3,10 @@ import Misc.Designs.Sharpenings.GridWeakThird.Words
 /-!
 # The weight of a small set along the periods of the jump
 
-`P + 1` periods, read from the last layer to the first one and back again, meet a nonempty set near `x` in twice the number
-of conflicts that `siteLoss` counts. The sum of `siteLoss` over all sites is small if `L r^(4P)` and `r^(DP)` are small,
-`r = 2q/(q² + 1)`. This is `sum_sites_le`.
+`P + 1` periods, read from the last layer to the first one and back again, meet a nonempty set near `x` in at least
+twice the number of conflicts that `siteLoss` counts, on every path of the set. So the weight `mwt` along the worst path
+is at most `siteLoss²` (`mwt_cone_double_le`). The sum of `siteLoss` over all sites is small if `L r^(4P)` and `r^(DP)`
+are small, `r = 2q/(q² + 1)`. This is `sum_sites_le`.
 -/
 
 open Finset Matrix
@@ -16,7 +17,7 @@ namespace StrongKDesign.GridK
 
 open StrongDesign
 open BlockEquilibration (eta zero_lt_eta eta_le_one)
-open StrongDesign.GridWeak (box dg cone cuts slab wt)
+open StrongDesign.GridWeak (box dg cone cuts slab mwt)
 
 variable {q L D : ℕ}
 
@@ -62,23 +63,23 @@ private theorem thick_subset_box {x : Fin (L ^ D)} {R : ℕ} {S : Finset (Fin (L
   have h2 := GridWeak.mem_box.1 hyz i
   omega
 
-/-- The bound of `wt_grid_le` for the radius `R + s`, `s = 2 D (P + 1)`. -/
-private theorem wt_slab_le_siteLoss (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+/-- The bound of `mwt_grid_le` for the radius `R + s`, `s = 2 D (P + 1)`. -/
+private theorem mwt_slab_le_siteLoss (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (x : Fin (L ^ D)) {R P : ℕ} (a : ℕ)
     (hL : 2 * (R + 2 * (2 * D * (P + 1))) + 2 ≤ L) {A : Finset (Fin (L ^ D))}
     (hA : A ⊆ box x (R + 2 * D * (P + 1))) :
-    wt q (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤ siteLoss q D P (R + 2 * (2 * D * (P + 1))) x := by
+    mwt q (slab L D σ (2 * D * a) (2 * D * (P + 1))) A ≤ siteLoss q D P (R + 2 * (2 * D * (P + 1))) x := by
   have hR : R + 2 * D * (P + 1) + 2 * D * (P + 1) = R + 2 * (2 * D * (P + 1)) := by ring
-  have h := GridWeak.wt_grid_le (q := (q : ℝ)) (one_lt_cast hq) hD hσ hpair x (ρ := R + 2 * D * (P + 1)) (P := P)
+  have h := GridWeak.mwt_grid_le (q := (q : ℝ)) (one_lt_cast hq) hD hσ hpair x (ρ := R + 2 * D * (P + 1)) (P := P)
     (a := a) (by rw [hR]; exact hL) hA
   rw [hR] at h
   exact h
 
 /-- **The weight along the jump and back.** `s = 2 D (P + 1)` is the number of layers. -/
-theorem wt_cone_double_le (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
+theorem mwt_cone_double_le (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ)
     (hpair : ∀ s, (σ (2 * s + 1)).1 = (σ (2 * s)).1) (x : Fin (L ^ D)) {R P a : ℕ} {S : Finset (Fin (L ^ D))}
     (hS : S ⊆ box x R) (hL : 2 * (R + 2 * (2 * D * (P + 1))) + 2 ≤ L) {A : Finset (Fin (L ^ D))} (hA : A ⊆ S) :
-    wt q ((coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))).reverse ++
+    mwt q ((coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))).reverse ++
         coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))) A ≤
       siteLoss q D P (R + 2 * (2 * D * (P + 1))) x ^ 2 := by
   obtain ⟨Cs, hCs, hlen, hC⟩ := exists_layers_slab (L := L) σ (2 * D * a) (2 * D * (P + 1))
@@ -90,24 +91,24 @@ theorem wt_cone_double_le (hq : 2 ≤ q) (hD : 2 ≤ D) {σ : ℕ → Fin D × F
     have h := cone_flatten_reverse S Cs hC
     rw [← hCs, hlen] at h
     exact (cone_mono _ hA).trans h
-  obtain ⟨h1, h2⟩ := wt_coneIn_reverse (q : ℝ) (slab L D σ (2 * D * a) (2 * D * (P + 1))) hcone
+  obtain ⟨h1, h2⟩ := mwt_coneIn_reverse (q : ℝ) (slab L D σ (2 * D * a) (2 * D * (P + 1))) hcone
   -- the first pass
-  have hfirst : wt q (coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))).reverse A ≤
+  have hfirst : mwt q (coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))).reverse A ≤
       siteLoss q D P (R + 2 * (2 * D * (P + 1))) x := by
     have hσ' := isBrickOrder_revOrder hσ
-    have h3 := wt_slab_le_siteLoss hq hD hσ' (revOrder_pair (by omega) hpair) x 0 hL hSx
+    have h3 := mwt_slab_le_siteLoss hq hD hσ' (revOrder_pair (by omega) hpair) x 0 hL hSx
     rw [slab_period hσ' 0] at h3
-    rw [h1, wt_slab_reverse (one_lt_cast hq) hσ a (P + 1) A]
+    rw [h1, mwt_slab_reverse (one_lt_cast hq) hσ a (P + 1) A]
     exact h3
   -- the second pass
   have hsecond : ∀ B ⊆ cone (coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1)))
       (thick S (2 * D * (P + 1)))).reverse A,
-      wt q (coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))) B ≤
+      mwt q (coneIn (slab L D σ (2 * D * a) (2 * D * (P + 1))) (thick S (2 * D * (P + 1)))) B ≤
         siteLoss q D P (R + 2 * (2 * D * (P + 1))) x := fun B hB => by
     have hBU : B ⊆ thick S (2 * D * (P + 1)) := (hB.trans h2).trans hcone
-    rw [wt_coneIn (q : ℝ) (slab L D σ (2 * D * a) (2 * D * (P + 1))) hBU]
-    exact wt_slab_le_siteLoss hq hD hσ hpair x a hL (hBU.trans hU)
-  refine (wt_append_le (one_lt_cast hq) _ _ hsecond).trans ?_
+    rw [mwt_coneIn (q : ℝ) (slab L D σ (2 * D * a) (2 * D * (P + 1))) hBU]
+    exact mwt_slab_le_siteLoss hq hD hσ hpair x a hL (hBU.trans hU)
+  refine (mwt_append_le (one_lt_cast hq) _ _ hsecond).trans ?_
   rw [pow_two]
   exact mul_le_mul_of_nonneg_right hfirst (siteLoss_nonneg hq D P _ x)
 

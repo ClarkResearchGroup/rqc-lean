@@ -63,10 +63,12 @@ variable {q t α}
 def refLift (A : Matrix (Fin t → Reg n q) (Fin t → Reg n q) ℂ) : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ :=
   (A.submatrix Prod.fst Prod.fst : Matrix (PReg n q t 0) (PReg n q t 0) ℂ) ⊗ₖ (1 : Matrix α α ℂ)
 
+omit [Fintype α] in
 theorem refLift_apply (A : Matrix (Fin t → Reg n q) (Fin t → Reg n q) ℂ) (J K : Fin t → Reg n q)
     (u v : Fin 0 → Reg n q) (a b : α) :
     refLift A ((J, u), a) ((K, v), b) = A J K * (1 : Matrix α α ℂ) a b := rfl
 
+omit [Fintype α] in
 theorem copyLie_eq_refLift (M : Matrix (Reg n q) (Reg n q) ℂ) : copyLie q t α M = refLift (lieActι t M) := rfl
 
 theorem coe_parRepA_eq_refLift (g : UG (Reg n q)) :
@@ -75,10 +77,12 @@ theorem coe_parRepA_eq_refLift (g : UG (Reg n q)) :
   ext x y
   exact parRepA_zero_apply t g x y
 
+omit [Fintype α] in
 theorem conjTranspose_refLift (A : Matrix (Fin t → Reg n q) (Fin t → Reg n q) ℂ) :
     (refLift A : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ)ᴴ = refLift Aᴴ := by
   rw [refLift, refLift, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_one]
 
+omit [Fintype α] [DecidableEq α] in
 /-- A matrix is determined by its blocks for fixed values of the reference. -/
 theorem eq_of_copiesBlock {X Y : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ}
     (h : ∀ a b, copiesBlock t a b X = copiesBlock t a b Y) : X = Y := by
@@ -268,6 +272,7 @@ def regionVLow (S : Finset (Fin n)) (τ : ℝ) : OpSpace n q t α →L[ℂ] OpSp
 
 variable {q t α}
 
+omit [DecidableEq α] in
 /-- The squared norm of an operator is the squared norm of the vector. -/
 theorem norm_vecE_sq (X : Matrix (PReg n q t 0 × α) (PReg n q t 0 × α) ℂ) : ‖vecE X‖ ^ 2 = hsN X :=
   Rqc.norm_sq_vecE X

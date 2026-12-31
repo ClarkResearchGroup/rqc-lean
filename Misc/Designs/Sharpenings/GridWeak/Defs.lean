@@ -48,6 +48,17 @@ def cnt (Q : Finset (Fin n)) (X : SLab n) : ℕ := (Q.image X.l).card
 set. -/
 def wt (q : ℝ) (W : List (Edge n)) : Finset (Fin n) → ℝ := schedAct q W fun A => if A = ∅ then 0 else 1
 
+/-- One gate acts on a function of a set of sites: a factor `eta q` for a gate with exactly one end in the set, and the
+larger one of the values at the two sets that can follow. `gateAct` takes the mean of the two values. -/
+def maxAct (q : ℝ) (e : Edge n) (F : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
+  (if Crosses A (e.1.1, e.1.2) then eta q else 1) *
+    max (F (pullback A e.1.1 e.1.2)) (F (pullback A e.1.2 e.1.1))
+
+/-- The weight of a set along the worst path: a factor `eta q` for each conflict, where after a conflict the result with
+the larger weight counts, and `0` for the empty set. It is `eta q ^ m` for the smallest number `m` of conflicts on a
+path that does not end at the empty set. -/
+def mwt (q : ℝ) (W : List (Edge n)) : Finset (Fin n) → ℝ := W.foldr (maxAct q) fun A => if A = ∅ then 0 else 1
+
 /-- `h` depends only on the labels in `I`. -/
 def DepOn (h : Config n → ℝ) (I : Finset (Fin n)) : Prop := ∀ x y : Config n, (∀ i ∈ I, x i = y i) → h x = h y
 
@@ -178,6 +189,49 @@ theorem wt_cons (q : ℝ) (e : Edge n) (W : List (Edge n)) : wt q (e :: W) = gat
 theorem wt_empty (q : ℝ) : ∀ W : List (Edge n), wt q W ∅ = 0
   | [] => by simp [wt, schedAct]
   | e :: W => by simp [wt_cons, gateAct, pullback, wt_empty q W]
+
+theorem mwt_cons (q : ℝ) (e : Edge n) (W : List (Edge n)) : mwt q (e :: W) = maxAct q e (mwt q W) := rfl
+
+theorem mwt_empty (q : ℝ) : ∀ W : List (Edge n), mwt q W ∅ = 0
+  | [] => by simp [mwt]
+  | e :: W => by simp [mwt_cons, maxAct, pullback, mwt_empty q W]
+
+theorem factor_nonneg {q : ℝ} (hq : 1 < q) (p : Prop) [Decidable p] : 0 ≤ if p then eta q else 1 := by
+  split_ifs
+  exacts [(zero_lt_eta hq).le, zero_le_one]
+
+theorem mwt_nonneg {q : ℝ} (hq : 1 < q) : ∀ (W : List (Edge n)) (A : Finset (Fin n)), 0 ≤ mwt q W A
+  | [], A => by
+    change (0 : ℝ) ≤ if A = ∅ then 0 else 1
+    split_ifs
+    exacts [le_rfl, zero_le_one]
+  | e :: W, A => by
+    rw [mwt_cons, maxAct]
+    exact mul_nonneg (factor_nonneg hq _) (le_max_of_le_left (mwt_nonneg hq W _))
+
+/-- The mean over the paths is at most the maximum. -/
+theorem wt_le_mwt {q : ℝ} (hq : 1 < q) : ∀ (W : List (Edge n)) (A : Finset (Fin n)), wt q W A ≤ mwt q W A
+  | [], _ => le_rfl
+  | e :: W, A => by
+    have h1 := (wt_le_mwt hq W (pullback A e.1.1 e.1.2)).trans (le_max_left _ (mwt q W (pullback A e.1.2 e.1.1)))
+    have h2 := (wt_le_mwt hq W (pullback A e.1.2 e.1.1)).trans (le_max_right (mwt q W (pullback A e.1.1 e.1.2)) _)
+    rw [wt_cons, mwt_cons, gateAct, maxAct]
+    exact mul_le_mul_of_nonneg_left (by linarith only [h1, h2]) (factor_nonneg hq _)
+
+/-- A gate with both ends or no end in `A` does nothing. -/
+theorem maxAct_of_iff (q : ℝ) {e : Edge n} {A : Finset (Fin n)} (h : e.1.1 ∈ A ↔ e.1.2 ∈ A)
+    (F : Finset (Fin n) → ℝ) : maxAct q e F A = F A := by
+  have hc : ¬ Crosses A (e.1.1, e.1.2) := fun h' => h' h
+  have hp : ∀ u v : Fin n, (u ∈ A ↔ v ∈ A) → pullback A u v = A := fun u v huv => by
+    ext x
+    have hx : x ∈ pullback A u v ↔ (if x = u then v else x) ∈ A := by
+      simp [pullback, relabel, Function.update_apply]
+    rw [hx]
+    split_ifs with hxu
+    · rw [hxu]
+      exact huv.symm
+    · exact Iff.rfl
+  rw [maxAct, ite_eq_right hc, hp _ _ h, hp _ _ h.symm, max_self, one_mul]
 
 end StrongDesign.GridWeak
 

@@ -366,7 +366,7 @@ theorem exists_phase (l : Fin 2 × Fin 2) :
     rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases j with rfl | rfl <;> simp [weyl_two_apply]
   · refine ⟨Complex.I, Complex.norm_I, fun i j => ?_⟩
     rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases j with rfl | rfl <;>
-      simp [weyl_two_apply, Complex.star_def, Complex.conj_I]
+      simp [weyl_two_apply, Complex.conj_I]
 
 theorem pauli_eq_siteOp {s : PString n 2} {v : Fin n} (hs : supp s = {v}) : pauli s = siteOp v (weyl 2 (s v)) := by
   have h : s = Function.update (0 : PString n 2) v (s v) := by
@@ -618,7 +618,7 @@ theorem valIso_mul (v : Fin n) (a b : Fin 2) : valIso v a * (valIso v b)ᴴ = si
       have hag : ∀ k, k ≠ v → x k = y k := by
         intro k hk
         rw [hy, siteIns_of_ne b z₀ hk, hz₀]
-      have h1 : Matrix.single a b (1 : ℂ) a b = 1 := by simp [Matrix.single_apply]
+      have h1 : Matrix.single a b (1 : ℂ) a b = 1 := by simp
       rw [ite_eq_left hy, ite_eq_left hag, hx, hyv, h1, star_one]
     · rw [ite_eq_right hy, star_zero]
       by_cases hag : ∀ k, k ≠ v → x k = y k
@@ -680,7 +680,7 @@ theorem siteOp_weyl_form (v : Fin n) {l : Fin 2 × Fin 2} (hl : l ≠ 0) :
           Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) i j - Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) i j := by
         intro i j
         rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases j with rfl | rfl <;>
-          simp [weyl_two_apply, Matrix.single_apply]
+          simp [weyl_two_apply]
       rw [valIso_mul, valIso_mul]
       ext x y
       rw [Matrix.sub_apply, siteOp_apply, siteOp_apply, siteOp_apply]
@@ -716,7 +716,7 @@ theorem siteOp_weyl_form (v : Fin n) {l : Fin 2 × Fin 2} (hl : l ≠ 0) :
           (-1 : ℂ) ^ (b : ℕ) * Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) i j := by
         intro i j
         rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases j with rfl | rfl <;>
-          simp [weyl_two_apply, Matrix.single_apply]
+          simp [weyl_two_apply]
       rw [valIso_mul, valIso_mul]
       ext x y
       rw [Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, siteOp_apply, siteOp_apply,

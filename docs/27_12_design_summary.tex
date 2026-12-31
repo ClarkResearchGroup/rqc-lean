@@ -22,6 +22,7 @@
 % black entry that others proved at the same time
 \newcommand{\conc}[2]{\leavevmode#1\,{\footnotesize[#2]}}
 \usepackage{microtype}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
 \usepackage{enumitem}
 \setlist[itemize]{parsep=0pt}
 \setlist[itemize,1]{label=$\bullet$,leftmargin=1.6em,labelsep=0.6em,itemsep=6pt,topsep=4pt}
@@ -75,11 +76,11 @@ We find the 2-design depth of several standard circuits exactly, to leading orde
 \highlight{5}{The fastest and slowest architectures}
 No circuit of Haar-random two-site gates without ancillas becomes a 2-design in fewer layers than the perfect matching ensemble, to leading order. For qubits it needs $0.55\log n$ layers (weak additive), $1.09\log n$ (weak relative), $2.67\log n$ (strong additive) and $1.51\,n$ (strong relative). If we want the fewest gates instead of the fewest layers, a different random circuit is best for strong additive error: a hypercube circuit on all sites, placed between two deeper circuits that act mostly on a small hub of $n/\log n$ sites. It needs only $0.27\,n\log n$ gates, and no random circuit with fewer gates is even a weak additive design.
 
-If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster$\paper$ to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
+If every gate acts on a random edge of a graph, the complete graph is, to leading order, the fastest for every error except strong additive. There it is three times faster to split most of the sites into separate cliques that are connected only through a small central hub. The slowest graphs, again to leading order, are lollipops: a complete graph with a path attached. For qubits they need up to $0.12\,n^3$ gates for strong additive error and $2.5\,n^2\log n$ for weak relative error. \see{Table 3}
 
 
 \smallskip
-\textbf{Status.} Tables 1 to 3 are proved in Lean 4, except for the entries marked $\dagger$, which so far have only written proofs by AI agents, and for what the notes under the tables say. Table 4 is heuristic and numerical.
+\textbf{Status.} Tables 1 to 3 are proved in Lean 4, except for the two entries marked $\dagger$ in Table 1, which so far have only written proofs by AI agents, and for what the notes under the tables say. Table 4 is heuristic and numerical.
 
 \newpage
 {\Large Tables}
@@ -121,7 +122,7 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
 {\small For trees, large $b$ means at least order $q^2\log q^2$ for sweeps ($b\ge16$ for qubits) and at least order $q^4$ for random edges ($b\ge43$ for qubits). Strong additive error then takes at least $e^{c\sqrt{\log n}}$ sweeps, if the same sweep is repeated, or $n\,e^{c\sqrt{\log n}}$ random edges. Intermediate $b$ starts at $q^2$ for random edges and just above $q^2$ for sweeps, and, for qubits, ends at $13$ for sweeps and $34$ for random edges. We do not expect the strong bounds there to be sharp, and they are not fully formalized in Lean; the one for sweeps is for one sweep of $O(1)$ layers, repeated. For large $b$, the lower bounds are in Lean for sweeps with $q=2$, $b\ge17$ and for random edges with $b\ge8q^4$.}
 
 \newpage
-\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
+\textbf{Table 2. Sufficient size for $2\le k\le n$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$. Where several bounds are known, the table has the one that is best for large $n$ at fixed $k$.
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
 \begin{tabular}{@{}L{6.35cm}L{3.2cm}L{5.1cm}L{2.75cm}@{}}
@@ -129,19 +130,19 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
  & Weak relative & Strong additive & Strong relative\\
 \midrule
 Any fixed circuit (blocks) & \sharpval{k+\log n} & $nk$ & $nk$\\
-\quad one block repeated, max $d$ gates per site & \sharpval{k+\log n} & $\surp{T_2}\mathbin{\surp{+}}d^2\log^2(d)\,k\log k\,\log(nk)$ & $nk$\\
-\quad 1D brickwork & \conc{\sharpval{k+\log n}}{1} & $n+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
-\quad $D$-dimensional brickwork, $D\ge2$ & $k+\log n$ & $n^{1/D}+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
+\quad one block repeated, max $d$ gates per site & \sharpval{k+\log n} & $\surp{T_2}\mathbin{\surp{+}}d^2\log^2(d)\,k\log k\,\log n$ & $nk$\\
+\quad 1D brickwork & \conc{\sharpval{k+\log n}}{1} & $n+k\log k\,\log n$ & \sharpval{nk/\log k}\\
+\quad $D$-dimensional brickwork, $D\ge2$ & $k+\log n$ & $n^{1/D}+k\log k\,\log n$ & \sharpval{nk/\log k}\\
 \midrule
-Random edges, any connected graph (gates) & $\frac{\edges}{\mincut}\,(k+\log n)\log k$ & $\surp{T_2}\mathbin{\surp{+}}\frac{\edges}{\mincut}\,k\log k\,\log(nk)$ & \sharpval{\frac{\edges}{\mincut}\,nk}\\
-\quad bounded degree & $n\,(k+\log n)\log k$ & $T_2+n\,k\log k\,\log(nk)$ & \sharpval{n^2k}\\
-Random pairs (gates) & \conc{\sharpval{n\,(k+\log n)}}{1} & $n\,k\log k\,\log(nk)$ & \known{\sharpval{n^2k}}{4,6}\\
-Perfect matching (layers) & $k+\log n$ & $k\log k\,\log(nk)$ & \sharpval{nk/\log\min(n,k)}\\
+Random edges, any connected graph (gates) & $\frac{\edges}{\mincut}\,(k+\log n)\log k$ & $\surp{T_2}\mathbin{\surp{+}}\frac{\edges}{\mincut}\,k\log k\,\log n$ & \sharpval{\frac{\edges}{\mincut}\,nk}\\
+\quad bounded degree & $n\,(k+\log n)\log k$ & $T_2+n\,k\log k\,\log n$ & \sharpval{n^2k}\\
+Random pairs (gates) & \conc{\sharpval{n\,(k+\log n)}}{1} & $n\,(\log n+k^2\log k)$ & \known{\sharpval{n^2k}}{4,6}\\
+Perfect matching (layers) & $k+\log n$ & $\log n+k^2\log k$ & \sharpval{nk/\log k}\\
 \bottomrule
 \end{tabular}}
 
 \smallskip
-The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. In 1D and for matchings they are sufficient for every $k$. For $D\ge2$ they are for $k\le e^{cn^{1/D}}$, if the two layers of each direction follow each other; for larger $k$, $nk$ is sufficient. That the orders in bold are also necessary is known for $k\le2^{cn}$. The weak relative bounds for matchings and random pairs are in Lean for $k\le2^{n/8}$; for larger $k$, an extra factor $\log k$ is sufficient. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
+The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. For $D\ge2$ the two layers of each direction must follow each other. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
 
 \medskip
 {\small\textbf{Papers cited in Tables 1 and 2} (not a bibliography).
@@ -153,10 +154,10 @@ The weak relative bounds for all fixed circuits and for random edges extend the 
 [6] T. Baer, J. Haah, \emph{Random unitary circuits with constant spectral gap}, arXiv:2607.20919.
 [7] N. Laracuente, \emph{Relative Entropy Decay Composition for Sequential Quantum Dynamics and Approximate Unitary Designs}, arXiv:2510.08537v4.
 [1], [2], [3] and [7] appeared in December 2026. For qubits, [3, App.~C.9] also has $\log n$ for weak relative error at $k=2$ on every graph whose balls grow polynomially with the radius, if a sweep has $O(1)$ layers. For weak additive error, [7, Thm.~13] shows that $O(k\log(nk))$ blocks of $O(1)$ layers are enough for any fixed circuit.
-The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1] for $k\le2^n$. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
+The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1]. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
 
 \newpage
-\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.\papernote
+\textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.
 
 {\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}L{1.95cm}L{1.45cm}C{3.45cm}C{3.55cm}C{4.15cm}C{3.1cm}@{}}
@@ -167,22 +168,22 @@ Brickwork, 1D & $k=2$ & \plainval{2.24\log n} & \plainval{4.48\log n} & \plainva
  & $k\ge3$ & \plainval{''} & \plainval{''} & \rng{1.67\,n}{3.33\,n} & \rng{6.21\,n}{3.11\,kn}\\
 \midrule
 Brickwork, 2D & $k=2$ & \plainval{\surp{0.55}\log n} & \plainval{\surp{1.10}\log n} & \plainval{2.54\,\sqrt n} & \plainval{2.19\,n}\\
- & $k\ge3$ & \rng{0.55\log n}{2.24\log n\paper} & \rng{1.09\log n}{4.48\log n\paper} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
+ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.10\log n}{4.48\log n} & \rng{2.54\,\sqrt n}{5.09\,\sqrt n} & \rng{2.19\,n}{5.7\,kn}\\
 \midrule
-Brickwork, & $k=2$ & \rng{0.55\log n}{1.12\log n} & \rng{1.09\log n}{2.24\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
-$D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n\paper} & \rng{1.09\log n}{4.48\log n\paper} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
+Brickwork, & $k=2$ & \plainval{b_D\log n} & \plainval{2b_D\log n} & \rng{1.13\,Dn^{1/D}}{1.67\,Dn^{1/D}} & \rng{1.72\,n}{6.21\,n}\\
+$D\ge3$ & $k\ge3$ & \rng{0.55\log n}{2.24\log n} & \rng{1.09\log n}{4.48\log n} & \rng{1.13\,Dn^{1/D}}{3.33\,Dn^{1/D}} & ?\\
 \midrule
 Perfect & $k=2$ & \plainval{0.55\log n} & \plainval{1.09\log n} & \plainval{2.67\log n} & \plainval{1.51\,n}\\
-matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\log n}{5.35\log n\paper} & \plainval{''}\\
- & $k\ge6$ & \plainval{''} & \plainval{''} & $''\paper$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
+matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\log n}{5.35\log n} & \plainval{''}\\
+ & $k\ge6$ & \plainval{''} & \plainval{''} & $''$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
 \midrule
 Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \plainval{1.25\,n\log n} & \plainval{1.16\,n^2}\\
-(gates) & $k\ge3$ & ? & ? & ? & \rng{0.31\,kn^2}{0.58\,kn^2}\\
+(gates) & $k\ge3$ & \plainval{''} & \plainval{''} & \rng{1.25\,n\log n}{2.5\,n\log n} & \rng{0.31\,kn^2}{0.58\,kn^2}\\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Fastest and slowest architectures}}\\[2pt]
 Fastest circuit\newline (layers) & $k=2$ & \by{0.55\log n}{perfect matching} & \by{1.09\log n}{perfect matching} & \by{2.67\log n}{perfect matching} & \by{1.51\,n}{perfect matching}\\\addlinespace[3.5pt]
 Fastest circuit\newline (gates) & $k=2$ & \by{0.27\,n\log n}{perfect matching} & \by{0.55\,n\log n}{perfect matching} & \by{0.27\,n\log n}{\surptext{hub circuit}} & \by{0.76\,n^2}{perfect matching}\\\addlinespace[3.5pt]
-Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n\paper}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
+Fastest graph\newline (gates) & $k=2$ & \by{0.42\,n\log n}{complete graph} & \by{0.83\,n\log n}{complete graph} & \by{0.42\,n\log n}{\surptext{hub graph}} & \by{1.16\,n^2}{complete graph}\\\addlinespace[3.5pt]
 Slowest circuit\newline (blocks) & $k=2$ & \by{2.24\log n}{mirrored brickwork} & \by{4.48\log n}{mirrored brickwork} & \rng{1.67\,n}{3.11\,n} & \by{6.21\,n}{mirrored brickwork}\\\addlinespace[3.5pt]
 Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5\,n^2\log n}{lollipop} & \by{0.12\,n^3}{lollipop} & \by{3.47\,n^3}{lollipop}\\\addlinespace[3.5pt]
  & $k\ge3$ & ? & ? & $0.12\,n^3\le{?}\le0.25\,n^3$ & \rng{3.47\,n^3}{3.47\,kn^3}\\
@@ -190,9 +191,27 @@ Slowest graph\newline (gates) & $k=2$ & \by{1.25\,n^2\log n}{lollipop} & \by{2.5
 \end{tabular}}
 
 \smallskip
-{\small For matchings with $k\ge6$ the entry is for even $k$; an odd $k$ has the value of $k-1$. For brickwork in $D\ge2$ dimensions the two layers of each direction follow each other; the digits of the 2D constants at $k=2$, and so of $5.7$, are numerical.
+{\small For matchings with $k\ge6$ the entry is for even $k$; an odd $k$ has the value of $k-1$. For brickwork in $D\ge2$ dimensions the two layers of each direction follow each other; the digits of the 2D constants, and so of $5.7$, are numerical. $b_D$: coefficient of $\log n$ for weak additive error in $D$ dimensions at $k=2$, see the chart. For $D\ge3$, $k=2$, the strong bounds also have a sharp constant, known only within the ranges given.
 
 \emph{Mirrored brickwork}: the two layers $A$, $B$ of 1D brickwork in the order $AB|BA|AB|\cdots$, so that every second layer repeats the one before it and has no effect. Highlight 5 describes the lollipop, the hub circuit and the hub graph (separate cliques around a small central hub).\par}
+\bigskip
+\begin{center}
+{\small\textbf{Brickwork approaches perfect matching as $D$ grows}\\ distance of $b_D$ from the perfect matching value $b_\infty=1/(2\log\frac52)=0.545678$, for qubits at $k=2$}
+
+\smallskip
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=11.5cm,height=6.2cm,axis lines=left,axis line style={gray!70},
+  xmin=0.6,xmax=6.4,ymin=2e-9,ymax=10,xtick={1,...,6},ytick={1,1e-2,1e-4,1e-6,1e-8},yminorticks=false,
+  ymajorgrids,grid style={gray!22},tick style={gray!70},tick label style={font=\footnotesize},label style={font=\small},
+  xticklabel style={align=center},
+  xticklabels={{$D=1$\\$2.240710$},{$2$\\$0.55046$},{$3$\\$0.545852$},{$4$\\$0.545685$},{$5$\\$0.5456786$},{$6$\\$0.5456783$}},
+  xlabel={Dimension $D$, with the value of $b_D$ below it},ylabel={$b_D-b_\infty$}]
+\addplot[black,line width=0.8pt,mark=*,mark size=2.2pt] coordinates {(1,1.695)(2,4.78e-3)(3,1.74e-4)(4,6.91e-6)(5,2.76e-7)(6,1.1e-8)};
+\end{semilogyaxis}
+\end{tikzpicture}
+
+{\small $D=1$ is exact; $D=2$ to $6$ are numerical.\par}
+\end{center}
 \newpage
 \textbf{Table 4. Heuristic and numerical results at $k=2$ (likely sharp)}: leading term for large $n$ at fixed error, for qubits, in layers unless a row says gates. \surptext{\textbf{Red}}: a surprise to us. From \href{https://github.com/ClarkResearchGroup/rqc_t2_asymptotics}{\texttt{github.com/ClarkResearchGroup/rqc\_t2\_asymptotics}}, which also has formulas for general $q$.
 

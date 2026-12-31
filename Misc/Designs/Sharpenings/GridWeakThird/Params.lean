@@ -253,7 +253,7 @@ theorem exists_params (q D : ℕ) (Λ : ℝ) (hq : 2 ≤ q) (hD : 2 ≤ D) (hΛ 
     · rw [← h, zero_pow (by omega), zero_div, Real.log_zero, add_zero, one_pow, mul_one] at hL
       linarith only [hL, hW0, hA0]
     · exact h
-  have hL1 : 1 ≤ L := Nat.cast_pos.1 hL0
+  have hL1 : 1 ≤ L := Nat.succ_le_of_lt (Nat.cast_pos.1 hL0)
   have hL1' : (1 : ℝ) ≤ L := by exact_mod_cast hL1
   obtain ⟨u, hu⟩ : ∃ u, u = Real.log L := ⟨_, rfl⟩
   obtain ⟨e, he⟩ : ∃ e, e = Real.log (1 / ε) := ⟨_, rfl⟩
@@ -311,10 +311,10 @@ theorem exists_params (q D : ℕ) (Λ : ℝ) (hq : 2 ≤ q) (hD : 2 ≤ D) (hΛ 
   have hw' : (w : ℝ) = 4 * s + 2 * ℓ + 1 := by exact_mod_cast hw
   have ej1 : u / (4 * R) = u * j / 4 := by
     rw [hj]
-    field_simp
+    ring
   have ej2 : (e + 3 + D * X) / (2 * R) = (e + 3 + D * X) * j / 2 := by
     rw [hj]
-    field_simp
+    ring
   have hP2' : (P : ℝ) ≤ u * j / 4 + (e + 3 + D * X) * j / 2 + 1 := by
     rw [← ej1, ← ej2]
     exact hP2
@@ -357,7 +357,7 @@ theorem exists_params (q D : ℕ) (Λ : ℝ) (hq : 2 ≤ q) (hD : 2 ≤ D) (hΛ 
   have f2 : 2 * N + (P + 1) + 4 ^ D * v ≤ a := by
     have ea : D * u / (2 * R) = D * u * j / 2 := by
       rw [hj]
-      field_simp
+      ring
     rw [ea] at ha
     have h1 := depth_le (F := F) (C := W + A) (a := (a : ℝ)) hD0 hF0 he0 hz0 hj5 hi0.le hc0 hl0 hXz hP2' hN2 hv2
       (by linarith only [hA, hW0]) ha
@@ -414,10 +414,12 @@ theorem exists_params (q D : ℕ) (Λ : ℝ) (hq : 2 ≤ q) (hD : 2 ≤ D) (hΛ 
       linarith only [h1]
     have h3 : u + 2 * (e + 3 + D * X) ≤ 4 * P * R := by
       have h1 := mul_le_mul_of_nonneg_right hP1 (by positivity : 0 ≤ 4 * R)
-      have e2 : (u / (4 * R) + (e + 3 + D * X) / (2 * R)) * (4 * R) = u + 2 * (e + 3 + D * X) := by
-        field_simp
+      have e1 : j * R = 1 := by rw [hj, one_div_mul_cancel hR0.ne']
+      have e2 : (u / (4 * R) + (e + 3 + D * X) / (2 * R)) * (4 * R) = (u + 2 * (e + 3 + D * X)) * (j * R) := by
+        rw [ej1, ej2]
         ring
-      linarith only [h1, e2]
+      rw [e2, e1, mul_one] at h1
+      linarith only [h1]
     have hsum := StrongDesign.GridWeak.sum_sites_le (L := L) (D := D) (δ := ε / (8 * B ^ D)) (B := B)
       (ρ := 2 * h * w + 2 * (2 * D * (P + 1))) (P := P) (r := eta q) (by positivity)
       (by

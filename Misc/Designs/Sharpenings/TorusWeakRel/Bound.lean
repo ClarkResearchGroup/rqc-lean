@@ -70,7 +70,7 @@ theorem two_div_le_decayRate (hq : 2 ≤ q) (hD : 2 ≤ D) (hσ : Paired D σ) :
   obtain ⟨L₂, h₂⟩ := exists_side (by omega : 1 ≤ D) 0 (max ((2 * (c + u) + 1) / (ℓ - u) * ℓ) 1)
   obtain ⟨L, hL⟩ : ∃ L, L = 2 * (L₁ + L₂ + 1) := ⟨_, rfl⟩
   have hLe : Even L := ⟨L₁ + L₂ + 1, by omega⟩
-  haveI : NeZero L := ⟨by omega⟩
+  have : NeZero L := ⟨by omega⟩
   have hlog : Real.log (1 / 1) ^ 3 ≤ (L : ℝ) := by
     rw [div_one, Real.log_one, zero_pow (by norm_num : (3 : ℕ) ≠ 0)]
     exact Nat.cast_nonneg _

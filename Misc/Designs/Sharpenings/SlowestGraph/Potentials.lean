@@ -179,9 +179,6 @@ theorem growth_event (hq : 2 ≤ q) (h0 : ∀ e, 0 ≤ w e) (h1 : ∑ e, w e = 1
   simp only [Set.mem_ofPred_eq] at hω ⊢
   obtain ⟨a, b, hab, hbT, h⟩ := hω
   refine ⟨a, b, hab, hbT, ?_⟩
-  change Real.exp (r * X) * Real.exp (-(r * ((path gateStep A ω a).card : ℝ))) ≤
-    (∏ i ∈ Ico a b, Real.exp (r * (wallSpeed q - r) * cutW w (path gateStep A ω i))) *
-      Real.exp (-(r * ((path gateStep A ω b).card : ℝ)))
   rw [← Real.exp_sum, ← Finset.mul_sum, ← Real.exp_add, ← Real.exp_add]
   refine Real.exp_le_exp.2 ?_
   have h2 := mul_le_mul_of_nonneg_left h hr0.le

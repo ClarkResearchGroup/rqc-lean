@@ -1144,17 +1144,13 @@ private theorem zSign_cases {p : Fin 2 → Prop} (h0 : p 0) (h1 : p 1) (i : Fin 
 
 private theorem star_zSign (i : Fin 2) : star (zSign i) = zSign i := by
   refine zSign_cases (p := fun i => star (zSign i) = zSign i) ?_ ?_ i
-  · change star (zSign 0) = zSign 0
-    rw [zSign_zero, star_one]
-  · change star (zSign 1) = zSign 1
-    rw [zSign_one, star_neg, star_one]
+  · rw [zSign_zero, star_one]
+  · rw [zSign_one, star_neg, star_one]
 
 private theorem zSign_mul_self (i : Fin 2) : zSign i * zSign i = 1 := by
   refine zSign_cases (p := fun i => zSign i * zSign i = 1) ?_ ?_ i
-  · change zSign 0 * zSign 0 = 1
-    rw [zSign_zero, one_mul]
-  · change zSign 1 * zSign 1 = 1
-    rw [zSign_one]
+  · rw [zSign_zero, one_mul]
+  · rw [zSign_one]
     norm_num
 
 private theorem zSign_half {i j : Fin 2} (h : i ≠ j) : zSign i * zSign j = -1 := by
@@ -1164,21 +1160,17 @@ private theorem zSign_half {i j : Fin 2} (h : i ≠ j) : zSign i * zSign j = -1 
     · intro h
       exact absurd rfl h
     · intro _
-      change zSign 0 * zSign 1 = -1
       rw [zSign_zero, zSign_one, one_mul]
   · refine zSign_cases (p := fun j => (1 : Fin 2) ≠ j → zSign 1 * zSign j = -1) ?_ ?_ j
     · intro _
-      change zSign 1 * zSign 0 = -1
       rw [zSign_zero, zSign_one, mul_one]
     · intro h
       exact absurd rfl h
 
 private theorem zSign_swap (i : Fin 2) : zSign (Equiv.swap 0 1 i) = -zSign i := by
   refine zSign_cases (p := fun i => zSign (Equiv.swap 0 1 i) = -zSign i) ?_ ?_ i
-  · change zSign (Equiv.swap 0 1 0) = -zSign 0
-    rw [Equiv.swap_apply_left, zSign_zero, zSign_one]
-  · change zSign (Equiv.swap 0 1 1) = -zSign 1
-    rw [Equiv.swap_apply_right, zSign_zero, zSign_one, neg_neg]
+  · rw [Equiv.swap_apply_left, zSign_zero, zSign_one]
+  · rw [Equiv.swap_apply_right, zSign_zero, zSign_one, neg_neg]
 
 /-- A diagonal matrix of signs as a unitary. -/
 def signU (ε : Fin 2 × Fin 2 → ℂ) (h : ∀ p, star (ε p) * ε p = 1) : UG (Fin 2 × Fin 2) :=

@@ -1,6 +1,6 @@
 import Misc.Designs.Sharpenings.GridWeakAdditive.GridTranslates
 import Misc.Designs.Sharpenings.GridWeakAdditive.GridUpper
-import Misc.Designs.Sharpenings.GridWeakAdditive.OpenUpper
+import Misc.Designs.Sharpenings.GridWeakAdditive.Reverse
 import Misc.Designs.Sharpenings.GridWeakAdditive.TorusUpper
 import Misc.Designs.Sharpenings.TorusWeakRel.Bound
 
@@ -9,8 +9,7 @@ import Misc.Designs.Sharpenings.TorusWeakRel.Bound
 
 * `gridWeakAdditive : GridWeakAdditive` is in `GridUpper.lean`.
 * **`torusWeakAdditiveSharp : TorusWeakAdditiveSharp`**.
-* **`gridWeakAdditiveLower : GridWeakAdditiveLower`**.
-* **`gridWeakAdditiveSharp : GridWeakAdditiveSharp`**, the open grid in two dimensions.
+* `openAdditive_lower`: the lower bound on the open grid. The theorems for the open grid are in `FaceSharp.lean`.
 -/
 
 noncomputable section
@@ -61,21 +60,6 @@ theorem openAdditive_lower {q D : ℕ} {σ : ℕ → Fin D × Fin 2} (hq : 2 ≤
     rw [brickwork, slab, List.range_eq_range']
   rw [e, schedAct_slab_reverse h]
   exact h3 I
-
-/-- **The lower bound for weak additive error on the open grid.** -/
-theorem gridWeakAdditiveLower : StrongKDesign.GridWeakAdditiveLower := by
-  intro q D σ hq hD hσ hpair
-  have h : Paired D σ := ⟨hσ, hpair⟩
-  exact ⟨decayRate q σ, isDecayRate_decayRate hq hD h, two_div_le_decayRate hq hD h, decayRate_lt_one hq hD h,
-    fun _ _ hη hε => openAdditive_lower hq hD h hη hε⟩
-
-/-- **The sharp depth on the open two-dimensional grid.** -/
-theorem gridWeakAdditiveSharp : StrongKDesign.GridWeakAdditiveSharp := by
-  intro q σ hq hσ hpair
-  have h : Paired 2 σ := ⟨hσ, hpair⟩
-  exact ⟨decayRate q σ, isDecayRate_decayRate hq le_rfl h, two_div_le_decayRate hq le_rfl h,
-    decayRate_lt_one hq le_rfl h, fun _ hη => openAdditive_upper hq h hη,
-    fun _ _ hη hε => openAdditive_lower hq le_rfl h hη hε⟩
 
 end StrongDesign.GridAdditive
 

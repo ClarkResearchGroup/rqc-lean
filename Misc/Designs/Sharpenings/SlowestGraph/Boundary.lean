@@ -217,7 +217,7 @@ private theorem two_mul_reE_le_sum (L : Finset (Fin n)) :
   rw [two_mul]
 
 /-- If `ℓ` sites have degree less than `d`, then `2 E ≤ (n - ℓ)² + 2 ℓ d`. -/
-theorem two_mul_reE_le {d : ℝ} (hd : 0 ≤ d) :
+theorem two_mul_reE_le {d : ℝ} (_hd : 0 ≤ d) :
     2 * (reE G : ℝ) ≤ ((n : ℝ) - (lowDegree G d).card) ^ 2 + 2 * (lowDegree G d).card * d := by
   have hdeg : ∀ x ∈ lowDegree G d, ((univ.filter (G.Adj x)).card : ℝ) ≤ d := by
     intro x hx
@@ -238,7 +238,7 @@ theorem two_mul_reE_le {d : ℝ} (hd : 0 ≤ d) :
   calc 2 * (reE G : ℝ) ≤ ((lowDegree G d)ᶜ.card : ℝ) * ((lowDegree G d)ᶜ.card : ℝ) +
         2 * ((∑ x ∈ lowDegree G d, (univ.filter (G.Adj x)).card : ℕ) : ℝ) := h3
     _ ≤ ((lowDegree G d)ᶜ.card : ℝ) * ((lowDegree G d)ᶜ.card : ℝ) + 2 * ((lowDegree G d).card * d) := by
-        linarith only [h2, hd]
+        linarith only [h2]
     _ = ((n : ℝ) - (lowDegree G d).card) ^ 2 + 2 * (lowDegree G d).card * d := by
         rw [hc'']
         ring

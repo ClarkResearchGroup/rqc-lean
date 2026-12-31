@@ -7,11 +7,11 @@ import Misc.Designs.Sharpenings.GridWeakThird.Half
 import Misc.Designs.Sharpenings.GridWeakThird.Statement
 
 /-!
-# Grid brickwork, weak error, three copies: proofs
+# Grid brickwork, weak error, `k` copies: proofs
 
-`gridWeakRelK`, `gridWeakAddK` and `gridWeakThird` from `half_le`. For relative error the circuit is cut in the middle, and
-both halves satisfy the bound of the squared norm (`relDesignLe_of_hsN`). For additive error the whole circuit is one half:
-the circuit followed by its reversal has relative error `ε²` (`additiveOfRelativeCircuit`).
+`gridWeakRelK`, `gridWeakAddK` and `gridWeakThird` from `half_le`. For relative error the circuit is cut in the middle,
+and both halves satisfy the bound of the squared norm (`relDesignLe_of_hsN`). For additive error the whole circuit is
+one half: the circuit followed by its reversal has relative error `ε²` (`additiveOfRelativeCircuit`).
 -/
 
 open Finset Matrix
@@ -48,9 +48,8 @@ theorem hsN_append_le {n t : ℕ} {α : Type*} [Fintype α] [DecidableEq α] {c 
 
 /-- **Relative error.** `C` is twice the constant of `half_le`, plus `8 D`. -/
 theorem gridWeakRelK : GridWeakRelK := by
-  intro q D k hD hk hqk
-  have hq : 2 ≤ q := by omega
-  obtain ⟨C, hC, hhalf⟩ := half_le q D k hq hD hk hqk
+  intro q D k hq hD hk
+  obtain ⟨C, hC, hhalf⟩ := half_le q D k hq hD hk
   refine ⟨2 * C + 8 * D, by positivity, fun L T σ ε hε hε1 hσ hpair hL hT => ?_⟩
   obtain ⟨a, r, hT', hr⟩ : ∃ a r : ℕ, T = 2 * D * a + (2 * D * a + r) ∧ r < 4 * D := by
     refine ⟨T / (4 * D), T % (4 * D), ?_, Nat.mod_lt _ (by omega)⟩
@@ -107,9 +106,8 @@ theorem gridWeakRelK : GridWeakRelK := by
 
 /-- **Additive error.** The constant is twice that of `half_le`, plus a multiple of `D`. -/
 theorem gridWeakAddK : GridWeakAddK := by
-  intro q D k hD hk hqk
-  have hq : 2 ≤ q := by omega
-  obtain ⟨C, hC, hhalf⟩ := half_le q D k hq hD hk hqk
+  intro q D k hq hD hk
+  obtain ⟨C, hC, hhalf⟩ := half_le q D k hq hD hk
   refine ⟨4 * C + 2 * D, by positivity, fun L T σ ε hε hε1 hσ hpair hL hT => ?_⟩
   obtain ⟨a, r, hT', hr⟩ : ∃ a r : ℕ, T = 2 * D * a + r ∧ r < 2 * D :=
     ⟨T / (2 * D), T % (2 * D), (Nat.div_add_mod T (2 * D)).symm, Nat.mod_lt _ (by omega)⟩
@@ -176,11 +174,11 @@ theorem gridWeakAddK : GridWeakAddK := by
     rw [hl]
     exact hall t ht Y hY
 
-/-- For large sides `L` the conditions of `gridWeakRelK` and `gridWeakAddK` hold, and the terms of lower order are at most
-`0.06 log n`. -/
+/-- For large sides `L` the conditions of `gridWeakRelK` and `gridWeakAddK` hold, and the terms of lower order are at
+most `0.007 log n`. -/
 private theorem exists_side {D : ℕ} (hD : 1 ≤ D) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → C * (1 + Real.log ((L : ℝ) ^ D / ε)) ^ 2 ≤ L ∧
-      C * (1 + Real.log (1 / ε) + Real.log (1 + Real.log ((L : ℝ) ^ D / ε))) ≤ 0.06 * Real.log ((L : ℝ) ^ D) ∧
+      C * (1 + Real.log (1 / ε) + Real.log (1 + Real.log ((L : ℝ) ^ D / ε))) ≤ 0.007 * Real.log ((L : ℝ) ^ D) ∧
       0 ≤ Real.log ((L : ℝ) ^ D) := by
   have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD
   obtain ⟨e, he⟩ : ∃ e, e = Real.log (1 / ε) := ⟨_, rfl⟩
@@ -188,14 +186,14 @@ private theorem exists_side {D : ℕ} (hD : 1 ≤ D) {C ε : ℝ} (hC : 0 < C) (
   have he0 : 0 ≤ e := he ▸ Real.log_nonneg ((one_le_div hε).2 hε1)
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = 1 + e + D := ⟨_, rfl⟩
   have hK0 : 0 ≤ K := by linarith only [hK, he0, hD1]
-  obtain ⟨m, hm⟩ : ∃ m, m = C * (1 + e + Real.log (100 * C)) := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, m = C * (1 + e + Real.log (1000 * C)) := ⟨_, rfl⟩
   have hCK : 0 ≤ 27 * C * K ^ 2 := by positivity
   have hm0 := abs_nonneg m
-  refine ⟨⌈Real.exp (27 * C * K ^ 2 + 20 * (|m| + (1 + e)))⌉₊, fun L hL => ?_⟩
-  have hL1 : Real.exp (27 * C * K ^ 2 + 20 * (|m| + (1 + e))) ≤ L := Nat.ceil_le.1 hL
+  refine ⟨⌈Real.exp (27 * C * K ^ 2 + 200 * (|m| + (1 + e)))⌉₊, fun L hL => ?_⟩
+  have hL1 : Real.exp (27 * C * K ^ 2 + 200 * (|m| + (1 + e))) ≤ L := Nat.ceil_le.1 hL
   have hL0 : (0 : ℝ) < L := lt_of_lt_of_le (Real.exp_pos _) hL1
   obtain ⟨t, ht⟩ : ∃ t, t = Real.log L := ⟨_, rfl⟩
-  have htL : 27 * C * K ^ 2 + 20 * (|m| + (1 + e)) ≤ t := by
+  have htL : 27 * C * K ^ 2 + 200 * (|m| + (1 + e)) ≤ t := by
     rw [ht]
     exact (Real.le_log_iff_exp_le hL0).2 hL1
   have ht0 : 0 ≤ t := by linarith only [htL, hCK, hm0, he0]
@@ -236,35 +234,35 @@ private theorem exists_side {D : ℕ} (hD : 1 ≤ D) {C ε : ℝ} (hC : 0 < C) (
     rw [e2] at h5
     linarith only [h1, h3, h5]
   · -- the logarithm of the logarithm
-    have hC1 : 0 < 100 * C := by positivity
+    have hC1 : 0 < 1000 * C := by positivity
     have h1 := Real.log_le_sub_one_of_pos (div_pos hx0 hC1)
     rw [Real.log_div hx0.ne' hC1.ne'] at h1
     have h2 := mul_le_mul_of_nonneg_left h1 hC.le
-    have h3 : C * (x / (100 * C)) = x / 100 := by
+    have h3 : C * (x / (1000 * C)) = x / 1000 := by
       rw [mul_div_assoc', mul_comm C x, mul_div_mul_right _ _ hC.ne']
     rw [mul_sub, mul_sub, h3] at h2
     have h4 := le_abs_self m
-    linarith only [h2, h4, hm, hx, htL, hCK, hDt, he0, hC]
+    linarith only [h2, h4, hm, hx, htL, hCK, hDt, ht0, he0, hC]
 
-/-- **Three copies of qubits, leading order.** `1/log (5/4) < 4.75`, and the other terms are of lower order in `log L`. -/
+/-- **Qubits, leading order.** `1/log (5/4) < 4.483`, and the other terms are of lower order in `log L`. -/
 theorem gridWeakThird : GridWeakThird := by
-  intro D ε hD hε hε1
-  obtain ⟨C₁, hC₁, h₁⟩ := gridWeakRelK 2 D 3 hD (by norm_num) (Or.inr ⟨rfl, le_rfl⟩)
-  obtain ⟨C₂, hC₂, h₂⟩ := gridWeakAddK 2 D 3 hD (by norm_num) (Or.inr ⟨rfl, le_rfl⟩)
+  intro D k ε hD hk hε hε1
+  obtain ⟨C₁, hC₁, h₁⟩ := gridWeakRelK 2 D k le_rfl hD hk
+  obtain ⟨C₂, hC₂, h₂⟩ := gridWeakAddK 2 D k le_rfl hD hk
   obtain ⟨L₁, hL₁⟩ := exists_side (by omega : 1 ≤ D) hC₁ hε hε1
   obtain ⟨L₂, hL₂⟩ := exists_side (by omega : 1 ≤ D) hC₂ hε hε1
   have hr : (((2 : ℕ) : ℝ) ^ 2 + 1) / (2 * ((2 : ℕ) : ℝ)) = 5 / 4 := by norm_num
-  -- `(5/4)^16 ≥ 2^5`
-  have hlog : 0.216 ≤ Real.log (5 / 4) := by
-    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2 ^ 5) (by norm_num : (2 : ℝ) ^ 5 ≤ (5 / 4) ^ 16)
-    rw [Real.log_pow 2 5, Real.log_pow (5 / 4) 16, Nat.cast_ofNat, Nat.cast_ofNat] at h
+  -- `(5/4)^87 ≥ 2^28`
+  have hlog : 0.22308 ≤ Real.log (5 / 4) := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2 ^ 28) (by norm_num : (2 : ℝ) ^ 28 ≤ (5 / 4) ^ 87)
+    rw [Real.log_pow 2 28, Real.log_pow (5 / 4) 87, Nat.cast_ofNat, Nat.cast_ofNat] at h
     linarith only [h, Real.log_two_gt_d9]
   have hlog0 : 0 < Real.log (5 / 4) := by linarith only [hlog]
   refine ⟨max L₁ L₂, fun L T σ hL hσ hpair => ⟨fun hT => ?_, fun hT => ?_⟩⟩
   · obtain ⟨c1, c2, c3⟩ := hL₁ L ((le_max_left _ _).trans hL)
     refine h₁ L T σ ε hε hε1 hσ hpair c1 ?_
     rw [hr]
-    have h3 : Real.log ((L : ℝ) ^ D) / Real.log (5 / 4) ≤ 4.63 * Real.log ((L : ℝ) ^ D) := by
+    have h3 : Real.log ((L : ℝ) ^ D) / Real.log (5 / 4) ≤ 4.483 * Real.log ((L : ℝ) ^ D) := by
       rw [div_le_iff₀ hlog0]
       have h := mul_le_mul_of_nonneg_left hlog c3
       linarith only [h, c3]
@@ -272,7 +270,7 @@ theorem gridWeakThird : GridWeakThird := by
   · obtain ⟨c1, c2, c3⟩ := hL₂ L ((le_max_right _ _).trans hL)
     refine h₂ L T σ ε hε hε1 hσ hpair c1 ?_
     rw [hr]
-    have h3 : Real.log ((L : ℝ) ^ D) / (2 * Real.log (5 / 4)) ≤ 2.315 * Real.log ((L : ℝ) ^ D) := by
+    have h3 : Real.log ((L : ℝ) ^ D) / (2 * Real.log (5 / 4)) ≤ 2.2415 * Real.log ((L : ℝ) ^ D) := by
       rw [div_le_iff₀ (mul_pos two_pos hlog0)]
       have h := mul_le_mul_of_nonneg_left hlog c3
       linarith only [h, c3]

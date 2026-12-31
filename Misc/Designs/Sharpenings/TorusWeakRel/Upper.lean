@@ -166,7 +166,7 @@ theorem torus_upper (hq : 2 ≤ q) (hD : 2 ≤ D) (hσ : Paired D σ) {η : ℝ}
   obtain ⟨hΛ, hKL⟩ := hL₀ L ((le_max_left _ _).trans hL) ε hε hε1 hlog
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have hL0 : (0 : ℝ) < L := Nat.cast_pos.2 (by omega)
-  haveI : NeZero L := ⟨by omega⟩
+  have : NeZero L := ⟨by omega⟩
   rw [← hℓ] at hT
   obtain ⟨Λ, hΛe⟩ : ∃ Λ, Λ = Real.log ((L : ℝ) ^ D / ε) := ⟨_, rfl⟩
   rw [← hΛe] at hT hΛ hKL

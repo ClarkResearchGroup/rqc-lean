@@ -8,7 +8,8 @@ import Misc.Designs.Sharpenings.GridWeakThird.Defs
 * `coneIn_coneOut`: two sets with disjoint cones can be treated one after the other.
 * `cone_mono`, `cone_eq_biUnion`, `cone_cone_split`, `cone_coneOut_subset`: how cones depend on the set and on the word.
 * `cone_flatten_subset`, `exists_layers_coneOut`: layers of the grid.
-* `chanList_slab_reverse`, `wt_slab_reverse`: a number of periods read backwards is brickwork with the order `revOrder`.
+* `chanList_slab_reverse`, `mwt_slab_reverse`: a number of periods read backwards is brickwork with the order
+  `revOrder`.
 -/
 
 open Finset Matrix
@@ -19,9 +20,8 @@ namespace StrongKDesign.GridK
 
 open StrongDesign
 open BlockEquilibration (eta zero_lt_eta eta_le_one)
-open StrongDesign.GridWeak (box dg cone cuts slab wt)
+open StrongDesign.GridWeak (box dg cone cuts slab maxAct mwt)
 open BlockEquilibration (Crosses pullback relabel)
-open StrongDesign.WeakRelativeLower (gateAct schedAct)
 
 variable {n q L D : ℕ}
 
@@ -183,8 +183,8 @@ private theorem coneOut_append (c c' : List (Edge n)) (U : Finset (Fin n)) :
     · rw [List.cons_append, coneOut_pos hf, coneOut_pos hf, ih, GridWeak.cone_cons]
     · rw [List.cons_append, coneOut_neg hf, coneOut_neg hf, ih, GridWeak.cone_cons, lcStep_neg hf, List.cons_append]
 
-/-- **The gates in the cone of `U` act last.** A gate that does not touch the cone at its time is disjoint from all gates
-of the cone before it. -/
+/-- **The gates in the cone of `U` act last.** A gate that does not touch the cone at its time is disjoint from all
+gates of the cone before it. -/
 theorem chanList_cone_split (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (c : List (Edge n)) (U : Finset (Fin n)) :
     chanList (q := q) t 0 α c = chanList t 0 α (coneOut c U ++ coneIn c U) := by
   induction c generalizing U with
@@ -195,8 +195,8 @@ theorem chanList_cone_split (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
     by_cases hf : e.1.1 ∈ U ∨ e.1.2 ∈ U
     · have hb : ∀ f ∈ coneOut c (lcStep e U), ¬ Touches e f := fun f h =>
         not_touches_iff.2 (gateDisjoint_of_mem_coneOut hf h)
-      rw [coneIn_pos hf, coneOut_pos hf, chanList_cons, ih (lcStep e U), chanList_append, chanList_append, chanList_cons,
-        gateCE_comm_chanList t 0 α hb]
+      rw [coneIn_pos hf, coneOut_pos hf, chanList_cons, ih (lcStep e U), chanList_append, chanList_append,
+        chanList_cons, gateCE_comm_chanList t 0 α hb]
     · rw [coneIn_neg hf, coneOut_neg hf, List.cons_append, chanList_cons, chanList_cons, ← ih U]
 
 theorem procK_cone_split (t : ℕ) (α : Type*) [Fintype α] [DecidableEq α]
@@ -311,61 +311,48 @@ private theorem pullback_snd_subset (e : Edge n) (A : Finset (Fin n)) : pullback
   · rw [ite_eq_right hxe] at hx
     exact subset_lcStep e A hx
 
-private theorem pullback_of_notMem {A : Finset (Fin n)} {u v : Fin n} (hu : u ∉ A) (hv : v ∉ A) :
-    pullback A u v = A := by
-  ext x
-  rw [mem_pullback]
-  by_cases hx : x = u
-  · rw [ite_eq_left hx, hx]
-    exact iff_of_false hv hu
-  · rw [ite_eq_right hx]
-
 /-- A gate with no end in `A` does nothing. -/
-private theorem gateAct_of_notMem (r : ℝ) {e : Edge n} {A : Finset (Fin n)} (h1 : e.1.1 ∉ A) (h2 : e.1.2 ∉ A)
-    (F : Finset (Fin n) → ℝ) : gateAct r e F A = F A := by
-  have hc : ¬ Crosses A (e.1.1, e.1.2) := fun h => h (iff_of_false h1 h2)
-  unfold gateAct
-  rw [ite_eq_right hc, pullback_of_notMem h1 h2, pullback_of_notMem h2 h1]
-  ring
+private theorem maxAct_of_notMem (r : ℝ) {e : Edge n} {A : Finset (Fin n)} (h1 : e.1.1 ∉ A) (h2 : e.1.2 ∉ A)
+    (F : Finset (Fin n) → ℝ) : maxAct r e F A = F A := GridWeak.maxAct_of_iff r (iff_of_false h1 h2) F
 
 /-- The weight of a set `A ⊆ U` depends only on the gates in the cone of `U`. -/
-theorem wt_coneIn (r : ℝ) (c : List (Edge n)) {U A : Finset (Fin n)} (hA : A ⊆ U) :
-    wt r (coneIn c U) A = wt r c A := by
+theorem mwt_coneIn (r : ℝ) (c : List (Edge n)) {U A : Finset (Fin n)} (hA : A ⊆ U) :
+    mwt r (coneIn c U) A = mwt r c A := by
   induction c generalizing U A with
   | nil => rfl
   | cons e c ih =>
     by_cases hf : e.1.1 ∈ U ∨ e.1.2 ∈ U
-    · have h1 : wt r (coneIn c (lcStep e U)) (pullback A e.1.1 e.1.2) = wt r c (pullback A e.1.1 e.1.2) :=
+    · have h1 : mwt r (coneIn c (lcStep e U)) (pullback A e.1.1 e.1.2) = mwt r c (pullback A e.1.1 e.1.2) :=
         ih ((pullback_fst_subset e A).trans (lcStep_mono e hA))
-      have h2 : wt r (coneIn c (lcStep e U)) (pullback A e.1.2 e.1.1) = wt r c (pullback A e.1.2 e.1.1) :=
+      have h2 : mwt r (coneIn c (lcStep e U)) (pullback A e.1.2 e.1.1) = mwt r c (pullback A e.1.2 e.1.1) :=
         ih ((pullback_snd_subset e A).trans (lcStep_mono e hA))
-      rw [coneIn_pos hf, GridWeak.wt_cons, GridWeak.wt_cons]
-      unfold gateAct
+      rw [coneIn_pos hf, GridWeak.mwt_cons, GridWeak.mwt_cons]
+      unfold maxAct
       rw [h1, h2]
     · obtain ⟨h1, h2⟩ := not_or.1 hf
-      rw [coneIn_neg hf, GridWeak.wt_cons, gateAct_of_notMem r (fun h => h1 (hA h)) fun h => h2 (hA h)]
+      rw [coneIn_neg hf, GridWeak.mwt_cons, maxAct_of_notMem r (fun h => h1 (hA h)) fun h => h2 (hA h)]
       exact ih hA
 
-private theorem wt_append_congr (r : ℝ) (c : List (Edge n)) {w w' : List (Edge n)} {A : Finset (Fin n)}
-    (h : ∀ B ⊆ cone c A, wt r w B = wt r w' B) : wt r (c ++ w) A = wt r (c ++ w') A := by
+private theorem mwt_append_congr (r : ℝ) (c : List (Edge n)) {w w' : List (Edge n)} {A : Finset (Fin n)}
+    (h : ∀ B ⊆ cone c A, mwt r w B = mwt r w' B) : mwt r (c ++ w) A = mwt r (c ++ w') A := by
   induction c generalizing A with
   | nil => exact h A (Finset.Subset.refl A)
   | cons e c ih =>
     rw [GridWeak.cone_cons] at h
-    have h1 : wt r (c ++ w) (pullback A e.1.1 e.1.2) = wt r (c ++ w') (pullback A e.1.1 e.1.2) :=
+    have h1 : mwt r (c ++ w) (pullback A e.1.1 e.1.2) = mwt r (c ++ w') (pullback A e.1.1 e.1.2) :=
       ih fun B hB => h B (hB.trans (cone_mono c (pullback_fst_subset e A)))
-    have h2 : wt r (c ++ w) (pullback A e.1.2 e.1.1) = wt r (c ++ w') (pullback A e.1.2 e.1.1) :=
+    have h2 : mwt r (c ++ w) (pullback A e.1.2 e.1.1) = mwt r (c ++ w') (pullback A e.1.2 e.1.1) :=
       ih fun B hB => h B (hB.trans (cone_mono c (pullback_snd_subset e A)))
-    rw [List.cons_append, List.cons_append, GridWeak.wt_cons, GridWeak.wt_cons]
-    unfold gateAct
+    rw [List.cons_append, List.cons_append, GridWeak.mwt_cons, GridWeak.mwt_cons]
+    unfold maxAct
     rw [h1, h2]
 
 private theorem cone_reverse_cons (e : Edge n) (c : List (Edge n)) (A : Finset (Fin n)) :
     cone (e :: c).reverse A = lcStep e (cone c.reverse A) := by
   rw [List.reverse_cons, GridWeak.cone_append, GridWeak.cone_cons, cone_nil]
 
-private theorem wt_coneIn_reverse_append (r : ℝ) (c w : List (Edge n)) {U A : Finset (Fin n)}
-    (hA : cone c.reverse A ⊆ U) : wt r ((coneIn c U).reverse ++ w) A = wt r (c.reverse ++ w) A := by
+private theorem mwt_coneIn_reverse_append (r : ℝ) (c w : List (Edge n)) {U A : Finset (Fin n)}
+    (hA : cone c.reverse A ⊆ U) : mwt r ((coneIn c U).reverse ++ w) A = mwt r (c.reverse ++ w) A := by
   induction c generalizing w U with
   | nil => rfl
   | cons e c ih =>
@@ -381,8 +368,8 @@ private theorem wt_coneIn_reverse_append (r : ℝ) (c w : List (Edge n)) {U A : 
       exact ih (e :: w) (h2.trans (subset_lcStep e U))
     · obtain ⟨h3, h4⟩ := not_or.1 hf
       rw [coneIn_neg hf, ih w h2]
-      refine wt_append_congr r c.reverse fun B hB => ?_
-      rw [GridWeak.wt_cons, gateAct_of_notMem r (fun h => h3 (h2 (hB h))) fun h => h4 (h2 (hB h))]
+      refine mwt_append_congr r c.reverse fun B hB => ?_
+      rw [GridWeak.mwt_cons, maxAct_of_notMem r (fun h => h3 (h2 (hB h))) fun h => h4 (h2 (hB h))]
 
 private theorem cone_coneIn_reverse_subset (c : List (Edge n)) (U A : Finset (Fin n)) :
     cone (coneIn c U).reverse A ⊆ cone c.reverse A := by
@@ -397,38 +384,37 @@ private theorem cone_coneIn_reverse_subset (c : List (Edge n)) (U A : Finset (Fi
       exact (ih U).trans (subset_lcStep e _)
 
 /-- The same for the reversed word, if the cone of `A` along it stays in `U`. -/
-theorem wt_coneIn_reverse (r : ℝ) (c : List (Edge n)) {U A : Finset (Fin n)} (hA : cone c.reverse A ⊆ U) :
-    wt r (coneIn c U).reverse A = wt r c.reverse A ∧ cone (coneIn c U).reverse A ⊆ cone c.reverse A := by
+theorem mwt_coneIn_reverse (r : ℝ) (c : List (Edge n)) {U A : Finset (Fin n)} (hA : cone c.reverse A ⊆ U) :
+    mwt r (coneIn c U).reverse A = mwt r c.reverse A ∧ cone (coneIn c U).reverse A ⊆ cone c.reverse A := by
   refine ⟨?_, cone_coneIn_reverse_subset c U A⟩
-  have h := wt_coneIn_reverse_append r c [] hA
+  have h := mwt_coneIn_reverse_append r c [] hA
   rwa [List.append_nil, List.append_nil] at h
 
 /-- The weight of two words, one after the other. -/
-theorem wt_append_le {r : ℝ} (hr : 1 < r) (c c' : List (Edge n)) {A : Finset (Fin n)} {b : ℝ}
-    (h : ∀ B ⊆ cone c A, wt r c' B ≤ b) : wt r (c ++ c') A ≤ wt r c A * b := by
+theorem mwt_append_le {r : ℝ} (hr : 1 < r) (c c' : List (Edge n)) {A : Finset (Fin n)} {b : ℝ}
+    (h : ∀ B ⊆ cone c A, mwt r c' B ≤ b) : mwt r (c ++ c') A ≤ mwt r c A * b := by
   induction c generalizing A with
   | nil =>
     rcases A.eq_empty_or_nonempty with rfl | hA
-    · have h1 : wt r ([] ++ c') ∅ = wt r ([] : List (Edge n)) ∅ * b := by
-        rw [GridWeak.wt_empty, GridWeak.wt_empty, zero_mul]
+    · have h1 : mwt r ([] ++ c') ∅ = mwt r ([] : List (Edge n)) ∅ * b := by
+        rw [GridWeak.mwt_empty, GridWeak.mwt_empty, zero_mul]
       exact h1.le
-    · have h1 : wt r ([] : List (Edge n)) A = 1 := ite_eq_right hA.ne_empty
+    · have h1 : mwt r ([] : List (Edge n)) A = 1 := ite_eq_right hA.ne_empty
       rw [List.nil_append, h1, one_mul]
       exact h A (Finset.Subset.refl A)
   | cons e c ih =>
     rw [GridWeak.cone_cons] at h
-    have h1 : wt r (c ++ c') (pullback A e.1.1 e.1.2) ≤ wt r c (pullback A e.1.1 e.1.2) * b :=
+    have h1 : mwt r (c ++ c') (pullback A e.1.1 e.1.2) ≤ mwt r c (pullback A e.1.1 e.1.2) * b :=
       ih fun B hB => h B (hB.trans (cone_mono c (pullback_fst_subset e A)))
-    have h2 : wt r (c ++ c') (pullback A e.1.2 e.1.1) ≤ wt r c (pullback A e.1.2 e.1.1) * b :=
+    have h2 : mwt r (c ++ c') (pullback A e.1.2 e.1.1) ≤ mwt r c (pullback A e.1.2 e.1.1) * b :=
       ih fun B hB => h B (hB.trans (cone_mono c (pullback_snd_subset e A)))
-    have hc : 0 ≤ if Crosses A (e.1.1, e.1.2) then eta r else 1 := by
-      split_ifs
-      exacts [(zero_lt_eta hr).le, zero_le_one]
-    rw [List.cons_append, GridWeak.wt_cons, GridWeak.wt_cons]
-    unfold gateAct
+    have hb : 0 ≤ b := (GridWeak.mwt_empty r c').symm.le.trans (h ∅ (Finset.empty_subset _))
+    rw [List.cons_append, GridWeak.mwt_cons, GridWeak.mwt_cons]
+    unfold maxAct
     rw [mul_assoc]
-    refine mul_le_mul_of_nonneg_left ?_ hc
-    linarith only [h1, h2]
+    refine mul_le_mul_of_nonneg_left (max_le ?_ ?_) (GridWeak.factor_nonneg hr _)
+    · exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hb)
+    · exact h2.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hb)
 
 /-! ## Layers -/
 
@@ -682,8 +668,8 @@ theorem chanList_slab_reverse (t : ℕ) (α : Type*) [Fintype α] [DecidableEq �
   rw [chanList_append, chanList_append, hr, hl']
 
 /-- Disjoint gates commute. -/
-private theorem gateAct_comm (r : ℝ) {e e' : Edge n} (h : GateDisjoint e e') (F : Finset (Fin n) → ℝ) :
-    gateAct r e (gateAct r e' F) = gateAct r e' (gateAct r e F) := by
+private theorem maxAct_comm {r : ℝ} (hr : 1 < r) {e e' : Edge n} (h : GateDisjoint e e') (F : Finset (Fin n) → ℝ) :
+    maxAct r e (maxAct r e' F) = maxAct r e' (maxAct r e F) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hc : ∀ (A : Finset (Fin n)) (a b u v : Fin n), a ≠ u → b ≠ u →
       (Crosses (pullback A u v) (a, b) ↔ Crosses A (a, b)) := fun A a b u v ha hb => by
@@ -700,34 +686,34 @@ private theorem gateAct_comm (r : ℝ) {e e' : Edge n} (h : GateDisjoint e e') (
       · simp only [ite_eq_left hxu, ite_eq_right hxa, ite_eq_right hav.symm]
       · simp only [ite_eq_right hxu, ite_eq_right hxa]
   funext A
-  unfold gateAct
+  unfold maxAct
   simp only [hc A _ _ _ _ h1 h3, hc A _ _ _ _ h2 h4, hc A _ _ _ _ h1.symm h2.symm, hc A _ _ _ _ h3.symm h4.symm]
   rw [hp A _ _ _ _ h1 h2 h3 h4, hp A _ _ _ _ h2 h1 h4 h3, hp A _ _ _ _ h3 h4 h1 h2,
-    hp A _ _ _ _ h4 h3 h2 h1]
-  ring
+    hp A _ _ _ _ h4 h3 h2 h1, ← mul_max_of_nonneg _ _ (GridWeak.factor_nonneg hr _),
+    ← mul_max_of_nonneg _ _ (GridWeak.factor_nonneg hr _), max_max_max_comm, mul_left_comm]
 
 /-- A layer of disjoint gates acts in the same way in either order. -/
-private theorem schedAct_reverse (r : ℝ) {G : List (Edge n)} (hG : G.Pairwise GateDisjoint)
-    (F : Finset (Fin n) → ℝ) : schedAct r G.reverse F = schedAct r G F := by
+private theorem foldr_maxAct_reverse {r : ℝ} (hr : 1 < r) {G : List (Edge n)} (hG : G.Pairwise GateDisjoint)
+    (F : Finset (Fin n) → ℝ) : G.reverse.foldr (maxAct r) F = G.foldr (maxAct r) F := by
   refine (List.reverse_perm G).foldr_eq' (fun e he e' he' z => ?_) F
   rcases eq_or_ne e e' with h | h
   · rw [h]
   · have hsym : Std.Symm (GateDisjoint (n := n)) := ⟨fun _ _ d => gateDisjoint_symm d⟩
-    exact gateAct_comm r (hG.forall (List.mem_reverse.1 he') (List.mem_reverse.1 he) h.symm) z
+    exact maxAct_comm hr (hG.forall (List.mem_reverse.1 he') (List.mem_reverse.1 he) h.symm) z
 
-private theorem wt_append (r : ℝ) (G H : List (Edge n)) : wt r (G ++ H) = schedAct r G (wt r H) := by
-  unfold wt
+private theorem mwt_append (r : ℝ) (G H : List (Edge n)) : mwt r (G ++ H) = G.foldr (maxAct r) (mwt r H) := by
+  unfold mwt
   exact List.foldr_append
 
-theorem wt_slab_reverse {r : ℝ} (_hr : 1 < r) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (a b : ℕ)
-    (A : Finset (Fin (L ^ D))) : wt r (slab L D σ (2 * D * a) (2 * D * b)).reverse A =
-      wt r (slab L D (revOrder D σ) 0 (2 * D * b)) A := by
-  have h : wt r (slab L D σ (2 * D * a) (2 * D * b)).reverse = wt r (slab L D (revOrder D σ) 0 (2 * D * b)) := by
-    refine slab_reverse_rel (R := fun l l' => wt r l = wt r l') rfl (fun c l l' hc hl => ?_) σ (revOrder D σ)
+theorem mwt_slab_reverse {r : ℝ} (hr : 1 < r) {σ : ℕ → Fin D × Fin 2} (hσ : IsBrickOrder D σ) (a b : ℕ)
+    (A : Finset (Fin (L ^ D))) : mwt r (slab L D σ (2 * D * a) (2 * D * b)).reverse A =
+      mwt r (slab L D (revOrder D σ) 0 (2 * D * b)) A := by
+  have h : mwt r (slab L D σ (2 * D * a) (2 * D * b)).reverse = mwt r (slab L D (revOrder D σ) 0 (2 * D * b)) := by
+    refine slab_reverse_rel (R := fun l l' => mwt r l = mwt r l') rfl (fun c l l' hc hl => ?_) σ (revOrder D σ)
       (2 * D * a) (2 * D * b) 0 fun _ ht => revOrder_eq hσ a ht
-    have hl' : wt r l = wt r l' := hl
-    change wt r (c.reverse ++ l) = wt r (c ++ l')
-    rw [wt_append, wt_append, hl', schedAct_reverse r hc]
+    have hl' : mwt r l = mwt r l' := hl
+    change mwt r (c.reverse ++ l) = mwt r (c ++ l')
+    rw [mwt_append, mwt_append, hl', foldr_maxAct_reverse hr hc]
   exact congrFun h A
 
 end StrongKDesign.GridK

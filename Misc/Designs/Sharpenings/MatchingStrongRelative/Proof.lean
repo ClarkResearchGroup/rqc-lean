@@ -8,7 +8,7 @@ import Designs.Weak.Relative.HigherMoments.Matchings.Proof
 /-!
 # Random matchings, strong relative error: the sharp depth at fixed `k`
 
-**`strongRelMatchingSharp`** proves the statement in `Statement.lean`. The two other bounds are
+**`strongRelMatchingSharp`** proves the statement in `Statement.lean`. The other bounds are
 `strongRelMatchingSharpLower` (`LowerSharp.lean`) and `strongRelMatchingPairOrder`, `strongRelMatchingOrderLower`
 (`PairOrder.lean`).
 
@@ -98,7 +98,7 @@ theorem two_pow_mul_exp_pow_le {s η : ℝ} (hs : 0 < s) {n T : ℕ} (hT : (s + 
   linarith only [h2]
 
 /-- **The arithmetic of the sufficient depth.** -/
-theorem exists_split {k : ℕ} (hk : 2 ≤ k) {η ε C : ℝ} (hη : 0 < η) (hε : 0 < ε) (hC : 0 ≤ C) :
+theorem exists_split {k : ℕ} (hk : 2 ≤ k) {η ε C : ℝ} (hη : 0 < η) (hε : 0 < ε) (_hC : 0 ≤ C) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ n₀ : ℕ, ∀ n T : ℕ, n₀ ≤ n → (sharpRate k + η) * n ≤ T →
       ∃ T₁ T₂ : ℕ, T₂ + T₁ = T ∧ 5 * 10 ^ 6 * Real.log (2 : ℕ) * relCount k n 1 ≤ T₁ ∧
         ∑ j ∈ Finset.Icc 1 k, √C * √(2 * (j.factorial : ℝ)) * ((2 : ℕ) : ℝ) ^ (n * j) *

@@ -87,6 +87,7 @@ theorem conj (h : GramTriple A Z B) (P R : Matrix ι ι ℂ) :
   rw [h2] at h1
   exact h1
 
+omit [DecidableEq ι] in
 /-- **Simultaneous Kraus maps** preserve the property. -/
 theorem kraus (h : GramTriple A Z B) {κ : Type*} (s : Finset κ) (P R : κ → Matrix ι ι ℂ) :
     GramTriple (∑ i ∈ s, P i * A * (P i)ᴴ) (∑ i ∈ s, P i * Z * (R i)ᴴ) (∑ i ∈ s, R i * B * (R i)ᴴ) := by
