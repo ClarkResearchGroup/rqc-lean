@@ -122,7 +122,7 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
 {\small For trees, large $b$ means at least order $q^2\log q^2$ for sweeps ($b\ge16$ for qubits) and at least order $q^4$ for random edges ($b\ge43$ for qubits). Strong additive error then takes at least $e^{c\sqrt{\log n}}$ sweeps, if the same sweep is repeated, or $n\,e^{c\sqrt{\log n}}$ random edges. Intermediate $b$ starts at $q^2$ for random edges and just above $q^2$ for sweeps, and, for qubits, ends at $13$ for sweeps and $34$ for random edges. We do not expect the strong bounds there to be sharp, and they are not fully formalized in Lean; the one for sweeps is for one sweep of $O(1)$ layers, repeated. For large $b$, the lower bounds are in Lean for sweeps with $q=2$, $b\ge17$ and for random edges with $b\ge8q^4$.}
 
 \newpage
-\textbf{Table 2. Sufficient size for every $k\ge2$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$.
+\textbf{Table 2. Sufficient size for $2\le k\le n$}, for qubits, up to factors as in Table 1. $T_2$: size at which the same architecture is a strong 2-design with additive error $c/k^4$. Blocks, \textbf{bold}, grey and \surptext{red} as in Table 1, jointly in $n$ and $k$. Where several bounds are known, the table has the one that is best for large $n$ at fixed $k$.
 
 {\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.17}
 \begin{tabular}{@{}L{6.35cm}L{3.2cm}L{5.1cm}L{2.75cm}@{}}
@@ -130,19 +130,19 @@ Complete $b$-ary tree, \ $b<q^2$ & \sharpval{\log n} & \sharpval{\log n} & \shar
  & Weak relative & Strong additive & Strong relative\\
 \midrule
 Any fixed circuit (blocks) & \sharpval{k+\log n} & $nk$ & $nk$\\
-\quad one block repeated, max $d$ gates per site & \sharpval{k+\log n} & $\surp{T_2}\mathbin{\surp{+}}d^2\log^2(d)\,k\log k\,\log(nk)$ & $nk$\\
-\quad 1D brickwork & \conc{\sharpval{k+\log n}}{1} & $n+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
-\quad $D$-dimensional brickwork, $D\ge2$ & $k+\log n$ & $n^{1/D}+k\log k\,\log(nk)$ & \sharpval{nk/\log k}\\
+\quad one block repeated, max $d$ gates per site & \sharpval{k+\log n} & $\surp{T_2}\mathbin{\surp{+}}d^2\log^2(d)\,k\log k\,\log n$ & $nk$\\
+\quad 1D brickwork & \conc{\sharpval{k+\log n}}{1} & $n+k\log k\,\log n$ & \sharpval{nk/\log k}\\
+\quad $D$-dimensional brickwork, $D\ge2$ & $k+\log n$ & $n^{1/D}+k\log k\,\log n$ & \sharpval{nk/\log k}\\
 \midrule
-Random edges, any connected graph (gates) & $\frac{\edges}{\mincut}\,(k+\log n)\log k$ & $\surp{T_2}\mathbin{\surp{+}}\frac{\edges}{\mincut}\,k\log k\,\log(nk)$ & \sharpval{\frac{\edges}{\mincut}\,nk}\\
-\quad bounded degree & $n\,(k+\log n)\log k$ & $T_2+n\,k\log k\,\log(nk)$ & \sharpval{n^2k}\\
-Random pairs (gates) & \conc{\sharpval{n\,(k+\log n)}}{1} & $n\,k\log k\,\log(nk)$ & \known{\sharpval{n^2k}}{4,6}\\
-Perfect matching (layers) & $k+\log n$ & $k\log k\,\log(nk)$ & \sharpval{nk/\log\min(n,k)}\\
+Random edges, any connected graph (gates) & $\frac{\edges}{\mincut}\,(k+\log n)\log k$ & $\surp{T_2}\mathbin{\surp{+}}\frac{\edges}{\mincut}\,k\log k\,\log n$ & \sharpval{\frac{\edges}{\mincut}\,nk}\\
+\quad bounded degree & $n\,(k+\log n)\log k$ & $T_2+n\,k\log k\,\log n$ & \sharpval{n^2k}\\
+Random pairs (gates) & \conc{\sharpval{n\,(k+\log n)}}{1} & $n\,(\log n+k^2\log k)$ & \known{\sharpval{n^2k}}{4,6}\\
+Perfect matching (layers) & $k+\log n$ & $\log n+k^2\log k$ & \sharpval{nk/\log k}\\
 \bottomrule
 \end{tabular}}
 
 \smallskip
-The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. In 1D and for matchings they are sufficient for every $k$. For $D\ge2$ they are for $k\le e^{cn^{1/D}}$, if the two layers of each direction follow each other; for larger $k$, $nk$ is sufficient. That the orders in bold are also necessary is known for $k\le2^{cn}$. The weak relative bounds for matchings and random pairs are in Lean for $k\le2^{n/8}$; for larger $k$, an extra factor $\log k$ is sufficient. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
+The weak relative bounds for all fixed circuits and for random edges extend the method of [1]. The strong relative bounds for brickwork and matchings use a bound of [1] on how fast polynomials of high degree in $U$ and $\bar U$ decay. For $D\ge2$ the two layers of each direction must follow each other. The strong additive bounds also hold if the type of each query ($U$, $U^\dagger$, $U^T$, $\bar U$) is chosen in superposition.
 
 \medskip
 {\small\textbf{Papers cited in Tables 1 and 2} (not a bibliography).
@@ -154,7 +154,7 @@ The weak relative bounds for all fixed circuits and for random edges extend the 
 [6] T. Baer, J. Haah, \emph{Random unitary circuits with constant spectral gap}, arXiv:2607.20919.
 [7] N. Laracuente, \emph{Relative Entropy Decay Composition for Sequential Quantum Dynamics and Approximate Unitary Designs}, arXiv:2510.08537v4.
 [1], [2], [3] and [7] appeared in December 2026. For qubits, [3, App.~C.9] also has $\log n$ for weak relative error at $k=2$ on every graph whose balls grow polynomially with the radius, if a sweep has $O(1)$ layers. For weak additive error, [7, Thm.~13] shows that $O(k\log(nk))$ blocks of $O(1)$ layers are enough for any fixed circuit.
-The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1] for $k\le2^n$. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
+The weak relative bounds for 1D brickwork and random pairs in Table 2 are in [1]. Where [4] is cited with another paper, it turns the spectral gap proved there into strong error.}
 
 \newpage
 \textbf{Table 3. Sharp constants: leading term for large $n$ at fixed $k$}, for qubits, in layers unless a row says gates or blocks. \surptext{\textbf{Red}}: a surprise to us. A single value is both necessary and sufficient to leading order. $a\le{?}\le b$: $a$ is necessary and $b$ is sufficient. ``?'': no bounds within a factor of 10. A ditto mark ($''$) means the same as the entry above. No grey here: none of these constants was found as a two-sided theorem on unitary designs.
@@ -178,7 +178,7 @@ matching & \mbox{$k\in\{3,4,5\}$} & \plainval{''} & \plainval{''} & \rng{2.67\lo
  & $k\ge6$ & \plainval{''} & \plainval{''} & $''$ & \plainval{\dfrac{k\log2}{\log\frac{(k+2)(k+3)(k+4)}{48}}\,n}\\[13pt]
 \midrule
 Random pairs & $k=2$ & \plainval{0.42\,n\log n} & \plainval{0.83\,n\log n} & \plainval{1.25\,n\log n} & \plainval{1.16\,n^2}\\
-(gates) & $k\ge3$ & ? & ? & ? & \rng{0.31\,kn^2}{0.58\,kn^2}\\
+(gates) & $k\ge3$ & \rng{0.42\,n\log n}{2.5\,n\log n} & ? & \rng{1.25\,n\log n}{2.5\,n\log n} & \rng{0.31\,kn^2}{0.58\,kn^2}\\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{Fastest and slowest architectures}}\\[2pt]
 Fastest circuit\newline (layers) & $k=2$ & \by{0.55\log n}{perfect matching} & \by{1.09\log n}{perfect matching} & \by{2.67\log n}{perfect matching} & \by{1.51\,n}{perfect matching}\\\addlinespace[3.5pt]
