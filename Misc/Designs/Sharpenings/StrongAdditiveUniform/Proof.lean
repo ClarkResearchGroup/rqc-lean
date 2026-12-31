@@ -130,8 +130,8 @@ open UnifAdd
 
 /-- **Coherent `k`-designs from random perfect matchings, with a coefficient of `log n` that does not depend on `k`.** -/
 theorem matchingStrongAddSharp : MatchingStrongAddSharp := by
-  intro q η hq hη
-  obtain ⟨C, C₂, β, z, a, n₀, hC, hC₂, hgood⟩ := exists_good_matchCircuit hq hη
+  intro q hq
+  obtain ⟨C, C₂, β, z, a, n₀, hC, hC₂, hgood⟩ := exists_good_matchCircuit hq
   obtain ⟨A, hA, hhalf⟩ := Circuit.Good.two_halves hq hC
   obtain ⟨C₀, hC₀, hold⟩ := matchingDesign q hq
   have hl0 : 0 ≤ Real.log ((n₀ : ℝ) + 1) := Real.log_nonneg (by linarith only [Nat.cast_nonneg (α := ℝ) n₀])
@@ -148,8 +148,8 @@ theorem matchingStrongAddSharp : MatchingStrongAddSharp := by
   have hlg : 0 < Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) := log_two_sub_pos hq
   have hlu : 0 < Real.log (((q : ℝ) ^ 2 + 1) / 2) := log_half_pos hq
   have hru : 1 / rateU q = ((q : ℝ) ^ 2 + 1) / 2 := one_div_div _ _
-  have hlead : 0 ≤ (1 + η) * ((2 / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) + 1 / Real.log (((q : ℝ) ^ 2 + 1) / 2)) * Real.log n) :=
-    mul_nonneg (by linarith only [hη]) (mul_nonneg (by positivity) hlogn)
+  have hlead : 0 ≤ (2 / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) + 1 / Real.log (((q : ℝ) ^ 2 + 1) / 2)) * Real.log n :=
+    mul_nonneg (by positivity) hlogn
   rw [← hS] at hT
   by_cases hbig : n₀ ≤ n ∧ Real.exp (A * (k + Real.log (1 / ε))) ≤ n
   · have G := hgood n hbig.1 hn he
@@ -157,14 +157,11 @@ theorem matchingStrongAddSharp : MatchingStrongAddSharp := by
       rw [← hS, mul_one, hru]
       have h3 : 0 ≤ (2 * C₂ + C₀ * (2 + Real.log (n₀ + 1) + A)) * (k * Real.log (2 * k) * S - 1) :=
         mul_nonneg (by linarith only [hC₂, hB]) (by linarith only [hRS])
-      have h4 : 0 ≤ η * (2 * (Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)))) := by positivity
-      have h5 : (1 + η) * ((2 / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) + 1 / Real.log (((q : ℝ) ^ 2 + 1) / 2)) * Real.log n) =
+      have h5 : (2 / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) + 1 / Real.log (((q : ℝ) ^ 2 + 1) / 2)) * Real.log n =
           2 * (Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1))) +
-            2 * ((1 + η) * (Real.log n / (2 * Real.log (((q : ℝ) ^ 2 + 1) / 2)))) +
-              η * (2 * (Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)))) := by
+            2 * (Real.log n / (2 * Real.log (((q : ℝ) ^ 2 + 1) / 2))) := by
         field_simp
-        ring
-      linarith only [hT, h3, h4, h5, hB])
+      linarith only [hT, h3, h5, hB])
     have h := isCoherentDesign_match_of_law hn hpos h1 h2
     rwa [show T / 2 + (T - T / 2) = T by omega, lift_error hε (by positivity)] at h
   · refine hold k n ε hk hn hε hε1 T (le_trans ?_ hT)
@@ -180,8 +177,8 @@ theorem matchingStrongAddSharp : MatchingStrongAddSharp := by
 
 /-- **Coherent `k`-designs from random pairs of sites, with a coefficient of `n log n` that does not depend on `k`.** -/
 theorem pairsStrongAddSharp : PairsStrongAddSharp := by
-  intro q η hq hη
-  obtain ⟨C, C₂, β, z, a, n₀, hC, hC₂, hgood⟩ := exists_good_pairCircuit hq hη
+  intro q hq
+  obtain ⟨C, C₂, β, z, a, n₀, hC, hC₂, hgood⟩ := exists_good_pairCircuit hq
   obtain ⟨A, hA, hhalf⟩ := Circuit.Good.two_halves hq hC
   obtain ⟨C₀, hC₀def⟩ : ∃ C₀ : ℝ, C₀ = 2 * randomEdgePolyC q := ⟨_, rfl⟩
   have hC₀ : 0 ≤ C₀ := by
@@ -204,21 +201,18 @@ theorem pairsStrongAddSharp : PairsStrongAddSharp := by
   have hρ0 : 0 < ρ := by linarith only [hρ, rateU_le hq]
   have hρ' : 1 - 2 / ((q : ℝ) ^ 2 + 1) = ρ := hρ.symm
   rw [← hS, hρ'] at hT
-  have hlead : 0 ≤ (1 + η) * (3 / (2 * ρ) * (n * Real.log n)) :=
-    mul_nonneg (by linarith only [hη]) (mul_nonneg (by positivity) hnl)
+  have hlead : 0 ≤ 3 / (2 * ρ) * (n * Real.log n) := mul_nonneg (by positivity) hnl
   by_cases hbig : n₀ ≤ n ∧ Real.exp (A * (k + Real.log (1 / ε))) ≤ n
   · have G := hgood n hn hbig.1
     obtain ⟨hpos, h1, h2⟩ := hhalf n _ _ _ _ _ _ _ G k ε hk hε hε1 hbig.2 T (by
       rw [← hS, ← hρ]
       have h3 : 0 ≤ (2 * C₂ + C₀ * (2 + Real.log (n₀ + 1) + A)) * n * (k * Real.log (2 * k) * S - 1) :=
         mul_nonneg (mul_nonneg (by linarith only [hC₂, hB]) hn0.le) (by linarith only [hRS])
-      have h4 : 0 ≤ η * (n * Real.log n / (2 * ρ)) := by positivity
-      have h5 : (1 + η) * (3 / (2 * ρ) * (n * Real.log n)) = 2 * ((1 + η) * (n * Real.log n / (2 * ρ))) +
-          2 * (n * Real.log n / (4 * ρ)) + η * (n * Real.log n / (2 * ρ)) := by
+      have h5 : 3 / (2 * ρ) * (n * Real.log n) = 2 * (n * Real.log n / (2 * ρ)) + 2 * (n * Real.log n / (4 * ρ)) := by
         field_simp
         ring
       have h6 := mul_nonneg hB hn0.le
-      linarith only [hT, h3, h4, h5, h6])
+      linarith only [hT, h3, h5, h6])
     have h := isCoherentDesign_pairs_of_law hq hn hpos h1 h2
     rwa [show T / 2 + (T - T / 2) = T by omega, lift_error hε (by positivity)] at h
   · refine randomEdgeAllToAllConstCasc q k hq hk n ε T hn hε hε1 (le_trans ?_ hT)

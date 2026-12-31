@@ -58,7 +58,7 @@ theorem Circuit.Good.sector_err {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ C
     exact mul_nonneg (by linarith only [hC]) (mul_nonneg hC0.le (by linarith only [hh]))
   have hCw : 0 ≤ C * (w + 2) := mul_nonneg hC0.le (by linarith only [hw0])
   have hCh : 0 ≤ C * (h + 6) := mul_nonneg hC0.le (by linarith only [hh])
-  refine ⟨A₀ + 14 + (h + 5) + 5 * (C * (w + 2)) + 2 * (C * (h + 6)) + 8 * C + 2, by linarith only [hA₀, hh, hCw, hCh, hC], ?_⟩
+  refine ⟨A₀ + 28 + (h + 5) + 5 * (C * (w + 2)) + 2 * (C * (h + 6)) + 8 * C + 2, by linarith only [hA₀, hh, hCw, hCh, hC], ?_⟩
   intro n 𝒞 u t₁ t₂ β z a G k L hk hkL hn
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hL : 2 ≤ L := hk2.trans hkL
@@ -70,10 +70,11 @@ theorem Circuit.Good.sector_err {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ C
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hq2])
   have hlz : 0 ≤ Real.log (1 / z) := le_trans (by positivity) G.le_log_z
   have hlqC : Real.log q ≤ C := by linarith only [G.a_ge, G.a_le, hlq, hlz]
-  have big : ∀ c : ℝ, c ≤ A₀ + 14 + (h + 5) + 5 * (C * (w + 2)) + 2 * (C * (h + 6)) + 8 * C + 2 → Real.exp (c * L) ≤ n :=
+  have big : ∀ c : ℝ, c ≤ A₀ + 28 + (h + 5) + 5 * (C * (w + 2)) + 2 * (C * (h + 6)) + 8 * C + 2 → Real.exp (c * L) ≤ n :=
     fun c hc => (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hc hL0.le)).trans hn
   have hnA := big A₀ (by linarith only [hh, hCw, hCh, hC])
   have hn14 := big 14 (by linarith only [hA₀, hh, hCw, hCh, hC])
+  have hn28 := big 28 (by linarith only [hA₀, hh, hCw, hCh, hC])
   have hnh := big (h + 5) (by linarith only [hA₀, hCw, hCh, hC])
   have hnw := (le_exp_self _).trans (big (4 * (C * (w + 2))) (by linarith only [hA₀, hh, hCw, hCh, hC]))
   have hnC := (le_exp_self _).trans (big (C * (h + 6)) (by linarith only [hA₀, hh, hCw, hCh, hC]))
@@ -148,11 +149,11 @@ theorem Circuit.Good.sector_err {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ C
     rw [hm]
     exact (Nat.ceil_lt_add_one (mul_nonneg hwL (by positivity))).le.trans
       (add_le_add (mul_le_mul_of_nonneg_left hc₀C hwL) le_rfl)
-  obtain ⟨T₁, hT₁, hgrow⟩ := G.grows (Real.exp (-(7 * L))) (by
-      rw [one_div, Real.exp_neg]
+  obtain ⟨T₁, hT₁, hgrow⟩ := G.grows (Real.exp (-(7 * L))) (Real.exp_pos _) (by
+      rw [← Real.exp_nat_mul, show ((2 : ℕ) : ℝ) * -(7 * L) = -(14 * L) by push_cast; ring, one_div, Real.exp_neg]
       refine inv_anti₀ (Real.exp_pos _) (Real.le_sqrt_of_sq_le ?_)
       rw [← Real.exp_nat_mul]
-      refine le_trans (Real.exp_le_exp.2 (le_of_eq ?_)) hn14
+      refine le_trans (Real.exp_le_exp.2 (le_of_eq ?_)) hn28
       push_cast
       ring) (Real.exp_le_one_iff.2 (by linarith only [hL0]))
   have hlogg : Real.log (2 / Real.exp (-(7 * L))) ≤ 8 * L := by

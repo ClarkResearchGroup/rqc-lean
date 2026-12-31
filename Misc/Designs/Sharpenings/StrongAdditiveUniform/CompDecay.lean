@@ -13,7 +13,7 @@ by `J' log (3 n / J') ≤ J log (1/z)`.
 ## Main results
 
 * **`exists_compDecays_pairCircuit`**: gates on random pairs, after `n log n / (4 (1 - u))` gates, `u = 2/(q² + 1)`;
-* **`exists_compDecays_matchCircuit`**: random perfect matchings, after `(1 + η) log n / (2 log (1/u))` layers.
+* **`exists_compDecays_matchCircuit`**: random perfect matchings, after `log n / (2 log (1/u))` layers.
 -/
 
 open Matrix Finset
@@ -289,91 +289,185 @@ theorem compNorm_layerAvg_le_of_nonempty (hq : 2 ≤ q) (hn : Even n) (π : Equi
   refine mul_le_mul_of_nonneg_left ((oneGate_hsNorm_sum_le _ _).trans (sum_le_sum fun σ _ => ?_)) hf
   exact compNorm_matchLayer_le_of_nonempty hq hn π σ hB hy hρ hθ h
 
-/-- **The bound after `T` layers.** `c T B` is the component on `B` in units of `N`. -/
-theorem match_induct (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {c : ℕ → Finset (Fin n) → ℝ} {r g z ρ : ℝ} {J : ℕ}
+/-- **One layer, with the exact rate.** The bound `z` per site becomes `z (u + 8 z)`. The gap in `rate_step` is `8 z + 10 d/u²`
+with `d² = 2 |B|/n`; the second part goes into the term `√(|B|/n)/5`. -/
+theorem scalar_step_exact (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {B : Finset (Fin n)} (hB : 1 ≤ B.card) {z ρ : ℝ}
+    (hz0 : 0 ≤ z) (hz : z ≤ rateU q ^ 2 / 1000) (hρ0 : 0 ≤ ρ)
+    (hη : 2 * ((B.card : ℝ) / n) ≤ (rateU q ^ 2 / 100) ^ 2) :
+    StrongKDesign.permAvg n (fun σ =>
+        oneW q (z + Real.sqrt (2 * ((B.card : ℝ) / n)) / 5) ^ (B.card - 2 * insideCount B σ) *
+            twoW q (z + Real.sqrt (2 * ((B.card : ℝ) / n)) / 5) ^ insideCount B σ +
+          ρ * ((rateU q + rateA q) ^ (B.card - 2 * insideCount B σ) * (1 + 2 * rateA q) ^ insideCount B σ)) ≤
+      (z * (rateU q + 8 * z) + 1 / 5 * Real.sqrt ((B.card : ℝ) / n)) ^ B.card + ρ := by
+  have hu0 := rateU_pos q
+  have hu1 := rateU_le hq
+  have ha0 := rateA_pos q
+  have ha1 : rateA q ≤ 1 / 2 := (rateA_le hq).trans (by norm_num)
+  have hua := rateU_add_rateA_le hq
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hw : (0 : ℝ) < B.card := by exact_mod_cast hB
+  have hu2 : 0 < rateU q ^ 2 := pow_pos hu0 2
+  have hu2' : rateU q ^ 2 ≤ 1 := pow_le_one₀ hu0.le (by linarith only [hu1])
+  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = (B.card : ℝ) / n := ⟨_, rfl⟩
+  have hx0 : 0 < x := by
+    rw [hx]
+    positivity
+  rw [← hx] at hη ⊢
+  obtain ⟨d, hd⟩ : ∃ d : ℝ, d = Real.sqrt (2 * x) := ⟨_, rfl⟩
+  have hd0 : 0 < d := by
+    rw [hd]
+    exact Real.sqrt_pos.2 (by positivity)
+  have hdsq : d ^ 2 = 2 * x := by
+    rw [hd]
+    exact Real.sq_sqrt (by positivity)
+  have hdle : d ≤ rateU q ^ 2 / 100 := by
+    rw [hd]
+    exact Real.sqrt_le_iff.2 ⟨by positivity, hη⟩
+  rw [← hd]
+  -- the gap
+  obtain ⟨p, hp⟩ : ∃ p : ℝ, p = 10 * d / rateU q ^ 2 := ⟨_, rfl⟩
+  have hpu : p * rateU q ^ 2 = 10 * d := by rw [hp, div_mul_cancel₀ _ hu2.ne']
+  have hp0 : 0 < p := by rw [hp]; positivity
+  have hp1 : p ≤ 1 / 10 := by
+    rw [hp, div_le_iff₀ hu2]
+    linarith only [hdle]
+  have hz' : z ≤ 1 / 1000 := by linarith only [hz, hu2']
+  obtain ⟨g, hg⟩ : ∃ g : ℝ, g = 8 * z + p := ⟨_, rfl⟩
+  have hg0 : 0 < g := by linarith only [hg, hz0, hp0]
+  have hg1 : rateU q + g ≤ 3 / 5 := by linarith only [hg, hu1, hp1, hz']
+  have hzg : z ≤ g / 8 := by linarith only [hg, hp0]
+  have hdg : d ≤ g * rateU q ^ 2 / 10 := by
+    have := mul_nonneg hz0 hu2.le
+    rw [hg]
+    linarith only [this, hpu]
+  have hy0 : 0 < z + d / 5 := by positivity
+  have hA : 0 < oneW q (z + d / 5) := by
+    unfold oneW
+    positivity
+  have hD : 0 ≤ twoW q (z + d / 5) := by
+    unfold twoW
+    positivity
+  rw [permAvg_add, permAvg_const_mul]
+  refine add_le_add ?_ ?_
+  · refine (permAvg_weight_le hn h2 B hA hD).trans ?_
+    rw [← hx]
+    refine pow_le_pow_left₀ (mul_pos hA (Real.exp_pos _)).le ?_ _
+    have k1 : oneW q (z + d / 5) * Real.exp (max 1 (twoW q (z + d / 5) / oneW q (z + d / 5) ^ 2) * (x / 2)) ≤
+        (rateU q + g) * (z + d / 5) :=
+      rate_step hu0 hu1 ha0 ha1 hg0 (hg1.trans (by norm_num)) hz0 hzg hd0 hdg hdsq
+    have k2 : 13 / 20 * d ≤ Real.sqrt x := by
+      refine Real.le_sqrt_of_sq_le ?_
+      rw [mul_pow, hdsq]
+      linarith only [hx0]
+    have k3 : p * z ≤ d / 100 := by
+      have := mul_le_mul_of_nonneg_left hz hp0.le
+      linarith only [this, hpu]
+    have k4 := mul_le_mul_of_nonneg_right hg1 (show 0 ≤ d / 5 by positivity)
+    have e : (rateU q + g) * (z + d / 5) = z * (rateU q + 8 * z) + p * z + (rateU q + g) * (d / 5) := by
+      rw [hg]
+      ring
+    rw [e] at k1
+    linarith only [k1, k2, k3, k4]
+  · refine mul_le_of_le_one_right hρ0 ?_
+    refine (permAvg_weight_le hn h2 B (by positivity) (by positivity)).trans ?_
+    rw [← hx]
+    exact pow_le_one₀ (by positivity)
+      (rest_step hu0 hu1 ha0 ha1 hua hg0 (by linarith only [hg1, hu0]) hd0 hdg hdsq)
+
+/-- The recursion `z ↦ z (u + 8 z)` loses only a factor `2` against `z u^T`. -/
+theorem exact_rate_step {u z s : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 2 / 5) (hz0 : 0 ≤ z) (hz : z ≤ u ^ 2 / 1000) (hs0 : 0 ≤ s)
+    (hs1 : s ≤ 1) : z * (s * (2 - s)) * (u + 8 * (z * (s * (2 - s)))) ≤ z * (s * u * (2 - s * u)) := by
+  have h1 : 0 ≤ 2 - s := by linarith only [hs1]
+  have h2 : (2 - s) * (2 - s) ≤ 2 * 2 := mul_le_mul (by linarith only [hs0]) (by linarith only [hs0]) h1 two_pos.le
+  have h3 : 32 * z ≤ u * (1 - u) := by nlinarith only [hz, hu0, hu1]
+  have h4 : 8 * z * ((2 - s) * (2 - s)) ≤ u * (1 - u) :=
+    (mul_le_mul_of_nonneg_left h2 (by linarith only [hz0])).trans (by linarith only [h3])
+  have h5 := mul_le_mul_of_nonneg_left h4 (show 0 ≤ z * (s * s) from mul_nonneg hz0 (mul_nonneg hs0 hs0))
+  linarith only [h5]
+
+/-- **The bound after `T` layers.** `c T B` is the component on `B` in units of `N`. The rate per layer is exactly `u`. -/
+theorem match_induct (hq : 2 ≤ q) (hn : Even n) (h2 : 2 ≤ n) {c : ℕ → Finset (Fin n) → ℝ} {z ρ : ℝ} {J : ℕ}
     (hrec : ∀ (T : ℕ) (B : Finset (Fin n)) (y ρ : ℝ), 1 ≤ B.card → 0 ≤ y → 0 ≤ ρ →
       (∀ B' : Finset (Fin n), 1 ≤ B'.card → B'.card ≤ 2 * B.card → c T B' ≤ y ^ B'.card + ρ) →
         c (T + 1) B ≤ StrongKDesign.permAvg n fun σ =>
           oneW q y ^ (B.card - 2 * insideCount B σ) * twoW q y ^ insideCount B σ +
             ρ * ((rateU q + rateA q) ^ (B.card - 2 * insideCount B σ) * (1 + 2 * rateA q) ^ insideCount B σ))
-    (hg0 : 0 < g) (hg1 : rateU q + g ≤ 7 / 10) (hgr : rateU q + g ≤ r) (hr1 : r < 1)
-    (hJ : (J : ℝ) / n ≤ (g * rateU q ^ 2 / 10) ^ 2) (hz0 : 0 ≤ z) (hz : z ≤ g / 8) (hρ0 : 0 ≤ ρ)
+    (hJ : (J : ℝ) / n ≤ (rateU q ^ 2 / 100) ^ 2) (hz0 : 0 ≤ z) (hz : z ≤ rateU q ^ 2 / 2000) (hρ0 : 0 ≤ ρ)
     (hρ : ∀ w : ℕ, J < 2 * w → z ^ w ≤ ρ) (hstart : ∀ T B, 1 ≤ B.card → B.card ≤ J → c T B ≤ z ^ B.card) :
     ∀ (T : ℕ) (B : Finset (Fin n)), 1 ≤ B.card → B.card ≤ J →
-      c T B ≤ (z * r ^ T + 1 / 5 * Real.sqrt ((B.card : ℝ) / n)) ^ B.card + ρ := by
+      c T B ≤ (z * (rateU q ^ T * (2 - rateU q ^ T)) + 1 / 5 * Real.sqrt ((B.card : ℝ) / n)) ^ B.card + ρ := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hr0 : 0 < r := by linarith only [rateU_pos q, hg0, hgr]
+  have hu0 := rateU_pos q
+  have hu1 := rateU_le hq
   intro T
+  have hs0 : 0 ≤ rateU q ^ T := pow_nonneg hu0.le T
+  have hs1 : rateU q ^ T ≤ 1 := pow_le_one₀ hu0.le (by linarith only [hu1])
+  have hzT0 : 0 ≤ z * (rateU q ^ T * (2 - rateU q ^ T)) :=
+    mul_nonneg hz0 (mul_nonneg hs0 (by linarith only [hs1]))
   induction T with
   | zero =>
     intro B hB1 hB
     refine (hstart 0 B hB1 hB).trans (le_add_of_le_of_nonneg (pow_le_pow_left₀ hz0 ?_ _) hρ0)
-    rw [pow_zero, mul_one]
-    exact le_add_of_nonneg_right (by positivity)
+    rw [pow_zero]
+    have : 0 ≤ 1 / 5 * Real.sqrt ((B.card : ℝ) / n) := by positivity
+    linarith only [this]
   | succ T ih =>
     intro B hB1 hB
+    have hs0' : 0 ≤ rateU q ^ T := pow_nonneg hu0.le T
+    have hs1' : rateU q ^ T ≤ 1 := pow_le_one₀ hu0.le (by linarith only [hu1])
+    obtain ⟨y, hy⟩ : ∃ y : ℝ, y = z * (rateU q ^ T * (2 - rateU q ^ T)) := ⟨_, rfl⟩
+    have hy0 : 0 ≤ y := by
+      rw [hy]
+      exact mul_nonneg hz0 (mul_nonneg hs0' (by linarith only [hs1']))
+    have ih' := ih hs0' hs1' (hy ▸ hy0)
+    rw [← hy] at ih'
     rcases lt_or_ge J (2 * B.card) with h | h
-    · exact (hstart (T + 1) B hB1 hB).trans ((hρ _ h).trans (le_add_of_nonneg_left (by positivity)))
-    have hz' : z * r ^ T ≤ g / 8 := (mul_le_of_le_one_right hz0 (pow_le_one₀ hr0.le hr1.le)).trans hz
-    have hx : 2 * ((B.card : ℝ) / n) ≤ (g * rateU q ^ 2 / 10) ^ 2 := by
+    · refine (hstart (T + 1) B hB1 hB).trans ((hρ _ h).trans (le_add_of_nonneg_left (pow_nonneg ?_ _)))
+      exact add_nonneg hzT0 (by positivity)
+    have hyz : y ≤ rateU q ^ 2 / 1000 := by
+      have a : rateU q ^ T * (2 - rateU q ^ T) ≤ 1 * 2 :=
+        mul_le_mul hs1' (by linarith only [hs0']) (by linarith only [hs1']) zero_le_one
+      have b := mul_le_mul_of_nonneg_left a hz0
+      rw [hy]
+      linarith only [b, hz]
+    have hx : 2 * ((B.card : ℝ) / n) ≤ (rateU q ^ 2 / 100) ^ 2 := by
       refine le_trans ?_ hJ
       rw [← mul_div_assoc]
       refine div_le_div_of_nonneg_right ?_ hn0.le
       exact_mod_cast h
-    have h1 := hrec T B (z * r ^ T + Real.sqrt (2 * ((B.card : ℝ) / n)) / 5) ρ hB1 (by positivity) hρ0
+    have h1 := hrec T B (y + Real.sqrt (2 * ((B.card : ℝ) / n)) / 5) ρ hB1 (by positivity) hρ0
       fun B' hB'1 hB' => by
         have m1 : (B'.card : ℝ) ≤ 2 * B.card := by exact_mod_cast hB'
-        refine (ih B' hB'1 (hB'.trans h)).trans (add_le_add (pow_le_pow_left₀ (by positivity) ?_ _) le_rfl)
+        refine (ih' B' hB'1 (hB'.trans h)).trans (add_le_add (pow_le_pow_left₀ (by positivity) ?_ _) le_rfl)
         have m2 : Real.sqrt ((B'.card : ℝ) / n) ≤ Real.sqrt (2 * ((B.card : ℝ) / n)) := by
           refine Real.sqrt_le_sqrt ?_
           rw [← mul_div_assoc]
           exact div_le_div_of_nonneg_right m1 hn0.le
         linarith only [m2]
-    refine h1.trans ((scalar_step hq hn h2 hB1 hg0 hg1 hgr (by positivity) hz' hρ0 hx).trans (le_of_eq ?_))
-    rw [pow_succ, mul_assoc]
+    refine h1.trans ((scalar_step_exact hq hn h2 hB1 hy0 hyz hρ0 hx).trans ?_)
+    refine add_le_add (pow_le_pow_left₀ (by positivity) (add_le_add ?_ le_rfl) _) le_rfl
+    rw [hy, pow_succ]
+    refine exact_rate_step hu0 hu1 hz0 (hz.trans ?_) hs0' hs1'
+    have := sq_nonneg (rateU q)
+    linarith only [this]
 
-/-- **The components under random matchings.** The sum of the squares is bounded after
-`(1 + η) log n / (2 log (1/u))` layers. -/
-theorem exists_compDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) :
+/-- **The components under random matchings.** The sum of the squares is bounded after `log n / (2 log (1/u))` layers. -/
+theorem exists_compDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) :
     ∃ (z c D C : ℝ), 0 < z ∧ z < 1 ∧ 0 < c ∧ 0 ≤ D ∧
     ∀ (n : ℕ) (J J' : ℕ), 2 ≤ n → Even n → 1 ≤ J → J' ≤ J → (J : ℝ) ≤ c * n →
       J' * Real.log (3 * n / J') ≤ J * Real.log (1 / z) →
-      ∀ T : ℕ, (1 + η) * (Real.log n / (2 * Real.log (1 / rateU q))) + C ≤ T → ∀ t : ℕ,
+      ∀ T : ℕ, Real.log n / (2 * Real.log (1 / rateU q)) + C ≤ T → ∀ t : ℕ,
         (matchCircuit n).CompDecays q t J J' z D T := by
   have hu0 := rateU_pos q
   have hu1 := rateU_le hq
   have hu11 : rateU q < 1 := by linarith only [hu1]
-  have hη1 : (0 : ℝ) < 1 + η := by linarith only [hη]
-  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = rateU q ^ (1 / (1 + η)) := ⟨_, rfl⟩
-  have hr0 : 0 < r := by rw [hr]; exact Real.rpow_pos_of_pos hu0 _
-  have hr1 : r < 1 := by rw [hr]; exact Real.rpow_lt_one hu0.le hu11 (by positivity)
-  have hur : rateU q < r := by
-    have h1 : 1 / (1 + η) < 1 := by rw [div_lt_one hη1]; linarith only [hη]
-    have := Real.rpow_lt_rpow_of_exponent_gt hu0 hu11 h1
-    rwa [Real.rpow_one, ← hr] at this
-  have hlogr : ∀ x : ℝ, x / (2 * Real.log (1 / r)) = (1 + η) * (x / (2 * Real.log (1 / rateU q))) := by
-    intro x
-    have e : Real.log (1 / r) = 1 / (1 + η) * Real.log (1 / rateU q) := by
-      rw [one_div r, one_div (rateU q), Real.log_inv, Real.log_inv, hr, Real.log_rpow hu0, mul_neg]
-    have hl : Real.log (1 / rateU q) ≠ 0 := (Real.log_pos (one_lt_one_div hu0 hu11)).ne'
-    rw [e]
-    field_simp
-  obtain ⟨g, hg⟩ : ∃ g : ℝ, g = min r (7 / 10) - rateU q := ⟨_, rfl⟩
-  have hg0 : 0 < g := by
-    rw [hg]
-    exact sub_pos.2 (lt_min hur (by linarith only [hu1]))
-  have hgr : rateU q + g ≤ r := by
-    have := min_le_left r (7 / 10)
-    linarith only [this, hg]
-  have hg1 : rateU q + g ≤ 7 / 10 := by
-    have := min_le_right r (7 / 10)
-    linarith only [this, hg]
-  have hg2 : g ≤ 7 / 10 := by linarith only [hg1, hu0]
-  have hc1 : (g * rateU q ^ 2 / 10) ^ 2 ≤ 1 := by
-    have m1 : rateU q ^ 2 ≤ 1 := by nlinarith only [hu0, hu1]
-    have m2 : g * rateU q ^ 2 ≤ 1 * 1 := mul_le_mul (by linarith only [hg2]) m1 (sq_nonneg _) zero_le_one
-    exact pow_le_one₀ (by positivity) (by linarith only [m2])
-  refine ⟨g / 8, (g * rateU q ^ 2 / 10) ^ 2, 6, 0, by positivity, by linarith only [hg2], by positivity, by norm_num, ?_⟩
+  have hu2 : 0 < rateU q ^ 2 := pow_pos hu0 2
+  have hu2' : rateU q ^ 2 ≤ 1 := pow_le_one₀ hu0.le hu11.le
+  obtain ⟨z, hz⟩ : ∃ z : ℝ, z = rateU q ^ 2 / 2000 := ⟨_, rfl⟩
+  have hz0 : 0 < z := by rw [hz]; positivity
+  have hz1' : z ≤ 1 / 2000 := by linarith only [hz, hu2']
+  have hc1 : (rateU q ^ 2 / 100) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) (by linarith only [hu2'])
+  refine ⟨z, (rateU q ^ 2 / 100) ^ 2, 6, 0, hz0, by linarith only [hz1'], by positivity, by norm_num, ?_⟩
   intro n J J' h2 heven _ hJ' hJc hlog T hT t α _ _ Z π N hN h
   have hn1 : 1 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
@@ -381,15 +475,14 @@ theorem exists_compDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη 
     have : (J : ℝ) ≤ n := hJc.trans (mul_le_of_le_one_left hn0.le hc1)
     exact_mod_cast this
   have hJ'n : J' ≤ n := hJ'.trans hJn
-  have hz0 : (0 : ℝ) < g / 8 := by positivity
-  have hz1 : g / 8 ≤ 1 := by linarith only [hg2]
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = √(g / 8) ^ J := ⟨_, rfl⟩
+  have hz1 : z ≤ 1 := by linarith only [hz1']
+  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = √z ^ J := ⟨_, rfl⟩
   have hρ0 : 0 ≤ ρ := by rw [hρ]; positivity
-  have hρ2 : ρ ^ 2 ≤ (g / 8) ^ J := by
+  have hρ2 : ρ ^ 2 ≤ z ^ J := by
     rw [hρ, ← pow_mul, mul_comm, pow_mul, Real.sq_sqrt hz0.le]
-  have hρz : ∀ w : ℕ, J < 2 * w → (g / 8) ^ w ≤ ρ := by
+  have hρz : ∀ w : ℕ, J < 2 * w → z ^ w ≤ ρ := by
     intro w hw
-    have e : (g / 8) ^ w = √(g / 8) ^ (2 * w) := by rw [pow_mul, Real.sq_sqrt hz0.le]
+    have e : z ^ w = √z ^ (2 * w) := by rw [pow_mul, Real.sq_sqrt hz0.le]
     rw [e, hρ]
     exact pow_le_pow_of_le_one (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 hz1) hw.le
   obtain ⟨f, hf⟩ : ∃ f : ℕ → Finset (Fin n) → ℝ,
@@ -409,23 +502,27 @@ theorem exists_compDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη 
     show compNorm π B ((matchCircuit n).run q t 0 α (s + 1) Z) / N ≤ _
     rw [div_le_iff₀ hN, run_matchCircuit, matchOut_succ, ← run_matchCircuit]
     exact h1
-  have hmain := match_induct hq heven h2 (J := J) (z := g / 8) (ρ := ρ) hrec hg0 hg1 hgr hr1
-    (by rw [div_le_iff₀ hn0]; exact hJc) hz0.le le_rfl hρ0 hρz (fun s B hB1 hBJ => by
+  have hmain := match_induct hq heven h2 (J := J) (z := z) (ρ := ρ) hrec
+    (by rw [div_le_iff₀ hn0]; exact hJc) hz0.le hz.le hρ0 hρz (fun s B hB1 hBJ => by
       rw [hf]
       exact (div_le_iff₀ hN).2 (h s B hB1 hBJ))
-  have hT1 : (n : ℝ) * r ^ (2 * T) ≤ 1 := by
-    refine mul_pow_le_one_of_log_le hr0 hr1 hn1 ?_
-    rw [hlogr]
-    linarith only [hT]
-  have hzr : (n : ℝ) * (g / 8 * r ^ T) ^ 2 ≤ 1 / 100 := by
-    have e : (n : ℝ) * (g / 8 * r ^ T) ^ 2 = (g / 8) ^ 2 * ((n : ℝ) * r ^ (2 * T)) := by
-      rw [mul_comm 2 T, pow_mul]
+  have hT1 : (n : ℝ) * rateU q ^ (2 * T) ≤ 1 := mul_pow_le_one_of_log_le hu0 hu11 hn1 (by linarith only [hT])
+  obtain ⟨y, hy⟩ : ∃ y : ℝ, y = z * (rateU q ^ T * (2 - rateU q ^ T)) := ⟨_, rfl⟩
+  have hmainT := hmain T
+  rw [← hy] at hmainT
+  have hzr : (n : ℝ) * y ^ 2 ≤ 1 / 100 := by
+    have hs0 : 0 ≤ rateU q ^ T := pow_nonneg hu0.le T
+    have hs1 : rateU q ^ T ≤ 1 := pow_le_one₀ hu0.le hu11.le
+    have e : (n : ℝ) * y ^ 2 = z ^ 2 * (2 - rateU q ^ T) ^ 2 * ((n : ℝ) * rateU q ^ (2 * T)) := by
+      rw [hy, mul_comm 2 T, pow_mul]
       ring
     rw [e]
-    have m1 : (g / 8) ^ 2 ≤ (1 / 10) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith only [hg2]) 2
-    exact (mul_le_of_le_one_right (sq_nonneg _) hT1).trans (m1.trans (by norm_num))
+    have m1 : z ^ 2 ≤ (1 / 100) ^ 2 := pow_le_pow_left₀ hz0.le (by linarith only [hz1']) 2
+    have m2 : (2 - rateU q ^ T) ^ 2 ≤ 2 ^ 2 := pow_le_pow_left₀ (by linarith only [hs1]) (by linarith only [hs0]) 2
+    have m3 := mul_le_mul m1 m2 (sq_nonneg _) (by norm_num)
+    exact (mul_le_of_le_one_right (by positivity) hT1).trans (m3.trans (by norm_num))
   have hS : ∑ w ∈ Icc 1 J', (n.choose w : ℝ) *
-      ((g / 8 * r ^ T + 1 / 5 * Real.sqrt ((w : ℝ) / n)) ^ w) ^ 2 ≤ 2 := by
+      ((y + 1 / 5 * Real.sqrt ((w : ℝ) / n)) ^ w) ^ 2 ≤ 2 := by
     refine (sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (sq_bound_le (w := w) hn1 hzr)
       (Nat.cast_nonneg _)).trans ?_
     refine (sum_le_sum fun w _ => choose_mul_pow_le hn1 le_rfl w).trans ?_
@@ -435,8 +532,8 @@ theorem exists_compDecays_matchCircuit {q : ℕ} (hq : 2 ≤ q) {η : ℝ} (hη 
       exact mem_range.2 (by omega)
     exact (sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity).trans (sum_geometric_two_le _)
   have key := sum_small_sq_le (n := n) (J := J) (J' := J') hn1 hJ'n hz0 hlog hρ2 (f := f T) (hf0 T)
-    (g := fun w => (g / 8 * r ^ T + 1 / 5 * Real.sqrt ((w : ℝ) / n)) ^ w)
-    (fun B hB1 hBJ => hmain T B hB1 (hBJ.trans hJ')) hS
+    (g := fun w => (y + 1 / 5 * Real.sqrt ((w : ℝ) / n)) ^ w)
+    (fun B hB1 hBJ => hmainT B hB1 (hBJ.trans hJ')) hS
   have e : ∑ B : Finset (Fin n), (if 1 ≤ B.card ∧ B.card ≤ J' then
         compNorm π B ((matchCircuit n).run q t 0 α T Z) ^ 2 else 0) =
       (∑ B : Finset (Fin n), (if 1 ≤ B.card ∧ B.card ≤ J' then f T B ^ 2 else 0)) * N ^ 2 := by

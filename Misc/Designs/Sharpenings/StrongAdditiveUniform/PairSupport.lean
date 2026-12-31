@@ -14,10 +14,10 @@ One gate on a uniformly random pair acts on functions of the size of the support
 * `suppStep_pairCircuit_card`, `iterate_suppStep_pairCircuit_card`: the reduction to the size chain;
 * `stays_pairCircuit`: for `8 ≤ n` and `x ≤ n/8`, a support with more than `2 x` sites has more than `x` sites after `T`
   gates, except with probability `exp (-x/2) + T exp (-n/32)`;
-* `exists_grows_pairCircuit`: after `(1 + η) n log n / (2 (1 - u))` gates (and at most `n²`), a nonempty support has more
-  than `c δ n` sites, except with probability `δ + exp (-c n)`;
-* `exists_growsConst_pairCircuit`: with `C n log (2/δ)` further gates and `δ ≥ 1/√n`, a nonempty support has more than
-  `x₀ n` sites, except with probability `δ`.
+* `grows_pairCircuit`: after `n log n / (2 (1 - u))` gates a nonempty support has more than `δ² n/100` sites, except with
+  probability `δ`; the test function is `halfPot`, of order `1/√w`;
+* `exists_growsConst_pairCircuit`: with `C n log (2/δ)` further gates (and at most `n²` in total) and `δ² ≥ 1/√n`, a nonempty
+  support has more than `x₀ n` sites, except with probability `δ`.
 -/
 
 noncomputable section
@@ -257,247 +257,275 @@ theorem stays_pairCircuit (hq : 2 ≤ q) (hn : 8 ≤ n) {x : ℝ} (hx : 0 ≤ x)
 
 /-! ## Growth -/
 
-/-- The increments of the mean of `1/w` decay. -/
-theorem abs_inc_iterate_inv_le {u κ : ℝ} (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 6 ≤ n) (hκ : 2 ≤ κ) (T : ℕ) :
-    ∀ w, 1 ≤ w → w < n →
-      |inc ((sizeOp u n)^[T] (fun v : ℕ => 1 / (v : ℝ))) w| ≤ sizeRate u n κ ^ T * pot κ w := by
-  have hρ := sizeRate_nonneg (n := n) hu0 hu (by omega) (show 0 < κ by linarith only [hκ])
-  induction T with
-  | zero =>
-    intro w hw1 _
-    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw1
-    have hw0 : (0 : ℝ) < w := by linarith only [hw']
-    have e : inc (fun v : ℕ => 1 / (v : ℝ)) w = -(1 / (((w : ℝ) + 1) * w)) := by
-      have a : (w : ℝ) ≠ 0 := hw0.ne'
-      have b : (w : ℝ) + 1 ≠ 0 := by positivity
-      unfold inc
-      push_cast
-      field_simp
-      ring
-    rw [Function.iterate_zero, id_eq, pow_zero, one_mul, e, abs_neg,
-      abs_of_nonneg (div_nonneg zero_le_one (mul_nonneg (by linarith only [hw0]) hw0.le))]
-    obtain h1 | h1 : w = 1 ∨ 2 ≤ w := by omega
-    · subst h1
-      rw [pot_one]
-      norm_num
-      linarith only [hκ]
-    · have h2 : (2 : ℝ) ≤ w := by exact_mod_cast h1
-      rw [pot_of_ne (show w ≠ 1 by omega)]
-      refine one_div_le_one_div_of_le (mul_pos hw0 (by linarith only [h2])) ?_
-      nlinarith only [h2]
-  | succ T ih =>
-    intro w hw1 hw
-    rw [Function.iterate_succ_apply', pow_succ]
-    exact abs_inc_sizeOp_le hu0 hu hn hκ (pow_nonneg hρ T) ih hw1 hw
+/-- The test function `∏_{j < w} (1 - 1/(2 j))`, of order `1/√w`. One gate multiplies it by `1 - (1 - u)/n`, up to a small
+additive term. -/
+def halfPot : ℕ → ℝ
+  | 0 => 1
+  | w + 1 => halfPot w * (1 - 1 / (2 * (w : ℝ)))
 
-/-- A function with increments at most `A pot κ` varies by at most `A (κ + 1)`. -/
-theorem sub_le_of_abs_inc_le {κ A : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A) {h : ℕ → ℝ}
-    (hh : ∀ w, 1 ≤ w → w < n → |inc h w| ≤ A * pot κ w) {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ n) :
-    h w - h n ≤ A * (κ + 1) := by
-  have key : ∀ m, w ≤ m → m ≤ n → h w - h m ≤ A * (potSum κ m - potSum κ w) := by
-    intro m hwm
-    induction m, hwm using Nat.le_induction with
-    | base =>
-      intro _
-      simp
-    | succ m hm ih =>
-      intro hmn
-      have h1 := ih (by omega)
-      have h2 := (neg_le_abs _).trans (hh m (by omega) (by omega))
-      unfold inc at h2
-      rw [potSum_succ κ (by omega : 1 ≤ m)]
-      linarith only [h1, h2]
-  refine (key n hw le_rfl).trans (mul_le_mul_of_nonneg_left ?_ hA)
-  have a := (potSum_mem hκ (show 1 ≤ n by omega)).2
-  have b := (potSum_mem hκ hw1).1
-  linarith only [a, b]
+theorem halfPot_succ (w : ℕ) : halfPot (w + 1) = halfPot w * (1 - 1 / (2 * (w : ℝ))) := rfl
 
-/-- The mean of `1/w` after `T` gates, from any size. -/
-theorem iterate_sizeOp_inv_le {u κ : ℝ} (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 8 ≤ n) (hκ : 2 ≤ κ) (T : ℕ)
-    {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ n) :
-    (sizeOp u n)^[T] (fun v : ℕ => 1 / (v : ℝ)) w ≤
-      16 / n + (1 + T) * Real.exp (-((n : ℝ) / 32)) + sizeRate u n κ ^ T * (κ + 1) := by
-  have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith only [hn']
-  have hρ := sizeRate_nonneg (n := n) hu0 hu (by omega) (show 0 < κ by linarith only [hκ])
-  have hvar := sub_le_of_abs_inc_le (by linarith only [hκ]) (pow_nonneg hρ T)
-    (abs_inc_iterate_inv_le hu0 hu (by omega) hκ T) hw1 hw
-  have hdom : ∀ v : ℕ, 1 ≤ v → v ≤ n →
-      1 / (v : ℝ) ≤ (if (v : ℝ) ≤ (n : ℝ) / 16 then (1 : ℝ) else 0) + 16 / n := by
-    intro v hv _
-    have hv' : (1 : ℝ) ≤ v := by exact_mod_cast hv
-    split_ifs with h
-    · have a : 1 / (v : ℝ) ≤ 1 := (div_le_one (by linarith only [hv'])).2 hv'
-      have b : (0 : ℝ) ≤ 16 / n := by positivity
-      linarith only [a, b]
-    · rw [zero_add, div_le_div_iff₀ (by linarith only [hv']) hn0]
-      linarith only [not_le.1 h]
-  have hconst : (sizeOp u n)^[T] (fun v : ℕ => (if (v : ℝ) ≤ (n : ℝ) / 16 then (1 : ℝ) else 0) + 16 / n) n =
-      (sizeOp u n)^[T] (fun v : ℕ => if (v : ℝ) ≤ (n : ℝ) / 16 then (1 : ℝ) else 0) n + 16 / n := by
-    have key : ∀ (f : ℕ → ℝ) (c : ℝ) (t : ℕ), (sizeOp u n)^[t] (fun v => f v + c) =
-        fun v => (sizeOp u n)^[t] f v + c := by
-      intro f c t
-      induction t with
-      | zero => rfl
-      | succ t ih =>
-        rw [Function.iterate_succ_apply', ih]
-        funext v
-        rw [sizeOp_add_const, Function.iterate_succ_apply']
-    rw [key]
-  have htop := iterate_sizeOp_le hu0 hu (by omega) hdom T n (by omega) le_rfl
-  rw [hconst] at htop
-  have hst := iterate_sizeOp_smallSize_le (x := (n : ℝ) / 16) hu0 hu hn (by linarith only [hn0]) (s := T) (w := n)
-    (by omega) le_rfl (by linarith only [hn0]) (by positivity)
-  have he : Real.exp (-((n : ℝ) / 16 / 2)) = Real.exp (-((n : ℝ) / 32)) := by
-    congr 1
-    ring
-  rw [he] at hst
-  linarith only [hvar, htop, hst]
+theorem halfPot_one : halfPot 1 = 1 := by
+  rw [halfPot_succ]
+  simp [halfPot]
 
-/-- With `κ` large and `n` large, `n log n / (2 (1 - u))` gates shrink the increments by the factor `1/n`. -/
-theorem mul_sizeRate_pow_le_one {u η κ : ℝ} (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hη : 0 < η) (hn : 8 ≤ n) (hκ : 2 ≤ κ)
-    (hκη : 2 * (1 + η) ≤ η * κ) (hnκ : 8 * κ * (1 + η) ≤ 3 * η * ((n : ℝ) - 1)) {T : ℕ}
-    (hT : (1 + η) * (n * Real.log n / (2 * (1 - u))) ≤ T) : (n : ℝ) * sizeRate u n κ ^ T ≤ 1 := by
-  have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith only [hn']
-  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hn']
-  have hκ0 : 0 < κ := by linarith only [hκ]
-  have hη1 : 0 < 1 + η := by linarith only [hη]
-  obtain ⟨G, hG⟩ : ∃ G : ℝ, G = 2 * (1 - u) := ⟨_, rfl⟩
-  have hG1 : 6 / 5 ≤ G := by linarith only [hG, hu]
-  have hG0 : 0 < G := by linarith only [hG1]
-  have hρ := sizeRate_nonneg (n := n) hu0 hu (by omega) hκ0
-  have h1 : 1 / κ ≤ η / (1 + η) / 2 := by
-    rw [div_div, div_le_div_iff₀ hκ0 (mul_pos hη1 two_pos)]
-    linarith only [hκη]
-  have h2 : 4 * u * κ / (G * ((n : ℝ) - 1)) ≤ η / (1 + η) / 2 := by
-    rw [div_div, div_le_div_iff₀ (mul_pos hG0 hn1) (mul_pos hη1 two_pos)]
-    have a : u * (κ * (1 + η)) ≤ 2 / 5 * (κ * (1 + η)) :=
-      mul_le_mul_of_nonneg_right hu (mul_nonneg hκ0.le hη1.le)
-    have b : 6 / 5 * (η * ((n : ℝ) - 1)) ≤ G * (η * ((n : ℝ) - 1)) :=
-      mul_le_mul_of_nonneg_right hG1 (mul_nonneg hη.le hn1.le)
-    linarith only [a, b, hnκ]
-  have hrate : sizeRate u n κ ≤ 1 - G / n * (1 - η / (1 + η)) := by
-    have e : sizeRate u n κ = 1 - G / n + G / n * (1 / κ + 4 * u * κ / (G * ((n : ℝ) - 1))) := by
-      have a : (n : ℝ) ≠ 0 := hn0.ne'
-      have b : (n : ℝ) - 1 ≠ 0 := hn1.ne'
-      have c : κ ≠ 0 := hκ0.ne'
-      have d : G ≠ 0 := hG0.ne'
-      unfold sizeRate
-      rw [← hG]
-      field_simp
-      ring
-    have k := mul_le_mul_of_nonneg_left (add_le_add h1 h2) (div_nonneg hG0.le hn0.le)
-    rw [add_halves] at k
-    rw [e]
-    linarith only [k]
-  have hexp : sizeRate u n κ ≤ Real.exp (-(G / n * (1 - η / (1 + η)))) := by
-    refine hrate.trans ?_
-    linarith only [Real.add_one_le_exp (-(G / n * (1 - η / (1 + η))))]
-  have hpow : sizeRate u n κ ^ T ≤ Real.exp (-Real.log n) := by
-    refine (pow_le_pow_left₀ hρ hexp T).trans ?_
-    rw [← Real.exp_nat_mul]
-    refine Real.exp_le_exp.2 ?_
-    have e : 1 - η / (1 + η) = 1 / (1 + η) := by
-      have a : 1 + η ≠ 0 := hη1.ne'
-      field_simp
-      ring
-    have hT' : (1 + η) * (n * Real.log n) ≤ T * G := by
-      rw [← hG, ← mul_div_assoc, div_le_iff₀ hG0] at hT
-      exact hT
-    have k : Real.log n ≤ T * (G / n * (1 / (1 + η))) := by
-      have e2 : (T : ℝ) * (G / n * (1 / (1 + η))) = T * G / (n * (1 + η)) := by
-        rw [div_mul_div_comm, mul_one, mul_div_assoc]
-      rw [e2, le_div_iff₀ (mul_pos hn0 hη1)]
-      linarith only [hT']
-    rw [e]
-    linarith only [k]
-  rw [Real.exp_neg, Real.exp_log hn0] at hpow
-  have := mul_le_mul_of_nonneg_left hpow hn0.le
-  rwa [mul_inv_cancel₀ hn0.ne'] at this
+theorem halfPot_pos {w : ℕ} (hw : 1 ≤ w) : 0 < halfPot w := by
+  induction w, hw using Nat.le_induction with
+  | base => rw [halfPot_one]; exact one_pos
+  | succ w hw ih =>
+    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
+    rw [halfPot_succ]
+    refine mul_pos ih (sub_pos.2 ?_)
+    rw [div_lt_one (by linarith only [hw'])]
+    linarith only [hw']
 
-/-- The exponentially small term is at most `1/n` for large `n`. -/
-theorem exists_cube_mul_exp_le : ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → 2 * (n : ℝ) ^ 3 * Real.exp (-((n : ℝ) / 32)) ≤ 1 := by
-  have h1 : Filter.Tendsto (fun n : ℕ => (n : ℝ) / 32) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop.atTop_div_const (by norm_num)
-  have h2 := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 3).comp h1).const_mul (2 * 32 ^ 3)
-  rw [mul_zero] at h2
-  obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.1 (h2.eventually (gt_mem_nhds one_pos))
-  refine ⟨n₀, fun n hn => le_of_lt (lt_of_eq_of_lt ?_ (hn₀ n hn))⟩
-  simp only [Function.comp_apply]
+theorem halfPot_le_one {w : ℕ} (hw : 1 ≤ w) : halfPot w ≤ 1 := by
+  induction w, hw using Nat.le_induction with
+  | base => exact halfPot_one.le
+  | succ w hw ih =>
+    rw [halfPot_succ]
+    refine (mul_le_of_le_one_right (halfPot_pos hw).le ?_).trans ih
+    have : (0 : ℝ) ≤ 1 / (2 * (w : ℝ)) := by positivity
+    linarith only [this]
+
+theorem halfPot_sq_succ {w : ℕ} (hw : 1 ≤ w) :
+    halfPot (w + 1) ^ 2 * (4 * (w : ℝ) ^ 2) = halfPot w ^ 2 * (2 * (w : ℝ) - 1) ^ 2 := by
+  have hw0 : (w : ℝ) ≠ 0 := by exact_mod_cast (by omega : w ≠ 0)
+  rw [halfPot_succ]
+  field_simp
   ring
 
-/-- **Growth** under gates on random pairs: `(1 + η) n log n / (2 (1 - u))` gates suffice for a support of `c δ n` sites. -/
-theorem exists_grows_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ c : ℝ, ∃ n₀ : ℕ, 0 < c ∧ c ≤ 1 / 4 ∧
-    ∀ n (hn : 2 ≤ n), n₀ ≤ n → ∀ T : ℕ, (1 + η) * (n * Real.log n / (2 * (1 - rateU q))) ≤ T → T ≤ n ^ 2 →
-      ∀ δ : ℝ, 0 < δ → δ ≤ 1 → (pairCircuit hn).Grows q T (c * δ * n) (δ + Real.exp (-c * n)) := by
-  obtain ⟨κ, hκdef⟩ : ∃ κ : ℝ, κ = max 2 (2 * (1 + η) / η) := ⟨_, rfl⟩
-  have hκ : 2 ≤ κ := hκdef ▸ le_max_left _ _
-  have hκη : 2 * (1 + η) ≤ η * κ := by
-    have h := (le_max_right (2 : ℝ) (2 * (1 + η) / η)).trans hκdef.ge
-    rw [div_le_iff₀ hη] at h
-    linarith only [h]
-  obtain ⟨c, hcdef⟩ : ∃ c : ℝ, c = min (1 / 4) (1 / (κ + 18)) := ⟨_, rfl⟩
-  have hκ18 : 0 < κ + 18 := by linarith only [hκ]
-  have hc0 : 0 < c := hcdef ▸ lt_min (by norm_num) (one_div_pos.2 hκ18)
-  have hcκ : c * (κ + 18) ≤ 1 := by
-    rw [← le_div_iff₀ hκ18, hcdef]
-    exact min_le_right _ _
-  obtain ⟨n₁, hn₁⟩ := exists_cube_mul_exp_le
-  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (8 * κ * (1 + η) / (3 * η) + 1)
-  refine ⟨c, max 8 (max n₁ n₂), hc0, hcdef ▸ min_le_left _ _, ?_⟩
-  intro n hn hn0 T hT hT2 δ hδ _ V hV
-  have hn8 : 8 ≤ n := (le_max_left _ _).trans hn0
-  have hnn₁ : n₁ ≤ n := (le_max_left _ _).trans ((le_max_right _ _).trans hn0)
-  have hnn₂ : n₂ ≤ n := (le_max_right _ _).trans ((le_max_right _ _).trans hn0)
-  have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn8
-  have hnpos : (0 : ℝ) < n := by linarith only [hn']
-  have hnκ : 8 * κ * (1 + η) ≤ 3 * η * ((n : ℝ) - 1) := by
-    have a : (n₂ : ℝ) ≤ n := by exact_mod_cast hnn₂
-    have b : 8 * κ * (1 + η) / (3 * η) ≤ (n : ℝ) - 1 := by linarith only [a, hn₂]
-    rw [div_le_iff₀ (mul_pos three_pos hη)] at b
-    linarith only [b]
+theorem halfPot_sq_le {w : ℕ} (hw : 1 ≤ w) : halfPot w ^ 2 * (2 * (w : ℝ) - 1) ≤ 1 := by
+  induction w, hw using Nat.le_induction with
+  | base => rw [halfPot_one]; norm_num
+  | succ w hw ih =>
+    have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
+    have h1 := halfPot_sq_succ hw
+    have h2 : (0 : ℝ) < 4 * (w : ℝ) ^ 2 := by positivity
+    refine le_of_mul_le_mul_right ?_ h2
+    have e : halfPot (w + 1) ^ 2 * (2 * ((w + 1 : ℕ) : ℝ) - 1) * (4 * (w : ℝ) ^ 2) =
+        halfPot w ^ 2 * (2 * (w : ℝ) - 1) * ((2 * (w : ℝ) - 1) * (2 * w + 1)) := by
+      push_cast
+      linear_combination (2 * (w : ℝ) + 1) * h1
+    rw [e, one_mul]
+    have h3 : 0 ≤ (2 * (w : ℝ) - 1) * (2 * w + 1) := mul_nonneg (by linarith only [hw']) (by linarith only [hw'])
+    have h4 := mul_le_mul_of_nonneg_right ih h3
+    linarith only [h4]
+
+theorem one_le_halfPot_sq {w : ℕ} (hw : 2 ≤ w) : 1 ≤ halfPot w ^ 2 * (4 * ((w : ℝ) - 1)) := by
+  induction w, hw using Nat.le_induction with
+  | base =>
+    rw [halfPot_succ, halfPot_one]
+    norm_num
+  | succ w hw ih =>
+    have hw' : (2 : ℝ) ≤ w := by exact_mod_cast hw
+    have h1 := halfPot_sq_succ (show 1 ≤ w by omega)
+    have h2 : 0 ≤ halfPot w ^ 2 := sq_nonneg _
+    have hw0 : (0 : ℝ) < w := by linarith only [hw']
+    refine le_of_mul_le_mul_right ?_ hw0
+    have e : halfPot (w + 1) ^ 2 * (4 * (((w + 1 : ℕ) : ℝ) - 1)) * w = halfPot w ^ 2 * (2 * (w : ℝ) - 1) ^ 2 := by
+      push_cast
+      linear_combination h1
+    rw [e, one_mul]
+    have h3 := mul_le_mul_of_nonneg_right ih hw0.le
+    linarith only [h3, h2]
+
+/-- `halfPot w ≥ 1/(2 √w)`. -/
+theorem one_le_sqrt_mul_halfPot {w : ℕ} (hw : 1 ≤ w) : 1 ≤ 2 * √(w : ℝ) * halfPot w := by
+  have h0 := halfPot_pos hw
+  have h1 : 1 ≤ halfPot w ^ 2 * (4 * (w : ℝ)) := by
+    obtain h | h : w = 1 ∨ 2 ≤ w := by omega
+    · subst h
+      rw [halfPot_one]
+      norm_num
+    · have h2 := one_le_halfPot_sq h
+      have h3 := sq_nonneg (halfPot w)
+      linarith only [h2, h3]
+  have h2 : (1 : ℝ) ^ 2 ≤ (2 * √(w : ℝ) * halfPot w) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg w)]
+    linarith only [h1]
+  exact le_of_sq_le_sq h2 (by positivity)
+
+/-- **One gate** multiplies the test function by `1 - (1 - u)/n`, up to `2 √n/n²`. -/
+theorem sizeOp_halfPot_le {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 6 ≤ n) {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ n) :
+    sizeOp u n halfPot w ≤ (1 - (1 - u) / n) * halfPot w + 2 * √(n : ℝ) / (n : ℝ) ^ 2 := by
+  have hn' : (6 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn']
+  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hn']
+  have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw1
+  have hwn : (w : ℝ) ≤ n := by exact_mod_cast hw
+  have hw0 : (0 : ℝ) < w := by linarith only [hw']
+  have hh := halfPot_pos hw1
+  have hD : (0 : ℝ) < n * (n - 1) := mul_pos hn0 hn1
+  -- the steps up
+  have eup : upProb u n w * (halfPot (w + 1) - halfPot w) = halfPot w * (-((1 - u) * (n - w) / (n * (n - 1)))) := by
+    rw [halfPot_succ]
+    unfold upProb
+    field_simp
+    ring
+  -- the steps down
+  have edown : downProb u n w * (halfPot (w - 1) - halfPot w) ≤ halfPot w * (2 * u * (w - 1) / (n * (n - 1))) := by
+    obtain h | h : w = 1 ∨ 2 ≤ w := by omega
+    · subst h
+      rw [downProb_one]
+      simp
+    · obtain ⟨v, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
+      have hv1 : 1 ≤ v := by omega
+      have hv' : (1 : ℝ) ≤ v := by exact_mod_cast hv1
+      have hv0 : (0 : ℝ) < v := by linarith only [hv']
+      have hg := halfPot_pos hv1
+      rw [Nat.add_sub_cancel]
+      have e1 : downProb u n (v + 1) * (halfPot v - halfPot (v + 1)) = halfPot v * (u * (v + 1) / (2 * (n * (n - 1)))) := by
+        rw [halfPot_succ]
+        unfold downProb
+        push_cast
+        field_simp
+        ring
+      have e2 : halfPot (v + 1) * (2 * u * (((v + 1 : ℕ) : ℝ) - 1) / (n * (n - 1))) =
+          halfPot v * (u * (2 * v - 1) / (n * (n - 1))) := by
+        rw [halfPot_succ]
+        push_cast
+        field_simp
+        ring
+      rw [e1, e2]
+      refine mul_le_mul_of_nonneg_left ?_ hg.le
+      rw [div_le_div_iff₀ (by positivity) hD]
+      have h3 : u * ((v : ℝ) + 1) ≤ u * (2 * v - 1) * 2 := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (by linarith only [hv']) hu0.le
+      have h4 := mul_le_mul_of_nonneg_right h3 hD.le
+      linarith only [h4]
+  -- the sum of the two corrections
+  have hsize : halfPot w * (w - 1) ≤ √(n : ℝ) := by
+    refine Real.le_sqrt_of_sq_le ?_
+    have h1 := halfPot_sq_le hw1
+    have h2 : ((w : ℝ) - 1) ^ 2 ≤ (2 * w - 1) * n := by
+      have a : ((w : ℝ) - 1) * (w - 1) ≤ (2 * w - 1) * n :=
+        mul_le_mul (by linarith only [hw']) (by linarith only [hwn]) (by linarith only [hw']) (by linarith only [hw'])
+      rwa [← sq] at a
+    have h3 := mul_le_mul_of_nonneg_left h2 (sq_nonneg (halfPot w))
+    have h4 := mul_le_mul_of_nonneg_right h1 hn0.le
+    rw [mul_pow]
+    linarith only [h3, h4]
+  have e : sizeOp u n halfPot w = halfPot w + upProb u n w * (halfPot (w + 1) - halfPot w) +
+      downProb u n w * (halfPot (w - 1) - halfPot w) := rfl
+  have e3 : halfPot w * (-((1 - u) * (n - w) / (n * (n - 1)))) + halfPot w * (2 * u * (w - 1) / (n * (n - 1))) =
+      -((1 - u) / n) * halfPot w + (1 + u) * (halfPot w * (w - 1)) / (n * (n - 1)) := by
+    field_simp
+    ring
+  have h5 : (1 + u) * (halfPot w * (w - 1)) / (n * (n - 1)) ≤ 2 * √(n : ℝ) / (n : ℝ) ^ 2 := by
+    rw [div_le_div_iff₀ hD (by positivity)]
+    have a : (1 + u) * (halfPot w * (w - 1)) ≤ 7 / 5 * √(n : ℝ) :=
+      mul_le_mul (by linarith only [hu]) hsize (mul_nonneg hh.le (by linarith only [hw'])) (by norm_num)
+    have b := mul_le_mul_of_nonneg_right a (sq_nonneg (n : ℝ))
+    have c : 7 / 5 * (n : ℝ) ^ 2 ≤ 2 * (n * (n - 1)) := by nlinarith only [hn']
+    have d := mul_le_mul_of_nonneg_left c (Real.sqrt_nonneg (n : ℝ))
+    linarith only [b, d]
+  rw [e, eup]
+  linarith only [edown, e3, h5]
+
+/-- The mean of the test function after `T` gates. -/
+theorem iterate_sizeOp_halfPot_le {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 2 / 5) (hn : 6 ≤ n) (T : ℕ) :
+    ∀ w, 1 ≤ w → w ≤ n → (sizeOp u n)^[T] halfPot w ≤
+      (1 - (1 - u) / n) ^ T * halfPot w + 4 / √(n : ℝ) * (1 - (1 - (1 - u) / n) ^ T) := by
+  have hn' : (6 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith only [hn']
+  have hs0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
+  obtain ⟨l, hl⟩ : ∃ l : ℝ, l = 1 - (1 - u) / n := ⟨_, rfl⟩
+  have hl0 : 0 ≤ l := by
+    have : (1 - u) / n ≤ 1 := (div_le_one hn0).2 (by linarith only [hu0, hn'])
+    linarith only [hl, this]
+  have hstep : 2 * √(n : ℝ) / (n : ℝ) ^ 2 ≤ 4 / √(n : ℝ) * (1 - l) := by
+    have e : 1 - l = (1 - u) / n := by rw [hl]; ring
+    rw [e, div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
+    have a : 2 * √(n : ℝ) * (√(n : ℝ) * n) = 2 * (n : ℝ) ^ 2 := by
+      have := Real.mul_self_sqrt hn0.le
+      linear_combination 2 * (n : ℝ) * this
+    rw [a]
+    exact mul_le_mul_of_nonneg_right (by linarith only [hu]) (sq_nonneg _)
+  rw [← hl]
+  induction T with
+  | zero =>
+    intro w _ _
+    simp
+  | succ T ih =>
+    intro w hw1 hw
+    rw [Function.iterate_succ_apply']
+    refine (sizeOp_le_sizeOp hu0 hu hn ih hw1 hw).trans ?_
+    rw [sizeOp_add_const (n := n) u (4 / √(n : ℝ) * (1 - l ^ T)) (fun v => l ^ T * halfPot v)]
+    have e : sizeOp u n (fun v => l ^ T * halfPot v) w = l ^ T * sizeOp u n halfPot w := by
+      unfold sizeOp
+      ring
+    rw [e]
+    have h1 := sizeOp_halfPot_le hu0 hu hn hw1 hw
+    rw [← hl] at h1
+    have h2 := mul_le_mul_of_nonneg_left (h1.trans (add_le_add le_rfl hstep)) (pow_nonneg hl0 T)
+    rw [pow_succ]
+    linarith only [h2]
+
+/-- **Growth** under gates on random pairs: after `n log n / (2 (1 - u))` gates a nonempty support has more than `δ² n/100`
+sites, except with probability `δ`. -/
+theorem grows_pairCircuit (hq : 2 ≤ q) (hn : 2 ≤ n) (hn6 : 6 ≤ n) {T : ℕ}
+    (hT : n * Real.log n / (2 * (1 - rateU q)) ≤ T) {δ : ℝ} (hδ : 0 < δ) :
+    (pairCircuit hn).Grows q T (1 / 100 * δ ^ 2 * n) δ := by
+  intro V hV
+  have hn' : (6 : ℝ) ≤ n := by exact_mod_cast hn6
+  have hn0 : (0 : ℝ) < n := by linarith only [hn']
+  have hs0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
   have hu0 := rateU_pos q
   have hu := rateU_le_two_fifths hq
-  obtain ⟨x, hxdef⟩ : ∃ x : ℝ, x = c * δ * n := ⟨_, rfl⟩
-  have hx0 : 0 < x := hxdef ▸ mul_pos (mul_pos hc0 hδ) hnpos
+  obtain ⟨x, hxdef⟩ : ∃ x : ℝ, x = 1 / 100 * δ ^ 2 * n := ⟨_, rfl⟩
+  have hx0 : 0 < x := by rw [hxdef]; positivity
+  have hsx : √x = δ / 10 * √(n : ℝ) := by
+    rw [hxdef, show 1 / 100 * δ ^ 2 * (n : ℝ) = (δ / 10) ^ 2 * n by ring, Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq (by positivity)]
   rw [← hxdef]
   have e : (smallInd x : Finset (Fin n) → ℝ) = fun W => (fun v : ℕ => if (v : ℝ) ≤ x then (1 : ℝ) else 0) W.card := rfl
   rw [e, iterate_suppStep_pairCircuit_card hq hn (fun v : ℕ => if (v : ℝ) ≤ x then (1 : ℝ) else 0)]
   have hw : V.card ≤ n := by simpa using Finset.card_le_univ V
   have hw1 : 1 ≤ V.card := Finset.card_pos.2 hV
-  have hdom : ∀ v : ℕ, 1 ≤ v → v ≤ n → (if (v : ℝ) ≤ x then (1 : ℝ) else 0) ≤ x * (1 / (v : ℝ)) := by
+  have hdom : ∀ v : ℕ, 1 ≤ v → v ≤ n → (if (v : ℝ) ≤ x then (1 : ℝ) else 0) ≤ 2 * √x * halfPot v := by
     intro v hv _
-    have hv' : (1 : ℝ) ≤ v := by exact_mod_cast hv
+    have h0 := halfPot_pos hv
     split_ifs with h
-    · rw [mul_one_div, one_le_div (by linarith only [hv'])]
-      exact h
-    · exact mul_nonneg hx0.le (div_nonneg zero_le_one (Nat.cast_nonneg _))
-  refine (iterate_sizeOp_le hu0 hu (by omega) hdom T V.card hw1 hw).trans ?_
+    · refine (one_le_sqrt_mul_halfPot hv).trans (mul_le_mul_of_nonneg_right ?_ h0.le)
+      exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt h) two_pos.le
+    · positivity
+  refine (iterate_sizeOp_le hu0 hu hn6 hdom T V.card hw1 hw).trans ?_
   rw [iterate_sizeOp_const_mul]
-  refine (mul_le_mul_of_nonneg_left (iterate_sizeOp_inv_le hu0 hu hn8 hκ T hw1 hw) hx0.le).trans ?_
-  have hρn := mul_sizeRate_pow_le_one hu0 hu hη hn8 hκ hκη hnκ hT
-  have hexp : (n : ℝ) * ((1 + T) * Real.exp (-((n : ℝ) / 32))) ≤ 1 := by
-    have hTr : (T : ℝ) ≤ (n : ℝ) ^ 2 := by exact_mod_cast hT2
-    have a : (n : ℝ) * (1 + T) ≤ 2 * (n : ℝ) ^ 3 := by
-      have b : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ (by linarith only [hn'])
-      have d := mul_le_mul_of_nonneg_left (show (1 : ℝ) + T ≤ 2 * (n : ℝ) ^ 2 by linarith only [b, hTr]) hnpos.le
-      linarith only [d]
-    rw [← mul_assoc]
-    exact (mul_le_mul_of_nonneg_right a (Real.exp_nonneg _)).trans (hn₁ n hnn₁)
-  have htot : (n : ℝ) * (16 / n + (1 + T) * Real.exp (-((n : ℝ) / 32)) +
-      sizeRate (rateU q) n κ ^ T * (κ + 1)) ≤ κ + 18 := by
-    have h16 : (n : ℝ) * (16 / n) = 16 := by
-      have a : (n : ℝ) ≠ 0 := hnpos.ne'
-      field_simp
-    have k := mul_le_mul_of_nonneg_right hρn (show 0 ≤ κ + 1 by linarith only [hκ])
-    linarith only [h16, hexp, k]
-  have hfin : x * (16 / n + (1 + T) * Real.exp (-((n : ℝ) / 32)) + sizeRate (rateU q) n κ ^ T * (κ + 1)) ≤ δ := by
-    have a := mul_le_mul_of_nonneg_left htot (mul_pos hc0 hδ).le
-    have b := mul_le_mul_of_nonneg_left hcκ hδ.le
-    rw [hxdef, mul_assoc (c * δ)]
-    linarith only [a, b]
-  exact hfin.trans (le_add_of_nonneg_right (Real.exp_nonneg _))
+  have hiter := iterate_sizeOp_halfPot_le hu0 hu hn6 T V.card hw1 hw
+  obtain ⟨l, hl⟩ : ∃ l : ℝ, l = 1 - (1 - rateU q) / n := ⟨_, rfl⟩
+  rw [← hl] at hiter
+  have hl0 : 0 ≤ l := by
+    have : (1 - rateU q) / n ≤ 1 := (div_le_one hn0).2 (by linarith only [hu0, hn'])
+    linarith only [hl, this]
+  have hlT : l ^ T ≤ 1 / √(n : ℝ) := by
+    have h1 : l ≤ Real.exp (-((1 - rateU q) / n)) := by
+      rw [hl]
+      linarith only [Real.add_one_le_exp (-((1 - rateU q) / n))]
+    refine (pow_le_pow_left₀ hl0 h1 T).trans ?_
+    rw [← Real.exp_nat_mul]
+    have h2 : 1 / √(n : ℝ) = Real.exp (-(Real.log n / 2)) := by
+      rw [Real.exp_neg, ← Real.log_sqrt hn0.le, Real.exp_log hs0, one_div]
+    rw [h2]
+    refine Real.exp_le_exp.2 ?_
+    have hρ : 0 < 1 - rateU q := by linarith only [hu]
+    rw [div_le_iff₀ (by positivity)] at hT
+    have h3 : Real.log n / 2 ≤ T * ((1 - rateU q) / n) := by
+      rw [← mul_div_assoc, le_div_iff₀ hn0]
+      linarith only [hT]
+    linarith only [h3]
+  have hlT0 : 0 ≤ l ^ T := pow_nonneg hl0 T
+  have h5 : (sizeOp (rateU q) n)^[T] halfPot V.card ≤ 5 / √(n : ℝ) := by
+    have a := mul_le_mul_of_nonneg_left (halfPot_le_one hw1) hlT0
+    have b : 0 ≤ 4 / √(n : ℝ) * l ^ T := by positivity
+    have c : 5 / √(n : ℝ) = 1 / √(n : ℝ) + 4 / √(n : ℝ) := by ring
+    rw [c]
+    linarith only [hiter, a, b, hlT]
+  refine (mul_le_mul_of_nonneg_left h5 (by positivity)).trans (le_of_eq ?_)
+  rw [hsx]
+  field_simp
+  norm_num
 
 /-! ## Growth to a constant fraction -/
 
@@ -770,29 +798,21 @@ theorem eventually_mul_pow_mul_exp_le (M a : ℝ) (ha : 0 < a) (k : ℕ) :
   field_simp
 
 /-- **Growth to a constant fraction** under gates on random pairs. -/
-theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (x₀ C : ℝ) (n₀ : ℕ),
-    0 < x₀ ∧ x₀ ≤ 1 / 64 ∧ 0 < C ∧ ∀ n (hn : 2 ≤ n), n₀ ≤ n → ∀ δ : ℝ, 1 / √n ≤ δ → δ ≤ 1 → ∀ T : ℕ,
-      (1 + η) * (n * Real.log n / (2 * (1 - rateU q))) + C * n * Real.log (2 / δ) ≤ T → T ≤ n ^ 2 →
+theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) : ∃ (x₀ C : ℝ) (n₀ : ℕ),
+    0 < x₀ ∧ x₀ ≤ 1 / 64 ∧ 0 < C ∧ ∀ n (hn : 2 ≤ n), n₀ ≤ n → ∀ δ : ℝ, 0 < δ → 1 / √n ≤ δ ^ 2 → δ ≤ 1 → ∀ T : ℕ,
+      n * Real.log n / (2 * (1 - rateU q)) + C * n * Real.log (2 / δ) ≤ T → T ≤ n ^ 2 →
         (pairCircuit hn).Grows q T (x₀ * n) δ := by
-  obtain ⟨c, m₀, hc0, -, hgrow⟩ := exists_grows_pairCircuit hq hη
-  obtain ⟨d, hdd⟩ : ∃ d : ℝ, d = min (c / 3) (1 / 64) := ⟨_, rfl⟩
-  have hd0 : 0 < d := hdd ▸ lt_min (by linarith only [hc0]) (by norm_num)
-  have hd : d ≤ 1 / 64 := hdd ▸ min_le_right _ _
-  have hdc : d ≤ c / 3 := hdd ▸ min_le_left _ _
-  have hld : 0 ≤ Real.log (1 / d) :=
-    Real.log_nonneg ((one_le_div hd0).2 (by linarith only [hd]))
-  obtain ⟨C, hCd⟩ : ∃ C : ℝ, C = 8 * Real.log (1 / d) + 8 := ⟨_, rfl⟩
-  have hC : 0 < C := by linarith only [hCd, hld]
+  obtain ⟨d, hdd⟩ : ∃ d : ℝ, d = 1 / 900 := ⟨_, rfl⟩
+  have hd0 : 0 < d := by rw [hdd]; norm_num
+  have hd : d ≤ 1 / 64 := by rw [hdd]; norm_num
   have hsqrt : Filter.Tendsto (fun n : ℕ => √(n : ℝ)) Filter.atTop Filter.atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  have ev1 := tendsto_natCast_atTop_atTop.eventually (eventually_mul_pow_mul_exp_le 3 c hc0 1)
   have ev2 := hsqrt.eventually (eventually_mul_pow_mul_exp_le 9 (d / 20) (by linarith only [hd0]) 6)
-  obtain ⟨n₁, hn₁⟩ := Filter.eventually_atTop.1 (ev1.and ev2)
-  refine ⟨1 / 64, C, max 8 (max m₀ n₁), by norm_num, le_rfl, hC, ?_⟩
-  intro n hn hn0 δ hδn hδ1 T hT hT2 V hV
+  obtain ⟨n₁, hn₁⟩ := Filter.eventually_atTop.1 ev2
+  refine ⟨1 / 64, 24, max 8 n₁, by norm_num, le_rfl, by norm_num, ?_⟩
+  intro n hn hn0 δ hδ hδn hδ1 T hT hT2 V hV
   have hn8 : 8 ≤ n := (le_max_left _ _).trans hn0
-  have hnm : m₀ ≤ n := (le_max_left _ _).trans ((le_max_right _ _).trans hn0)
-  have hnn₁ : n₁ ≤ n := (le_max_right _ _).trans ((le_max_right _ _).trans hn0)
+  have hnn₁ : n₁ ≤ n := (le_max_right _ _).trans hn0
   have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn8
   have hnpos : (0 : ℝ) < n := by linarith only [hn']
   have hs0 : 0 < √(n : ℝ) := Real.sqrt_pos.2 hnpos
@@ -801,75 +821,76 @@ theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) :
   have hsn : √(n : ℝ) ≤ n := by
     have := mul_le_mul_of_nonneg_right hs1 hs0.le
     linarith only [this, hss]
-  have hδ : 0 < δ := lt_of_lt_of_le (one_div_pos.2 hs0) hδn
-  have hδinv : 1 / (n : ℝ) ≤ δ := (one_div_le_one_div_of_le hs0 hsn).trans hδn
-  have hδs : √(n : ℝ) ≤ δ * n := by
+  have hδ2 : δ ^ 2 ≤ δ := by
+    rw [sq]
+    exact mul_le_of_le_one_left hδ.le hδ1
+  have hδ20 : 0 < δ ^ 2 := pow_pos hδ 2
+  have hδinv : 1 / (n : ℝ) ≤ δ := ((one_div_le_one_div_of_le hs0 hsn).trans hδn).trans hδ2
+  have hδs : √(n : ℝ) ≤ δ ^ 2 * n := by
     have a := mul_le_mul_of_nonneg_right hδn hnpos.le
     have b : 1 / √(n : ℝ) * n = √(n : ℝ) := by
       rw [one_div_mul_eq_div, div_eq_iff hs0.ne', hss]
     linarith only [a, b]
   have hu0 := rateU_pos q
   have hu := rateU_le_two_fifths hq
-  obtain ⟨L, hLd⟩ : ∃ L : ℝ, L = (1 + η) * (n * Real.log n / (2 * (1 - rateU q))) := ⟨_, rfl⟩
+  obtain ⟨L, hLd⟩ : ∃ L : ℝ, L = n * Real.log n / (2 * (1 - rateU q)) := ⟨_, rfl⟩
   rw [← hLd] at hT
   have hL0 : 0 ≤ L := by
     rw [hLd]
-    refine mul_nonneg (by linarith only [hη]) (div_nonneg (mul_nonneg hnpos.le (Real.log_nonneg ?_)) ?_)
+    refine div_nonneg (mul_nonneg hnpos.le (Real.log_nonneg ?_)) ?_
     · linarith only [hn']
     · linarith only [hu]
   obtain ⟨l, hld'⟩ : ∃ l : ℝ, l = Real.log (2 / δ) := ⟨_, rfl⟩
   rw [← hld'] at hT
-  have hl : 1 / 2 ≤ l := by
-    have a : (2 : ℝ) ≤ 2 / δ := by
-      rw [le_div_iff₀ hδ]
-      linarith only [hδ1]
-    have b := Real.log_le_log two_pos a
-    linarith only [b, hld', Real.log_two_gt_d9]
-  have hCnl : 1 ≤ C * n * l := by
-    have a : 8 ≤ C := by linarith only [hCd, hld]
-    have b := mul_le_mul (mul_le_mul a hn' (by norm_num) hC.le) hl (by norm_num) (mul_nonneg hC.le hnpos.le)
-    linarith only [b]
+  have hl2 : Real.log 2 ≤ l := by
+    rw [hld']
+    refine Real.log_le_log two_pos ?_
+    rw [le_div_iff₀ hδ]
+    linarith only [hδ1]
+  have hl : 1 / 2 ≤ l := by linarith only [hl2, Real.log_two_gt_d9]
+  have hnl : 1 ≤ 4 * (n : ℝ) * l := by
+    have := mul_le_mul_of_nonneg_left hl (show (0 : ℝ) ≤ 4 * n by positivity)
+    linarith only [this, hn']
   obtain ⟨T₁, hT₁d⟩ : ∃ T₁ : ℕ, T₁ = ⌈L⌉₊ := ⟨_, rfl⟩
   have hT₁l : L ≤ T₁ := hT₁d ▸ Nat.le_ceil L
   have hT₁u : (T₁ : ℝ) < L + 1 := hT₁d ▸ Nat.ceil_lt_add_one hL0
   have hT₁T : T₁ ≤ T := by
     rw [hT₁d, Nat.ceil_le]
-    linarith only [hT, hCnl]
+    linarith only [hT, hnl]
   obtain ⟨s, hsd⟩ : ∃ s : ℕ, T = T₁ + s := ⟨T - T₁, by omega⟩
   have hsn2 : s ≤ n ^ 2 := by omega
-  have hsl : 4 * n * Real.log (1 / (32 * d * δ)) ≤ s := by
+  have hsl : 4 * n * Real.log (1 / (32 * d * δ ^ 2)) ≤ s := by
     have hTr : (T : ℝ) = T₁ + s := by exact_mod_cast hsd
-    have h1 : C * n * l - 1 ≤ s := by linarith only [hT, hT₁u, hTr]
-    have h2 : Real.log (1 / (32 * d * δ)) ≤ (2 * Real.log (1 / d) + 1) * l := by
-      have a : 1 / (32 * d * δ) ≤ 1 / d * (2 / δ) := by
-        rw [div_mul_div_comm, one_mul, div_le_div_iff₀ (by positivity) (mul_pos hd0 hδ)]
-        have := mul_pos hd0 hδ
-        linarith only [this]
+    have h2 : Real.log (1 / (32 * d * δ ^ 2)) ≤ 5 * l := by
+      have a : 1 / (32 * d * δ ^ 2) ≤ 2 ^ 3 * (2 / δ) ^ 2 := by
+        have e : 1 / (32 * d * δ ^ 2) = 225 / 8 * (1 / δ ^ 2) := by
+          rw [hdd]
+          field_simp
+          norm_num
+        have e' : 2 ^ 3 * (2 / δ) ^ 2 = 32 * (1 / δ ^ 2) := by
+          rw [div_pow]
+          ring
+        rw [e, e']
+        exact mul_le_mul_of_nonneg_right (by norm_num) (one_div_pos.2 hδ20).le
       have b := Real.log_le_log (one_div_pos.2 (by positivity)) a
-      rw [Real.log_mul (one_div_pos.2 hd0).ne' (div_pos two_pos hδ).ne', ← hld'] at b
-      have e := mul_le_mul_of_nonneg_left hl hld
-      linarith only [b, e]
+      rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow, Real.log_pow, ← hld'] at b
+      push_cast at b
+      linarith only [b, hl2]
     have h3 := mul_le_mul_of_nonneg_left h2 (show (0 : ℝ) ≤ 4 * n by positivity)
-    have h4 : 1 ≤ 4 * (n : ℝ) * l := by
-      have := mul_le_mul_of_nonneg_left hl (show (0 : ℝ) ≤ 4 * n by positivity)
-      linarith only [this, hn']
-    have e : C * n * l = 4 * n * ((2 * Real.log (1 / d) + 1) * l) + 4 * n * l := by
-      rw [hCd]
-      ring
-    linarith only [h1, h3, h4, e]
+    linarith only [h3, hnl, hT, hT₁u, hTr]
   obtain ⟨ε, hεd⟩ : ∃ ε : ℝ, ε = 3 * (n : ℝ) ^ 2 * Real.exp (-(d * √(n : ℝ) / 20)) := ⟨_, rfl⟩
   have hε0 : 0 ≤ ε := by
     rw [hεd]
     positivity
   have hinner : ∀ v : ℕ, 1 ≤ v → v ≤ n →
-      (sizeOp (rateU q) n)^[s] (sizeInd (1 / 64 * n)) v ≤ sizeInd (c * (δ / 3) * n) v + ε := by
+      (sizeOp (rateU q) n)^[s] (sizeInd (1 / 64 * n)) v ≤ sizeInd (1 / 100 * (δ / 3) ^ 2 * n) v + ε := by
     intro v hv1 hv
-    by_cases h : (v : ℝ) ≤ d * δ * n
-    · have hle : (v : ℝ) ≤ c * (δ / 3) * n := by
-        refine h.trans ?_
-        have := mul_le_mul_of_nonneg_right hdc (mul_nonneg hδ.le hnpos.le)
-        linarith only [this]
-      have e : sizeInd (c * (δ / 3) * n) v = 1 := by rw [sizeInd, ite_eq_left hle]
+    by_cases h : (v : ℝ) ≤ d * δ ^ 2 * n
+    · have hle : (v : ℝ) ≤ 1 / 100 * (δ / 3) ^ 2 * n := by
+        refine h.trans (le_of_eq ?_)
+        rw [hdd]
+        ring
+      have e : sizeInd (1 / 100 * (δ / 3) ^ 2 * n) v = 1 := by rw [sizeInd, ite_eq_left hle]
       have a := iterate_sizeOp_le hu0 hu (n := n) (by omega) (h := sizeInd (1 / 64 * n)) (h' := fun _ => 0 + 1)
         (fun v _ _ => by rw [zero_add]; exact sizeInd_le_one _ _) s v hv1 hv
       have b : (sizeOp (rateU q) n)^[s] (fun _ => (0 : ℝ)) = fun _ => 0 := by
@@ -877,12 +898,12 @@ theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) :
         simpa only [zero_mul] using this
       rw [iterate_sizeOp_add_const, b] at a
       linarith only [a, e, hε0]
-    · have a := iterate_sizeOp_sizeInd_le_of_gt hu0 hu hn8 hd0 hd hδ hδ1 hsn2 hsl hv1 hv (not_le.1 h)
-      have b : Real.exp (-(d * δ * n / 20)) ≤ Real.exp (-(d * √(n : ℝ) / 20)) := by
+    · have a := iterate_sizeOp_sizeInd_le_of_gt hu0 hu hn8 hd0 hd hδ20 (hδ2.trans hδ1) hsn2 hsl hv1 hv (not_le.1 h)
+      have b : Real.exp (-(d * δ ^ 2 * n / 20)) ≤ Real.exp (-(d * √(n : ℝ) / 20)) := by
         refine Real.exp_le_exp.2 ?_
         have := mul_le_mul_of_nonneg_left hδs hd0.le
         linarith only [this]
-      have c0 : 0 ≤ sizeInd (c * (δ / 3) * n) v := by
+      have c0 : 0 ≤ sizeInd (1 / 100 * (δ / 3) ^ 2 * n) v := by
         unfold sizeInd
         split_ifs <;> norm_num
       have b' := mul_le_mul_of_nonneg_left b (show (0 : ℝ) ≤ 3 * (n : ℝ) ^ 2 by positivity)
@@ -893,17 +914,11 @@ theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) :
   have hw1 : 1 ≤ V.card := Finset.card_pos.2 hV
   refine (iterate_sizeOp_le hu0 hu (by omega) hinner T₁ V.card hw1 hw).trans ?_
   rw [iterate_sizeOp_add_const]
-  have hg := hgrow n hn hnm T₁ (hLd ▸ hT₁l) (by omega) (δ / 3) (by linarith only [hδ]) (by linarith only [hδ1]) V hV
-  have e' : (smallInd (c * (δ / 3) * n) : Finset (Fin n) → ℝ) = fun W => sizeInd (c * (δ / 3) * n) W.card := rfl
-  rw [e', iterate_suppStep_pairCircuit_card hq hn (sizeInd (c * (δ / 3) * n))] at hg
-  obtain ⟨h1, h2⟩ := hn₁ n hnn₁
-  have hcn : Real.exp (-c * n) ≤ δ / 3 := by
-    rw [pow_one] at h1
-    have a : Real.exp (-(c * n)) ≤ 1 / n / 3 := by
-      rw [div_div, le_div_iff₀ (by positivity)]
-      linarith only [h1]
-    rw [neg_mul]
-    linarith only [a, hδinv]
+  have hg := grows_pairCircuit hq hn (by omega) (hLd ▸ hT₁l) (δ := δ / 3) (by linarith only [hδ]) V hV
+  have e' : (smallInd (1 / 100 * (δ / 3) ^ 2 * n) : Finset (Fin n) → ℝ) =
+      fun W => sizeInd (1 / 100 * (δ / 3) ^ 2 * n) W.card := rfl
+  rw [e', iterate_suppStep_pairCircuit_card hq hn (sizeInd (1 / 100 * (δ / 3) ^ 2 * n))] at hg
+  have h2 := hn₁ n hnn₁
   have hεδ : ε ≤ δ / 3 := by
     have h6 : √(n : ℝ) ^ 6 = (n : ℝ) ^ 3 := by
       rw [show (6 : ℕ) = 2 * 3 from rfl, pow_mul, Real.sq_sqrt hnpos.le]
@@ -913,7 +928,7 @@ theorem exists_growsConst_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) :
       rw [div_div, le_div_iff₀ (by positivity), hεd]
       linarith only [h2]
     linarith only [a, hδinv]
-  linarith only [hg, hcn, hεδ]
+  linarith only [hg, hεδ, hδ]
 
 end StrongKDesign.UnifAdd
 

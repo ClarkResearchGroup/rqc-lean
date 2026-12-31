@@ -12,8 +12,8 @@ import Misc.Designs.Sharpenings.StrongAdditiveUniform.Symmetrize
 # The two circuits have the required properties
 
 * `exists_good_matchCircuit`: random perfect matchings, time unit `1`, leading terms `log n / log (2 - u)` for the growth of the
-  support and `(1 + η) log n / (2 log (1/u))` for the decay of the components, with `u = 2/(q² + 1)`;
-* `exists_good_pairCircuit`: random pairs of sites, time unit `n`, leading terms `(1 + η) n log n / (2 (1 - u))` and
+  support and `log n / (2 log (1/u))` for the decay of the components, with `u = 2/(q² + 1)`;
+* `exists_good_pairCircuit`: random pairs of sites, time unit `n`, leading terms `n log n / (2 (1 - u))` and
   `n log n / (4 (1 - u))`.
 -/
 
@@ -233,13 +233,13 @@ theorem cones_pairCircuit (hq : 2 ≤ q) (hn : 2 ≤ n) {a : ℝ} (ha : 3 + 4 * 
       linarith only [haL0]
 
 /-- **Random perfect matchings have the required properties.** -/
-theorem exists_good_matchCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (C C₂ β z a : ℝ) (n₀ : ℕ), 1 ≤ C ∧ 0 ≤ C₂ ∧
+theorem exists_good_matchCircuit (hq : 2 ≤ q) : ∃ (C C₂ β z a : ℝ) (n₀ : ℕ), 1 ≤ C ∧ 0 ≤ C₂ ∧
     ∀ n, n₀ ≤ n → 2 ≤ n → Even n → (matchCircuit n).Good q 1 (Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)))
-      ((1 + η) * (Real.log n / (2 * Real.log (1 / rateU q))) + C₂) C β z a := by
+      (Real.log n / (2 * Real.log (1 / rateU q)) + C₂) C β z a := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hq2])
   obtain ⟨x₀, C₁, n₀, hx₀, hx₁, hC₁, hgrow⟩ := exists_growsConst_matchCircuit hq
-  obtain ⟨z, c, D, C₂, hz0, hz1, hc, hD, hcomp⟩ := exists_compDecays_matchCircuit hq hη
+  obtain ⟨z, c, D, C₂, hz0, hz1, hc, hD, hcomp⟩ := exists_compDecays_matchCircuit hq
   obtain ⟨C₃, hC₃, hent⟩ := exists_entropyDecays_matchCircuit hq
   have hlz : 0 < Real.log (1 / z) := Real.log_pos (by rw [lt_div_iff₀ hz0]; linarith only [hz1])
   obtain ⟨a, ha⟩ : ∃ a : ℝ, a = 3 + 4 * Real.log q + 2 * Real.log (1 / z) := ⟨_, rfl⟩
@@ -264,7 +264,7 @@ theorem exists_good_matchCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ 
   exact {
     one_le_u := le_rfl
     t₁_nonneg := div_nonneg hlogn hlg.le
-    t₂_nonneg := add_nonneg (mul_nonneg (by linarith only [hη]) (div_nonneg hlogn (by linarith only [hlu]))) (le_max_right _ _)
+    t₂_nonneg := add_nonneg (div_nonneg hlogn (by linarith only [hlu])) (le_max_right _ _)
     one_le_C := by linarith only [hC1]
     z_pos := hz0
     z_lt_one := hz1
@@ -282,13 +282,12 @@ theorem exists_good_matchCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ 
       rw [mul_div_cancel₀ _ hx₀.ne'] at h1
       linarith only [h1]
     disj := disj_matchCircuit
-    grows := fun δ hδ hδ1 => by
-      have hδ0 : 0 < δ := lt_of_lt_of_le (by positivity) hδ
+    grows := fun δ hδ0 hδ hδ1 => by
       have h1 := hlog2 δ hδ0 hδ1
       have h2 : 0 ≤ Real.log (2 / δ) := by linarith only [h1, Real.log_two_gt_d9]
       rw [hs, mul_one]
       refine ⟨⌈Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) + C₁ * Real.log (2 / δ)⌉₊, ?_,
-        hgrow n hn he δ hδ hδ1 _ (Nat.le_ceil _)⟩
+        hgrow n hn he δ (hδ.trans (by rw [sq]; exact mul_le_of_le_one_left hδ0.le hδ1)) hδ1 _ (Nat.le_ceil _)⟩
       refine (Nat.ceil_lt_add_one (add_nonneg (div_nonneg hlogn hlg.le) (mul_nonneg hC₁.le h2))).le.trans ?_
       have h3 := mul_le_mul_of_nonneg_right (show C₁ ≤ C by linarith only [hC, p1, ha3, p2, hC₃, p3, hD]) h2
       linarith only [h3]
@@ -334,8 +333,8 @@ theorem exists_good_matchCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ 
       have h1 := hlog2 ε hε hε1
       have h2 : 0 < C * 1 * Real.log (2 / ε) := mul_pos (by linarith only [hC0]) (by linarith only [h1, Real.log_two_gt_d9])
       have h3 : 0 ≤ Real.log n / Real.log (2 - 2 / ((q : ℝ) ^ 2 + 1)) := div_nonneg hlogn hlg.le
-      have h4 : 0 ≤ (1 + η) * (Real.log n / (2 * Real.log (1 / rateU q))) :=
-        mul_nonneg (by linarith only [hη]) (div_nonneg hlogn (by linarith only [hlu]))
+      have h4 : 0 ≤ Real.log n / (2 * Real.log (1 / rateU q)) :=
+        div_nonneg hlogn (by linarith only [hlu])
       have h5 : (0 : ℝ) < T := by linarith only [hT, h2, h3, h4, le_max_right C₂ 0]
       refine (covers_matchCircuit he (Nat.cast_pos.1 h5) p p' α X hX).trans
         (mul_le_mul_of_nonneg_right hε.le (re_trace_nonneg_of_posSemidef' hX)) }
@@ -356,12 +355,12 @@ theorem exists_log_le (A B : ℝ) : ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → 
   linarith only [h4, h5, h6, h7, le_abs_self B]
 
 /-- **Random pairs of sites have the required properties.** -/
-theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (C C₂ β z a : ℝ) (n₀ : ℕ), 1 ≤ C ∧ 0 ≤ C₂ ∧
-    ∀ n (hn : 2 ≤ n), n₀ ≤ n → (pairCircuit hn).Good q n ((1 + η) * (n * Real.log n / (2 * (1 - rateU q))))
+theorem exists_good_pairCircuit (hq : 2 ≤ q) : ∃ (C C₂ β z a : ℝ) (n₀ : ℕ), 1 ≤ C ∧ 0 ≤ C₂ ∧
+    ∀ n (hn : 2 ≤ n), n₀ ≤ n → (pairCircuit hn).Good q n (n * Real.log n / (2 * (1 - rateU q)))
       (n * Real.log n / (4 * (1 - rateU q)) + C₂ * n) C β z a := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hq2])
-  obtain ⟨x₀, C₁, n₀, hx₀, hx₁, hC₁, hgrow⟩ := exists_growsConst_pairCircuit hq hη
+  obtain ⟨x₀, C₁, n₀, hx₀, hx₁, hC₁, hgrow⟩ := exists_growsConst_pairCircuit hq
   obtain ⟨z, c, D, C₂, hz0, hz1, hc, hD, hcomp⟩ := exists_compDecays_pairCircuit hq
   obtain ⟨C₃, hC₃, hent⟩ := exists_entropyDecays_pairCircuit hq
   obtain ⟨g, hg0, hg1, hgap⟩ := hasGap_pairCircuit hq
@@ -380,7 +379,7 @@ theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = 1 - rateU q := ⟨_, rfl⟩
   have hρ0 : 0 < ρ := by linarith only [hρ, hu1]
   have hρ1 : ρ ≤ 1 := by linarith only [hρ, hu0]
-  obtain ⟨n₁, hn₁⟩ := exists_log_le ((1 + η) / (2 * ρ) + C₁) (C₁ + 1)
+  obtain ⟨n₁, hn₁⟩ := exists_log_le (1 / (2 * ρ) + C₁) (C₁ + 1)
   rw [← hρ]
   refine ⟨C, max C₂ 0, 1 - x₀, z, a, max (max n₀ n₁) 5, by linarith only [hC1], le_max_right _ _, fun n hn hn' => ?_⟩
   have hnn₀ : n₀ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn')
@@ -390,8 +389,7 @@ theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hnl : 0 ≤ n * Real.log n := mul_nonneg hn0.le hlogn
-  have ht1 : 0 ≤ (1 + η) * (n * Real.log n / (2 * ρ)) :=
-    mul_nonneg (by linarith only [hη]) (div_nonneg hnl (by linarith only [hρ0]))
+  have ht1 : 0 ≤ n * Real.log n / (2 * ρ) := div_nonneg hnl (by linarith only [hρ0])
   have ht2 : 0 ≤ n * Real.log n / (4 * ρ) := div_nonneg hnl (by linarith only [hρ0])
   have ht3 : 0 ≤ max C₂ 0 * n := mul_nonneg (le_max_right _ _) hn0.le
   have hs : 1 - (1 - x₀) = x₀ := by ring
@@ -419,15 +417,15 @@ theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (
       rw [mul_div_cancel₀ _ hx₀.ne'] at h1
       linarith only [h1]
     disj := disj_pairCircuit hn
-    grows := fun δ hδ hδ1 => by
-      have hδ0 : 0 < δ := lt_of_lt_of_le (by positivity) hδ
+    grows := fun δ hδ0 hδ hδ1 => by
       have h1 := hlog2 δ hδ0 hδ1
       have h2 : 0 ≤ Real.log (2 / δ) := by linarith only [h1, Real.log_two_gt_d9]
+      have hδ' : 1 / √(n : ℝ) ≤ δ := hδ.trans (by rw [sq]; exact mul_le_of_le_one_left hδ0.le hδ1)
       have h3 : Real.log (2 / δ) ≤ 1 + Real.log n := by
         have h4 : 2 / δ ≤ 2 * n := by
           rw [div_le_iff₀ hδ0]
           have h5 : 1 ≤ δ * √n := by
-            rwa [div_le_iff₀ (by positivity)] at hδ
+            rwa [div_le_iff₀ (by positivity)] at hδ'
           have h6 : √(n : ℝ) ≤ n := by
             rw [Real.sqrt_le_left hn0.le]
             exact le_self_pow₀ hn1 two_ne_zero
@@ -436,20 +434,20 @@ theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (
         have h5 := Real.log_le_log (by positivity) h4
         rw [Real.log_mul two_ne_zero hn0.ne'] at h5
         linarith only [h5, Real.log_two_lt_d9]
-      have hpos : 0 ≤ (1 + η) * (n * Real.log n / (2 * ρ)) + C₁ * n * Real.log (2 / δ) :=
+      have hpos : 0 ≤ n * Real.log n / (2 * ρ) + C₁ * n * Real.log (2 / δ) :=
         add_nonneg ht1 (mul_nonneg (mul_nonneg hC₁.le hn0.le) h2)
       have hceil := (Nat.ceil_lt_add_one hpos).le
-      refine ⟨⌈(1 + η) * (n * Real.log n / (2 * ρ)) + C₁ * n * Real.log (2 / δ)⌉₊, hceil.trans ?_, ?_⟩
+      refine ⟨⌈n * Real.log n / (2 * ρ) + C₁ * n * Real.log (2 / δ)⌉₊, hceil.trans ?_, ?_⟩
       · have h4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
           (show C₁ ≤ C by linarith only [hC, p1, ha3, p2, hC₃, p3, hD, p4]) hn0.le) h2
         linarith only [h4]
       · rw [hs]
-        refine hgrow n hn hnn₀ δ hδ hδ1 _ (by rw [← hρ]; exact Nat.le_ceil _) ?_
+        refine hgrow n hn hnn₀ δ hδ0 hδ hδ1 _ (by rw [← hρ]; exact Nat.le_ceil _) ?_
         have h4 := mul_le_mul_of_nonneg_left (hn₁ n hnn₁) hn0.le
         have h5 := mul_le_mul_of_nonneg_left h3 (mul_nonneg hC₁.le hn0.le)
-        have h6 : (1 + η) * (n * Real.log n / (2 * ρ)) = n * ((1 + η) / (2 * ρ) * Real.log n) := by ring
+        have h6 : n * Real.log n / (2 * ρ) = n * (1 / (2 * ρ) * Real.log n) := by ring
         rw [h6] at hceil
-        have h7 : ((⌈(1 + η) * (n * Real.log n / (2 * ρ)) + C₁ * n * Real.log (2 / δ)⌉₊ : ℕ) : ℝ) ≤ (n : ℝ) ^ 2 := by
+        have h7 : ((⌈n * Real.log n / (2 * ρ) + C₁ * n * Real.log (2 / δ)⌉₊ : ℕ) : ℝ) ≤ (n : ℝ) ^ 2 := by
           rw [h6]
           linarith only [hceil, h4, h5, hn1]
         exact_mod_cast h7
@@ -510,11 +508,8 @@ theorem exists_good_pairCircuit (hq : 2 ≤ q) {η : ℝ} (hη : 0 < η) : ∃ (
       have h1 := hlog2 ε hε hε1
       have h2 : 2 * (n : ℝ) / ε = n * (2 / ε) := by ring
       rw [h2, Real.log_mul hn0.ne' (by positivity)]
-      have h3 : n * Real.log n / 2 ≤ (1 + η) * (n * Real.log n / (2 * ρ)) := by
-        have h4 : n * Real.log n / 2 ≤ n * Real.log n / (2 * ρ) :=
-          div_le_div_of_nonneg_left hnl (by linarith only [hρ0]) (by linarith only [hρ1])
-        have h5 := mul_nonneg hη.le (hnl.trans (le_of_eq rfl) |> fun h => div_nonneg h (show 0 ≤ 2 * ρ by linarith only [hρ0]))
-        linarith only [h4, h5]
+      have h3 : n * Real.log n / 2 ≤ n * Real.log n / (2 * ρ) :=
+        div_le_div_of_nonneg_left hnl (by linarith only [hρ0]) (by linarith only [hρ1])
       have h4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show 1 / 2 ≤ C by linarith only [hC1]) hn0.le)
         (show 0 ≤ Real.log (2 / ε) by linarith only [h1, Real.log_two_gt_d9])
       linarith only [h3, h4, ht2, ht3] }

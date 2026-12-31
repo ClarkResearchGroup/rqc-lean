@@ -38,7 +38,7 @@ structure Circuit.Good (𝒞 : Circuit n) (q : ℕ) (u t₁ t₂ C β z a : ℝ)
   β_le : 1 / C ≤ 1 - β
   disj : 𝒞.Disj
   /-- the support of an operator grows to a constant fraction of the sites -/
-  grows : ∀ δ : ℝ, 1 / √n ≤ δ → δ ≤ 1 → ∃ T : ℕ, (T : ℝ) ≤ t₁ + C * u * Real.log (2 / δ) + 1 ∧ 𝒞.Grows q T ((1 - β) * n) δ
+  grows : ∀ δ : ℝ, 0 < δ → 1 / √n ≤ δ ^ 2 → δ ≤ 1 → ∃ T : ℕ, (T : ℝ) ≤ t₁ + C * u * Real.log (2 / δ) + 1 ∧ 𝒞.Grows q T ((1 - β) * n) δ
   /-- the weights of the Bell pairs become small -/
   sym : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ 1 ∧ 5 / ((1 - β) * c₀) ≤ C * u ∧ 𝒞.Symmetrizes q β c₀
   /-- the relative entropy decays -/
