@@ -79,22 +79,59 @@ theorem factorial_le_exp {j k : ℕ} (hk : 1 ≤ k) (hj : j ≤ k) : (j.factoria
   rw [mul_comm, ← Real.rpow_def_of_pos hk0, Real.rpow_natCast]
   exact h1.trans (pow_le_pow_left₀ (Nat.cast_nonneg k) (by linarith only [hk0]) k)
 
-/-- **Smooth operators converge**, with an error `exp (-L)`, for `n ≥ exp (A L)`. -/
-theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ C) : ∃ A h : ℝ, 1 ≤ A ∧ 1 ≤ h ∧
-    ∀ (n : ℕ) (𝒞 : Circuit n) (u t₁ t₂ β z a : ℝ), 𝒞.Good q u t₁ t₂ C β z a → ∀ (k : ℕ) (L : ℝ), 2 ≤ k → (k : ℝ) ≤ L →
-      Real.exp (A * L) ≤ n → ∃ T : ℕ, (T : ℝ) ≤ t₂ + A * u * (k * Real.log (2 * k) * L) ∧ ∀ p p' : ℕ, p + p' ≤ k →
-        𝒞.SmoothMixes q p p' T (Real.exp (Real.exp (-(h * L)) * n)) (Real.exp (-L)) := by
-  obtain ⟨g, hg⟩ : ∃ g : ℝ, g = 3 * C + 6 := ⟨_, rfl⟩
-  refine ⟨C + 1 + (2 * (2 * g + 5) * C + 1) + (C * (2 * C + 15) + 1) + 2 * g + 5, 3 * g, ?_, by linarith only [hg, hC], ?_⟩
-  · have h1 : 0 ≤ (2 * g + 5) * C := mul_nonneg (by linarith only [hg, hC]) (by linarith only [hC])
-    have h2 : 0 ≤ C * (2 * C + 15) := mul_nonneg (by linarith only [hC]) (by linarith only [hC])
-    linarith only [h1, h2, hg, hC]
-  intro n 𝒞 u t₁ t₂ β z a G k L hk hkL hn
+/-- `k log (2 k)` is at least one. -/
+theorem one_le_mul_log_two_mul {k : ℕ} (hk : 2 ≤ k) : 1 ≤ k * Real.log (2 * k) := by
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have h1 : Real.log 4 ≤ Real.log (2 * k) := Real.log_le_log (by norm_num) (by linarith only [hk2])
+  have h2 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  have h3 : 1 ≤ Real.log (2 * k) := by linarith only [h1, h2, Real.log_two_gt_d9]
+  exact one_le_mul_of_one_le_of_one_le (by linarith only [hk2]) h3
+
+/-- `T ≥ v y` steps with the gap `1 / v` give the factor `exp (-y)`. -/
+theorem gap_pow_le_exp {v y : ℝ} (hv : 1 ≤ v) {T : ℕ} (hT : v * y ≤ T) : (1 - 1 / v) ^ T ≤ Real.exp (-y) := by
+  have hv0 : 0 < v := by linarith only [hv]
+  have hgg : 0 ≤ 1 - 1 / v := by
+    have : 1 / v ≤ 1 := (div_le_one hv0).2 hv
+    linarith only [this]
+  have h3 : 1 - 1 / v ≤ Real.exp (-(1 / v)) := by linarith only [Real.add_one_le_exp (-(1 / v))]
+  refine (pow_le_pow_left₀ hgg h3 T).trans ?_
+  rw [← Real.exp_nat_mul]
+  refine Real.exp_le_exp.2 ?_
+  have h4 := (le_div_iff₀' hv0).2 hT
+  have h5 : (T : ℝ) * -(1 / v) = -(T / v) := by ring
+  rw [h5]
+  exact neg_le_neg h4
+
+/-- The prefactor in the decay of smooth operators. -/
+theorem prefactor_le_exp {j k : ℕ} (hk : 2 ≤ k) (hj : j ≤ k) {C : ℝ} (hC : 1 ≤ C) :
+    2 * (j.factorial : ℝ) * (C + 5) + 2 ≤ Real.exp (k * Real.log (2 * k)) * Real.exp (2 * C + 12) := by
+  obtain ⟨R, hR⟩ : ∃ R, R = k * Real.log (2 * k) := ⟨_, rfl⟩
+  have hR1 : 1 ≤ R := by
+    rw [hR]
+    exact one_le_mul_log_two_mul hk
+  have h4 := factorial_le_exp (show 1 ≤ k by omega) hj
+  rw [← hR] at h4 ⊢
+  have h5 : (1 : ℝ) ≤ Real.exp R := Real.one_le_exp (by linarith only [hR1])
+  have h6 := mul_le_mul_of_nonneg_left (le_exp_self (2 * C + 12)) (Real.exp_pos R).le
+  have h7 := mul_le_mul_of_nonneg_right h4 (show 0 ≤ 2 * (C + 5) by linarith only [hC])
+  linarith only [h5, h6, h7]
+
+/-- **The sizes of the small sets**, for `n ≥ exp ((2 g + 5) L)` with `g = 3 C + 6`: after `s` steps all components of smooth
+operators on at most `J` sites are small, and those on at most `J'` sites decay. The smoothness constant is
+`exp (exp (-(3 g L)) n)`, and `J' ≥ exp (-(2 g L)) n / 2` is large enough for one round of merging. -/
+theorem Circuit.Good.smooth_params {q : ℕ} (hq : 2 ≤ q) {C g : ℝ} (hC : 1 ≤ C) (hg : g = 3 * C + 6) {𝒞 : Circuit n}
+    {u t₁ t₂ β z a : ℝ} (G : 𝒞.Good q u t₁ t₂ C β z a) {k : ℕ} {L : ℝ} (hk : 2 ≤ k) (hkL : (k : ℝ) ≤ L)
+    (hN1 : Real.exp ((2 * g + 5) * L) ≤ n) : ∃ s J J' : ℕ, (s : ℝ) ≤ C * u * L ∧
+      (∀ p p' : ℕ, p + p' ≤ k → 𝒞.SmallComps q p p' s J z (Real.exp (Real.exp (-(3 * g * L)) * n))) ∧
+      (∀ t : ℕ, 𝒞.CompDecays q t J J' z C ⌈t₂⌉₊) ∧ 1 ≤ J' ∧ (∀ t : ℕ, t ≤ k → J' + 2 * t ^ 2 ≤ n) ∧
+      (∀ μ : ℝ, 0 < μ → μ ≤ 1 → ∀ i : ℕ, 2 * (2 * g + 5) * L / μ ≤ i → (1 - μ / 2) ^ i ≤ (J' / n : ℝ) / 2400) ∧
+      Real.log (Real.exp (Real.exp (-(3 * g * L)) * n)) + 1 ≤ (J' : ℝ) / 800 := by
   have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hL : 2 ≤ L := hk2.trans hkL
   have hL0 : 0 < L := by linarith only [hL]
   have hC0 : 0 < C := by linarith only [hC]
-  have hu0 : 0 < u := by linarith only [G.one_le_u]
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : (0 : ℝ) < q := by linarith only [hq2]
   have hlq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hq2])
@@ -104,12 +141,6 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
   have hgC : C ≤ g := by linarith only [hg, hC]
   have hg9 : 9 ≤ g := by linarith only [hg, hC]
   have hCL : C ≤ C * L := le_mul_of_one_le_right hC0.le (by linarith only [hL])
-  -- large `n`
-  have hN1 : Real.exp ((2 * g + 5) * L) ≤ n := by
-    refine le_trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ hL0.le)) hn
-    have h1 : 0 ≤ (2 * g + 5) * C := mul_nonneg (by linarith only [hg9]) hC0.le
-    have h2 : 0 ≤ C * (2 * C + 15) := mul_nonneg hC0.le (by linarith only [hC])
-    linarith only [h1, h2, hC]
   have hn0 : (0 : ℝ) < n := lt_of_lt_of_le (Real.exp_pos _) hN1
   have exN : ∀ c d : ℝ, c + d ≤ 2 * g + 5 → Real.exp (c * L) ≤ Real.exp (-(d * L)) * n := by
     intro c d hcd
@@ -140,7 +171,6 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
     linarith only [e10]
   -- the parameters
   obtain ⟨s, b, hs, hb, hcone⟩ := G.cones k L hL hkL
-  obtain ⟨μ, hμ0, hμ1, hμC, hmer⟩ := G.merges
   obtain ⟨x, hx⟩ : ∃ x, x = Real.exp (-(a * L)) := ⟨_, rfl⟩
   rw [← hx] at hcone
   have hx0 : 0 < x := by rw [hx]; exact Real.exp_pos _
@@ -351,16 +381,9 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
       refine h9.trans (le_of_eq ?_)
       field_simp
       ring
-  -- the times
-  obtain ⟨i, hi⟩ : ∃ i : ℕ, i = ⌈2 * (2 * g + 5) * L / μ⌉₊ := ⟨_, rfl⟩
-  have h2g : 0 ≤ 2 * (2 * g + 5) * L := mul_nonneg (by linarith only [hg9]) hL0.le
-  have hil : 2 * (2 * g + 5) * L / μ ≤ i := by rw [hi]; exact Nat.le_ceil _
-  have hiu : (i : ℝ) ≤ 2 * (2 * g + 5) * L * (C * u) + 1 := by
-    rw [hi]
-    refine (Nat.ceil_lt_add_one (div_nonneg h2g hμ0.le)).le.trans (add_le_add ?_ le_rfl)
-    rw [div_eq_mul_one_div]
-    exact mul_le_mul_of_nonneg_left hμC h2g
-  have hi' : (1 - μ / 2) ^ i ≤ (J' / n : ℝ) / 2400 := by
+  -- the round of merging
+  have hi' : ∀ μ : ℝ, 0 < μ → μ ≤ 1 → ∀ i : ℕ, 2 * (2 * g + 5) * L / μ ≤ i → (1 - μ / 2) ^ i ≤ (J' / n : ℝ) / 2400 := by
+    intro μ hμ0 hμ1 i hil
     have h1 : (1 - μ / 2) ^ i ≤ Real.exp (-(2 * g * L + 5 * L)) := by
       have h2 : 1 - μ / 2 ≤ Real.exp (-(μ / 2)) := by linarith only [Real.add_one_le_exp (-(μ / 2))]
       refine (pow_le_pow_left₀ (by linarith only [hμ1]) h2 i).trans ?_
@@ -389,15 +412,66 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
       refine le_trans (e10.trans (Real.exp_le_exp.2 ?_)) (exN 5 (2 * g) (by linarith only))
       linarith only [hL]
     linarith only [h2, h3, hJ'l]
+  have hKn : ∀ t : ℕ, t ≤ k → J' + 2 * t ^ 2 ≤ n := by
+    intro t ht
+    have hK : t * t ≤ k * k := Nat.mul_le_mul ht ht
+    have h1 : (k : ℝ) ≤ Real.exp (L * 1) := by rw [mul_one]; exact hkL.trans (le_exp_self L)
+    have h2 : (k : ℝ) * k ≤ Real.exp (2 * L) := by
+      refine (mul_le_mul h1 h1 (Nat.cast_nonneg k) (Real.exp_pos _).le).trans (le_of_eq ?_)
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    have h3 := exN 2 5 (by linarith only [hg9])
+    have h4 := mul_le_mul_of_nonneg_right s10 hn0.le
+    have h5 : (t : ℝ) * (t : ℝ) ≤ k * k := by exact_mod_cast hK
+    have h6 : (J' : ℝ) ≤ J := by exact_mod_cast hJJ
+    have h7 : (J' : ℝ) + 2 * (t : ℝ) ^ 2 ≤ n := by
+      rw [pow_two]
+      linarith only [h2, h3, h4, h5, h6, hJN, hn0]
+    exact_mod_cast h7
+  rw [← he₂]
+  exact ⟨s, J, J', hs, hsmall, hcomp, hJ'1, hKn, hi', hΛJ⟩
+
+/-- **Smooth operators converge**, with an error `exp (-L)`, for `n ≥ exp (A L)`. -/
+theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ C) : ∃ A h : ℝ, 1 ≤ A ∧ 1 ≤ h ∧
+    ∀ (n : ℕ) (𝒞 : Circuit n) (u t₁ t₂ β z a : ℝ), 𝒞.Good q u t₁ t₂ C β z a → ∀ (k : ℕ) (L : ℝ), 2 ≤ k → (k : ℝ) ≤ L →
+      Real.exp (A * L) ≤ n → ∃ T : ℕ, (T : ℝ) ≤ t₂ + A * u * (k * Real.log (2 * k) * L) ∧ ∀ p p' : ℕ, p + p' ≤ k →
+        𝒞.SmoothMixes q p p' T (Real.exp (Real.exp (-(h * L)) * n)) (Real.exp (-L)) := by
+  obtain ⟨g, hg⟩ : ∃ g : ℝ, g = 3 * C + 6 := ⟨_, rfl⟩
+  refine ⟨C + 1 + (2 * (2 * g + 5) * C + 1) + (C * (2 * C + 15) + 1) + 2 * g + 5, 3 * g, ?_, by linarith only [hg, hC], ?_⟩
+  · have h1 : 0 ≤ (2 * g + 5) * C := mul_nonneg (by linarith only [hg, hC]) (by linarith only [hC])
+    have h2 : 0 ≤ C * (2 * C + 15) := mul_nonneg (by linarith only [hC]) (by linarith only [hC])
+    linarith only [h1, h2, hg, hC]
+  intro n 𝒞 u t₁ t₂ β z a G k L hk hkL hn
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hL : 2 ≤ L := hk2.trans hkL
+  have hL0 : 0 < L := by linarith only [hL]
+  have hC0 : 0 < C := by linarith only [hC]
+  have hu0 : 0 < u := by linarith only [G.one_le_u]
+  have hg9 : 9 ≤ g := by linarith only [hg, hC]
+  -- large `n`
+  have hN1 : Real.exp ((2 * g + 5) * L) ≤ n := by
+    refine le_trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ hL0.le)) hn
+    have h1 : 0 ≤ (2 * g + 5) * C := mul_nonneg (by linarith only [hg9]) hC0.le
+    have h2 : 0 ≤ C * (2 * C + 15) := mul_nonneg hC0.le (by linarith only [hC])
+    linarith only [h1, h2, hC]
+  obtain ⟨s, J, J', hs, hsmall, hcomp, hJ'1, hKn, hi', hΛJ⟩ := G.smooth_params hq hC hg hk hkL hN1
+  obtain ⟨μ, hμ0, hμ1, hμC, hmer⟩ := G.merges
+  have hΛ1 : 1 ≤ Real.exp (Real.exp (-(3 * g * L)) * n) :=
+    Real.one_le_exp (mul_nonneg (Real.exp_pos _).le (Nat.cast_nonneg n))
+  -- the times
+  obtain ⟨i, hi⟩ : ∃ i : ℕ, i = ⌈2 * (2 * g + 5) * L / μ⌉₊ := ⟨_, rfl⟩
+  have h2g : 0 ≤ 2 * (2 * g + 5) * L := mul_nonneg (by linarith only [hg9]) hL0.le
+  have hil : 2 * (2 * g + 5) * L / μ ≤ i := by rw [hi]; exact Nat.le_ceil _
+  have hiu : (i : ℝ) ≤ 2 * (2 * g + 5) * L * (C * u) + 1 := by
+    rw [hi]
+    refine (Nat.ceil_lt_add_one (div_nonneg h2g hμ0.le)).le.trans (add_le_add ?_ le_rfl)
+    rw [div_eq_mul_one_div]
+    exact mul_le_mul_of_nonneg_left hμC h2g
   obtain ⟨R, hR⟩ : ∃ R, R = k * Real.log (2 * k) := ⟨_, rfl⟩
   have hR1 : 1 ≤ R := by
-    have h1 : Real.log 4 ≤ Real.log (2 * k) := Real.log_le_log (by norm_num) (by linarith only [hk2])
-    have h2 : Real.log 4 = 2 * Real.log 2 := by
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-      norm_num
-    have h3 : 1 ≤ Real.log (2 * k) := by linarith only [h1, h2, Real.log_two_gt_d9]
     rw [hR]
-    exact one_le_mul_of_one_le_of_one_le (by linarith only [hk2]) h3
+    exact one_le_mul_log_two_mul hk
   have hCu : 1 ≤ C * u := one_le_mul_of_one_le_of_one_le hC G.one_le_u
   have hCu0 : 0 < C * u := by linarith only [hCu]
   obtain ⟨T₃, hT₃⟩ : ∃ T₃ : ℕ, T₃ = ⌈C * u * (R + 2 * L + (2 * C + 12))⌉₊ := ⟨_, rfl⟩
@@ -425,43 +499,14 @@ theorem Circuit.Good.smoothMixes {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 1 ≤ 
     rw [← hR]
     push_cast
     linarith only [hs, h1, hiu, hT₃u, h2, h3, h5, h6, hu1, h1L]
-  · rw [← he₂] at hY
-    have hK : (p + p') * (p + p') ≤ k * k := Nat.mul_le_mul hp hp
-    have hKn : J' + 2 * (p + p') ^ 2 ≤ n := by
-      have h1 : (k : ℝ) ≤ Real.exp (L * 1) := by rw [mul_one]; exact hkL.trans (le_exp_self L)
-      have h2 : (k : ℝ) * k ≤ Real.exp (2 * L) := by
-        refine (mul_le_mul h1 h1 (Nat.cast_nonneg k) (Real.exp_pos _).le).trans (le_of_eq ?_)
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      have h3 := exN 2 5 (by linarith only [hg9])
-      have h4 := mul_le_mul_of_nonneg_right s10 hn0.le
-      have h5 : ((p + p' : ℕ) : ℝ) * ((p + p' : ℕ) : ℝ) ≤ k * k := by exact_mod_cast hK
-      have h6 : (J' : ℝ) ≤ J := by exact_mod_cast hJJ
-      have h7 : (J' : ℝ) + 2 * ((p + p' : ℕ) : ℝ) ^ 2 ≤ n := by
-        rw [pow_two]
-        linarith only [h2, h3, h4, h5, h6, hJN, hn0]
-      exact_mod_cast h7
-    have h1 := Circuit.traceNorm_smooth_le hq (hsmall p p' hp) hΛ1 hC0.le (hcomp (p + p')) (hmer (p + p')) hμ0.le hμ1
-      (G.gap (p + p')) hgg hJ'1 hKn hi' hΛJ (T₃ := T₃) hGm hY
+  · have h1 := Circuit.traceNorm_smooth_le hq (hsmall p p' hp) hΛ1 hC0.le (hcomp (p + p')) (hmer (p + p')) hμ0.le hμ1
+      (G.gap (p + p')) hgg hJ'1 (hKn (p + p') hp) (hi' μ hμ0 hμ1 i hil) hΛJ (T₃ := T₃) hGm hY
     refine h1.trans (mul_le_mul_of_nonneg_left ?_ (re_trace_nonneg_of_posSemidef' hGm.posSemidef))
     refine Real.sqrt_le_iff.2 ⟨(Real.exp_pos _).le, ?_⟩
-    have h2 : (1 - 1 / (C * u)) ^ T₃ ≤ Real.exp (-(R + 2 * L + (2 * C + 12))) := by
-      have h3 : 1 - 1 / (C * u) ≤ Real.exp (-(1 / (C * u))) := by linarith only [Real.add_one_le_exp (-(1 / (C * u)))]
-      refine (pow_le_pow_left₀ hgg h3 T₃).trans ?_
-      rw [← Real.exp_nat_mul]
-      refine Real.exp_le_exp.2 ?_
-      have h4 := (le_div_iff₀' hCu0).2 hT₃l
-      have h5 : (T₃ : ℝ) * -(1 / (C * u)) = -(T₃ / (C * u)) := by ring
-      rw [h5]
-      exact neg_le_neg h4
+    have h2 : (1 - 1 / (C * u)) ^ T₃ ≤ Real.exp (-(R + 2 * L + (2 * C + 12))) := gap_pow_le_exp hCu hT₃l
     have h3 : (2 * ((p + p').factorial : ℝ) * (C + 5) + 2) ≤ Real.exp R * Real.exp (2 * C + 12) := by
-      have h4 := factorial_le_exp (show 1 ≤ k by omega) hp
-      rw [← hR] at h4
-      have h5 : (1 : ℝ) ≤ Real.exp R := Real.one_le_exp (by linarith only [hR1])
-      have h6 := mul_le_mul_of_nonneg_left (le_exp_self (2 * C + 12)) (Real.exp_pos R).le
-      have h7 := mul_le_mul_of_nonneg_right h4 (show 0 ≤ 2 * (C + 5) by linarith only [hC])
-      linarith only [h5, h6, h7]
+      rw [hR]
+      exact prefactor_le_exp hk hp hC
     calc (2 * ((p + p').factorial : ℝ) * (C + 5) + 2) * (1 - 1 / (C * u)) ^ T₃ ≤
         Real.exp R * Real.exp (2 * C + 12) * Real.exp (-(R + 2 * L + (2 * C + 12))) :=
           mul_le_mul h3 h2 (pow_nonneg hgg _) (by positivity)

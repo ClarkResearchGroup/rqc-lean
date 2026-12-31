@@ -601,6 +601,13 @@ import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRate
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRateMoments
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.PairsRatePotential
 import Misc.Designs.Sharpenings.WeakAdditiveSharp.Statement
+import Misc.Designs.Sharpenings.WeakUniform.BurnIn
+import Misc.Designs.Sharpenings.WeakUniform.FreeMerging
+import Misc.Designs.Sharpenings.WeakUniform.Half
+import Misc.Designs.Sharpenings.WeakUniform.PositiveSmooth
+import Misc.Designs.Sharpenings.WeakUniform.Proof
+import Misc.Designs.Sharpenings.WeakUniform.SmoothDecay
+import Misc.Designs.Sharpenings.WeakUniform.Statement
 import Misc.Designs.StrongDesign.Coins
 import Misc.Designs.StrongDesign.CompleteK1
 import Misc.Designs.StrongDesign.Core.SiteWeight

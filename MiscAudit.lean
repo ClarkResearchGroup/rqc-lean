@@ -1038,4 +1038,6 @@ example : StrongKDesign.RandomEdgeExpanderKGapAll := StrongKDesign.randomEdgeExp
 #print axioms StrongKDesign.MatchingStrongRelative.strongRelMatchingOrderLower
 #print axioms StrongKDesign.matchingStrongAddSharp
 #print axioms StrongKDesign.pairsStrongAddSharp
+#print axioms StrongKDesign.relPairsSharp
+#print axioms StrongKDesign.addPairsSharp
 #print axioms StrongDesign.HubGraph.strongDesignHubGraph

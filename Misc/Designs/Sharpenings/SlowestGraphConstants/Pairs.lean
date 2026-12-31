@@ -173,7 +173,7 @@ theorem pairs_three (ε : ℝ) (hε : 0 ≤ ε) : ∃ n₀ : ℕ, ∀ n : ℕ, n
   ring
 
 /-- The bound from a site without a gate (`strongRelRandomPairsOrder`), when `⌊k/2⌋ log 2 > 0.31 k`. -/
-theorem pairs_untouched (k : ℕ) (ε : ℝ) (hk : 3 ≤ k) (hε : 0 ≤ ε) (h : k % 2 = 0 ∨ 11 ≤ k) :
+theorem pairs_untouched (k : ℕ) (ε : ℝ) (hk : 3 ≤ k) (_hε : 0 ≤ ε) (h : k % 2 = 0 ∨ 11 ≤ k) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ T : ℕ,
       IsStrongRelativeDesign (randomEdgeLaw 2 (unifW n) T) k ε → 0.31 * k * (n : ℝ) ^ 2 ≤ T := by
   have hl := Real.log_two_gt_d9
